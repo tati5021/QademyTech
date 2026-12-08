@@ -1,12 +1,12 @@
 {
   "run": {
     "scope": "all",
-    "started": "2026-12-08T14:51:53.500Z",
-    "finished": "2026-12-08T14:52:23.872Z",
-    "durationMs": 30372,
+    "started": "2026-12-08T16:21:45.866Z",
+    "finished": "2026-12-08T16:22:14.386Z",
+    "durationMs": 28520,
     "node": "v26.13.1",
     "platform": "Windows_NT 10.0.26300 (x64)",
-    "commit": "1a7c960",
+    "commit": "3720a07",
     "branch": "main",
     "uncommittedChanges": true,
     "targets": {
@@ -15,18 +15,18 @@
       "mailpit": "http://localhost:8025"
     },
     "counts": {
-      "total": 71,
-      "pass": 71,
+      "total": 87,
+      "pass": 87,
       "fail": 0,
       "skip": 0
     },
     "requirementCounts": {
       "total": 121,
-      "tested": 15,
-      "pass": 3,
-      "partial": 12,
+      "tested": 21,
+      "pass": 6,
+      "partial": 15,
       "fail": 0,
-      "notBuilt": 106
+      "notBuilt": 98
     }
   },
   "requirementsSource": {
@@ -41,6 +41,7 @@
     "API-LOG": "Log-in, sessions and log-out (API)",
     "API-PWR": "Forgot and reset password (API)",
     "API-CAT": "Course catalog and course pages (API)",
+    "API-LRN": "Enrolment, course player and progress (API)",
     "WEB": "Web pages (server-rendered)"
   },
   "testCases": [
@@ -59,7 +60,7 @@
       "result": {
         "id": "UT-PWD-01",
         "status": "pass",
-        "durationMs": 3,
+        "durationMs": 1,
         "file": "scripts/tc.mjs"
       }
     },
@@ -78,7 +79,7 @@
       "result": {
         "id": "UT-PWD-02",
         "status": "pass",
-        "durationMs": 1,
+        "durationMs": 0,
         "file": "scripts/tc.mjs"
       }
     },
@@ -135,7 +136,7 @@
       "result": {
         "id": "UT-PWD-05",
         "status": "pass",
-        "durationMs": 1,
+        "durationMs": 0,
         "file": "scripts/tc.mjs"
       }
     },
@@ -173,7 +174,7 @@
       "result": {
         "id": "UT-PWD-07",
         "status": "pass",
-        "durationMs": 3,
+        "durationMs": 0,
         "file": "scripts/tc.mjs"
       }
     },
@@ -191,7 +192,7 @@
       "result": {
         "id": "UT-HSH-01",
         "status": "pass",
-        "durationMs": 117,
+        "durationMs": 48,
         "file": "scripts/tc.mjs"
       }
     },
@@ -209,7 +210,7 @@
       "result": {
         "id": "UT-HSH-02",
         "status": "pass",
-        "durationMs": 310,
+        "durationMs": 155,
         "file": "scripts/tc.mjs"
       }
     },
@@ -228,7 +229,7 @@
       "result": {
         "id": "UT-HSH-03",
         "status": "pass",
-        "durationMs": 530,
+        "durationMs": 252,
         "file": "scripts/tc.mjs"
       }
     },
@@ -246,7 +247,7 @@
       "result": {
         "id": "UT-HSH-04",
         "status": "pass",
-        "durationMs": 225,
+        "durationMs": 110,
         "file": "scripts/tc.mjs"
       }
     },
@@ -264,7 +265,7 @@
       "result": {
         "id": "UT-USR-01",
         "status": "pass",
-        "durationMs": 2,
+        "durationMs": 1,
         "file": "scripts/tc.mjs"
       }
     },
@@ -304,7 +305,7 @@
       "result": {
         "id": "API-SUP-01",
         "status": "pass",
-        "durationMs": 1271,
+        "durationMs": 623,
         "file": "scripts/tc.mjs"
       }
     },
@@ -323,7 +324,7 @@
       "result": {
         "id": "API-SUP-02",
         "status": "pass",
-        "durationMs": 457,
+        "durationMs": 430,
         "file": "scripts/tc.mjs"
       }
     },
@@ -342,7 +343,7 @@
       "result": {
         "id": "API-SUP-03",
         "status": "pass",
-        "durationMs": 40,
+        "durationMs": 26,
         "file": "scripts/tc.mjs"
       }
     },
@@ -361,7 +362,7 @@
       "result": {
         "id": "API-SUP-04",
         "status": "pass",
-        "durationMs": 113,
+        "durationMs": 110,
         "file": "scripts/tc.mjs"
       }
     },
@@ -379,7 +380,7 @@
       "result": {
         "id": "API-SUP-05",
         "status": "pass",
-        "durationMs": 17,
+        "durationMs": 11,
         "file": "scripts/tc.mjs"
       }
     },
@@ -397,7 +398,7 @@
       "result": {
         "id": "API-SUP-06",
         "status": "pass",
-        "durationMs": 367,
+        "durationMs": 374,
         "file": "scripts/tc.mjs"
       }
     },
@@ -416,7 +417,7 @@
       "result": {
         "id": "API-SUP-07",
         "status": "pass",
-        "durationMs": 442,
+        "durationMs": 406,
         "file": "scripts/tc.mjs"
       }
     },
@@ -434,7 +435,7 @@
       "result": {
         "id": "API-SUP-08",
         "status": "pass",
-        "durationMs": 389,
+        "durationMs": 384,
         "file": "scripts/tc.mjs"
       }
     },
@@ -452,7 +453,7 @@
       "result": {
         "id": "API-SUP-09",
         "status": "pass",
-        "durationMs": 770,
+        "durationMs": 745,
         "file": "scripts/tc.mjs"
       }
     },
@@ -470,7 +471,7 @@
       "result": {
         "id": "API-SUP-10",
         "status": "pass",
-        "durationMs": 381,
+        "durationMs": 374,
         "file": "scripts/tc.mjs"
       }
     },
@@ -488,7 +489,7 @@
       "result": {
         "id": "API-SUP-11",
         "status": "pass",
-        "durationMs": 385,
+        "durationMs": 386,
         "file": "scripts/tc.mjs"
       }
     },
@@ -507,7 +508,7 @@
       "result": {
         "id": "API-SUP-12",
         "status": "pass",
-        "durationMs": 385,
+        "durationMs": 388,
         "file": "scripts/tc.mjs"
       }
     },
@@ -526,7 +527,7 @@
       "result": {
         "id": "API-SUP-13",
         "status": "pass",
-        "durationMs": 9,
+        "durationMs": 7,
         "file": "scripts/tc.mjs"
       }
     },
@@ -544,7 +545,7 @@
       "result": {
         "id": "API-SUP-14",
         "status": "pass",
-        "durationMs": 418,
+        "durationMs": 390,
         "file": "scripts/tc.mjs"
       }
     },
@@ -565,7 +566,7 @@
       "result": {
         "id": "API-SUP-15",
         "status": "pass",
-        "durationMs": 581,
+        "durationMs": 511,
         "file": "scripts/tc.mjs"
       }
     },
@@ -584,7 +585,7 @@
       "result": {
         "id": "API-SUP-16",
         "status": "pass",
-        "durationMs": 12,
+        "durationMs": 7,
         "file": "scripts/tc.mjs"
       }
     },
@@ -602,7 +603,7 @@
       "result": {
         "id": "API-LOG-01",
         "status": "pass",
-        "durationMs": 2268,
+        "durationMs": 1303,
         "file": "scripts/tc.mjs"
       }
     },
@@ -620,7 +621,7 @@
       "result": {
         "id": "API-LOG-02",
         "status": "pass",
-        "durationMs": 130,
+        "durationMs": 72,
         "file": "scripts/tc.mjs"
       }
     },
@@ -639,7 +640,7 @@
       "result": {
         "id": "API-LOG-03",
         "status": "pass",
-        "durationMs": 375,
+        "durationMs": 227,
         "file": "scripts/tc.mjs"
       }
     },
@@ -657,7 +658,7 @@
       "result": {
         "id": "API-LOG-04",
         "status": "pass",
-        "durationMs": 827,
+        "durationMs": 538,
         "file": "scripts/tc.mjs"
       }
     },
@@ -675,7 +676,7 @@
       "result": {
         "id": "API-LOG-05",
         "status": "pass",
-        "durationMs": 580,
+        "durationMs": 366,
         "file": "scripts/tc.mjs"
       }
     },
@@ -693,7 +694,7 @@
       "result": {
         "id": "API-LOG-06",
         "status": "pass",
-        "durationMs": 11,
+        "durationMs": 7,
         "file": "scripts/tc.mjs"
       }
     },
@@ -712,7 +713,7 @@
       "result": {
         "id": "API-LOG-07",
         "status": "pass",
-        "durationMs": 8,
+        "durationMs": 5,
         "file": "scripts/tc.mjs"
       }
     },
@@ -730,7 +731,7 @@
       "result": {
         "id": "API-LOG-08",
         "status": "pass",
-        "durationMs": 447,
+        "durationMs": 209,
         "file": "scripts/tc.mjs"
       }
     },
@@ -748,7 +749,7 @@
       "result": {
         "id": "API-LOG-09",
         "status": "pass",
-        "durationMs": 164,
+        "durationMs": 102,
         "file": "scripts/tc.mjs"
       }
     },
@@ -767,7 +768,7 @@
       "result": {
         "id": "API-LOG-10",
         "status": "pass",
-        "durationMs": 144,
+        "durationMs": 75,
         "file": "scripts/tc.mjs"
       }
     },
@@ -786,7 +787,7 @@
       "result": {
         "id": "API-PWR-01",
         "status": "pass",
-        "durationMs": 6095,
+        "durationMs": 5725,
         "file": "scripts/tc.mjs"
       }
     },
@@ -805,7 +806,7 @@
       "result": {
         "id": "API-PWR-02",
         "status": "pass",
-        "durationMs": 664,
+        "durationMs": 628,
         "file": "scripts/tc.mjs"
       }
     },
@@ -824,7 +825,7 @@
       "result": {
         "id": "API-PWR-03",
         "status": "pass",
-        "durationMs": 3021,
+        "durationMs": 3025,
         "file": "scripts/tc.mjs"
       }
     },
@@ -842,7 +843,7 @@
       "result": {
         "id": "API-PWR-04",
         "status": "pass",
-        "durationMs": 15,
+        "durationMs": 16,
         "file": "scripts/tc.mjs"
       }
     },
@@ -878,7 +879,7 @@
       "result": {
         "id": "API-PWR-06",
         "status": "pass",
-        "durationMs": 12,
+        "durationMs": 11,
         "file": "scripts/tc.mjs"
       }
     },
@@ -896,7 +897,7 @@
       "result": {
         "id": "API-PWR-07",
         "status": "pass",
-        "durationMs": 389,
+        "durationMs": 482,
         "file": "scripts/tc.mjs"
       }
     },
@@ -914,7 +915,7 @@
       "result": {
         "id": "API-PWR-08",
         "status": "pass",
-        "durationMs": 36,
+        "durationMs": 50,
         "file": "scripts/tc.mjs"
       }
     },
@@ -933,7 +934,7 @@
       "result": {
         "id": "API-PWR-09",
         "status": "pass",
-        "durationMs": 412,
+        "durationMs": 414,
         "file": "scripts/tc.mjs"
       }
     },
@@ -953,7 +954,7 @@
       "result": {
         "id": "API-PWR-10",
         "status": "pass",
-        "durationMs": 722,
+        "durationMs": 798,
         "file": "scripts/tc.mjs"
       }
     },
@@ -972,7 +973,7 @@
       "result": {
         "id": "API-PWR-11",
         "status": "pass",
-        "durationMs": 21,
+        "durationMs": 13,
         "file": "scripts/tc.mjs"
       }
     },
@@ -990,7 +991,7 @@
       "result": {
         "id": "API-PWR-12",
         "status": "pass",
-        "durationMs": 148,
+        "durationMs": 153,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1009,7 +1010,7 @@
       "result": {
         "id": "WEB-01",
         "status": "pass",
-        "durationMs": 732,
+        "durationMs": 688,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1027,7 +1028,7 @@
       "result": {
         "id": "WEB-02",
         "status": "pass",
-        "durationMs": 235,
+        "durationMs": 268,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1047,7 +1048,7 @@
       "result": {
         "id": "WEB-03",
         "status": "pass",
-        "durationMs": 127,
+        "durationMs": 126,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1066,7 +1067,7 @@
       "result": {
         "id": "WEB-04",
         "status": "pass",
-        "durationMs": 58,
+        "durationMs": 33,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1084,7 +1085,7 @@
       "result": {
         "id": "WEB-05",
         "status": "pass",
-        "durationMs": 71,
+        "durationMs": 75,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1102,7 +1103,7 @@
       "result": {
         "id": "WEB-06",
         "status": "pass",
-        "durationMs": 77,
+        "durationMs": 104,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1120,7 +1121,7 @@
       "result": {
         "id": "WEB-07",
         "status": "pass",
-        "durationMs": 100,
+        "durationMs": 112,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1138,7 +1139,7 @@
       "result": {
         "id": "WEB-08",
         "status": "pass",
-        "durationMs": 209,
+        "durationMs": 233,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1156,7 +1157,7 @@
       "result": {
         "id": "API-CAT-01",
         "status": "pass",
-        "durationMs": 304,
+        "durationMs": 249,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1174,7 +1175,7 @@
       "result": {
         "id": "API-CAT-02",
         "status": "pass",
-        "durationMs": 38,
+        "durationMs": 40,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1193,7 +1194,7 @@
       "result": {
         "id": "API-CAT-03",
         "status": "pass",
-        "durationMs": 57,
+        "durationMs": 54,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1212,7 +1213,7 @@
       "result": {
         "id": "API-CAT-04",
         "status": "pass",
-        "durationMs": 22,
+        "durationMs": 27,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1230,7 +1231,7 @@
       "result": {
         "id": "API-CAT-05",
         "status": "pass",
-        "durationMs": 8,
+        "durationMs": 10,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1248,7 +1249,7 @@
       "result": {
         "id": "API-CAT-06",
         "status": "pass",
-        "durationMs": 120,
+        "durationMs": 125,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1284,7 +1285,7 @@
       "result": {
         "id": "API-CAT-08",
         "status": "pass",
-        "durationMs": 287,
+        "durationMs": 319,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1302,7 +1303,7 @@
       "result": {
         "id": "WEB-09",
         "status": "pass",
-        "durationMs": 324,
+        "durationMs": 356,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1320,7 +1321,7 @@
       "result": {
         "id": "WEB-10",
         "status": "pass",
-        "durationMs": 289,
+        "durationMs": 328,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1338,7 +1339,7 @@
       "result": {
         "id": "WEB-11",
         "status": "pass",
-        "durationMs": 74,
+        "durationMs": 90,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1356,7 +1357,303 @@
       "result": {
         "id": "WEB-12",
         "status": "pass",
-        "durationMs": 206,
+        "durationMs": 165,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LRN-01",
+      "title": "A guest sees which pages of a course are free previews",
+      "requirements": [
+        "FR-DSC-005"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "GET /learning/courses/<slug>/state without a session, for a free and a paid course.",
+      "expected": "Not signed in, not enrolled, the free flag matches the price, 5 preview pages that are the first 5 lectures, and the first page to resume at.",
+      "suite": "API-LRN",
+      "result": {
+        "id": "API-LRN-01",
+        "status": "pass",
+        "durationMs": 646,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LRN-02",
+      "title": "A guest gets the full content of preview pages only; the rest is locked",
+      "requirements": [
+        "FR-DSC-005"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "GET /learn-player/<slug>/content.js (through the web app) without a session, and run it.",
+      "expected": "Every page is listed; the 5 preview pages keep their content; every other page is a locked notice with no code, solution, hint or quiz, and is listed in QADEMY_SITE.locked.",
+      "suite": "API-LRN",
+      "result": {
+        "id": "API-LRN-02",
+        "status": "pass",
+        "durationMs": 25,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LRN-03",
+      "title": "The player is served without the old gate, and raw content and other files are refused",
+      "requirements": [
+        "FR-DSC-005",
+        "FR-LRN-006"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "GET index.html, css/qademy.css, js/access-gate.js, content/module1.js, a path with .. and a file outside css/, img/ and js/, through /learn-player.",
+      "expected": "index.html loads content.js and qademy-site.js, not access-gate.js or content/*.js, and may only be framed by the site; the stylesheet is served; the rest return 404.",
+      "suite": "API-LRN",
+      "result": {
+        "id": "API-LRN-03",
+        "status": "pass",
+        "durationMs": 55,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LRN-04",
+      "title": "A signed-in learner can enrol in a free course, once",
+      "requirements": [
+        "FR-DSH-001"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "POST /learning/enrollments { slug } for a free course, twice.",
+      "expected": "200 with enrolled: true; one Enrollment row; the course learner count goes up by exactly one.",
+      "suite": "API-LRN",
+      "result": {
+        "id": "API-LRN-04",
+        "status": "pass",
+        "durationMs": 221,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LRN-05",
+      "title": "Enrolling needs a session, a known course and, for now, a free one",
+      "requirements": [
+        "FR-DSH-001",
+        "FR-PAY-001"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "POST /learning/enrollments without a session; for an unknown slug; for a paid course; with a malformed slug.",
+      "expected": "401 NOT_SIGNED_IN, 404 COURSE_NOT_FOUND, 402 PAYMENT_REQUIRED and 400; no enrolment is created.",
+      "suite": "API-LRN",
+      "result": {
+        "id": "API-LRN-05",
+        "status": "pass",
+        "durationMs": 22,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LRN-06",
+      "title": "Opening pages records progress and where to resume",
+      "requirements": [
+        "FR-LRN-004",
+        "FR-DSH-002"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "As an enrolled learner, POST /learn-player/<slug>/progress { pageId } for two lesson pages, then GET the state.",
+      "expected": "Each page is complete, the progress percentage equals completed pages over all pages, and the course resumes at the last page opened.",
+      "suite": "API-LRN",
+      "result": {
+        "id": "API-LRN-06",
+        "status": "pass",
+        "durationMs": 57,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LRN-07",
+      "title": "A quiz page completes only with a passing score, and every score is kept",
+      "requirements": [
+        "FR-LRN-007",
+        "FR-LRN-004"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "POST progress for a quiz page with no score, with a score below its pass mark, then with a passing score.",
+      "expected": "Not complete after the first two, complete after the passing score; two quiz attempts are stored with their scores.",
+      "suite": "API-LRN",
+      "result": {
+        "id": "API-LRN-07",
+        "status": "pass",
+        "durationMs": 75,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LRN-08",
+      "title": "Progress cannot be recorded without enrolment, or for pages and scores that are not valid",
+      "requirements": [
+        "FR-LRN-004"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "POST progress without a session; for a course the learner is not enrolled in; for an unknown page; with a page id of another course; with scorePct 101.",
+      "expected": "401, 403 NOT_ENROLLED, 404 PAGE_NOT_FOUND (twice) and 400; nothing is recorded.",
+      "suite": "API-LRN",
+      "result": {
+        "id": "API-LRN-08",
+        "status": "pass",
+        "durationMs": 51,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LRN-09",
+      "title": "An enrolled learner gets every page, with their completed pages and resume point",
+      "requirements": [
+        "FR-LRN-004",
+        "FR-LRN-006"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "GET content.js through /learn-player with the session of an enrolled learner who has completed pages.",
+      "expected": "No page is locked; QADEMY_SITE says enrolled and lists the completed pages and the page to resume at.",
+      "suite": "API-LRN",
+      "result": {
+        "id": "API-LRN-09",
+        "status": "pass",
+        "durationMs": 27,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LRN-10",
+      "title": "Completing the last page completes the course",
+      "requirements": [
+        "FR-LRN-004"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "Mark every page but one complete in the database, then POST progress for the last one.",
+      "expected": "progressPct is 100 and completedAt is set, on the reply and on the enrolment.",
+      "suite": "API-LRN",
+      "result": {
+        "id": "API-LRN-10",
+        "status": "pass",
+        "durationMs": 89,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LRN-11",
+      "title": "My courses lists enrolments with progress and the page to continue from",
+      "requirements": [
+        "FR-DSH-001",
+        "FR-DSH-002"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "GET /learning/my-courses as an enrolled learner, and without a session.",
+      "expected": "The course with its progress, pages completed out of total, and the last page opened; 401 without a session.",
+      "suite": "API-LRN",
+      "result": {
+        "id": "API-LRN-11",
+        "status": "pass",
+        "durationMs": 15,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LRN-12",
+      "title": "The player is served in the Qademy brand",
+      "requirements": [
+        "FR-LRN-006"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "GET index.html, qademy-brand.css, the logo, favicon and watermark images and a brand font through /learn-player.",
+      "expected": "index.html loads the brand fonts and qademy-brand.css after the package stylesheet and says Qademy, not Qademy.tech; the stylesheet maps the brand palette (teal-600 for the main colour, gray-900 for the player chrome) onto the default theme; the logo and favicon are the brand files and the watermark is built from the brand logo; the font is served; other paths under _brand/ return 404.",
+      "suite": "API-LRN",
+      "result": {
+        "id": "API-LRN-12",
+        "status": "pass",
+        "durationMs": 45,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-13",
+      "title": "A course page offers the right action to guests, and links its preview pages",
+      "requirements": [
+        "FR-DSC-005"
+      ],
+      "level": "Web",
+      "type": "Positive",
+      "steps": "GET a free and a paid course page without a session.",
+      "expected": "Free: \"Log in to enrol for free\" with ?next back to the course; paid: a disabled \"Buy for ₹…\" with a payments-coming-soon note; both: \"Preview the course\" and Preview links to /learn/<slug>?page=<id> for the 5 preview pages.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-13",
+        "status": "pass",
+        "durationMs": 534,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-14",
+      "title": "An enrolled learner sees Continue on the course page and the course in My learning",
+      "requirements": [
+        "FR-DSH-001",
+        "FR-DSH-002"
+      ],
+      "level": "Web",
+      "type": "Positive",
+      "steps": "Enrol a test account, open a page, then GET the course page and /my-learning with its session.",
+      "expected": "The course page shows the progress and \"Continue learning\"; My learning lists the course with its progress and a Continue link to /learn/<slug>?page=<last page>.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-14",
+        "status": "pass",
+        "durationMs": 379,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-15",
+      "title": "The learn page frames the course player and opens the page asked for",
+      "requirements": [
+        "FR-LRN-006"
+      ],
+      "level": "Web",
+      "type": "Positive",
+      "steps": "GET /learn/<slug>, /learn/<slug>?page=<id>, /learn/<slug>?page=<bad id> and /learn/no-such-course.",
+      "expected": "A frame with src /learn-player/<slug>/index.html (with #<id> when a valid page is asked for, none for a bad one) under a bar with the course title; 404 for the unknown course.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-15",
+        "status": "pass",
+        "durationMs": 233,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-16",
+      "title": "Log-in and sign-up keep a same-site ?next= and ignore other sites",
+      "requirements": [
+        "FR-ACC-001",
+        "FR-ACC-004"
+      ],
+      "level": "Web",
+      "type": "Security",
+      "steps": "GET /login?next=/courses/c-essentials-1, /signup?next=/courses/c-essentials-1 and /login?next=//evil.example.",
+      "expected": "The link to the other page carries the same next; a next that leads to another site is dropped.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-16",
+        "status": "pass",
+        "durationMs": 104,
         "file": "scripts/tc.mjs"
       }
     }
@@ -1477,8 +1774,8 @@
       "text": "Guests can watch preview lectures marked as free by the instructor.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Anyone, signed in or not, can open the free preview pages of any course in the player (/learn/<slug>); the rest of the course is replaced by a locked notice before it leaves the server. Preview pages are the first 5 of each course, set in the catalog file; instructors cannot choose them yet (no course builder), and there are no video lectures."
     },
     {
       "id": "FR-DSC-006",
@@ -1522,8 +1819,8 @@
       "text": "The player resumes each lecture from the last watched position.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "The player reopens the last page the learner viewed, on any device (Enrollment.lastLectureId). There are no videos yet, so there is no position within a lecture to resume."
     },
     {
       "id": "FR-LRN-003",
@@ -1531,8 +1828,8 @@
       "text": "A lecture is marked complete automatically at 90% watched, or manually by the learner.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Text and lab pages are complete when opened, and quiz pages when the learner reaches the pass mark. There are no videos yet (no 90%-watched rule) and no button to mark a page complete by hand."
     },
     {
       "id": "FR-LRN-004",
@@ -1540,8 +1837,8 @@
       "text": "The course sidebar shows sections, lectures, durations and completion ticks.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "The player sidebar lists modules, sections and pages with completion ticks taken from the server. It does not show durations; the course page syllabus does."
     },
     {
       "id": "FR-LRN-005",
@@ -1558,8 +1855,8 @@
       "text": "Courses can include text articles as lectures.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Courses are made of text lesson pages (imported from the course packages) shown in the course player."
     },
     {
       "id": "FR-LRN-007",
@@ -1567,8 +1864,8 @@
       "text": "Courses can include quizzes with multiple choice, true/false and fill-in-the-blank questions, with scores and explanations.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Course quizzes and tests have multiple-choice, true/false and fill-in-the-gap questions with scores and explanations, and each score is recorded (QuizAttempt). The score is worked out in the browser, not on the server (see finding F-12)."
     },
     {
       "id": "FR-LRN-008",
@@ -1603,8 +1900,8 @@
       "text": "Courses can include coding exercises with an in-browser editor and automatic test checks.",
       "priority": "Could",
       "phase": "P4",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Code pages and labs have an in-browser editor that runs Python, C, C++ and JavaScript, with hints and sample solutions. There are no automatic test checks of the learner’s code."
     },
     {
       "id": "FR-LRN-012",
@@ -1720,8 +2017,8 @@
       "text": "The dashboard lists enrolled courses with progress percentage.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "The My learning page exists and needs a signed-in user; enrolments and progress are not built."
+      "build": "implemented",
+      "buildNote": "My learning lists the courses the learner is enrolled in with their progress percentage and pages completed (GET /api/learning/my-courses)."
     },
     {
       "id": "FR-DSH-002",
@@ -1729,8 +2026,8 @@
       "text": "A Continue button opens the last lecture the learner watched.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Continue (My learning) and Continue learning (course page) open the last page the learner viewed."
     },
     {
       "id": "FR-DSH-003",
@@ -2524,13 +2821,12 @@
     },
     {
       "id": "F-10",
-      "severity": "Medium",
+      "severity": "Low",
       "requirements": [
-        "FR-DSC-005",
-        "FR-LRN-001"
+        "FR-DSC-005"
       ],
-      "title": "The course packages carry their own sign-in gate, which does not match the site",
-      "detail": "Each package under COURSES_DIR includes js/access-gate.js from an older prototype: it checks a localStorage flag (qademy:signedIn), lets visitors read 5 free pages and then asks for a yearly subscription, linking to /login, /signup and /subscribe. The site uses a server session cookie and the FRD sells courses one by one with instructor-marked free previews. Replace the gate with a check against the API (enrolment and preview lectures) when the course player is built. Until then no lecture is marked as a free preview, so FR-DSC-005 has no tests."
+      "title": "The course packages still carry the old browser-side sign-in gate, which the site no longer uses",
+      "detail": "Each package under COURSES_DIR includes js/access-gate.js, learning-record.js and dashboard-return.js from an older prototype (a localStorage sign-in flag, 5 free pages, then a yearly subscription). The site now serves the player without them: the API removes them from index.html, refuses to serve them, and builds each learner’s content on the server, with pages they may not open replaced by a locked notice (API-LRN-02, API-LRN-03). The files are unused but still in the course repository; remove them there when the packages are next updated."
     },
     {
       "id": "F-11",
@@ -2541,6 +2837,36 @@
       ],
       "title": "Course prices are set in the catalog file, and study times are estimates",
       "detail": "Prices live in packages/db/catalog/programming-languages.json (priceMinor, in paise). Six Python courses cost ₹750 (Python Essentials 1 and 2, PCPP1 File Processing, PCPP1 GUI Programming in Python, Python for Testing 1 and 2); Advanced OOP in Python, PCPP1 Working with RESTful APIs and JavaScript Essentials 1 and 2 cost ₹1,250, and Best Practices and Standardization and Python for Data Analytics 101 cost ₹500; the other five (the C and C++ courses) are free. Payments are not built yet, so no course can be bought. Study times on the course page are worked out by the importer (reading at 180 words a minute, plus time for code, labs and each quiz’s own time limit), not measured. The subtitles in the same file are drafts for review."
+    },
+    {
+      "id": "F-12",
+      "severity": "Medium",
+      "requirements": [
+        "FR-LRN-007",
+        "FR-CRT-001"
+      ],
+      "title": "Quiz scores are worked out in the learner’s browser",
+      "detail": "The packages’ player marks quizzes and tests in the browser, and an enrolled learner’s content includes the correct answers. The site records the score the player reports (POST /learning/player/:slug/progress), so a learner could report a pass without taking a quiz. This is acceptable for progress ticks, but certificates (FR-CRT-001) should not rely on it: before certificates, keep the answers on the server and mark the final test there."
+    },
+    {
+      "id": "F-13",
+      "severity": "Info",
+      "requirements": [
+        "FR-LRN-003",
+        "FR-LRN-011"
+      ],
+      "title": "Labs count as complete when they are opened",
+      "detail": "The player does not check a learner’s lab code against expected results, and reports nothing about it, so a lab page is complete as soon as it is opened, like a text page. Automatic checks (FR-LRN-011) would let labs complete only when solved."
+    },
+    {
+      "id": "F-14",
+      "severity": "Info",
+      "requirements": [
+        "FR-LRN-001",
+        "NFR-005"
+      ],
+      "title": "Python courses load their Python runtime from a public CDN",
+      "detail": "The packages’ player loads Pyodide 0.26.4 from cdn.jsdelivr.net the first time a Python page runs code. If the CDN is slow or blocked (some company networks), Python code pages cannot run. Hosting Pyodide with the site would remove the dependency; a Content-Security-Policy for the player would then not need to allow the CDN."
     }
   ],
   "coverage": [
@@ -2572,7 +2898,8 @@
         "API-LOG-10",
         "WEB-02",
         "WEB-03",
-        "WEB-07"
+        "WEB-07",
+        "WEB-16"
       ],
       "failed": []
     },
@@ -2626,7 +2953,8 @@
         "API-PWR-11",
         "API-PWR-12",
         "WEB-03",
-        "WEB-04"
+        "WEB-04",
+        "WEB-16"
       ],
       "failed": []
     },
@@ -2698,8 +3026,13 @@
     },
     {
       "id": "FR-DSC-005",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "API-LRN-01",
+        "API-LRN-02",
+        "API-LRN-03",
+        "WEB-13"
+      ],
       "failed": []
     },
     {
@@ -2742,8 +3075,14 @@
     },
     {
       "id": "FR-LRN-004",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "API-LRN-06",
+        "API-LRN-07",
+        "API-LRN-08",
+        "API-LRN-09",
+        "API-LRN-10"
+      ],
       "failed": []
     },
     {
@@ -2754,14 +3093,21 @@
     },
     {
       "id": "FR-LRN-006",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass",
+      "cases": [
+        "API-LRN-03",
+        "API-LRN-09",
+        "API-LRN-12",
+        "WEB-15"
+      ],
       "failed": []
     },
     {
       "id": "FR-LRN-007",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "API-LRN-07"
+      ],
       "failed": []
     },
     {
@@ -2862,17 +3208,25 @@
     },
     {
       "id": "FR-DSH-001",
-      "result": "Pass (partial)",
+      "result": "Pass",
       "cases": [
         "WEB-05",
-        "WEB-06"
+        "WEB-06",
+        "API-LRN-04",
+        "API-LRN-05",
+        "API-LRN-11",
+        "WEB-14"
       ],
       "failed": []
     },
     {
       "id": "FR-DSH-002",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass",
+      "cases": [
+        "API-LRN-06",
+        "API-LRN-11",
+        "WEB-14"
+      ],
       "failed": []
     },
     {
@@ -3087,8 +3441,10 @@
     },
     {
       "id": "FR-PAY-001",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "API-LRN-05"
+      ],
       "failed": []
     },
     {

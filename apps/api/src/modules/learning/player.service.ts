@@ -1,0 +1,157 @@
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { extname, isAbsolute, join, relative, resolve } from 'node:path';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { contentScripts, contentVersion, loadCoursePackage, packageDir, packagePages, pageIdOf, prisma, type PackageCourse, type PackagePage } from '@qademy/db';
+import { BRAND_LINKS, brandFileFor } from './player-brand';
+import { PLAYER_BRIDGE } from './player-bridge';
+
+/** A file the player needs: its bytes, type and how long browsers may keep it. */
+export interface PlayerFile {
+  body: string | Buffer;
+  contentType: string;
+  cacheControl: string;
+}
+
+/** Package scripts replaced by the site: the old localStorage sign-in gate and dashboard links. */
+const DROPPED_SCRIPTS = ['js/access-gate.js', 'js/dashboard-return.js', 'js/learning-record.js'];
+/** Folders of a package that are served as they are. content/ is never served: content.js is built per learner. */
+const STATIC_DIRS = new Set(['css', 'img', 'js']);
+const TYPES: Record<string, string> = {
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.woff2': 'font/woff2',
+  '.json': 'application/json; charset=utf-8',
+};
+const PRIVATE = 'private, no-store';
+const STATIC_CACHE = 'public, max-age=3600';
+
+/** Who is asking for a course's content: everything for an enrolled learner, otherwise only the preview pages. */
+export interface ContentAccess {
+  enrolled: boolean;
+  free: boolean;
+  previewPageIds: string[];
+  completedPageIds: string[];
+  resumePageId: string | null;
+}
+
+/**
+ * Serves a course package's own player (index.html, js/, css/, img/) under /api/learning/player/:slug/,
+ * with the package's old browser-side gate removed and two files added:
+ *  - content.js: the course for this learner. Pages they may not open are replaced by a short "locked" page,
+ *    so the full lesson text, code and quiz answers never reach someone who isn't enrolled.
+ *  - qademy-site.js: the bridge that reports progress to the API and talks to the /learn page around the player.
+ */
+@Injectable()
+export class PlayerService {
+  private cache = new Map<string, { version: number; course: PackageCourse }>();
+
+  /** The package folder of a published course, or 404. */
+  async locate(slug: string): Promise<{ courseId: string; slug: string; title: string; dir: string; priceMinor: number }> {
+    const course = await prisma.course.findFirst({
+      where: { slug, status: 'PUBLISHED' },
+      select: { id: true, slug: true, title: true, contentPath: true, priceMinor: true },
+    });
+    const dir = course?.contentPath ? packageDir(course.contentPath) : null;
+    if (!course || !dir) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no course player at this address.' });
+    return { courseId: course.id, slug: course.slug, title: course.title, dir, priceMinor: course.priceMinor };
+  }
+
+  /** The package's course, re-read only when its content files change. */
+  private course(dir: string): PackageCourse {
+    const version = contentVersion(dir);
+    const hit = this.cache.get(dir);
+    if (hit && hit.version === version) return hit.course;
+    const course = loadCoursePackage(dir);
+    this.cache.set(dir, { version, course });
+    return course;
+  }
+
+  /** index.html without the old gate, loading content.js and the bridge instead of the content files. */
+  indexHtml(dir: string): PlayerFile {
+    let html = readFileSync(join(dir, 'index.html'), 'utf8');
+    for (const src of DROPPED_SCRIPTS) html = html.replace(new RegExp(`[ \\t]*<script src="${src}"></script>\\r?\\n?`), '');
+    const scripts = contentScripts(html);
+    let first = true;
+    for (const src of scripts) {
+      html = html.replace(new RegExp(`<script[^>]*\\ssrc="${src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*></script>\\r?\\n?`), () => {
+        const out = first ? '<script src="content.js"></script>\n' : '';
+        first = false;
+        return out;
+      });
+    }
+    const playerTag = '<script src="js/player.js"></script>';
+    if (!scripts.length || !html.includes(playerTag)) throw new NotFoundException({ code: 'PLAYER_NOT_FOUND', message: 'This course package has no player.' });
+    html = html.replace(playerTag, `<script src="qademy-site.js"></script>\n${playerTag}`);
+    // The brand is "Qademy" (the packages still say Qademy.tech in the title and the logo's alt text).
+    html = html.replace(/Qademy\.tech/g, 'Qademy');
+    // The brand layer goes after the package's own stylesheet, so it wins.
+    const sheet = /<link rel="stylesheet" href="css\/qademy\.css">/.exec(html);
+    html = sheet ? html.replace(sheet[0], `${sheet[0]}\n${BRAND_LINKS}`) : html.replace('</head>', `${BRAND_LINKS}\n</head>`);
+    return { body: html, contentType: 'text/html; charset=utf-8', cacheControl: PRIVATE };
+  }
+
+  /** content.js for this learner: the course, with pages they may not open replaced by a locked notice. */
+  contentJs(dir: string, slug: string, access: ContentAccess, priceLabel: string): PlayerFile {
+    const course = structuredClone(this.course(dir));
+    const open = access.enrolled ? null : new Set(access.previewPageIds);
+    const pages = packagePages(course);
+    const locked: string[] = [];
+    for (const { page, mi, si, pi } of pages) {
+      const id = pageIdOf(page, mi, si, pi);
+      page.id = id;
+      if (open && !open.has(id)) {
+        locked.push(id);
+        lockPage(page, slug, pages.length, access.free, priceLabel);
+      }
+    }
+    const site = {
+      slug,
+      enrolled: access.enrolled,
+      free: access.free,
+      locked,
+      completed: access.completedPageIds,
+      resume: access.resumePageId,
+      courseUrl: `/courses/${slug}`,
+    };
+    const body = `window.QADEMY = ${JSON.stringify(course)};\nwindow.QADEMY_SITE = ${JSON.stringify(site)};\n`;
+    return { body, contentType: TYPES['.js'], cacheControl: PRIVATE };
+  }
+
+  bridgeJs(): PlayerFile {
+    return { body: PLAYER_BRIDGE, contentType: TYPES['.js'], cacheControl: PRIVATE };
+  }
+
+  /** A brand file (stylesheet, logos, watermark, fonts), else a file from the package's css/, img/ or js/ folder, or 404. */
+  staticFile(dir: string, path: string): PlayerFile {
+    const brand = brandFileFor(path);
+    if (brand) return { ...brand, cacheControl: STATIC_CACHE };
+    const parts = path.split('/').filter(Boolean);
+    const notFound = () => new NotFoundException({ code: 'FILE_NOT_FOUND', message: 'There is no such file in this course.' });
+    if (!parts.length || !STATIC_DIRS.has(parts[0]) || parts.some((p) => p === '..' || p.includes('\\'))) throw notFound();
+    const rel = parts.join('/');
+    if (DROPPED_SCRIPTS.includes(rel)) throw notFound();
+    const file = resolve(dir, rel);
+    const inside = relative(dir, file);
+    if (inside.startsWith('..') || isAbsolute(inside) || !existsSync(file) || !statSync(file).isFile()) throw notFound();
+    const contentType = TYPES[extname(file).toLowerCase()];
+    if (!contentType) throw notFound();
+    return { body: readFileSync(file), contentType, cacheControl: STATIC_CACHE };
+  }
+}
+
+const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+/** Replace a page's content with a short notice; its title stays so the contents list still shows the whole course. */
+function lockPage(page: PackagePage, slug: string, totalPages: number, free: boolean, priceLabel: string) {
+  const how = free
+    ? `Enrol for free to open all ${totalPages} pages and keep track of your progress.`
+    : `Buy the course (${escapeHtml(priceLabel)}) to open all ${totalPages} pages and keep track of your progress.`;
+  for (const key of Object.keys(page)) if (key !== 'id' && key !== 'title') delete page[key];
+  page.html =
+    `<div class="callout lock-note"><div><p><b>This page is part of the full course.</b> ${how}</p>` +
+    `<p><a href="/courses/${escapeHtml(slug)}" target="_top">Go to the course page</a></p></div></div>` +
+    `<p>The first pages of the course are free to read, so you can try it before you enrol.</p>`;
+}

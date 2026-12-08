@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AuthErrorCode, failedPasswordRules, PasswordErrorCode } from '@qademy/shared';
 import { ApiError, apiPost } from '@/lib/api';
+import { afterAuthDestination } from '@/lib/next-path';
 import { ArrowRightIcon, CheckIcon, EyeIcon, EyeOffIcon } from '../icons';
 import { ErrorText, inputBase, OrDivider, PasswordRulesList, primaryButton, SocialButtons, StatusNote } from './form-parts';
 
@@ -216,7 +217,7 @@ export function SignupWizard() {
       setFinished(true);
       setStatus(`Welcome to Qademy, ${data.firstName.trim()}! Your account is ready. Taking you to My learning…`);
       // Full navigation so the header shows the new session.
-      setTimeout(() => window.location.assign('/my-learning'), 1200);
+      setTimeout(() => window.location.assign(afterAuthDestination()), 1200);
     } catch (err) {
       const code = err instanceof ApiError ? err.body.code : undefined;
       /** Go back to `step`, marking it (and any listed steps) as not done; other finished steps stay finished. */

@@ -40,6 +40,8 @@ export interface CourseSummary {
 }
 
 export interface LectureOutline {
+  /** The page's id in the course player (/learn/<slug>?page=<pageId>). */
+  pageId: string;
   title: string;
   /** The package's own heading this lecture sits under, e.g. "1.2 Your first program". */
   topic: string | null;

@@ -1,5 +1,5 @@
 {
-  "$comment": "Catalog details for the course packages under COURSES_DIR that the packages themselves do not hold. The importer (npm run import:courses -w @qademy/db) takes the title, description, outcomes, syllabus and counts from each package, and these fields from here. Keys are package folders relative to COURSES_DIR. formerSlugs lists a course's old web addresses: the importer moves an existing course from one of them to slug, keeping its rows. priceMinor is in paise (0 = free). Subtitles are drafts for review.",
+  "$comment": "Catalog details for the course packages under COURSES_DIR that the packages themselves do not hold. The importer (npm run import:courses -w @qademy/db) takes the title, description, outcomes, syllabus and counts from each package, and these fields from here. Keys are package folders relative to COURSES_DIR. formerSlugs lists a course's old web addresses: the importer moves an existing course from one of them to slug, keeping its rows. priceMinor is in paise (0 = free). previewPages is how many pages at the start of a course anyone can open without enrolling (a course can set its own). Subtitles are drafts for review.",
   "category": { "name": "Programming languages", "slug": "programming-languages" },
   "subcategories": [
     { "name": "Python", "slug": "python" },
@@ -16,6 +16,7 @@
   "defaults": {
     "priceMinor": 0,
     "currency": "INR",
+    "previewPages": 5,
     "requirements": ["A computer with an up-to-date Chrome, Edge or Firefox. Code runs in the browser, so there is nothing to install."]
   },
   "courses": {

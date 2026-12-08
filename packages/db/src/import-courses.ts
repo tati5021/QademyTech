@@ -12,14 +12,15 @@
  * Re-running is safe: courses are matched by slug and sections/lectures by a stable key ("<slug>/<id in the package>"),
  * so rows are updated in place (progress stays attached) and rows that left the package are removed.
  *
- * Packages are JavaScript that registers the course in window.QADEMY. Their content files are run in a separate
- * vm context with no require, process or file access. They are our own course files; vm is not a security boundary,
- * so never point this at packages from an untrusted source.
+ * The first defaults.previewPages pages of each course (5) become free previews (FR-DSC-005), and each quiz page gets
+ * a Quiz row with its pass mark, so the API can track completion.
+ *
+ * Packages are read with loadCoursePackage (course-package.ts): never point this at packages from an untrusted source.
  */
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import vm from 'node:vm';
 import type { CourseLevel, LectureType, Prisma } from '@prisma/client';
+import { loadCoursePackage, pageIdOf, type PackageCourse, type PackagePage } from './course-package';
 import { prisma } from './index';
 
 // ------------------------------------------------------------------------------------------------ catalog file
@@ -34,49 +35,16 @@ interface CatalogEntry {
   priceMinor?: number;
   /** Old slugs of this course: an existing course under one of them is moved to `slug`, keeping its rows. */
   formerSlugs?: string[];
+  /** Overrides defaults.previewPages for this course. */
+  previewPages?: number;
 }
 interface CatalogFile {
   category: { name: string; slug: string };
   subcategories: { name: string; slug: string }[];
   instructor: { email: string; name: string; headline: string; bio: string };
-  defaults: { priceMinor: number; currency: string; requirements: string[] };
+  /** previewPages: how many pages at the start of each course anyone can open without enrolling (FR-DSC-005). */
+  defaults: { priceMinor: number; currency: string; requirements: string[]; previewPages: number };
   courses: Record<string, CatalogEntry>;
-}
-
-// ------------------------------------------------------------------------------------------------ package format
-
-interface PackagePage {
-  id?: string;
-  title: string;
-  html?: string;
-  code?: unknown;
-  lab?: boolean;
-  type?: string;
-  quiz?: { kind?: string; minutes?: number; questions?: unknown[] };
-}
-interface PackageModule {
-  id?: string;
-  title: string;
-  sections: { title: string; pages: PackagePage[] }[];
-}
-interface PackageCourse {
-  title: string;
-  language?: string;
-  modules: PackageModule[];
-}
-
-/** Run a package's content files (in index.html order) in an empty context and return its window.QADEMY. */
-function loadPackage(dir: string): PackageCourse {
-  const index = readFileSync(join(dir, 'index.html'), 'utf8');
-  const files = [...index.matchAll(/<script[^>]*\ssrc="(content\/[^"]+\.js)"/g)].map((m) => m[1]);
-  if (!files.length) throw new Error('index.html loads no content/*.js files');
-  const context: Record<string, unknown> = { console: { log() {}, warn() {}, error() {} } };
-  context.window = context;
-  vm.createContext(context);
-  for (const file of files) vm.runInContext(readFileSync(join(dir, file), 'utf8'), context, { filename: file, timeout: 5000 });
-  const course = context.QADEMY as PackageCourse | undefined;
-  if (!course?.title || !Array.isArray(course.modules)) throw new Error('the content files did not define window.QADEMY with a title and modules');
-  return course;
 }
 
 // ------------------------------------------------------------------------------------------------ text helpers
@@ -177,7 +145,7 @@ async function main() {
       continue;
     }
     try {
-      prepared.push({ path, entry, pkg: loadPackage(dir), updatedAt: contentUpdatedAt(dir) });
+      prepared.push({ path, entry, pkg: loadCoursePackage(dir), updatedAt: contentUpdatedAt(dir) });
     } catch (err) {
       problems.push(`${path}: ${(err as Error).message}`);
     }
@@ -257,6 +225,7 @@ async function main() {
       categoryId,
     };
 
+    const previewPages = entry.previewPages ?? catalog.defaults.previewPages ?? 0;
     await prisma.$transaction(
       async (tx) => {
         const existing = await tx.course.findUnique({ where: { slug: entry.slug }, select: { publishedAt: true } });
@@ -279,10 +248,25 @@ async function main() {
           let position = 0;
           for (const [si, part] of module.sections.entries()) {
             for (const [pi, page] of part.pages.entries()) {
-              const key = `${entry.slug}/${page.id ?? `${mi + 1}-${si + 1}-${pi + 1}`}`;
+              const key = `${entry.slug}/${pageIdOf(page, mi, si, pi)}`;
               lectureKeys.push(key);
-              const fields = { sectionId: section.id, title: page.title, topic: part.title, type: lectureType(page), position: position++, durationSeconds: minutesFor(page) * 60 };
-              await tx.lecture.upsert({ where: { sourceKey: key }, update: fields, create: { ...fields, sourceKey: key } });
+              const fields = {
+                sectionId: section.id,
+                title: page.title,
+                topic: part.title,
+                type: lectureType(page),
+                position: position++,
+                durationSeconds: minutesFor(page) * 60,
+                isFreePreview: lectureKeys.length <= previewPages,
+              };
+              const lecture = await tx.lecture.upsert({ where: { sourceKey: key }, update: fields, create: { ...fields, sourceKey: key } });
+              // A quiz's pass mark, so the API can tell when a learner has passed it.
+              if (page.quiz) {
+                const passPct = page.quiz.pass ?? 70;
+                await tx.quiz.upsert({ where: { lectureId: lecture.id }, update: { passPct }, create: { lectureId: lecture.id, passPct } });
+              } else {
+                await tx.quiz.deleteMany({ where: { lectureId: lecture.id } });
+              }
             }
           }
         }

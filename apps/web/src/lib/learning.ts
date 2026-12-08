@@ -1,0 +1,25 @@
+/** Server-side reads of the learning API for the signed-in learner (the session cookie is passed along). */
+import { cookies } from 'next/headers';
+import { SESSION_COOKIE, type CourseLearningState, type MyCourse } from '@qademy/shared';
+
+const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
+
+async function get<T>(path: string): Promise<T | null> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  try {
+    const res = await fetch(`${API_URL}${path}`, {
+      headers: token ? { cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` } : {},
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null; // API down: callers show the guest view
+  }
+}
+
+/** Enrolment and progress for one course (a guest's view when signed out); null if the course isn't there. */
+export const getCourseState = (slug: string) => get<CourseLearningState>(`/learning/courses/${encodeURIComponent(slug)}/state`);
+
+/** The signed-in learner's courses, or null when signed out or the API is down. */
+export const getMyCourses = () => get<MyCourse[]>('/learning/my-courses');

@@ -5,6 +5,8 @@ import { COURSE_LEVEL_LABEL, type CourseDetail, type LectureOutline } from '@qad
 import { CatalogCourseCard, RatingOrNew } from '@/components/catalog/catalog-course-card';
 import { LanguageThumb, levelBars } from '@/components/catalog/language-thumb';
 import { CheckIcon } from '@/components/icons';
+import { CourseActions } from '@/components/learning/course-actions';
+import { getCourseState } from '@/lib/learning';
 import { CatalogUnavailable, formatCoursePrice, formatDuration, formatHours, formatMonth, getCourse, plural } from '@/lib/catalog';
 
 type Params = Promise<{ slug: string }>;
@@ -36,6 +38,8 @@ export default async function CoursePage({ params }: { params: Params }) {
     );
   }
 
+  const state = await getCourseState(course.slug);
+  const previews = new Set(state?.enrolled ? [] : (state?.previewPageIds ?? []));
   const { stats } = course;
   const updated = formatMonth(course.updatedAt);
   const sub = course.categoryPath.at(-1);
@@ -89,17 +93,9 @@ export default async function CoursePage({ params }: { params: Params }) {
           </div>
           <div className="p-5">
             <p className="text-h2 font-bold">{formatCoursePrice(course.priceMinor, course.currency)}</p>
-            <button
-              type="button"
-              disabled
-              aria-describedby="enrol-note"
-              className="mt-4 w-full cursor-not-allowed rounded-md bg-primary px-4 py-3 text-button text-on-primary opacity-60"
-            >
-              Start learning
-            </button>
-            <p id="enrol-note" className="mt-2 text-caption text-text-secondary">
-              Enrolment opens when the course player launches. The syllabus below shows everything the course covers.
-            </p>
+            <div className="mt-4">
+              <CourseActions slug={course.slug} state={state} priceLabel={formatCoursePrice(course.priceMinor, course.currency)} />
+            </div>
             {stats && (
               <>
                 <h2 className="mt-5 text-label">This course includes</h2>
@@ -141,7 +137,7 @@ export default async function CoursePage({ params }: { params: Params }) {
             </section>
           )}
 
-          <Syllabus course={course} />
+          <Syllabus course={course} previews={previews} />
 
           {course.requirements.length > 0 && (
             <section aria-labelledby="requirements">
@@ -233,7 +229,7 @@ const TYPE_STYLE: Record<LectureOutline['type'], string> = {
 };
 
 /** Course content: one collapsible block per module, its pages grouped under the package's own headings. */
-function Syllabus({ course }: { course: CourseDetail }) {
+function Syllabus({ course, previews }: { course: CourseDetail; previews: Set<string> }) {
   const pages = course.sections.reduce((n, s) => n + s.lectures.length, 0);
   const seconds = course.sections.reduce((n, s) => n + s.durationSeconds, 0);
   return (
@@ -272,7 +268,14 @@ function Syllabus({ course }: { course: CourseDetail }) {
                         <li key={li} className="flex items-center justify-between gap-4 py-1.5 text-body-sm">
                           <span className="flex min-w-0 items-center gap-3">
                             <span className={`w-12 shrink-0 rounded-sm px-1.5 py-0.5 text-center text-caption ${TYPE_STYLE[l.type]}`}>{TYPE_LABEL[l.type]}</span>
-                            <span className="min-w-0">{l.title}</span>
+                            {previews.has(l.pageId) ? (
+                              <Link href={`/learn/${course.slug}?page=${encodeURIComponent(l.pageId)}`} className="min-w-0 text-primary underline underline-offset-3">
+                                {l.title}
+                              </Link>
+                            ) : (
+                              <span className="min-w-0">{l.title}</span>
+                            )}
+                            {previews.has(l.pageId) && <span className="shrink-0 rounded-sm bg-teal-50 px-1.5 py-0.5 text-caption font-semibold text-teal-800">Preview</span>}
                           </span>
                           <span className="shrink-0 text-caption text-text-secondary">{formatDuration(l.durationSeconds)}</span>
                         </li>

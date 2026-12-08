@@ -52,4 +52,6 @@ but only part of it is built, **Fail** when any of its cases fail, and **Not tes
 - Catalog tests (`e2e/5-catalog.test.mjs`) need the imported courses: run `npm run import:courses -w @qademy/db` once.
   API-CAT-03 unpublishes one course for a moment and publishes it again. API-CAT-08 compares each course with its
   package and is skipped when `COURSES_DIR` is not set.
+- Learning tests (`e2e/6-learning.test.mjs`) enrol a `tb-` test account in two free C courses and record progress.
+  Clean-up deletes its enrolments, page progress and quiz attempts, and resets the courses' learner counts.
 - Instead of waiting out time limits (code expiry, the 60-second resend wait), tests move timestamps back in the database.

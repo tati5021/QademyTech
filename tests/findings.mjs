@@ -72,14 +72,14 @@ export const findings = [
       'Check both on staging before launch.',
   },
   {
-    id: 'F-10', severity: 'Medium', requirements: ['FR-DSC-005', 'FR-LRN-001'],
-    title: 'The course packages carry their own sign-in gate, which does not match the site',
+    id: 'F-10', severity: 'Low', requirements: ['FR-DSC-005'],
+    title: 'The course packages still carry the old browser-side sign-in gate, which the site no longer uses',
     detail:
-      'Each package under COURSES_DIR includes js/access-gate.js from an older prototype: it checks a localStorage flag ' +
-      '(qademy:signedIn), lets visitors read 5 free pages and then asks for a yearly subscription, linking to /login, /signup ' +
-      'and /subscribe. The site uses a server session cookie and the FRD sells courses one by one with instructor-marked free ' +
-      'previews. Replace the gate with a check against the API (enrolment and preview lectures) when the course player is built. ' +
-      'Until then no lecture is marked as a free preview, so FR-DSC-005 has no tests.',
+      'Each package under COURSES_DIR includes js/access-gate.js, learning-record.js and dashboard-return.js from an older ' +
+      'prototype (a localStorage sign-in flag, 5 free pages, then a yearly subscription). The site now serves the player ' +
+      'without them: the API removes them from index.html, refuses to serve them, and builds each learner’s content on the ' +
+      'server, with pages they may not open replaced by a locked notice (API-LRN-02, API-LRN-03). The files are unused but ' +
+      'still in the course repository; remove them there when the packages are next updated.',
   },
   {
     id: 'F-11', severity: 'Info', requirements: ['FR-DSC-004', 'FR-PAY-001'],
@@ -91,5 +91,30 @@ export const findings = [
       'other five (the C and C++ courses) are free. Payments are not built yet, so no course can be bought. Study times on the course page are ' +
       'worked out by the importer (reading at 180 words a minute, plus time for code, labs and each quiz’s own time limit), ' +
       'not measured. The subtitles in the same file are drafts for review.',
+  },
+  {
+    id: 'F-12', severity: 'Medium', requirements: ['FR-LRN-007', 'FR-CRT-001'],
+    title: 'Quiz scores are worked out in the learner’s browser',
+    detail:
+      'The packages’ player marks quizzes and tests in the browser, and an enrolled learner’s content includes the correct ' +
+      'answers. The site records the score the player reports (POST /learning/player/:slug/progress), so a learner could ' +
+      'report a pass without taking a quiz. This is acceptable for progress ticks, but certificates (FR-CRT-001) should not ' +
+      'rely on it: before certificates, keep the answers on the server and mark the final test there.',
+  },
+  {
+    id: 'F-13', severity: 'Info', requirements: ['FR-LRN-003', 'FR-LRN-011'],
+    title: 'Labs count as complete when they are opened',
+    detail:
+      'The player does not check a learner’s lab code against expected results, and reports nothing about it, so a lab page ' +
+      'is complete as soon as it is opened, like a text page. Automatic checks (FR-LRN-011) would let labs complete only ' +
+      'when solved.',
+  },
+  {
+    id: 'F-14', severity: 'Info', requirements: ['FR-LRN-001', 'NFR-005'],
+    title: 'Python courses load their Python runtime from a public CDN',
+    detail:
+      'The packages’ player loads Pyodide 0.26.4 from cdn.jsdelivr.net the first time a Python page runs code. If the CDN ' +
+      'is slow or blocked (some company networks), Python code pages cannot run. Hosting Pyodide with the site would remove ' +
+      'the dependency; a Content-Security-Policy for the player would then not need to allow the CDN.',
   },
 ];

@@ -10,6 +10,6 @@ import { SignupService } from './signup.service';
   imports: [NotificationsModule],
   controllers: [AuthController],
   providers: [AuthService, PasswordResetService, SignupService, SessionService],
-  exports: [AuthService],
+  exports: [AuthService, SessionService],
 })
 export class AuthModule {}

@@ -1,0 +1,93 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import logo from '@qademy/brand/logos/qademy-logo.svg';
+import type { CourseLearningState, PlayerMessage } from '@qademy/shared';
+import { EnrolButton } from './enrol-button';
+
+const barButton = 'inline-flex h-9 items-center rounded-md px-3 text-body-sm font-semibold transition-colors';
+
+/**
+ * The bar above the course player and the player's frame. The player (same origin, under /learn-player) reports the page
+ * it shows and the course progress with postMessage; the bar keeps ?page= in the address so a reload or a shared link
+ * opens the same page.
+ */
+export function PlayerFrame({ slug, title, src, state, priceLabel }: { slug: string; title: string; src: string; state: CourseLearningState; priceLabel: string }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [pct, setPct] = useState(state.progressPct);
+  const [done, setDone] = useState(!!state.completedAt);
+
+  useEffect(() => {
+    const onMessage = (e: MessageEvent<PlayerMessage>) => {
+      if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow || !e.data || typeof e.data !== 'object') return;
+      if (e.data.type === 'qademy:progress') {
+        setPct(e.data.progressPct);
+        setDone(!!e.data.completedAt);
+      } else if (e.data.type === 'qademy:page') {
+        const url = new URL(window.location.href);
+        url.searchParams.set('page', e.data.pageId);
+        window.history.replaceState(window.history.state, '', url);
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
+  return (
+    <>
+      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-bg px-3 md:px-4">
+        <Link href="/" aria-label="Qademy home" className="shrink-0">
+          <Image src={logo} alt="Qademy" className="h-6 w-auto" priority />
+        </Link>
+        <span aria-hidden="true" className="h-6 w-px bg-border" />
+        <Link href={`/courses/${slug}`} className="min-w-0 truncate font-display text-card-title hover:underline hover:underline-offset-3" title="Course page">
+          {title}
+        </Link>
+
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          {state.enrolled ? (
+            <>
+              <div className="hidden items-center gap-2 sm:flex" aria-live="polite">
+                <div className="h-2 w-28 overflow-hidden rounded-full bg-bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Course progress">
+                  <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${pct}%` }} />
+                </div>
+                <span className="text-caption text-text-secondary">{done ? 'Completed' : `${pct}% complete`}</span>
+              </div>
+              <Link href="/my-learning" className={`${barButton} text-text hover:bg-bg-muted`}>
+                My learning
+              </Link>
+            </>
+          ) : (
+            <>
+              <span className="hidden rounded-sm bg-amber-100 px-2 py-0.5 text-caption font-bold text-amber-900 sm:inline">Preview</span>
+              {state.free && state.signedIn ? (
+                <EnrolButton slug={slug} className="!px-3 !py-2 text-body-sm">
+                  Enrol for free
+                </EnrolButton>
+              ) : state.free ? (
+                <Link href={`/login?next=${encodeURIComponent(`/courses/${slug}`)}`} className={`${barButton} bg-primary text-on-primary hover:bg-primary-hover`}>
+                  Log in to enrol
+                </Link>
+              ) : (
+                <Link href={`/courses/${slug}`} className={`${barButton} bg-primary text-on-primary hover:bg-primary-hover`}>
+                  Buy for {priceLabel}
+                </Link>
+              )}
+            </>
+          )}
+        </div>
+      </header>
+      {/* Remounted when enrolment changes, so the player reloads with the full course. */}
+      <iframe
+        key={state.enrolled ? 'enrolled' : 'preview'}
+        ref={frame}
+        src={src}
+        title={`${title}: course player`}
+        className="block w-full flex-1 border-0"
+        allow="clipboard-write; fullscreen"
+      />
+    </>
+  );
+}

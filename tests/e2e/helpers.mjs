@@ -168,9 +168,27 @@ export const clearSignupCodes = (email) => prisma.emailVerification.deleteMany({
 
 /** Delete every account, sign-up code and email the test bed created. */
 export async function cleanUp() {
-  await prisma.user.deleteMany({ where: { email: { startsWith: TEST_PREFIX, endsWith: '@qademy.test' } } });
+  const testUsers = { email: { startsWith: TEST_PREFIX, endsWith: '@qademy.test' } };
+  await removeLearning(testUsers);
+  await prisma.user.deleteMany({ where: testUsers });
   await prisma.emailVerification.deleteMany({ where: { email: { startsWith: TEST_PREFIX, endsWith: '@qademy.test' } } });
   await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${TEST_PREFIX}`)}`, { method: 'DELETE' }).catch(() => undefined);
+}
+
+/**
+ * Delete the enrolments, page progress and quiz attempts of the users matching `where`, and put the affected courses'
+ * learner counts back to the real number of enrolments.
+ */
+export async function removeLearning(where) {
+  const ids = (await prisma.user.findMany({ where, select: { id: true } })).map((u) => u.id);
+  if (!ids.length) return;
+  const courseIds = [...new Set((await prisma.enrollment.findMany({ where: { userId: { in: ids } }, select: { courseId: true } })).map((e) => e.courseId))];
+  await prisma.quizAttempt.deleteMany({ where: { userId: { in: ids } } });
+  await prisma.lectureProgress.deleteMany({ where: { userId: { in: ids } } });
+  await prisma.enrollment.deleteMany({ where: { userId: { in: ids } } });
+  for (const id of courseIds) {
+    await prisma.course.update({ where: { id }, data: { enrollmentCount: await prisma.enrollment.count({ where: { courseId: id } }) } });
+  }
 }
 
 /** Fail fast, with a clear message, when the stack is not running. */

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import { AuthErrorCode } from '@qademy/shared';
 import { ApiError, apiPost } from '@/lib/api';
+import { afterAuthDestination } from '@/lib/next-path';
 import { ArrowRightIcon, EyeIcon, EyeOffIcon } from '../icons';
 import { ErrorText, inputBase, OrDivider, SocialButtons, StatusNote, textLink } from './form-parts';
 
@@ -22,11 +23,7 @@ const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
 const fullButton =
   'flex h-12 w-full items-center justify-between rounded-md bg-primary px-4 text-button text-on-primary transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70';
 
-/** Where to go after logging in: `?next=` if it's a path on this site, otherwise My learning. */
-function destination() {
-  const next = new URLSearchParams(window.location.search).get('next');
-  return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/my-learning';
-}
+const destination = afterAuthDestination;
 
 export function LoginForm() {
   const uid = useId();

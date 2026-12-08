@@ -116,8 +116,8 @@
       "text": "Guests can watch preview lectures marked as free by the instructor.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Anyone, signed in or not, can open the free preview pages of any course in the player (/learn/<slug>); the rest of the course is replaced by a locked notice before it leaves the server. Preview pages are the first 5 of each course, set in the catalog file; instructors cannot choose them yet (no course builder), and there are no video lectures."
     },
     {
       "id": "FR-DSC-006",
@@ -161,8 +161,8 @@
       "text": "The player resumes each lecture from the last watched position.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "The player reopens the last page the learner viewed, on any device (Enrollment.lastLectureId). There are no videos yet, so there is no position within a lecture to resume."
     },
     {
       "id": "FR-LRN-003",
@@ -170,8 +170,8 @@
       "text": "A lecture is marked complete automatically at 90% watched, or manually by the learner.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Text and lab pages are complete when opened, and quiz pages when the learner reaches the pass mark. There are no videos yet (no 90%-watched rule) and no button to mark a page complete by hand."
     },
     {
       "id": "FR-LRN-004",
@@ -179,8 +179,8 @@
       "text": "The course sidebar shows sections, lectures, durations and completion ticks.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "The player sidebar lists modules, sections and pages with completion ticks taken from the server. It does not show durations; the course page syllabus does."
     },
     {
       "id": "FR-LRN-005",
@@ -197,8 +197,8 @@
       "text": "Courses can include text articles as lectures.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Courses are made of text lesson pages (imported from the course packages) shown in the course player."
     },
     {
       "id": "FR-LRN-007",
@@ -206,8 +206,8 @@
       "text": "Courses can include quizzes with multiple choice, true/false and fill-in-the-blank questions, with scores and explanations.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Course quizzes and tests have multiple-choice, true/false and fill-in-the-gap questions with scores and explanations, and each score is recorded (QuizAttempt). The score is worked out in the browser, not on the server (see finding F-12)."
     },
     {
       "id": "FR-LRN-008",
@@ -242,8 +242,8 @@
       "text": "Courses can include coding exercises with an in-browser editor and automatic test checks.",
       "priority": "Could",
       "phase": "P4",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Code pages and labs have an in-browser editor that runs Python, C, C++ and JavaScript, with hints and sample solutions. There are no automatic test checks of the learner’s code."
     },
     {
       "id": "FR-LRN-012",
@@ -359,8 +359,8 @@
       "text": "The dashboard lists enrolled courses with progress percentage.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "The My learning page exists and needs a signed-in user; enrolments and progress are not built."
+      "build": "implemented",
+      "buildNote": "My learning lists the courses the learner is enrolled in with their progress percentage and pages completed (GET /api/learning/my-courses)."
     },
     {
       "id": "FR-DSH-002",
@@ -368,8 +368,8 @@
       "text": "A Continue button opens the last lecture the learner watched.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Continue (My learning) and Continue learning (course page) open the last page the learner viewed."
     },
     {
       "id": "FR-DSH-003",

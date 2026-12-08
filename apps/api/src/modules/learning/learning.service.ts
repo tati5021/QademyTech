@@ -1,8 +1,165 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import { prisma } from '@qademy/db';
+import type { CourseLearningState, MyCourse, ProgressReply, SessionUser } from '@qademy/shared';
+
+const courseNotFound = () => new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no published course at this address.' });
+
+/** A lecture's page id inside its course: its source key without the "<course slug>/" prefix. */
+const pageIdOf = (sourceKey: string | null, slug: string) => (sourceKey?.startsWith(`${slug}/`) ? sourceKey.slice(slug.length + 1) : null);
 
 /**
- * Player progress, completion, resources, notes, quizzes, My Learning.
- * Requirements: FR-LRN-001..013, FR-DSH-001..005 (see docs/ and the FRD).
+ * Enrolment, course progress and My learning.
+ * Requirements: FR-DSC-005 (previews), FR-LRN-004 (completion ticks), FR-LRN-006 (articles), FR-LRN-007 (quiz scores),
+ * FR-DSH-001 (enrolled courses with progress), FR-DSH-002 (Continue opens the last page).
+ *
+ * A page counts as complete when the learner opens it; a quiz page when they score at least its pass mark.
+ * The course is complete when every page is.
  */
 @Injectable()
-export class LearningService {}
+export class LearningService {
+  private async publishedCourse(slug: string) {
+    const course = await prisma.course.findFirst({ where: { slug, status: 'PUBLISHED' }, select: { id: true, slug: true, title: true, priceMinor: true, currency: true } });
+    if (!course) throw courseNotFound();
+    return course;
+  }
+
+  /** The course's lectures in syllabus order, with their page ids. */
+  private async lectures(courseId: string, slug: string) {
+    const rows = await prisma.lecture.findMany({
+      where: { section: { courseId } },
+      orderBy: [{ section: { position: 'asc' } }, { position: 'asc' }],
+      select: { id: true, title: true, sourceKey: true, isFreePreview: true },
+    });
+    return rows.map((r) => ({ ...r, pageId: pageIdOf(r.sourceKey, slug) ?? r.id }));
+  }
+
+  private enrollment(userId: string, courseId: string) {
+    return prisma.enrollment.findUnique({ where: { userId_courseId: { userId, courseId } } });
+  }
+
+  /** What this learner (or a guest) can do with the course, and where they are in it. */
+  async state(user: SessionUser | null, slug: string): Promise<CourseLearningState> {
+    const course = await this.publishedCourse(slug);
+    const lectures = await this.lectures(course.id, slug);
+    const enrollment = user ? await this.enrollment(user.id, course.id) : null;
+    const previewPageIds = lectures.filter((l) => l.isFreePreview).map((l) => l.pageId);
+    let completedPageIds: string[] = [];
+    let resume = lectures[0]?.pageId ?? null;
+    if (enrollment) {
+      const done = await prisma.lectureProgress.findMany({
+        where: { userId: user!.id, completedAt: { not: null }, lecture: { section: { courseId: course.id } } },
+        select: { lectureId: true },
+      });
+      const doneIds = new Set(done.map((d) => d.lectureId));
+      completedPageIds = lectures.filter((l) => doneIds.has(l.id)).map((l) => l.pageId);
+      resume = lectures.find((l) => l.id === enrollment.lastLectureId)?.pageId ?? resume;
+    }
+    return {
+      signedIn: !!user,
+      enrolled: !!enrollment,
+      free: course.priceMinor === 0,
+      progressPct: enrollment ? Math.round(enrollment.progressPct) : 0,
+      resumePageId: resume,
+      completedPageIds,
+      previewPageIds,
+      completedAt: enrollment?.completedAt?.toISOString() ?? null,
+    };
+  }
+
+  /** Enrol in a free course (paid courses need payment, which is not built yet). Enrolling again changes nothing. */
+  async enroll(user: SessionUser, slug: string): Promise<CourseLearningState> {
+    const course = await this.publishedCourse(slug);
+    if (course.priceMinor > 0) {
+      throw new HttpException(
+        { code: 'PAYMENT_REQUIRED', message: 'This course has to be bought before you can enrol. Payments are coming soon.' },
+        HttpStatus.PAYMENT_REQUIRED,
+      );
+    }
+    const existing = await this.enrollment(user.id, course.id);
+    if (!existing) {
+      await prisma.$transaction([
+        prisma.enrollment.create({ data: { userId: user.id, courseId: course.id } }),
+        prisma.course.update({ where: { id: course.id }, data: { enrollmentCount: { increment: 1 } } }),
+      ]);
+    } else if (existing.archivedAt) {
+      await prisma.enrollment.update({ where: { id: existing.id }, data: { archivedAt: null } });
+    }
+    return this.state(user, slug);
+  }
+
+  /** Record that an enrolled learner opened a page, or scored on a quiz page; returns the course progress. */
+  async recordProgress(user: SessionUser, slug: string, pageId: string, scorePct?: number): Promise<ProgressReply> {
+    const course = await this.publishedCourse(slug);
+    const enrollment = await this.enrollment(user.id, course.id);
+    if (!enrollment) throw new ForbiddenException({ code: 'NOT_ENROLLED', message: 'Enrol in this course to keep track of your progress.' });
+    const lecture = await prisma.lecture.findUnique({
+      where: { sourceKey: `${slug}/${pageId}` },
+      select: { id: true, section: { select: { courseId: true } }, quiz: { select: { id: true, passPct: true } } },
+    });
+    if (!lecture || lecture.section.courseId !== course.id) throw new NotFoundException({ code: 'PAGE_NOT_FOUND', message: 'This course has no such page.' });
+
+    let completes = !lecture.quiz; // lessons and labs complete when opened
+    if (lecture.quiz && scorePct !== undefined) {
+      await prisma.quizAttempt.create({ data: { quizId: lecture.quiz.id, userId: user.id, scorePct, answers: { source: 'player' } } });
+      completes = scorePct >= lecture.quiz.passPct;
+    }
+    const existing = await prisma.lectureProgress.findUnique({ where: { userId_lectureId: { userId: user.id, lectureId: lecture.id } } });
+    const completedAt = existing?.completedAt ?? (completes ? new Date() : null);
+    await prisma.lectureProgress.upsert({
+      where: { userId_lectureId: { userId: user.id, lectureId: lecture.id } },
+      update: { completedAt },
+      create: { userId: user.id, lectureId: lecture.id, completedAt },
+    });
+
+    const [total, done] = await Promise.all([
+      prisma.lecture.count({ where: { section: { courseId: course.id } } }),
+      prisma.lectureProgress.count({ where: { userId: user.id, completedAt: { not: null }, lecture: { section: { courseId: course.id } } } }),
+    ]);
+    const progressPct = total ? Math.round((1000 * done) / total) / 10 : 0;
+    const courseDoneAt = enrollment.completedAt ?? (total > 0 && done >= total ? new Date() : null);
+    await prisma.enrollment.update({ where: { id: enrollment.id }, data: { lastLectureId: lecture.id, progressPct, completedAt: courseDoneAt } });
+    return { progressPct: Math.round(progressPct), pageCompleted: !!completedAt, completedAt: courseDoneAt?.toISOString() ?? null };
+  }
+
+  /** The learner's courses, most recently used first. */
+  async myCourses(user: SessionUser): Promise<MyCourse[]> {
+    const enrollments = await prisma.enrollment.findMany({
+      where: { userId: user.id, archivedAt: null, course: { status: 'PUBLISHED' } },
+      select: {
+        createdAt: true,
+        progressPct: true,
+        completedAt: true,
+        lastLectureId: true,
+        course: { select: { id: true, slug: true, title: true, subtitle: true, category: { select: { slug: true, name: true } } } },
+      },
+    });
+    const list = await Promise.all(
+      enrollments.map(async (e): Promise<MyCourse> => {
+        const { course } = e;
+        const lectures = await this.lectures(course.id, course.slug);
+        const progress = await prisma.lectureProgress.findMany({
+          where: { userId: user.id, lecture: { section: { courseId: course.id } } },
+          select: { completedAt: true, updatedAt: true },
+        });
+        const resume = lectures.find((l) => l.id === e.lastLectureId) ?? lectures[0] ?? null;
+        const lastActive = progress.reduce<Date | null>((d, p) => (!d || p.updatedAt > d ? p.updatedAt : d), null);
+        return {
+          slug: course.slug,
+          title: course.title,
+          subtitle: course.subtitle,
+          category: course.category,
+          progressPct: Math.round(e.progressPct),
+          pagesTotal: lectures.length,
+          pagesCompleted: progress.filter((p) => p.completedAt).length,
+          resumePageId: resume?.pageId ?? null,
+          resumePageTitle: resume?.title ?? null,
+          enrolledAt: e.createdAt.toISOString(),
+          lastActiveAt: lastActive?.toISOString() ?? null,
+          completedAt: e.completedAt?.toISOString() ?? null,
+        };
+      }),
+    );
+    const at = (c: MyCourse) => Date.parse(c.lastActiveAt ?? c.enrolledAt);
+    return list.sort((a, b) => at(b) - at(a));
+  }
+}

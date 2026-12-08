@@ -126,7 +126,7 @@ export class CatalogService {
           orderBy: { position: 'asc' },
           select: {
             title: true,
-            lectures: { orderBy: { position: 'asc' }, select: { title: true, topic: true, type: true, durationSeconds: true, isFreePreview: true } },
+            lectures: { orderBy: { position: 'asc' }, select: { id: true, sourceKey: true, title: true, topic: true, type: true, durationSeconds: true, isFreePreview: true } },
           },
         },
       },
@@ -155,7 +155,10 @@ export class CatalogService {
       sections: row.sections.map((s) => ({
         title: s.title,
         durationSeconds: s.lectures.reduce((n, l) => n + l.durationSeconds, 0),
-        lectures: s.lectures,
+        lectures: s.lectures.map(({ id, sourceKey, ...l }) => ({
+          ...l,
+          pageId: sourceKey?.startsWith(`${slug}/`) ? sourceKey.slice(slug.length + 1) : id,
+        })),
       })),
       prerequisites: prerequisiteSlugs.map((p) => prerequisites.find((c) => c.slug === p)).filter((c): c is { slug: string; title: string } => !!c),
       related: relatedRows.map(toSummary),

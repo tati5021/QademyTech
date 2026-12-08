@@ -1,0 +1,88 @@
+/**
+ * Reading published course packages (Qademy Lesson Player format): a folder with index.html, content/*.js that
+ * registers the course in window.QADEMY, and the player's own js/, css/ and img/ folders.
+ * Used by the importer (import-courses.ts) and by the API, which serves the player (apps/api learning module).
+ *
+ * The content files are run in a separate vm context with no require, process or file access. They are our own
+ * course files; vm is not a security boundary, so never point this at packages from an untrusted source.
+ */
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { isAbsolute, join, relative, resolve } from 'node:path';
+import vm from 'node:vm';
+
+export interface PackageQuiz {
+  kind?: string;
+  minutes?: number;
+  pass?: number;
+  intro?: string;
+  questions?: unknown[];
+}
+export interface PackagePage {
+  id?: string;
+  title: string;
+  html?: string;
+  code?: unknown;
+  lab?: boolean;
+  type?: string;
+  quiz?: PackageQuiz;
+  [key: string]: unknown;
+}
+export interface PackageModule {
+  id?: string;
+  title: string;
+  short?: string;
+  sections: { title: string; pages: PackagePage[] }[];
+}
+export interface PackageCourse {
+  title: string;
+  brand?: string;
+  language?: string;
+  modules: PackageModule[];
+}
+
+/** The content scripts index.html loads, in order (e.g. content/course.js, content/module1.js, …). */
+export function contentScripts(indexHtml: string): string[] {
+  return [...indexHtml.matchAll(/<script[^>]*\ssrc="(content\/[^"]+\.js)"/g)].map((m) => m[1]);
+}
+
+/** Run a package's content files in an empty context and return its course as plain data (helper functions dropped). */
+export function loadCoursePackage(dir: string): PackageCourse {
+  const index = readFileSync(join(dir, 'index.html'), 'utf8');
+  const files = contentScripts(index);
+  if (!files.length) throw new Error('index.html loads no content/*.js files');
+  const context: Record<string, unknown> = { console: { log() {}, warn() {}, error() {} } };
+  context.window = context;
+  vm.createContext(context);
+  for (const file of files) vm.runInContext(readFileSync(join(dir, file), 'utf8'), context, { filename: file, timeout: 5000 });
+  const course = context.QADEMY as PackageCourse | undefined;
+  if (!course?.title || !Array.isArray(course.modules)) throw new Error('the content files did not define window.QADEMY with a title and modules');
+  // A JSON round trip leaves plain objects of this realm, without the authoring helpers (R, X, WEB, …).
+  return JSON.parse(JSON.stringify(course)) as PackageCourse;
+}
+
+/** Every page in order, with its module and section. */
+export function packagePages(course: PackageCourse) {
+  return course.modules.flatMap((module, mi) =>
+    module.sections.flatMap((section, si) => section.pages.map((page, pi) => ({ page, module, section, mi, si, pi }))),
+  );
+}
+
+/** A page's stable id inside its course: the package's own id, or its position when it has none. */
+export const pageIdOf = (page: PackagePage, mi: number, si: number, pi: number) => page.id ?? `${mi + 1}-${si + 1}-${pi + 1}`;
+
+/** The folder of a course package, from COURSES_DIR and the course's contentPath; null if it isn't there. */
+export function packageDir(contentPath: string, coursesDir = process.env.COURSES_DIR): string | null {
+  if (!coursesDir) return null;
+  const root = resolve(coursesDir);
+  const dir = resolve(root, contentPath);
+  const rel = relative(root, dir);
+  if (rel.startsWith('..') || isAbsolute(rel)) return null;
+  return existsSync(join(dir, 'index.html')) ? dir : null;
+}
+
+/** Newest modification time (ms) of index.html and the content files: changes when the course is edited. */
+export function contentVersion(dir: string): number {
+  const index = join(dir, 'index.html');
+  const files = contentScripts(readFileSync(index, 'utf8')).map((f) => join(dir, f));
+  return Math.max(statSync(index).mtimeMs, ...files.filter(existsSync).map((f) => statSync(f).mtimeMs));
+}

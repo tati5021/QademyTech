@@ -17,6 +17,7 @@ export const suites = {
   'API-LOG': 'Log-in, sessions and log-out (API)',
   'API-PWR': 'Forgot and reset password (API)',
   'API-CAT': 'Course catalog and course pages (API)',
+  'API-LRN': 'Enrolment, course player and progress (API)',
   WEB: 'Web pages (server-rendered)',
 };
 
@@ -461,6 +462,104 @@ export const testCases = [
     level: 'Web', type: 'Positive',
     steps: 'GET /courses?q=testing and /courses?q=zzzz-no-match.',
     expected: 'The first is headed with the search and links to both Python for Testing courses; the second says no courses match and links back to all courses.',
+  },
+
+  // ------------------------------------------------------------------ enrolment, player and progress (apps/api learning module)
+  {
+    id: 'API-LRN-01', title: 'A guest sees which pages of a course are free previews', requirements: ['FR-DSC-005'],
+    level: 'API', type: 'Positive',
+    steps: 'GET /learning/courses/<slug>/state without a session, for a free and a paid course.',
+    expected: 'Not signed in, not enrolled, the free flag matches the price, 5 preview pages that are the first 5 lectures, and the first page to resume at.',
+  },
+  {
+    id: 'API-LRN-02', title: 'A guest gets the full content of preview pages only; the rest is locked', requirements: ['FR-DSC-005'],
+    level: 'API', type: 'Security',
+    steps: 'GET /learn-player/<slug>/content.js (through the web app) without a session, and run it.',
+    expected: 'Every page is listed; the 5 preview pages keep their content; every other page is a locked notice with no code, solution, hint or quiz, and is listed in QADEMY_SITE.locked.',
+  },
+  {
+    id: 'API-LRN-03', title: 'The player is served without the old gate, and raw content and other files are refused', requirements: ['FR-DSC-005', 'FR-LRN-006'],
+    level: 'API', type: 'Security',
+    steps: 'GET index.html, css/qademy.css, js/access-gate.js, content/module1.js, a path with .. and a file outside css/, img/ and js/, through /learn-player.',
+    expected: 'index.html loads content.js and qademy-site.js, not access-gate.js or content/*.js, and may only be framed by the site; the stylesheet is served; the rest return 404.',
+  },
+  {
+    id: 'API-LRN-04', title: 'A signed-in learner can enrol in a free course, once', requirements: ['FR-DSH-001'],
+    level: 'API', type: 'Positive',
+    steps: 'POST /learning/enrollments { slug } for a free course, twice.',
+    expected: '200 with enrolled: true; one Enrollment row; the course learner count goes up by exactly one.',
+  },
+  {
+    id: 'API-LRN-05', title: 'Enrolling needs a session, a known course and, for now, a free one', requirements: ['FR-DSH-001', 'FR-PAY-001'],
+    level: 'API', type: 'Negative',
+    steps: 'POST /learning/enrollments without a session; for an unknown slug; for a paid course; with a malformed slug.',
+    expected: '401 NOT_SIGNED_IN, 404 COURSE_NOT_FOUND, 402 PAYMENT_REQUIRED and 400; no enrolment is created.',
+  },
+  {
+    id: 'API-LRN-06', title: 'Opening pages records progress and where to resume', requirements: ['FR-LRN-004', 'FR-DSH-002'],
+    level: 'API', type: 'Positive',
+    steps: 'As an enrolled learner, POST /learn-player/<slug>/progress { pageId } for two lesson pages, then GET the state.',
+    expected: 'Each page is complete, the progress percentage equals completed pages over all pages, and the course resumes at the last page opened.',
+  },
+  {
+    id: 'API-LRN-07', title: 'A quiz page completes only with a passing score, and every score is kept', requirements: ['FR-LRN-007', 'FR-LRN-004'],
+    level: 'API', type: 'Positive',
+    steps: 'POST progress for a quiz page with no score, with a score below its pass mark, then with a passing score.',
+    expected: 'Not complete after the first two, complete after the passing score; two quiz attempts are stored with their scores.',
+  },
+  {
+    id: 'API-LRN-08', title: 'Progress cannot be recorded without enrolment, or for pages and scores that are not valid', requirements: ['FR-LRN-004'],
+    level: 'API', type: 'Security',
+    steps: 'POST progress without a session; for a course the learner is not enrolled in; for an unknown page; with a page id of another course; with scorePct 101.',
+    expected: '401, 403 NOT_ENROLLED, 404 PAGE_NOT_FOUND (twice) and 400; nothing is recorded.',
+  },
+  {
+    id: 'API-LRN-09', title: 'An enrolled learner gets every page, with their completed pages and resume point', requirements: ['FR-LRN-004', 'FR-LRN-006'],
+    level: 'API', type: 'Positive',
+    steps: 'GET content.js through /learn-player with the session of an enrolled learner who has completed pages.',
+    expected: 'No page is locked; QADEMY_SITE says enrolled and lists the completed pages and the page to resume at.',
+  },
+  {
+    id: 'API-LRN-10', title: 'Completing the last page completes the course', requirements: ['FR-LRN-004'],
+    level: 'API', type: 'Positive',
+    steps: 'Mark every page but one complete in the database, then POST progress for the last one.',
+    expected: 'progressPct is 100 and completedAt is set, on the reply and on the enrolment.',
+  },
+  {
+    id: 'API-LRN-11', title: 'My courses lists enrolments with progress and the page to continue from', requirements: ['FR-DSH-001', 'FR-DSH-002'],
+    level: 'API', type: 'Positive',
+    steps: 'GET /learning/my-courses as an enrolled learner, and without a session.',
+    expected: 'The course with its progress, pages completed out of total, and the last page opened; 401 without a session.',
+  },
+  {
+    id: 'API-LRN-12', title: 'The player is served in the Qademy brand', requirements: ['FR-LRN-006'],
+    level: 'API', type: 'Positive',
+    steps: 'GET index.html, qademy-brand.css, the logo, favicon and watermark images and a brand font through /learn-player.',
+    expected: 'index.html loads the brand fonts and qademy-brand.css after the package stylesheet and says Qademy, not Qademy.tech; the stylesheet maps the brand palette (teal-600 for the main colour, gray-900 for the player chrome) onto the default theme; the logo and favicon are the brand files and the watermark is built from the brand logo; the font is served; other paths under _brand/ return 404.',
+  },
+  {
+    id: 'WEB-13', title: 'A course page offers the right action to guests, and links its preview pages', requirements: ['FR-DSC-005'],
+    level: 'Web', type: 'Positive',
+    steps: 'GET a free and a paid course page without a session.',
+    expected: 'Free: "Log in to enrol for free" with ?next back to the course; paid: a disabled "Buy for ₹…" with a payments-coming-soon note; both: "Preview the course" and Preview links to /learn/<slug>?page=<id> for the 5 preview pages.',
+  },
+  {
+    id: 'WEB-14', title: 'An enrolled learner sees Continue on the course page and the course in My learning', requirements: ['FR-DSH-001', 'FR-DSH-002'],
+    level: 'Web', type: 'Positive',
+    steps: 'Enrol a test account, open a page, then GET the course page and /my-learning with its session.',
+    expected: 'The course page shows the progress and "Continue learning"; My learning lists the course with its progress and a Continue link to /learn/<slug>?page=<last page>.',
+  },
+  {
+    id: 'WEB-15', title: 'The learn page frames the course player and opens the page asked for', requirements: ['FR-LRN-006'],
+    level: 'Web', type: 'Positive',
+    steps: 'GET /learn/<slug>, /learn/<slug>?page=<id>, /learn/<slug>?page=<bad id> and /learn/no-such-course.',
+    expected: 'A frame with src /learn-player/<slug>/index.html (with #<id> when a valid page is asked for, none for a bad one) under a bar with the course title; 404 for the unknown course.',
+  },
+  {
+    id: 'WEB-16', title: 'Log-in and sign-up keep a same-site ?next= and ignore other sites', requirements: ['FR-ACC-001', 'FR-ACC-004'],
+    level: 'Web', type: 'Security',
+    steps: 'GET /login?next=/courses/c-essentials-1, /signup?next=/courses/c-essentials-1 and /login?next=//evil.example.',
+    expected: 'The link to the other page carries the same next; a next that leads to another site is dropped.',
   },
 ];
 

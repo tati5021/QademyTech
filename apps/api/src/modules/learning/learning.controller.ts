@@ -1,12 +1,100 @@
-import { Controller, Get } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, NotFoundException, Param, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
+import type { SessionUser } from '@qademy/shared';
+import { SessionService, type HttpRequest } from '../auth/session.service';
+import { EnrollDto, isCourseSlug, ProgressDto } from './learning.dto';
 import { LearningService } from './learning.service';
+import { PlayerService, type PlayerFile } from './player.service';
 
+/** The parts of an Express response the player routes use. */
+interface FileResponse {
+  setHeader(name: string, value: string): void;
+  send(body: string | Buffer): void;
+}
+
+const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+
+/**
+ * Enrolment, progress, My learning and the course player.
+ * The player routes are reached through the web app (next.config rewrites /learn-player/* to /api/learning/player/*),
+ * so the player, its bridge and the session cookie are all on the site's own origin.
+ */
 @Controller('learning')
 export class LearningController {
-  constructor(private readonly learningService: LearningService) {}
+  constructor(
+    private readonly learning: LearningService,
+    private readonly player: PlayerService,
+    private readonly sessions: SessionService,
+  ) {}
 
   @Get('status')
   status() {
-    return { module: 'learning', ready: false };
+    return { module: 'learning', ready: true };
+  }
+
+  private async requireUser(req: HttpRequest): Promise<SessionUser> {
+    const user = await this.sessions.current(req);
+    if (!user) throw new UnauthorizedException({ code: 'NOT_SIGNED_IN', message: 'Log in to continue.' });
+    return user;
+  }
+
+  private slug(slug: string) {
+    if (!isCourseSlug(slug)) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no published course at this address.' });
+    return slug;
+  }
+
+  /** GET /api/learning/my-courses: the learner's enrolled courses with progress (FR-DSH-001, FR-DSH-002). */
+  @Get('my-courses')
+  async myCourses(@Req() req: HttpRequest) {
+    return this.learning.myCourses(await this.requireUser(req));
+  }
+
+  /** GET /api/learning/courses/:slug/state: enrolment, progress and preview pages; guests get the preview view. */
+  @Get('courses/:slug/state')
+  async state(@Param('slug') slug: string, @Req() req: HttpRequest) {
+    return this.learning.state(await this.sessions.current(req), this.slug(slug));
+  }
+
+  /** POST /api/learning/enrollments { slug }: enrol in a free course (402 for a paid one). */
+  @Post('enrollments')
+  @HttpCode(HttpStatus.OK)
+  async enroll(@Body() body: EnrollDto, @Req() req: HttpRequest) {
+    return this.learning.enroll(await this.requireUser(req), body.slug);
+  }
+
+  /** POST /api/learning/player/:slug/progress { pageId, scorePct? }: sent by the player for enrolled learners. */
+  @Post('player/:slug/progress')
+  @HttpCode(HttpStatus.OK)
+  async progress(@Param('slug') slug: string, @Body() body: ProgressDto, @Req() req: HttpRequest) {
+    return this.learning.recordProgress(await this.requireUser(req), this.slug(slug), body.pageId, body.scorePct);
+  }
+
+  /** GET /api/learning/player/:slug/<file>: the course player (index.html, content.js, qademy-site.js, css/, img/, js/). */
+  @Get('player/:slug/*path')
+  async playerFile(@Param('slug') slug: string, @Param('path') path: string | string[], @Req() req: HttpRequest, @Res() res: FileResponse) {
+    const course = await this.player.locate(this.slug(slug));
+    const file = Array.isArray(path) ? path.join('/') : path;
+    let out: PlayerFile;
+    if (file === 'index.html') out = this.player.indexHtml(course.dir);
+    else if (file === 'qademy-site.js') out = this.player.bridgeJs();
+    else if (file === 'content.js') {
+      const state = await this.learning.state(await this.sessions.current(req), course.slug);
+      out = this.player.contentJs(course.dir, course.slug, {
+        enrolled: state.enrolled,
+        free: state.free,
+        previewPageIds: state.previewPageIds,
+        completedPageIds: state.completedPageIds,
+        resumePageId: state.resumePageId,
+      }, inr.format(course.priceMinor / 100));
+    } else out = this.player.staticFile(course.dir, file);
+
+    res.setHeader('Content-Type', out.contentType);
+    res.setHeader('Cache-Control', out.cacheControl);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (file === 'index.html') {
+      // Only the site itself may show the player in a frame.
+      res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+      res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
+    }
+    res.send(out.body);
   }
 }
