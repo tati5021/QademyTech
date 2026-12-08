@@ -1,10 +1,33 @@
+import Link from 'next/link';
+import { SignupWizard } from '@/components/auth/signup-wizard';
+import { SignupIllustration } from '@/components/auth/signup-illustration';
+
 export const metadata = { title: 'Sign up' };
 
 export default function SignupPage() {
   return (
-    <section className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
-      <h1 className="font-display text-h1">Sign up</h1>
-      <p className="mt-2 text-body-lg text-text-secondary">To build: Account creation (FR-ACC-001).</p>
-    </section>
+    <div className="grid flex-1 lg:grid-cols-2">
+      {/* Form side: on the right from lg up */}
+      <section className="bg-bg-subtle px-4 py-10 md:px-12 md:py-14 lg:order-2">
+        <div className="mx-auto w-full max-w-[520px]">
+          <h1 className="font-display text-h2 md:text-h1">Create your Qademy account</h1>
+          <p className="mt-2 text-body text-text-secondary">
+            Already have an account?{' '}
+            <Link href="/login" className="font-bold text-primary underline underline-offset-2 hover:text-primary-hover">
+              Log in
+            </Link>
+          </p>
+          <div className="mt-10">
+            <SignupWizard />
+          </div>
+          <p className="mt-12 text-caption text-text-secondary">© {new Date().getFullYear()} Qademy. All rights reserved.</p>
+        </div>
+      </section>
+
+      {/* Illustration side: on the left, hidden on small screens */}
+      <aside className="hidden items-center justify-center bg-bg px-12 py-14 lg:order-1 lg:flex">
+        <SignupIllustration className="h-auto w-full max-w-[560px]" />
+      </aside>
+    </div>
   );
 }

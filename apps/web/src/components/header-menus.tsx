@@ -3,11 +3,9 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { businessMenu, exploreCategories, exploreGoals, teachCard, type MenuNode } from '@/content/navigation';
+import { headerIconItem, headerItem } from './header-styles';
 import { CartIcon, ChevronRightIcon } from './icons';
 
-/** Shared trigger style; matches the header's other links. `data-open` keeps the highlight while the menu shows. */
-export const headerItem =
-  'h-10 shrink-0 items-center rounded-md px-3 text-body-sm text-text transition-colors hover:bg-teal-100 hover:text-teal-800 focus-visible:bg-teal-100 focus-visible:text-teal-800 data-[open=true]:bg-teal-100 data-[open=true]:text-teal-800';
 
 const CLOSE_DELAY = 150;
 const HOVER_INTENT = 120;
@@ -247,12 +245,12 @@ export function TeachMenu() {
   );
 }
 
-export function CartMenu({ className }: { className: string }) {
+export function CartMenu() {
   const { open, close, rootProps } = useHoverMenu();
   const id = useId();
   return (
     <div className="relative" {...rootProps}>
-      <Link href="/cart" data-menu-trigger data-open={open} aria-expanded={open} aria-controls={id} className={className} aria-label="Cart">
+      <Link href="/cart" data-menu-trigger data-open={open} aria-expanded={open} aria-controls={id} className={headerIconItem} aria-label="Cart">
         <CartIcon />
       </Link>
       <Panel open={open} id={id} align="right">

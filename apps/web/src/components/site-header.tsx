@@ -1,12 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import logo from '@qademy/brand/logos/qademy-logo.svg';
-import { BusinessMenu, CartMenu, ExploreMenu, headerItem, TeachMenu } from './header-menus';
+import { BusinessMenu, CartMenu, ExploreMenu, TeachMenu } from './header-menus';
+import { headerIconItem as iconButton, headerItem } from './header-styles';
 import { GlobeIcon, SearchIcon } from './icons';
 
 const button = 'h-10 items-center rounded-md px-4 text-button transition-colors';
-const iconButton =
-  'grid size-10 shrink-0 place-items-center rounded-md text-text transition-colors hover:bg-teal-100 hover:text-teal-800 focus-visible:bg-teal-100 data-[open=true]:bg-teal-100 data-[open=true]:text-teal-800';
 
 export function SiteHeader() {
   return (
@@ -42,7 +41,7 @@ export function SiteHeader() {
           <Link href="/courses" className={`${iconButton} md:hidden`} aria-label="Search courses">
             <SearchIcon />
           </Link>
-          <CartMenu className={iconButton} />
+          <CartMenu />
           <Link href="/login" className={`${button} ml-1 hidden border border-text text-text hover:bg-bg-muted sm:inline-flex`}>
             Log in
           </Link>
