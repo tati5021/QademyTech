@@ -100,7 +100,7 @@ export function CourseActions({
           ? 'Payments are not available right now. Please try again later.'
           : gateway === 'SANDBOX'
             ? 'Test mode: no real payment is taken.'
-            : 'Pay securely with UPI, cards, net banking or wallets through Razorpay. One payment, yours to keep.'}
+            : 'Pay securely through Razorpay with UPI (Google Pay, PhonePe, Paytm, BHIM), credit or debit card, or net banking. One payment, yours to keep.'}
         {previews > 0 && ` You can read the first ${previews} pages for free first.`}
       </p>
       {!state?.signedIn && gateway && (

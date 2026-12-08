@@ -1,4 +1,5 @@
-import { IsIn, IsString, Matches } from 'class-validator';
+import { IsIn, IsString, Matches, ValidateIf } from 'class-validator';
+import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS } from '@qademy/shared';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ID = /^[A-Za-z0-9_]{1,64}$/;
@@ -37,4 +38,21 @@ export class SandboxDto {
 
   @IsIn(['paid', 'failed'])
   outcome!: 'paid' | 'failed';
+
+  /** How the test payment is made (Pay only): UPI with an app, a credit or debit card, or net banking with a bank. */
+  @ValidateIf((o: SandboxDto) => o.outcome === 'paid')
+  @IsIn(['upi', 'card', 'netbanking'])
+  method?: 'upi' | 'card' | 'netbanking';
+
+  @ValidateIf((o: SandboxDto) => o.outcome === 'paid' && o.method === 'upi')
+  @IsIn(UPI_APPS.map((a) => a.id))
+  upiApp?: (typeof UPI_APPS)[number]['id'];
+
+  @ValidateIf((o: SandboxDto) => o.outcome === 'paid' && o.method === 'card')
+  @IsIn(CARD_TYPES.map((c) => c.id))
+  cardType?: (typeof CARD_TYPES)[number]['id'];
+
+  @ValidateIf((o: SandboxDto) => o.outcome === 'paid' && o.method === 'netbanking')
+  @IsIn(NETBANKING_BANKS.map((b) => b.code))
+  bank?: (typeof NETBANKING_BANKS)[number]['code'];
 }

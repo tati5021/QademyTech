@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 // The API's compiled payment helpers (built by npm run build, which CI runs before the tests).
-import { checkoutGateway, isValidPaymentSignature, isValidWebhookSignature } from '../../apps/api/dist/modules/commerce/razorpay.js';
+import { checkoutGateway, describePayment, isValidPaymentSignature, isValidWebhookSignature } from '../../apps/api/dist/modules/commerce/razorpay.js';
 import { tc } from '../scripts/tc.mjs';
 
 // Made-up values for these tests; they are not real Razorpay keys.
@@ -48,4 +48,24 @@ tc('UT-PAY-02', () => {
     [{ PAYMENTS_GATEWAY: ' Razorpay ', ...keys }, 'RAZORPAY'],
   ];
   for (const [env, expected] of cases) assert.equal(checkoutGateway(env), expected, JSON.stringify(env));
+});
+
+tc('UT-PAY-03', () => {
+  const cases = [
+    [{ method: 'upi' }, 'upi', 'UPI'],
+    [{ method: 'card', card: { network: 'Visa', type: 'credit', last4: '1111' } }, 'card', 'Visa credit card ending 1111'],
+    [{ method: 'card', card: { network: 'RuPay', type: 'debit', last4: '4321' } }, 'card', 'RuPay debit card ending 4321'],
+    [{ method: 'card', card: null }, 'card', 'Card'],
+    [{ method: 'card', card: { network: 'Visa', type: 'weird', last4: '12ab' } }, 'card', 'Visa card'],
+    [{ method: 'emi', card: { network: 'MasterCard', type: 'credit', last4: '5555' } }, 'card', 'MasterCard credit card ending 5555 (EMI)'],
+    [{ method: 'netbanking', bank: 'HDFC' }, 'netbanking', 'Net banking (HDFC Bank)'],
+    [{ method: 'netbanking', bank: 'SBIN' }, 'netbanking', 'Net banking (State Bank of India)'],
+    [{ method: 'netbanking', bank: 'XYZB' }, 'netbanking', 'Net banking (XYZB)'],
+    [{ method: 'netbanking' }, 'netbanking', 'Net banking'],
+    [{ method: 'wallet', wallet: 'paytm' }, 'wallet', 'Paytm wallet'],
+    [{ method: 'wallet', wallet: 'newwallet' }, 'wallet', 'Newwallet wallet'],
+    [{ method: 'paylater' }, 'paylater', 'Paylater'],
+    [{}, null, null],
+  ];
+  for (const [payment, method, detail] of cases) assert.deepEqual(describePayment(payment), { method, detail }, JSON.stringify(payment));
 });

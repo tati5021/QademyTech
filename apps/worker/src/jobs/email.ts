@@ -116,6 +116,7 @@ Qademy`,
     const invoice = String(d.invoiceNumber ?? '');
     const paidOn = d.paidAt ? new Date(String(d.paidAt)).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     const total = String(d.total ?? '');
+    const paidWith = d.paidWith ? String(d.paidWith) : '';
     const learnUrl = String(d.learnUrl);
     const ordersUrl = String(d.ordersUrl);
     const what = items.length === 1 ? items[0].title : `${items.length} courses`;
@@ -124,7 +125,9 @@ Qademy`,
       .join('');
     const table =
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:22px;color:#16191d">${rows}` +
-      `<tr><td style="padding:12px 0 0;font-weight:700">Total paid</td><td style="padding:12px 0 0;text-align:right;font-weight:700">${escape(total)}</td></tr></table>`;
+      `<tr><td style="padding:12px 0 0;font-weight:700">Total paid</td><td style="padding:12px 0 0;text-align:right;font-weight:700">${escape(total)}</td></tr>` +
+      (paidWith ? `<tr><td style="padding:4px 0 0;color:#5b616b">Paid with</td><td style="padding:4px 0 0;text-align:right;color:#5b616b">${escape(paidWith)}</td></tr>` : '') +
+      '</table>';
     return {
       subject: `Your Qademy receipt for ${what}`,
       text: `Hi ${name},
@@ -133,7 +136,8 @@ Thank you for your purchase. You now have full access to ${what}.
 
 Receipt ${invoice}${paidOn ? `, paid on ${paidOn}` : ''}
 ${items.map((i) => `${i.title}: ${i.price}`).join('\n')}
-Total paid: ${total}
+Total paid: ${total}${paidWith ? `
+Paid with: ${paidWith}` : ''}
 
 Start learning: ${learnUrl}
 Your purchases: ${ordersUrl}

@@ -500,6 +500,10 @@ model Order {
   gatewayOrderRef   String?        @unique
   /// The gateway's id for the successful payment (Razorpay: pay_...).
   gatewayPaymentRef String?        @unique
+  /// How the order was paid: upi, card, netbanking or wallet (from the gateway's payment).
+  paymentMethod     String?
+  /// A readable description for receipts, e.g. "UPI (PhonePe)", "Visa credit card ending 1111", "Net banking (HDFC Bank)".
+  paymentDetail     String?
   subtotalMinor     Int
   discountMinor     Int            @default(0)
   taxMinor          Int            @default(0)

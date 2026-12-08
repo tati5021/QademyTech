@@ -42,7 +42,7 @@ export class CommerceController {
   @Post('sandbox/complete')
   @HttpCode(HttpStatus.OK)
   async sandbox(@Body() body: SandboxDto, @Req() req: HttpRequest) {
-    return this.commerce.sandboxComplete(await this.requireUser(req), body.orderId, body.outcome);
+    return this.commerce.sandboxComplete(await this.requireUser(req), body.orderId, body.outcome, body);
   }
 
   /** POST /api/payments/webhooks/razorpay: Razorpay's server-to-server events, checked against the raw body. */

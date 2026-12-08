@@ -702,7 +702,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "partial",
-      "buildNote": "Checkout uses Razorpay (UPI, cards, net banking, wallets) when its keys are set; the payment is accepted only with a valid Razorpay signature, from the browser or the webhook. Without keys, development uses a test checkout. Stripe is not built."
+      "buildNote": "Checkout uses Razorpay when its keys are set: UPI (Google Pay, PhonePe, Paytm, BHIM and other UPI apps), credit and debit cards, net banking and wallets. The payment is accepted only with a valid Razorpay signature, from the browser or the webhook, and the order records how it was paid. Without keys, development uses a test checkout that offers the same methods. Stripe is not built."
     },
     {
       "id": "FR-PAY-003",

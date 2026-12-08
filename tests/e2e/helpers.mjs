@@ -86,7 +86,7 @@ export async function page(path, { session } = {}) {
 /** Messages to an address (newest first), optionally only those whose subject contains `subject`. */
 export async function inbox(to, subject) {
   const query = encodeURIComponent(`to:"${to}"`);
-  const res = await fetch(`${MAILPIT}/api/v1/search?query=${query}&limit=50`);
+  const res = await fetch(`${MAILPIT}/api/v1/search?query=${query}&limit=200`);
   if (!res.ok) throw new Error(`Mailpit search failed: ${res.status}`);
   const { messages = [] } = await res.json();
   return messages.filter((m) => m.To.some((t) => t.Address.toLowerCase() === to.toLowerCase()) && (!subject || m.Subject.includes(subject)));
@@ -166,13 +166,15 @@ export function reseed() {
 /** Forget sign-up codes sent to an address, so the 60-second and hourly limits start afresh. */
 export const clearSignupCodes = (email) => prisma.emailVerification.deleteMany({ where: { email: email.toLowerCase() } });
 
-/** Delete every account, sign-up code and email the test bed created. */
+/** Delete every account, sign-up code and email the test bed created, and the seeded test account's emails. */
 export async function cleanUp() {
   const testUsers = { email: { startsWith: TEST_PREFIX, endsWith: '@qademy.test' } };
   await removeLearning(testUsers);
   await prisma.user.deleteMany({ where: testUsers });
   await prisma.emailVerification.deleteMany({ where: { email: { startsWith: TEST_PREFIX, endsWith: '@qademy.test' } } });
   await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${TEST_PREFIX}`)}`, { method: 'DELETE' }).catch(() => undefined);
+  // The seeded account's inbox would otherwise grow with every run until searches no longer see new mail.
+  await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${TEST_LEARNER.email}"`)}`, { method: 'DELETE' }).catch(() => undefined);
 }
 
 /**

@@ -69,3 +69,82 @@ export async function createRazorpayOrder(input: { amountMinor: number; currency
   if (body.amount !== input.amountMinor) throw new Error('Razorpay order amount does not match');
   return body as RazorpayOrder;
 }
+
+/** The parts of a Razorpay payment (GET /v1/payments/:id, webhook payload.payment.entity) the site uses. */
+export interface RazorpayPayment {
+  id: string;
+  order_id?: string;
+  amount?: number;
+  currency?: string;
+  status?: string; // created, authorized, captured, refunded, failed
+  method?: string; // upi, card, netbanking, wallet, emi ...
+  bank?: string | null;
+  wallet?: string | null;
+  card?: { network?: string | null; type?: string | null; last4?: string | null } | null;
+}
+
+/** Net banking bank codes Razorpay uses for the largest banks; any other code is shown as it is. */
+const BANKS: Record<string, string> = {
+  SBIN: 'State Bank of India',
+  HDFC: 'HDFC Bank',
+  ICIC: 'ICICI Bank',
+  UTIB: 'Axis Bank',
+  KKBK: 'Kotak Mahindra Bank',
+  PUNB_R: 'Punjab National Bank',
+  BARB_R: 'Bank of Baroda',
+  YESB: 'Yes Bank',
+  IDFB: 'IDFC FIRST Bank',
+  INDB: 'IndusInd Bank',
+};
+const WALLETS: Record<string, string> = {
+  paytm: 'Paytm',
+  phonepe: 'PhonePe',
+  amazonpay: 'Amazon Pay',
+  mobikwik: 'MobiKwik',
+  freecharge: 'Freecharge',
+  airtelmoney: 'Airtel Money',
+};
+const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+
+/**
+ * How a payment was made, for receipts and the purchase history: { method, detail }. The UPI app is not reported
+ * reliably by the gateway, so UPI payments read just "UPI". No account numbers or UPI ids are kept.
+ */
+export function describePayment(p: Pick<RazorpayPayment, 'method' | 'bank' | 'wallet' | 'card'>): { method: string | null; detail: string | null } {
+  const method = p.method?.toLowerCase() ?? null;
+  switch (method) {
+    case 'upi':
+      return { method, detail: 'UPI' };
+    case 'card':
+    case 'emi': {
+      const network = p.card?.network?.trim();
+      const type = p.card?.type && ['credit', 'debit', 'prepaid'].includes(p.card.type) ? p.card.type : null;
+      const last4 = p.card?.last4 && /^\d{4}$/.test(p.card.last4) ? p.card.last4 : null;
+      const what = [network, type, 'card'].filter(Boolean).join(' ');
+      const detail = `${what.charAt(0).toUpperCase()}${what.slice(1)}${last4 ? ` ending ${last4}` : ''}${method === 'emi' ? ' (EMI)' : ''}`;
+      return { method: 'card', detail };
+    }
+    case 'netbanking':
+      return { method, detail: p.bank ? `Net banking (${BANKS[p.bank] ?? p.bank})` : 'Net banking' };
+    case 'wallet':
+      return { method, detail: p.wallet ? `${WALLETS[p.wallet.toLowerCase()] ?? titleCase(p.wallet)} wallet` : 'Wallet' };
+    case null:
+      return { method: null, detail: null };
+    default:
+      return { method, detail: titleCase(method) };
+  }
+}
+
+/** Read a payment from Razorpay, with its card details (GET /v1/payments/:id?expand[]=card). */
+export async function fetchRazorpayPayment(paymentId: string): Promise<RazorpayPayment> {
+  const { RAZORPAY_KEY_ID: id, RAZORPAY_KEY_SECRET: secret } = process.env;
+  if (!id || !secret) throw new Error('Razorpay keys are not set');
+  const base = (process.env.RAZORPAY_API_URL ?? 'https://api.razorpay.com').replace(/\/$/, '');
+  const res = await fetch(`${base}/v1/payments/${encodeURIComponent(paymentId)}?expand[]=card`, {
+    headers: { authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString('base64')}` },
+    signal: AbortSignal.timeout(15_000),
+  });
+  const body = (await res.json().catch(() => ({}))) as RazorpayPayment & { error?: { description?: string } };
+  if (!res.ok || !body.id) throw new Error(`Razorpay payment lookup failed (${res.status}): ${body.error?.description ?? 'no description'}`);
+  return body;
+}

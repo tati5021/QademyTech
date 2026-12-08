@@ -38,7 +38,48 @@ export interface OrderSummary {
   totalMinor: number;
   currency: string;
   invoiceNumber: string | null;
+  /** How it was paid, e.g. "UPI (PhonePe)" or "Visa credit card ending 1111"; null when not paid or not known. */
+  paymentDetail: string | null;
   createdAt: string;
   paidAt: string | null;
   items: { slug: string; title: string; priceMinor: number }[];
+}
+
+/** Ways to pay offered at checkout (Razorpay shows the same ones; UPI covers Google Pay, PhonePe, Paytm, BHIM and any UPI app). */
+export type PaymentMethod = 'upi' | 'card' | 'netbanking' | 'wallet';
+
+/** UPI apps the test checkout lets you pick (Razorpay itself shows the apps installed on the phone, or a QR code). */
+export const UPI_APPS = [
+  { id: 'google_pay', label: 'Google Pay' },
+  { id: 'phonepe', label: 'PhonePe' },
+  { id: 'paytm', label: 'Paytm' },
+  { id: 'bhim', label: 'BHIM' },
+  { id: 'other', label: 'Another UPI app' },
+] as const;
+export type UpiAppId = (typeof UPI_APPS)[number]['id'];
+
+export const CARD_TYPES = [
+  { id: 'credit', label: 'Credit card' },
+  { id: 'debit', label: 'Debit card' },
+] as const;
+export type CardTypeId = (typeof CARD_TYPES)[number]['id'];
+
+/** Banks the test checkout offers for net banking (Razorpay's bank codes). */
+export const NETBANKING_BANKS = [
+  { code: 'SBIN', label: 'State Bank of India' },
+  { code: 'HDFC', label: 'HDFC Bank' },
+  { code: 'ICIC', label: 'ICICI Bank' },
+  { code: 'UTIB', label: 'Axis Bank' },
+  { code: 'KKBK', label: 'Kotak Mahindra Bank' },
+  { code: 'PUNB_R', label: 'Punjab National Bank' },
+  { code: 'BARB_R', label: 'Bank of Baroda' },
+] as const;
+export type NetbankingBankCode = (typeof NETBANKING_BANKS)[number]['code'];
+
+/** What the test checkout's Pay button sends: the method, and the app, card type or bank chosen for it. */
+export interface SandboxPayment {
+  method: Exclude<PaymentMethod, 'wallet'>;
+  upiApp?: UpiAppId;
+  cardType?: CardTypeId;
+  bank?: NetbankingBankCode;
 }

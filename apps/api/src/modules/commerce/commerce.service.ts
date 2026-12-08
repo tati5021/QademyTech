@@ -9,9 +9,16 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { prisma } from '@qademy/db';
-import type { CheckoutGateway, CheckoutReply, OrderSummary, PaymentResult, SessionUser } from '@qademy/shared';
+import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutGateway, type CheckoutReply, type OrderSummary, type PaymentResult, type SandboxPayment, type SessionUser } from '@qademy/shared';
 import { NotificationsService } from '../notifications/notifications.service';
-import { checkoutGateway, createRazorpayOrder, isValidPaymentSignature, isValidWebhookSignature } from './razorpay';
+import { checkoutGateway, createRazorpayOrder, describePayment, fetchRazorpayPayment, isValidPaymentSignature, isValidWebhookSignature } from './razorpay';
+
+/** How an order was paid, as stored on it. */
+interface PaidWith {
+  method: string | null;
+  detail: string | null;
+}
+const UNKNOWN: PaidWith = { method: null, detail: null };
 
 const appUrl = () => (process.env.APP_URL ?? process.env.CORS_ORIGIN ?? 'http://localhost:3000').replace(/\/$/, '');
 const money = (minor: number, currency: string) =>
@@ -120,16 +127,30 @@ export class CommerceService {
       this.logger.warn(`Rejected a payment signature for order ${order.id}`);
       throw new BadRequestException({ code: 'PAYMENT_NOT_VERIFIED', message: 'This payment could not be confirmed.' });
     }
-    await this.fulfil(order.id, input.razorpayPaymentId);
+    // The signature proves Razorpay took this payment for this order. The payment record adds how it was paid, and is
+    // checked once more against the order; if Razorpay can't be reached, the signature alone is enough.
+    let paidWith = UNKNOWN;
+    try {
+      const payment = await fetchRazorpayPayment(input.razorpayPaymentId);
+      if (payment.order_id !== order.gatewayOrderRef || payment.amount !== order.totalMinor) {
+        this.logger.error(`Payment ${payment.id} does not match order ${order.id}; not fulfilled`);
+        throw new BadRequestException({ code: 'PAYMENT_MISMATCH', message: 'This payment is for a different order.' });
+      }
+      paidWith = describePayment(payment);
+    } catch (err) {
+      if (err instanceof BadRequestException) throw err;
+      this.logger.warn(`Payment details for order ${order.id} not read: ${(err as Error).message}`);
+    }
+    await this.fulfil(order.id, input.razorpayPaymentId, paidWith);
     return this.result(order.id);
   }
 
   /** The sandbox checkout's Pay or Fail button (development and tests only). */
-  async sandboxComplete(user: SessionUser, orderId: string, outcome: 'paid' | 'failed'): Promise<PaymentResult> {
+  async sandboxComplete(user: SessionUser, orderId: string, outcome: 'paid' | 'failed', how?: Partial<SandboxPayment>): Promise<PaymentResult> {
     if (this.gateway() !== 'SANDBOX') throw new NotFoundException({ code: 'NOT_FOUND', message: 'Not found.' });
     const order = await this.ownOrder(user, orderId);
     if (order.gateway !== 'SANDBOX') throw new BadRequestException({ code: 'PAYMENT_NOT_VERIFIED', message: 'This payment could not be confirmed.' });
-    if (outcome === 'paid') await this.fulfil(order.id, `sandbox_pay_${randomBytes(8).toString('hex')}`);
+    if (outcome === 'paid') await this.fulfil(order.id, `sandbox_pay_${randomBytes(8).toString('hex')}`, sandboxPaidWith(how));
     else await this.markFailed(order.id);
     return this.result(order.id);
   }
@@ -143,7 +164,7 @@ export class CommerceService {
     if (!secret) throw new ServiceUnavailableException({ code: 'WEBHOOK_NOT_CONFIGURED', message: 'Webhooks are not configured.' });
     if (!rawBody || !signature || !isValidWebhookSignature(rawBody, signature, secret)) return false;
 
-    type Entity = { id?: string; order_id?: string; amount?: number; currency?: string };
+    type Entity = { id?: string; order_id?: string; amount?: number; currency?: string; method?: string; bank?: string | null; wallet?: string | null; card?: { network?: string | null; type?: string | null; last4?: string | null } | null };
     let event: { event?: string; payload?: { payment?: { entity?: Entity }; order?: { entity?: Entity } } };
     try {
       event = JSON.parse(rawBody.toString('utf8'));
@@ -161,7 +182,7 @@ export class CommerceService {
         this.logger.error(`Webhook amount for order ${order.id} does not match; not fulfilled`);
         return true;
       }
-      await this.fulfil(order.id, payment.id ?? null);
+      await this.fulfil(order.id, payment.id ?? null, describePayment(payment));
     } else if (event.event === 'payment.failed') {
       await this.markFailed(order.id);
     }
@@ -183,6 +204,7 @@ export class CommerceService {
       totalMinor: o.totalMinor,
       currency: o.currency,
       invoiceNumber: o.invoiceNumber,
+      paymentDetail: o.paymentDetail,
       createdAt: o.createdAt.toISOString(),
       paidAt: o.paidAt?.toISOString() ?? null,
       items: o.items.map((i) => ({ slug: i.course.slug, title: i.course.title, priceMinor: i.priceMinor })),
@@ -206,14 +228,14 @@ export class CommerceService {
    * Mark an order paid and enrol its learner in its courses, once. A failed order can still be paid: Razorpay lets the
    * learner retry on the same order after a declined payment.
    */
-  private async fulfil(orderId: string, paymentRef: string | null): Promise<void> {
+  private async fulfil(orderId: string, paymentRef: string | null, paidWith: PaidWith): Promise<void> {
     const paidAt = new Date();
     const done = await prisma.$transaction(async (tx) => {
       const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true } });
       const invoiceNumber = `QAD-${paidAt.toISOString().slice(0, 10).replace(/-/g, '')}-${order.id.slice(-8).toUpperCase()}`;
       const claimed = await tx.order.updateMany({
         where: { id: orderId, status: { in: ['PENDING', 'FAILED'] } },
-        data: { status: 'PAID', paidAt, gatewayPaymentRef: paymentRef, invoiceNumber },
+        data: { status: 'PAID', paidAt, gatewayPaymentRef: paymentRef, invoiceNumber, paymentMethod: paidWith.method, paymentDetail: paidWith.detail },
       });
       if (claimed.count === 0) return null; // already paid (or refunded)
       for (const item of order.items) {
@@ -250,10 +272,29 @@ export class CommerceService {
         invoiceNumber: order.invoiceNumber,
         paidAt: order.paidAt?.toISOString(),
         total: money(order.totalMinor, order.currency),
+        paidWith: order.paymentDetail,
         items: order.items.map((i) => ({ title: i.course.title, price: money(i.priceMinor, order.currency) })),
         learnUrl: first ? `${appUrl()}/learn/${first.slug}` : `${appUrl()}/my-learning`,
         ordersUrl: `${appUrl()}/purchases`,
       },
     });
+  }
+}
+
+/** How a test checkout payment was made, worded like a real one ("UPI (PhonePe)", "Credit card", "Net banking (HDFC Bank)"). */
+function sandboxPaidWith(how: Partial<SandboxPayment> = {}): PaidWith {
+  switch (how.method) {
+    case 'upi': {
+      const app = UPI_APPS.find((a) => a.id === how.upiApp);
+      return { method: 'upi', detail: app && app.id !== 'other' ? `UPI (${app.label})` : 'UPI' };
+    }
+    case 'card':
+      return { method: 'card', detail: CARD_TYPES.find((c) => c.id === how.cardType)?.label ?? 'Card' };
+    case 'netbanking': {
+      const bank = NETBANKING_BANKS.find((b) => b.code === how.bank);
+      return { method: 'netbanking', detail: bank ? `Net banking (${bank.label})` : 'Net banking' };
+    }
+    default:
+      return UNKNOWN;
   }
 }

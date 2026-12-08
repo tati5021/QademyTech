@@ -578,6 +578,12 @@ export const testCases = [
     expected: 'Keys set: Razorpay; no keys in development: sandbox; no keys in production: off; sandbox asked for in production: off; razorpay asked for without keys: off; off: off.',
   },
   {
+    id: 'UT-PAY-03', title: 'How a payment was made is described for receipts, without card numbers or UPI ids', requirements: ['FR-PAY-002', 'FR-PAY-004'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Describe Razorpay payments made by UPI, card (credit, debit, EMI, missing or odd details), net banking (known and unknown banks), wallet, another method and none.',
+    expected: 'UPI; "Visa credit card ending 1111" style for cards (only the last 4 digits, only when they are 4 digits); "Net banking (HDFC Bank)", or the bank code when the bank is not known; "Paytm wallet"; nothing when there is no method.',
+  },
+  {
     id: 'API-PAY-01', title: 'Checkout needs a session and a paid, published course the learner does not have', requirements: ['FR-PAY-001'],
     level: 'API', type: 'Negative',
     steps: 'POST /payments/checkout without a session; for an unknown course; for a free course; with a malformed slug.',
@@ -626,6 +632,12 @@ export const testCases = [
     expected: '402 PAYMENT_REQUIRED, and no enrolment.',
   },
   {
+    id: 'API-PAY-09', title: 'UPI apps, credit and debit cards and net banking are all accepted and recorded', requirements: ['FR-PAY-002', 'FR-PAY-004'],
+    level: 'API', type: 'Positive',
+    steps: 'In the test checkout, pay for three courses with UPI (Google Pay), a debit card and net banking (HDFC Bank); first try paying with no method, an unknown method, an unknown UPI app, a card with no type and an unknown bank.',
+    expected: 'The five bad payments are refused with 400 and leave the order pending; each good one is PAID, with its method and "UPI (Google Pay)", "Debit card" or "Net banking (HDFC Bank)" on the order and in the purchase history.',
+  },
+  {
     id: 'WEB-17', title: 'A paid course page offers Buy to learners and Log in to buy to guests', requirements: ['FR-PAY-001'],
     level: 'Web', type: 'Positive',
     steps: 'GET a paid course page without a session and as a signed-in learner.',
@@ -635,7 +647,7 @@ export const testCases = [
     id: 'WEB-18', title: 'Purchases lists a bought course with its receipt number, and needs a session', requirements: ['FR-PAY-001'],
     level: 'Web', type: 'Positive',
     steps: 'GET /purchases as the learner who bought a course, and without a session.',
-    expected: 'The course, \u20b9750, its receipt number and Paid; without a session, a redirect to /login?next=/purchases.',
+    expected: 'The course, \u20b9750, how it was paid (UPI (PhonePe)), its receipt number and Paid; without a session, a redirect to /login?next=/purchases.',
   },
 ];
 

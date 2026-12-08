@@ -34,7 +34,7 @@ const needsSandbox = (t) => {
   return !sandbox;
 };
 const checkout = (slug, session = buyer.session) => api('POST', '/payments/checkout', { session, body: { slug } });
-const complete = (orderId, outcome, session = buyer.session) => api('POST', '/payments/sandbox/complete', { session, body: { orderId, outcome } });
+const complete = (orderId, outcome, session = buyer.session) => api('POST', '/payments/sandbox/complete', { session, body: { orderId, outcome, method: 'upi', upiApp: 'phonepe' } });
 const userId = (acct) => prisma.user.findUniqueOrThrow({ where: { email: acct.email } }).then((u) => u.id);
 const course = (slug) => prisma.course.findUniqueOrThrow({ where: { slug } });
 const enrolled = async (acct, slug) => (await prisma.enrollment.count({ where: { userId: await userId(acct), course: { slug } } })) > 0;
@@ -105,6 +105,8 @@ tc('API-PAY-04', async (t) => {
   const order = await prisma.order.findUniqueOrThrow({ where: { id: paidOrder.orderId } });
   assert.ok(order.paidAt);
   assert.match(order.gatewayPaymentRef, /^sandbox_pay_/);
+  assert.equal(order.paymentMethod, 'upi');
+  assert.equal(order.paymentDetail, 'UPI (PhonePe)');
   assert.equal((await course(PAID)).enrollmentCount, countBefore + 1);
   const state = await api('GET', `/learning/courses/${PAID}/state`, { session: buyer.session });
   assert.equal(state.body.enrolled, true);
@@ -119,6 +121,7 @@ tc('API-PAY-04', async (t) => {
   assert.ok(mail.text.includes(paidOrder.invoiceNumber), 'the receipt number');
   assert.ok(mail.text.includes('₹750'), 'the amount');
   assert.ok(mail.text.includes(`/learn/${PAID}`), 'a link to the course');
+  assert.ok(mail.text.includes('Paid with: UPI (PhonePe)'), 'how it was paid');
 });
 
 tc('API-PAY-05', async (t) => {
@@ -185,6 +188,40 @@ tc('API-PAY-08', async () => {
   assert.equal(await enrolled(other, PAID), false);
 });
 
+tc('API-PAY-09', async (t) => {
+  if (needsSandbox(t)) return;
+  const courses = await prisma.course.findMany({
+    where: { status: 'PUBLISHED', priceMinor: { gt: 0 }, slug: { not: PAID } },
+    orderBy: { slug: 'asc' },
+    take: 3,
+    select: { slug: true },
+  });
+  assert.equal(courses.length, 3, 'three more paid courses');
+  const ways = [
+    [{ method: 'upi', upiApp: 'google_pay' }, 'upi', 'UPI (Google Pay)'],
+    [{ method: 'card', cardType: 'debit' }, 'card', 'Debit card'],
+    [{ method: 'netbanking', bank: 'HDFC' }, 'netbanking', 'Net banking (HDFC Bank)'],
+  ];
+  const bad = [{}, { method: 'cash' }, { method: 'upi', upiApp: 'not-an-app' }, { method: 'card' }, { method: 'netbanking', bank: 'NOPE' }];
+  for (const [i, [how, method, detail]] of ways.entries()) {
+    const { orderId } = (await checkout(courses[i].slug, other.session)).body;
+    if (i === 0) {
+      for (const body of bad) {
+        const res = await api('POST', '/payments/sandbox/complete', { session: other.session, body: { orderId, outcome: 'paid', ...body } });
+        assert.equal(res.status, 400, JSON.stringify(body));
+      }
+      assert.equal((await prisma.order.findUniqueOrThrow({ where: { id: orderId } })).status, 'PENDING', 'a refused payment changes nothing');
+    }
+    const res = await api('POST', '/payments/sandbox/complete', { session: other.session, body: { orderId, outcome: 'paid', ...how } });
+    assert.equal(res.body.status, 'PAID', JSON.stringify(how));
+    const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId } });
+    assert.equal(order.paymentMethod, method);
+    assert.equal(order.paymentDetail, detail);
+  }
+  const listed = (await api('GET', '/payments/orders', { session: other.session })).body.filter((o) => o.status === 'PAID').map((o) => o.paymentDetail);
+  assert.deepEqual(listed.sort(), ways.map((w) => w[2]).sort(), 'the purchase history shows how each was paid');
+});
+
 tc('WEB-17', async () => {
   const guest = textOf((await page(`/courses/${PAID}`)).html);
   const learner = await page(`/courses/${PAID}`, { session: other.session });
@@ -204,7 +241,7 @@ tc('WEB-18', async (t) => {
   const mine = await page('/purchases', { session: buyer.session });
   assert.equal(mine.status, 200);
   const text = textOf(mine.html);
-  for (const s of ['Python Essentials 1', '₹750', paidOrder.invoiceNumber, 'Paid', 'Payment failed']) assert.ok(text.includes(s), s);
+  for (const s of ['Python Essentials 1', '₹750', paidOrder.invoiceNumber, 'Paid', 'Payment failed', 'Paid with', 'UPI (PhonePe)']) assert.ok(text.includes(s), s);
   const guest = await page('/purchases');
   assert.ok([307, 308].includes(guest.status));
   assert.equal(guest.location, '/login?next=/purchases');

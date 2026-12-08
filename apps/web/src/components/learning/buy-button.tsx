@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
-import type { CheckoutReply, PaymentResult } from '@qademy/shared';
+import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutReply, type PaymentResult, type SandboxPayment } from '@qademy/shared';
 import { ApiError, apiPost } from '@/lib/api';
 
 /** The parts of Razorpay Checkout (https://checkout.razorpay.com/v1/checkout.js) this button uses. */
@@ -50,6 +50,7 @@ export function BuyButton({ slug, className = '', children }: { slug: string; cl
   const [error, setError] = useState('');
   const [sandbox, setSandbox] = useState<CheckoutReply | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [how, setHow] = useState<SandboxPayment>({ method: 'upi', upiApp: 'google_pay', cardType: 'credit', bank: 'SBIN' });
 
   const done = (result: PaymentResult) => {
     if (result.status === 'PAID') {
@@ -116,7 +117,7 @@ export function BuyButton({ slug, className = '', children }: { slug: string; cl
     if (!sandbox) return;
     dialog.current?.close();
     try {
-      done(await apiPost<PaymentResult>('/payments/sandbox/complete', { orderId: sandbox.orderId, outcome }));
+      done(await apiPost<PaymentResult>('/payments/sandbox/complete', { orderId: sandbox.orderId, outcome, ...how }));
     } catch (err) {
       fail(err);
     }
@@ -154,6 +155,46 @@ export function BuyButton({ slug, className = '', children }: { slug: string; cl
             <p className="mt-3 text-body-sm text-text-secondary">
               This site is in test mode: no real payment is taken. Choose what the payment should do.
             </p>
+            <fieldset className="mt-4">
+              <legend className="text-label">Pay with</legend>
+              {(
+                [
+                  ['upi', 'UPI: Google Pay, PhonePe, Paytm, BHIM'],
+                  ['card', 'Credit or debit card'],
+                  ['netbanking', 'Net banking'],
+                ] as const
+              ).map(([id, label]) => (
+                <label key={id} className="mt-2 flex items-center gap-2 text-body-sm">
+                  <input type="radio" name="sandbox-method" checked={how.method === id} onChange={() => setHow({ ...how, method: id })} className="accent-primary" />
+                  {label}
+                </label>
+              ))}
+              <select
+                aria-label={how.method === 'upi' ? 'UPI app' : how.method === 'card' ? 'Card type' : 'Bank'}
+                value={how.method === 'upi' ? how.upiApp : how.method === 'card' ? how.cardType : how.bank}
+                onChange={(e) =>
+                  setHow(
+                    how.method === 'upi'
+                      ? { ...how, upiApp: e.target.value as SandboxPayment['upiApp'] }
+                      : how.method === 'card'
+                        ? { ...how, cardType: e.target.value as SandboxPayment['cardType'] }
+                        : { ...how, bank: e.target.value as SandboxPayment['bank'] },
+                  )
+                }
+                className="mt-3 h-11 w-full rounded-md border border-border-strong bg-bg px-3 text-body-sm"
+              >
+                {(how.method === 'upi'
+                  ? UPI_APPS.map((a) => [a.id, a.label])
+                  : how.method === 'card'
+                    ? CARD_TYPES.map((c) => [c.id, c.label])
+                    : NETBANKING_BANKS.map((b) => [b.code, b.label])
+                ).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </fieldset>
             <div className="mt-5 flex flex-col gap-2">
               <button type="button" onClick={() => finishSandbox('paid')} className="rounded-md bg-primary px-4 py-3 text-button text-on-primary hover:bg-primary-hover">
                 Pay {money(sandbox.amountMinor, sandbox.currency)} (test)

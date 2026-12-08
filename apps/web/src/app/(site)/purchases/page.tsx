@@ -41,12 +41,13 @@ export default async function PurchasesPage() {
         </div>
       ) : (
         <div className="mt-8 overflow-x-auto rounded-lg border border-border">
-          <table className="w-full min-w-[40rem] text-left text-body-sm">
+          <table className="w-full min-w-[48rem] text-left text-body-sm">
             <thead className="bg-bg-subtle text-label text-text-secondary">
               <tr>
                 <th scope="col" className="px-4 py-3">Date</th>
                 <th scope="col" className="px-4 py-3">Course</th>
                 <th scope="col" className="px-4 py-3 text-right">Amount</th>
+                <th scope="col" className="px-4 py-3">Paid with</th>
                 <th scope="col" className="px-4 py-3">Receipt</th>
                 <th scope="col" className="px-4 py-3">Status</th>
               </tr>
@@ -63,6 +64,7 @@ export default async function PurchasesPage() {
                     ))}
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">{money(o.totalMinor, o.currency)}</td>
+                  <td className="px-4 py-3">{o.paymentDetail ?? '—'}</td>
                   <td className="px-4 py-3 font-mono text-caption">{o.invoiceNumber ?? '—'}</td>
                   <td className="px-4 py-3">
                     <span className={`rounded-sm px-2 py-0.5 text-caption font-semibold ${STATUS[o.status].className}`}>{STATUS[o.status].label}</span>
