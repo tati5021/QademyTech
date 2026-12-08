@@ -1,0 +1,31 @@
+import { Module } from '@nestjs/common';
+import { HealthController } from './health.controller';
+import { AuthModule } from './modules/auth/auth.module';
+import { UsersModule } from './modules/users/users.module';
+import { CatalogModule } from './modules/catalog/catalog.module';
+import { CoursesModule } from './modules/courses/courses.module';
+import { LearningModule } from './modules/learning/learning.module';
+import { CommunityModule } from './modules/community/community.module';
+import { CertificatesModule } from './modules/certificates/certificates.module';
+import { CommerceModule } from './modules/commerce/commerce.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { AdminModule } from './modules/admin/admin.module';
+
+@Module({
+  imports: [
+    AuthModule,
+    UsersModule,
+    CatalogModule,
+    CoursesModule,
+    LearningModule,
+    CommunityModule,
+    CertificatesModule,
+    CommerceModule,
+    NotificationsModule,
+    AnalyticsModule,
+    AdminModule,
+  ],
+  controllers: [HealthController],
+})
+export class AppModule {}

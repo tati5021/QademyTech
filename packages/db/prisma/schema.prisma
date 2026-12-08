@@ -1,0 +1,534 @@
+// Qademy data model. Covers Phase 1 (MVP) and the Phase 2 basics from the FRD.
+// Money is stored in minor units (paise / cents) as integers.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Enums ----------
+
+enum UserRole {
+  LEARNER
+  INSTRUCTOR
+  ADMIN
+  BUSINESS_ADMIN
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  CONTENT_MODERATOR
+  FINANCE
+  SUPPORT
+}
+
+enum AuthProvider {
+  GOOGLE
+  LINKEDIN
+  GITHUB
+}
+
+enum CourseStatus {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  REJECTED
+  UNPUBLISHED
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  ALL_LEVELS
+}
+
+enum LectureType {
+  VIDEO
+  ARTICLE
+  QUIZ
+  ASSIGNMENT
+}
+
+enum VideoStatus {
+  UPLOADING
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum PaymentGateway {
+  STRIPE
+  RAZORPAY
+}
+
+enum RefundStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  PROCESSED
+}
+
+enum PayoutStatus {
+  PENDING
+  ON_HOLD
+  PAID
+  FAILED
+}
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  FILL_IN_BLANK
+}
+
+enum ReportStatus {
+  OPEN
+  DISMISSED
+  ACTIONED
+}
+
+// ---------- Identity (FR-ACC) ----------
+
+model User {
+  id              String     @id @default(cuid())
+  email           String     @unique
+  emailVerifiedAt DateTime?
+  passwordHash    String?
+  name            String
+  headline        String?
+  bio             String?
+  avatarUrl       String?
+  interests       String[]
+  roles           UserRole[] @default([LEARNER])
+  adminRole       AdminRole?
+  twoFactorSecret String?
+  locale          String     @default("en")
+  timeZone        String     @default("Asia/Kolkata")
+  suspendedAt     DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  deletedAt       DateTime?
+
+  accounts         OAuthAccount[]
+  sessions         Session[]
+  instructorProfile InstructorProfile?
+  coursesTaught    Course[]           @relation("CourseInstructor")
+  enrollments      Enrollment[]
+  orders           Order[]
+  reviews          Review[]
+  questions        Question[]
+  answers          Answer[]
+  notes            Note[]
+  wishlist         WishlistItem[]
+  notifications    Notification[]
+  quizAttempts     QuizAttempt[]
+  reports          Report[]
+  auditLogs        AuditLog[]
+}
+
+model OAuthAccount {
+  id                String       @id @default(cuid())
+  userId            String
+  provider          AuthProvider
+  providerAccountId String
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id               String   @id @default(cuid())
+  userId           String
+  refreshTokenHash String   @unique
+  userAgent        String?
+  ipAddress        String?
+  expiresAt        DateTime
+  createdAt        DateTime @default(now())
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model InstructorProfile {
+  id               String    @id @default(cuid())
+  userId           String    @unique
+  verifiedAt       DateTime? // FR-ADM-009
+  payoutAccountRef String?   // token from the payment provider, never raw bank data
+  taxId            String?
+  revenueSharePct  Int       @default(50)
+  termsAcceptedAt  DateTime
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payouts          Payout[]
+}
+
+// ---------- Catalog (FR-DSC) ----------
+
+model Category {
+  id        String     @id @default(cuid())
+  name      String
+  slug      String     @unique
+  position  Int        @default(0)
+  parentId  String?
+  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children  Category[] @relation("CategoryTree")
+  courses   Course[]
+}
+
+model Course {
+  id              String       @id @default(cuid())
+  slug            String       @unique
+  title           String
+  subtitle        String?
+  description     String?
+  language        String       @default("en")
+  level           CourseLevel  @default(ALL_LEVELS)
+  outcomes        String[]
+  requirements    String[]
+  thumbnailUrl    String?
+  promoVideoId    String?
+  priceMinor      Int          @default(0) // 0 = free
+  currency        String       @default("INR")
+  status          CourseStatus @default(DRAFT)
+  rejectionReason String?
+  publishedAt     DateTime?
+  ratingAvg       Float        @default(0)
+  ratingCount     Int          @default(0)
+  enrollmentCount Int          @default(0)
+  instructorId    String
+  categoryId      String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  instructor   User           @relation("CourseInstructor", fields: [instructorId], references: [id])
+  category     Category?      @relation(fields: [categoryId], references: [id])
+  sections     Section[]
+  enrollments  Enrollment[]
+  reviews      Review[]
+  orderItems   OrderItem[]
+  coupons      Coupon[]
+  wishlistedBy WishlistItem[]
+  announcements Announcement[]
+
+  @@index([status, categoryId])
+}
+
+model Section {
+  id       String    @id @default(cuid())
+  courseId String
+  title    String
+  position Int
+  course   Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lectures Lecture[]
+
+  @@index([courseId, position])
+}
+
+model Lecture {
+  id              String      @id @default(cuid())
+  sectionId       String
+  title           String
+  type            LectureType
+  position        Int
+  isFreePreview   Boolean     @default(false)
+  articleBody     String?
+  durationSeconds Int         @default(0)
+  section         Section     @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  video           VideoAsset?
+  resources       Resource[]
+  progress        LectureProgress[]
+  questions       Question[]
+  notes           Note[]
+  quiz            Quiz?
+
+  @@index([sectionId, position])
+}
+
+model VideoAsset {
+  id             String      @id @default(cuid())
+  lectureId      String      @unique
+  sourceKey      String
+  hlsManifestKey String?
+  status         VideoStatus @default(UPLOADING)
+  captionsKey    String?
+  lecture        Lecture     @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+}
+
+model Resource {
+  id        String  @id @default(cuid())
+  lectureId String
+  name      String
+  fileKey   String
+  sizeBytes Int
+  lecture   Lecture @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Learning (FR-LRN, FR-DSH, FR-CRT) ----------
+
+model Enrollment {
+  id          String       @id @default(cuid())
+  userId      String
+  courseId    String
+  progressPct Float        @default(0)
+  lastLectureId String?
+  archivedAt  DateTime?
+  completedAt DateTime?
+  createdAt   DateTime     @default(now())
+  user        User         @relation(fields: [userId], references: [id])
+  course      Course       @relation(fields: [courseId], references: [id])
+  certificate Certificate?
+
+  @@unique([userId, courseId])
+}
+
+model LectureProgress {
+  id              String    @id @default(cuid())
+  userId          String
+  lectureId       String
+  positionSeconds Int       @default(0)
+  completedAt     DateTime?
+  updatedAt       DateTime  @updatedAt
+  lecture         Lecture   @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lectureId])
+}
+
+model Certificate {
+  id           String     @id @default(cuid())
+  enrollmentId String     @unique
+  verifyCode   String     @unique // public verification URL (FR-CRT-002)
+  pdfKey       String?
+  issuedAt     DateTime   @default(now())
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id])
+}
+
+model Note {
+  id               String   @id @default(cuid())
+  userId           String
+  lectureId        String
+  timestampSeconds Int
+  body             String
+  createdAt        DateTime @default(now())
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lecture          Lecture  @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+}
+
+model WishlistItem {
+  userId    String
+  courseId  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([userId, courseId])
+}
+
+// ---------- Assessments (FR-LRN-007) ----------
+
+model Quiz {
+  id        String         @id @default(cuid())
+  lectureId String         @unique
+  passPct   Int            @default(70)
+  lecture   Lecture        @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+  questions QuizQuestion[]
+  attempts  QuizAttempt[]
+}
+
+model QuizQuestion {
+  id            String       @id @default(cuid())
+  quizId        String
+  type          QuestionType
+  prompt        String
+  options       String[]
+  correctAnswer String
+  explanation   String?
+  position      Int
+  quiz          Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+}
+
+model QuizAttempt {
+  id        String   @id @default(cuid())
+  quizId    String
+  userId    String
+  scorePct  Int
+  answers   Json
+  createdAt DateTime @default(now())
+  quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Community (FR-COM) ----------
+
+model Review {
+  id              String   @id @default(cuid())
+  userId          String
+  courseId        String
+  rating          Int // 1 to 5
+  body            String?
+  instructorReply String?
+  hiddenAt        DateTime?
+  createdAt       DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id])
+  course          Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+}
+
+model Question {
+  id        String   @id @default(cuid())
+  lectureId String
+  userId    String
+  title     String
+  body      String
+  upvotes   Int      @default(0)
+  hiddenAt  DateTime?
+  createdAt DateTime @default(now())
+  lecture   Lecture  @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id])
+  answers   Answer[]
+}
+
+model Answer {
+  id         String   @id @default(cuid())
+  questionId String
+  userId     String
+  body       String
+  isAccepted Boolean  @default(false)
+  upvotes    Int      @default(0)
+  hiddenAt   DateTime?
+  createdAt  DateTime @default(now())
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id])
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  courseId  String
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}
+
+model Report {
+  id         String       @id @default(cuid())
+  reporterId String
+  targetType String // "review" | "question" | "answer"
+  targetId   String
+  reason     String
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+  reporter   User         @relation(fields: [reporterId], references: [id])
+}
+
+// ---------- Commerce (FR-PAY) ----------
+
+model Order {
+  id              String         @id @default(cuid())
+  userId          String
+  status          OrderStatus    @default(PENDING)
+  gateway         PaymentGateway
+  gatewayOrderRef String?        @unique
+  subtotalMinor   Int
+  discountMinor   Int            @default(0)
+  taxMinor        Int            @default(0)
+  totalMinor      Int
+  currency        String
+  couponId        String?
+  invoiceNumber   String?        @unique
+  createdAt       DateTime       @default(now())
+  paidAt          DateTime?
+  user            User           @relation(fields: [userId], references: [id])
+  coupon          Coupon?        @relation(fields: [couponId], references: [id])
+  items           OrderItem[]
+  refunds         Refund[]
+}
+
+model OrderItem {
+  id                    String @id @default(cuid())
+  orderId               String
+  courseId              String
+  priceMinor            Int
+  instructorShareMinor  Int
+  platformShareMinor    Int
+  order                 Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  course                Course @relation(fields: [courseId], references: [id])
+}
+
+model Coupon {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  percentOff  Int?
+  amountOffMinor Int?
+  courseId    String? // null = platform-wide (FR-ADM-007)
+  maxUses     Int?
+  usedCount   Int       @default(0)
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+  course      Course?   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  orders      Order[]
+}
+
+model Refund {
+  id          String       @id @default(cuid())
+  orderId     String
+  amountMinor Int
+  reason      String?
+  status      RefundStatus @default(REQUESTED)
+  createdAt   DateTime     @default(now())
+  processedAt DateTime?
+  order       Order        @relation(fields: [orderId], references: [id])
+}
+
+model Payout {
+  id           String            @id @default(cuid())
+  instructorId String
+  amountMinor  Int
+  currency     String
+  periodStart  DateTime
+  periodEnd    DateTime
+  status       PayoutStatus      @default(PENDING)
+  paidAt       DateTime?
+  instructor   InstructorProfile @relation(fields: [instructorId], references: [id])
+}
+
+// ---------- Notifications (FR-NOT) ----------
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+}
+
+// ---------- Admin (FR-ADM-012) ----------
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  targetType String
+  targetId   String
+  before     Json?
+  after      Json?
+  createdAt  DateTime @default(now())
+  actor      User     @relation(fields: [actorId], references: [id])
+
+  @@index([targetType, targetId])
+}
