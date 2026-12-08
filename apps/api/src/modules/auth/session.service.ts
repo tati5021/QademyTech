@@ -1,0 +1,96 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { Injectable } from '@nestjs/common';
+import { prisma } from '@qademy/db';
+import { initialsOf, SESSION_COOKIE, type SessionUser } from '@qademy/shared';
+
+const SESSION_DAYS = 30;
+const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
+
+/** The parts of the Express request/response the auth controller uses (avoids a dependency on @types/express). */
+export interface HttpRequest {
+  headers: Record<string, string | string[] | undefined>;
+  ip?: string;
+}
+export interface HttpResponse {
+  cookie(name: string, value: string, options: Record<string, unknown>): void;
+  clearCookie(name: string, options: Record<string, unknown>): void;
+}
+
+function cookieOptions() {
+  return {
+    httpOnly: true, // not readable by page scripts
+    sameSite: 'lax', // not sent on cross-site POSTs
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    // Set COOKIE_DOMAIN (e.g. .qademy.com) when the web app and API are on different subdomains.
+    ...(process.env.COOKIE_DOMAIN ? { domain: process.env.COOKIE_DOMAIN } : {}),
+  };
+}
+
+/** Read one cookie from the raw Cookie header. */
+export function readCookie(req: HttpRequest, name: string): string | undefined {
+  const header = req.headers.cookie;
+  const raw = Array.isArray(header) ? header.join('; ') : header;
+  for (const part of raw?.split(';') ?? []) {
+    const eq = part.indexOf('=');
+    if (eq > 0 && part.slice(0, eq).trim() === name) {
+      try {
+        return decodeURIComponent(part.slice(eq + 1).trim());
+      } catch {
+        return undefined;
+      }
+    }
+  }
+  return undefined;
+}
+
+export const toSessionUser = (u: { id: string; name: string; email: string }): SessionUser => ({
+  id: u.id,
+  name: u.name,
+  email: u.email,
+  initials: initialsOf(u.name, u.email),
+});
+
+/**
+ * Server-side sessions: a random token in an httpOnly cookie; only its SHA-256 is stored
+ * (Session.refreshTokenHash), so a database leak doesn't hand out working sessions.
+ */
+@Injectable()
+export class SessionService {
+  async start(userId: string, req: HttpRequest, res: HttpResponse): Promise<void> {
+    const token = randomBytes(32).toString('base64url');
+    const userAgent = req.headers['user-agent'];
+    await prisma.session.create({
+      data: {
+        userId,
+        refreshTokenHash: sha256(token),
+        userAgent: (Array.isArray(userAgent) ? userAgent[0] : userAgent)?.slice(0, 500),
+        ipAddress: req.ip?.slice(0, 64),
+        expiresAt: new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000),
+      },
+    });
+    res.cookie(SESSION_COOKIE, token, { ...cookieOptions(), maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000 });
+  }
+
+  /** The signed-in user for this request, or null. */
+  async current(req: HttpRequest): Promise<SessionUser | null> {
+    const token = readCookie(req, SESSION_COOKIE);
+    if (!token) return null;
+    const session = await prisma.session.findUnique({
+      where: { refreshTokenHash: sha256(token) },
+      include: { user: { select: { id: true, name: true, email: true, deletedAt: true, suspendedAt: true } } },
+    });
+    if (!session) return null;
+    if (session.expiresAt <= new Date() || session.user.deletedAt || session.user.suspendedAt) {
+      await prisma.session.delete({ where: { id: session.id } }).catch(() => undefined);
+      return null;
+    }
+    return toSessionUser(session.user);
+  }
+
+  async end(req: HttpRequest, res: HttpResponse): Promise<void> {
+    const token = readCookie(req, SESSION_COOKIE);
+    if (token) await prisma.session.deleteMany({ where: { refreshTokenHash: sha256(token) } });
+    res.clearCookie(SESSION_COOKIE, cookieOptions());
+  }
+}

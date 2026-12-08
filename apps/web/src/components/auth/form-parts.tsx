@@ -1,5 +1,6 @@
-/** Pieces shared by the sign-up and log-in forms. */
-import { AlertIcon, GitHubMark, GoogleMark } from '../icons';
+/** Pieces shared by the sign-up, log-in and password-reset forms. */
+import { passwordRules, type PasswordRuleId } from '@qademy/shared';
+import { AlertIcon, CheckIcon, CloseIcon, GitHubMark, GoogleMark } from '../icons';
 
 export const inputBase =
   'h-11 w-full rounded-md border bg-bg px-3 text-body text-text transition-colors placeholder:text-text-secondary hover:border-gray-600 focus:border-focus focus:outline-2 focus:outline-focus';
@@ -62,5 +63,47 @@ export function SocialButtons({ verb, onChoose }: { verb: 'Sign up with' | 'Cont
         </button>
       ))}
     </div>
+  );
+}
+
+/**
+ * The password rules as a checklist: each starts with a red ✗ and turns into a green ✓ once met.
+ * Rules only the server can check (password history) stay ✗ with a note; `serverFailed` lists rules the
+ * server rejected, which are shown in bold red.
+ */
+export function PasswordRulesList({
+  id,
+  password,
+  include = passwordRules.map((r) => r.id),
+  serverFailed = [],
+}: {
+  id: string;
+  password: string;
+  include?: PasswordRuleId[];
+  serverFailed?: string[];
+}) {
+  const rules = passwordRules.filter((r) => include.includes(r.id));
+  return (
+    <ul id={id} aria-label="Password rules" className="flex flex-col gap-1.5">
+      {rules.map((rule) => {
+        const met = rule.test ? rule.test(password) && !serverFailed.includes(rule.id) : false;
+        const rejected = serverFailed.includes(rule.id);
+        return (
+          <li key={rule.id} className={`flex items-start gap-2 text-body-sm ${met ? 'text-success-600' : rejected ? 'font-bold text-danger-600' : 'text-text-secondary'}`}>
+            <span
+              aria-hidden="true"
+              className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded-full text-white ${met ? 'bg-success-600' : 'bg-danger-600'}`}
+            >
+              {met ? <CheckIcon size={11} strokeWidth={3} /> : <CloseIcon size={10} strokeWidth={3} />}
+            </span>
+            <span>
+              {rule.label}
+              {!rule.test && !rejected && <span className="text-text-secondary"> (checked when you save)</span>}
+              <span className="sr-only">{met ? ' (met)' : ' (not met)'}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

@@ -1,3 +1,5 @@
+import { redirect } from 'next/navigation';
+import { getSessionUser } from '@/lib/session';
 import Image from 'next/image';
 import Link from 'next/link';
 import mark from '@qademy/brand/logos/qademy-mark.svg';
@@ -6,7 +8,9 @@ import { LoginShowcase } from '@/components/auth/login-showcase';
 
 export const metadata = { title: 'Log in' };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  // Already signed in: nothing to do here.
+  if (await getSessionUser()) redirect('/my-learning');
   return (
     <div className="mx-auto grid w-full max-w-page flex-1 gap-10 px-4 py-10 md:px-6 md:py-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
       <section className="mx-auto flex w-full max-w-[460px] flex-col lg:order-2 lg:pt-8">

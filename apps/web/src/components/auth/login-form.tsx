@@ -2,13 +2,16 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
+import { AuthErrorCode } from '@qademy/shared';
+import { ApiError, apiPost } from '@/lib/api';
 import { ArrowRightIcon, EyeIcon, EyeOffIcon } from '../icons';
 import { ErrorText, inputBase, OrDivider, SocialButtons, StatusNote, textLink } from './form-parts';
 
 /**
  * Two-step log-in: choose how to sign in and enter an email (or a company domain for business SSO),
  * then enter the password. "Remember my email" keeps the address on this device.
- * TODO(FR-ACC-001, FR-ACC-002): call the API's /auth/login and SSO endpoints once the auth service exists.
+ * On success the API sets the session cookie and the page reloads at `?next=` (a same-site path) or My learning.
+ * TODO(FR-ACC-002): Qademy Business SSO and Google/GitHub sign-in need provider apps registered first.
  */
 
 type Method = 'email' | 'sso';
@@ -17,7 +20,13 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
 
 const fullButton =
-  'flex h-12 w-full items-center justify-between rounded-md bg-primary px-4 text-button text-on-primary transition-colors hover:bg-primary-hover';
+  'flex h-12 w-full items-center justify-between rounded-md bg-primary px-4 text-button text-on-primary transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70';
+
+/** Where to go after logging in: `?next=` if it's a path on this site, otherwise My learning. */
+function destination() {
+  const next = new URLSearchParams(window.location.search).get('next');
+  return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/my-learning';
+}
 
 export function LoginForm() {
   const uid = useId();
@@ -29,6 +38,7 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<{ field: 'identifier' | 'password'; message: string } | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const idRef = useRef<HTMLInputElement>(null);
   const pwRef = useRef<HTMLInputElement>(null);
 
@@ -69,11 +79,25 @@ export function LoginForm() {
     }
   };
 
-  const onPassword = (e: React.FormEvent) => {
+  const onPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!password) return fail('password', 'Enter your password.');
     setError(null);
-    setStatus('Your details look good. Logging in will start working once the sign-in service is connected; nothing has been sent.');
+    setStatus(null);
+    setBusy(true);
+    try {
+      await apiPost('/auth/login', { email: identifier.trim(), password });
+      // Full navigation so the header and every server-rendered page pick up the new session.
+      window.location.assign(destination());
+    } catch (err) {
+      setBusy(false);
+      setPassword('');
+      if (err instanceof ApiError && (err.body.code === AuthErrorCode.INVALID_CREDENTIALS || err.body.code === AuthErrorCode.TOO_MANY_ATTEMPTS)) {
+        fail('password', err.message);
+      } else {
+        fail('password', err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      }
+    }
   };
 
   const errorFor = (field: 'identifier' | 'password') => (error?.field === field ? error.message : null);
@@ -108,7 +132,12 @@ export function LoginForm() {
             <label htmlFor={`${uid}-password`} className="text-label">
               Password
             </label>
-            <Link href="#" className={`text-body-sm ${textLink}`}>
+            <Link
+              href="/forgot-password"
+              // Hand the email to the next page without putting it in the URL (history, logs).
+              onClick={() => window.sessionStorage.setItem('qademy:forgot-email', identifier.trim())}
+              className={`text-body-sm ${textLink}`}
+            >
               Forgot password?
             </Link>
           </div>
@@ -141,8 +170,8 @@ export function LoginForm() {
           {pwError && <ErrorText id={`${uid}-password-error`}>{pwError}</ErrorText>}
         </div>
 
-        <button type="submit" className={fullButton}>
-          Log in
+        <button type="submit" disabled={busy} className={fullButton}>
+          {busy ? 'Logging in…' : 'Log in'}
           <ArrowRightIcon size={18} />
         </button>
         {status && <StatusNote>{status}</StatusNote>}

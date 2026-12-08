@@ -1,13 +1,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import logo from '@qademy/brand/logos/qademy-logo.svg';
-import { BusinessMenu, CartMenu, ExploreMenu, TeachMenu } from './header-menus';
+import { getSessionUser } from '@/lib/session';
+import { AccountMenu, BusinessMenu, CartMenu, ExploreMenu, TeachMenu } from './header-menus';
 import { headerIconItem as iconButton, headerItem } from './header-styles';
 import { GlobeIcon, SearchIcon } from './icons';
 
 const button = 'h-10 items-center rounded-md px-4 text-button transition-colors';
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const user = await getSessionUser();
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg">
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-page items-center gap-3 px-4 md:h-18 md:gap-3 md:px-6">
@@ -42,12 +44,18 @@ export function SiteHeader() {
             <SearchIcon />
           </Link>
           <CartMenu />
-          <Link href="/login" className={`${button} ml-1 hidden border border-text text-text hover:bg-bg-muted sm:inline-flex`}>
-            Log in
-          </Link>
-          <Link href="/signup" className={`${button} ml-1 inline-flex bg-primary text-on-primary hover:bg-primary-hover`}>
-            Sign up
-          </Link>
+          {user ? (
+            <AccountMenu user={user} />
+          ) : (
+            <>
+              <Link href="/login" className={`${button} ml-1 hidden border border-text text-text hover:bg-bg-muted sm:inline-flex`}>
+                Log in
+              </Link>
+              <Link href="/signup" className={`${button} ml-1 inline-flex bg-primary text-on-primary hover:bg-primary-hover`}>
+                Sign up
+              </Link>
+            </>
+          )}
           <button type="button" className={`${iconButton} ml-1 hidden border border-text md:grid`} aria-label="Choose a language">
             <GlobeIcon />
           </button>

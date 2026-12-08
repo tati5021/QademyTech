@@ -1,10 +1,14 @@
+import { redirect } from 'next/navigation';
+import { getSessionUser } from '@/lib/session';
 import Link from 'next/link';
 import { SignupWizard } from '@/components/auth/signup-wizard';
 import { SignupIllustration } from '@/components/auth/signup-illustration';
 
 export const metadata = { title: 'Sign up' };
 
-export default function SignupPage() {
+export default async function SignupPage() {
+  // Already signed in: nothing to do here.
+  if (await getSessionUser()) redirect('/my-learning');
   return (
     <div className="grid flex-1 lg:grid-cols-2">
       {/* Form side: on the right from lg up */}

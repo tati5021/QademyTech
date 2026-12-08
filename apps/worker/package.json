@@ -11,9 +11,11 @@
   "dependencies": {
     "@qademy/shared": "^0.1.0",
     "bullmq": "^6.7.13",
-    "ioredis": "^6.1.1"
+    "ioredis": "^6.1.1",
+    "nodemailer": "^10.6.4"
   },
   "devDependencies": {
+    "@types/nodemailer": "^8.0.2",
     "concurrently": "^10.1.0"
   }
 }

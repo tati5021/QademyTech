@@ -1,3 +1,5 @@
 export * from './roles';
 export * from './course';
 export * from './queues';
+export * from './password';
+export * from './auth';

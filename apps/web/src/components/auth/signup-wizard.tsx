@@ -2,13 +2,16 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { AuthErrorCode, failedPasswordRules, PasswordErrorCode } from '@qademy/shared';
+import { ApiError, apiPost } from '@/lib/api';
 import { ArrowRightIcon, CheckIcon, EyeIcon, EyeOffIcon } from '../icons';
-import { ErrorText, inputBase, OrDivider, primaryButton, SocialButtons, StatusNote } from './form-parts';
+import { ErrorText, inputBase, OrDivider, PasswordRulesList, primaryButton, SocialButtons, StatusNote } from './form-parts';
 
 /**
  * Step-by-step sign-up: account (email, then password) -> verify email -> personal details -> account notice.
  * Finished steps collapse to a one-line summary with an Edit button.
- * TODO(FR-ACC-001): send the code and create the account through the API once the auth service exists.
+ * Finishing the account step emails a 6-digit code; the right code returns a one-time proof that the final
+ * step sends with the rest of the details to create the account (which also signs the person in).
  */
 
 type StepId = 'account' | 'verify' | 'personal' | 'notice';
@@ -35,19 +38,13 @@ const COUNTRY_CODES = ['IN', 'US', 'GB', 'CA', 'AU', 'NZ', 'IE', 'SG', 'MY', 'AE
 
 // ---------------------------------------------------------------- validation
 
-function passwordStrength(p: string) {
-  const checks = [p.length >= 8, p.length >= 12, /[a-z]/.test(p) && /[A-Z]/.test(p), /\d/.test(p), /[^a-z0-9]/i.test(p)];
-  const score = Math.min(4, checks.filter(Boolean).length - (p.length < 8 ? 1 : 0));
-  return { score: p ? Math.max(1, score) : 0, label: ['', 'Weak', 'Fair', 'Good', 'Strong'][p ? Math.max(1, score) : 0] };
-}
-
 const errors = {
   email: (d: Data) => (!d.email.trim() ? 'Enter your email address.' : !EMAIL.test(d.email.trim()) ? 'Enter an email address like name@example.com.' : null),
   password: (d: Data) =>
     !d.password
       ? 'Create a password.'
-      : d.password.length < 8 || !/[a-z]/i.test(d.password) || !/\d/.test(d.password)
-        ? 'Use at least 8 characters, with a letter and a number.'
+      : failedPasswordRules(d.password).length
+        ? 'Your password doesn’t meet all the rules below yet.'
         : d.password.toLowerCase() === d.email.trim().toLowerCase()
           ? 'Choose a password that is different from your email.'
           : null,
@@ -96,6 +93,11 @@ export function SignupWizard() {
   const [showPassword, setShowPassword] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [serverErrors, setServerErrors] = useState<Partial<Record<FieldKey, string>>>({});
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null); // email the current code was sent to
+  const [proof, setProof] = useState<string | null>(null); // returned once the code is confirmed
   const inputs = useRef<Partial<Record<FieldKey, HTMLInputElement | HTMLSelectElement | null>>>({});
   const focusNext = useRef<FieldKey | null>(null);
 
@@ -115,12 +117,34 @@ export function SignupWizard() {
   const set = <K extends keyof Data>(key: K, value: Data[K]) => {
     setData((d) => ({ ...d, [key]: value }));
     setStatus(null);
-    if (key === 'email' && done.has('verify')) {
+    setFormError(null);
+    setServerErrors((e) => (key in e ? { ...e, [key]: undefined } : e));
+    if (key === 'email') {
       // A new email address must be verified again.
-      setDone((s) => new Set([...s].filter((x) => x !== 'verify')));
+      setProof(null);
+      setCodeSentTo(null);
+      if (done.has('verify')) setDone((s) => new Set([...s].filter((x) => x !== 'verify')));
     }
   };
-  const errorOf = (f: FieldKey) => (shown.has(f) ? errors[f](data) : null);
+  const errorOf = (f: FieldKey) => serverErrors[f] ?? (shown.has(f) ? errors[f](data) : null);
+  const serverError = (f: FieldKey, message: string) => {
+    setServerErrors((e) => ({ ...e, [f]: message }));
+    focusNext.current = f;
+  };
+  const message = (err: unknown) => (err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+
+  /** Email a new code. Returns false (and shows why) if it couldn't be sent. */
+  const sendCode = async (email: string) => {
+    try {
+      await apiPost('/auth/signup/code', { email });
+      setCodeSentTo(email);
+      setData((d) => ({ ...d, code: '' }));
+      return true;
+    } catch (err) {
+      setFormError(message(err));
+      return false;
+    }
+  };
   const reveal = (...f: FieldKey[]) => setShown((s) => new Set([...s, ...f]));
 
   /** Validate the given fields; focus the first invalid one. */
@@ -147,18 +171,77 @@ export function SignupWizard() {
     focusNext.current = 'password';
   };
 
-  const onStepSubmit = (id: StepId) => (e: React.FormEvent) => {
+  const onStepSubmit = (id: StepId) => async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     if (id === 'account' && !passwordOpen) return submitEmail();
     if (!check(stepFields[id])) return;
-    if (id === 'notice') {
-      setFinished(true);
-      setStatus(
-        `Everything is ready for ${data.firstName.trim()}. Account creation will start working once the sign-up service is connected; nothing has been saved yet.`,
-      );
-      return;
+    setFormError(null);
+    const email = data.email.trim().toLowerCase();
+
+    setBusy(true);
+    try {
+      if (id === 'account') {
+        // Send a code unless this email is already verified or already has a code on its way.
+        if (!proof && codeSentTo !== email && !(await sendCode(email))) return;
+        completeStep(id);
+      } else if (id === 'verify') {
+        const r = await apiPost<{ proof: string }>('/auth/signup/verify', { email, code: data.code });
+        setProof(r.proof);
+        completeStep(id);
+      } else if (id === 'notice') {
+        await createAccount();
+      } else {
+        completeStep(id);
+      }
+    } catch (err) {
+      if (id === 'verify' && err instanceof ApiError) serverError('code', err.message);
+      else setFormError(message(err));
+    } finally {
+      setBusy(false);
     }
-    completeStep(id);
+  };
+
+  const createAccount = async () => {
+    try {
+      await apiPost('/auth/signup', {
+        proof,
+        password: data.password,
+        firstName: data.firstName.trim(),
+        lastName: data.lastName.trim(),
+        country: data.country,
+        marketingOptIn: data.offers,
+        termsAccepted: data.terms,
+      });
+      setFinished(true);
+      setStatus(`Welcome to Qademy, ${data.firstName.trim()}! Your account is ready. Taking you to My learning…`);
+      // Full navigation so the header shows the new session.
+      setTimeout(() => window.location.assign('/my-learning'), 1200);
+    } catch (err) {
+      const code = err instanceof ApiError ? err.body.code : undefined;
+      /** Go back to `step`, marking it (and any listed steps) as not done; other finished steps stay finished. */
+      const reopen = (step: StepId, alsoUndo: StepId[] = []) => {
+        setDone((s) => new Set([...s].filter((x) => x !== step && !alsoUndo.includes(x))));
+        setActive(step);
+      };
+      if (code === AuthErrorCode.VERIFICATION_REQUIRED) {
+        // The proof expired: get a new code.
+        setProof(null);
+        setCodeSentTo(null);
+        reopen('verify');
+        setFormError(`${message(err)} Use “send a new code” below.`);
+      } else if (code === AuthErrorCode.EMAIL_TAKEN) {
+        reopen('account', ['verify']); // a different email needs a new code
+        setPasswordOpen(true);
+        serverError('email', message(err));
+      } else if (code === PasswordErrorCode.RULES) {
+        reopen('account'); // the email stays verified
+        setPasswordOpen(true);
+        serverError('password', message(err));
+      } else {
+        setFormError(message(err));
+      }
+    }
   };
 
   const fieldProps = (f: FieldKey, describedBy?: string) => {
@@ -184,9 +267,6 @@ export function SignupWizard() {
       {errorOf(f) && <ErrorText id={`${uid}-${f}-error`}>{errorOf(f)}</ErrorText>}
     </div>
   );
-
-  const strength = passwordStrength(data.password);
-  const strengthColor = ['bg-gray-300', 'bg-danger-600', 'bg-warning-700', 'bg-teal-500', 'bg-success-600'][strength.score];
 
   // ---------------------------------------------------------------- step bodies
 
@@ -247,20 +327,11 @@ export function SignupWizard() {
               {showPassword ? <EyeOffIcon size={18} /> : <EyeIcon size={18} />}
             </button>
           </div>
-          <div className="grid grid-cols-4 gap-1" aria-hidden="true">
-            {[1, 2, 3, 4].map((i) => (
-              <span key={i} className={`h-1 rounded-full transition-colors ${i <= strength.score ? strengthColor : 'bg-gray-200'}`} />
-            ))}
-          </div>
-          <p id={`${uid}-password-hint`} className="flex justify-between gap-3 text-body-sm text-text-secondary">
-            <span>At least 8 characters, with a letter and a number.</span>
-            {strength.label && (
-              <span className="shrink-0 font-bold text-text" aria-live="polite">
-                {strength.label}
-              </span>
-            )}
-          </p>
           {errorOf('password') && <ErrorText id={`${uid}-password-error`}>{errorOf('password')}</ErrorText>}
+          <div className="mt-1">
+            {/* A new account has no password history, so that rule isn't listed here. */}
+            <PasswordRulesList id={`${uid}-password-hint`} password={data.password} include={['length', 'lowercase', 'uppercase', 'special', 'allowed']} />
+          </div>
         </div>
 
         <OrDivider />
@@ -272,10 +343,8 @@ export function SignupWizard() {
     verify: (
       <>
         <p className="text-body text-text-secondary">
-          We sent a 6-digit code to <strong className="text-text">{data.email.trim()}</strong>. Enter it below to confirm it&apos;s your email address.
-        </p>
-        <p className="rounded-md border border-info-600/30 bg-info-50 px-3 py-2 text-body-sm text-text">
-          Email sending isn&apos;t connected yet, so enter any 6 digits to continue.
+          We sent a 6-digit code to <strong className="text-text">{data.email.trim()}</strong>. Enter it below to confirm it&apos;s your email address. The
+          code expires in 10 minutes. (If you already have an account, we emailed you a link to log in instead.)
         </p>
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${uid}-code`} className="text-label">
@@ -295,7 +364,23 @@ export function SignupWizard() {
         </div>
         <p className="text-body-sm text-text-secondary">
           Didn&apos;t get it? Check your spam folder or{' '}
-          <button type="button" onClick={() => setStatus(`We sent a new code to ${data.email.trim()}.`)} className="font-bold text-primary underline underline-offset-2 hover:text-primary-hover">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={async () => {
+              setStatus(null);
+              setFormError(null);
+              setServerErrors((e) => ({ ...e, code: undefined }));
+              setBusy(true);
+              const email = data.email.trim().toLowerCase();
+              if (await sendCode(email)) {
+                setStatus(`We sent a new code to ${email}. Only the newest code works.`);
+                inputs.current.code?.focus();
+              }
+              setBusy(false);
+            }}
+            className="font-bold text-primary underline underline-offset-2 hover:text-primary-hover disabled:cursor-wait"
+          >
             send a new code
           </button>
           .
@@ -418,17 +503,16 @@ export function SignupWizard() {
               {state === 'active' && (
                 <form onSubmit={onStepSubmit(step.id)} noValidate aria-labelledby={headingId} className="mt-4 flex flex-col gap-5">
                   {body[step.id]}
-                  {status && !finished && (
-                    <StatusNote>{status}</StatusNote>
-                  )}
+                  {status && !finished && <StatusNote>{status}</StatusNote>}
+                  {formError && <ErrorText id={`${uid}-form-error`}>{formError}</ErrorText>}
                   <div>
                     {step.id === 'notice' ? (
-                      <button type="submit" className={primaryButton} disabled={finished}>
-                        Create account
+                      <button type="submit" className={`${primaryButton} disabled:cursor-wait disabled:opacity-70`} disabled={finished || busy}>
+                        {busy || finished ? 'Creating account…' : 'Create account'}
                       </button>
                     ) : (
-                      <button type="submit" className={primaryButton}>
-                        {step.id === 'account' && !passwordOpen ? 'Continue' : 'Next'}
+                      <button type="submit" className={`${primaryButton} disabled:cursor-wait disabled:opacity-70`} disabled={busy}>
+                        {busy ? (step.id === 'account' ? 'Sending code…' : step.id === 'verify' ? 'Checking…' : 'Next') : step.id === 'account' && !passwordOpen ? 'Continue' : 'Next'}
                         <ArrowRightIcon size={18} />
                       </button>
                     )}

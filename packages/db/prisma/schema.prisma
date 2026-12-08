@@ -116,26 +116,32 @@ model User {
   twoFactorSecret String?
   locale          String     @default("en")
   timeZone        String     @default("Asia/Kolkata")
+  /// ISO 3166-1 alpha-2 code chosen at sign-up.
+  country         String?
+  marketingOptIn  Boolean    @default(false)
+  termsAcceptedAt DateTime?
   suspendedAt     DateTime?
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
   deletedAt       DateTime?
 
-  accounts         OAuthAccount[]
-  sessions         Session[]
-  instructorProfile InstructorProfile?
-  coursesTaught    Course[]           @relation("CourseInstructor")
-  enrollments      Enrollment[]
-  orders           Order[]
-  reviews          Review[]
-  questions        Question[]
-  answers          Answer[]
-  notes            Note[]
-  wishlist         WishlistItem[]
-  notifications    Notification[]
-  quizAttempts     QuizAttempt[]
-  reports          Report[]
-  auditLogs        AuditLog[]
+  accounts            OAuthAccount[]
+  sessions            Session[]
+  passwordResetTokens PasswordResetToken[]
+  passwordHistory     PasswordHistory[]
+  instructorProfile   InstructorProfile?
+  coursesTaught       Course[]             @relation("CourseInstructor")
+  enrollments         Enrollment[]
+  orders              Order[]
+  reviews             Review[]
+  questions           Question[]
+  answers             Answer[]
+  notes               Note[]
+  wishlist            WishlistItem[]
+  notifications       Notification[]
+  quizAttempts        QuizAttempt[]
+  reports             Report[]
+  auditLogs           AuditLog[]
 }
 
 model OAuthAccount {
@@ -159,11 +165,51 @@ model Session {
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
+/// Sign-up email check: a 6-digit code (stored as an HMAC) and, once the right code is entered,
+/// a one-time proof token (stored as a hash) that the final sign-up step must present.
+model EmailVerification {
+  id         String    @id @default(cuid())
+  email      String
+  codeHash   String
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  verifiedAt DateTime?
+  proofHash  String?   @unique
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([email, createdAt])
+}
+
+/// One-time password reset link. Only a SHA-256 hash of the token is stored.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+/// Every password hash an account has used (newest = current), for the "not one of the last 3" rule.
+model PasswordHistory {
+  id           String   @id @default(cuid())
+  userId       String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
 model InstructorProfile {
   id               String    @id @default(cuid())
   userId           String    @unique
   verifiedAt       DateTime? // FR-ADM-009
-  payoutAccountRef String?   // token from the payment provider, never raw bank data
+  payoutAccountRef String? // token from the payment provider, never raw bank data
   taxId            String?
   revenueSharePct  Int       @default(50)
   termsAcceptedAt  DateTime
@@ -174,14 +220,14 @@ model InstructorProfile {
 // ---------- Catalog (FR-DSC) ----------
 
 model Category {
-  id        String     @id @default(cuid())
-  name      String
-  slug      String     @unique
-  position  Int        @default(0)
-  parentId  String?
-  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id])
-  children  Category[] @relation("CategoryTree")
-  courses   Course[]
+  id       String     @id @default(cuid())
+  name     String
+  slug     String     @unique
+  position Int        @default(0)
+  parentId String?
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryTree")
+  courses  Course[]
 }
 
 model Course {
@@ -209,14 +255,14 @@ model Course {
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 
-  instructor   User           @relation("CourseInstructor", fields: [instructorId], references: [id])
-  category     Category?      @relation(fields: [categoryId], references: [id])
-  sections     Section[]
-  enrollments  Enrollment[]
-  reviews      Review[]
-  orderItems   OrderItem[]
-  coupons      Coupon[]
-  wishlistedBy WishlistItem[]
+  instructor    User           @relation("CourseInstructor", fields: [instructorId], references: [id])
+  category      Category?      @relation(fields: [categoryId], references: [id])
+  sections      Section[]
+  enrollments   Enrollment[]
+  reviews       Review[]
+  orderItems    OrderItem[]
+  coupons       Coupon[]
+  wishlistedBy  WishlistItem[]
   announcements Announcement[]
 
   @@index([status, categoryId])
@@ -234,15 +280,15 @@ model Section {
 }
 
 model Lecture {
-  id              String      @id @default(cuid())
+  id              String            @id @default(cuid())
   sectionId       String
   title           String
   type            LectureType
   position        Int
-  isFreePreview   Boolean     @default(false)
+  isFreePreview   Boolean           @default(false)
   articleBody     String?
-  durationSeconds Int         @default(0)
-  section         Section     @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  durationSeconds Int               @default(0)
+  section         Section           @relation(fields: [sectionId], references: [id], onDelete: Cascade)
   video           VideoAsset?
   resources       Resource[]
   progress        LectureProgress[]
@@ -275,17 +321,17 @@ model Resource {
 // ---------- Learning (FR-LRN, FR-DSH, FR-CRT) ----------
 
 model Enrollment {
-  id          String       @id @default(cuid())
-  userId      String
-  courseId    String
-  progressPct Float        @default(0)
+  id            String       @id @default(cuid())
+  userId        String
+  courseId      String
+  progressPct   Float        @default(0)
   lastLectureId String?
-  archivedAt  DateTime?
-  completedAt DateTime?
-  createdAt   DateTime     @default(now())
-  user        User         @relation(fields: [userId], references: [id])
-  course      Course       @relation(fields: [courseId], references: [id])
-  certificate Certificate?
+  archivedAt    DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime     @default(now())
+  user          User         @relation(fields: [userId], references: [id])
+  course        Course       @relation(fields: [courseId], references: [id])
+  certificate   Certificate?
 
   @@unique([userId, courseId])
 }
@@ -369,45 +415,45 @@ model QuizAttempt {
 // ---------- Community (FR-COM) ----------
 
 model Review {
-  id              String   @id @default(cuid())
+  id              String    @id @default(cuid())
   userId          String
   courseId        String
   rating          Int // 1 to 5
   body            String?
   instructorReply String?
   hiddenAt        DateTime?
-  createdAt       DateTime @default(now())
-  user            User     @relation(fields: [userId], references: [id])
-  course          Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt       DateTime  @default(now())
+  user            User      @relation(fields: [userId], references: [id])
+  course          Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@unique([userId, courseId])
 }
 
 model Question {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   lectureId String
   userId    String
   title     String
   body      String
-  upvotes   Int      @default(0)
+  upvotes   Int       @default(0)
   hiddenAt  DateTime?
-  createdAt DateTime @default(now())
-  lecture   Lecture  @relation(fields: [lectureId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime  @default(now())
+  lecture   Lecture   @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id])
   answers   Answer[]
 }
 
 model Answer {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   questionId String
   userId     String
   body       String
-  isAccepted Boolean  @default(false)
-  upvotes    Int      @default(0)
+  isAccepted Boolean   @default(false)
+  upvotes    Int       @default(0)
   hiddenAt   DateTime?
-  createdAt  DateTime @default(now())
-  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  user       User     @relation(fields: [userId], references: [id])
+  createdAt  DateTime  @default(now())
+  question   Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id])
 }
 
 model Announcement {
@@ -454,28 +500,28 @@ model Order {
 }
 
 model OrderItem {
-  id                    String @id @default(cuid())
-  orderId               String
-  courseId              String
-  priceMinor            Int
-  instructorShareMinor  Int
-  platformShareMinor    Int
-  order                 Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  course                Course @relation(fields: [courseId], references: [id])
+  id                   String @id @default(cuid())
+  orderId              String
+  courseId             String
+  priceMinor           Int
+  instructorShareMinor Int
+  platformShareMinor   Int
+  order                Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  course               Course @relation(fields: [courseId], references: [id])
 }
 
 model Coupon {
-  id          String    @id @default(cuid())
-  code        String    @unique
-  percentOff  Int?
+  id             String    @id @default(cuid())
+  code           String    @unique
+  percentOff     Int?
   amountOffMinor Int?
-  courseId    String? // null = platform-wide (FR-ADM-007)
-  maxUses     Int?
-  usedCount   Int       @default(0)
-  expiresAt   DateTime?
-  createdAt   DateTime  @default(now())
-  course      Course?   @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  orders      Order[]
+  courseId       String? // null = platform-wide (FR-ADM-007)
+  maxUses        Int?
+  usedCount      Int       @default(0)
+  expiresAt      DateTime?
+  createdAt      DateTime  @default(now())
+  course         Course?   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  orders         Order[]
 }
 
 model Refund {

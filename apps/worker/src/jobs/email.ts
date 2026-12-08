@@ -1,6 +1,135 @@
+import nodemailer from 'nodemailer';
 import type { EmailJob } from '@qademy/shared';
 
-/** Send a templated email (FR-NOT-001, FR-NOT-002, FR-NOT-004). */
+/** Send a templated email (FR-NOT-001, FR-NOT-002, FR-NOT-004). Locally, SMTP is Mailpit (http://localhost:8025). */
+
+const transport = nodemailer.createTransport({
+  host: process.env.SMTP_HOST ?? 'localhost',
+  port: Number(process.env.SMTP_PORT ?? 1025),
+  secure: Number(process.env.SMTP_PORT) === 465,
+  auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
+});
+const from = process.env.EMAIL_FROM ?? 'Qademy <no-reply@qademy.test>';
+
+interface Rendered {
+  subject: string;
+  text: string;
+  html: string;
+}
+
+const escape = (s: unknown) =>
+  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+/** Simple branded layout: teal header bar, white card, one call-to-action button. */
+function layout(heading: string, paragraphs: string[], cta?: { label: string; url: string }, footnote?: string) {
+  const body = paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:24px;color:#16191d">${p}</p>`).join('');
+  const button = cta
+    ? `<p style="margin:24px 0"><a href="${escape(cta.url)}" style="display:inline-block;background:#0d6b63;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:12px 24px;border-radius:8px">${escape(cta.label)}</a></p>
+       <p style="margin:0 0 16px;font-size:13px;line-height:20px;color:#5b6470">If the button doesn't work, copy this link into your browser:<br><span style="word-break:break-all;color:#0d6b63">${escape(cta.url)}</span></p>`
+    : '';
+  const foot = footnote ? `<p style="margin:24px 0 0;font-size:13px;line-height:20px;color:#5b6470">${footnote}</p>` : '';
+  return `<!doctype html><html><body style="margin:0;background:#f4f6f7;font-family:Inter,Segoe UI,Arial,sans-serif">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">
+      <tr><td style="background:#0d6b63;padding:20px 32px;color:#ffffff;font-size:22px;font-weight:800">qademy</td></tr>
+      <tr><td style="padding:32px">
+        <h1 style="margin:0 0 16px;font-size:24px;line-height:32px;color:#16191d">${escape(heading)}</h1>
+        ${body}${button}${foot}
+      </td></tr>
+    </table>
+  </td></tr></table></body></html>`;
+}
+
+const templates: Record<string, (data: Record<string, unknown>) => Rendered> = {
+  'password-reset': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const url = String(d.resetUrl);
+    const minutes = Number(d.expiresInMinutes ?? 30);
+    return {
+      subject: 'Reset your Qademy password',
+      text: `Hi ${name},\n\nWe received a request to reset the password for your Qademy account. Open this link to choose a new one. It works once and expires in ${minutes} minutes:\n\n${url}\n\nIf you didn't ask for this, you can ignore this email; your password won't change.\n\nQademy`,
+      html: layout(
+        'Reset your password',
+        [`Hi ${escape(name)},`, `We received a request to reset the password for your Qademy account. The link below works once and expires in ${minutes} minutes.`],
+        { label: 'Choose a new password', url },
+        "If you didn't ask for this, you can ignore this email; your password won't change.",
+      ),
+    };
+  },
+  'signup-code': (d) => {
+    const code = String(d.code);
+    const minutes = Number(d.expiresInMinutes ?? 10);
+    return {
+      subject: `${code} is your Qademy verification code`,
+      text: `Welcome to Qademy!
+
+Enter this code to confirm your email address. It expires in ${minutes} minutes:
+
+${code}
+
+If you didn't try to create a Qademy account, you can ignore this email.
+
+Qademy`,
+      html: layout(
+        'Confirm your email address',
+        [
+          'Welcome to Qademy! Enter this code on the sign-up page to confirm your email address.',
+          `<span style="display:inline-block;font-size:32px;line-height:40px;font-weight:800;letter-spacing:8px;background:#e6f2f1;color:#0d6b63;padding:12px 20px;border-radius:8px">${escape(code)}</span>`,
+          `The code expires in ${minutes} minutes.`,
+        ],
+        undefined,
+        "If you didn't try to create a Qademy account, you can ignore this email.",
+      ),
+    };
+  },
+  'account-exists': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const loginUrl = String(d.loginUrl);
+    const resetUrl = String(d.resetUrl);
+    return {
+      subject: 'You already have a Qademy account',
+      text: `Hi ${name},
+
+Someone (hopefully you) tried to create a Qademy account with this email address, but you already have one.
+
+Log in: ${loginUrl}
+Forgot your password? ${resetUrl}
+
+If this wasn't you, you can ignore this email.
+
+Qademy`,
+      html: layout(
+        'You already have an account',
+        [
+          `Hi ${escape(name)},`,
+          'Someone (hopefully you) tried to create a Qademy account with this email address, but you already have one. Log in instead.',
+          `Forgot your password? <a href="${escape(resetUrl)}" style="color:#0d6b63;font-weight:700">Reset it here</a>.`,
+        ],
+        { label: 'Log in', url: loginUrl },
+        "If this wasn't you, you can ignore this email.",
+      ),
+    };
+  },
+  'password-changed': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const url = String(d.loginUrl);
+    return {
+      subject: 'Your Qademy password was changed',
+      text: `Hi ${name},\n\nThe password for your Qademy account was just changed, and you've been signed out on all devices.\n\nLog in: ${url}\n\nIf you didn't do this, reset your password right away and contact support.\n\nQademy`,
+      html: layout(
+        'Your password was changed',
+        [`Hi ${escape(name)},`, "The password for your Qademy account was just changed, and you've been signed out on all devices."],
+        { label: 'Log in', url },
+        "If you didn't do this, reset your password right away and contact support.",
+      ),
+    };
+  },
+};
+
 export async function sendEmail(job: EmailJob): Promise<void> {
-  console.log(`TODO: send "${job.template}" email to ${job.to}`);
+  const render = templates[job.template];
+  if (!render) throw new Error(`Unknown email template "${job.template}"`);
+  const { subject, text, html } = render(job.data);
+  await transport.sendMail({ from, to: job.to, subject, text, html });
+  console.log(`Sent "${job.template}" email`);
 }

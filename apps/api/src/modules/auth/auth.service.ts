@@ -1,8 +1,70 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
+import { hashPassword, prisma, verifyPassword } from '@qademy/db';
+import { AuthErrorCode } from '@qademy/shared';
+
+const MAX_FAILURES = 5;
+const LOCK_MINUTES = 15;
 
 /**
- * Sign-up, login, social login, email verification, password reset, 2FA.
- * Requirements: FR-ACC-001..004, FR-ACC-006 (see docs/ and the FRD).
+ * Email + password log-in (FR-ACC-002). Wrong email and wrong password get the same reply, and take about the same
+ * time, so log-in can't be used to find out who is registered. After 5 failures for an email within 15 minutes,
+ * further tries for it are refused until the window passes.
+ * TODO: keep the failure counts in Redis once the API runs on more than one process.
  */
 @Injectable()
-export class AuthService {}
+export class AuthService {
+  private readonly failures = new Map<string, { count: number; since: number }>();
+  private dummyHash?: Promise<string>;
+
+  async login(rawEmail: string, password: string): Promise<{ id: string; name: string; email: string }> {
+    const email = rawEmail.trim().toLowerCase();
+    this.assertNotLocked(email);
+
+    const user = await prisma.user.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' }, deletedAt: null },
+      select: { id: true, name: true, email: true, passwordHash: true, suspendedAt: true },
+    });
+    // Always run one hash check so unknown emails take as long as wrong passwords.
+    this.dummyHash ??= hashPassword('qademy-timing-equaliser');
+    const ok = await verifyPassword(password, user?.passwordHash ?? (await this.dummyHash));
+
+    if (!user?.passwordHash || !ok || user.suspendedAt) {
+      this.recordFailure(email);
+      throw new UnauthorizedException({ code: AuthErrorCode.INVALID_CREDENTIALS, message: 'The email or password is incorrect.' });
+    }
+    this.failures.delete(email);
+    return { id: user.id, name: user.name, email: user.email };
+  }
+
+  private assertNotLocked(email: string) {
+    const entry = this.failures.get(email);
+    if (!entry) return;
+    const unlockAt = entry.since + LOCK_MINUTES * 60 * 1000;
+    if (Date.now() >= unlockAt) {
+      this.failures.delete(email);
+      return;
+    }
+    if (entry.count >= MAX_FAILURES) {
+      const minutes = Math.ceil((unlockAt - Date.now()) / 60000);
+      throw new HttpException(
+        {
+          code: AuthErrorCode.TOO_MANY_ATTEMPTS,
+          retryAfterSeconds: minutes * 60,
+          message: `Too many failed attempts. Try again in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}, or reset your password.`,
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+  }
+
+  private recordFailure(email: string) {
+    const entry = this.failures.get(email);
+    if (entry) entry.count += 1;
+    else this.failures.set(email, { count: 1, since: Date.now() });
+    // Keep the map from growing without bound.
+    if (this.failures.size > 10_000) {
+      const cutoff = Date.now() - LOCK_MINUTES * 60 * 1000;
+      for (const [key, value] of this.failures) if (value.since < cutoff) this.failures.delete(key);
+    }
+  }
+}
