@@ -1,1 +1,43 @@
 @import 'tailwindcss';
+
+/* Qademy brand: fonts, CSS variables and the Tailwind theme (brand colors only).
+   Source of truth: packages/brand/tokens.json; see packages/brand/README.md. */
+@import '@qademy/brand/fonts.css';
+@import '@qademy/brand/tokens.css';
+@import '@qademy/brand/tailwind.css';
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--text);
+    background: var(--bg);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}

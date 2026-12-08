@@ -3,8 +3,8 @@ export const metadata = { title: 'Admin' };
 export default function AdminPage() {
   return (
     <section>
-      <h1 className="text-2xl font-bold">Admin</h1>
-      <p className="mt-2 text-gray-600">To build: Admin console (FR-ADM).</p>
+      <h1 className="font-display text-h1">Admin</h1>
+      <p className="mt-2 text-body-lg text-text-secondary">To build: Admin console (FR-ADM).</p>
     </section>
   );
 }
