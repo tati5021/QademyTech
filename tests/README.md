@@ -1,0 +1,52 @@
+# Qademy test bed
+
+Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
+and the tools that turn a run into the test report in `docs/testing/`.
+
+## Run it
+
+From the repository root:
+
+| Command | What it does | Needs |
+| --- | --- | --- |
+| `npm test` | Unit tests (also run by CI on every push) | Nothing |
+| `npm run test:e2e` | API and web tests against the running stack | `npm run infra:up`, `npm run dev`, `DATABASE_URL` in `.env` |
+| `npm run test:report` | All tests, then the reports below | The stack, and Python 3 for the Word report |
+
+`test:report` writes:
+
+- `docs/testing/Test_Report.md`: summary, results by suite, requirement coverage, findings, untested requirements
+- `docs/testing/Test_Cases.md`: every test case with steps, expected result and latest result
+- `docs/testing/Qademy_Test_Report.docx`: the same report in Word, styled like the Developer Manual
+- `docs/testing/results/test-results.json`: the raw results everything else is built from
+
+## How it fits together
+
+| File | Purpose |
+| --- | --- |
+| `requirements.json` | All 121 FRD requirements (105 functional, 16 non-functional), extracted from FRD 1.0, each with a build status: implemented, partial or not-started |
+| `test-cases.mjs` | The test case catalog: ID, title, requirements, level, type, steps, expected result |
+| `unit/*.test.mjs` | Unit tests for shared code (password rules, hashing, helpers) |
+| `e2e/*.test.mjs` | API and web tests, run in file-name order (they share the seeded test account) |
+| `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |
+| `findings.mjs` | Reviewed observations that are not test failures (gaps against the FRD, risks) |
+| `scripts/run.mjs` | Runs the tests with Node's built-in test runner, records results by test case ID, writes the reports |
+| `scripts/report.mjs` | Requirement coverage and the Markdown reports |
+| `tools/build_word_report.py` | The Word report (standard library only; on Windows with Word it also fills in the contents page numbers) |
+
+A requirement's result is **Pass** when all its test cases pass and it is fully built, **Pass (partial)** when they pass
+but only part of it is built, **Fail** when any of its cases fail, and **Not tested** when it has no cases yet.
+
+## Add a test case
+
+1. Add an entry to `test-cases.mjs` with a new ID in its suite (for example `API-LOG-11`) and the requirement IDs it verifies.
+2. Automate it in the matching test file with `tc('API-LOG-11', async () => { … })`. The title comes from the catalog.
+3. When a requirement becomes built or partly built, update its `build` and `buildNote` in `requirements.json`.
+4. Run `npm run test:report` and commit the updated `docs/testing/`.
+
+## Test data
+
+- Accounts created by the tests use emails starting `tb-` at `qademy.test`, with random passwords that meet the rules.
+  They, their sign-up codes and their Mailpit emails are deleted at the end of each file.
+- Log-in and reset tests use the seeded account from `packages/db/src/test-fixtures.ts`, reset before and after with the seed script.
+- Instead of waiting out time limits (code expiry, the 60-second resend wait), tests move timestamps back in the database.

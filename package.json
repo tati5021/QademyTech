@@ -5,7 +5,8 @@
   "description": "Qademy online learning platform",
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "tests"
   ],
   "scripts": {
     "dev": "turbo run dev",
@@ -13,6 +14,8 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:e2e": "npm run test:e2e -w @qademy/tests",
+    "test:report": "npm run test:report -w @qademy/tests && npm run report:word -w @qademy/tests",
     "db:generate": "npm run generate -w @qademy/db",
     "db:migrate": "npm run migrate -w @qademy/db",
     "db:studio": "npm run studio -w @qademy/db",

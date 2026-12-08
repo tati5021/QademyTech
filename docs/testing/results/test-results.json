@@ -1,0 +1,3141 @@
+{
+  "run": {
+    "scope": "all",
+    "started": "2026-12-08T13:09:25.953Z",
+    "finished": "2026-12-08T13:09:47.625Z",
+    "durationMs": 21672,
+    "node": "v26.13.1",
+    "platform": "Windows_NT 10.0.26300 (x64)",
+    "commit": "b98f8f1",
+    "branch": "main",
+    "uncommittedChanges": true,
+    "targets": {
+      "api": "http://localhost:4000/api",
+      "web": "http://localhost:3000",
+      "mailpit": "http://localhost:8025"
+    },
+    "counts": {
+      "total": 59,
+      "pass": 59,
+      "fail": 0,
+      "skip": 0
+    },
+    "requirementCounts": {
+      "total": 121,
+      "tested": 11,
+      "pass": 2,
+      "partial": 9,
+      "fail": 0,
+      "notBuilt": 110
+    }
+  },
+  "requirementsSource": {
+    "file": "Qademy_Functional_Requirements_Document.docx",
+    "version": "1.0 (draft), 8 December 2026"
+  },
+  "suites": {
+    "UT-PWD": "Password policy (unit)",
+    "UT-HSH": "Password hashing (unit)",
+    "UT-USR": "Shared account helpers (unit)",
+    "API-SUP": "Sign-up and email verification (API)",
+    "API-LOG": "Log-in, sessions and log-out (API)",
+    "API-PWR": "Forgot and reset password (API)",
+    "WEB": "Web pages (server-rendered)"
+  },
+  "testCases": [
+    {
+      "id": "UT-PWD-01",
+      "title": "Passwords of 8 and 12 characters that meet every rule pass",
+      "requirements": [
+        "FR-ACC-001",
+        "FR-ACC-004"
+      ],
+      "level": "Unit",
+      "type": "Positive",
+      "steps": "Run failedPasswordRules on valid 8- and 12-character passwords.",
+      "expected": "No rules fail.",
+      "suite": "UT-PWD",
+      "result": {
+        "id": "UT-PWD-01",
+        "status": "pass",
+        "durationMs": 2,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "UT-PWD-02",
+      "title": "Passwords shorter than 8 or longer than 12 characters fail the length rule",
+      "requirements": [
+        "FR-ACC-001",
+        "FR-ACC-004"
+      ],
+      "level": "Unit",
+      "type": "Negative",
+      "steps": "Check 7- and 13-character passwords that meet the other rules.",
+      "expected": "Only \"length\" fails.",
+      "suite": "UT-PWD",
+      "result": {
+        "id": "UT-PWD-02",
+        "status": "pass",
+        "durationMs": 0,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "UT-PWD-03",
+      "title": "A password needs a lowercase and an uppercase letter",
+      "requirements": [
+        "FR-ACC-001",
+        "FR-ACC-004"
+      ],
+      "level": "Unit",
+      "type": "Negative",
+      "steps": "Check an all-uppercase and an all-lowercase password.",
+      "expected": "\"lowercase\" fails for the first, \"uppercase\" for the second.",
+      "suite": "UT-PWD",
+      "result": {
+        "id": "UT-PWD-03",
+        "status": "pass",
+        "durationMs": 0,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "UT-PWD-04",
+      "title": "A password needs one of the special characters ! @ # &",
+      "requirements": [
+        "FR-ACC-001",
+        "FR-ACC-004"
+      ],
+      "level": "Unit",
+      "type": "Negative",
+      "steps": "Check a password with letters and digits only.",
+      "expected": "Only \"special\" fails.",
+      "suite": "UT-PWD",
+      "result": {
+        "id": "UT-PWD-04",
+        "status": "pass",
+        "durationMs": 0,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "UT-PWD-05",
+      "title": "Other symbols and spaces are refused",
+      "requirements": [
+        "FR-ACC-001",
+        "FR-ACC-004"
+      ],
+      "level": "Unit",
+      "type": "Negative",
+      "steps": "Check passwords that contain $, %, a space or a non-ASCII letter alongside an allowed special character.",
+      "expected": "\"allowed\" fails for each.",
+      "suite": "UT-PWD",
+      "result": {
+        "id": "UT-PWD-05",
+        "status": "pass",
+        "durationMs": 0,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "UT-PWD-06",
+      "title": "An empty password fails every rule the browser can check",
+      "requirements": [
+        "FR-ACC-001",
+        "FR-ACC-004"
+      ],
+      "level": "Unit",
+      "type": "Negative",
+      "steps": "Check the empty string.",
+      "expected": "length, lowercase, uppercase, special and allowed all fail.",
+      "suite": "UT-PWD",
+      "result": {
+        "id": "UT-PWD-06",
+        "status": "pass",
+        "durationMs": 0,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "UT-PWD-07",
+      "title": "The rule list matches the agreed policy",
+      "requirements": [
+        "FR-ACC-001",
+        "FR-ACC-004"
+      ],
+      "level": "Unit",
+      "type": "Positive",
+      "steps": "Read passwordRules and the policy constants.",
+      "expected": "Six rules in order (length, lowercase, uppercase, special, allowed, history); 8 to 12 characters; specials are ! @ # &; history depth 3 and checked only by the server.",
+      "suite": "UT-PWD",
+      "result": {
+        "id": "UT-PWD-07",
+        "status": "pass",
+        "durationMs": 0,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "UT-HSH-01",
+      "title": "Stored hashes use scrypt with parameters and salt recorded",
+      "requirements": [
+        "NFR-003"
+      ],
+      "level": "Unit",
+      "type": "Security",
+      "steps": "Hash a password and split the stored string.",
+      "expected": "Format scrypt$16384$8$1$<salt>$<hash>, with a 16-byte salt and 64-byte hash.",
+      "suite": "UT-HSH",
+      "result": {
+        "id": "UT-HSH-01",
+        "status": "pass",
+        "durationMs": 57,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "UT-HSH-02",
+      "title": "The same password hashes differently each time",
+      "requirements": [
+        "NFR-003"
+      ],
+      "level": "Unit",
+      "type": "Security",
+      "steps": "Hash the same password twice.",
+      "expected": "The two stored values differ (random salt) and both verify.",
+      "suite": "UT-HSH",
+      "result": {
+        "id": "UT-HSH-02",
+        "status": "pass",
+        "durationMs": 139,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "UT-HSH-03",
+      "title": "Only the exact password verifies",
+      "requirements": [
+        "FR-ACC-001",
+        "NFR-003"
+      ],
+      "level": "Unit",
+      "type": "Negative",
+      "steps": "Verify the right password, a different one and the same one in a different case.",
+      "expected": "True for the right password only.",
+      "suite": "UT-HSH",
+      "result": {
+        "id": "UT-HSH-03",
+        "status": "pass",
+        "durationMs": 225,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "UT-HSH-04",
+      "title": "Damaged or unknown stored values never verify",
+      "requirements": [
+        "NFR-003"
+      ],
+      "level": "Unit",
+      "type": "Security",
+      "steps": "Verify against an empty string, a bcrypt-style value and a hash with a changed character.",
+      "expected": "False each time, without throwing.",
+      "suite": "UT-HSH",
+      "result": {
+        "id": "UT-HSH-04",
+        "status": "pass",
+        "durationMs": 75,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "UT-USR-01",
+      "title": "Account menu initials come from the name, or the email when there is no name",
+      "requirements": [
+        "FR-ACC-001"
+      ],
+      "level": "Unit",
+      "type": "Positive",
+      "steps": "Run initialsOf on two-word, three-word, one-word and empty names.",
+      "expected": "AL, AL (first and last), A, the email's first letter, then \"?\" when both are empty.",
+      "suite": "UT-USR",
+      "result": {
+        "id": "UT-USR-01",
+        "status": "pass",
+        "durationMs": 1,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "UT-USR-02",
+      "title": "Session and code settings shared by the web app and API",
+      "requirements": [
+        "FR-ACC-001",
+        "FR-ACC-003"
+      ],
+      "level": "Unit",
+      "type": "Positive",
+      "steps": "Read SESSION_COOKIE, SIGNUP_CODE_LENGTH and the auth error codes.",
+      "expected": "Cookie qademy_session; 6-digit codes; error codes as documented in the Developer Manual.",
+      "suite": "UT-USR",
+      "result": {
+        "id": "UT-USR-02",
+        "status": "pass",
+        "durationMs": 0,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-SUP-01",
+      "title": "A new email gets a 6-digit code by email through the job queue",
+      "requirements": [
+        "FR-ACC-001",
+        "FR-ACC-003",
+        "FR-NOT-001",
+        "NFR-009"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "POST /auth/signup/code with a new email; read the Mailpit inbox.",
+      "expected": "202 {ok:true}; within 15 s an email \"<code> is your Qademy verification code\" arrives, with the same 6-digit code in its text and a 10-minute expiry.",
+      "suite": "API-SUP",
+      "result": {
+        "id": "API-SUP-01",
+        "status": "pass",
+        "durationMs": 734,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-SUP-02",
+      "title": "A registered email gets the same reply and an \"account exists\" email, not a code",
+      "requirements": [
+        "FR-ACC-001",
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "POST /auth/signup/code with the seeded account's email; read the inbox.",
+      "expected": "Same 202 body as for a new email; the email offers log-in and password reset and holds no code.",
+      "suite": "API-SUP",
+      "result": {
+        "id": "API-SUP-02",
+        "status": "pass",
+        "durationMs": 374,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-SUP-03",
+      "title": "Asking for another code within 60 seconds is refused",
+      "requirements": [
+        "FR-ACC-003",
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "Request a code twice in a row for the same email.",
+      "expected": "Second reply 429 TOO_MANY_ATTEMPTS with retryAfterSeconds between 1 and 60.",
+      "suite": "API-SUP",
+      "result": {
+        "id": "API-SUP-03",
+        "status": "pass",
+        "durationMs": 19,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-SUP-04",
+      "title": "No more than 5 codes an hour for one email",
+      "requirements": [
+        "FR-ACC-003",
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "Request 5 codes (moving each one back past the 60 s wait in the database), then a 6th.",
+      "expected": "The 6th is refused with 429 and a one-hour wait.",
+      "suite": "API-SUP",
+      "result": {
+        "id": "API-SUP-04",
+        "status": "pass",
+        "durationMs": 65,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-SUP-05",
+      "title": "Badly formed email or code is rejected",
+      "requirements": [
+        "FR-ACC-001"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "POST signup/code with \"not-an-email\"; POST signup/verify with codes \"12345\" and \"abcdef\".",
+      "expected": "400 for each.",
+      "suite": "API-SUP",
+      "result": {
+        "id": "API-SUP-05",
+        "status": "pass",
+        "durationMs": 7,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-SUP-06",
+      "title": "A wrong code says how many tries are left",
+      "requirements": [
+        "FR-ACC-003"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "Request a code, then verify a different 6-digit code.",
+      "expected": "400 SIGNUP_CODE_INVALID, \"4 tries left\".",
+      "suite": "API-SUP",
+      "result": {
+        "id": "API-SUP-06",
+        "status": "pass",
+        "durationMs": 352,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-SUP-07",
+      "title": "After 5 wrong codes even the right code is refused",
+      "requirements": [
+        "FR-ACC-003",
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "Enter 5 wrong codes, then the right one.",
+      "expected": "The 5th wrong try and the right code get 400 SIGNUP_CODE_EXPIRED.",
+      "suite": "API-SUP",
+      "result": {
+        "id": "API-SUP-07",
+        "status": "pass",
+        "durationMs": 395,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-SUP-08",
+      "title": "A code stops working after 10 minutes",
+      "requirements": [
+        "FR-ACC-003"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "Request a code and move its expiry into the past in the database; verify it.",
+      "expected": "400 SIGNUP_CODE_EXPIRED; the stored expiry was 10 minutes after the request.",
+      "suite": "API-SUP",
+      "result": {
+        "id": "API-SUP-08",
+        "status": "pass",
+        "durationMs": 364,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-SUP-09",
+      "title": "Only the newest code works",
+      "requirements": [
+        "FR-ACC-003"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "Request code A, skip the 60 s wait, request code B; verify A, then B.",
+      "expected": "A is refused (SIGNUP_CODE_INVALID); B returns a proof.",
+      "suite": "API-SUP",
+      "result": {
+        "id": "API-SUP-09",
+        "status": "pass",
+        "durationMs": 718,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-SUP-10",
+      "title": "The right code returns a one-time proof",
+      "requirements": [
+        "FR-ACC-003"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "Verify the emailed code.",
+      "expected": "200 with a proof token of at least 40 characters; only its SHA-256 is stored.",
+      "suite": "API-SUP",
+      "result": {
+        "id": "API-SUP-10",
+        "status": "pass",
+        "durationMs": 365,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-SUP-11",
+      "title": "A password that breaks the rules is refused, with every failed rule listed",
+      "requirements": [
+        "FR-ACC-001"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "POST /auth/signup with a valid proof and the password \"short\".",
+      "expected": "400 PASSWORD_RULES with failed = length, uppercase, special; no account created.",
+      "suite": "API-SUP",
+      "result": {
+        "id": "API-SUP-11",
+        "status": "pass",
+        "durationMs": 366,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-SUP-12",
+      "title": "The account is not created unless the Terms are accepted",
+      "requirements": [
+        "FR-ACC-001",
+        "NFR-005"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "POST /auth/signup with termsAccepted false.",
+      "expected": "400; no account created.",
+      "suite": "API-SUP",
+      "result": {
+        "id": "API-SUP-12",
+        "status": "pass",
+        "durationMs": 362,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-SUP-13",
+      "title": "An unknown proof cannot create an account",
+      "requirements": [
+        "FR-ACC-003",
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "POST /auth/signup with a made-up proof.",
+      "expected": "400 EMAIL_VERIFICATION_REQUIRED.",
+      "suite": "API-SUP",
+      "result": {
+        "id": "API-SUP-13",
+        "status": "pass",
+        "durationMs": 6,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-SUP-14",
+      "title": "A proof expires 60 minutes after the code was confirmed",
+      "requirements": [
+        "FR-ACC-003"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "Confirm a code, move the confirmation time back 61 minutes in the database, then create the account.",
+      "expected": "400 EMAIL_VERIFICATION_REQUIRED.",
+      "suite": "API-SUP",
+      "result": {
+        "id": "API-SUP-14",
+        "status": "pass",
+        "durationMs": 392,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-SUP-15",
+      "title": "Creating the account signs the person in and stores what they agreed to",
+      "requirements": [
+        "FR-ACC-001",
+        "FR-ACC-003",
+        "NFR-003",
+        "NFR-005"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "POST /auth/signup with a valid proof and details; GET /auth/me with the returned cookie; read the User row.",
+      "expected": "201 with name, email and initials; qademy_session cookie is HttpOnly, SameSite=Lax, 30 days; /auth/me returns the user; the row has the verified date, Terms date, country, marketing choice, an scrypt hash and one history entry.",
+      "suite": "API-SUP",
+      "result": {
+        "id": "API-SUP-15",
+        "status": "pass",
+        "durationMs": 456,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-SUP-16",
+      "title": "A proof works only once",
+      "requirements": [
+        "FR-ACC-003",
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "Repeat the account creation with the proof already used.",
+      "expected": "400 EMAIL_VERIFICATION_REQUIRED; still one account.",
+      "suite": "API-SUP",
+      "result": {
+        "id": "API-SUP-16",
+        "status": "pass",
+        "durationMs": 5,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LOG-01",
+      "title": "Log-in with the right details starts a session",
+      "requirements": [
+        "FR-ACC-001"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "POST /auth/login with the seeded account; GET /auth/me with the cookie.",
+      "expected": "200 with the user and a qademy_session cookie (HttpOnly, SameSite=Lax); /auth/me returns the same user.",
+      "suite": "API-LOG",
+      "result": {
+        "id": "API-LOG-01",
+        "status": "pass",
+        "durationMs": 1151,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LOG-02",
+      "title": "The email is matched without regard to case",
+      "requirements": [
+        "FR-ACC-001"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "Log in with the seeded email in capitals. (Spaces around the email: see finding F-07.)",
+      "expected": "200 with the email of the account in lower case.",
+      "suite": "API-LOG",
+      "result": {
+        "id": "API-LOG-02",
+        "status": "pass",
+        "durationMs": 61,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LOG-03",
+      "title": "A wrong password and an unknown email get the same reply",
+      "requirements": [
+        "FR-ACC-001",
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "Log in with a wrong password for a real account, then with an unknown email.",
+      "expected": "Both 401 with the same body: INVALID_CREDENTIALS, \"The email or password is incorrect.\"",
+      "suite": "API-LOG",
+      "result": {
+        "id": "API-LOG-03",
+        "status": "pass",
+        "durationMs": 193,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LOG-04",
+      "title": "Unknown emails take about as long as wrong passwords",
+      "requirements": [
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "Time 3 log-ins of each kind and compare the medians.",
+      "expected": "The medians are within a factor of 3 of each other (both run a password hash).",
+      "suite": "API-LOG",
+      "result": {
+        "id": "API-LOG-04",
+        "status": "pass",
+        "durationMs": 372,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LOG-05",
+      "title": "Log-in is locked after 5 failures for an email",
+      "requirements": [
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "Fail 5 log-ins for one email, then try again.",
+      "expected": "The 6th try gets 429 TOO_MANY_ATTEMPTS with a wait of 15 minutes or less.",
+      "suite": "API-LOG",
+      "result": {
+        "id": "API-LOG-05",
+        "status": "pass",
+        "durationMs": 301,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LOG-06",
+      "title": "Badly formed log-in requests are rejected",
+      "requirements": [
+        "FR-ACC-001"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "POST /auth/login with an invalid email, then with an empty password.",
+      "expected": "400 for each.",
+      "suite": "API-LOG",
+      "result": {
+        "id": "API-LOG-06",
+        "status": "pass",
+        "durationMs": 6,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LOG-07",
+      "title": "Without a valid session nobody is signed in",
+      "requirements": [
+        "FR-ACC-001",
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "GET /auth/me with no cookie, then with a made-up token.",
+      "expected": "{ user: null } both times.",
+      "suite": "API-LOG",
+      "result": {
+        "id": "API-LOG-07",
+        "status": "pass",
+        "durationMs": 5,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LOG-08",
+      "title": "Only a hash of the session token is stored",
+      "requirements": [
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "Log in and look up the Session row.",
+      "expected": "refreshTokenHash equals the SHA-256 of the cookie value; the token itself is not stored; expiry is 30 days.",
+      "suite": "API-LOG",
+      "result": {
+        "id": "API-LOG-08",
+        "status": "pass",
+        "durationMs": 185,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LOG-09",
+      "title": "An expired session no longer signs anyone in",
+      "requirements": [
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "Move a session's expiry into the past; GET /auth/me.",
+      "expected": "{ user: null } and the Session row is deleted.",
+      "suite": "API-LOG",
+      "result": {
+        "id": "API-LOG-09",
+        "status": "pass",
+        "durationMs": 64,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-LOG-10",
+      "title": "Log-out ends the session on the server too",
+      "requirements": [
+        "FR-ACC-001",
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "POST /auth/logout with the cookie; replay the old cookie on /auth/me.",
+      "expected": "200 and the cookie is cleared; the replayed cookie returns { user: null }.",
+      "suite": "API-LOG",
+      "result": {
+        "id": "API-LOG-10",
+        "status": "pass",
+        "durationMs": 60,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PWR-01",
+      "title": "An unknown email gets the usual reply and no email is sent",
+      "requirements": [
+        "FR-ACC-004",
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "POST /auth/password/forgot with an unknown email; wait 5 s; read the inbox.",
+      "expected": "202 {ok:true}; no email to that address.",
+      "suite": "API-PWR",
+      "result": {
+        "id": "API-PWR-01",
+        "status": "pass",
+        "durationMs": 5688,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PWR-02",
+      "title": "A registered email gets a reset link that works for 30 minutes",
+      "requirements": [
+        "FR-ACC-004",
+        "FR-NOT-001"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "POST /auth/password/forgot for the seeded account; read the inbox and the token row.",
+      "expected": "202 with the same body as for unknown emails; email \"Reset your Qademy password\" with a /reset-password?token= link; expiry 30 minutes after the request; only the link's hash is stored.",
+      "suite": "API-PWR",
+      "result": {
+        "id": "API-PWR-02",
+        "status": "pass",
+        "durationMs": 495,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PWR-03",
+      "title": "Asking again within 60 seconds sends no second email",
+      "requirements": [
+        "FR-ACC-004",
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "Request a reset again straight away.",
+      "expected": "202; still one reset email.",
+      "suite": "API-PWR",
+      "result": {
+        "id": "API-PWR-03",
+        "status": "pass",
+        "durationMs": 3025,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PWR-04",
+      "title": "A valid link is confirmed with a masked email",
+      "requirements": [
+        "FR-ACC-004"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "POST /auth/password/reset/check with the token.",
+      "expected": "{ valid: true, email: \"le•••••…@qademy.test\" } (first 2 letters only).",
+      "suite": "API-PWR",
+      "result": {
+        "id": "API-PWR-04",
+        "status": "pass",
+        "durationMs": 12,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PWR-05",
+      "title": "A made-up or malformed link is not accepted",
+      "requirements": [
+        "FR-ACC-004"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "Check a random 43-character token and a 5-character token.",
+      "expected": "{ valid: false } and 400 respectively.",
+      "suite": "API-PWR",
+      "result": {
+        "id": "API-PWR-05",
+        "status": "pass",
+        "durationMs": 9,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PWR-06",
+      "title": "A new password that breaks the rules is refused and the link still works",
+      "requirements": [
+        "FR-ACC-004"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "POST /auth/password/reset with \"password1\"; check the token again.",
+      "expected": "400 PASSWORD_RULES with failed = uppercase, special; the link is still valid.",
+      "suite": "API-PWR",
+      "result": {
+        "id": "API-PWR-06",
+        "status": "pass",
+        "durationMs": 8,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PWR-07",
+      "title": "None of the last 3 passwords can be reused",
+      "requirements": [
+        "FR-ACC-004"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "Reset with each of the seeded account's 3 newest passwords.",
+      "expected": "400 PASSWORD_REUSED with failed = history each time.",
+      "suite": "API-PWR",
+      "result": {
+        "id": "API-PWR-07",
+        "status": "pass",
+        "durationMs": 275,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PWR-08",
+      "title": "An expired link is refused",
+      "requirements": [
+        "FR-ACC-004"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "Move the link's expiry into the past; check it and try a reset.",
+      "expected": "{ valid: false } and 400 RESET_TOKEN_INVALID.",
+      "suite": "API-PWR",
+      "result": {
+        "id": "API-PWR-08",
+        "status": "pass",
+        "durationMs": 37,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PWR-09",
+      "title": "Only the newest link works",
+      "requirements": [
+        "FR-ACC-004",
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "Skip the 60 s wait and request a second link; check both.",
+      "expected": "The first is invalid, the second valid.",
+      "suite": "API-PWR",
+      "result": {
+        "id": "API-PWR-09",
+        "status": "pass",
+        "durationMs": 339,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PWR-10",
+      "title": "Resetting saves the password, signs out everywhere and sends a confirmation",
+      "requirements": [
+        "FR-ACC-004",
+        "FR-NOT-001",
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "Log in to get a session; reset with the account's oldest password (outside the last 3); call /auth/me with the old session; read the inbox.",
+      "expected": "200 {ok:true}; the old session returns { user: null }; a \"Your Qademy password was changed\" email arrives.",
+      "suite": "API-PWR",
+      "result": {
+        "id": "API-PWR-10",
+        "status": "pass",
+        "durationMs": 581,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PWR-11",
+      "title": "A reset link works only once",
+      "requirements": [
+        "FR-ACC-004",
+        "NFR-003"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "Check the used link and try to reset with it again.",
+      "expected": "{ valid: false } and 400 RESET_TOKEN_INVALID.",
+      "suite": "API-PWR",
+      "result": {
+        "id": "API-PWR-11",
+        "status": "pass",
+        "durationMs": 14,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PWR-12",
+      "title": "Only the new password logs in after a reset",
+      "requirements": [
+        "FR-ACC-004"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "Log in with the previous password, then with the new one.",
+      "expected": "401, then 200.",
+      "suite": "API-PWR",
+      "result": {
+        "id": "API-PWR-12",
+        "status": "pass",
+        "durationMs": 125,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-01",
+      "title": "The home page is rendered on the server with its main sections",
+      "requirements": [
+        "FR-DSC-007",
+        "NFR-011"
+      ],
+      "level": "Web",
+      "type": "Positive",
+      "steps": "GET / and read the HTML.",
+      "expected": "200; the hero heading, \"Trending courses\" and \"Popular skills\" sections are in the HTML.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-01",
+        "status": "pass",
+        "durationMs": 675,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-02",
+      "title": "The header offers Log in and Sign up to visitors, and an account menu once signed in",
+      "requirements": [
+        "FR-ACC-001"
+      ],
+      "level": "Web",
+      "type": "Positive",
+      "steps": "GET / without a cookie, then with a session cookie.",
+      "expected": "Visitors see links to /login and /signup; a signed-in person sees their initials and name, and no Log in link.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-02",
+        "status": "pass",
+        "durationMs": 165,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-03",
+      "title": "The sign-up, log-in and forgot-password pages render their forms",
+      "requirements": [
+        "FR-ACC-001",
+        "FR-ACC-004",
+        "NFR-011"
+      ],
+      "level": "Web",
+      "type": "Positive",
+      "steps": "GET /signup, /login and /forgot-password.",
+      "expected": "200 each, with the page heading and an email field.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-03",
+        "status": "pass",
+        "durationMs": 111,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-04",
+      "title": "The reset page does not leak the link to other sites",
+      "requirements": [
+        "FR-ACC-004",
+        "NFR-003"
+      ],
+      "level": "Web",
+      "type": "Security",
+      "steps": "GET /reset-password?token=… and read the head.",
+      "expected": "200 with <meta name=\"referrer\" content=\"no-referrer\">.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-04",
+        "status": "pass",
+        "durationMs": 32,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-05",
+      "title": "My learning sends visitors to log in first",
+      "requirements": [
+        "FR-DSH-001"
+      ],
+      "level": "Web",
+      "type": "Negative",
+      "steps": "GET /my-learning without a cookie.",
+      "expected": "307 to /login?next=/my-learning.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-05",
+        "status": "pass",
+        "durationMs": 57,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-06",
+      "title": "My learning greets a signed-in learner",
+      "requirements": [
+        "FR-DSH-001"
+      ],
+      "level": "Web",
+      "type": "Positive",
+      "steps": "GET /my-learning with a session cookie.",
+      "expected": "200 with \"Welcome back, <first name>\".",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-06",
+        "status": "pass",
+        "durationMs": 50,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-07",
+      "title": "Signed-in people skip the log-in and sign-up pages",
+      "requirements": [
+        "FR-ACC-001"
+      ],
+      "level": "Web",
+      "type": "Positive",
+      "steps": "GET /login and /signup with a session cookie.",
+      "expected": "Each redirects to /my-learning.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-07",
+        "status": "pass",
+        "durationMs": 93,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-08",
+      "title": "Pages declare their language and title, and form fields have labels",
+      "requirements": [
+        "NFR-012"
+      ],
+      "level": "Web",
+      "type": "Positive",
+      "steps": "GET /, /login, /signup and /forgot-password; check <html lang>, <title>, and that each visible input has a name for screen readers (a <label for>, a wrapping <label>, aria-label or aria-labelledby).",
+      "expected": "lang=\"en\", a non-empty title, and a name for every visible input.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-08",
+        "status": "pass",
+        "durationMs": 199,
+        "file": "scripts/tc.mjs"
+      }
+    }
+  ],
+  "fileErrors": [],
+  "requirements": [
+    {
+      "id": "FR-ACC-001",
+      "section": "3.1 Account and profile",
+      "text": "Users can sign up with email and password.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "implemented",
+      "buildNote": "Email sign-up in three steps, email log-in, log-out and sessions."
+    },
+    {
+      "id": "FR-ACC-002",
+      "section": "3.1 Account and profile",
+      "text": "Users can sign up and log in with Google, LinkedIn or GitHub.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": "Google and GitHub buttons are shown but not connected; LinkedIn is not offered."
+    },
+    {
+      "id": "FR-ACC-003",
+      "section": "3.1 Account and profile",
+      "text": "The system sends a verification email; unverified accounts cannot buy courses.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "partial",
+      "buildNote": "The email is verified with a code before the account exists, so no unverified accounts are created. Buying is not built yet."
+    },
+    {
+      "id": "FR-ACC-004",
+      "section": "3.1 Account and profile",
+      "text": "Users can reset a forgotten password through a time-limited email link.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "implemented",
+      "buildNote": "Reset link by email, valid 30 minutes, one use, newest only; last 3 passwords blocked."
+    },
+    {
+      "id": "FR-ACC-005",
+      "section": "3.1 Account and profile",
+      "text": "Users can edit a profile with name, photo, headline, bio and interests.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ACC-006",
+      "section": "3.1 Account and profile",
+      "text": "Users can turn on two-factor authentication.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ACC-007",
+      "section": "3.1 Account and profile",
+      "text": "Users can set notification, language and time zone preferences.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ACC-008",
+      "section": "3.1 Account and profile",
+      "text": "Users can download their data and delete their account.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSC-001",
+      "section": "3.2 Course discovery",
+      "text": "The catalog lists published courses by category and subcategory.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSC-002",
+      "section": "3.2 Course discovery",
+      "text": "Users can search courses by keyword, with typo tolerance.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSC-003",
+      "section": "3.2 Course discovery",
+      "text": "Search results can be filtered by price, level, rating, duration, language and topic, and sorted by relevance, rating, newest or price.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSC-004",
+      "section": "3.2 Course discovery",
+      "text": "The course page shows title, subtitle, syllabus, learning outcomes, requirements, instructor bio, rating, enrollment count, price and last-updated date.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSC-005",
+      "section": "3.2 Course discovery",
+      "text": "Guests can watch preview lectures marked as free by the instructor.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSC-006",
+      "section": "3.2 Course discovery",
+      "text": "Users can add courses to a wishlist.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSC-007",
+      "section": "3.2 Course discovery",
+      "text": "The home page shows trending, bestseller and new-course sections.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "partial",
+      "buildNote": "The home page shows a Trending courses section and other bands with fixed sample content; bestseller and new-course sections, and real course data, are not built."
+    },
+    {
+      "id": "FR-DSC-008",
+      "section": "3.2 Course discovery",
+      "text": "The system recommends courses based on interests and learning history.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-001",
+      "section": "3.3 Learning experience",
+      "text": "The video player supports play, pause, seek, speed (0.5x to 2x), quality selection, captions and full screen.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-002",
+      "section": "3.3 Learning experience",
+      "text": "The player resumes each lecture from the last watched position.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-003",
+      "section": "3.3 Learning experience",
+      "text": "A lecture is marked complete automatically at 90% watched, or manually by the learner.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-004",
+      "section": "3.3 Learning experience",
+      "text": "The course sidebar shows sections, lectures, durations and completion ticks.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-005",
+      "section": "3.3 Learning experience",
+      "text": "Learners can download resources attached to a lecture (PDF, code, slides).",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-006",
+      "section": "3.3 Learning experience",
+      "text": "Courses can include text articles as lectures.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-007",
+      "section": "3.3 Learning experience",
+      "text": "Courses can include quizzes with multiple choice, true/false and fill-in-the-blank questions, with scores and explanations.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-008",
+      "section": "3.3 Learning experience",
+      "text": "Learners can submit assignments and projects for instructor or peer review.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-009",
+      "section": "3.3 Learning experience",
+      "text": "Learners can take notes and bookmarks linked to video timestamps.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-010",
+      "section": "3.3 Learning experience",
+      "text": "Lectures show a searchable transcript that jumps to the matching time.",
+      "priority": "Could",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-011",
+      "section": "3.3 Learning experience",
+      "text": "Courses can include coding exercises with an in-browser editor and automatic test checks.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-012",
+      "section": "3.3 Learning experience",
+      "text": "The mobile app lets learners download lectures for offline viewing.",
+      "priority": "Should",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-013",
+      "section": "3.3 Learning experience",
+      "text": "The interface supports dark mode, keyboard navigation and screen readers (WCAG 2.1 AA).",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-COM-001",
+      "section": "3.4 Engagement and community",
+      "text": "Learners can post questions on a lecture; others can reply and upvote.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-COM-002",
+      "section": "3.4 Engagement and community",
+      "text": "Learners who are enrolled can rate a course (1 to 5 stars) and write a review.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-COM-003",
+      "section": "3.4 Engagement and community",
+      "text": "Learners receive announcements posted by the instructor.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-COM-004",
+      "section": "3.4 Engagement and community",
+      "text": "Learners can join study groups or cohorts for a course.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-COM-005",
+      "section": "3.4 Engagement and community",
+      "text": "Learners earn streaks, badges and points; an optional leaderboard ranks them.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-COM-006",
+      "section": "3.4 Engagement and community",
+      "text": "Users can report a review, question or answer as inappropriate.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-CRT-001",
+      "section": "3.5 Certificates and learning paths",
+      "text": "The system issues a PDF certificate when a learner completes 100% of a course.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-CRT-002",
+      "section": "3.5 Certificates and learning paths",
+      "text": "Each certificate has a unique ID and a public verification URL.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-CRT-003",
+      "section": "3.5 Certificates and learning paths",
+      "text": "Learners can share a certificate to LinkedIn in one click.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-CRT-004",
+      "section": "3.5 Certificates and learning paths",
+      "text": "Admins can group courses into learning paths that award one combined credential.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSH-001",
+      "section": "3.6 My Learning dashboard",
+      "text": "The dashboard lists enrolled courses with progress percentage.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "partial",
+      "buildNote": "The My learning page exists and needs a signed-in user; enrolments and progress are not built."
+    },
+    {
+      "id": "FR-DSH-002",
+      "section": "3.6 My Learning dashboard",
+      "text": "A Continue button opens the last lecture the learner watched.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSH-003",
+      "section": "3.6 My Learning dashboard",
+      "text": "Learners can see purchase history and download invoices.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSH-004",
+      "section": "3.6 My Learning dashboard",
+      "text": "Learners can set weekly learning goals and get reminders.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSH-005",
+      "section": "3.6 My Learning dashboard",
+      "text": "Learners can archive courses to hide them from the main list.",
+      "priority": "Could",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-001",
+      "section": "4.1 Course creation",
+      "text": "Any verified user can apply to become an instructor by accepting the instructor terms and adding payout details.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-002",
+      "section": "4.1 Course creation",
+      "text": "The course builder lets instructors add, rename, delete and drag-and-drop reorder sections and lectures.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-003",
+      "section": "4.1 Course creation",
+      "text": "Instructors can upload videos up to 4 GB each; the system transcodes them to HLS at 360p, 720p and 1080p.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-004",
+      "section": "4.1 Course creation",
+      "text": "Instructors can attach resources, write article lectures and mark lectures as free previews.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-005",
+      "section": "4.1 Course creation",
+      "text": "Instructors can fill in course details: title, subtitle, description, category, level, language, outcomes, requirements, thumbnail and promo video.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-006",
+      "section": "4.1 Course creation",
+      "text": "Courses are saved as drafts and submitted for review; instructors see the review status and any rejection reason.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-007",
+      "section": "4.1 Course creation",
+      "text": "Instructors can build quizzes and assignments in the course builder.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-008",
+      "section": "4.1 Course creation",
+      "text": "The system generates captions automatically; instructors can edit them.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-009",
+      "section": "4.1 Course creation",
+      "text": "Instructors can update a published course; changes to price or syllabus keep a version history.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-010",
+      "section": "4.2 Pricing and promotion",
+      "text": "Instructors can set a course as free or choose a price from the platform price tiers.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-011",
+      "section": "4.2 Pricing and promotion",
+      "text": "Instructors can create coupon codes with a discount, expiry date and usage limit.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-012",
+      "section": "4.2 Pricing and promotion",
+      "text": "Instructors can opt in to platform-wide sales and subscription catalogs.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-013",
+      "section": "4.3 Student engagement",
+      "text": "Instructors can answer Q&A threads and mark an answer as the accepted one.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-014",
+      "section": "4.3 Student engagement",
+      "text": "Instructors can reply publicly to reviews.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-015",
+      "section": "4.3 Student engagement",
+      "text": "Instructors can send announcements and bulk emails to all students in a course.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-016",
+      "section": "4.3 Student engagement",
+      "text": "Instructors can grade assignments and give written feedback.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-017",
+      "section": "4.4 Analytics and payouts",
+      "text": "The dashboard shows enrollments, revenue and ratings per course and per period.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-018",
+      "section": "4.4 Analytics and payouts",
+      "text": "Analytics show completion rate, lecture drop-off points and quiz results.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-019",
+      "section": "4.4 Analytics and payouts",
+      "text": "Instructors can see earnings, pending balance and payout history, and download statements.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-020",
+      "section": "4.4 Analytics and payouts",
+      "text": "Payouts run monthly to the instructor's bank or payment account once the balance reaches the minimum threshold.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-001",
+      "section": "5. Admin requirements",
+      "text": "Admins can search, view, suspend, reactivate and delete user accounts.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-002",
+      "section": "5. Admin requirements",
+      "text": "Admins can create, edit and reorder categories and subcategories.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-003",
+      "section": "5. Admin requirements",
+      "text": "Admins can view, edit, unpublish and delete any course.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-004",
+      "section": "5. Admin requirements",
+      "text": "Admins review submitted courses against a quality checklist and approve or reject them with a reason.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-005",
+      "section": "5. Admin requirements",
+      "text": "Admins can review reported reviews, questions and answers, and hide or remove them.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-006",
+      "section": "5. Admin requirements",
+      "text": "Admins can view all transactions, issue refunds and hold or release payouts.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-007",
+      "section": "5. Admin requirements",
+      "text": "Admins can create platform-wide coupons and timed sales campaigns.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-008",
+      "section": "5. Admin requirements",
+      "text": "The admin dashboard shows revenue, new users, active learners, enrollments and top courses for a chosen period.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-009",
+      "section": "5. Admin requirements",
+      "text": "Admins can verify instructors (identity and tax details) before their first payout.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-010",
+      "section": "5. Admin requirements",
+      "text": "Admins can edit home-page banners, featured courses and SEO landing pages without a code release.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-011",
+      "section": "5. Admin requirements",
+      "text": "Admin access uses roles (super admin, content moderator, finance, support) with different permissions.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-012",
+      "section": "5. Admin requirements",
+      "text": "The system keeps an audit log of admin actions: who, what, when and the before and after values.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-001",
+      "section": "6. Payments and monetization",
+      "text": "Learners can add courses to a cart and check out one or more courses in a single payment.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-002",
+      "section": "6. Payments and monetization",
+      "text": "Checkout supports cards through Stripe, and UPI, cards and net banking through Razorpay.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-003",
+      "section": "6. Payments and monetization",
+      "text": "Prices show in the learner's local currency where supported.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-004",
+      "section": "6. Payments and monetization",
+      "text": "The system creates a tax invoice (including GST for India) for each purchase and emails it.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-005",
+      "section": "6. Payments and monetization",
+      "text": "Learners can apply one coupon code at checkout; the system checks validity, expiry and usage limits.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-006",
+      "section": "6. Payments and monetization",
+      "text": "Learners can request a refund within 30 days of purchase; refunds are blocked if more than 30% of the course is consumed.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-007",
+      "section": "6. Payments and monetization",
+      "text": "Each sale is split between instructor and platform by the agreed revenue share; affiliate and instructor-coupon sales can use different shares.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-008",
+      "section": "6. Payments and monetization",
+      "text": "Learners can buy a monthly or annual subscription that unlocks the subscription catalog.",
+      "priority": "Should",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-009",
+      "section": "6. Payments and monetization",
+      "text": "Subscribers can cancel at any time; access continues until the paid period ends.",
+      "priority": "Should",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-010",
+      "section": "6. Payments and monetization",
+      "text": "Users can buy a course as a gift and send it to an email address.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-011",
+      "section": "6. Payments and monetization",
+      "text": "Partners can join an affiliate program and earn a commission on sales from their links.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-012",
+      "section": "6. Payments and monetization",
+      "text": "Business customers can buy seats, assign courses to employees and see team progress reports.",
+      "priority": "Should",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-013",
+      "section": "6. Payments and monetization",
+      "text": "Regional pricing lets admins set lower price tiers for chosen countries.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-NOT-001",
+      "section": "7. Communication and notifications",
+      "text": "The system sends transactional emails: welcome, email verification, password reset, purchase receipt, refund confirmation and certificate issued.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "partial",
+      "buildNote": "Sign-up code, account-exists, password reset and password changed emails are sent. Welcome, receipt, refund and certificate emails are not built."
+    },
+    {
+      "id": "FR-NOT-002",
+      "section": "7. Communication and notifications",
+      "text": "Instructors get emails for course approval or rejection, new reviews and payouts sent.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-NOT-003",
+      "section": "7. Communication and notifications",
+      "text": "Users see in-app notifications for Q&A replies, announcements and grading results, with an unread count.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-NOT-004",
+      "section": "7. Communication and notifications",
+      "text": "The system sends learning reminders and re-engagement emails to learners inactive for 7 days.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-NOT-005",
+      "section": "7. Communication and notifications",
+      "text": "Admins can send newsletters and marketing emails to chosen user segments.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-NOT-006",
+      "section": "7. Communication and notifications",
+      "text": "The mobile app sends push notifications for reminders and replies.",
+      "priority": "Should",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-NOT-007",
+      "section": "7. Communication and notifications",
+      "text": "Users can choose which notification types they get on each channel; marketing emails include a one-click unsubscribe link.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-001",
+      "section": "8. Advanced features",
+      "text": "An AI tutor answers learner questions using the course content and cites the lecture and timestamp it used.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-002",
+      "section": "8. Advanced features",
+      "text": "The system summarizes each lecture with AI and shows the summary under the video.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-003",
+      "section": "8. Advanced features",
+      "text": "The system generates practice quizzes and flashcards from lecture content; instructors approve them before learners see them.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-004",
+      "section": "8. Advanced features",
+      "text": "Instructors can schedule live classes and webinars through a video-conferencing integration, with recordings added to the course.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-005",
+      "section": "8. Advanced features",
+      "text": "Certification exams can be proctored with webcam monitoring and browser lockdown.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-006",
+      "section": "8. Advanced features",
+      "text": "Learners can take skill assessments and placement tests that recommend a starting course.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-007",
+      "section": "8. Advanced features",
+      "text": "Career tracks bundle learning paths, projects and interview preparation for a job role.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-008",
+      "section": "8. Advanced features",
+      "text": "The interface and course metadata can be translated; courses can carry subtitles in several languages.",
+      "priority": "Should",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-009",
+      "section": "8. Advanced features",
+      "text": "Hands-on labs give each learner a sandboxed environment, such as a test project to automate, inside the browser.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-001",
+      "section": "9. Non-functional requirements",
+      "area": "Video",
+      "text": "Videos stream through a CDN with adaptive bitrate (HLS). Playback starts within 3 seconds on a 10 Mbps connection.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-002",
+      "section": "9. Non-functional requirements",
+      "area": "Content protection",
+      "text": "Video URLs are signed and expire; paid content is served only to enrolled users. DRM is added in Phase 3.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-003",
+      "section": "9. Non-functional requirements",
+      "area": "Security",
+      "text": "All traffic uses HTTPS (TLS 1.2 or later). Passwords are hashed with bcrypt or Argon2. Login and APIs are rate limited.",
+      "build": "partial",
+      "buildNote": "Passwords are hashed with scrypt (the FRD names bcrypt or Argon2). Log-in lockout and sign-up code limits exist; there is no general API rate limit; HTTPS is a deployment item."
+    },
+    {
+      "id": "NFR-004",
+      "section": "9. Non-functional requirements",
+      "area": "Security",
+      "text": "The application is tested against the OWASP Top 10 before each major release.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-005",
+      "section": "9. Non-functional requirements",
+      "area": "Privacy",
+      "text": "The platform complies with GDPR and India's DPDP Act: consent, data export and account deletion.",
+      "build": "partial",
+      "buildNote": "Terms consent and marketing opt-in are recorded at sign-up. Data export and account deletion are not built."
+    },
+    {
+      "id": "NFR-006",
+      "section": "9. Non-functional requirements",
+      "area": "Payments",
+      "text": "Card data is handled only by the payment gateway, keeping Qademy within PCI DSS SAQ-A scope.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-007",
+      "section": "9. Non-functional requirements",
+      "area": "Performance",
+      "text": "Catalog and course pages load in under 2.5 seconds (Largest Contentful Paint) at the 75th percentile.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-008",
+      "section": "9. Non-functional requirements",
+      "area": "Performance",
+      "text": "Search returns results in under 300 ms at the 95th percentile.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-009",
+      "section": "9. Non-functional requirements",
+      "area": "Scalability",
+      "text": "The system supports 10,000 concurrent learners at launch and scales horizontally. Transcoding and emails run on background job queues.",
+      "build": "partial",
+      "buildNote": "Emails are sent through the Redis queue and worker. Load targets are not tested."
+    },
+    {
+      "id": "NFR-010",
+      "section": "9. Non-functional requirements",
+      "area": "Availability",
+      "text": "Uptime is at least 99.9% per month, with daily backups and a recovery point objective of 24 hours.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-011",
+      "section": "9. Non-functional requirements",
+      "area": "SEO",
+      "text": "Course and category pages are rendered on the server, with a sitemap and structured data (schema.org Course).",
+      "build": "partial",
+      "buildNote": "The home and account pages are rendered on the server. Course and category pages, the sitemap and structured data are not built."
+    },
+    {
+      "id": "NFR-012",
+      "section": "9. Non-functional requirements",
+      "area": "Accessibility",
+      "text": "Pages meet WCAG 2.1 AA.",
+      "build": "partial",
+      "buildNote": "Basic checks only: page language, titles and form labels. A full WCAG 2.1 AA audit is not done."
+    },
+    {
+      "id": "NFR-013",
+      "section": "9. Non-functional requirements",
+      "area": "Compatibility",
+      "text": "The web app works on the latest two versions of Chrome, Edge, Firefox and Safari, and on mobile screens from 360 px wide.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-014",
+      "section": "9. Non-functional requirements",
+      "area": "Mobile",
+      "text": "Responsive web ships in Phase 1; a native or React Native app follows in Phase 3.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-015",
+      "section": "9. Non-functional requirements",
+      "area": "Analytics",
+      "text": "Key product events (sign-up, enrollment, lecture complete, purchase) are tracked with a tool such as PostHog, Mixpanel or GA4.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-016",
+      "section": "9. Non-functional requirements",
+      "area": "Observability",
+      "text": "Logs, metrics and error tracking are centralized, with alerts for errors and downtime.",
+      "build": "not-started",
+      "buildNote": ""
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-01",
+      "severity": "Medium",
+      "requirements": [
+        "NFR-003"
+      ],
+      "title": "Password hashing uses scrypt; the FRD names bcrypt or Argon2",
+      "detail": "packages/db/src/password-hash.ts uses Node's scrypt (N=16384, r=8, p=1). scrypt is an accepted memory-hard algorithm, but it is not what NFR-003 says. Either update NFR-003 to allow scrypt or move to Argon2id; the stored format records the algorithm, so old hashes can keep working during a move."
+    },
+    {
+      "id": "F-02",
+      "severity": "Medium",
+      "requirements": [
+        "NFR-003"
+      ],
+      "title": "There is no general API rate limit",
+      "detail": "NFR-003 asks for rate limits on log-in and the APIs. Today only log-in (5 failures per email), sign-up codes (60 s apart, 5 an hour) and reset emails (60 s apart) are limited, each per email. Nothing limits requests per IP address, so one client can try many emails quickly. Add a global throttle (for example @nestjs/throttler backed by Redis)."
+    },
+    {
+      "id": "F-03",
+      "severity": "Medium",
+      "requirements": [
+        "NFR-003",
+        "NFR-009"
+      ],
+      "title": "Log-in lockout counts live in one API process's memory",
+      "detail": "AuthService keeps failure counts in a Map, so they are lost when the API restarts and are not shared when more than one API process runs (NFR-009 asks for horizontal scaling). The code already notes this as a TODO; move the counts to Redis."
+    },
+    {
+      "id": "F-04",
+      "severity": "Low",
+      "requirements": [
+        "NFR-003"
+      ],
+      "title": "Anyone who knows an email can lock its owner out for 15 minutes",
+      "detail": "Five wrong passwords lock the email, whoever sends them (API-LOG-05). This is the usual trade-off of per-account lockout. Once per-IP limits exist (F-02), consider a challenge such as a CAPTCHA instead of a hard lock."
+    },
+    {
+      "id": "F-05",
+      "severity": "Low",
+      "requirements": [
+        "FR-ACC-001"
+      ],
+      "title": "The \"password must differ from the email\" check in sign-up can never trigger",
+      "detail": "SignupService.createAccount refuses a password equal to the email, but every valid email contains a dot, which the password rules do not allow, so the rules check always refuses such a password first. The check is harmless but dead code."
+    },
+    {
+      "id": "F-06",
+      "severity": "Low",
+      "requirements": [
+        "FR-ACC-001",
+        "FR-ACC-002"
+      ],
+      "title": "A code comment labels email log-in as FR-ACC-002",
+      "detail": "apps/api/src/modules/auth/auth.service.ts says \"Email + password log-in (FR-ACC-002)\". In the FRD, FR-ACC-002 is social log-in; email log-in belongs with FR-ACC-001. Correct the comment so traceability searches find the right code."
+    },
+    {
+      "id": "F-07",
+      "severity": "Low",
+      "requirements": [
+        "FR-ACC-001",
+        "FR-ACC-004"
+      ],
+      "title": "The API refuses an email with spaces around it, although the services trim it",
+      "detail": "Log-in, sign-up and forgot-password requests with \" name@example.com \" get 400 from the email validator before the trim() in the service runs (found by the first run of API-LOG-02). The web forms trim the email first, so people using the site are not affected; other API clients are. Trim in the request DTOs (a class-transformer @Transform) or remove the unreachable trim() calls."
+    },
+    {
+      "id": "F-08",
+      "severity": "Info",
+      "requirements": [
+        "FR-ACC-002"
+      ],
+      "title": "Social sign-in (a Phase 1 \"Must\") is not built",
+      "detail": "The sign-up and log-in pages show Google and GitHub buttons, but they are not connected, and LinkedIn is not offered. FR-ACC-002 has no tests yet."
+    },
+    {
+      "id": "F-09",
+      "severity": "Info",
+      "requirements": [
+        "NFR-003"
+      ],
+      "title": "HTTPS and the Secure cookie flag can only be checked on a deployed environment",
+      "detail": "Locally the site runs on plain HTTP and the session cookie is sent without Secure (it is added when NODE_ENV is production). Check both on staging before launch."
+    }
+  ],
+  "coverage": [
+    {
+      "id": "FR-ACC-001",
+      "result": "Pass",
+      "cases": [
+        "UT-PWD-01",
+        "UT-PWD-02",
+        "UT-PWD-03",
+        "UT-PWD-04",
+        "UT-PWD-05",
+        "UT-PWD-06",
+        "UT-PWD-07",
+        "UT-HSH-03",
+        "UT-USR-01",
+        "UT-USR-02",
+        "API-SUP-01",
+        "API-SUP-02",
+        "API-SUP-05",
+        "API-SUP-11",
+        "API-SUP-12",
+        "API-SUP-15",
+        "API-LOG-01",
+        "API-LOG-02",
+        "API-LOG-03",
+        "API-LOG-06",
+        "API-LOG-07",
+        "API-LOG-10",
+        "WEB-02",
+        "WEB-03",
+        "WEB-07"
+      ],
+      "failed": []
+    },
+    {
+      "id": "FR-ACC-002",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ACC-003",
+      "result": "Pass (partial)",
+      "cases": [
+        "UT-USR-02",
+        "API-SUP-01",
+        "API-SUP-03",
+        "API-SUP-04",
+        "API-SUP-06",
+        "API-SUP-07",
+        "API-SUP-08",
+        "API-SUP-09",
+        "API-SUP-10",
+        "API-SUP-13",
+        "API-SUP-14",
+        "API-SUP-15",
+        "API-SUP-16"
+      ],
+      "failed": []
+    },
+    {
+      "id": "FR-ACC-004",
+      "result": "Pass",
+      "cases": [
+        "UT-PWD-01",
+        "UT-PWD-02",
+        "UT-PWD-03",
+        "UT-PWD-04",
+        "UT-PWD-05",
+        "UT-PWD-06",
+        "UT-PWD-07",
+        "API-PWR-01",
+        "API-PWR-02",
+        "API-PWR-03",
+        "API-PWR-04",
+        "API-PWR-05",
+        "API-PWR-06",
+        "API-PWR-07",
+        "API-PWR-08",
+        "API-PWR-09",
+        "API-PWR-10",
+        "API-PWR-11",
+        "API-PWR-12",
+        "WEB-03",
+        "WEB-04"
+      ],
+      "failed": []
+    },
+    {
+      "id": "FR-ACC-005",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ACC-006",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ACC-007",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ACC-008",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-DSC-001",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-DSC-002",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-DSC-003",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-DSC-004",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-DSC-005",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-DSC-006",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-DSC-007",
+      "result": "Pass (partial)",
+      "cases": [
+        "WEB-01"
+      ],
+      "failed": []
+    },
+    {
+      "id": "FR-DSC-008",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-LRN-001",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-LRN-002",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-LRN-003",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-LRN-004",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-LRN-005",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-LRN-006",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-LRN-007",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-LRN-008",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-LRN-009",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-LRN-010",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-LRN-011",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-LRN-012",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-LRN-013",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-COM-001",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-COM-002",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-COM-003",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-COM-004",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-COM-005",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-COM-006",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-CRT-001",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-CRT-002",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-CRT-003",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-CRT-004",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-DSH-001",
+      "result": "Pass (partial)",
+      "cases": [
+        "WEB-05",
+        "WEB-06"
+      ],
+      "failed": []
+    },
+    {
+      "id": "FR-DSH-002",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-DSH-003",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-DSH-004",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-DSH-005",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-001",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-002",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-003",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-004",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-005",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-006",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-007",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-008",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-009",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-010",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-011",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-012",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-013",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-014",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-015",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-016",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-017",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-018",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-019",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-020",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADM-001",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADM-002",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADM-003",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADM-004",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADM-005",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADM-006",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADM-007",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADM-008",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADM-009",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADM-010",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADM-011",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADM-012",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-PAY-001",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-PAY-002",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-PAY-003",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-PAY-004",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-PAY-005",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-PAY-006",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-PAY-007",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-PAY-008",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-PAY-009",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-PAY-010",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-PAY-011",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-PAY-012",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-PAY-013",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-NOT-001",
+      "result": "Pass (partial)",
+      "cases": [
+        "API-SUP-01",
+        "API-PWR-02",
+        "API-PWR-10"
+      ],
+      "failed": []
+    },
+    {
+      "id": "FR-NOT-002",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-NOT-003",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-NOT-004",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-NOT-005",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-NOT-006",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-NOT-007",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADV-001",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADV-002",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADV-003",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADV-004",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADV-005",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADV-006",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADV-007",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADV-008",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-ADV-009",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "NFR-001",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "NFR-002",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "NFR-003",
+      "result": "Pass (partial)",
+      "cases": [
+        "UT-HSH-01",
+        "UT-HSH-02",
+        "UT-HSH-03",
+        "UT-HSH-04",
+        "API-SUP-02",
+        "API-SUP-03",
+        "API-SUP-04",
+        "API-SUP-07",
+        "API-SUP-13",
+        "API-SUP-15",
+        "API-SUP-16",
+        "API-LOG-03",
+        "API-LOG-04",
+        "API-LOG-05",
+        "API-LOG-07",
+        "API-LOG-08",
+        "API-LOG-09",
+        "API-LOG-10",
+        "API-PWR-01",
+        "API-PWR-03",
+        "API-PWR-09",
+        "API-PWR-10",
+        "API-PWR-11",
+        "WEB-04"
+      ],
+      "failed": []
+    },
+    {
+      "id": "NFR-004",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "NFR-005",
+      "result": "Pass (partial)",
+      "cases": [
+        "API-SUP-12",
+        "API-SUP-15"
+      ],
+      "failed": []
+    },
+    {
+      "id": "NFR-006",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "NFR-007",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "NFR-008",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "NFR-009",
+      "result": "Pass (partial)",
+      "cases": [
+        "API-SUP-01"
+      ],
+      "failed": []
+    },
+    {
+      "id": "NFR-010",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "NFR-011",
+      "result": "Pass (partial)",
+      "cases": [
+        "WEB-01",
+        "WEB-03"
+      ],
+      "failed": []
+    },
+    {
+      "id": "NFR-012",
+      "result": "Pass (partial)",
+      "cases": [
+        "WEB-08"
+      ],
+      "failed": []
+    },
+    {
+      "id": "NFR-013",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "NFR-014",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "NFR-015",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    },
+    {
+      "id": "NFR-016",
+      "result": "Not tested",
+      "cases": [],
+      "failed": []
+    }
+  ]
+}

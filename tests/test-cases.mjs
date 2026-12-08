@@ -1,0 +1,393 @@
+/**
+ * Test case catalog: one entry per test case, with the FRD requirements it verifies.
+ * Each automated test is declared with tc('<id>', fn) (see scripts/tc.mjs), which takes its title from here,
+ * so the test output, the results file and the report all carry the same ID and requirement mapping.
+ *
+ * Levels: Unit (no services), API (HTTP against apps/api, with Mailpit and the database), Web (pages from apps/web).
+ * Types: Positive (expected use), Negative (bad input or misuse), Security (abuse resistance, secrets, privacy).
+ */
+
+/** @typedef {{ id: string, suite: string, title: string, requirements: string[], level: 'Unit'|'API'|'Web', type: 'Positive'|'Negative'|'Security', steps: string, expected: string }} TestCase */
+
+export const suites = {
+  'UT-PWD': 'Password policy (unit)',
+  'UT-HSH': 'Password hashing (unit)',
+  'UT-USR': 'Shared account helpers (unit)',
+  'API-SUP': 'Sign-up and email verification (API)',
+  'API-LOG': 'Log-in, sessions and log-out (API)',
+  'API-PWR': 'Forgot and reset password (API)',
+  WEB: 'Web pages (server-rendered)',
+};
+
+/** @type {TestCase[]} */
+export const testCases = [
+  // ------------------------------------------------------------------ password policy (packages/shared)
+  {
+    id: 'UT-PWD-01', title: 'Passwords of 8 and 12 characters that meet every rule pass', requirements: ['FR-ACC-001', 'FR-ACC-004'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Run failedPasswordRules on valid 8- and 12-character passwords.',
+    expected: 'No rules fail.',
+  },
+  {
+    id: 'UT-PWD-02', title: 'Passwords shorter than 8 or longer than 12 characters fail the length rule', requirements: ['FR-ACC-001', 'FR-ACC-004'],
+    level: 'Unit', type: 'Negative',
+    steps: 'Check 7- and 13-character passwords that meet the other rules.',
+    expected: 'Only "length" fails.',
+  },
+  {
+    id: 'UT-PWD-03', title: 'A password needs a lowercase and an uppercase letter', requirements: ['FR-ACC-001', 'FR-ACC-004'],
+    level: 'Unit', type: 'Negative',
+    steps: 'Check an all-uppercase and an all-lowercase password.',
+    expected: '"lowercase" fails for the first, "uppercase" for the second.',
+  },
+  {
+    id: 'UT-PWD-04', title: 'A password needs one of the special characters ! @ # &', requirements: ['FR-ACC-001', 'FR-ACC-004'],
+    level: 'Unit', type: 'Negative',
+    steps: 'Check a password with letters and digits only.',
+    expected: 'Only "special" fails.',
+  },
+  {
+    id: 'UT-PWD-05', title: 'Other symbols and spaces are refused', requirements: ['FR-ACC-001', 'FR-ACC-004'],
+    level: 'Unit', type: 'Negative',
+    steps: 'Check passwords that contain $, %, a space or a non-ASCII letter alongside an allowed special character.',
+    expected: '"allowed" fails for each.',
+  },
+  {
+    id: 'UT-PWD-06', title: 'An empty password fails every rule the browser can check', requirements: ['FR-ACC-001', 'FR-ACC-004'],
+    level: 'Unit', type: 'Negative',
+    steps: 'Check the empty string.',
+    expected: 'length, lowercase, uppercase, special and allowed all fail.',
+  },
+  {
+    id: 'UT-PWD-07', title: 'The rule list matches the agreed policy', requirements: ['FR-ACC-001', 'FR-ACC-004'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Read passwordRules and the policy constants.',
+    expected: 'Six rules in order (length, lowercase, uppercase, special, allowed, history); 8 to 12 characters; specials are ! @ # &; history depth 3 and checked only by the server.',
+  },
+
+  // ------------------------------------------------------------------ hashing (packages/db)
+  {
+    id: 'UT-HSH-01', title: 'Stored hashes use scrypt with parameters and salt recorded', requirements: ['NFR-003'],
+    level: 'Unit', type: 'Security',
+    steps: 'Hash a password and split the stored string.',
+    expected: 'Format scrypt$16384$8$1$<salt>$<hash>, with a 16-byte salt and 64-byte hash.',
+  },
+  {
+    id: 'UT-HSH-02', title: 'The same password hashes differently each time', requirements: ['NFR-003'],
+    level: 'Unit', type: 'Security',
+    steps: 'Hash the same password twice.',
+    expected: 'The two stored values differ (random salt) and both verify.',
+  },
+  {
+    id: 'UT-HSH-03', title: 'Only the exact password verifies', requirements: ['FR-ACC-001', 'NFR-003'],
+    level: 'Unit', type: 'Negative',
+    steps: 'Verify the right password, a different one and the same one in a different case.',
+    expected: 'True for the right password only.',
+  },
+  {
+    id: 'UT-HSH-04', title: 'Damaged or unknown stored values never verify', requirements: ['NFR-003'],
+    level: 'Unit', type: 'Security',
+    steps: 'Verify against an empty string, a bcrypt-style value and a hash with a changed character.',
+    expected: 'False each time, without throwing.',
+  },
+
+  // ------------------------------------------------------------------ shared helpers
+  {
+    id: 'UT-USR-01', title: 'Account menu initials come from the name, or the email when there is no name', requirements: ['FR-ACC-001'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Run initialsOf on two-word, three-word, one-word and empty names.',
+    expected: 'AL, AL (first and last), A, the email\'s first letter, then "?" when both are empty.',
+  },
+  {
+    id: 'UT-USR-02', title: 'Session and code settings shared by the web app and API', requirements: ['FR-ACC-001', 'FR-ACC-003'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Read SESSION_COOKIE, SIGNUP_CODE_LENGTH and the auth error codes.',
+    expected: 'Cookie qademy_session; 6-digit codes; error codes as documented in the Developer Manual.',
+  },
+
+  // ------------------------------------------------------------------ sign-up
+  {
+    id: 'API-SUP-01', title: 'A new email gets a 6-digit code by email through the job queue', requirements: ['FR-ACC-001', 'FR-ACC-003', 'FR-NOT-001', 'NFR-009'],
+    level: 'API', type: 'Positive',
+    steps: 'POST /auth/signup/code with a new email; read the Mailpit inbox.',
+    expected: '202 {ok:true}; within 15 s an email "<code> is your Qademy verification code" arrives, with the same 6-digit code in its text and a 10-minute expiry.',
+  },
+  {
+    id: 'API-SUP-02', title: 'A registered email gets the same reply and an "account exists" email, not a code', requirements: ['FR-ACC-001', 'NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'POST /auth/signup/code with the seeded account\'s email; read the inbox.',
+    expected: 'Same 202 body as for a new email; the email offers log-in and password reset and holds no code.',
+  },
+  {
+    id: 'API-SUP-03', title: 'Asking for another code within 60 seconds is refused', requirements: ['FR-ACC-003', 'NFR-003'],
+    level: 'API', type: 'Negative',
+    steps: 'Request a code twice in a row for the same email.',
+    expected: 'Second reply 429 TOO_MANY_ATTEMPTS with retryAfterSeconds between 1 and 60.',
+  },
+  {
+    id: 'API-SUP-04', title: 'No more than 5 codes an hour for one email', requirements: ['FR-ACC-003', 'NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'Request 5 codes (moving each one back past the 60 s wait in the database), then a 6th.',
+    expected: 'The 6th is refused with 429 and a one-hour wait.',
+  },
+  {
+    id: 'API-SUP-05', title: 'Badly formed email or code is rejected', requirements: ['FR-ACC-001'],
+    level: 'API', type: 'Negative',
+    steps: 'POST signup/code with "not-an-email"; POST signup/verify with codes "12345" and "abcdef".',
+    expected: '400 for each.',
+  },
+  {
+    id: 'API-SUP-06', title: 'A wrong code says how many tries are left', requirements: ['FR-ACC-003'],
+    level: 'API', type: 'Negative',
+    steps: 'Request a code, then verify a different 6-digit code.',
+    expected: '400 SIGNUP_CODE_INVALID, "4 tries left".',
+  },
+  {
+    id: 'API-SUP-07', title: 'After 5 wrong codes even the right code is refused', requirements: ['FR-ACC-003', 'NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'Enter 5 wrong codes, then the right one.',
+    expected: 'The 5th wrong try and the right code get 400 SIGNUP_CODE_EXPIRED.',
+  },
+  {
+    id: 'API-SUP-08', title: 'A code stops working after 10 minutes', requirements: ['FR-ACC-003'],
+    level: 'API', type: 'Negative',
+    steps: 'Request a code and move its expiry into the past in the database; verify it.',
+    expected: '400 SIGNUP_CODE_EXPIRED; the stored expiry was 10 minutes after the request.',
+  },
+  {
+    id: 'API-SUP-09', title: 'Only the newest code works', requirements: ['FR-ACC-003'],
+    level: 'API', type: 'Security',
+    steps: 'Request code A, skip the 60 s wait, request code B; verify A, then B.',
+    expected: 'A is refused (SIGNUP_CODE_INVALID); B returns a proof.',
+  },
+  {
+    id: 'API-SUP-10', title: 'The right code returns a one-time proof', requirements: ['FR-ACC-003'],
+    level: 'API', type: 'Positive',
+    steps: 'Verify the emailed code.',
+    expected: '200 with a proof token of at least 40 characters; only its SHA-256 is stored.',
+  },
+  {
+    id: 'API-SUP-11', title: 'A password that breaks the rules is refused, with every failed rule listed', requirements: ['FR-ACC-001'],
+    level: 'API', type: 'Negative',
+    steps: 'POST /auth/signup with a valid proof and the password "short".',
+    expected: '400 PASSWORD_RULES with failed = length, uppercase, special; no account created.',
+  },
+  {
+    id: 'API-SUP-12', title: 'The account is not created unless the Terms are accepted', requirements: ['FR-ACC-001', 'NFR-005'],
+    level: 'API', type: 'Negative',
+    steps: 'POST /auth/signup with termsAccepted false.',
+    expected: '400; no account created.',
+  },
+  {
+    id: 'API-SUP-13', title: 'An unknown proof cannot create an account', requirements: ['FR-ACC-003', 'NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'POST /auth/signup with a made-up proof.',
+    expected: '400 EMAIL_VERIFICATION_REQUIRED.',
+  },
+  {
+    id: 'API-SUP-14', title: 'A proof expires 60 minutes after the code was confirmed', requirements: ['FR-ACC-003'],
+    level: 'API', type: 'Negative',
+    steps: 'Confirm a code, move the confirmation time back 61 minutes in the database, then create the account.',
+    expected: '400 EMAIL_VERIFICATION_REQUIRED.',
+  },
+  {
+    id: 'API-SUP-15', title: 'Creating the account signs the person in and stores what they agreed to', requirements: ['FR-ACC-001', 'FR-ACC-003', 'NFR-003', 'NFR-005'],
+    level: 'API', type: 'Positive',
+    steps: 'POST /auth/signup with a valid proof and details; GET /auth/me with the returned cookie; read the User row.',
+    expected: '201 with name, email and initials; qademy_session cookie is HttpOnly, SameSite=Lax, 30 days; /auth/me returns the user; the row has the verified date, Terms date, country, marketing choice, an scrypt hash and one history entry.',
+  },
+  {
+    id: 'API-SUP-16', title: 'A proof works only once', requirements: ['FR-ACC-003', 'NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'Repeat the account creation with the proof already used.',
+    expected: '400 EMAIL_VERIFICATION_REQUIRED; still one account.',
+  },
+
+  // ------------------------------------------------------------------ log-in and sessions
+  {
+    id: 'API-LOG-01', title: 'Log-in with the right details starts a session', requirements: ['FR-ACC-001'],
+    level: 'API', type: 'Positive',
+    steps: 'POST /auth/login with the seeded account; GET /auth/me with the cookie.',
+    expected: '200 with the user and a qademy_session cookie (HttpOnly, SameSite=Lax); /auth/me returns the same user.',
+  },
+  {
+    id: 'API-LOG-02', title: 'The email is matched without regard to case', requirements: ['FR-ACC-001'],
+    level: 'API', type: 'Positive',
+    steps: 'Log in with the seeded email in capitals. (Spaces around the email: see finding F-07.)',
+    expected: '200 with the email of the account in lower case.',
+  },
+  {
+    id: 'API-LOG-03', title: 'A wrong password and an unknown email get the same reply', requirements: ['FR-ACC-001', 'NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'Log in with a wrong password for a real account, then with an unknown email.',
+    expected: 'Both 401 with the same body: INVALID_CREDENTIALS, "The email or password is incorrect."',
+  },
+  {
+    id: 'API-LOG-04', title: 'Unknown emails take about as long as wrong passwords', requirements: ['NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'Time 3 log-ins of each kind and compare the medians.',
+    expected: 'The medians are within a factor of 3 of each other (both run a password hash).',
+  },
+  {
+    id: 'API-LOG-05', title: 'Log-in is locked after 5 failures for an email', requirements: ['NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'Fail 5 log-ins for one email, then try again.',
+    expected: 'The 6th try gets 429 TOO_MANY_ATTEMPTS with a wait of 15 minutes or less.',
+  },
+  {
+    id: 'API-LOG-06', title: 'Badly formed log-in requests are rejected', requirements: ['FR-ACC-001'],
+    level: 'API', type: 'Negative',
+    steps: 'POST /auth/login with an invalid email, then with an empty password.',
+    expected: '400 for each.',
+  },
+  {
+    id: 'API-LOG-07', title: 'Without a valid session nobody is signed in', requirements: ['FR-ACC-001', 'NFR-003'],
+    level: 'API', type: 'Negative',
+    steps: 'GET /auth/me with no cookie, then with a made-up token.',
+    expected: '{ user: null } both times.',
+  },
+  {
+    id: 'API-LOG-08', title: 'Only a hash of the session token is stored', requirements: ['NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'Log in and look up the Session row.',
+    expected: 'refreshTokenHash equals the SHA-256 of the cookie value; the token itself is not stored; expiry is 30 days.',
+  },
+  {
+    id: 'API-LOG-09', title: 'An expired session no longer signs anyone in', requirements: ['NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'Move a session\'s expiry into the past; GET /auth/me.',
+    expected: '{ user: null } and the Session row is deleted.',
+  },
+  {
+    id: 'API-LOG-10', title: 'Log-out ends the session on the server too', requirements: ['FR-ACC-001', 'NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'POST /auth/logout with the cookie; replay the old cookie on /auth/me.',
+    expected: '200 and the cookie is cleared; the replayed cookie returns { user: null }.',
+  },
+
+  // ------------------------------------------------------------------ forgot and reset password
+  {
+    id: 'API-PWR-01', title: 'An unknown email gets the usual reply and no email is sent', requirements: ['FR-ACC-004', 'NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'POST /auth/password/forgot with an unknown email; wait 5 s; read the inbox.',
+    expected: '202 {ok:true}; no email to that address.',
+  },
+  {
+    id: 'API-PWR-02', title: 'A registered email gets a reset link that works for 30 minutes', requirements: ['FR-ACC-004', 'FR-NOT-001'],
+    level: 'API', type: 'Positive',
+    steps: 'POST /auth/password/forgot for the seeded account; read the inbox and the token row.',
+    expected: '202 with the same body as for unknown emails; email "Reset your Qademy password" with a /reset-password?token= link; expiry 30 minutes after the request; only the link\'s hash is stored.',
+  },
+  {
+    id: 'API-PWR-03', title: 'Asking again within 60 seconds sends no second email', requirements: ['FR-ACC-004', 'NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'Request a reset again straight away.',
+    expected: '202; still one reset email.',
+  },
+  {
+    id: 'API-PWR-04', title: 'A valid link is confirmed with a masked email', requirements: ['FR-ACC-004'],
+    level: 'API', type: 'Positive',
+    steps: 'POST /auth/password/reset/check with the token.',
+    expected: '{ valid: true, email: "le•••••…@qademy.test" } (first 2 letters only).',
+  },
+  {
+    id: 'API-PWR-05', title: 'A made-up or malformed link is not accepted', requirements: ['FR-ACC-004'],
+    level: 'API', type: 'Negative',
+    steps: 'Check a random 43-character token and a 5-character token.',
+    expected: '{ valid: false } and 400 respectively.',
+  },
+  {
+    id: 'API-PWR-06', title: 'A new password that breaks the rules is refused and the link still works', requirements: ['FR-ACC-004'],
+    level: 'API', type: 'Negative',
+    steps: 'POST /auth/password/reset with "password1"; check the token again.',
+    expected: '400 PASSWORD_RULES with failed = uppercase, special; the link is still valid.',
+  },
+  {
+    id: 'API-PWR-07', title: 'None of the last 3 passwords can be reused', requirements: ['FR-ACC-004'],
+    level: 'API', type: 'Negative',
+    steps: 'Reset with each of the seeded account\'s 3 newest passwords.',
+    expected: '400 PASSWORD_REUSED with failed = history each time.',
+  },
+  {
+    id: 'API-PWR-08', title: 'An expired link is refused', requirements: ['FR-ACC-004'],
+    level: 'API', type: 'Negative',
+    steps: 'Move the link\'s expiry into the past; check it and try a reset.',
+    expected: '{ valid: false } and 400 RESET_TOKEN_INVALID.',
+  },
+  {
+    id: 'API-PWR-09', title: 'Only the newest link works', requirements: ['FR-ACC-004', 'NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'Skip the 60 s wait and request a second link; check both.',
+    expected: 'The first is invalid, the second valid.',
+  },
+  {
+    id: 'API-PWR-10', title: 'Resetting saves the password, signs out everywhere and sends a confirmation', requirements: ['FR-ACC-004', 'FR-NOT-001', 'NFR-003'],
+    level: 'API', type: 'Positive',
+    steps: 'Log in to get a session; reset with the account\'s oldest password (outside the last 3); call /auth/me with the old session; read the inbox.',
+    expected: '200 {ok:true}; the old session returns { user: null }; a "Your Qademy password was changed" email arrives.',
+  },
+  {
+    id: 'API-PWR-11', title: 'A reset link works only once', requirements: ['FR-ACC-004', 'NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'Check the used link and try to reset with it again.',
+    expected: '{ valid: false } and 400 RESET_TOKEN_INVALID.',
+  },
+  {
+    id: 'API-PWR-12', title: 'Only the new password logs in after a reset', requirements: ['FR-ACC-004'],
+    level: 'API', type: 'Positive',
+    steps: 'Log in with the previous password, then with the new one.',
+    expected: '401, then 200.',
+  },
+
+  // ------------------------------------------------------------------ web pages
+  {
+    id: 'WEB-01', title: 'The home page is rendered on the server with its main sections', requirements: ['FR-DSC-007', 'NFR-011'],
+    level: 'Web', type: 'Positive',
+    steps: 'GET / and read the HTML.',
+    expected: '200; the hero heading, "Trending courses" and "Popular skills" sections are in the HTML.',
+  },
+  {
+    id: 'WEB-02', title: 'The header offers Log in and Sign up to visitors, and an account menu once signed in', requirements: ['FR-ACC-001'],
+    level: 'Web', type: 'Positive',
+    steps: 'GET / without a cookie, then with a session cookie.',
+    expected: 'Visitors see links to /login and /signup; a signed-in person sees their initials and name, and no Log in link.',
+  },
+  {
+    id: 'WEB-03', title: 'The sign-up, log-in and forgot-password pages render their forms', requirements: ['FR-ACC-001', 'FR-ACC-004', 'NFR-011'],
+    level: 'Web', type: 'Positive',
+    steps: 'GET /signup, /login and /forgot-password.',
+    expected: '200 each, with the page heading and an email field.',
+  },
+  {
+    id: 'WEB-04', title: 'The reset page does not leak the link to other sites', requirements: ['FR-ACC-004', 'NFR-003'],
+    level: 'Web', type: 'Security',
+    steps: 'GET /reset-password?token=… and read the head.',
+    expected: '200 with <meta name="referrer" content="no-referrer">.',
+  },
+  {
+    id: 'WEB-05', title: 'My learning sends visitors to log in first', requirements: ['FR-DSH-001'],
+    level: 'Web', type: 'Negative',
+    steps: 'GET /my-learning without a cookie.',
+    expected: '307 to /login?next=/my-learning.',
+  },
+  {
+    id: 'WEB-06', title: 'My learning greets a signed-in learner', requirements: ['FR-DSH-001'],
+    level: 'Web', type: 'Positive',
+    steps: 'GET /my-learning with a session cookie.',
+    expected: '200 with "Welcome back, <first name>".',
+  },
+  {
+    id: 'WEB-07', title: 'Signed-in people skip the log-in and sign-up pages', requirements: ['FR-ACC-001'],
+    level: 'Web', type: 'Positive',
+    steps: 'GET /login and /signup with a session cookie.',
+    expected: 'Each redirects to /my-learning.',
+  },
+  {
+    id: 'WEB-08', title: 'Pages declare their language and title, and form fields have labels', requirements: ['NFR-012'],
+    level: 'Web', type: 'Positive',
+    steps: 'GET /, /login, /signup and /forgot-password; check <html lang>, <title>, and that each visible input has a name for screen readers (a <label for>, a wrapping <label>, aria-label or aria-labelledby).',
+    expected: 'lang="en", a non-empty title, and a name for every visible input.',
+  },
+];
+
+for (const c of testCases) c.suite = c.id.replace(/-\d+$/, '');

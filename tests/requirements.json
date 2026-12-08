@@ -1,0 +1,1079 @@
+{
+  "source": "Qademy_Functional_Requirements_Document.docx",
+  "sourceVersion": "1.0 (draft), 8 December 2026",
+  "requirements": [
+    {
+      "id": "FR-ACC-001",
+      "section": "3.1 Account and profile",
+      "text": "Users can sign up with email and password.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "implemented",
+      "buildNote": "Email sign-up in three steps, email log-in, log-out and sessions."
+    },
+    {
+      "id": "FR-ACC-002",
+      "section": "3.1 Account and profile",
+      "text": "Users can sign up and log in with Google, LinkedIn or GitHub.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": "Google and GitHub buttons are shown but not connected; LinkedIn is not offered."
+    },
+    {
+      "id": "FR-ACC-003",
+      "section": "3.1 Account and profile",
+      "text": "The system sends a verification email; unverified accounts cannot buy courses.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "partial",
+      "buildNote": "The email is verified with a code before the account exists, so no unverified accounts are created. Buying is not built yet."
+    },
+    {
+      "id": "FR-ACC-004",
+      "section": "3.1 Account and profile",
+      "text": "Users can reset a forgotten password through a time-limited email link.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "implemented",
+      "buildNote": "Reset link by email, valid 30 minutes, one use, newest only; last 3 passwords blocked."
+    },
+    {
+      "id": "FR-ACC-005",
+      "section": "3.1 Account and profile",
+      "text": "Users can edit a profile with name, photo, headline, bio and interests.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ACC-006",
+      "section": "3.1 Account and profile",
+      "text": "Users can turn on two-factor authentication.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ACC-007",
+      "section": "3.1 Account and profile",
+      "text": "Users can set notification, language and time zone preferences.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ACC-008",
+      "section": "3.1 Account and profile",
+      "text": "Users can download their data and delete their account.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSC-001",
+      "section": "3.2 Course discovery",
+      "text": "The catalog lists published courses by category and subcategory.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSC-002",
+      "section": "3.2 Course discovery",
+      "text": "Users can search courses by keyword, with typo tolerance.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSC-003",
+      "section": "3.2 Course discovery",
+      "text": "Search results can be filtered by price, level, rating, duration, language and topic, and sorted by relevance, rating, newest or price.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSC-004",
+      "section": "3.2 Course discovery",
+      "text": "The course page shows title, subtitle, syllabus, learning outcomes, requirements, instructor bio, rating, enrollment count, price and last-updated date.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSC-005",
+      "section": "3.2 Course discovery",
+      "text": "Guests can watch preview lectures marked as free by the instructor.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSC-006",
+      "section": "3.2 Course discovery",
+      "text": "Users can add courses to a wishlist.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSC-007",
+      "section": "3.2 Course discovery",
+      "text": "The home page shows trending, bestseller and new-course sections.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "partial",
+      "buildNote": "The home page shows a Trending courses section and other bands with fixed sample content; bestseller and new-course sections, and real course data, are not built."
+    },
+    {
+      "id": "FR-DSC-008",
+      "section": "3.2 Course discovery",
+      "text": "The system recommends courses based on interests and learning history.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-001",
+      "section": "3.3 Learning experience",
+      "text": "The video player supports play, pause, seek, speed (0.5x to 2x), quality selection, captions and full screen.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-002",
+      "section": "3.3 Learning experience",
+      "text": "The player resumes each lecture from the last watched position.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-003",
+      "section": "3.3 Learning experience",
+      "text": "A lecture is marked complete automatically at 90% watched, or manually by the learner.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-004",
+      "section": "3.3 Learning experience",
+      "text": "The course sidebar shows sections, lectures, durations and completion ticks.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-005",
+      "section": "3.3 Learning experience",
+      "text": "Learners can download resources attached to a lecture (PDF, code, slides).",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-006",
+      "section": "3.3 Learning experience",
+      "text": "Courses can include text articles as lectures.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-007",
+      "section": "3.3 Learning experience",
+      "text": "Courses can include quizzes with multiple choice, true/false and fill-in-the-blank questions, with scores and explanations.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-008",
+      "section": "3.3 Learning experience",
+      "text": "Learners can submit assignments and projects for instructor or peer review.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-009",
+      "section": "3.3 Learning experience",
+      "text": "Learners can take notes and bookmarks linked to video timestamps.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-010",
+      "section": "3.3 Learning experience",
+      "text": "Lectures show a searchable transcript that jumps to the matching time.",
+      "priority": "Could",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-011",
+      "section": "3.3 Learning experience",
+      "text": "Courses can include coding exercises with an in-browser editor and automatic test checks.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-012",
+      "section": "3.3 Learning experience",
+      "text": "The mobile app lets learners download lectures for offline viewing.",
+      "priority": "Should",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-013",
+      "section": "3.3 Learning experience",
+      "text": "The interface supports dark mode, keyboard navigation and screen readers (WCAG 2.1 AA).",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-COM-001",
+      "section": "3.4 Engagement and community",
+      "text": "Learners can post questions on a lecture; others can reply and upvote.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-COM-002",
+      "section": "3.4 Engagement and community",
+      "text": "Learners who are enrolled can rate a course (1 to 5 stars) and write a review.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-COM-003",
+      "section": "3.4 Engagement and community",
+      "text": "Learners receive announcements posted by the instructor.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-COM-004",
+      "section": "3.4 Engagement and community",
+      "text": "Learners can join study groups or cohorts for a course.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-COM-005",
+      "section": "3.4 Engagement and community",
+      "text": "Learners earn streaks, badges and points; an optional leaderboard ranks them.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-COM-006",
+      "section": "3.4 Engagement and community",
+      "text": "Users can report a review, question or answer as inappropriate.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-CRT-001",
+      "section": "3.5 Certificates and learning paths",
+      "text": "The system issues a PDF certificate when a learner completes 100% of a course.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-CRT-002",
+      "section": "3.5 Certificates and learning paths",
+      "text": "Each certificate has a unique ID and a public verification URL.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-CRT-003",
+      "section": "3.5 Certificates and learning paths",
+      "text": "Learners can share a certificate to LinkedIn in one click.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-CRT-004",
+      "section": "3.5 Certificates and learning paths",
+      "text": "Admins can group courses into learning paths that award one combined credential.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSH-001",
+      "section": "3.6 My Learning dashboard",
+      "text": "The dashboard lists enrolled courses with progress percentage.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "partial",
+      "buildNote": "The My learning page exists and needs a signed-in user; enrolments and progress are not built."
+    },
+    {
+      "id": "FR-DSH-002",
+      "section": "3.6 My Learning dashboard",
+      "text": "A Continue button opens the last lecture the learner watched.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSH-003",
+      "section": "3.6 My Learning dashboard",
+      "text": "Learners can see purchase history and download invoices.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSH-004",
+      "section": "3.6 My Learning dashboard",
+      "text": "Learners can set weekly learning goals and get reminders.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-DSH-005",
+      "section": "3.6 My Learning dashboard",
+      "text": "Learners can archive courses to hide them from the main list.",
+      "priority": "Could",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-001",
+      "section": "4.1 Course creation",
+      "text": "Any verified user can apply to become an instructor by accepting the instructor terms and adding payout details.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-002",
+      "section": "4.1 Course creation",
+      "text": "The course builder lets instructors add, rename, delete and drag-and-drop reorder sections and lectures.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-003",
+      "section": "4.1 Course creation",
+      "text": "Instructors can upload videos up to 4 GB each; the system transcodes them to HLS at 360p, 720p and 1080p.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-004",
+      "section": "4.1 Course creation",
+      "text": "Instructors can attach resources, write article lectures and mark lectures as free previews.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-005",
+      "section": "4.1 Course creation",
+      "text": "Instructors can fill in course details: title, subtitle, description, category, level, language, outcomes, requirements, thumbnail and promo video.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-006",
+      "section": "4.1 Course creation",
+      "text": "Courses are saved as drafts and submitted for review; instructors see the review status and any rejection reason.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-007",
+      "section": "4.1 Course creation",
+      "text": "Instructors can build quizzes and assignments in the course builder.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-008",
+      "section": "4.1 Course creation",
+      "text": "The system generates captions automatically; instructors can edit them.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-009",
+      "section": "4.1 Course creation",
+      "text": "Instructors can update a published course; changes to price or syllabus keep a version history.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-010",
+      "section": "4.2 Pricing and promotion",
+      "text": "Instructors can set a course as free or choose a price from the platform price tiers.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-011",
+      "section": "4.2 Pricing and promotion",
+      "text": "Instructors can create coupon codes with a discount, expiry date and usage limit.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-012",
+      "section": "4.2 Pricing and promotion",
+      "text": "Instructors can opt in to platform-wide sales and subscription catalogs.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-013",
+      "section": "4.3 Student engagement",
+      "text": "Instructors can answer Q&A threads and mark an answer as the accepted one.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-014",
+      "section": "4.3 Student engagement",
+      "text": "Instructors can reply publicly to reviews.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-015",
+      "section": "4.3 Student engagement",
+      "text": "Instructors can send announcements and bulk emails to all students in a course.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-016",
+      "section": "4.3 Student engagement",
+      "text": "Instructors can grade assignments and give written feedback.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-017",
+      "section": "4.4 Analytics and payouts",
+      "text": "The dashboard shows enrollments, revenue and ratings per course and per period.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-018",
+      "section": "4.4 Analytics and payouts",
+      "text": "Analytics show completion rate, lecture drop-off points and quiz results.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-019",
+      "section": "4.4 Analytics and payouts",
+      "text": "Instructors can see earnings, pending balance and payout history, and download statements.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-INS-020",
+      "section": "4.4 Analytics and payouts",
+      "text": "Payouts run monthly to the instructor's bank or payment account once the balance reaches the minimum threshold.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-001",
+      "section": "5. Admin requirements",
+      "text": "Admins can search, view, suspend, reactivate and delete user accounts.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-002",
+      "section": "5. Admin requirements",
+      "text": "Admins can create, edit and reorder categories and subcategories.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-003",
+      "section": "5. Admin requirements",
+      "text": "Admins can view, edit, unpublish and delete any course.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-004",
+      "section": "5. Admin requirements",
+      "text": "Admins review submitted courses against a quality checklist and approve or reject them with a reason.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-005",
+      "section": "5. Admin requirements",
+      "text": "Admins can review reported reviews, questions and answers, and hide or remove them.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-006",
+      "section": "5. Admin requirements",
+      "text": "Admins can view all transactions, issue refunds and hold or release payouts.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-007",
+      "section": "5. Admin requirements",
+      "text": "Admins can create platform-wide coupons and timed sales campaigns.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-008",
+      "section": "5. Admin requirements",
+      "text": "The admin dashboard shows revenue, new users, active learners, enrollments and top courses for a chosen period.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-009",
+      "section": "5. Admin requirements",
+      "text": "Admins can verify instructors (identity and tax details) before their first payout.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-010",
+      "section": "5. Admin requirements",
+      "text": "Admins can edit home-page banners, featured courses and SEO landing pages without a code release.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-011",
+      "section": "5. Admin requirements",
+      "text": "Admin access uses roles (super admin, content moderator, finance, support) with different permissions.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADM-012",
+      "section": "5. Admin requirements",
+      "text": "The system keeps an audit log of admin actions: who, what, when and the before and after values.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-001",
+      "section": "6. Payments and monetization",
+      "text": "Learners can add courses to a cart and check out one or more courses in a single payment.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-002",
+      "section": "6. Payments and monetization",
+      "text": "Checkout supports cards through Stripe, and UPI, cards and net banking through Razorpay.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-003",
+      "section": "6. Payments and monetization",
+      "text": "Prices show in the learner's local currency where supported.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-004",
+      "section": "6. Payments and monetization",
+      "text": "The system creates a tax invoice (including GST for India) for each purchase and emails it.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-005",
+      "section": "6. Payments and monetization",
+      "text": "Learners can apply one coupon code at checkout; the system checks validity, expiry and usage limits.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-006",
+      "section": "6. Payments and monetization",
+      "text": "Learners can request a refund within 30 days of purchase; refunds are blocked if more than 30% of the course is consumed.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-007",
+      "section": "6. Payments and monetization",
+      "text": "Each sale is split between instructor and platform by the agreed revenue share; affiliate and instructor-coupon sales can use different shares.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-008",
+      "section": "6. Payments and monetization",
+      "text": "Learners can buy a monthly or annual subscription that unlocks the subscription catalog.",
+      "priority": "Should",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-009",
+      "section": "6. Payments and monetization",
+      "text": "Subscribers can cancel at any time; access continues until the paid period ends.",
+      "priority": "Should",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-010",
+      "section": "6. Payments and monetization",
+      "text": "Users can buy a course as a gift and send it to an email address.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-011",
+      "section": "6. Payments and monetization",
+      "text": "Partners can join an affiliate program and earn a commission on sales from their links.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-012",
+      "section": "6. Payments and monetization",
+      "text": "Business customers can buy seats, assign courses to employees and see team progress reports.",
+      "priority": "Should",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-PAY-013",
+      "section": "6. Payments and monetization",
+      "text": "Regional pricing lets admins set lower price tiers for chosen countries.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-NOT-001",
+      "section": "7. Communication and notifications",
+      "text": "The system sends transactional emails: welcome, email verification, password reset, purchase receipt, refund confirmation and certificate issued.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "partial",
+      "buildNote": "Sign-up code, account-exists, password reset and password changed emails are sent. Welcome, receipt, refund and certificate emails are not built."
+    },
+    {
+      "id": "FR-NOT-002",
+      "section": "7. Communication and notifications",
+      "text": "Instructors get emails for course approval or rejection, new reviews and payouts sent.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-NOT-003",
+      "section": "7. Communication and notifications",
+      "text": "Users see in-app notifications for Q&A replies, announcements and grading results, with an unread count.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-NOT-004",
+      "section": "7. Communication and notifications",
+      "text": "The system sends learning reminders and re-engagement emails to learners inactive for 7 days.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-NOT-005",
+      "section": "7. Communication and notifications",
+      "text": "Admins can send newsletters and marketing emails to chosen user segments.",
+      "priority": "Could",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-NOT-006",
+      "section": "7. Communication and notifications",
+      "text": "The mobile app sends push notifications for reminders and replies.",
+      "priority": "Should",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-NOT-007",
+      "section": "7. Communication and notifications",
+      "text": "Users can choose which notification types they get on each channel; marketing emails include a one-click unsubscribe link.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-001",
+      "section": "8. Advanced features",
+      "text": "An AI tutor answers learner questions using the course content and cites the lecture and timestamp it used.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-002",
+      "section": "8. Advanced features",
+      "text": "The system summarizes each lecture with AI and shows the summary under the video.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-003",
+      "section": "8. Advanced features",
+      "text": "The system generates practice quizzes and flashcards from lecture content; instructors approve them before learners see them.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-004",
+      "section": "8. Advanced features",
+      "text": "Instructors can schedule live classes and webinars through a video-conferencing integration, with recordings added to the course.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-005",
+      "section": "8. Advanced features",
+      "text": "Certification exams can be proctored with webcam monitoring and browser lockdown.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-006",
+      "section": "8. Advanced features",
+      "text": "Learners can take skill assessments and placement tests that recommend a starting course.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-007",
+      "section": "8. Advanced features",
+      "text": "Career tracks bundle learning paths, projects and interview preparation for a job role.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-008",
+      "section": "8. Advanced features",
+      "text": "The interface and course metadata can be translated; courses can carry subtitles in several languages.",
+      "priority": "Should",
+      "phase": "P3",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "FR-ADV-009",
+      "section": "8. Advanced features",
+      "text": "Hands-on labs give each learner a sandboxed environment, such as a test project to automate, inside the browser.",
+      "priority": "Could",
+      "phase": "P4",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-001",
+      "section": "9. Non-functional requirements",
+      "area": "Video",
+      "text": "Videos stream through a CDN with adaptive bitrate (HLS). Playback starts within 3 seconds on a 10 Mbps connection.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-002",
+      "section": "9. Non-functional requirements",
+      "area": "Content protection",
+      "text": "Video URLs are signed and expire; paid content is served only to enrolled users. DRM is added in Phase 3.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-003",
+      "section": "9. Non-functional requirements",
+      "area": "Security",
+      "text": "All traffic uses HTTPS (TLS 1.2 or later). Passwords are hashed with bcrypt or Argon2. Login and APIs are rate limited.",
+      "build": "partial",
+      "buildNote": "Passwords are hashed with scrypt (the FRD names bcrypt or Argon2). Log-in lockout and sign-up code limits exist; there is no general API rate limit; HTTPS is a deployment item."
+    },
+    {
+      "id": "NFR-004",
+      "section": "9. Non-functional requirements",
+      "area": "Security",
+      "text": "The application is tested against the OWASP Top 10 before each major release.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-005",
+      "section": "9. Non-functional requirements",
+      "area": "Privacy",
+      "text": "The platform complies with GDPR and India's DPDP Act: consent, data export and account deletion.",
+      "build": "partial",
+      "buildNote": "Terms consent and marketing opt-in are recorded at sign-up. Data export and account deletion are not built."
+    },
+    {
+      "id": "NFR-006",
+      "section": "9. Non-functional requirements",
+      "area": "Payments",
+      "text": "Card data is handled only by the payment gateway, keeping Qademy within PCI DSS SAQ-A scope.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-007",
+      "section": "9. Non-functional requirements",
+      "area": "Performance",
+      "text": "Catalog and course pages load in under 2.5 seconds (Largest Contentful Paint) at the 75th percentile.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-008",
+      "section": "9. Non-functional requirements",
+      "area": "Performance",
+      "text": "Search returns results in under 300 ms at the 95th percentile.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-009",
+      "section": "9. Non-functional requirements",
+      "area": "Scalability",
+      "text": "The system supports 10,000 concurrent learners at launch and scales horizontally. Transcoding and emails run on background job queues.",
+      "build": "partial",
+      "buildNote": "Emails are sent through the Redis queue and worker. Load targets are not tested."
+    },
+    {
+      "id": "NFR-010",
+      "section": "9. Non-functional requirements",
+      "area": "Availability",
+      "text": "Uptime is at least 99.9% per month, with daily backups and a recovery point objective of 24 hours.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-011",
+      "section": "9. Non-functional requirements",
+      "area": "SEO",
+      "text": "Course and category pages are rendered on the server, with a sitemap and structured data (schema.org Course).",
+      "build": "partial",
+      "buildNote": "The home and account pages are rendered on the server. Course and category pages, the sitemap and structured data are not built."
+    },
+    {
+      "id": "NFR-012",
+      "section": "9. Non-functional requirements",
+      "area": "Accessibility",
+      "text": "Pages meet WCAG 2.1 AA.",
+      "build": "partial",
+      "buildNote": "Basic checks only: page language, titles and form labels. A full WCAG 2.1 AA audit is not done."
+    },
+    {
+      "id": "NFR-013",
+      "section": "9. Non-functional requirements",
+      "area": "Compatibility",
+      "text": "The web app works on the latest two versions of Chrome, Edge, Firefox and Safari, and on mobile screens from 360 px wide.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-014",
+      "section": "9. Non-functional requirements",
+      "area": "Mobile",
+      "text": "Responsive web ships in Phase 1; a native or React Native app follows in Phase 3.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-015",
+      "section": "9. Non-functional requirements",
+      "area": "Analytics",
+      "text": "Key product events (sign-up, enrollment, lecture complete, purchase) are tracked with a tool such as PostHog, Mixpanel or GA4.",
+      "build": "not-started",
+      "buildNote": ""
+    },
+    {
+      "id": "NFR-016",
+      "section": "9. Non-functional requirements",
+      "area": "Observability",
+      "text": "Logs, metrics and error tracking are centralized, with alerts for errors and downtime.",
+      "build": "not-started",
+      "buildNote": ""
+    }
+  ]
+}
