@@ -315,6 +315,9 @@ export function AccountMenu({ user }: { user: SessionUser }) {
             <Link href="/cart" onClick={close} className={item}>
               My cart
             </Link>
+            <Link href="/purchases" onClick={close} className={item}>
+              Purchases
+            </Link>
           </nav>
           <div className="border-t border-border pt-2">
             <button type="button" onClick={logOut} disabled={busy} className={`${item} w-full text-left disabled:cursor-wait disabled:opacity-60`}>

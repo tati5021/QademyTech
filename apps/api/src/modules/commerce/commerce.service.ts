@@ -1,8 +1,259 @@
-import { Injectable } from '@nestjs/common';
+import { randomBytes } from 'node:crypto';
+import {
+  BadGatewayException,
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { prisma } from '@qademy/db';
+import type { CheckoutGateway, CheckoutReply, OrderSummary, PaymentResult, SessionUser } from '@qademy/shared';
+import { NotificationsService } from '../notifications/notifications.service';
+import { checkoutGateway, createRazorpayOrder, isValidPaymentSignature, isValidWebhookSignature } from './razorpay';
+
+const appUrl = () => (process.env.APP_URL ?? process.env.CORS_ORIGIN ?? 'http://localhost:3000').replace(/\/$/, '');
+const money = (minor: number, currency: string) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency, minimumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100);
+
+/** A checkout that is still open is reused for this long instead of starting another order. */
+const REUSE_PENDING_MS = 30 * 60 * 1000;
 
 /**
- * Cart, checkout, Stripe and Razorpay, coupons, invoices, refunds, revenue split.
- * Requirements: FR-PAY-001..013 (see docs/ and the FRD).
+ * Buying a course (FR-PAY-001, FR-PAY-002 for Razorpay): an order for one course, paid through Razorpay Checkout
+ * (or the local sandbox), and enrolment once the payment is confirmed. Confirmation is idempotent: the browser's
+ * reply and Razorpay's webhook can both arrive, and only the first one enrols the learner and sends the receipt.
+ *
+ * Revenue share (FR-PAY-007) is not built: the imported courses are Qademy's own, so each sale is recorded as all
+ * platform share.
  */
 @Injectable()
-export class CommerceService {}
+export class CommerceService {
+  private readonly logger = new Logger(CommerceService.name);
+
+  constructor(private readonly notifications: NotificationsService) {}
+
+  gateway(): CheckoutGateway | null {
+    return checkoutGateway();
+  }
+
+  /** Start buying a course: a pending order for its current price, and the gateway order to pay it. */
+  async checkout(user: SessionUser, slug: string): Promise<CheckoutReply> {
+    const gateway = this.gateway();
+    if (!gateway) throw new ServiceUnavailableException({ code: 'PAYMENTS_UNAVAILABLE', message: 'Payments are not available right now. Please try again later.' });
+    const course = await prisma.course.findFirst({
+      where: { slug, status: 'PUBLISHED' },
+      select: { id: true, slug: true, title: true, priceMinor: true, currency: true },
+    });
+    if (!course) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no published course at this address.' });
+    if (course.priceMinor <= 0) throw new BadRequestException({ code: 'FREE_COURSE', message: 'This course is free: enrol in it instead.' });
+    const enrolled = await prisma.enrollment.findUnique({ where: { userId_courseId: { userId: user.id, courseId: course.id } } });
+    if (enrolled) throw new ConflictException({ code: 'ALREADY_ENROLLED', message: 'You already have this course.' });
+
+    const reply = (order: { id: string; gatewayOrderRef: string | null }): CheckoutReply => ({
+      orderId: order.id,
+      gateway,
+      amountMinor: course.priceMinor,
+      currency: course.currency,
+      course: { slug: course.slug, title: course.title },
+      razorpay: gateway === 'RAZORPAY' ? { keyId: process.env.RAZORPAY_KEY_ID!, orderId: order.gatewayOrderRef! } : undefined,
+      prefill: { name: user.name, email: user.email },
+    });
+
+    // An open checkout for the same course and price (e.g. the learner closed the payment window) is reused.
+    const open = await prisma.order.findFirst({
+      where: {
+        userId: user.id,
+        status: 'PENDING',
+        gateway,
+        totalMinor: course.priceMinor,
+        currency: course.currency,
+        gatewayOrderRef: { not: null },
+        createdAt: { gt: new Date(Date.now() - REUSE_PENDING_MS) },
+        items: { every: { courseId: course.id }, some: {} },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (open) return reply(open);
+
+    const order = await prisma.order.create({
+      data: {
+        userId: user.id,
+        gateway,
+        subtotalMinor: course.priceMinor,
+        totalMinor: course.priceMinor,
+        currency: course.currency,
+        items: { create: { courseId: course.id, priceMinor: course.priceMinor, instructorShareMinor: 0, platformShareMinor: course.priceMinor } },
+      },
+    });
+
+    let gatewayOrderRef: string;
+    if (gateway === 'RAZORPAY') {
+      try {
+        const rzp = await createRazorpayOrder({
+          amountMinor: course.priceMinor,
+          currency: course.currency,
+          receipt: order.id,
+          notes: { orderId: order.id, course: course.slug },
+        });
+        gatewayOrderRef = rzp.id;
+      } catch (err) {
+        this.logger.error(`Razorpay order for ${order.id} failed: ${(err as Error).message}`);
+        await prisma.order.update({ where: { id: order.id }, data: { status: 'FAILED' } });
+        throw new BadGatewayException({ code: 'PAYMENT_GATEWAY_ERROR', message: "We couldn't start the payment. Please try again in a moment." });
+      }
+    } else {
+      gatewayOrderRef = `sandbox_${order.id}`;
+    }
+    const saved = await prisma.order.update({ where: { id: order.id }, data: { gatewayOrderRef } });
+    return reply(saved);
+  }
+
+  /** Razorpay Checkout's reply, passed on by the browser: accepted only with a valid signature for this order. */
+  async verify(user: SessionUser, input: { orderId: string; razorpayOrderId: string; razorpayPaymentId: string; razorpaySignature: string }): Promise<PaymentResult> {
+    const order = await this.ownOrder(user, input.orderId);
+    const secret = process.env.RAZORPAY_KEY_SECRET;
+    if (order.gateway !== 'RAZORPAY' || !secret) throw new BadRequestException({ code: 'PAYMENT_NOT_VERIFIED', message: 'This payment could not be confirmed.' });
+    if (order.gatewayOrderRef !== input.razorpayOrderId) throw new BadRequestException({ code: 'PAYMENT_MISMATCH', message: 'This payment is for a different order.' });
+    if (!isValidPaymentSignature(input.razorpayOrderId, input.razorpayPaymentId, input.razorpaySignature, secret)) {
+      this.logger.warn(`Rejected a payment signature for order ${order.id}`);
+      throw new BadRequestException({ code: 'PAYMENT_NOT_VERIFIED', message: 'This payment could not be confirmed.' });
+    }
+    await this.fulfil(order.id, input.razorpayPaymentId);
+    return this.result(order.id);
+  }
+
+  /** The sandbox checkout's Pay or Fail button (development and tests only). */
+  async sandboxComplete(user: SessionUser, orderId: string, outcome: 'paid' | 'failed'): Promise<PaymentResult> {
+    if (this.gateway() !== 'SANDBOX') throw new NotFoundException({ code: 'NOT_FOUND', message: 'Not found.' });
+    const order = await this.ownOrder(user, orderId);
+    if (order.gateway !== 'SANDBOX') throw new BadRequestException({ code: 'PAYMENT_NOT_VERIFIED', message: 'This payment could not be confirmed.' });
+    if (outcome === 'paid') await this.fulfil(order.id, `sandbox_pay_${randomBytes(8).toString('hex')}`);
+    else await this.markFailed(order.id);
+    return this.result(order.id);
+  }
+
+  /**
+   * Razorpay webhook (payment.captured, order.paid, payment.failed), signed with RAZORPAY_WEBHOOK_SECRET.
+   * Returns false when the signature is missing or wrong.
+   */
+  async webhook(rawBody: Buffer | undefined, signature: string | undefined): Promise<boolean> {
+    const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    if (!secret) throw new ServiceUnavailableException({ code: 'WEBHOOK_NOT_CONFIGURED', message: 'Webhooks are not configured.' });
+    if (!rawBody || !signature || !isValidWebhookSignature(rawBody, signature, secret)) return false;
+
+    type Entity = { id?: string; order_id?: string; amount?: number; currency?: string };
+    let event: { event?: string; payload?: { payment?: { entity?: Entity }; order?: { entity?: Entity } } };
+    try {
+      event = JSON.parse(rawBody.toString('utf8'));
+    } catch {
+      return false;
+    }
+    const payment = event.payload?.payment?.entity;
+    const gatewayOrderRef = payment?.order_id ?? event.payload?.order?.entity?.id;
+    if (!gatewayOrderRef) return true;
+    const order = await prisma.order.findUnique({ where: { gatewayOrderRef } });
+    if (!order || order.gateway !== 'RAZORPAY') return true; // not ours (or not a site order): acknowledge and ignore
+
+    if (event.event === 'payment.captured' || event.event === 'order.paid') {
+      if (payment?.amount !== order.totalMinor || (payment.currency && payment.currency !== order.currency)) {
+        this.logger.error(`Webhook amount for order ${order.id} does not match; not fulfilled`);
+        return true;
+      }
+      await this.fulfil(order.id, payment.id ?? null);
+    } else if (event.event === 'payment.failed') {
+      await this.markFailed(order.id);
+    }
+    return true;
+  }
+
+  /** The learner's orders, newest first (purchase history). */
+  async orders(user: SessionUser): Promise<OrderSummary[]> {
+    const rows = await prisma.order.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      include: { items: { include: { course: { select: { slug: true, title: true } } } } },
+    });
+    return rows.map((o) => ({
+      id: o.id,
+      status: o.status,
+      gateway: o.gateway,
+      totalMinor: o.totalMinor,
+      currency: o.currency,
+      invoiceNumber: o.invoiceNumber,
+      createdAt: o.createdAt.toISOString(),
+      paidAt: o.paidAt?.toISOString() ?? null,
+      items: o.items.map((i) => ({ slug: i.course.slug, title: i.course.title, priceMinor: i.priceMinor })),
+    }));
+  }
+
+  // ------------------------------------------------------------------------------------------------ internals
+
+  private async ownOrder(user: SessionUser, orderId: string) {
+    const order = await prisma.order.findUnique({ where: { id: orderId } });
+    if (!order || order.userId !== user.id) throw new NotFoundException({ code: 'ORDER_NOT_FOUND', message: 'There is no such order.' });
+    return order;
+  }
+
+  private async result(orderId: string): Promise<PaymentResult> {
+    const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: { include: { course: { select: { slug: true } } } } } });
+    return { orderId: order.id, status: order.status, courseSlug: order.items[0]?.course.slug ?? '', invoiceNumber: order.invoiceNumber };
+  }
+
+  /**
+   * Mark an order paid and enrol its learner in its courses, once. A failed order can still be paid: Razorpay lets the
+   * learner retry on the same order after a declined payment.
+   */
+  private async fulfil(orderId: string, paymentRef: string | null): Promise<void> {
+    const paidAt = new Date();
+    const done = await prisma.$transaction(async (tx) => {
+      const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true } });
+      const invoiceNumber = `QAD-${paidAt.toISOString().slice(0, 10).replace(/-/g, '')}-${order.id.slice(-8).toUpperCase()}`;
+      const claimed = await tx.order.updateMany({
+        where: { id: orderId, status: { in: ['PENDING', 'FAILED'] } },
+        data: { status: 'PAID', paidAt, gatewayPaymentRef: paymentRef, invoiceNumber },
+      });
+      if (claimed.count === 0) return null; // already paid (or refunded)
+      for (const item of order.items) {
+        const existing = await tx.enrollment.findUnique({ where: { userId_courseId: { userId: order.userId, courseId: item.courseId } } });
+        if (!existing) {
+          await tx.enrollment.create({ data: { userId: order.userId, courseId: item.courseId } });
+          await tx.course.update({ where: { id: item.courseId }, data: { enrollmentCount: { increment: 1 } } });
+        } else if (existing.archivedAt) {
+          await tx.enrollment.update({ where: { id: existing.id }, data: { archivedAt: null } });
+        }
+      }
+      return { ...order, invoiceNumber };
+    });
+    if (!done) return;
+    this.logger.log(`Order ${orderId} paid`);
+    await this.sendReceipt(orderId).catch((err) => this.logger.error(`Receipt for ${orderId} not queued: ${(err as Error).message}`));
+  }
+
+  private async markFailed(orderId: string) {
+    await prisma.order.updateMany({ where: { id: orderId, status: 'PENDING' }, data: { status: 'FAILED' } });
+  }
+
+  private async sendReceipt(orderId: string) {
+    const order = await prisma.order.findUniqueOrThrow({
+      where: { id: orderId },
+      include: { user: { select: { name: true, email: true } }, items: { include: { course: { select: { slug: true, title: true } } } } },
+    });
+    const first = order.items[0]?.course;
+    await this.notifications.sendEmail({
+      to: order.user.email,
+      template: 'purchase-receipt',
+      data: {
+        name: order.user.name,
+        invoiceNumber: order.invoiceNumber,
+        paidAt: order.paidAt?.toISOString(),
+        total: money(order.totalMinor, order.currency),
+        items: order.items.map((i) => ({ title: i.course.title, price: money(i.priceMinor, order.currency) })),
+        learnUrl: first ? `${appUrl()}/learn/${first.slug}` : `${appUrl()}/my-learning`,
+        ordersUrl: `${appUrl()}/purchases`,
+      },
+    });
+  }
+}

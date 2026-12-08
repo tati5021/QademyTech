@@ -1,6 +1,6 @@
 /** Server-side reads of the learning API for the signed-in learner (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type CourseLearningState, type MyCourse } from '@qademy/shared';
+import { SESSION_COOKIE, type CourseLearningState, type MyCourse, type OrderSummary, type PaymentsConfig } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -23,3 +23,9 @@ export const getCourseState = (slug: string) => get<CourseLearningState>(`/learn
 
 /** The signed-in learner's courses, or null when signed out or the API is down. */
 export const getMyCourses = () => get<MyCourse[]>('/learning/my-courses');
+
+/** Which checkout the site uses (Razorpay, the local sandbox, or none); null when the API is down. */
+export const getPaymentsConfig = () => get<PaymentsConfig>('/payments/config');
+
+/** The signed-in learner's orders, newest first, or null when signed out or the API is down. */
+export const getOrders = () => get<OrderSummary[]>('/payments/orders');

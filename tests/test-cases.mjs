@@ -13,11 +13,13 @@ export const suites = {
   'UT-PWD': 'Password policy (unit)',
   'UT-HSH': 'Password hashing (unit)',
   'UT-USR': 'Shared account helpers (unit)',
+  'UT-PAY': 'Payment signatures and checkout choice (unit)',
   'API-SUP': 'Sign-up and email verification (API)',
   'API-LOG': 'Log-in, sessions and log-out (API)',
   'API-PWR': 'Forgot and reset password (API)',
   'API-CAT': 'Course catalog and course pages (API)',
   'API-LRN': 'Enrolment, course player and progress (API)',
+  'API-PAY': 'Checkout, payments and purchases (API)',
   WEB: 'Web pages (server-rendered)',
 };
 
@@ -541,7 +543,7 @@ export const testCases = [
     id: 'WEB-13', title: 'A course page offers the right action to guests, and links its preview pages', requirements: ['FR-DSC-005'],
     level: 'Web', type: 'Positive',
     steps: 'GET a free and a paid course page without a session.',
-    expected: 'Free: "Log in to enrol for free" with ?next back to the course; paid: a disabled "Buy for ₹…" with a payments-coming-soon note; both: "Preview the course" and Preview links to /learn/<slug>?page=<id> for the 5 preview pages.',
+    expected: 'Free: "Log in to enrol for free" with ?next back to the course; paid: "Log in to buy for ₹…" with ?next back to the course; both: "Preview the course" and Preview links to /learn/<slug>?page=<id> for the 5 preview pages.',
   },
   {
     id: 'WEB-14', title: 'An enrolled learner sees Continue on the course page and the course in My learning', requirements: ['FR-DSH-001', 'FR-DSH-002'],
@@ -560,6 +562,80 @@ export const testCases = [
     level: 'Web', type: 'Security',
     steps: 'GET /login?next=/courses/c-essentials-1, /signup?next=/courses/c-essentials-1 and /login?next=//evil.example.',
     expected: 'The link to the other page carries the same next; a next that leads to another site is dropped.',
+  },
+
+  // ------------------------------------------------------------------ payments (apps/api commerce module)
+  {
+    id: 'UT-PAY-01', title: 'Razorpay payment and webhook signatures are checked exactly', requirements: ['FR-PAY-002'],
+    level: 'Unit', type: 'Security',
+    steps: 'Sign an order and payment id, and a webhook body, with HMAC-SHA256 as Razorpay does; check them, then change one character of the id, body, signature or secret.',
+    expected: 'The correct signatures are accepted (in either letter case); every changed one, and a signature that is not hex or has the wrong length, is refused.',
+  },
+  {
+    id: 'UT-PAY-02', title: 'The checkout is Razorpay with keys, the test checkout without, and never the test checkout in production', requirements: ['FR-PAY-002'],
+    level: 'Unit', type: 'Security',
+    steps: 'Work out the checkout for combinations of NODE_ENV, PAYMENTS_GATEWAY and the Razorpay keys.',
+    expected: 'Keys set: Razorpay; no keys in development: sandbox; no keys in production: off; sandbox asked for in production: off; razorpay asked for without keys: off; off: off.',
+  },
+  {
+    id: 'API-PAY-01', title: 'Checkout needs a session and a paid, published course the learner does not have', requirements: ['FR-PAY-001'],
+    level: 'API', type: 'Negative',
+    steps: 'POST /payments/checkout without a session; for an unknown course; for a free course; with a malformed slug.',
+    expected: '401 NOT_SIGNED_IN, 404 COURSE_NOT_FOUND, 400 FREE_COURSE and 400; no order is created.',
+  },
+  {
+    id: 'API-PAY-02', title: 'Checkout creates one pending order at the course price, and reuses it while it is open', requirements: ['FR-PAY-001', 'FR-PAY-002'],
+    level: 'API', type: 'Positive',
+    steps: 'POST /payments/checkout { slug } for a paid course, twice.',
+    expected: 'The same order both times: PENDING, one item for the course at its catalog price, the total equal to that price; the learner is not enrolled yet.',
+  },
+  {
+    id: 'API-PAY-03', title: 'A failed payment does not enrol the learner, and they can try again', requirements: ['FR-PAY-002'],
+    level: 'API', type: 'Negative',
+    steps: 'Complete the test checkout with outcome failed, then check out again.',
+    expected: 'The order is FAILED with no receipt number; the learner is not enrolled; the next checkout is a new order.',
+  },
+  {
+    id: 'API-PAY-04', title: 'A successful payment enrols the learner, numbers the receipt and emails it', requirements: ['FR-PAY-001', 'FR-PAY-002', 'FR-PAY-004'],
+    level: 'API', type: 'Positive',
+    steps: 'Complete the test checkout with outcome paid; get the course state and content.js; read the inbox.',
+    expected: 'The order is PAID with a receipt number like QAD-YYYYMMDD-XXXXXXXX; the learner is enrolled, the learner count went up by one, no page is locked, and a receipt email with the course, the amount and the receipt number arrives.',
+  },
+  {
+    id: 'API-PAY-05', title: 'Confirming a paid order again changes nothing, and the course cannot be bought twice', requirements: ['FR-PAY-001'],
+    level: 'API', type: 'Negative',
+    steps: 'Complete the paid order again; check out the same course again.',
+    expected: 'Still PAID with the same receipt number; one enrolment, the learner count and the receipt emails unchanged; checkout returns 409 ALREADY_ENROLLED.',
+  },
+  {
+    id: 'API-PAY-06', title: 'Payments cannot be confirmed for someone else, without a valid signature, or by a forged webhook', requirements: ['FR-PAY-002'],
+    level: 'API', type: 'Security',
+    steps: 'Another learner completes the first learner\u2019s order; POST /payments/verify for a test-checkout order and with malformed values; POST the Razorpay webhook with no signature and with a wrong one.',
+    expected: '404 ORDER_NOT_FOUND; 400 PAYMENT_NOT_VERIFIED and 400; the webhook is refused (400, or 503 when no webhook secret is set); no order changes and nobody is enrolled.',
+  },
+  {
+    id: 'API-PAY-07', title: 'The purchase history lists the learner\u2019s own orders, newest first', requirements: ['FR-PAY-001'],
+    level: 'API', type: 'Positive',
+    steps: 'GET /payments/orders as the learner, as another learner and without a session.',
+    expected: 'The learner\u2019s paid and failed orders with course, amount, status and receipt number, newest first; the other learner sees none of them; 401 without a session.',
+  },
+  {
+    id: 'API-PAY-08', title: 'A paid course still cannot be joined through the free enrolment route', requirements: ['FR-PAY-001'],
+    level: 'API', type: 'Security',
+    steps: 'POST /learning/enrollments { slug } for a paid course as a learner who has not bought it.',
+    expected: '402 PAYMENT_REQUIRED, and no enrolment.',
+  },
+  {
+    id: 'WEB-17', title: 'A paid course page offers Buy to learners and Log in to buy to guests', requirements: ['FR-PAY-001'],
+    level: 'Web', type: 'Positive',
+    steps: 'GET a paid course page without a session and as a signed-in learner.',
+    expected: 'Guest: "Log in to buy for \u20b9750" linking to log-in with ?next back to the course; learner: an enabled "Buy for \u20b9750" button; both say how payment works.',
+  },
+  {
+    id: 'WEB-18', title: 'Purchases lists a bought course with its receipt number, and needs a session', requirements: ['FR-PAY-001'],
+    level: 'Web', type: 'Positive',
+    steps: 'GET /purchases as the learner who bought a course, and without a session.',
+    expected: 'The course, \u20b9750, its receipt number and Paid; without a session, a redirect to /login?next=/purchases.',
   },
 ];
 

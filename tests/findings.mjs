@@ -88,7 +88,7 @@ export const findings = [
       'Prices live in packages/db/catalog/programming-languages.json (priceMinor, in paise). Six Python courses cost ₹750 ' +
       '(Python Essentials 1 and 2, PCPP1 File Processing, PCPP1 GUI Programming in Python, Python for Testing 1 and 2); Advanced OOP in Python, ' +
       'PCPP1 Working with RESTful APIs and JavaScript Essentials 1 and 2 cost ₹1,250, and Best Practices and Standardization and Python for Data Analytics 101 cost ₹500; the ' +
-      'other five (the C and C++ courses) are free. Payments are not built yet, so no course can be bought. Study times on the course page are ' +
+      'other five (the C and C++ courses) are free. Checkout charges the listed price, with no tax added on top. Study times on the course page are ' +
       'worked out by the importer (reading at 180 words a minute, plus time for code, labs and each quiz’s own time limit), ' +
       'not measured. The subtitles in the same file are drafts for review.',
   },
@@ -116,5 +116,22 @@ export const findings = [
       'The packages’ player loads Pyodide 0.26.4 from cdn.jsdelivr.net the first time a Python page runs code. If the CDN ' +
       'is slow or blocked (some company networks), Python code pages cannot run. Hosting Pyodide with the site would remove ' +
       'the dependency; a Content-Security-Policy for the player would then not need to allow the CDN.',
+  },
+  {
+    id: 'F-15', severity: 'Medium', requirements: ['FR-PAY-002'],
+    title: 'Razorpay is built but not yet tried with real Razorpay test keys',
+    detail:
+      'No Razorpay keys are set, so the site uses its test checkout, and the tests cover that path, the signature checks ' +
+      '(UT-PAY-01) and refusing forged payments (API-PAY-06). Before launch: put Razorpay test-mode keys in .env, buy a course ' +
+      'with Razorpay’s test cards and UPI ids, then set up the webhook (payment.captured, order.paid, payment.failed) to ' +
+      '<site>/api/payments/webhooks/razorpay with RAZORPAY_WEBHOOK_SECRET, and keep automatic capture on in the Razorpay dashboard.',
+  },
+  {
+    id: 'F-16', severity: 'Low', requirements: ['FR-PAY-004', 'FR-PAY-006'],
+    title: 'Receipts are not GST invoices, and refunds are not built',
+    detail:
+      'A paid order gets a receipt number and a receipt email, but not a GST tax invoice (seller GSTIN, tax amounts, PDF). ' +
+      'Refunds (FR-PAY-006) have no request flow yet; until they do, they have to be made in the Razorpay dashboard and the ' +
+      'learner’s enrolment removed by hand.',
   },
 ];

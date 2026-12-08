@@ -692,8 +692,8 @@
       "text": "Learners can add courses to a cart and check out one or more courses in a single payment.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Learners can buy one course at a time from its course page (Buy for ₹…), and see their orders under Purchases. The order model holds several courses, but there is no cart yet."
     },
     {
       "id": "FR-PAY-002",
@@ -701,8 +701,8 @@
       "text": "Checkout supports cards through Stripe, and UPI, cards and net banking through Razorpay.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Checkout uses Razorpay (UPI, cards, net banking, wallets) when its keys are set; the payment is accepted only with a valid Razorpay signature, from the browser or the webhook. Without keys, development uses a test checkout. Stripe is not built."
     },
     {
       "id": "FR-PAY-003",
@@ -719,8 +719,8 @@
       "text": "The system creates a tax invoice (including GST for India) for each purchase and emails it.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Each paid order gets a receipt number (QAD-YYYYMMDD-XXXXXXXX) and a receipt email. It is not a GST tax invoice yet: no GSTIN, tax breakdown or PDF."
     },
     {
       "id": "FR-PAY-005",

@@ -71,7 +71,7 @@ export class LearningService {
     const course = await this.publishedCourse(slug);
     if (course.priceMinor > 0) {
       throw new HttpException(
-        { code: 'PAYMENT_REQUIRED', message: 'This course has to be bought before you can enrol. Payments are coming soon.' },
+        { code: 'PAYMENT_REQUIRED', message: 'This course has to be bought before you can enrol.' },
         HttpStatus.PAYMENT_REQUIRED,
       );
     }

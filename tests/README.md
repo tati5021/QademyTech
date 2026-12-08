@@ -54,4 +54,6 @@ but only part of it is built, **Fail** when any of its cases fail, and **Not tes
   package and is skipped when `COURSES_DIR` is not set.
 - Learning tests (`e2e/6-learning.test.mjs`) enrol a `tb-` test account in two free C courses and record progress.
   Clean-up deletes its enrolments, page progress and quiz attempts, and resets the courses' learner counts.
+- Payment tests (`e2e/7-payments.test.mjs`) buy a course through the local test checkout, which the API uses when no
+  Razorpay keys are set; with keys set, the cases that need it are skipped. Clean-up deletes the test accounts' orders.
 - Instead of waiting out time limits (code expiry, the 60-second resend wait), tests move timestamps back in the database.

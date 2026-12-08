@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import logo from '@qademy/brand/logos/qademy-logo.svg';
 import type { CourseLearningState, PlayerMessage } from '@qademy/shared';
+import { BuyButton } from './buy-button';
 import { EnrolButton } from './enrol-button';
 
 const barButton = 'inline-flex h-9 items-center rounded-md px-3 text-body-sm font-semibold transition-colors';
@@ -70,9 +71,13 @@ export function PlayerFrame({ slug, title, src, state, priceLabel }: { slug: str
                 <Link href={`/login?next=${encodeURIComponent(`/courses/${slug}`)}`} className={`${barButton} bg-primary text-on-primary hover:bg-primary-hover`}>
                   Log in to enrol
                 </Link>
-              ) : (
-                <Link href={`/courses/${slug}`} className={`${barButton} bg-primary text-on-primary hover:bg-primary-hover`}>
+              ) : state.signedIn ? (
+                <BuyButton slug={slug} className="!px-3 !py-2 text-body-sm">
                   Buy for {priceLabel}
+                </BuyButton>
+              ) : (
+                <Link href={`/login?next=${encodeURIComponent(`/courses/${slug}`)}`} className={`${barButton} bg-primary text-on-primary hover:bg-primary-hover`}>
+                  Log in to buy
                 </Link>
               )}
             </>

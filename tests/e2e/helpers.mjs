@@ -176,13 +176,14 @@ export async function cleanUp() {
 }
 
 /**
- * Delete the enrolments, page progress and quiz attempts of the users matching `where`, and put the affected courses'
+ * Delete the orders, enrolments, page progress and quiz attempts of the users matching `where`, and put the affected courses'
  * learner counts back to the real number of enrolments.
  */
 export async function removeLearning(where) {
   const ids = (await prisma.user.findMany({ where, select: { id: true } })).map((u) => u.id);
   if (!ids.length) return;
   const courseIds = [...new Set((await prisma.enrollment.findMany({ where: { userId: { in: ids } }, select: { courseId: true } })).map((e) => e.courseId))];
+  await prisma.order.deleteMany({ where: { userId: { in: ids } } }); // order items go with their order
   await prisma.quizAttempt.deleteMany({ where: { userId: { in: ids } } });
   await prisma.lectureProgress.deleteMany({ where: { userId: { in: ids } } });
   await prisma.enrollment.deleteMany({ where: { userId: { in: ids } } });

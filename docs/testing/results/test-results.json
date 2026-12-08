@@ -1,12 +1,12 @@
 {
   "run": {
     "scope": "all",
-    "started": "2026-12-08T16:21:45.866Z",
-    "finished": "2026-12-08T16:22:14.386Z",
-    "durationMs": 28520,
+    "started": "2026-12-08T16:48:06.837Z",
+    "finished": "2026-12-08T16:48:42.591Z",
+    "durationMs": 35754,
     "node": "v26.13.1",
     "platform": "Windows_NT 10.0.26300 (x64)",
-    "commit": "3720a07",
+    "commit": "148a8ac",
     "branch": "main",
     "uncommittedChanges": true,
     "targets": {
@@ -15,18 +15,18 @@
       "mailpit": "http://localhost:8025"
     },
     "counts": {
-      "total": 87,
-      "pass": 87,
+      "total": 99,
+      "pass": 99,
       "fail": 0,
       "skip": 0
     },
     "requirementCounts": {
       "total": 121,
-      "tested": 21,
+      "tested": 23,
       "pass": 6,
-      "partial": 15,
+      "partial": 17,
       "fail": 0,
-      "notBuilt": 98
+      "notBuilt": 95
     }
   },
   "requirementsSource": {
@@ -37,11 +37,13 @@
     "UT-PWD": "Password policy (unit)",
     "UT-HSH": "Password hashing (unit)",
     "UT-USR": "Shared account helpers (unit)",
+    "UT-PAY": "Payment signatures and checkout choice (unit)",
     "API-SUP": "Sign-up and email verification (API)",
     "API-LOG": "Log-in, sessions and log-out (API)",
     "API-PWR": "Forgot and reset password (API)",
     "API-CAT": "Course catalog and course pages (API)",
     "API-LRN": "Enrolment, course player and progress (API)",
+    "API-PAY": "Checkout, payments and purchases (API)",
     "WEB": "Web pages (server-rendered)"
   },
   "testCases": [
@@ -192,7 +194,7 @@
       "result": {
         "id": "UT-HSH-01",
         "status": "pass",
-        "durationMs": 48,
+        "durationMs": 46,
         "file": "scripts/tc.mjs"
       }
     },
@@ -210,7 +212,7 @@
       "result": {
         "id": "UT-HSH-02",
         "status": "pass",
-        "durationMs": 155,
+        "durationMs": 135,
         "file": "scripts/tc.mjs"
       }
     },
@@ -229,7 +231,7 @@
       "result": {
         "id": "UT-HSH-03",
         "status": "pass",
-        "durationMs": 252,
+        "durationMs": 269,
         "file": "scripts/tc.mjs"
       }
     },
@@ -247,7 +249,7 @@
       "result": {
         "id": "UT-HSH-04",
         "status": "pass",
-        "durationMs": 110,
+        "durationMs": 98,
         "file": "scripts/tc.mjs"
       }
     },
@@ -305,7 +307,7 @@
       "result": {
         "id": "API-SUP-01",
         "status": "pass",
-        "durationMs": 623,
+        "durationMs": 668,
         "file": "scripts/tc.mjs"
       }
     },
@@ -324,7 +326,7 @@
       "result": {
         "id": "API-SUP-02",
         "status": "pass",
-        "durationMs": 430,
+        "durationMs": 417,
         "file": "scripts/tc.mjs"
       }
     },
@@ -343,7 +345,7 @@
       "result": {
         "id": "API-SUP-03",
         "status": "pass",
-        "durationMs": 26,
+        "durationMs": 22,
         "file": "scripts/tc.mjs"
       }
     },
@@ -362,7 +364,7 @@
       "result": {
         "id": "API-SUP-04",
         "status": "pass",
-        "durationMs": 110,
+        "durationMs": 88,
         "file": "scripts/tc.mjs"
       }
     },
@@ -380,7 +382,7 @@
       "result": {
         "id": "API-SUP-05",
         "status": "pass",
-        "durationMs": 11,
+        "durationMs": 8,
         "file": "scripts/tc.mjs"
       }
     },
@@ -398,7 +400,7 @@
       "result": {
         "id": "API-SUP-06",
         "status": "pass",
-        "durationMs": 374,
+        "durationMs": 353,
         "file": "scripts/tc.mjs"
       }
     },
@@ -417,7 +419,7 @@
       "result": {
         "id": "API-SUP-07",
         "status": "pass",
-        "durationMs": 406,
+        "durationMs": 409,
         "file": "scripts/tc.mjs"
       }
     },
@@ -435,7 +437,7 @@
       "result": {
         "id": "API-SUP-08",
         "status": "pass",
-        "durationMs": 384,
+        "durationMs": 380,
         "file": "scripts/tc.mjs"
       }
     },
@@ -453,7 +455,7 @@
       "result": {
         "id": "API-SUP-09",
         "status": "pass",
-        "durationMs": 745,
+        "durationMs": 756,
         "file": "scripts/tc.mjs"
       }
     },
@@ -471,7 +473,7 @@
       "result": {
         "id": "API-SUP-10",
         "status": "pass",
-        "durationMs": 374,
+        "durationMs": 371,
         "file": "scripts/tc.mjs"
       }
     },
@@ -489,7 +491,7 @@
       "result": {
         "id": "API-SUP-11",
         "status": "pass",
-        "durationMs": 386,
+        "durationMs": 375,
         "file": "scripts/tc.mjs"
       }
     },
@@ -508,7 +510,7 @@
       "result": {
         "id": "API-SUP-12",
         "status": "pass",
-        "durationMs": 388,
+        "durationMs": 378,
         "file": "scripts/tc.mjs"
       }
     },
@@ -527,7 +529,7 @@
       "result": {
         "id": "API-SUP-13",
         "status": "pass",
-        "durationMs": 7,
+        "durationMs": 6,
         "file": "scripts/tc.mjs"
       }
     },
@@ -545,7 +547,7 @@
       "result": {
         "id": "API-SUP-14",
         "status": "pass",
-        "durationMs": 390,
+        "durationMs": 365,
         "file": "scripts/tc.mjs"
       }
     },
@@ -566,7 +568,7 @@
       "result": {
         "id": "API-SUP-15",
         "status": "pass",
-        "durationMs": 511,
+        "durationMs": 479,
         "file": "scripts/tc.mjs"
       }
     },
@@ -585,7 +587,7 @@
       "result": {
         "id": "API-SUP-16",
         "status": "pass",
-        "durationMs": 7,
+        "durationMs": 9,
         "file": "scripts/tc.mjs"
       }
     },
@@ -603,7 +605,7 @@
       "result": {
         "id": "API-LOG-01",
         "status": "pass",
-        "durationMs": 1303,
+        "durationMs": 1312,
         "file": "scripts/tc.mjs"
       }
     },
@@ -621,7 +623,7 @@
       "result": {
         "id": "API-LOG-02",
         "status": "pass",
-        "durationMs": 72,
+        "durationMs": 65,
         "file": "scripts/tc.mjs"
       }
     },
@@ -658,7 +660,7 @@
       "result": {
         "id": "API-LOG-04",
         "status": "pass",
-        "durationMs": 538,
+        "durationMs": 510,
         "file": "scripts/tc.mjs"
       }
     },
@@ -676,7 +678,7 @@
       "result": {
         "id": "API-LOG-05",
         "status": "pass",
-        "durationMs": 366,
+        "durationMs": 356,
         "file": "scripts/tc.mjs"
       }
     },
@@ -694,7 +696,7 @@
       "result": {
         "id": "API-LOG-06",
         "status": "pass",
-        "durationMs": 7,
+        "durationMs": 4,
         "file": "scripts/tc.mjs"
       }
     },
@@ -713,7 +715,7 @@
       "result": {
         "id": "API-LOG-07",
         "status": "pass",
-        "durationMs": 5,
+        "durationMs": 4,
         "file": "scripts/tc.mjs"
       }
     },
@@ -731,7 +733,7 @@
       "result": {
         "id": "API-LOG-08",
         "status": "pass",
-        "durationMs": 209,
+        "durationMs": 230,
         "file": "scripts/tc.mjs"
       }
     },
@@ -749,7 +751,7 @@
       "result": {
         "id": "API-LOG-09",
         "status": "pass",
-        "durationMs": 102,
+        "durationMs": 80,
         "file": "scripts/tc.mjs"
       }
     },
@@ -768,7 +770,7 @@
       "result": {
         "id": "API-LOG-10",
         "status": "pass",
-        "durationMs": 75,
+        "durationMs": 57,
         "file": "scripts/tc.mjs"
       }
     },
@@ -787,7 +789,7 @@
       "result": {
         "id": "API-PWR-01",
         "status": "pass",
-        "durationMs": 5725,
+        "durationMs": 5752,
         "file": "scripts/tc.mjs"
       }
     },
@@ -806,7 +808,7 @@
       "result": {
         "id": "API-PWR-02",
         "status": "pass",
-        "durationMs": 628,
+        "durationMs": 608,
         "file": "scripts/tc.mjs"
       }
     },
@@ -825,7 +827,7 @@
       "result": {
         "id": "API-PWR-03",
         "status": "pass",
-        "durationMs": 3025,
+        "durationMs": 3033,
         "file": "scripts/tc.mjs"
       }
     },
@@ -843,7 +845,7 @@
       "result": {
         "id": "API-PWR-04",
         "status": "pass",
-        "durationMs": 16,
+        "durationMs": 14,
         "file": "scripts/tc.mjs"
       }
     },
@@ -861,7 +863,7 @@
       "result": {
         "id": "API-PWR-05",
         "status": "pass",
-        "durationMs": 14,
+        "durationMs": 13,
         "file": "scripts/tc.mjs"
       }
     },
@@ -879,7 +881,7 @@
       "result": {
         "id": "API-PWR-06",
         "status": "pass",
-        "durationMs": 11,
+        "durationMs": 13,
         "file": "scripts/tc.mjs"
       }
     },
@@ -897,7 +899,7 @@
       "result": {
         "id": "API-PWR-07",
         "status": "pass",
-        "durationMs": 482,
+        "durationMs": 420,
         "file": "scripts/tc.mjs"
       }
     },
@@ -934,7 +936,7 @@
       "result": {
         "id": "API-PWR-09",
         "status": "pass",
-        "durationMs": 414,
+        "durationMs": 435,
         "file": "scripts/tc.mjs"
       }
     },
@@ -954,7 +956,7 @@
       "result": {
         "id": "API-PWR-10",
         "status": "pass",
-        "durationMs": 798,
+        "durationMs": 776,
         "file": "scripts/tc.mjs"
       }
     },
@@ -973,7 +975,7 @@
       "result": {
         "id": "API-PWR-11",
         "status": "pass",
-        "durationMs": 13,
+        "durationMs": 11,
         "file": "scripts/tc.mjs"
       }
     },
@@ -991,7 +993,7 @@
       "result": {
         "id": "API-PWR-12",
         "status": "pass",
-        "durationMs": 153,
+        "durationMs": 151,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1010,7 +1012,7 @@
       "result": {
         "id": "WEB-01",
         "status": "pass",
-        "durationMs": 688,
+        "durationMs": 706,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1028,7 +1030,7 @@
       "result": {
         "id": "WEB-02",
         "status": "pass",
-        "durationMs": 268,
+        "durationMs": 277,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1085,7 +1087,7 @@
       "result": {
         "id": "WEB-05",
         "status": "pass",
-        "durationMs": 75,
+        "durationMs": 80,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1103,7 +1105,7 @@
       "result": {
         "id": "WEB-06",
         "status": "pass",
-        "durationMs": 104,
+        "durationMs": 87,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1121,7 +1123,7 @@
       "result": {
         "id": "WEB-07",
         "status": "pass",
-        "durationMs": 112,
+        "durationMs": 121,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1139,7 +1141,7 @@
       "result": {
         "id": "WEB-08",
         "status": "pass",
-        "durationMs": 233,
+        "durationMs": 210,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1157,7 +1159,7 @@
       "result": {
         "id": "API-CAT-01",
         "status": "pass",
-        "durationMs": 249,
+        "durationMs": 272,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1175,7 +1177,7 @@
       "result": {
         "id": "API-CAT-02",
         "status": "pass",
-        "durationMs": 40,
+        "durationMs": 39,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1194,7 +1196,7 @@
       "result": {
         "id": "API-CAT-03",
         "status": "pass",
-        "durationMs": 54,
+        "durationMs": 59,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1213,7 +1215,7 @@
       "result": {
         "id": "API-CAT-04",
         "status": "pass",
-        "durationMs": 27,
+        "durationMs": 23,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1249,7 +1251,7 @@
       "result": {
         "id": "API-CAT-06",
         "status": "pass",
-        "durationMs": 125,
+        "durationMs": 130,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1267,7 +1269,7 @@
       "result": {
         "id": "API-CAT-07",
         "status": "pass",
-        "durationMs": 6,
+        "durationMs": 7,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1285,7 +1287,7 @@
       "result": {
         "id": "API-CAT-08",
         "status": "pass",
-        "durationMs": 319,
+        "durationMs": 271,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1303,7 +1305,7 @@
       "result": {
         "id": "WEB-09",
         "status": "pass",
-        "durationMs": 356,
+        "durationMs": 329,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1321,7 +1323,7 @@
       "result": {
         "id": "WEB-10",
         "status": "pass",
-        "durationMs": 328,
+        "durationMs": 306,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1339,7 +1341,7 @@
       "result": {
         "id": "WEB-11",
         "status": "pass",
-        "durationMs": 90,
+        "durationMs": 75,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1357,7 +1359,7 @@
       "result": {
         "id": "WEB-12",
         "status": "pass",
-        "durationMs": 165,
+        "durationMs": 206,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1375,7 +1377,7 @@
       "result": {
         "id": "API-LRN-01",
         "status": "pass",
-        "durationMs": 646,
+        "durationMs": 602,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1393,7 +1395,7 @@
       "result": {
         "id": "API-LRN-02",
         "status": "pass",
-        "durationMs": 25,
+        "durationMs": 16,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1412,7 +1414,7 @@
       "result": {
         "id": "API-LRN-03",
         "status": "pass",
-        "durationMs": 55,
+        "durationMs": 43,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1430,7 +1432,7 @@
       "result": {
         "id": "API-LRN-04",
         "status": "pass",
-        "durationMs": 221,
+        "durationMs": 188,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1468,7 +1470,7 @@
       "result": {
         "id": "API-LRN-06",
         "status": "pass",
-        "durationMs": 57,
+        "durationMs": 44,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1487,7 +1489,7 @@
       "result": {
         "id": "API-LRN-07",
         "status": "pass",
-        "durationMs": 75,
+        "durationMs": 65,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1505,7 +1507,7 @@
       "result": {
         "id": "API-LRN-08",
         "status": "pass",
-        "durationMs": 51,
+        "durationMs": 40,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1524,7 +1526,7 @@
       "result": {
         "id": "API-LRN-09",
         "status": "pass",
-        "durationMs": 27,
+        "durationMs": 18,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1542,7 +1544,7 @@
       "result": {
         "id": "API-LRN-10",
         "status": "pass",
-        "durationMs": 89,
+        "durationMs": 87,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1561,7 +1563,7 @@
       "result": {
         "id": "API-LRN-11",
         "status": "pass",
-        "durationMs": 15,
+        "durationMs": 16,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1579,7 +1581,7 @@
       "result": {
         "id": "API-LRN-12",
         "status": "pass",
-        "durationMs": 45,
+        "durationMs": 65,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1592,12 +1594,12 @@
       "level": "Web",
       "type": "Positive",
       "steps": "GET a free and a paid course page without a session.",
-      "expected": "Free: \"Log in to enrol for free\" with ?next back to the course; paid: a disabled \"Buy for ₹…\" with a payments-coming-soon note; both: \"Preview the course\" and Preview links to /learn/<slug>?page=<id> for the 5 preview pages.",
+      "expected": "Free: \"Log in to enrol for free\" with ?next back to the course; paid: \"Log in to buy for ₹…\" with ?next back to the course; both: \"Preview the course\" and Preview links to /learn/<slug>?page=<id> for the 5 preview pages.",
       "suite": "WEB",
       "result": {
         "id": "WEB-13",
         "status": "pass",
-        "durationMs": 534,
+        "durationMs": 579,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1616,7 +1618,7 @@
       "result": {
         "id": "WEB-14",
         "status": "pass",
-        "durationMs": 379,
+        "durationMs": 369,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1634,7 +1636,7 @@
       "result": {
         "id": "WEB-15",
         "status": "pass",
-        "durationMs": 233,
+        "durationMs": 202,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1653,7 +1655,226 @@
       "result": {
         "id": "WEB-16",
         "status": "pass",
-        "durationMs": 104,
+        "durationMs": 125,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "UT-PAY-01",
+      "title": "Razorpay payment and webhook signatures are checked exactly",
+      "requirements": [
+        "FR-PAY-002"
+      ],
+      "level": "Unit",
+      "type": "Security",
+      "steps": "Sign an order and payment id, and a webhook body, with HMAC-SHA256 as Razorpay does; check them, then change one character of the id, body, signature or secret.",
+      "expected": "The correct signatures are accepted (in either letter case); every changed one, and a signature that is not hex or has the wrong length, is refused.",
+      "suite": "UT-PAY",
+      "result": {
+        "id": "UT-PAY-01",
+        "status": "pass",
+        "durationMs": 2,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "UT-PAY-02",
+      "title": "The checkout is Razorpay with keys, the test checkout without, and never the test checkout in production",
+      "requirements": [
+        "FR-PAY-002"
+      ],
+      "level": "Unit",
+      "type": "Security",
+      "steps": "Work out the checkout for combinations of NODE_ENV, PAYMENTS_GATEWAY and the Razorpay keys.",
+      "expected": "Keys set: Razorpay; no keys in development: sandbox; no keys in production: off; sandbox asked for in production: off; razorpay asked for without keys: off; off: off.",
+      "suite": "UT-PAY",
+      "result": {
+        "id": "UT-PAY-02",
+        "status": "pass",
+        "durationMs": 0,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PAY-01",
+      "title": "Checkout needs a session and a paid, published course the learner does not have",
+      "requirements": [
+        "FR-PAY-001"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "POST /payments/checkout without a session; for an unknown course; for a free course; with a malformed slug.",
+      "expected": "401 NOT_SIGNED_IN, 404 COURSE_NOT_FOUND, 400 FREE_COURSE and 400; no order is created.",
+      "suite": "API-PAY",
+      "result": {
+        "id": "API-PAY-01",
+        "status": "pass",
+        "durationMs": 1271,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PAY-02",
+      "title": "Checkout creates one pending order at the course price, and reuses it while it is open",
+      "requirements": [
+        "FR-PAY-001",
+        "FR-PAY-002"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "POST /payments/checkout { slug } for a paid course, twice.",
+      "expected": "The same order both times: PENDING, one item for the course at its catalog price, the total equal to that price; the learner is not enrolled yet.",
+      "suite": "API-PAY",
+      "result": {
+        "id": "API-PAY-02",
+        "status": "pass",
+        "durationMs": 70,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PAY-03",
+      "title": "A failed payment does not enrol the learner, and they can try again",
+      "requirements": [
+        "FR-PAY-002"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "Complete the test checkout with outcome failed, then check out again.",
+      "expected": "The order is FAILED with no receipt number; the learner is not enrolled; the next checkout is a new order.",
+      "suite": "API-PAY",
+      "result": {
+        "id": "API-PAY-03",
+        "status": "pass",
+        "durationMs": 38,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PAY-04",
+      "title": "A successful payment enrols the learner, numbers the receipt and emails it",
+      "requirements": [
+        "FR-PAY-001",
+        "FR-PAY-002",
+        "FR-PAY-004"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "Complete the test checkout with outcome paid; get the course state and content.js; read the inbox.",
+      "expected": "The order is PAID with a receipt number like QAD-YYYYMMDD-XXXXXXXX; the learner is enrolled, the learner count went up by one, no page is locked, and a receipt email with the course, the amount and the receipt number arrives.",
+      "suite": "API-PAY",
+      "result": {
+        "id": "API-PAY-04",
+        "status": "pass",
+        "durationMs": 90,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PAY-05",
+      "title": "Confirming a paid order again changes nothing, and the course cannot be bought twice",
+      "requirements": [
+        "FR-PAY-001"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "Complete the paid order again; check out the same course again.",
+      "expected": "Still PAID with the same receipt number; one enrolment, the learner count and the receipt emails unchanged; checkout returns 409 ALREADY_ENROLLED.",
+      "suite": "API-PAY",
+      "result": {
+        "id": "API-PAY-05",
+        "status": "pass",
+        "durationMs": 1563,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PAY-06",
+      "title": "Payments cannot be confirmed for someone else, without a valid signature, or by a forged webhook",
+      "requirements": [
+        "FR-PAY-002"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "Another learner completes the first learner’s order; POST /payments/verify for a test-checkout order and with malformed values; POST the Razorpay webhook with no signature and with a wrong one.",
+      "expected": "404 ORDER_NOT_FOUND; 400 PAYMENT_NOT_VERIFIED and 400; the webhook is refused (400, or 503 when no webhook secret is set); no order changes and nobody is enrolled.",
+      "suite": "API-PAY",
+      "result": {
+        "id": "API-PAY-06",
+        "status": "pass",
+        "durationMs": 75,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PAY-07",
+      "title": "The purchase history lists the learner’s own orders, newest first",
+      "requirements": [
+        "FR-PAY-001"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "GET /payments/orders as the learner, as another learner and without a session.",
+      "expected": "The learner’s paid and failed orders with course, amount, status and receipt number, newest first; the other learner sees none of them; 401 without a session.",
+      "suite": "API-PAY",
+      "result": {
+        "id": "API-PAY-07",
+        "status": "pass",
+        "durationMs": 22,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-PAY-08",
+      "title": "A paid course still cannot be joined through the free enrolment route",
+      "requirements": [
+        "FR-PAY-001"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "POST /learning/enrollments { slug } for a paid course as a learner who has not bought it.",
+      "expected": "402 PAYMENT_REQUIRED, and no enrolment.",
+      "suite": "API-PAY",
+      "result": {
+        "id": "API-PAY-08",
+        "status": "pass",
+        "durationMs": 11,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-17",
+      "title": "A paid course page offers Buy to learners and Log in to buy to guests",
+      "requirements": [
+        "FR-PAY-001"
+      ],
+      "level": "Web",
+      "type": "Positive",
+      "steps": "GET a paid course page without a session and as a signed-in learner.",
+      "expected": "Guest: \"Log in to buy for ₹750\" linking to log-in with ?next back to the course; learner: an enabled \"Buy for ₹750\" button; both say how payment works.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-17",
+        "status": "pass",
+        "durationMs": 1112,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-18",
+      "title": "Purchases lists a bought course with its receipt number, and needs a session",
+      "requirements": [
+        "FR-PAY-001"
+      ],
+      "level": "Web",
+      "type": "Positive",
+      "steps": "GET /purchases as the learner who bought a course, and without a session.",
+      "expected": "The course, ₹750, its receipt number and Paid; without a session, a redirect to /login?next=/purchases.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-18",
+        "status": "pass",
+        "durationMs": 176,
         "file": "scripts/tc.mjs"
       }
     }
@@ -2350,8 +2571,8 @@
       "text": "Learners can add courses to a cart and check out one or more courses in a single payment.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Learners can buy one course at a time from its course page (Buy for ₹…), and see their orders under Purchases. The order model holds several courses, but there is no cart yet."
     },
     {
       "id": "FR-PAY-002",
@@ -2359,8 +2580,8 @@
       "text": "Checkout supports cards through Stripe, and UPI, cards and net banking through Razorpay.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Checkout uses Razorpay (UPI, cards, net banking, wallets) when its keys are set; the payment is accepted only with a valid Razorpay signature, from the browser or the webhook. Without keys, development uses a test checkout. Stripe is not built."
     },
     {
       "id": "FR-PAY-003",
@@ -2377,8 +2598,8 @@
       "text": "The system creates a tax invoice (including GST for India) for each purchase and emails it.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Each paid order gets a receipt number (QAD-YYYYMMDD-XXXXXXXX) and a receipt email. It is not a GST tax invoice yet: no GSTIN, tax breakdown or PDF."
     },
     {
       "id": "FR-PAY-005",
@@ -2836,7 +3057,7 @@
         "FR-PAY-001"
       ],
       "title": "Course prices are set in the catalog file, and study times are estimates",
-      "detail": "Prices live in packages/db/catalog/programming-languages.json (priceMinor, in paise). Six Python courses cost ₹750 (Python Essentials 1 and 2, PCPP1 File Processing, PCPP1 GUI Programming in Python, Python for Testing 1 and 2); Advanced OOP in Python, PCPP1 Working with RESTful APIs and JavaScript Essentials 1 and 2 cost ₹1,250, and Best Practices and Standardization and Python for Data Analytics 101 cost ₹500; the other five (the C and C++ courses) are free. Payments are not built yet, so no course can be bought. Study times on the course page are worked out by the importer (reading at 180 words a minute, plus time for code, labs and each quiz’s own time limit), not measured. The subtitles in the same file are drafts for review."
+      "detail": "Prices live in packages/db/catalog/programming-languages.json (priceMinor, in paise). Six Python courses cost ₹750 (Python Essentials 1 and 2, PCPP1 File Processing, PCPP1 GUI Programming in Python, Python for Testing 1 and 2); Advanced OOP in Python, PCPP1 Working with RESTful APIs and JavaScript Essentials 1 and 2 cost ₹1,250, and Best Practices and Standardization and Python for Data Analytics 101 cost ₹500; the other five (the C and C++ courses) are free. Checkout charges the listed price, with no tax added on top. Study times on the course page are worked out by the importer (reading at 180 words a minute, plus time for code, labs and each quiz’s own time limit), not measured. The subtitles in the same file are drafts for review."
     },
     {
       "id": "F-12",
@@ -2867,6 +3088,25 @@
       ],
       "title": "Python courses load their Python runtime from a public CDN",
       "detail": "The packages’ player loads Pyodide 0.26.4 from cdn.jsdelivr.net the first time a Python page runs code. If the CDN is slow or blocked (some company networks), Python code pages cannot run. Hosting Pyodide with the site would remove the dependency; a Content-Security-Policy for the player would then not need to allow the CDN."
+    },
+    {
+      "id": "F-15",
+      "severity": "Medium",
+      "requirements": [
+        "FR-PAY-002"
+      ],
+      "title": "Razorpay is built but not yet tried with real Razorpay test keys",
+      "detail": "No Razorpay keys are set, so the site uses its test checkout, and the tests cover that path, the signature checks (UT-PAY-01) and refusing forged payments (API-PAY-06). Before launch: put Razorpay test-mode keys in .env, buy a course with Razorpay’s test cards and UPI ids, then set up the webhook (payment.captured, order.paid, payment.failed) to <site>/api/payments/webhooks/razorpay with RAZORPAY_WEBHOOK_SECRET, and keep automatic capture on in the Razorpay dashboard."
+    },
+    {
+      "id": "F-16",
+      "severity": "Low",
+      "requirements": [
+        "FR-PAY-004",
+        "FR-PAY-006"
+      ],
+      "title": "Receipts are not GST invoices, and refunds are not built",
+      "detail": "A paid order gets a receipt number and a receipt email, but not a GST tax invoice (seller GSTIN, tax amounts, PDF). Refunds (FR-PAY-006) have no request flow yet; until they do, they have to be made in the Razorpay dashboard and the learner’s enrolment removed by hand."
     }
   ],
   "coverage": [
@@ -3443,14 +3683,29 @@
       "id": "FR-PAY-001",
       "result": "Pass (partial)",
       "cases": [
-        "API-LRN-05"
+        "API-LRN-05",
+        "API-PAY-01",
+        "API-PAY-02",
+        "API-PAY-04",
+        "API-PAY-05",
+        "API-PAY-07",
+        "API-PAY-08",
+        "WEB-17",
+        "WEB-18"
       ],
       "failed": []
     },
     {
       "id": "FR-PAY-002",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "UT-PAY-01",
+        "UT-PAY-02",
+        "API-PAY-02",
+        "API-PAY-03",
+        "API-PAY-04",
+        "API-PAY-06"
+      ],
       "failed": []
     },
     {
@@ -3461,8 +3716,10 @@
     },
     {
       "id": "FR-PAY-004",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "API-PAY-04"
+      ],
       "failed": []
     },
     {

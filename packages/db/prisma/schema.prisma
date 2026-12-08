@@ -71,6 +71,8 @@ enum OrderStatus {
 enum PaymentGateway {
   STRIPE
   RAZORPAY
+  /// Local test checkout, for development and the test bed only; refused when NODE_ENV is production.
+  SANDBOX
 }
 
 enum RefundStatus {
@@ -491,24 +493,28 @@ model Report {
 // ---------- Commerce (FR-PAY) ----------
 
 model Order {
-  id              String         @id @default(cuid())
-  userId          String
-  status          OrderStatus    @default(PENDING)
-  gateway         PaymentGateway
-  gatewayOrderRef String?        @unique
-  subtotalMinor   Int
-  discountMinor   Int            @default(0)
-  taxMinor        Int            @default(0)
-  totalMinor      Int
-  currency        String
-  couponId        String?
-  invoiceNumber   String?        @unique
-  createdAt       DateTime       @default(now())
-  paidAt          DateTime?
-  user            User           @relation(fields: [userId], references: [id])
-  coupon          Coupon?        @relation(fields: [couponId], references: [id])
-  items           OrderItem[]
-  refunds         Refund[]
+  id                String         @id @default(cuid())
+  userId            String
+  status            OrderStatus    @default(PENDING)
+  gateway           PaymentGateway
+  gatewayOrderRef   String?        @unique
+  /// The gateway's id for the successful payment (Razorpay: pay_...).
+  gatewayPaymentRef String?        @unique
+  subtotalMinor     Int
+  discountMinor     Int            @default(0)
+  taxMinor          Int            @default(0)
+  totalMinor        Int
+  currency          String
+  couponId          String?
+  invoiceNumber     String?        @unique
+  createdAt         DateTime       @default(now())
+  paidAt            DateTime?
+  user              User           @relation(fields: [userId], references: [id])
+  coupon            Coupon?        @relation(fields: [couponId], references: [id])
+  items             OrderItem[]
+  refunds           Refund[]
+
+  @@index([userId, createdAt])
 }
 
 model OrderItem {

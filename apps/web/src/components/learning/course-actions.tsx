@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import type { CourseLearningState } from '@qademy/shared';
+import type { CheckoutGateway, CourseLearningState } from '@qademy/shared';
+import { BuyButton } from './buy-button';
 import { EnrolButton } from './enrol-button';
 
 const primary = 'block w-full rounded-md bg-primary px-4 py-3 text-center text-button text-on-primary transition-colors hover:bg-primary-hover';
@@ -20,9 +21,20 @@ export function ProgressBar({ pct, label = true }: { pct: number; label?: boolea
 
 /**
  * The course page's call to action, by enrolment state:
- * enrolled → Continue; free → Enrol (or Log in to enrol); paid → Buy (payments coming soon). Everyone can preview.
+ * enrolled → Continue; free → Enrol (or Log in to enrol); paid → Buy (or Log in to buy). Everyone can preview.
  */
-export function CourseActions({ slug, state, priceLabel }: { slug: string; state: CourseLearningState | null; priceLabel: string }) {
+export function CourseActions({
+  slug,
+  state,
+  priceLabel,
+  gateway,
+}: {
+  slug: string;
+  state: CourseLearningState | null;
+  priceLabel: string;
+  /** The site's checkout; null when payments are off. */
+  gateway: CheckoutGateway | null;
+}) {
   const previews = state?.previewPageIds.length ?? 0;
   const preview = previews > 0 && (
     <Link href={`/learn/${slug}`} className={secondary}>
@@ -66,15 +78,39 @@ export function CourseActions({ slug, state, priceLabel }: { slug: string; state
     );
   }
 
+  const next = encodeURIComponent(`/courses/${slug}`);
   return (
     <div className="flex flex-col gap-3">
-      <button type="button" disabled aria-describedby="buy-note" className={`${primary} cursor-not-allowed opacity-60 hover:bg-primary`}>
-        Buy for {priceLabel}
-      </button>
+      {!gateway ? (
+        <button type="button" disabled aria-describedby="buy-note" className={`${primary} cursor-not-allowed opacity-60 hover:bg-primary`}>
+          Buy for {priceLabel}
+        </button>
+      ) : state?.signedIn ? (
+        <BuyButton slug={slug} className="w-full">
+          Buy for {priceLabel}
+        </BuyButton>
+      ) : (
+        <Link href={`/login?next=${next}`} className={primary}>
+          Log in to buy for {priceLabel}
+        </Link>
+      )}
       {preview}
       <p id="buy-note" className="text-caption text-text-secondary">
-        Payments are coming soon.{previews > 0 && ` Until then you can read the first ${previews} pages for free.`}
+        {!gateway
+          ? 'Payments are not available right now. Please try again later.'
+          : gateway === 'SANDBOX'
+            ? 'Test mode: no real payment is taken.'
+            : 'Pay securely with UPI, cards, net banking or wallets through Razorpay. One payment, yours to keep.'}
+        {previews > 0 && ` You can read the first ${previews} pages for free first.`}
       </p>
+      {!state?.signedIn && gateway && (
+        <p className="text-caption text-text-secondary">
+          New to Qademy?{' '}
+          <Link href={`/signup?next=${next}`} className="font-semibold text-primary underline underline-offset-3">
+            Create an account
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

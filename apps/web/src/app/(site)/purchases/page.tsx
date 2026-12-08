@@ -1,0 +1,78 @@
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import type { OrderSummary } from '@qademy/shared';
+import { getOrders } from '@/lib/learning';
+import { getSessionUser } from '@/lib/session';
+
+export const metadata = { title: 'Purchases' };
+
+const money = (minor: number, currency: string) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency, minimumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100);
+const date = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+const STATUS: Record<OrderSummary['status'], { label: string; className: string }> = {
+  PAID: { label: 'Paid', className: 'bg-success-50 text-success-600' },
+  PENDING: { label: 'Not completed', className: 'bg-gray-100 text-gray-700' },
+  FAILED: { label: 'Payment failed', className: 'bg-danger-50 text-danger-600' },
+  REFUNDED: { label: 'Refunded', className: 'bg-gray-100 text-gray-700' },
+  PARTIALLY_REFUNDED: { label: 'Partly refunded', className: 'bg-gray-100 text-gray-700' },
+};
+
+/** The learner's orders: what they bought, when, for how much, and the receipt number (FR-PAY-001). */
+export default async function PurchasesPage() {
+  const user = await getSessionUser();
+  if (!user) redirect('/login?next=/purchases');
+  const orders = await getOrders();
+
+  return (
+    <section className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
+      <h1 className="font-display text-h1">Purchases</h1>
+      <p className="mt-2 text-body-lg text-text-secondary">Courses you have bought, with their receipt numbers.</p>
+
+      {orders === null ? (
+        <p className="mt-8 text-body text-text-secondary">We couldn’t load your purchases just now. Please try again in a moment.</p>
+      ) : orders.length === 0 ? (
+        <div className="mt-8 rounded-xl border border-border bg-bg-subtle p-8 text-center">
+          <p className="font-display text-h4">No purchases yet</p>
+          <p className="mt-2 text-body text-text-secondary">Courses you buy will show up here with their receipts.</p>
+          <Link href="/courses" className="mt-5 inline-flex h-11 items-center rounded-md bg-primary px-6 text-button text-on-primary hover:bg-primary-hover">
+            Browse courses
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-8 overflow-x-auto rounded-lg border border-border">
+          <table className="w-full min-w-[40rem] text-left text-body-sm">
+            <thead className="bg-bg-subtle text-label text-text-secondary">
+              <tr>
+                <th scope="col" className="px-4 py-3">Date</th>
+                <th scope="col" className="px-4 py-3">Course</th>
+                <th scope="col" className="px-4 py-3 text-right">Amount</th>
+                <th scope="col" className="px-4 py-3">Receipt</th>
+                <th scope="col" className="px-4 py-3">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {orders.map((o) => (
+                <tr key={o.id} className="border-t border-border">
+                  <td className="px-4 py-3 whitespace-nowrap">{date(o.paidAt ?? o.createdAt)}</td>
+                  <td className="px-4 py-3">
+                    {o.items.map((i) => (
+                      <Link key={i.slug} href={o.status === 'PAID' ? `/learn/${i.slug}` : `/courses/${i.slug}`} className="block font-semibold text-text hover:underline">
+                        {i.title}
+                      </Link>
+                    ))}
+                  </td>
+                  <td className="px-4 py-3 text-right whitespace-nowrap">{money(o.totalMinor, o.currency)}</td>
+                  <td className="px-4 py-3 font-mono text-caption">{o.invoiceNumber ?? '—'}</td>
+                  <td className="px-4 py-3">
+                    <span className={`rounded-sm px-2 py-0.5 text-caption font-semibold ${STATUS[o.status].className}`}>{STATUS[o.status].label}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}

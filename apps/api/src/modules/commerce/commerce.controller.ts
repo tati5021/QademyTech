@@ -1,12 +1,63 @@
-import { Controller, Get } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Post, Req, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import type { PaymentsConfig, SessionUser } from '@qademy/shared';
+import { SessionService, type HttpRequest } from '../auth/session.service';
+import { CheckoutDto, SandboxDto, VerifyDto } from './commerce.dto';
 import { CommerceService } from './commerce.service';
 
-@Controller('commerce')
+/** Checkout, payment confirmation, the Razorpay webhook and the purchase history (FR-PAY-001, FR-PAY-002). */
+@Controller('payments')
 export class CommerceController {
-  constructor(private readonly commerceService: CommerceService) {}
+  constructor(
+    private readonly commerce: CommerceService,
+    private readonly sessions: SessionService,
+  ) {}
 
-  @Get('status')
-  status() {
-    return { module: 'commerce', ready: false };
+  private async requireUser(req: HttpRequest): Promise<SessionUser> {
+    const user = await this.sessions.current(req);
+    if (!user) throw new UnauthorizedException({ code: 'NOT_SIGNED_IN', message: 'Log in to continue.' });
+    return user;
+  }
+
+  /** GET /api/payments/config: which checkout the site uses (RAZORPAY, SANDBOX, or null when off). */
+  @Get('config')
+  config(): PaymentsConfig {
+    return { gateway: this.commerce.gateway() };
+  }
+
+  /** POST /api/payments/checkout { slug }: an order for a paid course, ready to pay. */
+  @Post('checkout')
+  @HttpCode(HttpStatus.OK)
+  async checkout(@Body() body: CheckoutDto, @Req() req: HttpRequest) {
+    return this.commerce.checkout(await this.requireUser(req), body.slug);
+  }
+
+  /** POST /api/payments/verify: Razorpay Checkout's reply; enrols the learner when the signature is valid. */
+  @Post('verify')
+  @HttpCode(HttpStatus.OK)
+  async verify(@Body() body: VerifyDto, @Req() req: HttpRequest) {
+    return this.commerce.verify(await this.requireUser(req), body);
+  }
+
+  /** POST /api/payments/sandbox/complete { orderId, outcome }: the local test checkout (404 unless it is in use). */
+  @Post('sandbox/complete')
+  @HttpCode(HttpStatus.OK)
+  async sandbox(@Body() body: SandboxDto, @Req() req: HttpRequest) {
+    return this.commerce.sandboxComplete(await this.requireUser(req), body.orderId, body.outcome);
+  }
+
+  /** POST /api/payments/webhooks/razorpay: Razorpay's server-to-server events, checked against the raw body. */
+  @Post('webhooks/razorpay')
+  @HttpCode(HttpStatus.OK)
+  async razorpayWebhook(@Req() req: HttpRequest & { rawBody?: Buffer }, @Headers('x-razorpay-signature') signature?: string) {
+    if (!(await this.commerce.webhook(req.rawBody, signature))) {
+      throw new BadRequestException({ code: 'BAD_SIGNATURE', message: 'The webhook signature is not valid.' });
+    }
+    return { ok: true };
+  }
+
+  /** GET /api/payments/orders: the learner's purchase history. */
+  @Get('orders')
+  async orders(@Req() req: HttpRequest) {
+    return this.commerce.orders(await this.requireUser(req));
   }
 }

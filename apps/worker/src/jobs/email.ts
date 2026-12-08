@@ -110,6 +110,48 @@ Qademy`,
       ),
     };
   },
+  'purchase-receipt': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const items = (Array.isArray(d.items) ? d.items : []) as { title: string; price: string }[];
+    const invoice = String(d.invoiceNumber ?? '');
+    const paidOn = d.paidAt ? new Date(String(d.paidAt)).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    const total = String(d.total ?? '');
+    const learnUrl = String(d.learnUrl);
+    const ordersUrl = String(d.ordersUrl);
+    const what = items.length === 1 ? items[0].title : `${items.length} courses`;
+    const rows = items
+      .map((i) => `<tr><td style="padding:8px 0;border-bottom:1px solid #e1e4e8">${escape(i.title)}</td><td style="padding:8px 0;border-bottom:1px solid #e1e4e8;text-align:right;white-space:nowrap">${escape(i.price)}</td></tr>`)
+      .join('');
+    const table =
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:22px;color:#16191d">${rows}` +
+      `<tr><td style="padding:12px 0 0;font-weight:700">Total paid</td><td style="padding:12px 0 0;text-align:right;font-weight:700">${escape(total)}</td></tr></table>`;
+    return {
+      subject: `Your Qademy receipt for ${what}`,
+      text: `Hi ${name},
+
+Thank you for your purchase. You now have full access to ${what}.
+
+Receipt ${invoice}${paidOn ? `, paid on ${paidOn}` : ''}
+${items.map((i) => `${i.title}: ${i.price}`).join('\n')}
+Total paid: ${total}
+
+Start learning: ${learnUrl}
+Your purchases: ${ordersUrl}
+
+Qademy`,
+      html: layout(
+        'Thank you for your purchase',
+        [
+          `Hi ${escape(name)},`,
+          `You now have full access to <b>${escape(what)}</b>.`,
+          `<span style="font-size:13px;color:#5b616b">Receipt ${escape(invoice)}${paidOn ? ` · Paid on ${escape(paidOn)}` : ''}</span>`,
+          table,
+        ],
+        { label: 'Start learning', url: learnUrl },
+        `You can see all your purchases at <a href="${escape(ordersUrl)}" style="color:#0d6b63">${escape(ordersUrl)}</a>.`,
+      ),
+    };
+  },
   'password-changed': (d) => {
     const name = String(d.name ?? '').split(' ')[0] || 'there';
     const url = String(d.loginUrl);

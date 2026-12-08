@@ -242,8 +242,8 @@ tc('WEB-13', async () => {
   assert.ok(textOf(free.html).includes('Log in to enrol for free'));
   assert.ok(free.html.includes(`href="/login?next=${encodeURIComponent(`/courses/${FREE}`)}"`));
   const paid = await page(`/courses/${PAID}`);
-  assert.match(paid.html, /<button[^>]*disabled[^>]*>Buy for/);
-  assert.ok(textOf(paid.html).includes('Payments are coming soon'));
+  assert.ok(textOf(paid.html).includes('Log in to buy for ₹750'), 'paid: log in to buy');
+  assert.ok(paid.html.includes(`href="/login?next=${encodeURIComponent(`/courses/${PAID}`)}"`));
   for (const [slug, html] of [[FREE, free.html], [PAID, paid.html]]) {
     assert.ok(textOf(html).includes('Preview the course'));
     const links = [...new Set([...html.matchAll(new RegExp(`href="/learn/${slug}\\?page=([A-Za-z0-9_-]+)"`, 'g'))].map((m) => m[1]))];

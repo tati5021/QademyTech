@@ -6,7 +6,7 @@ import { CatalogCourseCard, RatingOrNew } from '@/components/catalog/catalog-cou
 import { LanguageThumb, levelBars } from '@/components/catalog/language-thumb';
 import { CheckIcon } from '@/components/icons';
 import { CourseActions } from '@/components/learning/course-actions';
-import { getCourseState } from '@/lib/learning';
+import { getCourseState, getPaymentsConfig } from '@/lib/learning';
 import { CatalogUnavailable, formatCoursePrice, formatDuration, formatHours, formatMonth, getCourse, plural } from '@/lib/catalog';
 
 type Params = Promise<{ slug: string }>;
@@ -38,7 +38,7 @@ export default async function CoursePage({ params }: { params: Params }) {
     );
   }
 
-  const state = await getCourseState(course.slug);
+  const [state, payments] = await Promise.all([getCourseState(course.slug), getPaymentsConfig()]);
   const previews = new Set(state?.enrolled ? [] : (state?.previewPageIds ?? []));
   const { stats } = course;
   const updated = formatMonth(course.updatedAt);
@@ -94,7 +94,7 @@ export default async function CoursePage({ params }: { params: Params }) {
           <div className="p-5">
             <p className="text-h2 font-bold">{formatCoursePrice(course.priceMinor, course.currency)}</p>
             <div className="mt-4">
-              <CourseActions slug={course.slug} state={state} priceLabel={formatCoursePrice(course.priceMinor, course.currency)} />
+              <CourseActions slug={course.slug} state={state} priceLabel={formatCoursePrice(course.priceMinor, course.currency)} gateway={payments?.gateway ?? null} />
             </div>
             {stats && (
               <>
