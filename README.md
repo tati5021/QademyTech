@@ -25,6 +25,7 @@ qademy/
 │   ├── api/          NestJS REST API, one module per FRD area
 │   └── worker/       Background jobs: transcoding, email, certificates, search index
 ├── packages/
+│   ├── brand/        Brand identity: tokens, fonts, logos, Tailwind theme (open brand-guide.html)
 │   ├── db/           Prisma schema and database client
 │   └── shared/       Types and constants shared by all apps
 ├── infra/            docker-compose for local services

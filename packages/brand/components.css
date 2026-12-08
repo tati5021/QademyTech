@@ -1,0 +1,145 @@
+/* Qademy brand: reference component styles. Needs tokens.css (and fonts.css) loaded first.
+   The website builds these in Tailwind/React; this file is the visual spec they must match. */
+
+/* ---------- Base ---------- */
+.q-root {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+.q-root :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Button ---------- */
+.q-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.q-btn--primary { background: var(--primary); color: var(--on-primary); }
+.q-btn--primary:hover { background: var(--primary-hover); }
+.q-btn--secondary { background: var(--bg); color: var(--text); border-color: var(--text); }
+.q-btn--secondary:hover { background: var(--bg-muted); }
+.q-btn--ghost { background: transparent; color: var(--primary); }
+.q-btn--ghost:hover { background: var(--primary-subtle); color: var(--primary-hover); }
+.q-btn--danger { background: var(--danger-600); color: var(--white); }
+.q-btn--sm { height: 36px; padding: 0 var(--space-4); font-size: 14px; }
+.q-btn--lg { height: 52px; padding: 0 var(--space-6); font-size: 16px; }
+.q-btn--block { display: flex; width: 100%; }
+.q-btn:disabled,
+.q-btn[aria-disabled='true'] {
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  border-color: var(--gray-300);
+  cursor: not-allowed;
+}
+
+/* ---------- Badge ---------- */
+.q-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+}
+.q-badge--bestseller { background: var(--amber-100); color: var(--amber-900); }
+.q-badge--new { background: var(--teal-50); color: var(--teal-800); }
+.q-badge--neutral { background: var(--bg-muted); color: var(--gray-700); }
+.q-badge--success { background: var(--success-50); color: var(--success-600); }
+
+/* ---------- Rating ---------- */
+.q-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 14px;
+  line-height: 20px;
+}
+.q-rating__value { font-weight: 700; color: var(--amber-600); }
+.q-rating__stars { display: inline-flex; gap: 1px; color: var(--rating); }
+.q-rating__stars svg { width: 14px; height: 14px; display: block; }
+.q-rating__count { font-size: 12px; line-height: 16px; color: var(--text-secondary); }
+
+/* ---------- Course card ---------- */
+.q-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: var(--card-width);
+  color: var(--text);
+  text-decoration: none;
+}
+.q-card__thumb {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--teal-100);
+  border: 1px solid var(--border);
+  transition: box-shadow 150ms ease;
+}
+.q-card:hover .q-card__thumb { box-shadow: var(--shadow-md); }
+.q-card__title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  margin: var(--space-1) 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.q-card:hover .q-card__title { text-decoration: underline; text-underline-offset: 3px; }
+.q-card__meta { font-size: 13px; line-height: 18px; color: var(--text-secondary); margin: 0; }
+.q-card__price { display: flex; align-items: baseline; gap: var(--space-2); }
+.q-card__price strong { font-size: 18px; line-height: 24px; font-weight: 700; }
+.q-card__price s { font-size: 14px; color: var(--text-secondary); }
+
+/* ---------- Input ---------- */
+.q-field { display: flex; flex-direction: column; gap: 6px; }
+.q-field__label { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text); }
+.q-field__hint { font-size: 13px; line-height: 18px; color: var(--text-secondary); }
+.q-field__error { font-size: 13px; line-height: 18px; color: var(--danger-600); }
+.q-input {
+  height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/24px var(--font-sans);
+}
+.q-input::placeholder { color: var(--text-secondary); }
+.q-input:hover { border-color: var(--gray-600); }
+.q-input:focus { outline: 2px solid var(--focus); outline-offset: 0; border-color: var(--focus); }
+.q-input[aria-invalid='true'] { border-color: var(--danger-600); }
+
+/* ---------- Progress ---------- */
+.q-progress {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--teal-100);
+  overflow: hidden;
+}
+.q-progress__bar { height: 100%; border-radius: inherit; background: var(--focus); }

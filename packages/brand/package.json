@@ -1,0 +1,27 @@
+{
+  "name": "@qademy/brand",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Qademy brand identity: design tokens, fonts, logos and component styles",
+  "type": "module",
+  "files": [
+    "tokens.json",
+    "*.css",
+    "fonts",
+    "logos",
+    "brand-guide.html",
+    "previews"
+  ],
+  "exports": {
+    "./tokens.json": "./tokens.json",
+    "./fonts.css": "./fonts.css",
+    "./tokens.css": "./tokens.css",
+    "./tailwind.css": "./tailwind.css",
+    "./components.css": "./components.css",
+    "./logos/*": "./logos/*",
+    "./fonts/*": "./fonts/*"
+  },
+  "scripts": {
+    "build": "node scripts/build-css.mjs && node scripts/build-guide.mjs"
+  }
+}
