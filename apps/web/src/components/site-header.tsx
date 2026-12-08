@@ -1,38 +1,57 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import logo from '@qademy/brand/logos/qademy-logo.svg';
+import { BusinessMenu, CartMenu, ExploreMenu, headerItem, TeachMenu } from './header-menus';
+import { GlobeIcon, SearchIcon } from './icons';
 
-const navLink = 'text-label text-text transition-colors hover:text-primary';
 const button = 'h-10 items-center rounded-md px-4 text-button transition-colors';
+const iconButton =
+  'grid size-10 shrink-0 place-items-center rounded-md text-text transition-colors hover:bg-teal-100 hover:text-teal-800 focus-visible:bg-teal-100 data-[open=true]:bg-teal-100 data-[open=true]:text-teal-800';
 
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg">
-      <nav className="mx-auto flex h-16 max-w-page items-center gap-4 px-4 md:h-18 md:gap-6 md:px-6">
+      <nav aria-label="Main" className="mx-auto flex h-16 max-w-page items-center gap-3 px-4 md:h-18 md:gap-3 md:px-6">
         <Link href="/" className="shrink-0" aria-label="Qademy home">
           <Image src={logo} alt="Qademy" className="h-7 w-auto md:h-8" priority />
         </Link>
-        <div className="hidden items-center gap-6 md:flex">
-          <Link href="/courses" className={navLink}>
-            Courses
+
+        {/* Hover menus, as on large course marketplaces: Explore opens a cascading category menu. */}
+        <ExploreMenu />
+
+        <Link href="#" className={`${headerItem} hidden lg:flex`}>
+          Subscribe
+        </Link>
+
+        <form action="/courses" role="search" className="hidden min-w-0 flex-1 md:block">
+          <label className="flex h-11 items-center gap-2 rounded-full border border-border-strong bg-bg px-4 text-text-secondary focus-within:border-focus focus-within:outline-2 focus-within:outline-focus">
+            <SearchIcon size={18} />
+            <span className="sr-only">Search courses</span>
+            <input
+              type="search"
+              name="q"
+              placeholder="What do you want to learn?"
+              className="min-w-0 flex-1 bg-transparent text-body-sm text-text outline-none placeholder:text-text-secondary"
+            />
+          </label>
+        </form>
+
+        <div className="ml-auto flex items-center gap-1 sm:gap-2 md:ml-0">
+          <BusinessMenu />
+          <TeachMenu />
+          <Link href="/courses" className={`${iconButton} md:hidden`} aria-label="Search courses">
+            <SearchIcon />
           </Link>
-          <Link href="/my-learning" className={navLink}>
-            My learning
-          </Link>
-          <Link href="/instructor" className={navLink}>
-            Teach on Qademy
-          </Link>
-        </div>
-        <div className="ml-auto flex items-center gap-2 sm:gap-3">
-          <Link href="/cart" className={`${navLink} mr-2`}>
-            Cart
-          </Link>
-          <Link href="/login" className={`${button} hidden border border-text text-text hover:bg-bg-muted sm:inline-flex`}>
+          <CartMenu className={iconButton} />
+          <Link href="/login" className={`${button} ml-1 hidden border border-text text-text hover:bg-bg-muted sm:inline-flex`}>
             Log in
           </Link>
-          <Link href="/signup" className={`${button} inline-flex bg-primary text-on-primary hover:bg-primary-hover`}>
+          <Link href="/signup" className={`${button} ml-1 inline-flex bg-primary text-on-primary hover:bg-primary-hover`}>
             Sign up
           </Link>
+          <button type="button" className={`${iconButton} ml-1 hidden border border-text md:grid`} aria-label="Choose a language">
+            <GlobeIcon />
+          </button>
         </div>
       </nav>
     </header>

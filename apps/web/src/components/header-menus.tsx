@@ -1,0 +1,268 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { businessMenu, exploreCategories, exploreGoals, teachCard, type MenuNode } from '@/content/navigation';
+import { CartIcon, ChevronRightIcon } from './icons';
+
+/** Shared trigger style; matches the header's other links. `data-open` keeps the highlight while the menu shows. */
+export const headerItem =
+  'h-10 shrink-0 items-center rounded-md px-3 text-body-sm text-text transition-colors hover:bg-teal-100 hover:text-teal-800 focus-visible:bg-teal-100 focus-visible:text-teal-800 data-[open=true]:bg-teal-100 data-[open=true]:text-teal-800';
+
+const CLOSE_DELAY = 150;
+const HOVER_INTENT = 120;
+
+/**
+ * Open on pointer hover or keyboard focus, close shortly after the pointer leaves (so it can
+ * cross the gap to the panel), when focus leaves, or on Escape.
+ */
+function useHoverMenu() {
+  const [open, setOpen] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+
+  const cancel = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  const show = useCallback(() => {
+    cancel();
+    setOpen(true);
+  }, []);
+  const hide = useCallback(() => {
+    cancel();
+    timer.current = setTimeout(() => setOpen(false), CLOSE_DELAY);
+  }, []);
+  const close = useCallback(() => {
+    cancel();
+    setOpen(false);
+  }, []);
+
+  useEffect(() => cancel, []);
+
+  const rootProps = {
+    ref: root,
+    onMouseEnter: show,
+    onMouseLeave: hide,
+    // Open only when focus arrives from outside, so moving focus within the menu (or back to the
+    // trigger after Escape) doesn't reopen it.
+    onFocus: (e: React.FocusEvent) => {
+      if (!root.current?.contains(e.relatedTarget as Node | null)) show();
+    },
+    onBlur: (e: React.FocusEvent) => {
+      if (!root.current?.contains(e.relatedTarget as Node | null)) close();
+    },
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === 'Escape' && open) {
+        close();
+        (root.current?.querySelector('[data-menu-trigger]') as HTMLElement | null)?.focus();
+      }
+    },
+  };
+  return { open, close, rootProps };
+}
+
+/** The positioned panel under a trigger. The top padding bridges the gap below the header. */
+function Panel({ open, align = 'left', id, children }: { open: boolean; align?: 'left' | 'right'; id: string; children: React.ReactNode }) {
+  return (
+    <div
+      id={id}
+      className={`absolute top-full z-50 pt-4 ${align === 'right' ? 'right-0' : 'left-0'} ${
+        open ? 'visible opacity-100 transition-opacity duration-150' : 'invisible opacity-0'
+      }`}
+    >
+      <div className="rounded-lg border border-border bg-bg shadow-lg">{children}</div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Explore (cascading menu)
+
+function MenuColumn({
+  items,
+  activeIndex,
+  onActivate,
+  heading,
+  onNavigate,
+}: {
+  items: MenuNode[];
+  activeIndex: number | null;
+  onActivate?: (i: number) => void;
+  heading?: string;
+  onNavigate: () => void;
+}) {
+  // Hover intent: switch the open submenu only after the pointer rests on a row briefly, so a
+  // diagonal move toward the submenu doesn't flip it by crossing the rows in between.
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clear = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  useEffect(() => clear, []);
+  const hoverRow = (i: number) => {
+    clear();
+    if (onActivate) timer.current = setTimeout(() => onActivate(i), HOVER_INTENT);
+  };
+  return (
+    <ul className="flex flex-col py-2" onMouseLeave={clear}>
+      {heading && <li className="px-4 pt-2 pb-1 text-caption font-bold text-text-secondary">{heading}</li>}
+      {items.map((item, i) => {
+        const active = activeIndex === i;
+        return (
+          <li key={item.label}>
+            <Link
+              href={item.href}
+              onMouseEnter={() => hoverRow(i)}
+              onFocus={() => onActivate?.(i)}
+              onClick={onNavigate}
+              aria-haspopup={item.children ? 'true' : undefined}
+              aria-expanded={item.children ? active : undefined}
+              className={`flex items-center justify-between gap-4 px-4 py-2 text-body-sm transition-colors ${
+                active ? 'bg-teal-50 text-primary' : 'text-text hover:bg-teal-50 hover:text-primary'
+              }`}
+            >
+              {item.label}
+              {item.children && <ChevronRightIcon size={16} className="shrink-0 text-text-secondary" />}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function ExploreMenu() {
+  const { open, close, rootProps } = useHoverMenu();
+  const id = useId();
+  // Path through the tree: [first-column key, second-column index]
+  const [first, setFirst] = useState<{ group: 'goal' | 'cat'; index: number } | null>(null);
+  const [second, setSecond] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!open) {
+      setFirst(null);
+      setSecond(null);
+    }
+  }, [open]);
+
+  const level1 = first ? (first.group === 'goal' ? exploreGoals : exploreCategories)[first.index] : null;
+  const level2 = level1?.children?.[second ?? -1] ?? null;
+
+  const activate = (group: 'goal' | 'cat') => (index: number) => {
+    setFirst({ group, index });
+    setSecond(null);
+  };
+
+  return (
+    <div className="relative hidden lg:block" {...rootProps}>
+      <Link href="/courses" data-menu-trigger data-open={open} aria-expanded={open} aria-controls={id} className={`${headerItem} flex`}>
+        Explore
+      </Link>
+      <Panel open={open} id={id}>
+        <nav aria-label="Explore courses" className="flex max-h-[calc(100vh-140px)] divide-x divide-border overflow-hidden">
+          <div className="w-64 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <MenuColumn
+              heading="Explore by goal"
+              items={exploreGoals}
+              activeIndex={first?.group === 'goal' ? first.index : null}
+              onActivate={activate('goal')}
+              onNavigate={close}
+            />
+            <div className="mx-4 border-t border-border" />
+            <MenuColumn
+              items={exploreCategories}
+              activeIndex={first?.group === 'cat' ? first.index : null}
+              onActivate={activate('cat')}
+              onNavigate={close}
+            />
+          </div>
+          {level1?.children && (
+            <div className="w-64 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <MenuColumn
+                items={level1.children}
+                activeIndex={second}
+                onActivate={(i) => setSecond(i)}
+                heading={first?.group === 'cat' ? level1.label : undefined}
+                onNavigate={close}
+              />
+            </div>
+          )}
+          {level2?.children && (
+            <div className="w-64 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <MenuColumn items={level2.children} activeIndex={null} heading="Popular topics" onNavigate={close} />
+            </div>
+          )}
+        </nav>
+      </Panel>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Simple hover cards
+
+export function BusinessMenu() {
+  const { open, close, rootProps } = useHoverMenu();
+  const id = useId();
+  return (
+    <div className="relative hidden xl:block" {...rootProps}>
+      <Link href="#" data-menu-trigger data-open={open} aria-expanded={open} aria-controls={id} className={`${headerItem} flex`}>
+        Qademy Business
+      </Link>
+      <Panel open={open} id={id}>
+        <ul className="w-64 py-2">
+          {businessMenu.map((item) => (
+            <li key={item.label}>
+              <Link href={item.href} onClick={close} className="block px-4 py-2.5 text-body text-text hover:bg-teal-50 hover:text-primary">
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+    </div>
+  );
+}
+
+export function TeachMenu() {
+  const { open, close, rootProps } = useHoverMenu();
+  const id = useId();
+  return (
+    <div className="relative hidden xl:block" {...rootProps}>
+      <Link href="/instructor" data-menu-trigger data-open={open} aria-expanded={open} aria-controls={id} className={`${headerItem} flex`}>
+        Teach on Qademy
+      </Link>
+      <Panel open={open} id={id} align="right">
+        <div className="w-72 p-5 text-center">
+          <p className="font-display text-h4">{teachCard.text}</p>
+          <Link
+            href={teachCard.cta.href}
+            onClick={close}
+            className="mt-4 flex h-11 items-center justify-center rounded-md bg-primary text-button text-on-primary transition-colors hover:bg-primary-hover"
+          >
+            {teachCard.cta.label}
+          </Link>
+        </div>
+      </Panel>
+    </div>
+  );
+}
+
+export function CartMenu({ className }: { className: string }) {
+  const { open, close, rootProps } = useHoverMenu();
+  const id = useId();
+  return (
+    <div className="relative" {...rootProps}>
+      <Link href="/cart" data-menu-trigger data-open={open} aria-expanded={open} aria-controls={id} className={className} aria-label="Cart">
+        <CartIcon />
+      </Link>
+      <Panel open={open} id={id} align="right">
+        <div className="w-72 p-5 text-center">
+          <p className="text-body text-text-secondary">Your cart is empty.</p>
+          <Link href="/courses" onClick={close} className="mt-2 inline-block text-label text-primary hover:text-primary-hover hover:underline">
+            Keep shopping
+          </Link>
+        </div>
+      </Panel>
+    </div>
+  );
+}
