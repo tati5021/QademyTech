@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { AlertIcon, ArrowRightIcon, CheckIcon, EyeIcon, EyeOffIcon, GitHubMark, GoogleMark } from '../icons';
+import { ArrowRightIcon, CheckIcon, EyeIcon, EyeOffIcon } from '../icons';
+import { ErrorText, inputBase, OrDivider, primaryButton, SocialButtons, StatusNote } from './form-parts';
 
 /**
  * Step-by-step sign-up: account (email, then password) -> verify email -> personal details -> account notice.
@@ -66,20 +67,6 @@ const stepFields: Record<StepId, FieldKey[]> = {
 };
 
 // ---------------------------------------------------------------- small building blocks
-
-const inputBase =
-  'h-11 w-full rounded-md border bg-bg px-3 text-body text-text transition-colors placeholder:text-text-secondary hover:border-gray-600 focus:border-focus focus:outline-2 focus:outline-focus';
-const primaryButton =
-  'inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary px-6 text-button text-on-primary transition-colors hover:bg-primary-hover';
-
-function ErrorText({ id, children }: { id: string; children: React.ReactNode }) {
-  return (
-    <p id={id} className="flex items-start gap-1.5 text-body-sm text-danger-600">
-      <AlertIcon size={16} className="mt-0.5 shrink-0" />
-      {children}
-    </p>
-  );
-}
 
 function StepMarker({ state }: { state: 'done' | 'active' | 'upcoming' }) {
   if (state === 'done')
@@ -276,32 +263,9 @@ export function SignupWizard() {
           {errorOf('password') && <ErrorText id={`${uid}-password-error`}>{errorOf('password')}</ErrorText>}
         </div>
 
-        <div className="flex items-center gap-3 text-caption font-bold tracking-wider text-text-secondary">
-          <span className="h-px flex-1 bg-border" />
-          OR
-          <span className="h-px flex-1 bg-border" />
-        </div>
+        <OrDivider />
 
-        <div className="grid grid-cols-2 gap-3">
-          {[
-            { name: 'Google', Mark: GoogleMark },
-            { name: 'GitHub', Mark: GitHubMark },
-          ].map(({ name, Mark }) => (
-            <button
-              key={name}
-              type="button"
-              onClick={() => setStatus(`Sign up with ${name} will be available soon.`)}
-              aria-label={`Sign up with ${name}`}
-              className="flex h-12 items-center justify-center gap-2 rounded-md border border-border-strong bg-bg px-3 text-label text-text transition-colors hover:border-primary hover:bg-teal-50"
-            >
-              <Mark />
-              <span aria-hidden="true">
-                <span className="hidden sm:inline">Sign up with </span>
-                {name}
-              </span>
-            </button>
-          ))}
-        </div>
+        <SocialButtons verb="Sign up with" onChoose={(name) => setStatus(`Sign up with ${name} will be available soon.`)} />
       </>
     ),
 
@@ -455,9 +419,7 @@ export function SignupWizard() {
                 <form onSubmit={onStepSubmit(step.id)} noValidate aria-labelledby={headingId} className="mt-4 flex flex-col gap-5">
                   {body[step.id]}
                   {status && !finished && (
-                    <p role="status" className="rounded-md border border-info-600/30 bg-info-50 px-3 py-2 text-body-sm text-text">
-                      {status}
-                    </p>
+                    <StatusNote>{status}</StatusNote>
                   )}
                   <div>
                     {step.id === 'notice' ? (
@@ -479,9 +441,7 @@ export function SignupWizard() {
       </ol>
 
       {finished && status && (
-        <p role="status" className="rounded-md border border-success-600/30 bg-success-50 px-4 py-3 text-body-sm text-text">
-          {status}
-        </p>
+        <StatusNote tone="success">{status}</StatusNote>
       )}
     </div>
   );

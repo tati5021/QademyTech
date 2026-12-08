@@ -41,3 +41,15 @@
     }
   }
 }
+
+/* Gentle entrance for text that changes in place (e.g. the log-in page's cycling suggestions). */
+@keyframes fadein {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
