@@ -49,4 +49,7 @@ but only part of it is built, **Fail** when any of its cases fail, and **Not tes
 - Accounts created by the tests use emails starting `tb-` at `qademy.test`, with random passwords that meet the rules.
   They, their sign-up codes and their Mailpit emails are deleted at the end of each file.
 - Log-in and reset tests use the seeded account from `packages/db/src/test-fixtures.ts`, reset before and after with the seed script.
+- Catalog tests (`e2e/5-catalog.test.mjs`) need the imported courses: run `npm run import:courses -w @qademy/db` once.
+  API-CAT-03 unpublishes one course for a moment and publishes it again. API-CAT-08 compares each course with its
+  package and is skipped when `COURSES_DIR` is not set.
 - Instead of waiting out time limits (code expiry, the 60-second resend wait), tests move timestamps back in the database.

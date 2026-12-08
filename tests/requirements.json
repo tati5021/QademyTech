@@ -80,8 +80,8 @@
       "text": "The catalog lists published courses by category and subcategory.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "The catalog (/courses and GET /api/catalog/categories, /catalog/courses) lists published courses by category and subcategory: Programming languages with Python, C, C++ and JavaScript, imported from the course packages."
     },
     {
       "id": "FR-DSC-002",
@@ -89,8 +89,8 @@
       "text": "Users can search courses by keyword, with typo tolerance.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Keyword search matches course titles and subtitles (case-insensitive), and a search that names a category shows that category. Typo tolerance and search over descriptions and syllabus are not built."
     },
     {
       "id": "FR-DSC-003",
@@ -98,8 +98,8 @@
       "text": "Search results can be filtered by price, level, rating, duration, language and topic, and sorted by relevance, rating, newest or price.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Filters by topic (category, subcategory) and level, and sorts by recommended order, newest and title. Price, rating, duration and language filters, and sorting by rating or price, are not built."
     },
     {
       "id": "FR-DSC-004",
@@ -107,8 +107,8 @@
       "text": "The course page shows title, subtitle, syllabus, learning outcomes, requirements, instructor bio, rating, enrollment count, price and last-updated date.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "The course page shows title, subtitle, syllabus, learning outcomes, requirements, instructor bio, price and last-updated date, and the rating as \"New, no ratings yet\". Ratings and enrolment counts stay at zero until reviews and enrolment are built; the enrolment count is shown once it is above zero."
     },
     {
       "id": "FR-DSC-005",

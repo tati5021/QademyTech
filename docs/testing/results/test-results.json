@@ -1,32 +1,32 @@
 {
   "run": {
     "scope": "all",
-    "started": "2026-12-08T13:11:41.290Z",
-    "finished": "2026-12-08T13:12:05.380Z",
-    "durationMs": 24090,
+    "started": "2026-12-08T14:51:53.500Z",
+    "finished": "2026-12-08T14:52:23.872Z",
+    "durationMs": 30372,
     "node": "v26.13.1",
     "platform": "Windows_NT 10.0.26300 (x64)",
-    "commit": "1c63f8d",
+    "commit": "1a7c960",
     "branch": "main",
-    "uncommittedChanges": false,
+    "uncommittedChanges": true,
     "targets": {
       "api": "http://localhost:4000/api",
       "web": "http://localhost:3000",
       "mailpit": "http://localhost:8025"
     },
     "counts": {
-      "total": 59,
-      "pass": 59,
+      "total": 71,
+      "pass": 71,
       "fail": 0,
       "skip": 0
     },
     "requirementCounts": {
       "total": 121,
-      "tested": 11,
-      "pass": 2,
-      "partial": 9,
+      "tested": 15,
+      "pass": 3,
+      "partial": 12,
       "fail": 0,
-      "notBuilt": 110
+      "notBuilt": 106
     }
   },
   "requirementsSource": {
@@ -40,6 +40,7 @@
     "API-SUP": "Sign-up and email verification (API)",
     "API-LOG": "Log-in, sessions and log-out (API)",
     "API-PWR": "Forgot and reset password (API)",
+    "API-CAT": "Course catalog and course pages (API)",
     "WEB": "Web pages (server-rendered)"
   },
   "testCases": [
@@ -58,7 +59,7 @@
       "result": {
         "id": "UT-PWD-01",
         "status": "pass",
-        "durationMs": 1,
+        "durationMs": 3,
         "file": "scripts/tc.mjs"
       }
     },
@@ -77,7 +78,7 @@
       "result": {
         "id": "UT-PWD-02",
         "status": "pass",
-        "durationMs": 0,
+        "durationMs": 1,
         "file": "scripts/tc.mjs"
       }
     },
@@ -134,7 +135,7 @@
       "result": {
         "id": "UT-PWD-05",
         "status": "pass",
-        "durationMs": 0,
+        "durationMs": 1,
         "file": "scripts/tc.mjs"
       }
     },
@@ -172,7 +173,7 @@
       "result": {
         "id": "UT-PWD-07",
         "status": "pass",
-        "durationMs": 0,
+        "durationMs": 3,
         "file": "scripts/tc.mjs"
       }
     },
@@ -190,7 +191,7 @@
       "result": {
         "id": "UT-HSH-01",
         "status": "pass",
-        "durationMs": 51,
+        "durationMs": 117,
         "file": "scripts/tc.mjs"
       }
     },
@@ -208,7 +209,7 @@
       "result": {
         "id": "UT-HSH-02",
         "status": "pass",
-        "durationMs": 125,
+        "durationMs": 310,
         "file": "scripts/tc.mjs"
       }
     },
@@ -227,7 +228,7 @@
       "result": {
         "id": "UT-HSH-03",
         "status": "pass",
-        "durationMs": 229,
+        "durationMs": 530,
         "file": "scripts/tc.mjs"
       }
     },
@@ -245,7 +246,7 @@
       "result": {
         "id": "UT-HSH-04",
         "status": "pass",
-        "durationMs": 84,
+        "durationMs": 225,
         "file": "scripts/tc.mjs"
       }
     },
@@ -263,7 +264,7 @@
       "result": {
         "id": "UT-USR-01",
         "status": "pass",
-        "durationMs": 1,
+        "durationMs": 2,
         "file": "scripts/tc.mjs"
       }
     },
@@ -303,7 +304,7 @@
       "result": {
         "id": "API-SUP-01",
         "status": "pass",
-        "durationMs": 591,
+        "durationMs": 1271,
         "file": "scripts/tc.mjs"
       }
     },
@@ -322,7 +323,7 @@
       "result": {
         "id": "API-SUP-02",
         "status": "pass",
-        "durationMs": 375,
+        "durationMs": 457,
         "file": "scripts/tc.mjs"
       }
     },
@@ -341,7 +342,7 @@
       "result": {
         "id": "API-SUP-03",
         "status": "pass",
-        "durationMs": 38,
+        "durationMs": 40,
         "file": "scripts/tc.mjs"
       }
     },
@@ -360,7 +361,7 @@
       "result": {
         "id": "API-SUP-04",
         "status": "pass",
-        "durationMs": 88,
+        "durationMs": 113,
         "file": "scripts/tc.mjs"
       }
     },
@@ -378,7 +379,7 @@
       "result": {
         "id": "API-SUP-05",
         "status": "pass",
-        "durationMs": 12,
+        "durationMs": 17,
         "file": "scripts/tc.mjs"
       }
     },
@@ -396,7 +397,7 @@
       "result": {
         "id": "API-SUP-06",
         "status": "pass",
-        "durationMs": 343,
+        "durationMs": 367,
         "file": "scripts/tc.mjs"
       }
     },
@@ -415,7 +416,7 @@
       "result": {
         "id": "API-SUP-07",
         "status": "pass",
-        "durationMs": 397,
+        "durationMs": 442,
         "file": "scripts/tc.mjs"
       }
     },
@@ -433,7 +434,7 @@
       "result": {
         "id": "API-SUP-08",
         "status": "pass",
-        "durationMs": 356,
+        "durationMs": 389,
         "file": "scripts/tc.mjs"
       }
     },
@@ -451,7 +452,7 @@
       "result": {
         "id": "API-SUP-09",
         "status": "pass",
-        "durationMs": 722,
+        "durationMs": 770,
         "file": "scripts/tc.mjs"
       }
     },
@@ -469,7 +470,7 @@
       "result": {
         "id": "API-SUP-10",
         "status": "pass",
-        "durationMs": 368,
+        "durationMs": 381,
         "file": "scripts/tc.mjs"
       }
     },
@@ -487,7 +488,7 @@
       "result": {
         "id": "API-SUP-11",
         "status": "pass",
-        "durationMs": 360,
+        "durationMs": 385,
         "file": "scripts/tc.mjs"
       }
     },
@@ -506,7 +507,7 @@
       "result": {
         "id": "API-SUP-12",
         "status": "pass",
-        "durationMs": 361,
+        "durationMs": 385,
         "file": "scripts/tc.mjs"
       }
     },
@@ -525,7 +526,7 @@
       "result": {
         "id": "API-SUP-13",
         "status": "pass",
-        "durationMs": 5,
+        "durationMs": 9,
         "file": "scripts/tc.mjs"
       }
     },
@@ -543,7 +544,7 @@
       "result": {
         "id": "API-SUP-14",
         "status": "pass",
-        "durationMs": 369,
+        "durationMs": 418,
         "file": "scripts/tc.mjs"
       }
     },
@@ -564,7 +565,7 @@
       "result": {
         "id": "API-SUP-15",
         "status": "pass",
-        "durationMs": 445,
+        "durationMs": 581,
         "file": "scripts/tc.mjs"
       }
     },
@@ -583,7 +584,7 @@
       "result": {
         "id": "API-SUP-16",
         "status": "pass",
-        "durationMs": 7,
+        "durationMs": 12,
         "file": "scripts/tc.mjs"
       }
     },
@@ -601,7 +602,7 @@
       "result": {
         "id": "API-LOG-01",
         "status": "pass",
-        "durationMs": 1246,
+        "durationMs": 2268,
         "file": "scripts/tc.mjs"
       }
     },
@@ -619,7 +620,7 @@
       "result": {
         "id": "API-LOG-02",
         "status": "pass",
-        "durationMs": 77,
+        "durationMs": 130,
         "file": "scripts/tc.mjs"
       }
     },
@@ -638,7 +639,7 @@
       "result": {
         "id": "API-LOG-03",
         "status": "pass",
-        "durationMs": 189,
+        "durationMs": 375,
         "file": "scripts/tc.mjs"
       }
     },
@@ -656,7 +657,7 @@
       "result": {
         "id": "API-LOG-04",
         "status": "pass",
-        "durationMs": 504,
+        "durationMs": 827,
         "file": "scripts/tc.mjs"
       }
     },
@@ -674,7 +675,7 @@
       "result": {
         "id": "API-LOG-05",
         "status": "pass",
-        "durationMs": 395,
+        "durationMs": 580,
         "file": "scripts/tc.mjs"
       }
     },
@@ -692,7 +693,7 @@
       "result": {
         "id": "API-LOG-06",
         "status": "pass",
-        "durationMs": 7,
+        "durationMs": 11,
         "file": "scripts/tc.mjs"
       }
     },
@@ -711,7 +712,7 @@
       "result": {
         "id": "API-LOG-07",
         "status": "pass",
-        "durationMs": 6,
+        "durationMs": 8,
         "file": "scripts/tc.mjs"
       }
     },
@@ -729,7 +730,7 @@
       "result": {
         "id": "API-LOG-08",
         "status": "pass",
-        "durationMs": 268,
+        "durationMs": 447,
         "file": "scripts/tc.mjs"
       }
     },
@@ -747,7 +748,7 @@
       "result": {
         "id": "API-LOG-09",
         "status": "pass",
-        "durationMs": 107,
+        "durationMs": 164,
         "file": "scripts/tc.mjs"
       }
     },
@@ -766,7 +767,7 @@
       "result": {
         "id": "API-LOG-10",
         "status": "pass",
-        "durationMs": 68,
+        "durationMs": 144,
         "file": "scripts/tc.mjs"
       }
     },
@@ -785,7 +786,7 @@
       "result": {
         "id": "API-PWR-01",
         "status": "pass",
-        "durationMs": 6046,
+        "durationMs": 6095,
         "file": "scripts/tc.mjs"
       }
     },
@@ -804,7 +805,7 @@
       "result": {
         "id": "API-PWR-02",
         "status": "pass",
-        "durationMs": 581,
+        "durationMs": 664,
         "file": "scripts/tc.mjs"
       }
     },
@@ -823,7 +824,7 @@
       "result": {
         "id": "API-PWR-03",
         "status": "pass",
-        "durationMs": 3012,
+        "durationMs": 3021,
         "file": "scripts/tc.mjs"
       }
     },
@@ -841,7 +842,7 @@
       "result": {
         "id": "API-PWR-04",
         "status": "pass",
-        "durationMs": 12,
+        "durationMs": 15,
         "file": "scripts/tc.mjs"
       }
     },
@@ -877,7 +878,7 @@
       "result": {
         "id": "API-PWR-06",
         "status": "pass",
-        "durationMs": 10,
+        "durationMs": 12,
         "file": "scripts/tc.mjs"
       }
     },
@@ -895,7 +896,7 @@
       "result": {
         "id": "API-PWR-07",
         "status": "pass",
-        "durationMs": 425,
+        "durationMs": 389,
         "file": "scripts/tc.mjs"
       }
     },
@@ -913,7 +914,7 @@
       "result": {
         "id": "API-PWR-08",
         "status": "pass",
-        "durationMs": 54,
+        "durationMs": 36,
         "file": "scripts/tc.mjs"
       }
     },
@@ -932,7 +933,7 @@
       "result": {
         "id": "API-PWR-09",
         "status": "pass",
-        "durationMs": 376,
+        "durationMs": 412,
         "file": "scripts/tc.mjs"
       }
     },
@@ -952,7 +953,7 @@
       "result": {
         "id": "API-PWR-10",
         "status": "pass",
-        "durationMs": 759,
+        "durationMs": 722,
         "file": "scripts/tc.mjs"
       }
     },
@@ -971,7 +972,7 @@
       "result": {
         "id": "API-PWR-11",
         "status": "pass",
-        "durationMs": 12,
+        "durationMs": 21,
         "file": "scripts/tc.mjs"
       }
     },
@@ -989,7 +990,7 @@
       "result": {
         "id": "API-PWR-12",
         "status": "pass",
-        "durationMs": 171,
+        "durationMs": 148,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1008,7 +1009,7 @@
       "result": {
         "id": "WEB-01",
         "status": "pass",
-        "durationMs": 841,
+        "durationMs": 732,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1026,7 +1027,7 @@
       "result": {
         "id": "WEB-02",
         "status": "pass",
-        "durationMs": 325,
+        "durationMs": 235,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1046,7 +1047,7 @@
       "result": {
         "id": "WEB-03",
         "status": "pass",
-        "durationMs": 158,
+        "durationMs": 127,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1065,7 +1066,7 @@
       "result": {
         "id": "WEB-04",
         "status": "pass",
-        "durationMs": 39,
+        "durationMs": 58,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1083,7 +1084,7 @@
       "result": {
         "id": "WEB-05",
         "status": "pass",
-        "durationMs": 111,
+        "durationMs": 71,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1101,7 +1102,7 @@
       "result": {
         "id": "WEB-06",
         "status": "pass",
-        "durationMs": 99,
+        "durationMs": 77,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1119,7 +1120,7 @@
       "result": {
         "id": "WEB-07",
         "status": "pass",
-        "durationMs": 125,
+        "durationMs": 100,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1137,7 +1138,225 @@
       "result": {
         "id": "WEB-08",
         "status": "pass",
-        "durationMs": 274,
+        "durationMs": 209,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-CAT-01",
+      "title": "The category tree lists Programming languages with its four subcategories and their course counts",
+      "requirements": [
+        "FR-DSC-001"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "GET /catalog/categories.",
+      "expected": "Programming languages has Python, C, C++ and JavaScript, in that order; each count equals the published courses in it, and the parent count is their sum.",
+      "suite": "API-CAT",
+      "result": {
+        "id": "API-CAT-01",
+        "status": "pass",
+        "durationMs": 304,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-CAT-02",
+      "title": "Filtering by category or subcategory returns exactly the published courses in it",
+      "requirements": [
+        "FR-DSC-001"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "GET /catalog/courses with no filter, with category=programming-languages, and with sub=<each subcategory>; compare with the database.",
+      "expected": "The unfiltered and category lists hold every published course; each subcategory list holds exactly that subcategory's published courses, in learning-path order.",
+      "suite": "API-CAT",
+      "result": {
+        "id": "API-CAT-02",
+        "status": "pass",
+        "durationMs": 38,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-CAT-03",
+      "title": "A course that is not published is neither listed nor shown",
+      "requirements": [
+        "FR-DSC-001",
+        "FR-DSC-004"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "Set one course to DRAFT in the database; GET the list, its subcategory and its course page; then publish it again.",
+      "expected": "It is missing from both lists, its page returns 404, and the category counts drop by one.",
+      "suite": "API-CAT",
+      "result": {
+        "id": "API-CAT-03",
+        "status": "pass",
+        "durationMs": 57,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-CAT-04",
+      "title": "Keyword search, a category-name search and the level filter narrow the list",
+      "requirements": [
+        "FR-DSC-002",
+        "FR-DSC-003"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "GET /catalog/courses?q=oop, ?q=C, ?q=essentials&level=BEGINNER, and ?q=zzzz-no-match.",
+      "expected": "oop finds Advanced OOP in Python; C finds the C courses only (not every title containing \"c\"); the level filter keeps beginner Essentials courses only; a search with no match returns an empty list.",
+      "suite": "API-CAT",
+      "result": {
+        "id": "API-CAT-04",
+        "status": "pass",
+        "durationMs": 22,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-CAT-05",
+      "title": "Invalid filter values are rejected",
+      "requirements": [
+        "FR-DSC-003"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "GET /catalog/courses with level=EXPERT, sort=price, category='; DROP TABLE' and q longer than 100 characters; then with an unknown parameter.",
+      "expected": "400 for each bad value; an unknown parameter is ignored (200, same list as no filter).",
+      "suite": "API-CAT",
+      "result": {
+        "id": "API-CAT-05",
+        "status": "pass",
+        "durationMs": 8,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-CAT-06",
+      "title": "The course page carries every field FR-DSC-004 lists",
+      "requirements": [
+        "FR-DSC-004"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "GET /catalog/courses/<slug> for every published course.",
+      "expected": "Title, subtitle, description, outcomes, requirements, instructor name and bio, rating, enrolment count, price, last-updated date and a syllabus of sections with lectures; section durations add up to their lectures.",
+      "suite": "API-CAT",
+      "result": {
+        "id": "API-CAT-06",
+        "status": "pass",
+        "durationMs": 120,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-CAT-07",
+      "title": "An unknown or malformed course address returns 404",
+      "requirements": [
+        "FR-DSC-004"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "GET /catalog/courses/no-such-course, /catalog/courses/UPPER_case and /catalog/courses/..%2Fetc.",
+      "expected": "404 with code COURSE_NOT_FOUND each time.",
+      "suite": "API-CAT",
+      "result": {
+        "id": "API-CAT-07",
+        "status": "pass",
+        "durationMs": 6,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "API-CAT-08",
+      "title": "Each imported syllabus matches its course package",
+      "requirements": [
+        "FR-DSC-004"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "For each course with a contentPath, load the package under COURSES_DIR (its content files in a vm context) and compare with GET /catalog/courses/<slug>. Skipped when COURSES_DIR is not set.",
+      "expected": "Same title, the same modules in order, and the same pages (titles and order) in each module.",
+      "suite": "API-CAT",
+      "result": {
+        "id": "API-CAT-08",
+        "status": "pass",
+        "durationMs": 287,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-09",
+      "title": "The catalog page lists every published course and its subcategory filter narrows the list",
+      "requirements": [
+        "FR-DSC-001"
+      ],
+      "level": "Web",
+      "type": "Positive",
+      "steps": "GET /courses and /courses?category=programming-languages&sub=c.",
+      "expected": "/courses links to every published course and shows the course count; the C page is titled \"C courses\" and links only to C courses.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-09",
+        "status": "pass",
+        "durationMs": 324,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-10",
+      "title": "A course page shows the FR-DSC-004 content and no made-up ratings",
+      "requirements": [
+        "FR-DSC-004"
+      ],
+      "level": "Web",
+      "type": "Positive",
+      "steps": "GET /courses/<slug> for a course with no ratings.",
+      "expected": "The title (also in <title>), subtitle, What you’ll learn, every module in Course content, Requirements, Instructor, the price, \"Last updated\", and \"No ratings yet\" instead of stars.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-10",
+        "status": "pass",
+        "durationMs": 289,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-11",
+      "title": "An unknown course address shows the not-found page",
+      "requirements": [
+        "FR-DSC-004"
+      ],
+      "level": "Web",
+      "type": "Negative",
+      "steps": "GET /courses/no-such-course.",
+      "expected": "404.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-11",
+        "status": "pass",
+        "durationMs": 74,
+        "file": "scripts/tc.mjs"
+      }
+    },
+    {
+      "id": "WEB-12",
+      "title": "A search from the header shows its results, or a clear empty state",
+      "requirements": [
+        "FR-DSC-002"
+      ],
+      "level": "Web",
+      "type": "Positive",
+      "steps": "GET /courses?q=testing and /courses?q=zzzz-no-match.",
+      "expected": "The first is headed with the search and links to both Python for Testing courses; the second says no courses match and links back to all courses.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-12",
+        "status": "pass",
+        "durationMs": 206,
         "file": "scripts/tc.mjs"
       }
     }
@@ -1222,8 +1441,8 @@
       "text": "The catalog lists published courses by category and subcategory.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "The catalog (/courses and GET /api/catalog/categories, /catalog/courses) lists published courses by category and subcategory: Programming languages with Python, C, C++ and JavaScript, imported from the course packages."
     },
     {
       "id": "FR-DSC-002",
@@ -1231,8 +1450,8 @@
       "text": "Users can search courses by keyword, with typo tolerance.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Keyword search matches course titles and subtitles (case-insensitive), and a search that names a category shows that category. Typo tolerance and search over descriptions and syllabus are not built."
     },
     {
       "id": "FR-DSC-003",
@@ -1240,8 +1459,8 @@
       "text": "Search results can be filtered by price, level, rating, duration, language and topic, and sorted by relevance, rating, newest or price.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Filters by topic (category, subcategory) and level, and sorts by recommended order, newest and title. Price, rating, duration and language filters, and sorting by rating or price, are not built."
     },
     {
       "id": "FR-DSC-004",
@@ -1249,8 +1468,8 @@
       "text": "The course page shows title, subtitle, syllabus, learning outcomes, requirements, instructor bio, rating, enrollment count, price and last-updated date.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "The course page shows title, subtitle, syllabus, learning outcomes, requirements, instructor bio, price and last-updated date, and the rating as \"New, no ratings yet\". Ratings and enrolment counts stay at zero until reviews and enrolment are built; the enrolment count is shown once it is above zero."
     },
     {
       "id": "FR-DSC-005",
@@ -2302,6 +2521,26 @@
       ],
       "title": "HTTPS and the Secure cookie flag can only be checked on a deployed environment",
       "detail": "Locally the site runs on plain HTTP and the session cookie is sent without Secure (it is added when NODE_ENV is production). Check both on staging before launch."
+    },
+    {
+      "id": "F-10",
+      "severity": "Medium",
+      "requirements": [
+        "FR-DSC-005",
+        "FR-LRN-001"
+      ],
+      "title": "The course packages carry their own sign-in gate, which does not match the site",
+      "detail": "Each package under COURSES_DIR includes js/access-gate.js from an older prototype: it checks a localStorage flag (qademy:signedIn), lets visitors read 5 free pages and then asks for a yearly subscription, linking to /login, /signup and /subscribe. The site uses a server session cookie and the FRD sells courses one by one with instructor-marked free previews. Replace the gate with a check against the API (enrolment and preview lectures) when the course player is built. Until then no lecture is marked as a free preview, so FR-DSC-005 has no tests."
+    },
+    {
+      "id": "F-11",
+      "severity": "Info",
+      "requirements": [
+        "FR-DSC-004",
+        "FR-PAY-001"
+      ],
+      "title": "Course prices are set in the catalog file, and study times are estimates",
+      "detail": "Prices live in packages/db/catalog/programming-languages.json (priceMinor, in paise). Six Python courses cost ₹750 (Python Essentials 1 and 2, PCPP1 File Processing, PCPP1 GUI Programming in Python, Python for Testing 1 and 2); Advanced OOP in Python, PCPP1 Working with RESTful APIs and JavaScript Essentials 1 and 2 cost ₹1,250, and Best Practices and Standardization and Python for Data Analytics 101 cost ₹500; the other five (the C and C++ courses) are free. Payments are not built yet, so no course can be bought. Study times on the course page are worked out by the importer (reading at 180 words a minute, plus time for code, labs and each quiz’s own time limit), not measured. The subtitles in the same file are drafts for review."
     }
   ],
   "coverage": [
@@ -2417,26 +2656,44 @@
     },
     {
       "id": "FR-DSC-001",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass",
+      "cases": [
+        "API-CAT-01",
+        "API-CAT-02",
+        "API-CAT-03",
+        "WEB-09"
+      ],
       "failed": []
     },
     {
       "id": "FR-DSC-002",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "API-CAT-04",
+        "WEB-12"
+      ],
       "failed": []
     },
     {
       "id": "FR-DSC-003",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "API-CAT-04",
+        "API-CAT-05"
+      ],
       "failed": []
     },
     {
       "id": "FR-DSC-004",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "API-CAT-03",
+        "API-CAT-06",
+        "API-CAT-07",
+        "API-CAT-08",
+        "WEB-10",
+        "WEB-11"
+      ],
       "failed": []
     },
     {

@@ -71,4 +71,25 @@ export const findings = [
       'Locally the site runs on plain HTTP and the session cookie is sent without Secure (it is added when NODE_ENV is production). ' +
       'Check both on staging before launch.',
   },
+  {
+    id: 'F-10', severity: 'Medium', requirements: ['FR-DSC-005', 'FR-LRN-001'],
+    title: 'The course packages carry their own sign-in gate, which does not match the site',
+    detail:
+      'Each package under COURSES_DIR includes js/access-gate.js from an older prototype: it checks a localStorage flag ' +
+      '(qademy:signedIn), lets visitors read 5 free pages and then asks for a yearly subscription, linking to /login, /signup ' +
+      'and /subscribe. The site uses a server session cookie and the FRD sells courses one by one with instructor-marked free ' +
+      'previews. Replace the gate with a check against the API (enrolment and preview lectures) when the course player is built. ' +
+      'Until then no lecture is marked as a free preview, so FR-DSC-005 has no tests.',
+  },
+  {
+    id: 'F-11', severity: 'Info', requirements: ['FR-DSC-004', 'FR-PAY-001'],
+    title: 'Course prices are set in the catalog file, and study times are estimates',
+    detail:
+      'Prices live in packages/db/catalog/programming-languages.json (priceMinor, in paise). Six Python courses cost ₹750 ' +
+      '(Python Essentials 1 and 2, PCPP1 File Processing, PCPP1 GUI Programming in Python, Python for Testing 1 and 2); Advanced OOP in Python, ' +
+      'PCPP1 Working with RESTful APIs and JavaScript Essentials 1 and 2 cost ₹1,250, and Best Practices and Standardization and Python for Data Analytics 101 cost ₹500; the ' +
+      'other five (the C and C++ courses) are free. Payments are not built yet, so no course can be bought. Study times on the course page are ' +
+      'worked out by the importer (reading at 180 words a minute, plus time for code, labs and each quiz’s own time limit), ' +
+      'not measured. The subtitles in the same file are drafts for review.',
+  },
 ];

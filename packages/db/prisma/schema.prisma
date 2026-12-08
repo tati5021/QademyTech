@@ -231,29 +231,35 @@ model Category {
 }
 
 model Course {
-  id              String       @id @default(cuid())
-  slug            String       @unique
-  title           String
-  subtitle        String?
-  description     String?
-  language        String       @default("en")
-  level           CourseLevel  @default(ALL_LEVELS)
-  outcomes        String[]
-  requirements    String[]
-  thumbnailUrl    String?
-  promoVideoId    String?
-  priceMinor      Int          @default(0) // 0 = free
-  currency        String       @default("INR")
-  status          CourseStatus @default(DRAFT)
-  rejectionReason String?
-  publishedAt     DateTime?
-  ratingAvg       Float        @default(0)
-  ratingCount     Int          @default(0)
-  enrollmentCount Int          @default(0)
-  instructorId    String
-  categoryId      String?
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
+  id               String       @id @default(cuid())
+  slug             String       @unique
+  title            String
+  subtitle         String?
+  description      String?
+  language         String       @default("en")
+  level            CourseLevel  @default(ALL_LEVELS)
+  outcomes         String[]
+  requirements     String[]
+  thumbnailUrl     String?
+  promoVideoId     String?
+  priceMinor       Int          @default(0) // 0 = free
+  currency         String       @default("INR")
+  status           CourseStatus @default(DRAFT)
+  rejectionReason  String?
+  publishedAt      DateTime?
+  ratingAvg        Float        @default(0)
+  ratingCount      Int          @default(0)
+  enrollmentCount  Int          @default(0)
+  /// Where an imported course package lives, relative to COURSES_DIR (e.g. "c/c-essentials-1"); null for courses built in the course builder.
+  contentPath      String?
+  /// When the course content last changed (the newest file in its package); shown as "Last updated" (FR-DSC-004).
+  contentUpdatedAt DateTime?
+  /// Counts shown on the course page: modules, pages, labs, quizzes, questions, codePages, minutes.
+  stats            Json?
+  instructorId     String
+  categoryId       String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
 
   instructor    User           @relation("CourseInstructor", fields: [instructorId], references: [id])
   category      Category?      @relation(fields: [categoryId], references: [id])
@@ -269,12 +275,14 @@ model Course {
 }
 
 model Section {
-  id       String    @id @default(cuid())
-  courseId String
-  title    String
-  position Int
-  course   Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  lectures Lecture[]
+  id        String    @id @default(cuid())
+  courseId  String
+  title     String
+  position  Int
+  /// Stable key from an imported package ("<course slug>/<module id>"), so re-imports update rows in place.
+  sourceKey String?   @unique
+  course    Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lectures  Lecture[]
 
   @@index([courseId, position])
 }
@@ -288,6 +296,10 @@ model Lecture {
   isFreePreview   Boolean           @default(false)
   articleBody     String?
   durationSeconds Int               @default(0)
+  /// Stable key from an imported package ("<course slug>/<page id>"), so re-imports keep progress attached.
+  sourceKey       String?           @unique
+  /// The package's own section heading for this page (e.g. "1.2 Your first program"); modules map to Sections.
+  topic           String?
   section         Section           @relation(fields: [sectionId], references: [id], onDelete: Cascade)
   video           VideoAsset?
   resources       Resource[]

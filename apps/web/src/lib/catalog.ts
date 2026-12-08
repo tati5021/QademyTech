@@ -1,0 +1,64 @@
+/** Server-side reads of the public catalog API (FR-DSC-001, FR-DSC-004). */
+import type { CategoryNode, CourseDetail, CourseSummary } from '@qademy/shared';
+
+const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
+
+/** The catalog couldn't be reached (API down); pages show a friendly message instead of failing. */
+export class CatalogUnavailable extends Error {}
+
+async function get<T>(path: string): Promise<T | null> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, { cache: 'no-store' });
+  } catch {
+    throw new CatalogUnavailable(path);
+  }
+  if (res.status === 404 || res.status === 400) return null;
+  if (!res.ok) throw new CatalogUnavailable(`${res.status} ${path}`);
+  return (await res.json()) as T;
+}
+
+export const getCategories = async () => (await get<CategoryNode[]>('/catalog/categories')) ?? [];
+
+export interface CourseFilters {
+  category?: string;
+  sub?: string;
+  level?: string;
+  q?: string;
+  sort?: string;
+}
+
+export async function getCourses(filters: CourseFilters) {
+  const params = new URLSearchParams(Object.entries(filters).filter((e): e is [string, string] => !!e[1]));
+  return (await get<{ total: number; courses: CourseSummary[] }>(`/catalog/courses?${params}`)) ?? { total: 0, courses: [] };
+}
+
+export const getCourse = (slug: string) => get<CourseDetail>(`/catalog/courses/${encodeURIComponent(slug)}`);
+
+// ------------------------------------------------------------------------------------------------ formatting
+
+/** "Free", or the price in its currency (prices are stored in minor units). */
+export function formatCoursePrice(priceMinor: number, currency: string) {
+  if (priceMinor === 0) return 'Free';
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(priceMinor / 100);
+}
+
+/** Rounded study time: "45 min", "4 hours", "14 hours". */
+export function formatHours(minutes: number) {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  return `${hours} hour${hours === 1 ? '' : 's'}`;
+}
+
+/** Section length: "1 h 25 min", "50 min". */
+export function formatDuration(seconds: number) {
+  const minutes = Math.round(seconds / 60);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
+}
+
+export const formatMonth = (iso: string | null) =>
+  iso ? new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric' }).format(new Date(iso)) : null;
+
+export const plural = (n: number, word: string) => `${n.toLocaleString('en-IN')} ${word}${n === 1 ? '' : 's'}`;

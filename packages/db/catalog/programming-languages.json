@@ -1,0 +1,91 @@
+{
+  "$comment": "Catalog details for the course packages under COURSES_DIR that the packages themselves do not hold. The importer (npm run import:courses -w @qademy/db) takes the title, description, outcomes, syllabus and counts from each package, and these fields from here. Keys are package folders relative to COURSES_DIR. formerSlugs lists a course's old web addresses: the importer moves an existing course from one of them to slug, keeping its rows. priceMinor is in paise (0 = free). Subtitles are drafts for review.",
+  "category": { "name": "Programming languages", "slug": "programming-languages" },
+  "subcategories": [
+    { "name": "Python", "slug": "python" },
+    { "name": "C", "slug": "c" },
+    { "name": "C++", "slug": "cpp" },
+    { "name": "JavaScript", "slug": "javascript" }
+  ],
+  "instructor": {
+    "email": "courses@qademy.tech",
+    "name": "Qademy",
+    "headline": "Qademy's own course team",
+    "bio": "Qademy writes and maintains its own interactive courses. Every course runs in the browser, with an editor and console on each code page, hands-on labs with hints and sample solutions, and a quiz and test for each module."
+  },
+  "defaults": {
+    "priceMinor": 0,
+    "currency": "INR",
+    "requirements": ["A computer with an up-to-date Chrome, Edge or Firefox. Code runs in the browser, so there is nothing to install."]
+  },
+  "courses": {
+    "python/pe-1": {
+      "slug": "python-essentials-1", "priceMinor": 75000, "subcategory": "python", "level": "BEGINNER", "position": 1,
+      "subtitle": "Go from zero to writing real Python programs, one step at a time."
+    },
+    "python/pe-2": {
+      "slug": "python-essentials-2", "priceMinor": 75000, "subcategory": "python", "level": "INTERMEDIATE", "position": 2, "prerequisites": ["python-essentials-1"],
+      "subtitle": "Structure, reuse and maintain real programs: modules, strings, objects, generators and files."
+    },
+    "python/advanced_oop": {
+      "slug": "advanced-oop-in-python", "priceMinor": 125000, "subcategory": "python", "level": "ADVANCED", "position": 3, "prerequisites": ["python-essentials-2"],
+      "subtitle": "How Python's object model really works, and how professionals use it."
+    },
+    "python/pep": {
+      "slug": "python-best-practices-and-standardization", "priceMinor": 50000, "subcategory": "python", "level": "INTERMEDIATE", "position": 4,
+      "subtitle": "Write readable, consistent, well-documented Python with the most important PEPs."
+    },
+    "python/file-processing": {
+      "slug": "python-file-processing", "priceMinor": 75000, "subcategory": "python", "level": "ADVANCED", "position": 5,
+      "subtitle": "Work with databases, XML, CSV, logging and configuration files from Python's standard library."
+    },
+    "python/gui-programming-in-python": {
+      "slug": "gui-programming-in-python", "priceMinor": 75000, "subcategory": "python", "level": "ADVANCED", "position": 6,
+      "subtitle": "Build windows, buttons, menus and drawings with tkinter."
+    },
+    "python/working-with-restful-apis": {
+      "slug": "working-with-restful-apis-in-python", "priceMinor": 125000, "subcategory": "python", "level": "ADVANCED", "position": 7,
+      "subtitle": "From sockets to REST and JSON: write Python clients for web services."
+    },
+    "python/python-for-data-analytics": {
+      "slug": "python-for-data-analytics-101", "priceMinor": 50000, "subcategory": "python", "level": "BEGINNER", "position": 8,
+      "subtitle": "Turn data into answers with Python, from your first variable to a data story you can present."
+    },
+    "python/testing/pt-101": {
+      "slug": "python-for-testing-1", "priceMinor": 75000, "formerSlugs": ["python-for-testing"], "subcategory": "python", "level": "BEGINNER", "position": 9,
+      "subtitle": "How testers think, the kinds of testing, and checking software with Python."
+    },
+    "python/testing/pt-102": {
+      "slug": "python-for-testing-2", "priceMinor": 75000, "subcategory": "python", "level": "INTERMEDIATE", "position": 10, "prerequisites": ["python-for-testing-1"],
+      "subtitle": "Write real automated tests with unittest and pytest, and grow a project test by test."
+    },
+    "c/c-essentials-1": {
+      "slug": "c-essentials-1", "subcategory": "c", "level": "BEGINNER", "position": 1,
+      "subtitle": "Learn how a computer really stores and processes data, by writing C."
+    },
+    "c/c-essentials-2": {
+      "slug": "c-essentials-2", "subcategory": "c", "level": "INTERMEDIATE", "position": 2, "prerequisites": ["c-essentials-1"],
+      "subtitle": "Real C programs: structures, files and programs split over several source files."
+    },
+    "c++/c++-essentials-1": {
+      "slug": "cpp-essentials-1", "subcategory": "cpp", "level": "BEGINNER", "position": 1,
+      "subtitle": "The speed and control of C, with the features that make large programs easier to write."
+    },
+    "c++/c++-essentials-2": {
+      "slug": "cpp-essentials-2", "subcategory": "cpp", "level": "INTERMEDIATE", "position": 2, "prerequisites": ["cpp-essentials-1"],
+      "subtitle": "Object-oriented C++: classes, inheritance, polymorphism, exceptions and operators."
+    },
+    "c++/c++-advanced": {
+      "slug": "cpp-advanced", "subcategory": "cpp", "level": "ADVANCED", "position": 3, "prerequisites": ["cpp-essentials-1", "cpp-essentials-2"],
+      "subtitle": "Master the Standard Template Library: containers, iterators, algorithms and templates."
+    },
+    "javascript/javascript-essentials-1": {
+      "slug": "javascript-essentials-1", "priceMinor": 125000, "subcategory": "javascript", "level": "BEGINNER", "position": 1,
+      "subtitle": "From no programming experience to writing, running and fixing your own JavaScript."
+    },
+    "javascript/javascript-essentials-2": {
+      "slug": "javascript-essentials-2", "priceMinor": 125000, "subcategory": "javascript", "level": "INTERMEDIATE", "position": 2, "prerequisites": ["javascript-essentials-1"],
+      "subtitle": "Objects, classes, the built-in library and asynchronous code."
+    }
+  }
+}

@@ -10,7 +10,8 @@
     "studio": "prisma studio",
     "build": "prisma generate && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "seed": "node --env-file-if-exists=../../.env dist/seed.js"
+    "seed": "node --env-file-if-exists=../../.env dist/seed.js",
+    "import:courses": "node --env-file-if-exists=../../.env dist/import-courses.js"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

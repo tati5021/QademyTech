@@ -1,8 +1,164 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { prisma, type Prisma } from '@qademy/db';
+import type { CatalogSort, CategoryNode, CourseDetail, CourseLevel, CourseStats, CourseSummary } from '@qademy/shared';
+
+/** The course fields a catalog card needs. */
+const summarySelect = {
+  slug: true,
+  title: true,
+  subtitle: true,
+  level: true,
+  priceMinor: true,
+  currency: true,
+  ratingAvg: true,
+  ratingCount: true,
+  enrollmentCount: true,
+  stats: true,
+  contentUpdatedAt: true,
+  updatedAt: true,
+  instructor: { select: { name: true } },
+  category: { select: { slug: true, name: true } },
+} satisfies Prisma.CourseSelect;
+
+type SummaryRow = Prisma.CourseGetPayload<{ select: typeof summarySelect }>;
+/** What the importer keeps in Course.stats besides the counts. */
+type StoredStats = CourseStats & { position?: number; prerequisites?: string[] };
+
+function toSummary(row: SummaryRow): CourseSummary {
+  const stored = row.stats as StoredStats | null;
+  const stats: CourseStats | null = stored
+    ? { modules: stored.modules, pages: stored.pages, labs: stored.labs, codePages: stored.codePages, quizzes: stored.quizzes, questions: stored.questions, minutes: stored.minutes }
+    : null;
+  return {
+    slug: row.slug,
+    title: row.title,
+    subtitle: row.subtitle,
+    level: row.level as CourseLevel,
+    priceMinor: row.priceMinor,
+    currency: row.currency,
+    ratingAvg: row.ratingAvg,
+    ratingCount: row.ratingCount,
+    enrollmentCount: row.enrollmentCount,
+    instructor: row.instructor.name,
+    category: row.category,
+    stats,
+    updatedAt: (row.contentUpdatedAt ?? row.updatedAt).toISOString(),
+  };
+}
+
+const position = (row: SummaryRow) => (row.stats as StoredStats | null)?.position ?? 999;
+
+export interface CourseQuery {
+  category?: string;
+  sub?: string;
+  level?: CourseLevel;
+  q?: string;
+  sort?: CatalogSort;
+}
 
 /**
- * Categories, search, filters, course pages, recommendations.
- * Requirements: FR-DSC-001..008 (see docs/ and the FRD).
+ * Categories, the course list and course pages, for published courses only.
+ * Requirements: FR-DSC-001 (browse by category), FR-DSC-002 (search, partly: title/subtitle text match),
+ * FR-DSC-003 (filters: level), FR-DSC-004 (course page).
  */
 @Injectable()
-export class CatalogService {}
+export class CatalogService {
+  /** The category tree with published-course counts; categories with no published course are left out. */
+  async categories(): Promise<CategoryNode[]> {
+    const [rows, counts] = await Promise.all([
+      prisma.category.findMany({ orderBy: [{ position: 'asc' }, { name: 'asc' }], select: { id: true, slug: true, name: true, parentId: true } }),
+      prisma.course.groupBy({ by: ['categoryId'], where: { status: 'PUBLISHED' }, _count: { _all: true } }),
+    ]);
+    const countOf = new Map(counts.map((c) => [c.categoryId, c._count._all]));
+    const node = (row: (typeof rows)[number]): CategoryNode => {
+      const children = rows.filter((r) => r.parentId === row.id).map(node).filter((c) => c.courseCount > 0);
+      return { slug: row.slug, name: row.name, courseCount: (countOf.get(row.id) ?? 0) + children.reduce((n, c) => n + c.courseCount, 0), children };
+    };
+    return rows.filter((r) => !r.parentId).map(node).filter((c) => c.courseCount > 0);
+  }
+
+  /**
+   * Published courses, optionally narrowed to a category (with its subcategories), a subcategory, a level or a text search.
+   * Category slugs are unique, so `sub` alone decides when both are given (the header menu may name a parent we don't have).
+   */
+  async courses(query: CourseQuery): Promise<{ total: number; courses: CourseSummary[] }> {
+    const where: Prisma.CourseWhereInput = { status: 'PUBLISHED' };
+    const slug = query.sub ?? query.category;
+    if (slug) where.category = { OR: [{ slug }, { parent: { slug } }] };
+    if (query.level) where.level = query.level;
+    const q = query.q?.trim();
+    // A search that is exactly a category's name ("C", "Python": the Explore menu's topic links) means that category,
+    // not every title containing the letters.
+    const named = q ? await prisma.category.findFirst({ where: { name: { equals: q, mode: 'insensitive' } }, select: { slug: true } }) : null;
+    if (named) where.AND = [{ category: { OR: [{ slug: named.slug }, { parent: { slug: named.slug } }] } }];
+    else if (q) {
+      where.OR = [
+        { title: { contains: q, mode: 'insensitive' } },
+        { subtitle: { contains: q, mode: 'insensitive' } },
+      ];
+    }
+    const rows = await prisma.course.findMany({ where, select: summarySelect });
+    const sort = query.sort ?? 'recommended';
+    if (sort === 'title') rows.sort((a, b) => a.title.localeCompare(b.title));
+    else if (sort === 'newest') rows.sort((a, b) => (b.contentUpdatedAt ?? b.updatedAt).getTime() - (a.contentUpdatedAt ?? a.updatedAt).getTime());
+    else {
+      // Recommended: subcategories in their menu order, then each one's learning path in order.
+      const order = new Map((await prisma.category.findMany({ select: { slug: true, position: true } })).map((c) => [c.slug, c.position]));
+      const rank = (r: SummaryRow) => order.get(r.category?.slug ?? '') ?? 999;
+      rows.sort((a, b) => rank(a) - rank(b) || position(a) - position(b) || a.title.localeCompare(b.title));
+    }
+    return { total: rows.length, courses: rows.map(toSummary) };
+  }
+
+  /** Everything the course page shows. Only published courses are found. */
+  async course(slug: string): Promise<CourseDetail> {
+    const row = await prisma.course.findFirst({
+      where: { slug, status: 'PUBLISHED' },
+      select: {
+        ...summarySelect,
+        description: true,
+        outcomes: true,
+        requirements: true,
+        categoryId: true,
+        instructor: { select: { name: true, headline: true, bio: true } },
+        category: { select: { slug: true, name: true, parent: { select: { slug: true, name: true } } } },
+        sections: {
+          orderBy: { position: 'asc' },
+          select: {
+            title: true,
+            lectures: { orderBy: { position: 'asc' }, select: { title: true, topic: true, type: true, durationSeconds: true, isFreePreview: true } },
+          },
+        },
+      },
+    });
+    if (!row) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no published course at this address.' });
+
+    const prerequisiteSlugs = (row.stats as StoredStats | null)?.prerequisites ?? [];
+    const [prerequisites, relatedRows] = await Promise.all([
+      prerequisiteSlugs.length
+        ? prisma.course.findMany({ where: { slug: { in: prerequisiteSlugs }, status: 'PUBLISHED' }, select: { slug: true, title: true } })
+        : [],
+      row.categoryId
+        ? prisma.course.findMany({ where: { categoryId: row.categoryId, status: 'PUBLISHED', slug: { not: slug } }, select: summarySelect })
+        : [],
+    ]);
+    relatedRows.sort((a, b) => position(a) - position(b));
+
+    const { category } = row;
+    return {
+      ...toSummary({ ...row, instructor: { name: row.instructor.name }, category: category && { slug: category.slug, name: category.name } }),
+      description: row.description,
+      outcomes: row.outcomes,
+      requirements: row.requirements,
+      instructorProfile: row.instructor,
+      categoryPath: category ? [...(category.parent ? [category.parent] : []), { slug: category.slug, name: category.name }] : [],
+      sections: row.sections.map((s) => ({
+        title: s.title,
+        durationSeconds: s.lectures.reduce((n, l) => n + l.durationSeconds, 0),
+        lectures: s.lectures,
+      })),
+      prerequisites: prerequisiteSlugs.map((p) => prerequisites.find((c) => c.slug === p)).filter((c): c is { slug: string; title: string } => !!c),
+      related: relatedRows.map(toSummary),
+    };
+  }
+}

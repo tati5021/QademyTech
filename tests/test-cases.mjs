@@ -16,6 +16,7 @@ export const suites = {
   'API-SUP': 'Sign-up and email verification (API)',
   'API-LOG': 'Log-in, sessions and log-out (API)',
   'API-PWR': 'Forgot and reset password (API)',
+  'API-CAT': 'Course catalog and course pages (API)',
   WEB: 'Web pages (server-rendered)',
 };
 
@@ -387,6 +388,79 @@ export const testCases = [
     level: 'Web', type: 'Positive',
     steps: 'GET /, /login, /signup and /forgot-password; check <html lang>, <title>, and that each visible input has a name for screen readers (a <label for>, a wrapping <label>, aria-label or aria-labelledby).',
     expected: 'lang="en", a non-empty title, and a name for every visible input.',
+  },
+  // ------------------------------------------------------------------ course catalog (apps/api catalog module, imported packages)
+  {
+    id: 'API-CAT-01', title: 'The category tree lists Programming languages with its four subcategories and their course counts', requirements: ['FR-DSC-001'],
+    level: 'API', type: 'Positive',
+    steps: 'GET /catalog/categories.',
+    expected: 'Programming languages has Python, C, C++ and JavaScript, in that order; each count equals the published courses in it, and the parent count is their sum.',
+  },
+  {
+    id: 'API-CAT-02', title: 'Filtering by category or subcategory returns exactly the published courses in it', requirements: ['FR-DSC-001'],
+    level: 'API', type: 'Positive',
+    steps: 'GET /catalog/courses with no filter, with category=programming-languages, and with sub=<each subcategory>; compare with the database.',
+    expected: "The unfiltered and category lists hold every published course; each subcategory list holds exactly that subcategory's published courses, in learning-path order.",
+  },
+  {
+    id: 'API-CAT-03', title: 'A course that is not published is neither listed nor shown', requirements: ['FR-DSC-001', 'FR-DSC-004'],
+    level: 'API', type: 'Security',
+    steps: 'Set one course to DRAFT in the database; GET the list, its subcategory and its course page; then publish it again.',
+    expected: 'It is missing from both lists, its page returns 404, and the category counts drop by one.',
+  },
+  {
+    id: 'API-CAT-04', title: 'Keyword search, a category-name search and the level filter narrow the list', requirements: ['FR-DSC-002', 'FR-DSC-003'],
+    level: 'API', type: 'Positive',
+    steps: 'GET /catalog/courses?q=oop, ?q=C, ?q=essentials&level=BEGINNER, and ?q=zzzz-no-match.',
+    expected: 'oop finds Advanced OOP in Python; C finds the C courses only (not every title containing "c"); the level filter keeps beginner Essentials courses only; a search with no match returns an empty list.',
+  },
+  {
+    id: 'API-CAT-05', title: 'Invalid filter values are rejected', requirements: ['FR-DSC-003'],
+    level: 'API', type: 'Negative',
+    steps: "GET /catalog/courses with level=EXPERT, sort=price, category='; DROP TABLE' and q longer than 100 characters; then with an unknown parameter.",
+    expected: '400 for each bad value; an unknown parameter is ignored (200, same list as no filter).',
+  },
+  {
+    id: 'API-CAT-06', title: 'The course page carries every field FR-DSC-004 lists', requirements: ['FR-DSC-004'],
+    level: 'API', type: 'Positive',
+    steps: 'GET /catalog/courses/<slug> for every published course.',
+    expected: 'Title, subtitle, description, outcomes, requirements, instructor name and bio, rating, enrolment count, price, last-updated date and a syllabus of sections with lectures; section durations add up to their lectures.',
+  },
+  {
+    id: 'API-CAT-07', title: 'An unknown or malformed course address returns 404', requirements: ['FR-DSC-004'],
+    level: 'API', type: 'Negative',
+    steps: 'GET /catalog/courses/no-such-course, /catalog/courses/UPPER_case and /catalog/courses/..%2Fetc.',
+    expected: '404 with code COURSE_NOT_FOUND each time.',
+  },
+  {
+    id: 'API-CAT-08', title: 'Each imported syllabus matches its course package', requirements: ['FR-DSC-004'],
+    level: 'API', type: 'Positive',
+    steps: 'For each course with a contentPath, load the package under COURSES_DIR (its content files in a vm context) and compare with GET /catalog/courses/<slug>. Skipped when COURSES_DIR is not set.',
+    expected: 'Same title, the same modules in order, and the same pages (titles and order) in each module.',
+  },
+  {
+    id: 'WEB-09', title: 'The catalog page lists every published course and its subcategory filter narrows the list', requirements: ['FR-DSC-001'],
+    level: 'Web', type: 'Positive',
+    steps: 'GET /courses and /courses?category=programming-languages&sub=c.',
+    expected: '/courses links to every published course and shows the course count; the C page is titled "C courses" and links only to C courses.',
+  },
+  {
+    id: 'WEB-10', title: 'A course page shows the FR-DSC-004 content and no made-up ratings', requirements: ['FR-DSC-004'],
+    level: 'Web', type: 'Positive',
+    steps: 'GET /courses/<slug> for a course with no ratings.',
+    expected: 'The title (also in <title>), subtitle, What you’ll learn, every module in Course content, Requirements, Instructor, the price, "Last updated", and "No ratings yet" instead of stars.',
+  },
+  {
+    id: 'WEB-11', title: 'An unknown course address shows the not-found page', requirements: ['FR-DSC-004'],
+    level: 'Web', type: 'Negative',
+    steps: 'GET /courses/no-such-course.',
+    expected: '404.',
+  },
+  {
+    id: 'WEB-12', title: 'A search from the header shows its results, or a clear empty state', requirements: ['FR-DSC-002'],
+    level: 'Web', type: 'Positive',
+    steps: 'GET /courses?q=testing and /courses?q=zzzz-no-match.',
+    expected: 'The first is headed with the search and links to both Python for Testing courses; the second says no courses match and links back to all courses.',
   },
 ];
 
