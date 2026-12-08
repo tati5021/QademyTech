@@ -1,14 +1,14 @@
 {
   "run": {
     "scope": "all",
-    "started": "2026-12-08T13:09:25.953Z",
-    "finished": "2026-12-08T13:09:47.625Z",
-    "durationMs": 21672,
+    "started": "2026-12-08T13:11:41.290Z",
+    "finished": "2026-12-08T13:12:05.380Z",
+    "durationMs": 24090,
     "node": "v26.13.1",
     "platform": "Windows_NT 10.0.26300 (x64)",
-    "commit": "b98f8f1",
+    "commit": "1c63f8d",
     "branch": "main",
-    "uncommittedChanges": true,
+    "uncommittedChanges": false,
     "targets": {
       "api": "http://localhost:4000/api",
       "web": "http://localhost:3000",
@@ -58,7 +58,7 @@
       "result": {
         "id": "UT-PWD-01",
         "status": "pass",
-        "durationMs": 2,
+        "durationMs": 1,
         "file": "scripts/tc.mjs"
       }
     },
@@ -190,7 +190,7 @@
       "result": {
         "id": "UT-HSH-01",
         "status": "pass",
-        "durationMs": 57,
+        "durationMs": 51,
         "file": "scripts/tc.mjs"
       }
     },
@@ -208,7 +208,7 @@
       "result": {
         "id": "UT-HSH-02",
         "status": "pass",
-        "durationMs": 139,
+        "durationMs": 125,
         "file": "scripts/tc.mjs"
       }
     },
@@ -227,7 +227,7 @@
       "result": {
         "id": "UT-HSH-03",
         "status": "pass",
-        "durationMs": 225,
+        "durationMs": 229,
         "file": "scripts/tc.mjs"
       }
     },
@@ -245,7 +245,7 @@
       "result": {
         "id": "UT-HSH-04",
         "status": "pass",
-        "durationMs": 75,
+        "durationMs": 84,
         "file": "scripts/tc.mjs"
       }
     },
@@ -282,7 +282,7 @@
       "result": {
         "id": "UT-USR-02",
         "status": "pass",
-        "durationMs": 0,
+        "durationMs": 1,
         "file": "scripts/tc.mjs"
       }
     },
@@ -303,7 +303,7 @@
       "result": {
         "id": "API-SUP-01",
         "status": "pass",
-        "durationMs": 734,
+        "durationMs": 591,
         "file": "scripts/tc.mjs"
       }
     },
@@ -322,7 +322,7 @@
       "result": {
         "id": "API-SUP-02",
         "status": "pass",
-        "durationMs": 374,
+        "durationMs": 375,
         "file": "scripts/tc.mjs"
       }
     },
@@ -341,7 +341,7 @@
       "result": {
         "id": "API-SUP-03",
         "status": "pass",
-        "durationMs": 19,
+        "durationMs": 38,
         "file": "scripts/tc.mjs"
       }
     },
@@ -360,7 +360,7 @@
       "result": {
         "id": "API-SUP-04",
         "status": "pass",
-        "durationMs": 65,
+        "durationMs": 88,
         "file": "scripts/tc.mjs"
       }
     },
@@ -378,7 +378,7 @@
       "result": {
         "id": "API-SUP-05",
         "status": "pass",
-        "durationMs": 7,
+        "durationMs": 12,
         "file": "scripts/tc.mjs"
       }
     },
@@ -396,7 +396,7 @@
       "result": {
         "id": "API-SUP-06",
         "status": "pass",
-        "durationMs": 352,
+        "durationMs": 343,
         "file": "scripts/tc.mjs"
       }
     },
@@ -415,7 +415,7 @@
       "result": {
         "id": "API-SUP-07",
         "status": "pass",
-        "durationMs": 395,
+        "durationMs": 397,
         "file": "scripts/tc.mjs"
       }
     },
@@ -433,7 +433,7 @@
       "result": {
         "id": "API-SUP-08",
         "status": "pass",
-        "durationMs": 364,
+        "durationMs": 356,
         "file": "scripts/tc.mjs"
       }
     },
@@ -451,7 +451,7 @@
       "result": {
         "id": "API-SUP-09",
         "status": "pass",
-        "durationMs": 718,
+        "durationMs": 722,
         "file": "scripts/tc.mjs"
       }
     },
@@ -469,7 +469,7 @@
       "result": {
         "id": "API-SUP-10",
         "status": "pass",
-        "durationMs": 365,
+        "durationMs": 368,
         "file": "scripts/tc.mjs"
       }
     },
@@ -487,7 +487,7 @@
       "result": {
         "id": "API-SUP-11",
         "status": "pass",
-        "durationMs": 366,
+        "durationMs": 360,
         "file": "scripts/tc.mjs"
       }
     },
@@ -506,7 +506,7 @@
       "result": {
         "id": "API-SUP-12",
         "status": "pass",
-        "durationMs": 362,
+        "durationMs": 361,
         "file": "scripts/tc.mjs"
       }
     },
@@ -525,7 +525,7 @@
       "result": {
         "id": "API-SUP-13",
         "status": "pass",
-        "durationMs": 6,
+        "durationMs": 5,
         "file": "scripts/tc.mjs"
       }
     },
@@ -543,7 +543,7 @@
       "result": {
         "id": "API-SUP-14",
         "status": "pass",
-        "durationMs": 392,
+        "durationMs": 369,
         "file": "scripts/tc.mjs"
       }
     },
@@ -564,7 +564,7 @@
       "result": {
         "id": "API-SUP-15",
         "status": "pass",
-        "durationMs": 456,
+        "durationMs": 445,
         "file": "scripts/tc.mjs"
       }
     },
@@ -583,7 +583,7 @@
       "result": {
         "id": "API-SUP-16",
         "status": "pass",
-        "durationMs": 5,
+        "durationMs": 7,
         "file": "scripts/tc.mjs"
       }
     },
@@ -601,7 +601,7 @@
       "result": {
         "id": "API-LOG-01",
         "status": "pass",
-        "durationMs": 1151,
+        "durationMs": 1246,
         "file": "scripts/tc.mjs"
       }
     },
@@ -619,7 +619,7 @@
       "result": {
         "id": "API-LOG-02",
         "status": "pass",
-        "durationMs": 61,
+        "durationMs": 77,
         "file": "scripts/tc.mjs"
       }
     },
@@ -638,7 +638,7 @@
       "result": {
         "id": "API-LOG-03",
         "status": "pass",
-        "durationMs": 193,
+        "durationMs": 189,
         "file": "scripts/tc.mjs"
       }
     },
@@ -656,7 +656,7 @@
       "result": {
         "id": "API-LOG-04",
         "status": "pass",
-        "durationMs": 372,
+        "durationMs": 504,
         "file": "scripts/tc.mjs"
       }
     },
@@ -674,7 +674,7 @@
       "result": {
         "id": "API-LOG-05",
         "status": "pass",
-        "durationMs": 301,
+        "durationMs": 395,
         "file": "scripts/tc.mjs"
       }
     },
@@ -692,7 +692,7 @@
       "result": {
         "id": "API-LOG-06",
         "status": "pass",
-        "durationMs": 6,
+        "durationMs": 7,
         "file": "scripts/tc.mjs"
       }
     },
@@ -711,7 +711,7 @@
       "result": {
         "id": "API-LOG-07",
         "status": "pass",
-        "durationMs": 5,
+        "durationMs": 6,
         "file": "scripts/tc.mjs"
       }
     },
@@ -729,7 +729,7 @@
       "result": {
         "id": "API-LOG-08",
         "status": "pass",
-        "durationMs": 185,
+        "durationMs": 268,
         "file": "scripts/tc.mjs"
       }
     },
@@ -747,7 +747,7 @@
       "result": {
         "id": "API-LOG-09",
         "status": "pass",
-        "durationMs": 64,
+        "durationMs": 107,
         "file": "scripts/tc.mjs"
       }
     },
@@ -766,7 +766,7 @@
       "result": {
         "id": "API-LOG-10",
         "status": "pass",
-        "durationMs": 60,
+        "durationMs": 68,
         "file": "scripts/tc.mjs"
       }
     },
@@ -785,7 +785,7 @@
       "result": {
         "id": "API-PWR-01",
         "status": "pass",
-        "durationMs": 5688,
+        "durationMs": 6046,
         "file": "scripts/tc.mjs"
       }
     },
@@ -804,7 +804,7 @@
       "result": {
         "id": "API-PWR-02",
         "status": "pass",
-        "durationMs": 495,
+        "durationMs": 581,
         "file": "scripts/tc.mjs"
       }
     },
@@ -823,7 +823,7 @@
       "result": {
         "id": "API-PWR-03",
         "status": "pass",
-        "durationMs": 3025,
+        "durationMs": 3012,
         "file": "scripts/tc.mjs"
       }
     },
@@ -859,7 +859,7 @@
       "result": {
         "id": "API-PWR-05",
         "status": "pass",
-        "durationMs": 9,
+        "durationMs": 14,
         "file": "scripts/tc.mjs"
       }
     },
@@ -877,7 +877,7 @@
       "result": {
         "id": "API-PWR-06",
         "status": "pass",
-        "durationMs": 8,
+        "durationMs": 10,
         "file": "scripts/tc.mjs"
       }
     },
@@ -895,7 +895,7 @@
       "result": {
         "id": "API-PWR-07",
         "status": "pass",
-        "durationMs": 275,
+        "durationMs": 425,
         "file": "scripts/tc.mjs"
       }
     },
@@ -913,7 +913,7 @@
       "result": {
         "id": "API-PWR-08",
         "status": "pass",
-        "durationMs": 37,
+        "durationMs": 54,
         "file": "scripts/tc.mjs"
       }
     },
@@ -932,7 +932,7 @@
       "result": {
         "id": "API-PWR-09",
         "status": "pass",
-        "durationMs": 339,
+        "durationMs": 376,
         "file": "scripts/tc.mjs"
       }
     },
@@ -952,7 +952,7 @@
       "result": {
         "id": "API-PWR-10",
         "status": "pass",
-        "durationMs": 581,
+        "durationMs": 759,
         "file": "scripts/tc.mjs"
       }
     },
@@ -971,7 +971,7 @@
       "result": {
         "id": "API-PWR-11",
         "status": "pass",
-        "durationMs": 14,
+        "durationMs": 12,
         "file": "scripts/tc.mjs"
       }
     },
@@ -989,7 +989,7 @@
       "result": {
         "id": "API-PWR-12",
         "status": "pass",
-        "durationMs": 125,
+        "durationMs": 171,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1008,7 +1008,7 @@
       "result": {
         "id": "WEB-01",
         "status": "pass",
-        "durationMs": 675,
+        "durationMs": 841,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1026,7 +1026,7 @@
       "result": {
         "id": "WEB-02",
         "status": "pass",
-        "durationMs": 165,
+        "durationMs": 325,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1046,7 +1046,7 @@
       "result": {
         "id": "WEB-03",
         "status": "pass",
-        "durationMs": 111,
+        "durationMs": 158,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1065,7 +1065,7 @@
       "result": {
         "id": "WEB-04",
         "status": "pass",
-        "durationMs": 32,
+        "durationMs": 39,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1083,7 +1083,7 @@
       "result": {
         "id": "WEB-05",
         "status": "pass",
-        "durationMs": 57,
+        "durationMs": 111,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1101,7 +1101,7 @@
       "result": {
         "id": "WEB-06",
         "status": "pass",
-        "durationMs": 50,
+        "durationMs": 99,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1119,7 +1119,7 @@
       "result": {
         "id": "WEB-07",
         "status": "pass",
-        "durationMs": 93,
+        "durationMs": 125,
         "file": "scripts/tc.mjs"
       }
     },
@@ -1137,7 +1137,7 @@
       "result": {
         "id": "WEB-08",
         "status": "pass",
-        "durationMs": 199,
+        "durationMs": 274,
         "file": "scripts/tc.mjs"
       }
     }
