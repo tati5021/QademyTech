@@ -54,6 +54,9 @@ but only part of it is built, **Fail** when any of its cases fail, and **Not tes
   package and is skipped when `COURSES_DIR` is not set.
 - Learning tests (`e2e/6-learning.test.mjs`) enrol a `tb-` test account in two free C courses and record progress.
   Clean-up deletes its enrolments, page progress and quiz attempts, and resets the courses' learner counts.
+- Every imported course has a price, so the files that test free enrolment (4, 6 and 7) make C Essentials 1 (and 2)
+  free while they run, with `makeFree`, and put the price back afterwards. If a run is cut short, run
+  `npm run import:courses -w @qademy/db` to restore the prices.
 - Payment tests (`e2e/7-payments.test.mjs`) buy a course through the local test checkout, which the API uses when no
   Razorpay keys are set; with keys set, the cases that need it are skipped. Clean-up deletes the test accounts' orders.
 - Instead of waiting out time limits (code expiry, the 60-second resend wait), tests move timestamps back in the database.

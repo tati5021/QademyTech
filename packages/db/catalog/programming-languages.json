@@ -61,23 +61,23 @@
       "subtitle": "Write real automated tests with unittest and pytest, and grow a project test by test."
     },
     "c/c-essentials-1": {
-      "slug": "c-essentials-1", "subcategory": "c", "level": "BEGINNER", "position": 1,
+      "slug": "c-essentials-1", "priceMinor": 50000, "subcategory": "c", "level": "BEGINNER", "position": 1,
       "subtitle": "Learn how a computer really stores and processes data, by writing C."
     },
     "c/c-essentials-2": {
-      "slug": "c-essentials-2", "subcategory": "c", "level": "INTERMEDIATE", "position": 2, "prerequisites": ["c-essentials-1"],
+      "slug": "c-essentials-2", "priceMinor": 50000, "subcategory": "c", "level": "INTERMEDIATE", "position": 2, "prerequisites": ["c-essentials-1"],
       "subtitle": "Real C programs: structures, files and programs split over several source files."
     },
     "c++/c++-essentials-1": {
-      "slug": "cpp-essentials-1", "subcategory": "cpp", "level": "BEGINNER", "position": 1,
+      "slug": "cpp-essentials-1", "priceMinor": 50000, "subcategory": "cpp", "level": "BEGINNER", "position": 1,
       "subtitle": "The speed and control of C, with the features that make large programs easier to write."
     },
     "c++/c++-essentials-2": {
-      "slug": "cpp-essentials-2", "subcategory": "cpp", "level": "INTERMEDIATE", "position": 2, "prerequisites": ["cpp-essentials-1"],
+      "slug": "cpp-essentials-2", "priceMinor": 50000, "subcategory": "cpp", "level": "INTERMEDIATE", "position": 2, "prerequisites": ["cpp-essentials-1"],
       "subtitle": "Object-oriented C++: classes, inheritance, polymorphism, exceptions and operators."
     },
     "c++/c++-advanced": {
-      "slug": "cpp-advanced", "subcategory": "cpp", "level": "ADVANCED", "position": 3, "prerequisites": ["cpp-essentials-1", "cpp-essentials-2"],
+      "slug": "cpp-advanced", "priceMinor": 50000, "subcategory": "cpp", "level": "ADVANCED", "position": 3, "prerequisites": ["cpp-essentials-1", "cpp-essentials-2"],
       "subtitle": "Master the Standard Template Library: containers, iterators, algorithms and templates."
     },
     "javascript/javascript-essentials-1": {

@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { after, before } from 'node:test';
 import { SESSION_COOKIE } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
-import { api, assertStackUp, cleanUp, createAccount, page, prisma, WEB } from './helpers.mjs';
+import { WEB, api, assertStackUp, cleanUp, createAccount, makeFree, page, prisma } from './helpers.mjs';
 
+// Every catalog course has a price, so these two are made free while this file runs.
 const FREE = 'c-essentials-1';
 const FREE_2 = 'c-essentials-2';
+let restorePrices;
 const PAID = 'python-essentials-1';
 
 let learner; // test account, enrolled in FREE during these tests
@@ -13,6 +15,7 @@ let pages = {}; // slug -> [{ pageId, type, isFreePreview }] in syllabus order
 
 before(async () => {
   await assertStackUp();
+  restorePrices = await makeFree([FREE, FREE_2]);
   for (const slug of [FREE, FREE_2, PAID]) {
     const { status, body } = await api('GET', `/catalog/courses/${slug}`);
     assert.equal(status, 200, `${slug} is in the catalog: run npm run import:courses -w @qademy/db first`);
@@ -21,6 +24,7 @@ before(async () => {
   learner = await createAccount('lrn');
 });
 after(async () => {
+  await restorePrices?.();
   await cleanUp(); // also removes the test accounts' enrolments and progress, and fixes the learner counts
   await prisma.$disconnect();
 });

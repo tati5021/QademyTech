@@ -29,12 +29,6 @@ export interface LinkGroup {
   links: LinkItem[];
 }
 
-export const announcement = {
-  text: 'New learner offer: courses from ₹449 this week.',
-  linkLabel: 'Browse courses',
-  href: '/courses',
-};
-
 export const heroSlides = [
   {
     title: 'Learn skills that move you forward',

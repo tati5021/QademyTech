@@ -14,11 +14,15 @@ export default async function MyLearningPage() {
   const user = await getSessionUser();
   if (!user) redirect('/login?next=/my-learning');
   const courses = await getMyCourses();
+  // "Welcome back" only once there is something to come back to: a new account has no courses yet.
+  const greeting = courses?.length ? 'Welcome back' : 'Welcome';
 
   return (
     <section className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
       <h1 className="font-display text-h1">My learning</h1>
-      <p className="mt-2 text-body-lg text-text-secondary">Welcome back, {user.name.split(' ')[0]}.</p>
+      <p className="mt-2 text-body-lg text-text-secondary">
+        {greeting}, {user.name.split(' ')[0]}.
+      </p>
 
       {courses === null ? (
         <p className="mt-8 text-body text-text-secondary">We couldn’t load your courses just now. Please try again in a moment.</p>

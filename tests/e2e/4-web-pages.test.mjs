@@ -1,15 +1,19 @@
 import assert from 'node:assert/strict';
 import { after, before } from 'node:test';
 import { tc } from '../scripts/tc.mjs';
-import { assertStackUp, cleanUp, createAccount, page, prisma } from './helpers.mjs';
+import { api, assertStackUp, cleanUp, createAccount, makeFree, page, prisma } from './helpers.mjs';
 
 let account; // signed-in visitor for the pages that need a session
+const FREE = 'c-essentials-1'; // made free while this file runs
+let restorePrices;
 
 before(async () => {
   await assertStackUp();
   account = await createAccount('web');
+  restorePrices = await makeFree([FREE]);
 });
 after(async () => {
+  await restorePrices?.();
   await cleanUp();
   await prisma.$disconnect();
 });
@@ -76,9 +80,17 @@ tc('WEB-05', async () => {
 });
 
 tc('WEB-06', async () => {
-  const { status, html } = await page('/my-learning', { session: account.session });
-  assert.equal(status, 200);
-  assert.ok(textOf(html).includes(`Welcome back, ${account.user.name.split(' ')[0]}.`));
+  const first = account.user.name.split(' ')[0];
+  // A new account has no courses yet, so it is not welcomed "back".
+  const before = await page('/my-learning', { session: account.session });
+  assert.equal(before.status, 200);
+  assert.ok(textOf(before.html).includes(`Welcome, ${first}.`));
+  assert.ok(!textOf(before.html).includes('Welcome back'));
+  // Once enrolled, it is (clean-up deletes the enrolment and fixes the course's learner count).
+  const enrol = await api('POST', '/learning/enrollments', { session: account.session, body: { slug: FREE } });
+  assert.ok([200, 201].includes(enrol.status), `enrol: ${enrol.status}`);
+  const after = await page('/my-learning', { session: account.session });
+  assert.ok(textOf(after.html).includes(`Welcome back, ${first}.`));
 });
 
 tc('WEB-07', async () => {

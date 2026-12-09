@@ -2,14 +2,15 @@ import assert from 'node:assert/strict';
 import { after, before } from 'node:test';
 import { SESSION_COOKIE } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
-import { api, assertStackUp, cleanUp, createAccount, inbox, page, prisma, waitForMail, WEB } from './helpers.mjs';
+import { WEB, api, assertStackUp, cleanUp, createAccount, inbox, makeFree, page, prisma, waitForMail } from './helpers.mjs';
 
 /**
  * Checkout through the local test checkout (sandbox), which the API uses when no Razorpay keys are set.
  * With Razorpay keys in .env the sandbox is off, and the cases that need it are skipped.
  */
 const PAID = 'python-essentials-1'; // ₹750
-const FREE = 'c-essentials-1';
+const FREE = 'c-essentials-1'; // made free while this file runs
+let restorePrices;
 const PRICE = 75000;
 
 let buyer;
@@ -21,10 +22,12 @@ let failedOrderId;
 before(async () => {
   await assertStackUp();
   sandbox = (await api('GET', '/payments/config')).body.gateway === 'SANDBOX';
+  restorePrices = await makeFree([FREE]);
   buyer = await createAccount('pay');
   other = await createAccount('pay2');
 });
 after(async () => {
+  await restorePrices?.();
   await cleanUp(); // deletes the test accounts' orders and enrolments, and fixes the learner counts
   await prisma.$disconnect();
 });

@@ -377,8 +377,8 @@ export const testCases = [
   {
     id: 'WEB-06', title: 'My learning greets a signed-in learner', requirements: ['FR-DSH-001'],
     level: 'Web', type: 'Positive',
-    steps: 'GET /my-learning with a session cookie.',
-    expected: '200 with "Welcome back, <first name>".',
+    steps: 'GET /my-learning with a session cookie for a new account; enrol it in a free course; GET /my-learning again.',
+    expected: '200 with "Welcome, <first name>" (not "Welcome back") before enrolling, and "Welcome back, <first name>" after.',
   },
   {
     id: 'WEB-07', title: 'Signed-in people skip the log-in and sign-up pages', requirements: ['FR-ACC-001'],

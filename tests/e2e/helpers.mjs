@@ -194,6 +194,18 @@ export async function removeLearning(where) {
   }
 }
 
+/**
+ * Make catalog courses free while one test file runs (every imported course has a price, but free enrolment still has
+ * to be tested). Returns a function that puts their real prices back; call it in the file's `after`. If a run is cut
+ * short before that, `npm run import:courses -w @qademy/db` restores the prices from the catalog file.
+ */
+export async function makeFree(slugs) {
+  const courses = await prisma.course.findMany({ where: { slug: { in: slugs } }, select: { slug: true, priceMinor: true } });
+  if (courses.length !== slugs.length) throw new Error(`Not in the catalog: ${slugs.join(', ')}. Run npm run import:courses -w @qademy/db first.`);
+  await prisma.course.updateMany({ where: { slug: { in: slugs } }, data: { priceMinor: 0 } });
+  return () => Promise.all(courses.map((c) => prisma.course.update({ where: { slug: c.slug }, data: { priceMinor: c.priceMinor } })));
+}
+
 /** Fail fast, with a clear message, when the stack is not running. */
 export async function assertStackUp() {
   const checks = [
