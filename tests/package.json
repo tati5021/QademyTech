@@ -13,5 +13,8 @@
   "dependencies": {
     "@qademy/db": "^0.1.0",
     "@qademy/shared": "^0.1.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
   }
 }

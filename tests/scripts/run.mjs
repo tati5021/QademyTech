@@ -4,10 +4,12 @@
  *   node scripts/run.mjs e2e             API and web tests against the running stack (npm run dev + infra)
  *   node scripts/run.mjs all --report    everything, then write docs/testing/results/test-results.json,
  *                                        docs/testing/Test_Report.md and docs/testing/Test_Cases.md
+ * Browser journeys (e2e/8-browser-journeys.test.mjs) also leave screenshots in docs/testing/screenshots/ and their steps in
+ * docs/testing/results/browser-evidence.json; the report shows the steps, addresses and screenshots of each journey.
  * Test files run one after another, in name order, because the end-to-end files share the seeded test account.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { run } from 'node:test';
@@ -34,6 +36,10 @@ const filesIn = (dir) =>
 const files = [...(scope !== 'e2e' ? filesIn('unit') : []), ...(scope !== 'unit' ? filesIn('e2e') : [])];
 
 const ID = /^([A-Z]+(?:-[A-Z]+)?-\d+) /;
+// The file that automates each case. Node reports where test() was called, which is always the tc() wrapper, so read
+// the test files for their tc('<id>', …) declarations instead.
+const fileOf = new Map();
+for (const f of files) for (const [, id] of readFileSync(f, 'utf8').matchAll(/\btc\(\s*'([A-Z]+(?:-[A-Z]+)?-\d+)'/g)) fileOf.set(id, relative(TESTS_DIR, f).replaceAll('\\', '/'));
 /** @type {Map<string, {id: string, status: 'pass'|'fail'|'skip', durationMs: number, error?: string, file: string}>} */
 const results = new Map();
 const fileErrors = [];
@@ -50,7 +56,7 @@ const record = (status) => (event) => {
       status: skip || todo ? 'skip' : status,
       durationMs: Math.round(details?.duration_ms ?? 0),
       error: err ? String(err.cause?.message ?? err.message ?? err).split('\n').slice(0, 6).join('\n') : undefined,
-      file: file ? relative(TESTS_DIR, file).replaceAll('\\', '/') : '',
+      file: fileOf.get(m[1]) ?? (file ? relative(TESTS_DIR, file).replaceAll('\\', '/') : ''),
     });
   } else if (status === 'fail' && !m && details?.error) {
     // A failure outside a catalogued test: a hook, or a whole file that could not load.
@@ -83,6 +89,10 @@ if (writeReport) {
     }
   };
   const { requirements, source, sourceVersion } = JSON.parse(readFileSync(join(TESTS_DIR, 'requirements.json'), 'utf8'));
+  // Evidence from the browser journeys of this run (older evidence, from a journey that did not run now, is left out).
+  const evidenceFile = join(ROOT, 'docs', 'testing', 'results', 'browser-evidence.json');
+  const evidence = existsSync(evidenceFile) ? JSON.parse(readFileSync(evidenceFile, 'utf8')) : {};
+  const evidenceFor = (id) => (evidence[id] && new Date(evidence[id].ranAt) >= started ? evidence[id] : undefined);
   const data = {
     run: {
       scope,
@@ -103,7 +113,7 @@ if (writeReport) {
     },
     requirementsSource: { file: source, version: sourceVersion },
     suites,
-    testCases: inScope.map((c) => ({ ...c, result: results.get(c.id) })),
+    testCases: inScope.map((c) => ({ ...c, result: results.get(c.id), evidence: evidenceFor(c.id) })),
     fileErrors,
     requirements,
     findings,

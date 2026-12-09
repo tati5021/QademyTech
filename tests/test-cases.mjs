@@ -3,11 +3,12 @@
  * Each automated test is declared with tc('<id>', fn) (see scripts/tc.mjs), which takes its title from here,
  * so the test output, the results file and the report all carry the same ID and requirement mapping.
  *
- * Levels: Unit (no services), API (HTTP against apps/api, with Mailpit and the database), Web (pages from apps/web).
+ * Levels: Unit (no services), API (HTTP against apps/api, with Mailpit and the database), Web (pages from apps/web),
+ * Browser (journeys in Chrome through the real web app, with the address and a screenshot of every step).
  * Types: Positive (expected use), Negative (bad input or misuse), Security (abuse resistance, secrets, privacy).
  */
 
-/** @typedef {{ id: string, suite: string, title: string, requirements: string[], level: 'Unit'|'API'|'Web', type: 'Positive'|'Negative'|'Security', steps: string, expected: string }} TestCase */
+/** @typedef {{ id: string, suite: string, title: string, requirements: string[], level: 'Unit'|'API'|'Web'|'Browser', type: 'Positive'|'Negative'|'Security', steps: string, expected: string }} TestCase */
 
 export const suites = {
   'UT-PWD': 'Password policy (unit)',
@@ -21,6 +22,7 @@ export const suites = {
   'API-LRN': 'Enrolment, course player and progress (API)',
   'API-PAY': 'Checkout, payments and purchases (API)',
   WEB: 'Web pages (server-rendered)',
+  UI: 'Browser journeys in Chrome (with screenshots)',
 };
 
 /** @type {TestCase[]} */
@@ -648,6 +650,97 @@ export const testCases = [
     level: 'Web', type: 'Positive',
     steps: 'GET /purchases as the learner who bought a course, and without a session.',
     expected: 'The course, \u20b9750, how it was paid (UPI (PhonePe)), its receipt number and Paid; without a session, a redirect to /login?next=/purchases.',
+  },
+  // ------------------------------------------------------------------ browser journeys (tests/e2e/8-browser-journeys.test.mjs)
+  {
+    id: 'UI-01', title: 'A visitor finds their way around from the home page', requirements: ['FR-DSC-007', 'NFR-011'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Open / as a visitor; hover Explore; scroll the whole page; click Explore; click the Qademy logo.',
+    expected: 'The home page shows the header (search, Log in, Sign up), hero and course sections; Explore opens the category menu and then the catalog; the logo returns home.',
+  },
+  {
+    id: 'UI-02', title: 'The catalog lists the courses, and topic, level and sort narrow and order the list', requirements: ['FR-DSC-001', 'FR-DSC-003'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Open /courses; choose the Python subcategory; add the Beginner level; change the sort order.',
+    expected: 'All imported courses are listed with a count; each filter narrows the count and is kept in the address; the heading names the subcategory.',
+  },
+  {
+    id: 'UI-03', title: 'A course page shows what the course is and costs, and an unknown course is not found', requirements: ['FR-DSC-004'],
+    level: 'Browser', type: 'Positive',
+    steps: 'From /courses?sub=python open Python Essentials 1; read the whole page; open /courses/no-such-course.',
+    expected: 'Title, subtitle, ₹750, "Log in to buy for ₹750", what the course includes and the syllabus, with no made-up ratings; the unknown address shows the not-found page.',
+  },
+  {
+    id: 'UI-04', title: 'Searching from the header lists matching courses, or says that none match', requirements: ['FR-DSC-002'],
+    level: 'Browser', type: 'Positive',
+    steps: 'On / type "python" in the header search and press Enter; then search for "zzqxv".',
+    expected: '/courses?q=python lists Python Essentials 1; the second search shows "No courses match".',
+  },
+  {
+    id: 'UI-05', title: 'A visitor previews a paid course in the player, and other pages are locked', requirements: ['FR-DSC-005', 'FR-LRN-006'],
+    level: 'Browser', type: 'Positive',
+    steps: 'On /courses/python-essentials-1 click Preview the course; go to the next page; open a page that is not a free preview.',
+    expected: 'The player opens marked Preview, free pages open in full, and the other page is replaced by "Buy the course (₹750) to open all … pages".',
+  },
+  {
+    id: 'UI-06', title: 'A visitor signs up through the four steps, and bad input is refused at each step', requirements: ['FR-ACC-001', 'FR-ACC-003'],
+    level: 'Browser', type: 'Positive',
+    steps: 'On /signup: enter an email and a weak password, then a valid one; enter a wrong code, then the code from the email (Mailpit); enter name and country; create the account without and then with the Terms accepted.',
+    expected: 'The weak password, wrong code and missing Terms are refused with a message; the right details create the account and open My learning, which says "Welcome, Browser."',
+  },
+  {
+    id: 'UI-07', title: 'A learner logs in, a wrong password is refused, and logging out ends the session', requirements: ['FR-ACC-001'],
+    level: 'Browser', type: 'Positive',
+    steps: 'On /login enter the email, a wrong password, then the right one; open the account menu; log out; open /my-learning.',
+    expected: 'The wrong password is refused; the right one opens My learning; the account menu shows Log out; after logging out the header offers Log in and /my-learning sends the visitor to log in.',
+  },
+  {
+    id: 'UI-08', title: 'A learner resets a forgotten password from the emailed link, and a recent password is refused', requirements: ['FR-ACC-004'],
+    level: 'Browser', type: 'Positive',
+    steps: 'From /login follow "Forgot password?", send the link, open it from the email (Mailpit), try the current password, save a new one, and log in with it.',
+    expected: '"Check your email"; the current password is refused as recently used; the new one is saved ("Your password has been changed") and logs in.',
+  },
+  {
+    id: 'UI-09', title: 'Account pages send visitors to log in and bring them back afterwards', requirements: ['FR-ACC-001', 'FR-DSH-001'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Open /purchases as a visitor and log in; open /my-learning; open /login while signed in.',
+    expected: 'Log in returns to /purchases (empty for a new account); My learning says "Welcome" with no courses; the log-in page is skipped when signed in.',
+  },
+  {
+    id: 'UI-10', title: 'A learner enrols in a free course, reads pages, and continues where they stopped', requirements: ['FR-DSH-001', 'FR-DSH-002', 'FR-LRN-004', 'FR-LRN-006'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Signed in, on /courses/c-essentials-1 (made free for the test) click Enrol for free; read four more pages; reload; open My learning and click Continue; reopen the course page.',
+    expected: 'The player opens, progress rises above 0% and the page stays in the address after a reload; My learning says "Welcome back" and lists the course with its progress; Continue opens the last page read; the course page says Continue learning.',
+  },
+  {
+    id: 'UI-11', title: 'A learner takes a quiz in the player and the score is kept', requirements: ['FR-LRN-007'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As the learner from UI-10, open the Module 1 Quiz of C Essentials 1, start it, answer every question and submit; open the quiz again.',
+    expected: 'The quiz shows its questions, time limit and pass mark; after submitting a score is shown and saved, and the quiz page then shows a best score.',
+  },
+  {
+    id: 'UI-12', title: 'A learner buys a course in the test checkout after a failed attempt, and finds it in Purchases', requirements: ['FR-PAY-001', 'FR-PAY-002'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Log in; on /courses/python-essentials-1 click Buy for ₹750; simulate a failed payment; buy again with UPI (PhonePe) and pay; open the course page, /purchases and /my-learning.',
+    expected: 'The failed payment shows "did not go through" and enrols nothing; the paid one opens the course (no Preview); the course page says enrolled; Purchases lists the paid order (UPI (PhonePe), receipt) and the failed one.',
+  },
+  {
+    id: 'UI-13', title: 'The test checkout offers card types and banks, can be cancelled, and pays by net banking', requirements: ['FR-PAY-002'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Signed in, open the checkout for C++ Essentials 1 (₹500); choose card, then net banking; cancel; buy again with net banking (HDFC Bank); open /purchases.',
+    expected: 'Card types and at least three banks are offered; Cancel closes the checkout without buying; net banking pays and opens the course; Purchases shows "Net banking (HDFC Bank)".',
+  },
+  {
+    id: 'UI-14', title: 'The cart explains that buying several courses at once is coming, and unbuilt pages show a holding page', requirements: ['FR-PAY-001'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Click the cart in the header; open /instructor, /admin and /certificates/QDM-TEST.',
+    expected: 'The cart says multi-course checkout is coming soon; the other pages load with their heading and a "To build" note (FR-INS, FR-ADM and FR-CRT are not built yet).',
+  },
+  {
+    id: 'UI-15', title: 'The main pages fit a 360 px phone screen without sideways scrolling', requirements: ['NFR-013'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In a 360 x 760 window open /, /courses, /courses/python-essentials-1, /login and /signup.',
+    expected: 'Each page is no wider than the screen.',
   },
 ];
 

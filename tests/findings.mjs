@@ -134,4 +134,30 @@ export const findings = [
       'Refunds (FR-PAY-006) have no request flow yet; until they do, they have to be made in the Razorpay dashboard and the ' +
       'learner’s enrolment removed by hand.',
   },
+  {
+    id: 'F-17', severity: 'Medium', requirements: ['FR-DSC-007', 'FR-DSC-004'],
+    title: 'The home page still shows sample courses with made-up ratings, prices and partners',
+    detail:
+      'Found in the browser journeys (UI-01 screenshots). The home page\u2019s Trending courses and other sections come from ' +
+      'apps/web/src/content/home.ts, which says it is SAMPLE CONTENT: courses that are not in the catalog, invented ' +
+      'instructors, ratings such as 4.7 (12,480), struck-through list prices and Bestseller badges, and "Partner 1" to ' +
+      '"Partner 6" in the band above the footer. The course pages deliberately show "No ratings yet" (WEB-10), so the two ' +
+      'disagree. Before launch, fill these sections from the catalog API (FR-DSC-007) and remove the invented ratings and partners.',
+  },
+  {
+    id: 'F-18', severity: 'Low', requirements: ['NFR-013', 'FR-ACC-001'],
+    title: 'On phones the header has no Log in link',
+    detail:
+      'Found in UI-15. Below 640 px the header shows search, cart and Sign up, but hides Log in (site-header.tsx: "hidden ' +
+      'sm:inline-flex"), and there is no menu that offers it. A returning learner on a phone has to open Sign up and follow ' +
+      '"Already have an account? Log in". Showing Log in (or an account icon) on small screens would remove the detour.',
+  },
+  {
+    id: 'F-19', severity: 'Info', requirements: ['NFR-011'],
+    title: 'The browser journeys ran against the development servers',
+    detail:
+      'The screenshots come from `npm run dev`, so they show Next.js\u2019s development badge (the "N" in the bottom-left ' +
+      'corner), and pages are compiled on first visit, so timings are not representative. Run the journeys against a ' +
+      'production build (next build && next start) before release to check speed (NFR-007) and the final look.',
+  },
 ];

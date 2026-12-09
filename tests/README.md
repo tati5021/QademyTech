@@ -10,7 +10,7 @@ From the repository root:
 | Command | What it does | Needs |
 | --- | --- | --- |
 | `npm test` | Unit tests (also run by CI on every push) | Nothing |
-| `npm run test:e2e` | API and web tests against the running stack | `npm run infra:up`, `npm run dev`, `DATABASE_URL` in `.env` |
+| `npm run test:e2e` | API, web page and browser tests against the running stack | `npm run infra:up`, `npm run dev`, `DATABASE_URL` in `.env`, Google Chrome |
 | `npm run test:report` | All tests, then the reports below | The stack, and Python 3 for the Word report |
 
 `test:report` writes:
@@ -19,6 +19,8 @@ From the repository root:
 - `docs/testing/Test_Cases.md`: every test case with steps, expected result and latest result
 - `docs/testing/Qademy_Test_Report.docx`: the same report in Word, styled like the Developer Manual
 - `docs/testing/results/test-results.json`: the raw results everything else is built from
+- `docs/testing/screenshots/<test id>/`: a screenshot of every step of each browser journey, and
+  `docs/testing/results/browser-evidence.json`: each journey's steps and the addresses it visited
 
 ## How it fits together
 
@@ -28,6 +30,8 @@ From the repository root:
 | `test-cases.mjs` | The test case catalog: ID, title, requirements, level, type, steps, expected result |
 | `unit/*.test.mjs` | Unit tests for shared code (password rules, hashing, helpers) |
 | `e2e/*.test.mjs` | API and web tests, run in file-name order (they share the seeded test account) |
+| `e2e/8-browser-journeys.test.mjs` | Journeys through the web app in Chrome (suite UI): sign-up, log-in, reset, catalog, search, preview, enrolment, the player and quizzes, checkout, and a phone-sized screen |
+| `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |
 | `findings.mjs` | Reviewed observations that are not test failures (gaps against the FRD, risks) |
 | `scripts/run.mjs` | Runs the tests with Node's built-in test runner, records results by test case ID, writes the reports |
@@ -59,4 +63,6 @@ but only part of it is built, **Fail** when any of its cases fail, and **Not tes
   `npm run import:courses -w @qademy/db` to restore the prices.
 - Payment tests (`e2e/7-payments.test.mjs`) buy a course through the local test checkout, which the API uses when no
   Razorpay keys are set; with keys set, the cases that need it are skipped. Clean-up deletes the test accounts' orders.
+- Browser journeys use the Chrome installed on the machine (`TEST_BROWSER_CHANNEL=msedge` for Edge; `TEST_HEADED=1` to watch).
+  They run with their own `tb-` accounts, make C Essentials 1 free while they run, and buy two courses in the test checkout.
 - Instead of waiting out time limits (code expiry, the 60-second resend wait), tests move timestamps back in the database.

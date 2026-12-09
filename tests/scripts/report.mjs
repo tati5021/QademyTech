@@ -70,7 +70,7 @@ function testReport(data) {
     table(
       ['Item', 'Value'],
       [
-        ['Scope', { unit: 'Unit tests only', e2e: 'API and web tests', all: 'Unit, API and web tests' }[run.scope]],
+        ['Scope', { unit: 'Unit tests only', e2e: 'API, web page and browser tests', all: 'Unit, API, web page and browser tests' }[run.scope]],
         ['Run', `${fmtDate(run.started)}, ${(run.durationMs / 1000).toFixed(1)} s`],
         ['Code', `${run.branch} @ ${run.commit}${run.uncommittedChanges ? ' (with uncommitted changes)' : ''}`],
         ['Environment', `Node ${run.node} on ${run.platform}`],
@@ -139,7 +139,52 @@ function testReport(data) {
     ),
     '',
   );
+  out.push(...browserJourneys(data));
   return out.join('\n');
+}
+
+/** Section 8: each browser journey with its requirements, result, the addresses it went through and every step's screenshot. */
+function browserJourneys(data) {
+  const journeys = data.testCases.filter((c) => c.level === 'Browser');
+  if (!journeys.length) return [];
+  const reqById = new Map(data.requirements.map((r) => [r.id, r]));
+  const out = ['## 8. Browser journeys: steps, addresses and screenshots', ''];
+  const shots = journeys.reduce((n, c) => n + (c.evidence?.steps.filter((s) => s.screenshot).length ?? 0), 0);
+  out.push(
+    `${journeys.length} journeys were run in Chrome against the web app, the way a learner uses it. Every step was checked and ` +
+      `photographed: ${shots} screenshots in [screenshots/](screenshots/). Desktop journeys use a 1366 x 860 window; UI-15 uses a 360 x 760 phone screen.`,
+    '',
+  );
+  out.push(
+    table(
+      ['Test ID', 'Journey', 'Requirements', 'Steps', 'Result'],
+      journeys.map((c) => [c.id, c.title, c.requirements.join(', '), c.evidence?.steps.length ?? 0, STATUS_LABEL[c.result.status]]),
+    ),
+    '',
+  );
+  for (const c of journeys) {
+    const e = c.evidence;
+    out.push(`### ${c.id} ${c.title}`, '');
+    out.push(
+      table(
+        ['Field', 'Value'],
+        [
+          ['Requirements', c.requirements.map((id) => `${id}: ${reqById.get(id)?.text ?? ''}`).join('<br>')],
+          ['Result', `${STATUS_LABEL[c.result.status]} (${(c.result.durationMs / 1000).toFixed(1)} s)${c.result.error ? `: ${c.result.error}` : ''}`],
+          ['Expected', c.expected],
+          ['Addresses visited', e ? e.paths.map((p) => `\`${p}\``).join(' → ') : 'Not run'],
+          ['Window', e?.viewport ?? '-'],
+          ['Failed requests', e?.failedRequests?.length ? e.failedRequests.join('; ') : 'None'],
+          ['Browser console errors', e?.consoleErrors?.length ? e.consoleErrors.join('; ') : 'None'],
+        ],
+      ),
+      '',
+    );
+    if (!e) continue;
+    out.push(table(['Step', 'What was done and seen', 'Address'], e.steps.map((st) => [st.n, st.action, `\`${st.path}\``])), '');
+    for (const st of e.steps.filter((x) => x.screenshot)) out.push(`**${c.id} step ${st.n}.** ${st.action}`, '', `![${c.id} step ${st.n}](${st.screenshot})`, '');
+  }
+  return out;
 }
 
 function testCasesDoc(data) {
@@ -166,6 +211,12 @@ function testCasesDoc(data) {
             ['Expected', c.expected],
             ['Latest result', `${STATUS_LABEL[c.result.status]} (${c.result.durationMs} ms)${c.result.error ? `: ${c.result.error}` : ''}`],
             ['Automated in', c.result.file ? `tests/${c.result.file}` : '-'],
+            ...(c.evidence
+              ? [
+                  ['Addresses visited', c.evidence.paths.map((p) => `\`${p}\``).join(' → ')],
+                  ['Evidence', `${c.evidence.steps.length} steps, each with a screenshot: [Test_Report.md](Test_Report.md#${c.id.toLowerCase()}-${c.title.toLowerCase().replace(/[^a-z0-9 -]/g, '').replace(/ /g, '-')})`],
+                ]
+              : []),
           ],
         ),
         '',

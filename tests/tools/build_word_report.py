@@ -4,7 +4,8 @@ Build the Word test report (docs/testing/Qademy_Test_Report.docx) from the lates
     npm run test:report            runs the tests, then this script
     python tests/tools/build_word_report.py
 
-Input:  docs/testing/results/test-results.json (written by tests/scripts/run.mjs --report)
+Input:  docs/testing/results/test-results.json (written by tests/scripts/run.mjs --report), and the browser journeys'
+        screenshots in docs/testing/screenshots/
 Styles: Qademy_Developer_Manual.docx, so both documents look the same (styles, theme, numbering, footer).
 On Windows with Microsoft Word installed, Word then fills in the contents page numbers; elsewhere the
 contents fill in when the reader updates the field (right-click > Update Field).
@@ -146,6 +147,56 @@ def table(headers, rows, widths):
     return ''.join(out) + para('', after=120)
 
 
+MEDIA = []  # (zip name, file path, relationship id) of the pictures placed in the document
+SHOTS_ROOT = os.path.join(ROOT, 'docs', 'testing')
+EMU_PER_TWIP = 635
+
+
+def jpeg_size(path):
+    """Width and height of a JPEG, read from its start-of-frame marker (standard library only)."""
+    with open(path, 'rb') as f:
+        data = f.read()
+    i = 2
+    while i < len(data):
+        if data[i] != 0xFF:
+            i += 1
+            continue
+        marker = data[i + 1]
+        length = int.from_bytes(data[i + 2:i + 4], 'big')
+        if marker in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(data[i + 7:i + 9], 'big'), int.from_bytes(data[i + 5:i + 7], 'big')
+        i += 2 + length
+    raise ValueError(f'Not a JPEG: {path}')
+
+
+def picture(rel_path, max_width=TEXT_WIDTH, max_height=11500):
+    """A centred picture (a screenshot under docs/testing), scaled to fit max_width x max_height twips."""
+    path = os.path.join(SHOTS_ROOT, rel_path)
+    if not os.path.exists(path):
+        return p(f'(Screenshot missing: `{rel_path}`)')
+    w, h = jpeg_size(path)
+    scale = min(max_width / w, max_height / h)
+    cx, cy = int(w * scale * EMU_PER_TWIP), int(h * scale * EMU_PER_TWIP)
+    n = len(MEDIA) + 1
+    rid = f'rIdShot{n}'
+    MEDIA.append((f'word/media/shot{n}.jpg', path, rid))
+    pid = 1000 + n
+    a = 'http://schemas.openxmlformats.org/drawingml/2006/main'
+    pic = 'http://schemas.openxmlformats.org/drawingml/2006/picture'
+    drawing = (
+        f'<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{cx}" cy="{cy}"/>'
+        f'<wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="{pid}" name="Screenshot {n}"/>'
+        f'<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="{a}" noChangeAspect="1"/></wp:cNvGraphicFramePr>'
+        f'<a:graphic xmlns:a="{a}"><a:graphicData uri="{pic}"><pic:pic xmlns:pic="{pic}">'
+        f'<pic:nvPicPr><pic:cNvPr id="{pid}" name="shot{n}.jpg"/><pic:cNvPicPr/></pic:nvPicPr>'
+        f'<pic:blipFill><a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+        f'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
+        f'<a:ln w="6350"><a:solidFill><a:srgbClr val="{BORDER}"/></a:solidFill></a:ln></pic:spPr>'
+        '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'
+    )
+    return para(drawing, align='center', after=240)
+
+
 NB_HYPHEN = '‑'
 
 
@@ -211,14 +262,18 @@ def build_body(d):
     # 1 Introduction
     body.append(h1('1. Introduction'))
     body.append(p('This report gives the results of the Qademy test bed: automated test cases, each mapped to the requirements in the '
-                  'Functional Requirements Document (FRD) it verifies. It covers what is built so far, which is mainly accounts: '
-                  'sign-up with email verification, log-in, sessions, log-out and password reset, plus the pages that use them.'))
+                  'Functional Requirements Document (FRD) it verifies. It covers what is built so far: accounts (sign-up with email '
+                  'verification, log-in, sessions and password reset), the course catalog and course pages, enrolment and the course '
+                  'player with progress and quizzes, and buying a course through the checkout. Besides API and page tests, it drives the '
+                  'site in Chrome the way a learner does, and keeps the address and a screenshot of every step (section 8).'))
     body.append(h2('1.1 Test levels'))
     body.append(table(['Level', 'What it checks', 'Needs'], [
         ['Unit', 'Shared code on its own: the password rules, password hashing and account helpers.', 'Nothing. Runs in CI on every push (`npm test`).'],
         ['API', 'The real API over HTTP. Emails are read from the Mailpit inbox; the database is checked for what the API does not show '
                 '(for example that only hashes are stored) and used to move timestamps instead of waiting for expiry.', 'The local stack: `npm run infra:up` and `npm run dev`.'],
         ['Web', 'Server-rendered pages from the web app, signed out and signed in: content, redirects, header and basic accessibility.', 'The local stack.'],
+        ['Browser', 'Journeys through the web app in Chrome (Playwright): clicking, typing, reading emails and paying in the test checkout, '
+                    'checking each step and keeping its address and a screenshot.', 'The local stack and Google Chrome.'],
     ], [1300, 5338, 3000]))
     body.append(h2('1.2 Environment'))
     env_rows = [['Run', f'{fmt_time(r["started"])}, {r["durationMs"] / 1000:.1f} s'],
@@ -241,6 +296,10 @@ def build_body(d):
                   + (f', and {rc["fail"]} failing' if rc['fail'] else '') +
                   f'. The other {rc["notBuilt"]} requirements are not built yet, so they have no tests (section 6). '
                   f'{len(d["findings"])} findings are listed in section 5; none is a test failure.'))
+    journeys = [x for x in cases if x['level'] == 'Browser']
+    if journeys:
+        shots = sum(len([st for st in (x.get('evidence') or {}).get('steps', []) if st.get('screenshot')]) for x in journeys)
+        body.append(p(f'The {len(journeys)} browser journeys took {shots} screenshots; section 8 shows each step with its address and screenshot.'))
     body.append(h2('2.1 Results by suite'))
     rows = []
     for key, name in d['suites'].items():
@@ -328,11 +387,42 @@ def build_body(d):
             rows.append([f'**{x["id"].replace("-", NB_HYPHEN)}**', what, x['expected'], badge(STATUS_LABEL[res['status']]), f'{res["durationMs"]} ms'])
         body.append(table(['ID', 'Test case, requirements and steps', 'Expected result', 'Result', 'Time'], rows, [1150, 3900, 2900, 888, 800]))
 
+    # 8 Browser journeys
+    journeys = [x for x in cases if x['level'] == 'Browser']
+    if journeys:
+        body.append(h1('8. Browser journeys: steps, addresses and screenshots'))
+        body.append(p('Each journey was run in Google Chrome against the web app, signed out or as a fresh test account, the way a learner '
+                      'uses the site. Every step was checked by the test, and its address and a screenshot were kept. Desktop journeys use '
+                      'a 1366 x 860 window; UI-15 uses a 360 x 760 phone screen. The screenshots are also in `docs/testing/screenshots/`.'))
+        body.append(table(['Test ID', 'Journey', 'Requirements', 'Steps', 'Result'], [
+            [f'**{x["id"].replace("-", NB_HYPHEN)}**', x['title'], ', '.join(x['requirements']), str(len((x.get('evidence') or {}).get('steps', []))),
+             badge(STATUS_LABEL[x['result']['status']])] for x in journeys], [1000, 4638, 2200, 800, 1000]))
+        for i, x in enumerate(journeys, 1):
+            e = x.get('evidence')
+            body.append(h2(f'8.{i} {x["id"]} {x["title"]}'))
+            res = x['result']
+            body.append(table(['Item', 'Detail'], [
+                ['Requirements', [rich(f'**{rid}** {req_by_id[rid]["text"]}', size=18) for rid in x['requirements']]],
+                ['Result', badge(STATUS_LABEL[res['status']])],
+                ['Expected', x['expected']],
+                ['Addresses visited', ' → '.join(f'`{a}`' for a in e['paths']) if e else 'Not run'],
+                ['Failed requests', '; '.join(e.get('failedRequests') or []) or 'None' if e else '-'],
+            ] + ([['Error', f'`{res["error"]}`']] if res.get('error') else []), [2400, 7238]))
+            if not e:
+                continue
+            body.append(table(['Step', 'What was done and seen', 'Address'],
+                              [[str(st['n']), st['action'], f'`{st["path"]}`'] for st in e['steps']], [700, 5438, 3500]))
+            for st in e['steps']:
+                if not st.get('screenshot'):
+                    continue
+                body.append(para(rich(f'**{x["id"]} step {st["n"]}.** {st["action"]}', size=18), keep_next=True, after=60))
+                body.append(picture(st['screenshot']))
+
     # Appendix
     body.append(h1('Appendix A. Running the test bed'))
     body.append(table(['Command (from the repository root)', 'What it does'], [
         ['`npm test`', 'Unit tests only. No services needed; CI runs this on every push.'],
-        ['`npm run test:e2e`', 'API and web tests against the running stack (start it with `npm run infra:up` and `npm run dev`; needs `DATABASE_URL` in `.env`).'],
+        ['`npm run test:e2e`', 'API, web page and browser tests against the running stack (start it with `npm run infra:up` and `npm run dev`; needs `DATABASE_URL` in `.env`, and Google Chrome for the browser journeys).'],
         ['`npm run test:report`', 'All tests, then writes `docs/testing/Test_Report.md`, `Test_Cases.md`, `results/test-results.json` and this Word report.'],
     ], [3200, 6438]))
     body.append(bullets([
@@ -362,7 +452,15 @@ def build_docx(d):
             '<dc:title>Qademy – Test Report</dc:title><dc:creator>Qademy</dc:creator>'
             f'<dcterms:created xsi:type="dcterms:W3CDTF">{now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">{now}</dcterms:modified></cp:coreProperties>')
 
-    replaced = {'word/document.xml': document, 'word/_rels/document.xml.rels': rels, 'word/footer1.xml': footer, 'docProps/core.xml': core}
+    rels = rels.replace('</Relationships>', ''.join(
+        f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="{name[5:]}"/>'
+        for name, _, rid in MEDIA) + '</Relationships>')
+    types = tpl.read('[Content_Types].xml').decode('utf-8')
+    if 'Extension="jpg"' not in types:
+        types = types.replace('<Default Extension="xml"', '<Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="xml"')
+
+    replaced = {'word/document.xml': document, 'word/_rels/document.xml.rels': rels, 'word/footer1.xml': footer, 'docProps/core.xml': core,
+                '[Content_Types].xml': types}
     os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
     tmp = OUTPUT + '.tmp'
     with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as out:
@@ -371,6 +469,8 @@ def build_docx(d):
         for name in names:
             data = replaced.get(name)
             out.writestr(name, data.encode('utf-8') if data is not None else tpl.read(name))
+        for name, path, _ in MEDIA:
+            out.write(path, name, compress_type=zipfile.ZIP_STORED)  # already compressed
     os.replace(tmp, OUTPUT)
 
 

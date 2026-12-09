@@ -1,0 +1,708 @@
+{
+  "UI-01": {
+    "id": "UI-01",
+    "ranAt": "2026-12-09T02:49:49.647Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Open the home page as a visitor: header with search, Log in and Sign up, and the hero",
+        "path": "/",
+        "screenshot": "screenshots/UI-01/01-open-the-home-page-as-a-visitor-header-with-sear.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Hover Explore: the category menu opens",
+        "path": "/",
+        "screenshot": "screenshots/UI-01/02-hover-explore-the-category-menu-opens.jpg"
+      },
+      {
+        "n": 3,
+        "action": "The whole home page: course sections, skills and footer",
+        "path": "/",
+        "screenshot": "screenshots/UI-01/03-the-whole-home-page-course-sections-skills-and-f.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Click Explore: the course catalog opens",
+        "path": "/courses",
+        "screenshot": "screenshots/UI-01/04-click-explore-the-course-catalog-opens.jpg"
+      },
+      {
+        "n": 5,
+        "action": "Click the Qademy logo: back on the home page",
+        "path": "/",
+        "screenshot": "screenshots/UI-01/05-click-the-qademy-logo-back-on-the-home-page.jpg"
+      }
+    ],
+    "paths": [
+      "/",
+      "/courses",
+      "/"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-02": {
+    "id": "UI-02",
+    "ranAt": "2026-12-09T02:49:54.161Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Open the catalog: 17 courses, with Topic and Level filters",
+        "path": "/courses",
+        "screenshot": "screenshots/UI-02/01-open-the-catalog-17-courses-with-topic-and-level.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Filter by the Python subcategory: 10 courses",
+        "path": "/courses?category=programming-languages&sub=python",
+        "screenshot": "screenshots/UI-02/02-filter-by-the-python-subcategory-10-courses.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Add the Beginner level: 3 course(s)",
+        "path": "/courses?category=programming-languages&sub=python&level=BEGINNER",
+        "screenshot": "screenshots/UI-02/03-add-the-beginner-level-3-course-s.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Change the sort order",
+        "path": "/courses?category=programming-languages&sub=python&level=BEGINNER&sort=newest",
+        "screenshot": "screenshots/UI-02/04-change-the-sort-order.jpg"
+      }
+    ],
+    "paths": [
+      "/courses",
+      "/courses?category=programming-languages&sub=python",
+      "/courses?category=programming-languages&sub=python&level=BEGINNER",
+      "/courses?category=programming-languages&sub=python&level=BEGINNER&sort=newest"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-03": {
+    "id": "UI-03",
+    "ranAt": "2026-12-09T02:49:58.448Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Open Python Essentials 1 from the catalog: title, subtitle, price and what the course includes",
+        "path": "/courses/python-essentials-1",
+        "screenshot": "screenshots/UI-03/01-open-python-essentials-1-from-the-catalog-title-.jpg"
+      },
+      {
+        "n": 2,
+        "action": "The whole course page: outcomes, syllabus and requirements",
+        "path": "/courses/python-essentials-1",
+        "screenshot": "screenshots/UI-03/02-the-whole-course-page-outcomes-syllabus-and-requ.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Open an address with no course: the not-found page",
+        "path": "/courses/no-such-course",
+        "screenshot": "screenshots/UI-03/03-open-an-address-with-no-course-the-not-found-pag.jpg"
+      }
+    ],
+    "paths": [
+      "/courses?sub=python",
+      "/courses/python-essentials-1",
+      "/courses/no-such-course"
+    ],
+    "failedRequests": [
+      "404 GET /courses/no-such-course"
+    ],
+    "consoleErrors": []
+  },
+  "UI-04": {
+    "id": "UI-04",
+    "ranAt": "2026-12-09T02:50:03.392Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Type \"python\" in the header search",
+        "path": "/",
+        "screenshot": "screenshots/UI-04/01-type-python-in-the-header-search.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Press Enter: the matching courses are listed",
+        "path": "/courses?q=python",
+        "screenshot": "screenshots/UI-04/02-press-enter-the-matching-courses-are-listed.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Search for a word no course has: a clear \"No courses match\" message",
+        "path": "/courses?q=zzqxv",
+        "screenshot": "screenshots/UI-04/03-search-for-a-word-no-course-has-a-clear-no-cours.jpg"
+      }
+    ],
+    "paths": [
+      "/",
+      "/courses?q=python",
+      "/courses?q=zzqxv"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-05": {
+    "id": "UI-05",
+    "ranAt": "2026-12-09T02:50:08.625Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Click Preview the course: the player opens on the first free page, marked Preview",
+        "path": "/learn/python-essentials-1?page=p1-welcome",
+        "screenshot": "screenshots/UI-05/01-click-preview-the-course-the-player-opens-on-the.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Go to the next page: free preview pages open in full",
+        "path": "/learn/python-essentials-1?page=p1-m1-intro",
+        "screenshot": "screenshots/UI-05/02-go-to-the-next-page-free-preview-pages-open-in-f.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Open a page that is not a preview: it is locked, with the price to unlock the course",
+        "path": "/learn/python-essentials-1?page=p1-m1-interpreter",
+        "screenshot": "screenshots/UI-05/03-open-a-page-that-is-not-a-preview-it-is-locked-w.jpg"
+      }
+    ],
+    "paths": [
+      "/courses/python-essentials-1",
+      "/learn/python-essentials-1",
+      "/learn/python-essentials-1?page=p1-welcome",
+      "/learn/python-essentials-1?page=p1-m1-intro",
+      "/learn/python-essentials-1?page=p1-m1-interpreter"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-06": {
+    "id": "UI-06",
+    "ranAt": "2026-12-09T02:50:16.492Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Open Sign up: step 1 of 4, Account",
+        "path": "/signup",
+        "screenshot": "screenshots/UI-06/01-open-sign-up-step-1-of-4-account.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Enter an email, then a weak password: the rules it breaks are shown",
+        "path": "/signup",
+        "screenshot": "screenshots/UI-06/02-enter-an-email-then-a-weak-password-the-rules-it.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Try to continue with the weak password: it is refused",
+        "path": "/signup",
+        "screenshot": "screenshots/UI-06/03-try-to-continue-with-the-weak-password-it-is-ref.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Enter a valid password and continue: a 6-digit code is emailed (step 2, Verify email)",
+        "path": "/signup",
+        "screenshot": "screenshots/UI-06/04-enter-a-valid-password-and-continue-a-6-digit-co.jpg"
+      },
+      {
+        "n": 5,
+        "action": "Enter a wrong code: it is refused",
+        "path": "/signup",
+        "screenshot": "screenshots/UI-06/05-enter-a-wrong-code-it-is-refused.jpg"
+      },
+      {
+        "n": 6,
+        "action": "Enter the code from the email (Mailpit): email verified, step 3, Personal details",
+        "path": "/signup",
+        "screenshot": "screenshots/UI-06/06-enter-the-code-from-the-email-mailpit-email-veri.jpg"
+      },
+      {
+        "n": 7,
+        "action": "Fill in name and country: step 4, Account notice",
+        "path": "/signup",
+        "screenshot": "screenshots/UI-06/07-fill-in-name-and-country-step-4-account-notice.jpg"
+      },
+      {
+        "n": 8,
+        "action": "Create the account without accepting the Terms of Use: refused",
+        "path": "/signup",
+        "screenshot": "screenshots/UI-06/08-create-the-account-without-accepting-the-terms-o.jpg"
+      },
+      {
+        "n": 9,
+        "action": "Accept the terms and create the account: signed in and taken to My learning",
+        "path": "/my-learning",
+        "screenshot": "screenshots/UI-06/09-accept-the-terms-and-create-the-account-signed-i.jpg"
+      }
+    ],
+    "paths": [
+      "/signup",
+      "/my-learning"
+    ],
+    "failedRequests": [
+      "400 POST http://localhost:4000/api/auth/signup/verify"
+    ],
+    "consoleErrors": []
+  },
+  "UI-07": {
+    "id": "UI-07",
+    "ranAt": "2026-12-09T02:50:24.313Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Open Log in",
+        "path": "/login",
+        "screenshot": "screenshots/UI-07/01-open-log-in.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Enter the email and continue: asked for the password",
+        "path": "/login",
+        "screenshot": "screenshots/UI-07/02-enter-the-email-and-continue-asked-for-the-passw.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Enter a wrong password: refused, still on Log in",
+        "path": "/login",
+        "screenshot": "screenshots/UI-07/03-enter-a-wrong-password-refused-still-on-log-in.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Enter the right password: signed in and taken to My learning",
+        "path": "/my-learning",
+        "screenshot": "screenshots/UI-07/04-enter-the-right-password-signed-in-and-taken-to-.jpg"
+      },
+      {
+        "n": 5,
+        "action": "Open the account menu: name, email, My learning, Purchases and Log out",
+        "path": "/my-learning",
+        "screenshot": "screenshots/UI-07/05-open-the-account-menu-name-email-my-learning-pur.jpg"
+      },
+      {
+        "n": 6,
+        "action": "Log out: the header offers Log in and Sign up again",
+        "path": "/",
+        "screenshot": "screenshots/UI-07/06-log-out-the-header-offers-log-in-and-sign-up-aga.jpg"
+      },
+      {
+        "n": 7,
+        "action": "Open My learning after logging out: sent to Log in",
+        "path": "/login?next=/my-learning",
+        "screenshot": "screenshots/UI-07/07-open-my-learning-after-logging-out-sent-to-log-i.jpg"
+      }
+    ],
+    "paths": [
+      "/login",
+      "/my-learning",
+      "/",
+      "/login?next=/my-learning"
+    ],
+    "failedRequests": [
+      "401 POST http://localhost:4000/api/auth/login"
+    ],
+    "consoleErrors": []
+  },
+  "UI-08": {
+    "id": "UI-08",
+    "ranAt": "2026-12-09T02:50:32.782Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "From Log in, follow \"Forgot password?\"",
+        "path": "/forgot-password",
+        "screenshot": "screenshots/UI-08/01-from-log-in-follow-forgot-password.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Send the reset link: \"Check your email\"",
+        "path": "/forgot-password",
+        "screenshot": "screenshots/UI-08/02-send-the-reset-link-check-your-email.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Open the link from the email: choose a new password",
+        "path": "/reset-password?token=nhZXZhpPKgdnVsAFfsf4ohMl0jX4aiGLACcaXsG8mLM",
+        "screenshot": "screenshots/UI-08/03-open-the-link-from-the-email-choose-a-new-passwo.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Try the current password again: refused, it was used recently",
+        "path": "/reset-password?token=nhZXZhpPKgdnVsAFfsf4ohMl0jX4aiGLACcaXsG8mLM",
+        "screenshot": "screenshots/UI-08/04-try-the-current-password-again-refused-it-was-us.jpg"
+      },
+      {
+        "n": 5,
+        "action": "Save a new password: changed, and signed out everywhere",
+        "path": "/reset-password?token=nhZXZhpPKgdnVsAFfsf4ohMl0jX4aiGLACcaXsG8mLM",
+        "screenshot": "screenshots/UI-08/05-save-a-new-password-changed-and-signed-out-every.jpg"
+      },
+      {
+        "n": 6,
+        "action": "Log in with the new password: it works",
+        "path": "/my-learning",
+        "screenshot": "screenshots/UI-08/06-log-in-with-the-new-password-it-works.jpg"
+      }
+    ],
+    "paths": [
+      "/login",
+      "/forgot-password",
+      "/reset-password?token=nhZXZhpPKgdnVsAFfsf4ohMl0jX4aiGLACcaXsG8mLM",
+      "/login",
+      "/my-learning"
+    ],
+    "failedRequests": [
+      "400 POST http://localhost:4000/api/auth/password/reset"
+    ],
+    "consoleErrors": []
+  },
+  "UI-09": {
+    "id": "UI-09",
+    "ranAt": "2026-12-09T02:50:40.086Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Open Purchases as a visitor: sent to Log in, which will bring them back",
+        "path": "/login?next=/purchases",
+        "screenshot": "screenshots/UI-09/01-open-purchases-as-a-visitor-sent-to-log-in-which.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Log in: back on Purchases, which is empty for a new account",
+        "path": "/purchases",
+        "screenshot": "screenshots/UI-09/02-log-in-back-on-purchases-which-is-empty-for-a-ne.jpg"
+      },
+      {
+        "n": 3,
+        "action": "My learning for a new account: \"Welcome\" and no courses yet",
+        "path": "/my-learning",
+        "screenshot": "screenshots/UI-09/03-my-learning-for-a-new-account-welcome-and-no-cou.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Open Log in while signed in: skipped, taken to My learning",
+        "path": "/my-learning",
+        "screenshot": "screenshots/UI-09/04-open-log-in-while-signed-in-skipped-taken-to-my-.jpg"
+      }
+    ],
+    "paths": [
+      "/login?next=/purchases",
+      "/purchases",
+      "/my-learning"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-10": {
+    "id": "UI-10",
+    "ranAt": "2026-12-09T02:50:47.057Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Open C Essentials 1 (free while the tests run), signed in: Enrol for free",
+        "path": "/courses/c-essentials-1",
+        "screenshot": "screenshots/UI-10/01-open-c-essentials-1-free-while-the-tests-run-sig.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Enrol: the player opens on the first page, with a progress bar",
+        "path": "/learn/c-essentials-1?page=c1-welcome",
+        "screenshot": "screenshots/UI-10/02-enrol-the-player-opens-on-the-first-page-with-a-.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Read four more pages: progress 7%, and the address keeps the page (c1-m1-errors)",
+        "path": "/learn/c-essentials-1?page=c1-m1-errors",
+        "screenshot": "screenshots/UI-10/03-read-four-more-pages-progress-7-and-the-address-.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Reload: the same page opens again",
+        "path": "/learn/c-essentials-1?page=c1-m1-errors",
+        "screenshot": "screenshots/UI-10/04-reload-the-same-page-opens-again.jpg"
+      },
+      {
+        "n": 5,
+        "action": "My learning: \"Welcome back\", the course with its progress and Continue",
+        "path": "/my-learning",
+        "screenshot": "screenshots/UI-10/05-my-learning-welcome-back-the-course-with-its-pro.jpg"
+      },
+      {
+        "n": 6,
+        "action": "Click Continue: the player opens on the last page read",
+        "path": "/learn/c-essentials-1?page=c1-m1-errors",
+        "screenshot": "screenshots/UI-10/06-click-continue-the-player-opens-on-the-last-page.jpg"
+      },
+      {
+        "n": 7,
+        "action": "The course page now shows progress and Continue learning",
+        "path": "/courses/c-essentials-1",
+        "screenshot": "screenshots/UI-10/07-the-course-page-now-shows-progress-and-continue-.jpg"
+      }
+    ],
+    "paths": [
+      "/courses/c-essentials-1",
+      "/learn/c-essentials-1",
+      "/learn/c-essentials-1?page=c1-welcome",
+      "/learn/c-essentials-1?page=c1-m1-languages",
+      "/learn/c-essentials-1?page=c1-m1-compile",
+      "/learn/c-essentials-1?page=c1-m1-first",
+      "/learn/c-essentials-1?page=c1-m1-errors",
+      "/my-learning",
+      "/learn/c-essentials-1?page=c1-m1-errors",
+      "/courses/c-essentials-1"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-11": {
+    "id": "UI-11",
+    "ranAt": "2026-12-09T02:51:07.612Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Open the Module 1 Quiz: 10 questions, 15 minutes, pass mark 70%",
+        "path": "/learn/c-essentials-1?page=c1-m1-quiz",
+        "screenshot": "screenshots/UI-11/01-open-the-module-1-quiz-10-questions-15-minutes-p.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Start the quiz: question 1 of 10",
+        "path": "/learn/c-essentials-1?page=c1-m1-quiz",
+        "screenshot": "screenshots/UI-11/02-start-the-quiz-question-1-of-10.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Choose an answer",
+        "path": "/learn/c-essentials-1?page=c1-m1-quiz",
+        "screenshot": "screenshots/UI-11/03-choose-an-answer.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Submit: \"Not passed yet – 3 of 10 correct\", with Review answers and Try again",
+        "path": "/learn/c-essentials-1?page=c1-m1-quiz",
+        "screenshot": "screenshots/UI-11/04-submit-not-passed-yet-3-of-10-correct-with-revie.jpg"
+      },
+      {
+        "n": 5,
+        "action": "Open the quiz again: the best score is kept (30%)",
+        "path": "/learn/c-essentials-1?page=c1-m1-quiz",
+        "screenshot": "screenshots/UI-11/05-open-the-quiz-again-the-best-score-is-kept-30.jpg"
+      }
+    ],
+    "paths": [
+      "/learn/c-essentials-1?page=c1-m1-quiz"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-12": {
+    "id": "UI-12",
+    "ranAt": "2026-12-09T02:51:19.922Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Signed in, open Python Essentials 1: Buy for ₹750 (test mode, no real payment)",
+        "path": "/courses/python-essentials-1",
+        "screenshot": "screenshots/UI-12/01-signed-in-open-python-essentials-1-buy-for-750-t.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Click Buy: the test checkout opens with the course and ₹750",
+        "path": "/courses/python-essentials-1",
+        "screenshot": "screenshots/UI-12/02-click-buy-the-test-checkout-opens-with-the-cours.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Simulate a failed payment: \"The payment did not go through, and you have not been charged\"",
+        "path": "/courses/python-essentials-1",
+        "screenshot": "screenshots/UI-12/03-simulate-a-failed-payment-the-payment-did-not-go.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Buy again and choose UPI with PhonePe",
+        "path": "/courses/python-essentials-1",
+        "screenshot": "screenshots/UI-12/04-buy-again-and-choose-upi-with-phonepe.jpg"
+      },
+      {
+        "n": 5,
+        "action": "Pay: the course opens in the player, no longer a preview",
+        "path": "/learn/python-essentials-1?page=p1-welcome",
+        "screenshot": "screenshots/UI-12/05-pay-the-course-opens-in-the-player-no-longer-a-p.jpg"
+      },
+      {
+        "n": 6,
+        "action": "The course page now says \"You are enrolled in this course\"",
+        "path": "/courses/python-essentials-1",
+        "screenshot": "screenshots/UI-12/06-the-course-page-now-says-you-are-enrolled-in-thi.jpg"
+      },
+      {
+        "n": 7,
+        "action": "Purchases: the paid order with UPI (PhonePe) and its receipt number, and the failed attempt",
+        "path": "/purchases",
+        "screenshot": "screenshots/UI-12/07-purchases-the-paid-order-with-upi-phonepe-and-it.jpg"
+      },
+      {
+        "n": 8,
+        "action": "My learning lists the bought course",
+        "path": "/my-learning",
+        "screenshot": "screenshots/UI-12/08-my-learning-lists-the-bought-course.jpg"
+      }
+    ],
+    "paths": [
+      "/login",
+      "/my-learning",
+      "/courses/python-essentials-1",
+      "/learn/python-essentials-1",
+      "/learn/python-essentials-1?page=p1-welcome",
+      "/courses/python-essentials-1",
+      "/purchases",
+      "/my-learning"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-13": {
+    "id": "UI-13",
+    "ranAt": "2026-12-09T02:51:33.039Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Open the checkout for C++ Essentials 1 (₹500) and choose a card: credit or debit",
+        "path": "/courses/cpp-essentials-1",
+        "screenshot": "screenshots/UI-13/01-open-the-checkout-for-c-essentials-1-500-and-cho.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Choose net banking: 7 banks to pick from",
+        "path": "/courses/cpp-essentials-1",
+        "screenshot": "screenshots/UI-13/02-choose-net-banking-7-banks-to-pick-from.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Cancel: the checkout closes and nothing is bought",
+        "path": "/courses/cpp-essentials-1",
+        "screenshot": "screenshots/UI-13/03-cancel-the-checkout-closes-and-nothing-is-bought.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Pay with net banking (HDFC Bank): the course opens",
+        "path": "/learn/cpp-essentials-1?page=cpp1-welcome",
+        "screenshot": "screenshots/UI-13/04-pay-with-net-banking-hdfc-bank-the-course-opens.jpg"
+      },
+      {
+        "n": 5,
+        "action": "Purchases shows \"Net banking (HDFC Bank)\"",
+        "path": "/purchases",
+        "screenshot": "screenshots/UI-13/05-purchases-shows-net-banking-hdfc-bank.jpg"
+      }
+    ],
+    "paths": [
+      "/courses/cpp-essentials-1",
+      "/learn/cpp-essentials-1",
+      "/learn/cpp-essentials-1?page=cpp1-welcome",
+      "/purchases"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-14": {
+    "id": "UI-14",
+    "ranAt": "2026-12-09T02:51:39.759Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Open the cart: buying several courses at once is \"coming soon\"; each course is bought from its page",
+        "path": "/cart",
+        "screenshot": "screenshots/UI-14/01-open-the-cart-buying-several-courses-at-once-is-.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Open /instructor: a holding page, still to be built",
+        "path": "/instructor",
+        "screenshot": "screenshots/UI-14/02-open-instructor-a-holding-page-still-to-be-built.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Open /admin: a holding page, still to be built",
+        "path": "/admin",
+        "screenshot": "screenshots/UI-14/03-open-admin-a-holding-page-still-to-be-built.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Open /certificates/QDM-TEST: a holding page, still to be built",
+        "path": "/certificates/QDM-TEST",
+        "screenshot": "screenshots/UI-14/04-open-certificates-qdm-test-a-holding-page-still-.jpg"
+      }
+    ],
+    "paths": [
+      "/",
+      "/cart",
+      "/instructor",
+      "/admin",
+      "/certificates/QDM-TEST"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-15": {
+    "id": "UI-15",
+    "ranAt": "2026-12-09T02:51:46.509Z",
+    "viewport": "360 x 760",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Home page on a 360 px wide phone screen",
+        "path": "/",
+        "screenshot": "screenshots/UI-15/01-home-page-on-a-360-px-wide-phone-screen.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Catalog on a 360 px wide phone screen",
+        "path": "/courses",
+        "screenshot": "screenshots/UI-15/02-catalog-on-a-360-px-wide-phone-screen.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Course page on a 360 px wide phone screen",
+        "path": "/courses/python-essentials-1",
+        "screenshot": "screenshots/UI-15/03-course-page-on-a-360-px-wide-phone-screen.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Log in on a 360 px wide phone screen",
+        "path": "/login",
+        "screenshot": "screenshots/UI-15/04-log-in-on-a-360-px-wide-phone-screen.jpg"
+      },
+      {
+        "n": 5,
+        "action": "Sign up on a 360 px wide phone screen",
+        "path": "/signup",
+        "screenshot": "screenshots/UI-15/05-sign-up-on-a-360-px-wide-phone-screen.jpg"
+      }
+    ],
+    "paths": [
+      "/",
+      "/courses",
+      "/courses/python-essentials-1",
+      "/login",
+      "/signup"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  }
+}
