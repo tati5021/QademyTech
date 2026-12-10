@@ -1,7 +1,7 @@
 {
   "UI-01": {
     "id": "UI-01",
-    "ranAt": "2026-12-09T02:49:49.647Z",
+    "ranAt": "2026-12-10T15:16:10.704Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -45,7 +45,7 @@
   },
   "UI-02": {
     "id": "UI-02",
-    "ranAt": "2026-12-09T02:49:54.161Z",
+    "ranAt": "2026-12-10T15:16:15.056Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -84,7 +84,7 @@
   },
   "UI-03": {
     "id": "UI-03",
-    "ranAt": "2026-12-09T02:49:58.448Z",
+    "ranAt": "2026-12-10T15:16:18.773Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -118,7 +118,7 @@
   },
   "UI-04": {
     "id": "UI-04",
-    "ranAt": "2026-12-09T02:50:03.392Z",
+    "ranAt": "2026-12-10T15:16:23.337Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -150,7 +150,7 @@
   },
   "UI-05": {
     "id": "UI-05",
-    "ranAt": "2026-12-09T02:50:08.625Z",
+    "ranAt": "2026-12-10T15:16:28.621Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -184,7 +184,7 @@
   },
   "UI-06": {
     "id": "UI-06",
-    "ranAt": "2026-12-09T02:50:16.492Z",
+    "ranAt": "2026-12-10T15:16:37.173Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -253,7 +253,7 @@
   },
   "UI-07": {
     "id": "UI-07",
-    "ranAt": "2026-12-09T02:50:24.313Z",
+    "ranAt": "2026-12-10T15:16:44.833Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -312,7 +312,7 @@
   },
   "UI-08": {
     "id": "UI-08",
-    "ranAt": "2026-12-09T02:50:32.782Z",
+    "ranAt": "2026-12-10T15:16:52.715Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -330,19 +330,19 @@
       {
         "n": 3,
         "action": "Open the link from the email: choose a new password",
-        "path": "/reset-password?token=nhZXZhpPKgdnVsAFfsf4ohMl0jX4aiGLACcaXsG8mLM",
+        "path": "/reset-password?token=AffuvaT8GqUqHf0BDDVBP10u5T4TxUJy1qHBwQxhldg",
         "screenshot": "screenshots/UI-08/03-open-the-link-from-the-email-choose-a-new-passwo.jpg"
       },
       {
         "n": 4,
         "action": "Try the current password again: refused, it was used recently",
-        "path": "/reset-password?token=nhZXZhpPKgdnVsAFfsf4ohMl0jX4aiGLACcaXsG8mLM",
+        "path": "/reset-password?token=AffuvaT8GqUqHf0BDDVBP10u5T4TxUJy1qHBwQxhldg",
         "screenshot": "screenshots/UI-08/04-try-the-current-password-again-refused-it-was-us.jpg"
       },
       {
         "n": 5,
         "action": "Save a new password: changed, and signed out everywhere",
-        "path": "/reset-password?token=nhZXZhpPKgdnVsAFfsf4ohMl0jX4aiGLACcaXsG8mLM",
+        "path": "/reset-password?token=AffuvaT8GqUqHf0BDDVBP10u5T4TxUJy1qHBwQxhldg",
         "screenshot": "screenshots/UI-08/05-save-a-new-password-changed-and-signed-out-every.jpg"
       },
       {
@@ -355,7 +355,7 @@
     "paths": [
       "/login",
       "/forgot-password",
-      "/reset-password?token=nhZXZhpPKgdnVsAFfsf4ohMl0jX4aiGLACcaXsG8mLM",
+      "/reset-password?token=AffuvaT8GqUqHf0BDDVBP10u5T4TxUJy1qHBwQxhldg",
       "/login",
       "/my-learning"
     ],
@@ -366,7 +366,7 @@
   },
   "UI-09": {
     "id": "UI-09",
-    "ranAt": "2026-12-09T02:50:40.086Z",
+    "ranAt": "2026-12-10T15:16:59.652Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -404,7 +404,7 @@
   },
   "UI-10": {
     "id": "UI-10",
-    "ranAt": "2026-12-09T02:50:47.057Z",
+    "ranAt": "2026-12-10T15:17:05.993Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -467,7 +467,7 @@
   },
   "UI-11": {
     "id": "UI-11",
-    "ranAt": "2026-12-09T02:51:07.612Z",
+    "ranAt": "2026-12-10T15:17:25.807Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -490,15 +490,15 @@
       },
       {
         "n": 4,
-        "action": "Submit: \"Not passed yet – 3 of 10 correct\", with Review answers and Try again",
+        "action": "Submit: \"Not passed yet – 2 of 10 correct\", with Review answers and Try again",
         "path": "/learn/c-essentials-1?page=c1-m1-quiz",
-        "screenshot": "screenshots/UI-11/04-submit-not-passed-yet-3-of-10-correct-with-revie.jpg"
+        "screenshot": "screenshots/UI-11/04-submit-not-passed-yet-2-of-10-correct-with-revie.jpg"
       },
       {
         "n": 5,
-        "action": "Open the quiz again: the best score is kept (30%)",
+        "action": "Open the quiz again: the best score is kept (20%)",
         "path": "/learn/c-essentials-1?page=c1-m1-quiz",
-        "screenshot": "screenshots/UI-11/05-open-the-quiz-again-the-best-score-is-kept-30.jpg"
+        "screenshot": "screenshots/UI-11/05-open-the-quiz-again-the-best-score-is-kept-20.jpg"
       }
     ],
     "paths": [
@@ -509,7 +509,7 @@
   },
   "UI-12": {
     "id": "UI-12",
-    "ranAt": "2026-12-09T02:51:19.922Z",
+    "ranAt": "2026-12-10T15:17:37.937Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -576,7 +576,7 @@
   },
   "UI-13": {
     "id": "UI-13",
-    "ranAt": "2026-12-09T02:51:33.039Z",
+    "ranAt": "2026-12-10T15:17:49.997Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -621,7 +621,7 @@
   },
   "UI-14": {
     "id": "UI-14",
-    "ranAt": "2026-12-09T02:51:39.759Z",
+    "ranAt": "2026-12-10T15:17:56.085Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -632,15 +632,15 @@
       },
       {
         "n": 2,
-        "action": "Open /instructor: a holding page, still to be built",
-        "path": "/instructor",
-        "screenshot": "screenshots/UI-14/02-open-instructor-a-holding-page-still-to-be-built.jpg"
+        "action": "Open /instructor as a guest: the log-in page, which returns there afterwards",
+        "path": "/login?next=/instructor",
+        "screenshot": "screenshots/UI-14/02-open-instructor-as-a-guest-the-log-in-page-which.jpg"
       },
       {
         "n": 3,
-        "action": "Open /admin: a holding page, still to be built",
-        "path": "/admin",
-        "screenshot": "screenshots/UI-14/03-open-admin-a-holding-page-still-to-be-built.jpg"
+        "action": "Open /admin as a guest: the log-in page, which returns there afterwards",
+        "path": "/login?next=/admin",
+        "screenshot": "screenshots/UI-14/03-open-admin-as-a-guest-the-log-in-page-which-retu.jpg"
       },
       {
         "n": 4,
@@ -652,8 +652,8 @@
     "paths": [
       "/",
       "/cart",
-      "/instructor",
-      "/admin",
+      "/login?next=/instructor",
+      "/login?next=/admin",
       "/certificates/QDM-TEST"
     ],
     "failedRequests": [],
@@ -661,7 +661,7 @@
   },
   "UI-15": {
     "id": "UI-15",
-    "ranAt": "2026-12-09T02:51:46.509Z",
+    "ranAt": "2026-12-10T15:18:03.246Z",
     "viewport": "360 x 760",
     "steps": [
       {

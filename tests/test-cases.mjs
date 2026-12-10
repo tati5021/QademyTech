@@ -15,12 +15,15 @@ export const suites = {
   'UT-HSH': 'Password hashing (unit)',
   'UT-USR': 'Shared account helpers (unit)',
   'UT-PAY': 'Payment signatures and checkout choice (unit)',
+  'UT-LES': 'Lesson Markdown (unit)',
+  'UT-BLD': 'Course builder rules (unit)',
   'API-SUP': 'Sign-up and email verification (API)',
   'API-LOG': 'Log-in, sessions and log-out (API)',
   'API-PWR': 'Forgot and reset password (API)',
   'API-CAT': 'Course catalog and course pages (API)',
   'API-LRN': 'Enrolment, course player and progress (API)',
   'API-PAY': 'Checkout, payments and purchases (API)',
+  'API-INS': 'Course builder and course review (API)',
   WEB: 'Web pages (server-rendered)',
   UI: 'Browser journeys in Chrome (with screenshots)',
 };
@@ -97,6 +100,55 @@ export const testCases = [
     expected: 'False each time, without throwing.',
   },
 
+  // ------------------------------------------------------------------ course builder rules (packages/shared course-builder.ts)
+  {
+    id: 'UT-BLD-01', title: 'A course title becomes a clean web address', requirements: ['FR-INS-005'],
+    level: 'Unit', type: 'Positive',
+    steps: 'slugify titles with symbols, "C++", accents, extra spaces and dashes, nothing usable, and 200 characters; check good and bad addresses against SLUG.',
+    expected: 'Lowercase words joined by single dashes ("C++" becomes "cpp", accents are dropped); at most 80 characters and never ending in a dash; capitals, double dashes, spaces and underscores are not valid addresses.',
+  },
+  {
+    id: 'UT-BLD-02', title: 'A new course starts with one module, one lesson and one reading page, each with its own id', requirements: ['FR-INS-002'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Call emptyContent twice; check the shape and ids; pass the result through parseDraftContent.',
+    expected: 'One module with one lesson and one text page; every id is 6 to 24 lowercase letters or digits and none repeats; the save checks accept it unchanged.',
+  },
+  {
+    id: 'UT-BLD-03', title: 'Saving keeps reading, code, lab and quiz pages and drops anything the builder does not use', requirements: ['FR-INS-002', 'FR-INS-004', 'FR-INS-007', 'NFR-004'],
+    level: 'Unit', type: 'Positive',
+    steps: 'parseDraftContent on a curriculum with one page of each kind, a locked module, a YouTube link with spaces, solutions on text and code pages, an unknown quiz kind, repeated answers and extra fields.',
+    expected: 'Each kind keeps only its own fields (a solution only on labs); only locked: true is kept; the video link is trimmed; YouTube, youtu.be and Vimeo links are accepted; a quiz is "Quiz" unless it says "Test"; answers are de-duplicated and sorted; extra fields are dropped.',
+  },
+  {
+    id: 'UT-BLD-04', title: 'Malformed curricula are refused with a message naming the problem', requirements: ['FR-INS-002', 'FR-INS-004', 'FR-INS-007', 'NFR-004'],
+    level: 'Unit', type: 'Negative',
+    steps: 'parseDraftContent on: no object, modules not a list, a bad id, a missing title, an id used twice, an unknown page kind, a video link to another site, a file name with "../", a time limit of 0, a pass mark of 101, an answer that is not a choice, and a title that is not text.',
+    expected: 'Each is refused with a message that says which item is wrong and why.',
+  },
+  {
+    id: 'UT-BLD-05', title: 'A course cannot grow past the limits on modules, lessons, pages, text, code and choices', requirements: ['FR-INS-002', 'FR-INS-007'],
+    level: 'Unit', type: 'Negative',
+    steps: 'parseDraftContent on 61 modules, 61 lessons in a module, 61 pages in a lesson, 1508 pages in all, 100,001 characters of text, a 121-character title, 50,001 characters of code and 9 quiz choices; then on exactly 60 pages.',
+    expected: 'Every case over a limit is refused with the limit in the message; exactly 60 pages in a lesson is accepted.',
+  },
+  {
+    id: 'UT-BLD-06', title: 'A course with missing details lists everything still to do before it can be submitted', requirements: ['FR-INS-005', 'FR-INS-006'],
+    level: 'Unit', type: 'Negative',
+    steps: 'draftProblems on a finished course; then on one with a blank title, a bad address, no subtitle, a 10-character description, one outcome and one page.',
+    expected: 'Nothing for the finished course; exactly six problems for the other: title, web address, subtitle, 50-character description, two outcomes, three pages.',
+  },
+  {
+    id: 'UT-BLD-07', title: 'Unfinished pages and quizzes are named, and problems in a locked module say to unlock it', requirements: ['FR-INS-002', 'FR-INS-004', 'FR-INS-006', 'FR-INS-007'],
+    level: 'Unit', type: 'Negative',
+    steps: 'draftProblems on: an empty reading page, a video-only page, a code page without code, a lab without a solution, a quiz with no questions and one with an empty question, an empty choice and no answer; a course with code pages and no code language; problems inside a locked module.',
+    expected: 'Each problem names the module, lesson and page; a video-only page is not empty; both code pages are flagged when there is no code language; every problem in the locked module ends with "unlock it first".',
+  },
+  {
+    id: 'UT-BLD-08', title: 'Instructors build courses; admins, super admins and content moderators review them, finance and support do not', requirements: ['FR-ADM-011', 'FR-INS-006'],
+    level: 'Unit', type: 'Security',
+    steps: 'canTeach and canReview for learners, instructors and admins with no admin role, SUPER_ADMIN, CONTENT_MODERATOR, FINANCE and SUPPORT.',
+    expected: 'Only the instructor role can teach; only the admin role with no admin role, SUPER_ADMIN or CONTENT_MODERATOR can review.',
+  },
   // ------------------------------------------------------------------ shared helpers
   {
     id: 'UT-LES-01', title: 'Lesson text is shown safely: raw HTML is escaped and only safe links are kept', requirements: ['FR-INS-004', 'NFR-004'],
@@ -796,6 +848,85 @@ export const testCases = [
     level: 'API', type: 'Positive',
     steps: 'POST /studio/courses/:slug/edit twice; change a page and try to change the address; check the player; submit and approve; check the player and the folder again.',
     expected: "One new draft (opened again the second time) with the course's address unchanged; learners see the old page until approval and the new one after, with the same lecture rows.",
+  },
+  {
+    id: 'API-INS-08', title: 'Course details are checked on every save: address, price, level, language, free pages and category', requirements: ['FR-INS-005', 'FR-INS-010'],
+    level: 'API', type: 'Negative',
+    steps: 'PUT /studio/drafts/:id with an address with capitals, a price of -1 and one over ₹1,00,000, the level EXPERT, the code language RUBY, 51 free pages, 21 outcomes and a top-level category; then a free course (price 0).',
+    expected: 'Each bad value is refused (400) and the draft is unchanged; price 0 is saved, so the course is free.',
+  },
+  {
+    id: 'API-INS-09', title: 'New drafts get a unique web address, and an empty title becomes "Untitled course"', requirements: ['FR-INS-005', 'FR-INS-006'],
+    level: 'API', type: 'Positive',
+    steps: 'POST /studio/drafts twice with the same title, once with a blank title and once with a 121-character title.',
+    expected: 'The second draft gets the address with "-2"; the blank title is saved as "Untitled course"; the long title is refused (400).',
+  },
+  {
+    id: 'API-INS-10', title: 'Instructors delete their own drafts, but not a course in review, a published version or another person\'s draft', requirements: ['FR-INS-006'],
+    level: 'API', type: 'Negative',
+    steps: 'DELETE /studio/drafts/:id for a draft in review, an approved version, a draft as the moderator, and the instructor\'s own draft; read it again.',
+    expected: 'In review and approved are refused (409); the moderator is refused (403); the own draft is deleted and then not found (404).',
+  },
+  {
+    id: 'API-INS-11', title: 'Submitting tells the reviewers, and sending back or approving tells the instructor', requirements: ['FR-INS-006', 'FR-ADM-004'],
+    level: 'API', type: 'Positive',
+    steps: 'After the submit, reject and approve of API-INS-03 to API-INS-06, read the notifications of the moderator and the instructor.',
+    expected: 'The moderator has "waiting for review" linking to /admin/review/<draft>; the instructor has "needs changes" with the reviewer\'s note and "is published" linking to the course page.',
+  },
+  {
+    id: 'API-INS-12', title: 'A course is reviewed once: reviewed, unsubmitted and unknown drafts cannot be decided again, and every decision is logged', requirements: ['FR-ADM-004', 'FR-ADM-012'],
+    level: 'API', type: 'Negative',
+    steps: 'Approve and reject the approved draft; approve an unsubmitted draft and an unknown id; read the decided queue and the audit log.',
+    expected: 'A reviewed draft is refused (409); unsubmitted and unknown drafts are not found (404); the decided queue lists the approved course; the rejection is in the audit log with its note.',
+  },
+  {
+    id: 'API-INS-13', title: 'Nobody can approve their own course', requirements: ['FR-ADM-004', 'FR-ADM-011'],
+    level: 'API', type: 'Security',
+    steps: 'Give the moderator the instructor role for the test; as the moderator, build and submit a course, then approve and reject it.',
+    expected: 'Both are refused (403, "Another reviewer must review your own course") and the course stays in review.',
+  },
+  {
+    id: 'API-INS-14', title: 'Only the author of a published course can start editing it', requirements: ['FR-INS-009'],
+    level: 'API', type: 'Negative',
+    steps: 'POST /studio/courses/:slug/edit for an imported course of another instructor, an unknown address, a malformed address, and as a learner.',
+    expected: 'Another instructor\'s course, an unknown and a malformed address are not found (404); a learner is refused (403).',
+  },
+  {
+    id: 'API-INS-15', title: 'Draft previews are private, never cached, and cannot read files outside the preview', requirements: ['FR-INS-006', 'FR-ADM-004', 'NFR-004'],
+    level: 'API', type: 'Security',
+    steps: 'GET the preview of a new draft as its author, as a guest and as the moderator; check its headers; ask for ../ paths.',
+    expected: 'The author gets the player with no-store and noindex headers; a guest is refused (401) and the moderator gets 404 before it is submitted; ../ paths are refused.',
+  },
+  {
+    id: 'API-INS-16', title: 'An approved change can move the course to another subcategory and make it free', requirements: ['FR-INS-009', 'FR-INS-010', 'FR-ADM-002', 'FR-ADM-004', 'FR-ADM-012'],
+    level: 'API', type: 'Positive',
+    steps: 'Start another edit of the published course, set the price to 0 and submit; the moderator adds a second subcategory and approves the change into it; check the folders, the catalog and the audit log.',
+    expected: 'The course moves to <category>/<new subcategory>/<slug>/ and the old folder is removed; the catalog shows it free in the new subcategory; the audit log has an approve-update with the old and new folders.',
+  },
+  {
+    id: 'API-INS-17', title: "The instructor's list shows each course once, newest version first, and the builder offers the two-level categories", requirements: ['FR-INS-005', 'FR-INS-006'],
+    level: 'API', type: 'Positive',
+    steps: 'GET /studio/drafts as the instructor and the moderator; GET /studio/categories.',
+    expected: 'The instructor sees the published course once, as its newest version, with status, page count and category; nothing of anyone else\'s; the moderator is refused (403); the categories list Programming languages with its subcategories and the test category with its two.',
+  },
+  // ------------------------------------------------------------------ instructor and review pages (apps/web)
+  {
+    id: 'WEB-19', title: 'The instructor dashboard lists an instructor\'s courses and explains teaching to other learners', requirements: ['FR-INS-006', 'FR-ADM-011'],
+    level: 'Web', type: 'Positive',
+    steps: 'Open /instructor as the instructor and as a learner.',
+    expected: 'The instructor sees "My courses" with the test course, its status and its category; the learner sees "Teach on Qademy" and that their account is not an instructor account.',
+  },
+  {
+    id: 'WEB-20', title: 'The course builder opens only for the course\'s author', requirements: ['FR-INS-002', 'FR-INS-006'],
+    level: 'Web', type: 'Security',
+    steps: 'Open /instructor/courses/<draft> as the author, a learner, a guest, and for an unknown id.',
+    expected: 'The author gets the builder (200) with the course title; a learner is sent to /instructor; a guest to log in and back; an unknown id is not found (404).',
+  },
+  {
+    id: 'WEB-21', title: 'The review queue is only for reviewers, and shows the courses waiting and decided', requirements: ['FR-ADM-004', 'FR-ADM-011'],
+    level: 'Web', type: 'Security',
+    steps: 'Open /admin/review as the moderator and the instructor; open /admin/review/<draft> for an unsubmitted draft.',
+    expected: 'The moderator sees "Course review" with the decided test course; the instructor is sent to /admin; an unsubmitted draft is not found (404).',
   },
 ];
 

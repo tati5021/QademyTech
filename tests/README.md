@@ -17,6 +17,8 @@ From the repository root:
 
 - `docs/testing/Test_Report.md`: summary, results by suite, requirement coverage, findings, untested requirements
 - `docs/testing/Test_Cases.md`: every test case with steps, expected result and latest result
+- `docs/testing/Course_Builder_Traceability.md`: the course builder and review requirements (FR-INS, FR-ADM) mapped
+  to their test cases and back, with a coverage grid
 - `docs/testing/Qademy_Test_Report.docx`: the same report in Word, styled like the Developer Manual
 - `docs/testing/results/test-results.json`: the raw results everything else is built from
 - `docs/testing/screenshots/<test id>/`: a screenshot of every step of each browser journey, and
@@ -28,9 +30,10 @@ From the repository root:
 | --- | --- |
 | `requirements.json` | All 121 FRD requirements (105 functional, 16 non-functional), extracted from FRD 1.0, each with a build status: implemented, partial or not-started |
 | `test-cases.mjs` | The test case catalog: ID, title, requirements, level, type, steps, expected result |
-| `unit/*.test.mjs` | Unit tests for shared code (password rules, hashing, helpers) |
+| `unit/*.test.mjs` | Unit tests for shared code (password rules, hashing, helpers, lesson Markdown, course builder rules) |
 | `e2e/*.test.mjs` | API and web tests, run in file-name order (they share the seeded test account) |
 | `e2e/8-browser-journeys.test.mjs` | Journeys through the web app in Chrome (suite UI): sign-up, log-in, reset, catalog, search, preview, enrolment, the player and quizzes, checkout, and a phone-sized screen |
+| `e2e/9-course-builder.test.mjs` | The course builder and review (suite API-INS, and WEB-19 to WEB-21): build, submit, send back, approve into a category folder, edit, move, and who may do each |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |
 | `findings.mjs` | Reviewed observations that are not test failures (gaps against the FRD, risks) |
@@ -65,4 +68,7 @@ but only part of it is built, **Fail** when any of its cases fail, and **Not tes
   Razorpay keys are set; with keys set, the cases that need it are skipped. Clean-up deletes the test accounts' orders.
 - Browser journeys use the Chrome installed on the machine (`TEST_BROWSER_CHANNEL=msedge` for Edge; `TEST_HEADED=1` to watch).
   They run with their own `tb-` accounts, make C Essentials 1 free while they run, and buy two courses in the test checkout.
+- Course builder tests (`e2e/9-course-builder.test.mjs`) use the seeded test instructor and moderator. Everything they
+  create is named `tb-…` (drafts, course, categories) and is deleted afterwards, with the folders published into
+  `COURSES_DIR` and the draft previews. API-INS-13 gives the moderator the instructor role for the test and takes it back.
 - Instead of waiting out time limits (code expiry, the 60-second resend wait), tests move timestamps back in the database.
