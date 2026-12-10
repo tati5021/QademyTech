@@ -1,12 +1,12 @@
 {
   "run": {
     "scope": "all",
-    "started": "2026-12-09T02:49:05.173Z",
-    "finished": "2026-12-09T02:51:55.080Z",
-    "durationMs": 169907,
+    "started": "2026-12-10T15:15:25.775Z",
+    "finished": "2026-12-10T15:18:20.161Z",
+    "durationMs": 174386,
     "node": "v26.13.1",
     "platform": "Windows_NT 10.0.26300 (x64)",
-    "commit": "ed525de",
+    "commit": "d4d0eee",
     "branch": "main",
     "uncommittedChanges": true,
     "targets": {
@@ -15,18 +15,18 @@
       "mailpit": "http://localhost:8025"
     },
     "counts": {
-      "total": 116,
-      "pass": 116,
+      "total": 146,
+      "pass": 146,
       "fail": 0,
       "skip": 0
     },
     "requirementCounts": {
       "total": 121,
-      "tested": 24,
-      "pass": 6,
-      "partial": 18,
+      "tested": 36,
+      "pass": 7,
+      "partial": 29,
       "fail": 0,
-      "notBuilt": 95
+      "notBuilt": 84
     }
   },
   "requirementsSource": {
@@ -38,12 +38,15 @@
     "UT-HSH": "Password hashing (unit)",
     "UT-USR": "Shared account helpers (unit)",
     "UT-PAY": "Payment signatures and checkout choice (unit)",
+    "UT-LES": "Lesson Markdown (unit)",
+    "UT-BLD": "Course builder rules (unit)",
     "API-SUP": "Sign-up and email verification (API)",
     "API-LOG": "Log-in, sessions and log-out (API)",
     "API-PWR": "Forgot and reset password (API)",
     "API-CAT": "Course catalog and course pages (API)",
     "API-LRN": "Enrolment, course player and progress (API)",
     "API-PAY": "Checkout, payments and purchases (API)",
+    "API-INS": "Course builder and course review (API)",
     "WEB": "Web pages (server-rendered)",
     "UI": "Browser journeys in Chrome (with screenshots)"
   },
@@ -158,7 +161,7 @@
       "result": {
         "id": "UT-PWD-06",
         "status": "pass",
-        "durationMs": 1,
+        "durationMs": 0,
         "file": "unit/password-policy.test.mjs"
       }
     },
@@ -177,7 +180,7 @@
       "result": {
         "id": "UT-PWD-07",
         "status": "pass",
-        "durationMs": 1,
+        "durationMs": 0,
         "file": "unit/password-policy.test.mjs"
       }
     },
@@ -195,7 +198,7 @@
       "result": {
         "id": "UT-HSH-01",
         "status": "pass",
-        "durationMs": 66,
+        "durationMs": 79,
         "file": "unit/password-hash.test.mjs"
       }
     },
@@ -213,7 +216,7 @@
       "result": {
         "id": "UT-HSH-02",
         "status": "pass",
-        "durationMs": 163,
+        "durationMs": 177,
         "file": "unit/password-hash.test.mjs"
       }
     },
@@ -232,7 +235,7 @@
       "result": {
         "id": "UT-HSH-03",
         "status": "pass",
-        "durationMs": 245,
+        "durationMs": 263,
         "file": "unit/password-hash.test.mjs"
       }
     },
@@ -250,8 +253,201 @@
       "result": {
         "id": "UT-HSH-04",
         "status": "pass",
-        "durationMs": 96,
+        "durationMs": 98,
         "file": "unit/password-hash.test.mjs"
+      }
+    },
+    {
+      "id": "UT-BLD-01",
+      "title": "A course title becomes a clean web address",
+      "requirements": [
+        "FR-INS-005"
+      ],
+      "level": "Unit",
+      "type": "Positive",
+      "steps": "slugify titles with symbols, \"C++\", accents, extra spaces and dashes, nothing usable, and 200 characters; check good and bad addresses against SLUG.",
+      "expected": "Lowercase words joined by single dashes (\"C++\" becomes \"cpp\", accents are dropped); at most 80 characters and never ending in a dash; capitals, double dashes, spaces and underscores are not valid addresses.",
+      "suite": "UT-BLD",
+      "result": {
+        "id": "UT-BLD-01",
+        "status": "pass",
+        "durationMs": 1,
+        "file": "unit/course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "UT-BLD-02",
+      "title": "A new course starts with one module, one lesson and one reading page, each with its own id",
+      "requirements": [
+        "FR-INS-002"
+      ],
+      "level": "Unit",
+      "type": "Positive",
+      "steps": "Call emptyContent twice; check the shape and ids; pass the result through parseDraftContent.",
+      "expected": "One module with one lesson and one text page; every id is 6 to 24 lowercase letters or digits and none repeats; the save checks accept it unchanged.",
+      "suite": "UT-BLD",
+      "result": {
+        "id": "UT-BLD-02",
+        "status": "pass",
+        "durationMs": 1,
+        "file": "unit/course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "UT-BLD-03",
+      "title": "Saving keeps reading, code, lab and quiz pages and drops anything the builder does not use",
+      "requirements": [
+        "FR-INS-002",
+        "FR-INS-004",
+        "FR-INS-007",
+        "NFR-004"
+      ],
+      "level": "Unit",
+      "type": "Positive",
+      "steps": "parseDraftContent on a curriculum with one page of each kind, a locked module, a YouTube link with spaces, solutions on text and code pages, an unknown quiz kind, repeated answers and extra fields.",
+      "expected": "Each kind keeps only its own fields (a solution only on labs); only locked: true is kept; the video link is trimmed; YouTube, youtu.be and Vimeo links are accepted; a quiz is \"Quiz\" unless it says \"Test\"; answers are de-duplicated and sorted; extra fields are dropped.",
+      "suite": "UT-BLD",
+      "result": {
+        "id": "UT-BLD-03",
+        "status": "pass",
+        "durationMs": 1,
+        "file": "unit/course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "UT-BLD-04",
+      "title": "Malformed curricula are refused with a message naming the problem",
+      "requirements": [
+        "FR-INS-002",
+        "FR-INS-004",
+        "FR-INS-007",
+        "NFR-004"
+      ],
+      "level": "Unit",
+      "type": "Negative",
+      "steps": "parseDraftContent on: no object, modules not a list, a bad id, a missing title, an id used twice, an unknown page kind, a video link to another site, a file name with \"../\", a time limit of 0, a pass mark of 101, an answer that is not a choice, and a title that is not text.",
+      "expected": "Each is refused with a message that says which item is wrong and why.",
+      "suite": "UT-BLD",
+      "result": {
+        "id": "UT-BLD-04",
+        "status": "pass",
+        "durationMs": 1,
+        "file": "unit/course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "UT-BLD-05",
+      "title": "A course cannot grow past the limits on modules, lessons, pages, text, code and choices",
+      "requirements": [
+        "FR-INS-002",
+        "FR-INS-007"
+      ],
+      "level": "Unit",
+      "type": "Negative",
+      "steps": "parseDraftContent on 61 modules, 61 lessons in a module, 61 pages in a lesson, 1508 pages in all, 100,001 characters of text, a 121-character title, 50,001 characters of code and 9 quiz choices; then on exactly 60 pages.",
+      "expected": "Every case over a limit is refused with the limit in the message; exactly 60 pages in a lesson is accepted.",
+      "suite": "UT-BLD",
+      "result": {
+        "id": "UT-BLD-05",
+        "status": "pass",
+        "durationMs": 3,
+        "file": "unit/course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "UT-BLD-06",
+      "title": "A course with missing details lists everything still to do before it can be submitted",
+      "requirements": [
+        "FR-INS-005",
+        "FR-INS-006"
+      ],
+      "level": "Unit",
+      "type": "Negative",
+      "steps": "draftProblems on a finished course; then on one with a blank title, a bad address, no subtitle, a 10-character description, one outcome and one page.",
+      "expected": "Nothing for the finished course; exactly six problems for the other: title, web address, subtitle, 50-character description, two outcomes, three pages.",
+      "suite": "UT-BLD",
+      "result": {
+        "id": "UT-BLD-06",
+        "status": "pass",
+        "durationMs": 1,
+        "file": "unit/course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "UT-BLD-07",
+      "title": "Unfinished pages and quizzes are named, and problems in a locked module say to unlock it",
+      "requirements": [
+        "FR-INS-002",
+        "FR-INS-004",
+        "FR-INS-006",
+        "FR-INS-007"
+      ],
+      "level": "Unit",
+      "type": "Negative",
+      "steps": "draftProblems on: an empty reading page, a video-only page, a code page without code, a lab without a solution, a quiz with no questions and one with an empty question, an empty choice and no answer; a course with code pages and no code language; problems inside a locked module.",
+      "expected": "Each problem names the module, lesson and page; a video-only page is not empty; both code pages are flagged when there is no code language; every problem in the locked module ends with \"unlock it first\".",
+      "suite": "UT-BLD",
+      "result": {
+        "id": "UT-BLD-07",
+        "status": "pass",
+        "durationMs": 1,
+        "file": "unit/course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "UT-BLD-08",
+      "title": "Instructors build courses; admins, super admins and content moderators review them, finance and support do not",
+      "requirements": [
+        "FR-ADM-011",
+        "FR-INS-006"
+      ],
+      "level": "Unit",
+      "type": "Security",
+      "steps": "canTeach and canReview for learners, instructors and admins with no admin role, SUPER_ADMIN, CONTENT_MODERATOR, FINANCE and SUPPORT.",
+      "expected": "Only the instructor role can teach; only the admin role with no admin role, SUPER_ADMIN or CONTENT_MODERATOR can review.",
+      "suite": "UT-BLD",
+      "result": {
+        "id": "UT-BLD-08",
+        "status": "pass",
+        "durationMs": 0,
+        "file": "unit/course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "UT-LES-01",
+      "title": "Lesson text is shown safely: raw HTML is escaped and only safe links are kept",
+      "requirements": [
+        "FR-INS-004",
+        "NFR-004"
+      ],
+      "level": "Unit",
+      "type": "Security",
+      "steps": "Render lesson Markdown with a <script> tag, a javascript: link and an https link; a tip box, an output block and ++underline++.",
+      "expected": "The script is shown as text, the javascript: link is dropped, the https link opens in a new tab; the tip box, output block and underline become the player's HTML.",
+      "suite": "UT-LES",
+      "result": {
+        "id": "UT-LES-01",
+        "status": "pass",
+        "durationMs": 48,
+        "file": "unit/lesson-markdown.test.mjs"
+      }
+    },
+    {
+      "id": "UT-LES-02",
+      "title": "Lesson text supports superscript (x^2^) and subscript (H~2~O)",
+      "requirements": [
+        "FR-INS-004"
+      ],
+      "level": "Unit",
+      "type": "Positive",
+      "steps": "Render x^2^, H~2~O, a superscript with spaces, subscript inside bold, ~~strikethrough~~, a lone ^ or ~, and ^ inside code.",
+      "expected": "<sup> and <sub> where marked; ~~text~~ stays strikethrough; lone marks, marks next to a space and code are unchanged.",
+      "suite": "UT-LES",
+      "result": {
+        "id": "UT-LES-02",
+        "status": "pass",
+        "durationMs": 6,
+        "file": "unit/lesson-markdown.test.mjs"
       }
     },
     {
@@ -287,7 +483,7 @@
       "result": {
         "id": "UT-USR-02",
         "status": "pass",
-        "durationMs": 1,
+        "durationMs": 0,
         "file": "unit/account-helpers.test.mjs"
       }
     },
@@ -308,7 +504,7 @@
       "result": {
         "id": "API-SUP-01",
         "status": "pass",
-        "durationMs": 863,
+        "durationMs": 662,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -327,7 +523,7 @@
       "result": {
         "id": "API-SUP-02",
         "status": "pass",
-        "durationMs": 371,
+        "durationMs": 376,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -346,7 +542,7 @@
       "result": {
         "id": "API-SUP-03",
         "status": "pass",
-        "durationMs": 48,
+        "durationMs": 43,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -365,7 +561,7 @@
       "result": {
         "id": "API-SUP-04",
         "status": "pass",
-        "durationMs": 138,
+        "durationMs": 111,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -383,7 +579,7 @@
       "result": {
         "id": "API-SUP-05",
         "status": "pass",
-        "durationMs": 12,
+        "durationMs": 9,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -401,7 +597,7 @@
       "result": {
         "id": "API-SUP-06",
         "status": "pass",
-        "durationMs": 372,
+        "durationMs": 362,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -420,7 +616,7 @@
       "result": {
         "id": "API-SUP-07",
         "status": "pass",
-        "durationMs": 414,
+        "durationMs": 407,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -438,7 +634,7 @@
       "result": {
         "id": "API-SUP-08",
         "status": "pass",
-        "durationMs": 380,
+        "durationMs": 381,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -456,7 +652,7 @@
       "result": {
         "id": "API-SUP-09",
         "status": "pass",
-        "durationMs": 765,
+        "durationMs": 758,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -474,7 +670,7 @@
       "result": {
         "id": "API-SUP-10",
         "status": "pass",
-        "durationMs": 379,
+        "durationMs": 378,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -492,7 +688,7 @@
       "result": {
         "id": "API-SUP-11",
         "status": "pass",
-        "durationMs": 388,
+        "durationMs": 381,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -511,7 +707,7 @@
       "result": {
         "id": "API-SUP-12",
         "status": "pass",
-        "durationMs": 379,
+        "durationMs": 382,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -530,7 +726,7 @@
       "result": {
         "id": "API-SUP-13",
         "status": "pass",
-        "durationMs": 6,
+        "durationMs": 7,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -548,7 +744,7 @@
       "result": {
         "id": "API-SUP-14",
         "status": "pass",
-        "durationMs": 382,
+        "durationMs": 375,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -569,7 +765,7 @@
       "result": {
         "id": "API-SUP-15",
         "status": "pass",
-        "durationMs": 548,
+        "durationMs": 499,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -588,7 +784,7 @@
       "result": {
         "id": "API-SUP-16",
         "status": "pass",
-        "durationMs": 10,
+        "durationMs": 8,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -606,7 +802,7 @@
       "result": {
         "id": "API-LOG-01",
         "status": "pass",
-        "durationMs": 1607,
+        "durationMs": 1437,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -624,7 +820,7 @@
       "result": {
         "id": "API-LOG-02",
         "status": "pass",
-        "durationMs": 132,
+        "durationMs": 50,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -643,7 +839,7 @@
       "result": {
         "id": "API-LOG-03",
         "status": "pass",
-        "durationMs": 326,
+        "durationMs": 157,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -661,7 +857,7 @@
       "result": {
         "id": "API-LOG-04",
         "status": "pass",
-        "durationMs": 822,
+        "durationMs": 347,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -679,7 +875,7 @@
       "result": {
         "id": "API-LOG-05",
         "status": "pass",
-        "durationMs": 575,
+        "durationMs": 316,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -697,7 +893,7 @@
       "result": {
         "id": "API-LOG-06",
         "status": "pass",
-        "durationMs": 8,
+        "durationMs": 5,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -716,7 +912,7 @@
       "result": {
         "id": "API-LOG-07",
         "status": "pass",
-        "durationMs": 8,
+        "durationMs": 4,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -734,7 +930,7 @@
       "result": {
         "id": "API-LOG-08",
         "status": "pass",
-        "durationMs": 320,
+        "durationMs": 252,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -752,7 +948,7 @@
       "result": {
         "id": "API-LOG-09",
         "status": "pass",
-        "durationMs": 155,
+        "durationMs": 95,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -771,7 +967,7 @@
       "result": {
         "id": "API-LOG-10",
         "status": "pass",
-        "durationMs": 144,
+        "durationMs": 67,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -790,7 +986,7 @@
       "result": {
         "id": "API-PWR-01",
         "status": "pass",
-        "durationMs": 5939,
+        "durationMs": 5851,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -809,7 +1005,7 @@
       "result": {
         "id": "API-PWR-02",
         "status": "pass",
-        "durationMs": 572,
+        "durationMs": 579,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -828,7 +1024,7 @@
       "result": {
         "id": "API-PWR-03",
         "status": "pass",
-        "durationMs": 3016,
+        "durationMs": 3029,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -846,7 +1042,7 @@
       "result": {
         "id": "API-PWR-04",
         "status": "pass",
-        "durationMs": 13,
+        "durationMs": 17,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -864,7 +1060,7 @@
       "result": {
         "id": "API-PWR-05",
         "status": "pass",
-        "durationMs": 13,
+        "durationMs": 14,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -882,7 +1078,7 @@
       "result": {
         "id": "API-PWR-06",
         "status": "pass",
-        "durationMs": 11,
+        "durationMs": 12,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -900,7 +1096,7 @@
       "result": {
         "id": "API-PWR-07",
         "status": "pass",
-        "durationMs": 762,
+        "durationMs": 434,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -918,7 +1114,7 @@
       "result": {
         "id": "API-PWR-08",
         "status": "pass",
-        "durationMs": 65,
+        "durationMs": 47,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -937,7 +1133,7 @@
       "result": {
         "id": "API-PWR-09",
         "status": "pass",
-        "durationMs": 398,
+        "durationMs": 381,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -957,7 +1153,7 @@
       "result": {
         "id": "API-PWR-10",
         "status": "pass",
-        "durationMs": 965,
+        "durationMs": 736,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -976,7 +1172,7 @@
       "result": {
         "id": "API-PWR-11",
         "status": "pass",
-        "durationMs": 15,
+        "durationMs": 16,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -994,7 +1190,7 @@
       "result": {
         "id": "API-PWR-12",
         "status": "pass",
-        "durationMs": 246,
+        "durationMs": 165,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1013,7 +1209,7 @@
       "result": {
         "id": "WEB-01",
         "status": "pass",
-        "durationMs": 1261,
+        "durationMs": 904,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1031,7 +1227,7 @@
       "result": {
         "id": "WEB-02",
         "status": "pass",
-        "durationMs": 507,
+        "durationMs": 270,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1051,7 +1247,7 @@
       "result": {
         "id": "WEB-03",
         "status": "pass",
-        "durationMs": 304,
+        "durationMs": 346,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1070,7 +1266,7 @@
       "result": {
         "id": "WEB-04",
         "status": "pass",
-        "durationMs": 82,
+        "durationMs": 109,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1088,7 +1284,7 @@
       "result": {
         "id": "WEB-05",
         "status": "pass",
-        "durationMs": 157,
+        "durationMs": 95,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1106,7 +1302,7 @@
       "result": {
         "id": "WEB-06",
         "status": "pass",
-        "durationMs": 462,
+        "durationMs": 391,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1124,7 +1320,7 @@
       "result": {
         "id": "WEB-07",
         "status": "pass",
-        "durationMs": 235,
+        "durationMs": 254,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1142,7 +1338,7 @@
       "result": {
         "id": "WEB-08",
         "status": "pass",
-        "durationMs": 541,
+        "durationMs": 525,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1160,7 +1356,7 @@
       "result": {
         "id": "API-CAT-01",
         "status": "pass",
-        "durationMs": 462,
+        "durationMs": 652,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1178,7 +1374,7 @@
       "result": {
         "id": "API-CAT-02",
         "status": "pass",
-        "durationMs": 47,
+        "durationMs": 104,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1197,7 +1393,7 @@
       "result": {
         "id": "API-CAT-03",
         "status": "pass",
-        "durationMs": 65,
+        "durationMs": 117,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1216,7 +1412,7 @@
       "result": {
         "id": "API-CAT-04",
         "status": "pass",
-        "durationMs": 27,
+        "durationMs": 62,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1234,7 +1430,7 @@
       "result": {
         "id": "API-CAT-05",
         "status": "pass",
-        "durationMs": 11,
+        "durationMs": 22,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1252,7 +1448,7 @@
       "result": {
         "id": "API-CAT-06",
         "status": "pass",
-        "durationMs": 192,
+        "durationMs": 323,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1270,7 +1466,7 @@
       "result": {
         "id": "API-CAT-07",
         "status": "pass",
-        "durationMs": 8,
+        "durationMs": 19,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1288,7 +1484,7 @@
       "result": {
         "id": "API-CAT-08",
         "status": "pass",
-        "durationMs": 402,
+        "durationMs": 630,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1306,7 +1502,7 @@
       "result": {
         "id": "WEB-09",
         "status": "pass",
-        "durationMs": 748,
+        "durationMs": 345,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1324,7 +1520,7 @@
       "result": {
         "id": "WEB-10",
         "status": "pass",
-        "durationMs": 527,
+        "durationMs": 1570,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1342,7 +1538,7 @@
       "result": {
         "id": "WEB-11",
         "status": "pass",
-        "durationMs": 182,
+        "durationMs": 208,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1360,7 +1556,7 @@
       "result": {
         "id": "WEB-12",
         "status": "pass",
-        "durationMs": 455,
+        "durationMs": 487,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1378,7 +1574,7 @@
       "result": {
         "id": "API-LRN-01",
         "status": "pass",
-        "durationMs": 1028,
+        "durationMs": 1258,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1396,7 +1592,7 @@
       "result": {
         "id": "API-LRN-02",
         "status": "pass",
-        "durationMs": 35,
+        "durationMs": 166,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1415,7 +1611,7 @@
       "result": {
         "id": "API-LRN-03",
         "status": "pass",
-        "durationMs": 81,
+        "durationMs": 103,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1433,7 +1629,7 @@
       "result": {
         "id": "API-LRN-04",
         "status": "pass",
-        "durationMs": 97,
+        "durationMs": 103,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1452,7 +1648,7 @@
       "result": {
         "id": "API-LRN-05",
         "status": "pass",
-        "durationMs": 29,
+        "durationMs": 38,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1471,7 +1667,7 @@
       "result": {
         "id": "API-LRN-06",
         "status": "pass",
-        "durationMs": 74,
+        "durationMs": 104,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1490,7 +1686,7 @@
       "result": {
         "id": "API-LRN-07",
         "status": "pass",
-        "durationMs": 116,
+        "durationMs": 142,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1508,7 +1704,7 @@
       "result": {
         "id": "API-LRN-08",
         "status": "pass",
-        "durationMs": 81,
+        "durationMs": 109,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1527,7 +1723,7 @@
       "result": {
         "id": "API-LRN-09",
         "status": "pass",
-        "durationMs": 44,
+        "durationMs": 84,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1545,7 +1741,7 @@
       "result": {
         "id": "API-LRN-10",
         "status": "pass",
-        "durationMs": 118,
+        "durationMs": 167,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1564,7 +1760,7 @@
       "result": {
         "id": "API-LRN-11",
         "status": "pass",
-        "durationMs": 19,
+        "durationMs": 26,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1582,7 +1778,7 @@
       "result": {
         "id": "API-LRN-12",
         "status": "pass",
-        "durationMs": 118,
+        "durationMs": 119,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1600,7 +1796,7 @@
       "result": {
         "id": "WEB-13",
         "status": "pass",
-        "durationMs": 1191,
+        "durationMs": 1189,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1619,7 +1815,7 @@
       "result": {
         "id": "WEB-14",
         "status": "pass",
-        "durationMs": 742,
+        "durationMs": 828,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1637,7 +1833,7 @@
       "result": {
         "id": "WEB-15",
         "status": "pass",
-        "durationMs": 478,
+        "durationMs": 1680,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1656,7 +1852,7 @@
       "result": {
         "id": "WEB-16",
         "status": "pass",
-        "durationMs": 286,
+        "durationMs": 268,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1674,7 +1870,7 @@
       "result": {
         "id": "UT-PAY-01",
         "status": "pass",
-        "durationMs": 3,
+        "durationMs": 2,
         "file": "unit/payments.test.mjs"
       }
     },
@@ -1711,7 +1907,7 @@
       "result": {
         "id": "UT-PAY-03",
         "status": "pass",
-        "durationMs": 1,
+        "durationMs": 2,
         "file": "unit/payments.test.mjs"
       }
     },
@@ -1729,7 +1925,7 @@
       "result": {
         "id": "API-PAY-01",
         "status": "pass",
-        "durationMs": 1517,
+        "durationMs": 1625,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -1748,7 +1944,7 @@
       "result": {
         "id": "API-PAY-02",
         "status": "pass",
-        "durationMs": 72,
+        "durationMs": 63,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -1766,7 +1962,7 @@
       "result": {
         "id": "API-PAY-03",
         "status": "pass",
-        "durationMs": 45,
+        "durationMs": 38,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -1786,7 +1982,7 @@
       "result": {
         "id": "API-PAY-04",
         "status": "pass",
-        "durationMs": 126,
+        "durationMs": 396,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -1804,7 +2000,7 @@
       "result": {
         "id": "API-PAY-05",
         "status": "pass",
-        "durationMs": 1583,
+        "durationMs": 1571,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -1822,7 +2018,7 @@
       "result": {
         "id": "API-PAY-06",
         "status": "pass",
-        "durationMs": 70,
+        "durationMs": 63,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -1840,7 +2036,7 @@
       "result": {
         "id": "API-PAY-07",
         "status": "pass",
-        "durationMs": 23,
+        "durationMs": 20,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -1877,7 +2073,7 @@
       "result": {
         "id": "API-PAY-09",
         "status": "pass",
-        "durationMs": 210,
+        "durationMs": 195,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -1895,7 +2091,7 @@
       "result": {
         "id": "WEB-17",
         "status": "pass",
-        "durationMs": 1961,
+        "durationMs": 985,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -1913,7 +2109,7 @@
       "result": {
         "id": "WEB-18",
         "status": "pass",
-        "durationMs": 358,
+        "durationMs": 202,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -1932,12 +2128,12 @@
       "result": {
         "id": "UI-01",
         "status": "pass",
-        "durationMs": 5781,
+        "durationMs": 5414,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-01",
-        "ranAt": "2026-12-09T02:49:49.647Z",
+        "ranAt": "2026-12-10T15:16:10.704Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -1995,12 +2191,12 @@
       "result": {
         "id": "UI-02",
         "status": "pass",
-        "durationMs": 4286,
+        "durationMs": 3718,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-02",
-        "ranAt": "2026-12-09T02:49:54.161Z",
+        "ranAt": "2026-12-10T15:16:15.056Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2052,12 +2248,12 @@
       "result": {
         "id": "UI-03",
         "status": "pass",
-        "durationMs": 4946,
+        "durationMs": 4574,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-03",
-        "ranAt": "2026-12-09T02:49:58.448Z",
+        "ranAt": "2026-12-10T15:16:18.773Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2104,12 +2300,12 @@
       "result": {
         "id": "UI-04",
         "status": "pass",
-        "durationMs": 5237,
+        "durationMs": 5208,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-04",
-        "ranAt": "2026-12-09T02:50:03.392Z",
+        "ranAt": "2026-12-10T15:16:23.337Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2155,12 +2351,12 @@
       "result": {
         "id": "UI-05",
         "status": "pass",
-        "durationMs": 7863,
+        "durationMs": 8526,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-05",
-        "ranAt": "2026-12-09T02:50:08.625Z",
+        "ranAt": "2026-12-10T15:16:28.621Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2208,12 +2404,12 @@
       "result": {
         "id": "UI-06",
         "status": "pass",
-        "durationMs": 7815,
+        "durationMs": 7751,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-06",
-        "ranAt": "2026-12-09T02:50:16.492Z",
+        "ranAt": "2026-12-10T15:16:37.173Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2295,12 +2491,12 @@
       "result": {
         "id": "UI-07",
         "status": "pass",
-        "durationMs": 8478,
+        "durationMs": 7875,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-07",
-        "ranAt": "2026-12-09T02:50:24.313Z",
+        "ranAt": "2026-12-10T15:16:44.833Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2372,12 +2568,12 @@
       "result": {
         "id": "UI-08",
         "status": "pass",
-        "durationMs": 7299,
+        "durationMs": 6936,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-08",
-        "ranAt": "2026-12-09T02:50:32.782Z",
+        "ranAt": "2026-12-10T15:16:52.715Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2395,19 +2591,19 @@
           {
             "n": 3,
             "action": "Open the link from the email: choose a new password",
-            "path": "/reset-password?token=nhZXZhpPKgdnVsAFfsf4ohMl0jX4aiGLACcaXsG8mLM",
+            "path": "/reset-password?token=AffuvaT8GqUqHf0BDDVBP10u5T4TxUJy1qHBwQxhldg",
             "screenshot": "screenshots/UI-08/03-open-the-link-from-the-email-choose-a-new-passwo.jpg"
           },
           {
             "n": 4,
             "action": "Try the current password again: refused, it was used recently",
-            "path": "/reset-password?token=nhZXZhpPKgdnVsAFfsf4ohMl0jX4aiGLACcaXsG8mLM",
+            "path": "/reset-password?token=AffuvaT8GqUqHf0BDDVBP10u5T4TxUJy1qHBwQxhldg",
             "screenshot": "screenshots/UI-08/04-try-the-current-password-again-refused-it-was-us.jpg"
           },
           {
             "n": 5,
             "action": "Save a new password: changed, and signed out everywhere",
-            "path": "/reset-password?token=nhZXZhpPKgdnVsAFfsf4ohMl0jX4aiGLACcaXsG8mLM",
+            "path": "/reset-password?token=AffuvaT8GqUqHf0BDDVBP10u5T4TxUJy1qHBwQxhldg",
             "screenshot": "screenshots/UI-08/05-save-a-new-password-changed-and-signed-out-every.jpg"
           },
           {
@@ -2420,7 +2616,7 @@
         "paths": [
           "/login",
           "/forgot-password",
-          "/reset-password?token=nhZXZhpPKgdnVsAFfsf4ohMl0jX4aiGLACcaXsG8mLM",
+          "/reset-password?token=AffuvaT8GqUqHf0BDDVBP10u5T4TxUJy1qHBwQxhldg",
           "/login",
           "/my-learning"
         ],
@@ -2445,12 +2641,12 @@
       "result": {
         "id": "UI-09",
         "status": "pass",
-        "durationMs": 6961,
+        "durationMs": 6333,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-09",
-        "ranAt": "2026-12-09T02:50:40.086Z",
+        "ranAt": "2026-12-10T15:16:59.652Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2504,12 +2700,12 @@
       "result": {
         "id": "UI-10",
         "status": "pass",
-        "durationMs": 20554,
+        "durationMs": 19823,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-10",
-        "ranAt": "2026-12-09T02:50:47.057Z",
+        "ranAt": "2026-12-10T15:17:05.993Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2585,12 +2781,12 @@
       "result": {
         "id": "UI-11",
         "status": "pass",
-        "durationMs": 12306,
+        "durationMs": 12132,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-11",
-        "ranAt": "2026-12-09T02:51:07.612Z",
+        "ranAt": "2026-12-10T15:17:25.807Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2613,15 +2809,15 @@
           },
           {
             "n": 4,
-            "action": "Submit: \"Not passed yet – 3 of 10 correct\", with Review answers and Try again",
+            "action": "Submit: \"Not passed yet – 2 of 10 correct\", with Review answers and Try again",
             "path": "/learn/c-essentials-1?page=c1-m1-quiz",
-            "screenshot": "screenshots/UI-11/04-submit-not-passed-yet-3-of-10-correct-with-revie.jpg"
+            "screenshot": "screenshots/UI-11/04-submit-not-passed-yet-2-of-10-correct-with-revie.jpg"
           },
           {
             "n": 5,
-            "action": "Open the quiz again: the best score is kept (30%)",
+            "action": "Open the quiz again: the best score is kept (20%)",
             "path": "/learn/c-essentials-1?page=c1-m1-quiz",
-            "screenshot": "screenshots/UI-11/05-open-the-quiz-again-the-best-score-is-kept-30.jpg"
+            "screenshot": "screenshots/UI-11/05-open-the-quiz-again-the-best-score-is-kept-20.jpg"
           }
         ],
         "paths": [
@@ -2646,12 +2842,12 @@
       "result": {
         "id": "UI-12",
         "status": "pass",
-        "durationMs": 12574,
+        "durationMs": 11629,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-12",
-        "ranAt": "2026-12-09T02:51:19.922Z",
+        "ranAt": "2026-12-10T15:17:37.937Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2731,12 +2927,12 @@
       "result": {
         "id": "UI-13",
         "status": "pass",
-        "durationMs": 7275,
+        "durationMs": 6512,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-13",
-        "ranAt": "2026-12-09T02:51:33.039Z",
+        "ranAt": "2026-12-10T15:17:49.997Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2782,24 +2978,24 @@
     },
     {
       "id": "UI-14",
-      "title": "The cart explains that buying several courses at once is coming, and unbuilt pages show a holding page",
+      "title": "The cart explains that buying several courses at once is coming, staff pages ask a guest to log in, and unbuilt pages show a holding page",
       "requirements": [
         "FR-PAY-001"
       ],
       "level": "Browser",
       "type": "Positive",
-      "steps": "Click the cart in the header; open /instructor, /admin and /certificates/QDM-TEST.",
-      "expected": "The cart says multi-course checkout is coming soon; the other pages load with their heading and a \"To build\" note (FR-INS, FR-ADM and FR-CRT are not built yet).",
+      "steps": "Click the cart in the header; as a guest open /instructor and /admin; open /certificates/QDM-TEST.",
+      "expected": "The cart says multi-course checkout is coming soon; /instructor and /admin send a guest to the log-in page and back afterwards; the certificate page loads with its heading and a \"To build\" note (FR-CRT is not built yet).",
       "suite": "UI",
       "result": {
         "id": "UI-14",
         "status": "pass",
-        "durationMs": 6748,
+        "durationMs": 7173,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-14",
-        "ranAt": "2026-12-09T02:51:39.759Z",
+        "ranAt": "2026-12-10T15:17:56.085Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2810,15 +3006,15 @@
           },
           {
             "n": 2,
-            "action": "Open /instructor: a holding page, still to be built",
-            "path": "/instructor",
-            "screenshot": "screenshots/UI-14/02-open-instructor-a-holding-page-still-to-be-built.jpg"
+            "action": "Open /instructor as a guest: the log-in page, which returns there afterwards",
+            "path": "/login?next=/instructor",
+            "screenshot": "screenshots/UI-14/02-open-instructor-as-a-guest-the-log-in-page-which.jpg"
           },
           {
             "n": 3,
-            "action": "Open /admin: a holding page, still to be built",
-            "path": "/admin",
-            "screenshot": "screenshots/UI-14/03-open-admin-a-holding-page-still-to-be-built.jpg"
+            "action": "Open /admin as a guest: the log-in page, which returns there afterwards",
+            "path": "/login?next=/admin",
+            "screenshot": "screenshots/UI-14/03-open-admin-as-a-guest-the-log-in-page-which-retu.jpg"
           },
           {
             "n": 4,
@@ -2830,8 +3026,8 @@
         "paths": [
           "/",
           "/cart",
-          "/instructor",
-          "/admin",
+          "/login?next=/instructor",
+          "/login?next=/admin",
           "/certificates/QDM-TEST"
         ],
         "failedRequests": [],
@@ -2852,12 +3048,12 @@
       "result": {
         "id": "UI-15",
         "status": "pass",
-        "durationMs": 8355,
+        "durationMs": 7350,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-15",
-        "ranAt": "2026-12-09T02:51:46.509Z",
+        "ranAt": "2026-12-10T15:18:03.246Z",
         "viewport": "360 x 760",
         "steps": [
           {
@@ -2900,6 +3096,390 @@
         ],
         "failedRequests": [],
         "consoleErrors": []
+      }
+    },
+    {
+      "id": "API-INS-01",
+      "title": "Only instructors build courses, only admins and content moderators review them",
+      "requirements": [
+        "FR-INS-006",
+        "FR-ADM-011"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "Log in as a learner, an instructor and a content moderator; check the session flags; try POST /studio/drafts, POST /admin/categories and the review queue with each.",
+      "expected": "canTeach only for the instructor and canReview only for the moderator; a learner or moderator cannot create drafts (403), an instructor cannot create categories or see the queue (403), and nobody else can read an unsubmitted draft (404).",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-01",
+        "status": "pass",
+        "durationMs": 2426,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-02",
+      "title": "An instructor builds a course with reading, code, lab and quiz pages and its details",
+      "requirements": [
+        "FR-INS-002",
+        "FR-INS-004",
+        "FR-INS-005",
+        "FR-INS-007",
+        "FR-INS-010"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "POST /studio/drafts with a title; PUT /studio/drafts/:id with modules, lessons and pages of every kind, a price and the details; then PUT a malformed curriculum and a web address another course uses.",
+      "expected": "The draft is created with an address from its title and saved whole; a malformed curriculum is refused (400) and a taken address is refused (409).",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-02",
+        "status": "pass",
+        "durationMs": 132,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-03",
+      "title": "A course is submitted whole for review and stays locked while it is reviewed",
+      "requirements": [
+        "FR-INS-006"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "Submit an unfinished draft; finish it and submit again; try to save it while in review; withdraw it and submit again.",
+      "expected": "The unfinished draft is refused with the list of what is missing; the finished one is In review and in the moderators' queue; saving it is refused (409) until it is withdrawn.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-03",
+        "status": "pass",
+        "durationMs": 212,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-04",
+      "title": "Moderators preview a submitted course in the player with every page open and raw HTML escaped",
+      "requirements": [
+        "FR-ADM-004"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "GET /studio/drafts/:id/preview/index.html and content.js as the moderator and as a learner.",
+      "expected": "The moderator gets the player with every page open and lesson HTML escaped; a learner gets 404; nothing is written to the published folder.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-04",
+        "status": "pass",
+        "durationMs": 80,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-05",
+      "title": "A moderator adds a category and subcategory, then sends the course back with a reason",
+      "requirements": [
+        "FR-ADM-002",
+        "FR-ADM-004",
+        "FR-INS-006"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "POST /admin/categories for a category, a subcategory and a third level; reject with a short note, then with a real one; the instructor fixes the course and submits it again.",
+      "expected": "Two levels are created and a third is refused (400); a note under 10 characters is refused; the course is Changes requested with the note, becomes a draft again when changed, and can be resubmitted.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-05",
+        "status": "pass",
+        "durationMs": 160,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-06",
+      "title": "Approving publishes the course into its category's folder and the catalog, with paid pages locked",
+      "requirements": [
+        "FR-ADM-004",
+        "FR-ADM-012",
+        "FR-DSC-005"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "Approve as the instructor (refused), into a top-level category (refused), then into the new subcategory; look in COURSES_DIR; GET the catalog course and the player content as a guest; read the audit log.",
+      "expected": "The package is in COURSES_DIR/<category>/<subcategory>/<slug>/ with the player and content files; the course is in the catalog under its subcategory with a \"Before you start\" note; a guest gets the preview pages and the rest locked without their answers; the approval is in the audit log.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-06",
+        "status": "pass",
+        "durationMs": 168,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-07",
+      "title": "Editing a published course makes a new draft; learners keep the approved version until it is approved",
+      "requirements": [
+        "FR-INS-009"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "POST /studio/courses/:slug/edit twice; change a page and try to change the address; check the player; submit and approve; check the player and the folder again.",
+      "expected": "One new draft (opened again the second time) with the course's address unchanged; learners see the old page until approval and the new one after, with the same lecture rows.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-07",
+        "status": "pass",
+        "durationMs": 266,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-08",
+      "title": "Course details are checked on every save: address, price, level, language, free pages and category",
+      "requirements": [
+        "FR-INS-005",
+        "FR-INS-010"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "PUT /studio/drafts/:id with an address with capitals, a price of -1 and one over ₹1,00,000, the level EXPERT, the code language RUBY, 51 free pages, 21 outcomes and a top-level category; then a free course (price 0).",
+      "expected": "Each bad value is refused (400) and the draft is unchanged; price 0 is saved, so the course is free.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-08",
+        "status": "pass",
+        "durationMs": 121,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-09",
+      "title": "New drafts get a unique web address, and an empty title becomes \"Untitled course\"",
+      "requirements": [
+        "FR-INS-005",
+        "FR-INS-006"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "POST /studio/drafts twice with the same title, once with a blank title and once with a 121-character title.",
+      "expected": "The second draft gets the address with \"-2\"; the blank title is saved as \"Untitled course\"; the long title is refused (400).",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-09",
+        "status": "pass",
+        "durationMs": 84,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-10",
+      "title": "Instructors delete their own drafts, but not a course in review, a published version or another person's draft",
+      "requirements": [
+        "FR-INS-006"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "DELETE /studio/drafts/:id for a draft in review, an approved version, a draft as the moderator, and the instructor's own draft; read it again.",
+      "expected": "In review and approved are refused (409); the moderator is refused (403); the own draft is deleted and then not found (404).",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-10",
+        "status": "pass",
+        "durationMs": 163,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-11",
+      "title": "Submitting tells the reviewers, and sending back or approving tells the instructor",
+      "requirements": [
+        "FR-INS-006",
+        "FR-ADM-004"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "After the submit, reject and approve of API-INS-03 to API-INS-06, read the notifications of the moderator and the instructor.",
+      "expected": "The moderator has \"waiting for review\" linking to /admin/review/<draft>; the instructor has \"needs changes\" with the reviewer's note and \"is published\" linking to the course page.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-11",
+        "status": "pass",
+        "durationMs": 9,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-12",
+      "title": "A course is reviewed once: reviewed, unsubmitted and unknown drafts cannot be decided again, and every decision is logged",
+      "requirements": [
+        "FR-ADM-004",
+        "FR-ADM-012"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "Approve and reject the approved draft; approve an unsubmitted draft and an unknown id; read the decided queue and the audit log.",
+      "expected": "A reviewed draft is refused (409); unsubmitted and unknown drafts are not found (404); the decided queue lists the approved course; the rejection is in the audit log with its note.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-12",
+        "status": "pass",
+        "durationMs": 104,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-13",
+      "title": "Nobody can approve their own course",
+      "requirements": [
+        "FR-ADM-004",
+        "FR-ADM-011"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "Give the moderator the instructor role for the test; as the moderator, build and submit a course, then approve and reject it.",
+      "expected": "Both are refused (403, \"Another reviewer must review your own course\") and the course stays in review.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-13",
+        "status": "pass",
+        "durationMs": 162,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-14",
+      "title": "Only the author of a published course can start editing it",
+      "requirements": [
+        "FR-INS-009"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "POST /studio/courses/:slug/edit for an imported course of another instructor, an unknown address, a malformed address, and as a learner.",
+      "expected": "Another instructor's course, an unknown and a malformed address are not found (404); a learner is refused (403).",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-14",
+        "status": "pass",
+        "durationMs": 37,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-15",
+      "title": "Draft previews are private, never cached, and cannot read files outside the preview",
+      "requirements": [
+        "FR-INS-006",
+        "FR-ADM-004",
+        "NFR-004"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "GET the preview of a new draft as its author, as a guest and as the moderator; check its headers; ask for ../ paths.",
+      "expected": "The author gets the player with no-store and noindex headers; a guest is refused (401) and the moderator gets 404 before it is submitted; ../ paths are refused.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-15",
+        "status": "pass",
+        "durationMs": 99,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-16",
+      "title": "An approved change can move the course to another subcategory and make it free",
+      "requirements": [
+        "FR-INS-009",
+        "FR-INS-010",
+        "FR-ADM-002",
+        "FR-ADM-004",
+        "FR-ADM-012"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "Start another edit of the published course, set the price to 0 and submit; the moderator adds a second subcategory and approves the change into it; check the folders, the catalog and the audit log.",
+      "expected": "The course moves to <category>/<new subcategory>/<slug>/ and the old folder is removed; the catalog shows it free in the new subcategory; the audit log has an approve-update with the old and new folders.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-16",
+        "status": "pass",
+        "durationMs": 248,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-17",
+      "title": "The instructor's list shows each course once, newest version first, and the builder offers the two-level categories",
+      "requirements": [
+        "FR-INS-005",
+        "FR-INS-006"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "GET /studio/drafts as the instructor and the moderator; GET /studio/categories.",
+      "expected": "The instructor sees the published course once, as its newest version, with status, page count and category; nothing of anyone else's; the moderator is refused (403); the categories list Programming languages with its subcategories and the test category with its two.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-17",
+        "status": "pass",
+        "durationMs": 35,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "WEB-19",
+      "title": "The instructor dashboard lists an instructor's courses and explains teaching to other learners",
+      "requirements": [
+        "FR-INS-006",
+        "FR-ADM-011"
+      ],
+      "level": "Web",
+      "type": "Positive",
+      "steps": "Open /instructor as the instructor and as a learner.",
+      "expected": "The instructor sees \"My courses\" with the test course, its status and its category; the learner sees \"Teach on Qademy\" and that their account is not an instructor account.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-19",
+        "status": "pass",
+        "durationMs": 434,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "WEB-20",
+      "title": "The course builder opens only for the course's author",
+      "requirements": [
+        "FR-INS-002",
+        "FR-INS-006"
+      ],
+      "level": "Web",
+      "type": "Security",
+      "steps": "Open /instructor/courses/<draft> as the author, a learner, a guest, and for an unknown id.",
+      "expected": "The author gets the builder (200) with the course title; a learner is sent to /instructor; a guest to log in and back; an unknown id is not found (404).",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-20",
+        "status": "pass",
+        "durationMs": 818,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "WEB-21",
+      "title": "The review queue is only for reviewers, and shows the courses waiting and decided",
+      "requirements": [
+        "FR-ADM-004",
+        "FR-ADM-011"
+      ],
+      "level": "Web",
+      "type": "Security",
+      "steps": "Open /admin/review as the moderator and the instructor; open /admin/review/<draft> for an unsubmitted draft.",
+      "expected": "The moderator sees \"Course review\" with the decided test course; the instructor is sent to /admin; an unsubmitted draft is not found (404).",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-21",
+        "status": "pass",
+        "durationMs": 735,
+        "file": "e2e/9-course-builder.test.mjs"
       }
     }
   ],
@@ -3316,8 +3896,8 @@
       "text": "The course builder lets instructors add, rename, delete and drag-and-drop reorder sections and lectures.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Course builder: add, rename, delete and reorder modules, lessons and pages (with up/down buttons, not drag and drop)."
     },
     {
       "id": "FR-INS-003",
@@ -3334,8 +3914,8 @@
       "text": "Instructors can attach resources, write article lectures and mark lectures as free previews.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Reading pages in Markdown with an optional YouTube or Vimeo video, and the number of free preview pages. No file attachments yet."
     },
     {
       "id": "FR-INS-005",
@@ -3343,8 +3923,8 @@
       "text": "Instructors can fill in course details: title, subtitle, description, category, level, language, outcomes, requirements, thumbnail and promo video.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Title, web address, subtitle, description, category, level, code language, outcomes and requirements. No promo video or thumbnail yet."
     },
     {
       "id": "FR-INS-006",
@@ -3352,8 +3932,8 @@
       "text": "Courses are saved as drafts and submitted for review; instructors see the review status and any rejection reason.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Drafts are saved as the instructor types and submitted whole for review; the builder shows the status and the reviewer's reason."
     },
     {
       "id": "FR-INS-007",
@@ -3361,8 +3941,8 @@
       "text": "Instructors can build quizzes and assignments in the course builder.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Quizzes and tests (single and multiple answer, time limit, pass mark) and labs with a sample solution. No graded assignments."
     },
     {
       "id": "FR-INS-008",
@@ -3379,8 +3959,8 @@
       "text": "Instructors can update a published course; changes to price or syllabus keep a version history.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Changing a published course opens a new draft; learners keep the approved version until the change is approved. Every approved draft is kept, but there is no screen to compare versions."
     },
     {
       "id": "FR-INS-010",
@@ -3388,8 +3968,8 @@
       "text": "Instructors can set a course as free or choose a price from the platform price tiers.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Free or any price in rupees; no platform price tiers."
     },
     {
       "id": "FR-INS-011",
@@ -3496,8 +4076,8 @@
       "text": "Admins can create, edit and reorder categories and subcategories.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Content moderators add categories and subcategories (two levels) while reviewing. No editing or reordering yet."
     },
     {
       "id": "FR-ADM-003",
@@ -3514,8 +4094,8 @@
       "text": "Admins review submitted courses against a quality checklist and approve or reject them with a reason.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Admins and content moderators preview a submitted course in the player and approve it into a subcategory or send it back with a reason. No quality checklist yet."
     },
     {
       "id": "FR-ADM-005",
@@ -3577,8 +4157,8 @@
       "text": "Admin access uses roles (super admin, content moderator, finance, support) with different permissions.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Course review is limited to admins and content moderators; finance and support admins cannot review."
     },
     {
       "id": "FR-ADM-012",
@@ -3586,8 +4166,8 @@
       "text": "The system keeps an audit log of admin actions: who, what, when and the before and after values.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Course approvals and rejections are written to the audit log."
     },
     {
       "id": "FR-PAY-001",
@@ -4334,7 +4914,8 @@
         "API-LRN-02",
         "API-LRN-03",
         "WEB-13",
-        "UI-05"
+        "UI-05",
+        "API-INS-06"
       ],
       "failed": []
     },
@@ -4566,8 +5147,16 @@
     },
     {
       "id": "FR-INS-002",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "UT-BLD-02",
+        "UT-BLD-03",
+        "UT-BLD-04",
+        "UT-BLD-05",
+        "UT-BLD-07",
+        "API-INS-02",
+        "WEB-20"
+      ],
       "failed": []
     },
     {
@@ -4578,26 +5167,60 @@
     },
     {
       "id": "FR-INS-004",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "UT-BLD-03",
+        "UT-BLD-04",
+        "UT-BLD-07",
+        "UT-LES-01",
+        "UT-LES-02",
+        "API-INS-02"
+      ],
       "failed": []
     },
     {
       "id": "FR-INS-005",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "UT-BLD-01",
+        "UT-BLD-06",
+        "API-INS-02",
+        "API-INS-08",
+        "API-INS-09",
+        "API-INS-17"
+      ],
       "failed": []
     },
     {
       "id": "FR-INS-006",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass",
+      "cases": [
+        "UT-BLD-06",
+        "UT-BLD-07",
+        "UT-BLD-08",
+        "API-INS-01",
+        "API-INS-03",
+        "API-INS-05",
+        "API-INS-09",
+        "API-INS-10",
+        "API-INS-11",
+        "API-INS-15",
+        "API-INS-17",
+        "WEB-19",
+        "WEB-20"
+      ],
       "failed": []
     },
     {
       "id": "FR-INS-007",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "UT-BLD-03",
+        "UT-BLD-04",
+        "UT-BLD-05",
+        "UT-BLD-07",
+        "API-INS-02"
+      ],
       "failed": []
     },
     {
@@ -4608,14 +5231,22 @@
     },
     {
       "id": "FR-INS-009",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "API-INS-07",
+        "API-INS-14",
+        "API-INS-16"
+      ],
       "failed": []
     },
     {
       "id": "FR-INS-010",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "API-INS-02",
+        "API-INS-08",
+        "API-INS-16"
+      ],
       "failed": []
     },
     {
@@ -4686,8 +5317,11 @@
     },
     {
       "id": "FR-ADM-002",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "API-INS-05",
+        "API-INS-16"
+      ],
       "failed": []
     },
     {
@@ -4698,8 +5332,18 @@
     },
     {
       "id": "FR-ADM-004",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "API-INS-04",
+        "API-INS-05",
+        "API-INS-06",
+        "API-INS-11",
+        "API-INS-12",
+        "API-INS-13",
+        "API-INS-15",
+        "API-INS-16",
+        "WEB-21"
+      ],
       "failed": []
     },
     {
@@ -4740,14 +5384,24 @@
     },
     {
       "id": "FR-ADM-011",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "UT-BLD-08",
+        "API-INS-01",
+        "API-INS-13",
+        "WEB-19",
+        "WEB-21"
+      ],
       "failed": []
     },
     {
       "id": "FR-ADM-012",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "API-INS-06",
+        "API-INS-12",
+        "API-INS-16"
+      ],
       "failed": []
     },
     {
@@ -5000,8 +5654,13 @@
     },
     {
       "id": "NFR-004",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "UT-BLD-03",
+        "UT-BLD-04",
+        "UT-LES-01",
+        "API-INS-15"
+      ],
       "failed": []
     },
     {

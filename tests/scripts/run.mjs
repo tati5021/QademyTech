@@ -123,5 +123,5 @@ if (writeReport) {
   mkdirSync(join(outDir, 'results'), { recursive: true });
   writeFileSync(join(outDir, 'results', 'test-results.json'), JSON.stringify(data, null, 2) + '\n');
   writeMarkdownReports(data, outDir);
-  console.log(`Report written to ${relative(ROOT, outDir).replaceAll('\\', '/')}/ (Test_Report.md, Test_Cases.md, results/test-results.json)`);
+  console.log(`Report written to ${relative(ROOT, outDir).replaceAll('\\', '/')}/ (Test_Report.md, Test_Cases.md, Course_Builder_Traceability.md, results/test-results.json)`);
 }
