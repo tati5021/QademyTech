@@ -8,6 +8,6 @@ import { PlayerService } from './player.service';
   imports: [AuthModule],
   controllers: [LearningController],
   providers: [LearningService, PlayerService],
-  exports: [LearningService],
+  exports: [LearningService, PlayerService],
 })
 export class LearningModule {}

@@ -538,15 +538,14 @@ tc('UI-14', () =>
     await settle(page);
     assert.match(await text(page.locator('main')), /coming soon/i);
     await j.step('Open the cart: buying several courses at once is "coming soon"; each course is bought from its page');
-    for (const [path, heading] of [
-      ['/instructor', 'Instructor dashboard'],
-      ['/admin', 'Admin'],
-      ['/certificates/QDM-TEST', 'Certificate'],
-    ]) {
+    for (const path of ['/instructor', '/admin']) {
       await j.go(path);
-      assert.equal((await text(page.locator('h1'))).trim(), heading);
-      await j.step(`Open ${path}: a holding page, still to be built`);
+      await page.waitForURL((url) => url.pathname === '/login' && url.searchParams.get('next') === path);
+      await j.step(`Open ${path} as a guest: the log-in page, which returns there afterwards`);
     }
+    await j.go('/certificates/QDM-TEST');
+    assert.equal((await text(page.locator('h1'))).trim(), 'Certificate');
+    await j.step('Open /certificates/QDM-TEST: a holding page, still to be built');
   }),
 );
 

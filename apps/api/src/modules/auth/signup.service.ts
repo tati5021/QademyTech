@@ -3,6 +3,7 @@ import { BadRequestException, ConflictException, HttpException, HttpStatus, Inje
 import { hashPassword, prisma } from '@qademy/db';
 import { AuthErrorCode, failedPasswordRules, PasswordErrorCode, SIGNUP_CODE_LENGTH } from '@qademy/shared';
 import { NotificationsService } from '../notifications/notifications.service';
+import { SESSION_USER_FIELDS, toSessionUser } from './session.service';
 
 const CODE_TTL_MINUTES = 10;
 const MAX_CODE_ATTEMPTS = 5;
@@ -112,7 +113,7 @@ export class SignupService {
   }
 
   /** Create the account from a verified email. Returns the new user's id. */
-  async createAccount(d: SignupDetails): Promise<{ id: string; name: string; email: string }> {
+  async createAccount(d: SignupDetails): Promise<Parameters<typeof toSessionUser>[0]> {
     const failed = failedPasswordRules(d.password);
     if (failed.length) throw new BadRequestException({ code: PasswordErrorCode.RULES, failed, message: 'The password does not meet the rules.' });
 
@@ -145,7 +146,7 @@ export class SignupService {
             termsAcceptedAt: now,
             passwordHistory: { create: { passwordHash, createdAt: now } },
           },
-          select: { id: true, name: true, email: true },
+          select: SESSION_USER_FIELDS,
         }),
         prisma.emailVerification.update({ where: { id: verification.id }, data: { usedAt: now } }),
       ]);

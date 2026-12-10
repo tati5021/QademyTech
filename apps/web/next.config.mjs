@@ -9,6 +9,8 @@ const nextConfig = {
       // The course player is served by the API but shown on the site's own origin, so it can be framed by /learn,
       // talk to it with postMessage, and send the session cookie with its progress reports.
       { source: '/learn-player/:path*', destination: `${API}/learning/player/:path*` },
+      // A course builder draft in the same player, for its instructor and its reviewers (never for learners).
+      { source: '/course-preview/:id/:path*', destination: `${API}/studio/drafts/:id/preview/:path*` },
     ];
   },
 };

@@ -1,6 +1,7 @@
 import { HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
 import { hashPassword, prisma, verifyPassword } from '@qademy/db';
 import { AuthErrorCode } from '@qademy/shared';
+import { SESSION_USER_FIELDS, toSessionUser } from './session.service';
 
 const MAX_FAILURES = 5;
 const LOCK_MINUTES = 15;
@@ -16,13 +17,13 @@ export class AuthService {
   private readonly failures = new Map<string, { count: number; since: number }>();
   private dummyHash?: Promise<string>;
 
-  async login(rawEmail: string, password: string): Promise<{ id: string; name: string; email: string }> {
+  async login(rawEmail: string, password: string): Promise<Parameters<typeof toSessionUser>[0]> {
     const email = rawEmail.trim().toLowerCase();
     this.assertNotLocked(email);
 
     const user = await prisma.user.findFirst({
       where: { email: { equals: email, mode: 'insensitive' }, deletedAt: null },
-      select: { id: true, name: true, email: true, passwordHash: true, suspendedAt: true },
+      select: { ...SESSION_USER_FIELDS, passwordHash: true, suspendedAt: true },
     });
     // Always run one hash check so unknown emails take as long as wrong passwords.
     this.dummyHash ??= hashPassword('qademy-timing-equaliser');
@@ -33,7 +34,7 @@ export class AuthService {
       throw new UnauthorizedException({ code: AuthErrorCode.INVALID_CREDENTIALS, message: 'The email or password is incorrect.' });
     }
     this.failures.delete(email);
-    return { id: user.id, name: user.name, email: user.email };
+    return { id: user.id, name: user.name, email: user.email, roles: user.roles, adminRole: user.adminRole };
   }
 
   private assertNotLocked(email: string) {

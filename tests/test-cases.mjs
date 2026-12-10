@@ -99,6 +99,18 @@ export const testCases = [
 
   // ------------------------------------------------------------------ shared helpers
   {
+    id: 'UT-LES-01', title: 'Lesson text is shown safely: raw HTML is escaped and only safe links are kept', requirements: ['FR-INS-004', 'NFR-004'],
+    level: 'Unit', type: 'Security',
+    steps: 'Render lesson Markdown with a <script> tag, a javascript: link and an https link; a tip box, an output block and ++underline++.',
+    expected: 'The script is shown as text, the javascript: link is dropped, the https link opens in a new tab; the tip box, output block and underline become the player\'s HTML.',
+  },
+  {
+    id: 'UT-LES-02', title: 'Lesson text supports superscript (x^2^) and subscript (H~2~O)', requirements: ['FR-INS-004'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Render x^2^, H~2~O, a superscript with spaces, subscript inside bold, ~~strikethrough~~, a lone ^ or ~, and ^ inside code.',
+    expected: '<sup> and <sub> where marked; ~~text~~ stays strikethrough; lone marks, marks next to a space and code are unchanged.',
+  },
+  {
     id: 'UT-USR-01', title: 'Account menu initials come from the name, or the email when there is no name', requirements: ['FR-ACC-001'],
     level: 'Unit', type: 'Positive',
     steps: 'Run initialsOf on two-word, three-word, one-word and empty names.',
@@ -731,16 +743,59 @@ export const testCases = [
     expected: 'Card types and at least three banks are offered; Cancel closes the checkout without buying; net banking pays and opens the course; Purchases shows "Net banking (HDFC Bank)".',
   },
   {
-    id: 'UI-14', title: 'The cart explains that buying several courses at once is coming, and unbuilt pages show a holding page', requirements: ['FR-PAY-001'],
+    id: 'UI-14', title: 'The cart explains that buying several courses at once is coming, staff pages ask a guest to log in, and unbuilt pages show a holding page', requirements: ['FR-PAY-001'],
     level: 'Browser', type: 'Positive',
-    steps: 'Click the cart in the header; open /instructor, /admin and /certificates/QDM-TEST.',
-    expected: 'The cart says multi-course checkout is coming soon; the other pages load with their heading and a "To build" note (FR-INS, FR-ADM and FR-CRT are not built yet).',
+    steps: 'Click the cart in the header; as a guest open /instructor and /admin; open /certificates/QDM-TEST.',
+    expected: 'The cart says multi-course checkout is coming soon; /instructor and /admin send a guest to the log-in page and back afterwards; the certificate page loads with its heading and a "To build" note (FR-CRT is not built yet).',
   },
   {
     id: 'UI-15', title: 'The main pages fit a 360 px phone screen without sideways scrolling', requirements: ['NFR-013'],
     level: 'Browser', type: 'Positive',
     steps: 'In a 360 x 760 window open /, /courses, /courses/python-essentials-1, /login and /signup.',
     expected: 'Each page is no wider than the screen.',
+  },
+  // ------------------------------------------------------------------ course builder and course review (apps/api courses and admin modules)
+  {
+    id: 'API-INS-01', title: 'Only instructors build courses, only admins and content moderators review them', requirements: ['FR-INS-006', 'FR-ADM-011'],
+    level: 'API', type: 'Negative',
+    steps: 'Log in as a learner, an instructor and a content moderator; check the session flags; try POST /studio/drafts, POST /admin/categories and the review queue with each.',
+    expected: 'canTeach only for the instructor and canReview only for the moderator; a learner or moderator cannot create drafts (403), an instructor cannot create categories or see the queue (403), and nobody else can read an unsubmitted draft (404).',
+  },
+  {
+    id: 'API-INS-02', title: 'An instructor builds a course with reading, code, lab and quiz pages and its details', requirements: ['FR-INS-002', 'FR-INS-004', 'FR-INS-005', 'FR-INS-007', 'FR-INS-010'],
+    level: 'API', type: 'Positive',
+    steps: 'POST /studio/drafts with a title; PUT /studio/drafts/:id with modules, lessons and pages of every kind, a price and the details; then PUT a malformed curriculum and a web address another course uses.',
+    expected: 'The draft is created with an address from its title and saved whole; a malformed curriculum is refused (400) and a taken address is refused (409).',
+  },
+  {
+    id: 'API-INS-03', title: 'A course is submitted whole for review and stays locked while it is reviewed', requirements: ['FR-INS-006'],
+    level: 'API', type: 'Positive',
+    steps: 'Submit an unfinished draft; finish it and submit again; try to save it while in review; withdraw it and submit again.',
+    expected: "The unfinished draft is refused with the list of what is missing; the finished one is In review and in the moderators' queue; saving it is refused (409) until it is withdrawn.",
+  },
+  {
+    id: 'API-INS-04', title: 'Moderators preview a submitted course in the player with every page open and raw HTML escaped', requirements: ['FR-ADM-004'],
+    level: 'API', type: 'Security',
+    steps: 'GET /studio/drafts/:id/preview/index.html and content.js as the moderator and as a learner.',
+    expected: 'The moderator gets the player with every page open and lesson HTML escaped; a learner gets 404; nothing is written to the published folder.',
+  },
+  {
+    id: 'API-INS-05', title: 'A moderator adds a category and subcategory, then sends the course back with a reason', requirements: ['FR-ADM-002', 'FR-ADM-004', 'FR-INS-006'],
+    level: 'API', type: 'Positive',
+    steps: 'POST /admin/categories for a category, a subcategory and a third level; reject with a short note, then with a real one; the instructor fixes the course and submits it again.',
+    expected: 'Two levels are created and a third is refused (400); a note under 10 characters is refused; the course is Changes requested with the note, becomes a draft again when changed, and can be resubmitted.',
+  },
+  {
+    id: 'API-INS-06', title: "Approving publishes the course into its category's folder and the catalog, with paid pages locked", requirements: ['FR-ADM-004', 'FR-ADM-012', 'FR-DSC-005'],
+    level: 'API', type: 'Positive',
+    steps: 'Approve as the instructor (refused), into a top-level category (refused), then into the new subcategory; look in COURSES_DIR; GET the catalog course and the player content as a guest; read the audit log.',
+    expected: 'The package is in COURSES_DIR/<category>/<subcategory>/<slug>/ with the player and content files; the course is in the catalog under its subcategory with a "Before you start" note; a guest gets the preview pages and the rest locked without their answers; the approval is in the audit log.',
+  },
+  {
+    id: 'API-INS-07', title: 'Editing a published course makes a new draft; learners keep the approved version until it is approved', requirements: ['FR-INS-009'],
+    level: 'API', type: 'Positive',
+    steps: 'POST /studio/courses/:slug/edit twice; change a page and try to change the address; check the player; submit and approve; check the player and the folder again.',
+    expected: "One new draft (opened again the second time) with the course's address unchanged; learners see the old page until approval and the new one after, with the same lecture rows.",
   },
 ];
 

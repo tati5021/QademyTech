@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { prisma } from '@qademy/db';
-import { initialsOf, SESSION_COOKIE, type SessionUser } from '@qademy/shared';
+import { prisma, type AdminRole, type UserRole } from '@qademy/db';
+import { canReview, canTeach, initialsOf, SESSION_COOKIE, type SessionUser } from '@qademy/shared';
 
 const SESSION_DAYS = 30;
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -44,11 +44,16 @@ export function readCookie(req: HttpRequest, name: string): string | undefined {
   return undefined;
 }
 
-export const toSessionUser = (u: { id: string; name: string; email: string }): SessionUser => ({
+/** The fields of a User that make up a SessionUser (select these wherever a SessionUser is built). */
+export const SESSION_USER_FIELDS = { id: true, name: true, email: true, roles: true, adminRole: true } as const;
+
+export const toSessionUser = (u: { id: string; name: string; email: string; roles: UserRole[]; adminRole: AdminRole | null }): SessionUser => ({
   id: u.id,
   name: u.name,
   email: u.email,
   initials: initialsOf(u.name, u.email),
+  canTeach: canTeach(u.roles),
+  canReview: canReview(u.roles, u.adminRole),
 });
 
 /**
@@ -78,7 +83,7 @@ export class SessionService {
     if (!token) return null;
     const session = await prisma.session.findUnique({
       where: { refreshTokenHash: sha256(token) },
-      include: { user: { select: { id: true, name: true, email: true, deletedAt: true, suspendedAt: true } } },
+      include: { user: { select: { ...SESSION_USER_FIELDS, deletedAt: true, suspendedAt: true } } },
     });
     if (!session) return null;
     if (session.expiresAt <= new Date() || session.user.deletedAt || session.user.suspendedAt) {

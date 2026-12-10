@@ -1,0 +1,562 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { allPages, draftProblems, type CategoryOption, type DraftContent, type DraftDetail, type DraftDetails, type DraftPage } from '@qademy/shared';
+import { messageOf, problemsOf, studioRequest } from '@/lib/studio-client';
+import { LockIcon, UnlockIcon } from '../icons';
+import { CurriculumTree } from './curriculum-tree';
+import { DetailsForm } from './details-form';
+import { PageEditor } from './page-editor';
+import { dangerBtn, formatDate, primaryBtn, secondaryBtn, smallBtn, StatusBadge } from './ui';
+
+type SaveState = 'saved' | 'dirty' | 'saving' | 'error';
+
+const detailsOf = (d: DraftDetail): DraftDetails => ({
+  slug: d.slug,
+  title: d.title,
+  subtitle: d.subtitle,
+  description: d.description,
+  level: d.level,
+  outcomes: d.outcomes,
+  requirements: d.requirements,
+  priceMinor: d.priceMinor,
+  codeLanguage: d.codeLanguage,
+  previewPages: d.previewPages,
+  categoryId: d.categoryId,
+});
+
+/** Blank list items are for typing into; they are not saved. */
+const cleanDetails = (d: DraftDetails): DraftDetails => ({
+  ...d,
+  title: d.title.trim(),
+  subtitle: d.subtitle.trim(),
+  description: d.description.trim(),
+  outcomes: d.outcomes.map((s) => s.trim()).filter(Boolean),
+  requirements: d.requirements.map((s) => s.trim()).filter(Boolean),
+});
+
+/** What locks a page, if anything: its module or its lesson (with the indexes needed to unlock it). */
+function lockOf(content: DraftContent, id: string | null): { what: 'module' | 'lesson'; title: string; mi: number; li: number } | null {
+  for (const [mi, m] of content.modules.entries())
+    for (const [li, l] of m.lessons.entries())
+      if (l.pages.some((p) => p.id === id)) {
+        if (m.locked) return { what: 'module', title: m.title, mi, li };
+        if (l.locked) return { what: 'lesson', title: l.title, mi, li };
+        return null;
+      }
+  return null;
+}
+
+function findPage(content: DraftContent, id: string | null): DraftPage | null {
+  if (!id) return null;
+  for (const m of content.modules) for (const l of m.lessons) for (const p of l.pages) if (p.id === id) return p;
+  return null;
+}
+
+/**
+ * The course builder: the course's details, and the curriculum (the outline on the left, the selected page on the
+ * right), each in a section that can be hidden; the outline can be hidden too, to give the page the full width. Changes are saved a moment after you stop typing. When the course is ready, Submit for review sends the whole
+ * course to the moderators; it can't be changed while it is being reviewed.
+ */
+export function CourseBuilder({ initial, categories, initialPage }: { initial: DraftDetail; categories: CategoryOption[]; initialPage?: string | null }) {
+  const router = useRouter();
+  const [meta, setMeta] = useState(initial);
+  const [details, setDetails] = useState<DraftDetails>(() => detailsOf(initial));
+  const [content, setContent] = useState<DraftContent>(initial.content);
+  const [panels, setPanels] = usePanels();
+  // Coming back from the preview (?page=) opens the page that was shown there.
+  const [selected, setSelected] = useState<string | null>(() => {
+    const pages = allPages(initial.content);
+    return pages.find((p) => p.id === initialPage)?.id ?? pages[0]?.id ?? null;
+  });
+  const [save, setSave] = useState<SaveState>('saved');
+  const [error, setError] = useState<string | null>(null);
+  const [serverProblems, setServerProblems] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [showChecklist, setShowChecklist] = useState(false);
+
+  const editable = meta.editable;
+
+  // Where the builder's sticky bar ends, as --studio-top, so the text editor's toolbar can pin itself right below it
+  // (the bar wraps onto two lines on narrow screens, so it is measured rather than assumed).
+  const root = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const checklist = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const update = () => root.current?.style.setProperty('--studio-top', `${(parseFloat(getComputedStyle(el).top) || 0) + el.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    window.addEventListener('resize', update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+  const version = useRef(0); // bumped on every change; a save only clears "dirty" if nothing changed meanwhile
+  const latest = useRef({ details, content });
+  latest.current = { details, content };
+
+  // ---------------------------------------------------------------------------------------------- undo and redo
+  // One history for the whole builder: text, details, quizzes and the outline. Typing is grouped into one step (a new
+  // step starts after a pause, or when the change is to something else); outline changes (add, delete, move) are always
+  // a step of their own. The browser's own undo is not used: it loses track as soon as a toolbar button, the clear ×
+  // or a table tool changes the text, and it can't bring back a deleted page.
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
+  const history = useRef<{ past: Snapshot[]; future: Snapshot[]; lastAt: number; lastKey: string }>({ past: [], future: [], lastAt: 0, lastKey: '' });
+  const [, setHistoryTick] = useState(0);
+
+  /** Remember the state before a change, unless it continues the same burst of typing. */
+  const remember = useCallback((key: string, ownStep: boolean) => {
+    const h = history.current;
+    const now = Date.now();
+    if (ownStep || key !== h.lastKey || now - h.lastAt > TYPING_PAUSE_MS) {
+      h.past.push({ ...latest.current, selected: selectedRef.current });
+      if (h.past.length > HISTORY_LIMIT) h.past.shift();
+      h.future = [];
+      setHistoryTick((t) => t + 1);
+    }
+    h.lastAt = ownStep ? 0 : now;
+    h.lastKey = key;
+  }, []);
+
+  const changeContent = useCallback(
+    (fn: (c: DraftContent) => void, ownStep = false) => {
+      remember(`content:${selectedRef.current}`, ownStep);
+      setContent((prev) => {
+        const next = structuredClone(prev);
+        fn(next);
+        return next;
+      });
+      version.current++;
+      setSave('dirty');
+    },
+    [remember],
+  );
+  const changeDetails = useCallback(
+    (fn: (d: DraftDetails) => void) => {
+      remember('details', false);
+      setDetails((prev) => {
+        const next = structuredClone(prev);
+        fn(next);
+        return next;
+      });
+      version.current++;
+      setSave('dirty');
+    },
+    [remember],
+  );
+  /** Outline changes are each a step of their own. */
+  const changeOutline = useCallback((fn: (c: DraftContent) => void) => changeContent(fn, true), [changeContent]);
+
+  const travel = useCallback((from: 'past' | 'future') => {
+    const h = history.current;
+    const target = h[from].pop();
+    if (!target) return;
+    const here = { ...latest.current, selected: selectedRef.current };
+    (from === 'past' ? h.future : h.past).push(here);
+    h.lastAt = 0;
+    h.lastKey = '';
+    setDetails(target.details);
+    setContent(target.content);
+    // Back to the page that changed (or the first page, if it no longer exists).
+    const pages = allPages(target.content);
+    setSelected(pages.some((p) => p.id === target.selected) ? target.selected : (pages[0]?.id ?? null));
+    version.current++;
+    setSave('dirty');
+    setHistoryTick((t) => t + 1);
+  }, []);
+  const undo = useCallback(() => travel('past'), [travel]);
+  const redo = useCallback(() => travel('future'), [travel]);
+  const canUndo = history.current.past.length > 0;
+  const canRedo = history.current.future.length > 0;
+
+  // Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes (⌘ on a Mac), wherever the cursor is in the builder.
+  useEffect(() => {
+    if (!editable) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const key = e.key.toLowerCase();
+      const target = e.target as Node | null;
+      if (target && target !== document.body && !root.current?.contains(target)) return; // e.g. the site's search box
+      if (key === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        undo();
+      } else if (key === 'y' || (key === 'z' && e.shiftKey)) {
+        e.preventDefault();
+        redo();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [editable, undo, redo]);
+
+  const flush = useCallback(async (): Promise<boolean> => {
+    const v = version.current;
+    setSave('saving');
+    try {
+      const saved = await studioRequest<DraftDetail>('PUT', `/studio/drafts/${meta.id}`, { details: cleanDetails(latest.current.details), content: latest.current.content });
+      setMeta(saved);
+      setError(null);
+      setSave(version.current === v ? 'saved' : 'dirty');
+      return true;
+    } catch (err) {
+      setError(messageOf(err));
+      setSave('error');
+      return false;
+    }
+  }, [meta.id]);
+
+  // Save a moment after the last change.
+  useEffect(() => {
+    if (save !== 'dirty' || !editable) return;
+    const t = setTimeout(() => void flush(), 1200);
+    return () => clearTimeout(t);
+  }, [save, details, content, editable, flush]);
+
+  // Warn before leaving with unsaved changes.
+  useEffect(() => {
+    const onLeave = (e: BeforeUnloadEvent) => {
+      if (save === 'dirty' || save === 'saving' || save === 'error') e.preventDefault();
+    };
+    window.addEventListener('beforeunload', onLeave);
+    return () => window.removeEventListener('beforeunload', onLeave);
+  }, [save]);
+
+  const problems = useMemo(() => draftProblems(cleanDetails(details), content), [details, content]);
+  const page = findPage(content, selected);
+  const lock = lockOf(content, selected);
+  const changePage = useCallback(
+    (fn: (p: DraftPage) => void) =>
+      changeContent((c) => {
+        // A page in a locked lesson or module can't be changed (the editor is read-only; this is the safety net).
+        if (lockOf(c, selected)) return;
+        const p = findPage(c, selected);
+        if (p) fn(p);
+      }),
+    [changeContent, selected],
+  );
+  const unlockPage = () =>
+    lock &&
+    changeOutline((c) => {
+      if (lock.what === 'module') delete c.modules[lock.mi].locked;
+      else delete c.modules[lock.mi].lessons[lock.li].locked;
+    });
+
+  const preview = async () => {
+    if (save !== 'saved' && editable && !(await flush())) return;
+    // The preview has a Back to course builder button that returns to the page shown there.
+    router.push(`/instructor/courses/${meta.id}/preview${selected ? `?page=${encodeURIComponent(selected)}` : ''}`);
+  };
+
+  const submit = async () => {
+    setServerProblems([]);
+    if (problems.length) {
+      // Nothing is sent yet: open the checklist and bring it into view so the click visibly does something.
+      setShowChecklist(true);
+      setError(null);
+      requestAnimationFrame(() => {
+        const el = checklist.current;
+        if (!el) return;
+        const top = el.getBoundingClientRect().top + window.scrollY - (bar.current?.getBoundingClientRect().bottom ?? 0) - 12;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        el.querySelector('summary')?.focus({ preventScroll: true });
+      });
+      return;
+    }
+    setError(null);
+    if (save !== 'saved' && !(await flush())) return;
+    setBusy(true);
+    try {
+      setMeta(await studioRequest<DraftDetail>('POST', `/studio/drafts/${meta.id}/submit`));
+      setError(null);
+    } catch (err) {
+      setError(messageOf(err));
+      setServerProblems(problemsOf(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const withdraw = async () => {
+    if (!window.confirm('Take the course out of review? You can change it and submit it again.')) return;
+    setBusy(true);
+    try {
+      setMeta(await studioRequest<DraftDetail>('POST', `/studio/drafts/${meta.id}/withdraw`));
+      setError(null);
+    } catch (err) {
+      setError(messageOf(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    const what = meta.isUpdate ? 'these changes (the published course stays as it is)' : 'this course';
+    if (!window.confirm(`Delete ${what}? This can't be undone.`)) return;
+    setBusy(true);
+    try {
+      await studioRequest('DELETE', `/studio/drafts/${meta.id}`);
+      window.location.assign('/instructor');
+    } catch (err) {
+      setError(messageOf(err));
+      setBusy(false);
+    }
+  };
+
+  const saveLabel = !editable ? null : save === 'saving' ? 'Saving…' : save === 'dirty' ? 'Unsaved changes' : save === 'error' ? 'Not saved' : 'All changes saved';
+
+  return (
+    <div ref={root} className="flex min-h-[calc(100vh-4.5rem)] flex-col">
+      {/* Bar: course, status, save state and the main actions. */}
+      <div ref={bar} className="sticky top-16 z-30 border-b border-border bg-bg md:top-18">
+        <div className="mx-auto flex max-w-page flex-wrap items-center gap-3 px-4 py-3 md:px-6">
+          <Link href="/instructor" className="text-body-sm text-text-secondary hover:text-primary">
+            ← My courses
+          </Link>
+          <h1 className="min-w-0 flex-1 truncate font-display text-h4">{details.title || 'Untitled course'}</h1>
+          <StatusBadge status={meta.status} isUpdate={meta.isUpdate} />
+          {editable && (
+            <span className="flex items-center gap-1" role="group" aria-label="Undo and redo">
+              <button type="button" className={`${smallBtn} !px-2`} onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)" aria-label="Undo">
+                ↶ Undo
+              </button>
+              <button type="button" className={`${smallBtn} !px-2`} onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Y)" aria-label="Redo">
+                ↷ Redo
+              </button>
+            </span>
+          )}
+          {saveLabel && (
+            <span className={`text-caption ${save === 'error' ? 'text-danger-600' : 'text-text-secondary'}`} aria-live="polite">
+              {saveLabel}
+            </span>
+          )}
+          <button type="button" className={secondaryBtn} onClick={preview} title="Open the course in the player, as learners will see it">
+            Preview
+          </button>
+          {meta.status === 'IN_REVIEW' ? (
+            <button type="button" className={secondaryBtn} onClick={withdraw} disabled={busy}>
+              Withdraw from review
+            </button>
+          ) : editable ? (
+            <button type="button" className={primaryBtn} onClick={submit} disabled={busy || save === 'saving'}>
+              {busy ? 'Submitting…' : 'Submit for review'}
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="mx-auto flex w-full max-w-page flex-1 flex-col gap-4 px-4 py-5 md:px-6">
+        {meta.status === 'REJECTED' && meta.reviewNote && (
+          <div role="status" className="rounded-lg border border-danger-600/30 bg-danger-50 p-4">
+            <p className="text-label text-danger-600">The reviewer asked for changes{meta.reviewedAt ? ` (${formatDate(meta.reviewedAt)})` : ''}</p>
+            <p className="mt-1 whitespace-pre-line text-body-sm text-text">{meta.reviewNote}</p>
+            <p className="mt-2 text-caption text-text-secondary">Make the changes, then submit the course again.</p>
+          </div>
+        )}
+        {meta.status === 'IN_REVIEW' && (
+          <p role="status" className="rounded-lg border border-amber-400/50 bg-amber-50 p-4 text-body-sm">
+            <b>Submitted for review {formatDate(meta.submittedAt)}.</b> A moderator will publish it or send it back with notes. To change something now,
+            withdraw it from review first.
+          </p>
+        )}
+        {meta.status === 'APPROVED' && (
+          <p role="status" className="rounded-lg border border-success-600/30 bg-success-50 p-4 text-body-sm">
+            <b>This version is published</b>
+            {meta.courseSlug && (
+              <>
+                {' '}
+                at{' '}
+                <Link className="text-primary underline" href={`/courses/${meta.courseSlug}`}>
+                  /courses/{meta.courseSlug}
+                </Link>
+              </>
+            )}
+            . To change the course, start a new edit from <Link className="text-primary underline" href="/instructor">My courses</Link>.
+          </p>
+        )}
+        {meta.isUpdate && editable && (
+          <p className="rounded-lg border border-info-600/30 bg-info-50 p-3 text-body-sm">
+            You are changing a published course. Learners keep seeing the published version until this one is approved.
+          </p>
+        )}
+        {error && (
+          <div role="alert" className="rounded-lg border border-danger-600/30 bg-danger-50 p-3 text-body-sm text-danger-600">
+            {error}
+            {serverProblems.length > 0 && (
+              <ul className="mt-2 list-disc pl-5 text-text">
+                {serverProblems.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {editable && (
+          <details ref={checklist} open={showChecklist} onToggle={(e) => setShowChecklist((e.target as HTMLDetailsElement).open)} className={`rounded-lg border bg-bg-subtle ${problems.length && showChecklist ? 'border-amber-400 ring-2 ring-amber-400/40' : 'border-border'}`}>
+            <summary className="cursor-pointer px-4 py-2.5 text-body-sm font-semibold">
+              {problems.length ? `Before you submit: ${problems.length} thing${problems.length === 1 ? '' : 's'} to finish` : 'Ready to submit for review ✓'}
+            </summary>
+            {problems.length > 0 && (
+              <ul className="list-disc px-4 pb-3 pl-9 text-body-sm text-text-secondary">
+                {problems.slice(0, 30).map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+                {problems.length > 30 && <li>…and {problems.length - 30} more.</li>}
+              </ul>
+            )}
+          </details>
+        )}
+
+        <Panel
+          id="details"
+          title="Course details"
+          summary={details.subtitle || 'Title, address, description, category, level, price and outcomes'}
+          open={panels.details}
+          onToggle={() => setPanels({ details: !panels.details })}
+        >
+          <DetailsForm details={details} change={changeDetails} categories={categories} disabled={!editable} slugLocked={!!meta.courseSlug} />
+        </Panel>
+
+        <Panel
+          id="curriculum"
+          title={`Curriculum (${allPages(content).length} page${allPages(content).length === 1 ? '' : 's'})`}
+          summary={`${content.modules.length} module${content.modules.length === 1 ? '' : 's'}${page ? ` · editing “${page.title || 'Untitled page'}”` : ''}`}
+          open={panels.curriculum}
+          onToggle={() => setPanels({ curriculum: !panels.curriculum })}
+          actions={
+            <button type="button" className={smallBtn} aria-pressed={!panels.outline} onClick={() => setPanels({ outline: !panels.outline })}>
+              {panels.outline ? 'Hide outline' : 'Show outline'}
+            </button>
+          }
+        >
+          <div className={`grid gap-5 ${panels.outline ? 'lg:grid-cols-[20rem_1fr]' : ''}`}>
+            {panels.outline && (
+              <aside className="lg:sticky lg:top-[calc(var(--studio-top,8.5rem)+1rem)] lg:max-h-[calc(100vh-var(--studio-top,8.5rem)-2rem)] lg:self-start lg:overflow-auto">
+                <CurriculumTree content={content} selected={selected} select={setSelected} change={changeOutline} disabled={!editable} />
+              </aside>
+            )}
+            <section aria-label="Page" className="min-w-0 rounded-lg border border-border p-4 md:p-5">
+              {page ? (
+                <>
+                  {lock && editable && (
+                    <div role="status" className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-amber-400/60 bg-amber-50 px-4 py-2.5 text-body-sm">
+                      <LockIcon size={18} className="shrink-0 text-amber-600" />
+                      <span className="min-w-0 flex-1">
+                        This page is in the locked {lock.what} <b>“{lock.title || 'Untitled'}”</b>, so it can’t be changed. Unlock the {lock.what} to edit it.
+                      </span>
+                      <button type="button" className={smallBtn} onClick={unlockPage}>
+                        <UnlockIcon size={15} /> Unlock {lock.what}
+                      </button>
+                    </div>
+                  )}
+                  <PageEditor key={page.id} page={page} language={details.codeLanguage} disabled={!editable || !!lock} change={changePage} />
+                </>
+              ) : (
+                <p className="text-body text-text-secondary">Choose a page in the outline, or add one.</p>
+              )}
+            </section>
+          </div>
+        </Panel>
+
+        {editable && (
+          <div className="mt-4 border-t border-border pt-4">
+            <button type="button" className={dangerBtn} onClick={remove} disabled={busy}>
+              {meta.isUpdate ? 'Discard these changes' : 'Delete this course'}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The builder's state at one point in its undo history. */
+type Snapshot = { details: DraftDetails; content: DraftContent; selected: string | null };
+/** Typing after a pause this long starts a new undo step. */
+const TYPING_PAUSE_MS = 1000;
+const HISTORY_LIMIT = 200;
+
+type Panels = { details: boolean; curriculum: boolean; outline: boolean };
+const PANELS_KEY = 'qademy:builder-panels';
+const DEFAULT_PANELS: Panels = { details: false, curriculum: true, outline: true };
+
+/** Which builder sections are shown, remembered in this browser (the defaults until it has been read, and if storage is blocked). */
+function usePanels(): [Panels, (change: Partial<Panels>) => void] {
+  const [panels, setPanels] = useState<Panels>(DEFAULT_PANELS);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PANELS_KEY) ?? 'null') as Partial<Panels> | null;
+      if (saved && typeof saved === 'object') setPanels((p) => ({ ...p, ...saved }));
+    } catch {
+      // Storage blocked or unreadable: keep the defaults.
+    }
+  }, []);
+  const update = useCallback((change: Partial<Panels>) => {
+    setPanels((p) => {
+      const next = { ...p, ...change };
+      try {
+        localStorage.setItem(PANELS_KEY, JSON.stringify(next));
+      } catch {
+        // Storage blocked: the choice lasts until the page is reloaded.
+      }
+      return next;
+    });
+  }, []);
+  return [panels, update];
+}
+
+/**
+ * A builder section with a Hide/Show button. Hidden content stays mounted (only not displayed), so showing it again
+ * brings back the editor exactly as it was.
+ */
+function Panel({
+  id,
+  title,
+  summary,
+  open,
+  onToggle,
+  actions,
+  children,
+}: {
+  id: string;
+  title: string;
+  summary: string;
+  open: boolean;
+  onToggle: () => void;
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section aria-labelledby={`${id}-title`} className="rounded-xl border border-border">
+      <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 bg-bg-subtle px-4 py-3 ${open ? 'rounded-t-xl border-b border-border' : 'rounded-xl'}`}>
+        <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={`${id}-body`} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+          <span aria-hidden="true" className={`inline-block text-text-secondary transition-transform ${open ? 'rotate-90' : ''}`}>
+            ▸
+          </span>
+          <span className="min-w-0">
+            <span id={`${id}-title`} className="block font-display text-h4">
+              {title}
+            </span>
+            {!open && <span className="block truncate text-caption text-text-secondary">{summary}</span>}
+          </span>
+        </button>
+        <div className="flex items-center gap-2">
+          {open && actions}
+          <button type="button" className={smallBtn} onClick={onToggle} aria-expanded={open} aria-controls={`${id}-body`}>
+            {open ? 'Hide' : 'Show'}
+          </button>
+        </div>
+      </div>
+      <div id={`${id}-body`} hidden={!open} className="p-4 md:p-5">
+        {children}
+      </div>
+    </section>
+  );
+}

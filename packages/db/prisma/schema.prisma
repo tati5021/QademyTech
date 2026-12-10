@@ -39,6 +39,23 @@ enum CourseStatus {
   UNPUBLISHED
 }
 
+/// Where a course draft is in the course builder's review flow.
+enum DraftStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  REJECTED
+}
+
+/// The language of a course's code pages; it picks the player (templates/<language>) a published course gets.
+enum CodeLanguage {
+  NONE
+  PYTHON
+  C
+  CPP
+  JAVASCRIPT
+}
+
 enum CourseLevel {
   BEGINNER
   INTERMEDIATE
@@ -133,6 +150,8 @@ model User {
   passwordHistory     PasswordHistory[]
   instructorProfile   InstructorProfile?
   coursesTaught       Course[]             @relation("CourseInstructor")
+  courseDrafts        CourseDraft[]        @relation("DraftAuthor")
+  draftsReviewed      CourseDraft[]        @relation("DraftReviewer")
   enrollments         Enrollment[]
   orders              Order[]
   reviews             Review[]
@@ -230,6 +249,7 @@ model Category {
   parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id])
   children Category[] @relation("CategoryTree")
   courses  Course[]
+  drafts   CourseDraft[]
 }
 
 model Course {
@@ -272,8 +292,54 @@ model Course {
   coupons       Coupon[]
   wishlistedBy  WishlistItem[]
   announcements Announcement[]
+  drafts        CourseDraft[]
 
   @@index([status, categoryId])
+}
+
+/**
+ * A course as an instructor writes it in the course builder (FR-INS). The whole course is submitted for review; when a
+ * moderator approves it, it is written as a package into COURSES_DIR/<category>/<subcategory>/<slug>/ and the Course,
+ * Section and Lecture rows are created or updated from it. Editing a published course starts a new draft, so learners
+ * only ever see approved content.
+ */
+model CourseDraft {
+  id           String       @id @default(cuid())
+  authorId     String
+  /// The published course this draft creates or updates; set on first approval.
+  courseId     String?
+  slug         String
+  title        String
+  subtitle     String?
+  description  String?
+  level        CourseLevel  @default(ALL_LEVELS)
+  outcomes     String[]
+  requirements String[]
+  priceMinor   Int          @default(0)
+  currency     String       @default("INR")
+  codeLanguage CodeLanguage @default(PYTHON)
+  /// How many pages at the start anyone can open without enrolling.
+  previewPages Int          @default(5)
+  /// Subcategory the instructor suggests; the moderator confirms or changes it when approving.
+  categoryId   String?
+  /// The curriculum: { modules: [{ id, title, lessons: [{ id, title, pages: [...] }] }] } (see @qademy/shared DraftContent).
+  content      Json
+  status       DraftStatus  @default(DRAFT)
+  submittedAt  DateTime?
+  reviewerId   String?
+  reviewedAt   DateTime?
+  /// The moderator's reason when a draft is sent back.
+  reviewNote   String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  author   User      @relation("DraftAuthor", fields: [authorId], references: [id])
+  reviewer User?     @relation("DraftReviewer", fields: [reviewerId], references: [id])
+  course   Course?   @relation(fields: [courseId], references: [id])
+  category Category? @relation(fields: [categoryId], references: [id])
+
+  @@index([authorId, updatedAt])
+  @@index([status, submittedAt])
 }
 
 model Section {

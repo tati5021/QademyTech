@@ -1,13 +1,14 @@
 /**
  * Local development seed: a test learner with a password history, for trying log-in and the
- * forgot-password flow. Run: npm run seed -w @qademy/db (re-running resets this account).
+ * forgot-password flow, and a test instructor and content moderator for the course builder and its review.
+ * Run: npm run seed -w @qademy/db (re-running resets these accounts).
  *
  * The account's email and passwords are in ./test-fixtures.ts (also used by the test bed in tests/).
  * Reset emails arrive in Mailpit: http://localhost:8025
  */
 import { prisma } from './index';
 import { hashPassword } from './password-hash';
-import { TEST_LEARNER } from './test-fixtures';
+import { TEST_INSTRUCTOR, TEST_LEARNER, TEST_MODERATOR } from './test-fixtures';
 
 const TEST_EMAIL = TEST_LEARNER.email;
 // Oldest first; the last one is the current password.
@@ -34,6 +35,17 @@ async function main() {
   }
 
   console.log(`Seeded ${TEST_EMAIL} with ${hashes.length} passwords in its history.`);
+
+  // An instructor for the course builder and a content moderator to review what they submit.
+  for (const [who, roles, adminRole] of [
+    [TEST_INSTRUCTOR, ['LEARNER', 'INSTRUCTOR'], null],
+    [TEST_MODERATOR, ['LEARNER', 'ADMIN'], 'CONTENT_MODERATOR'],
+  ] as const) {
+    const passwordHash = await hashPassword(who.password);
+    const data = { name: who.name, passwordHash, emailVerifiedAt: new Date(), roles: [...roles], adminRole };
+    await prisma.user.upsert({ where: { email: who.email }, update: data, create: { email: who.email, ...data } });
+    console.log(`Seeded ${who.email} (${roles.join(', ')}${adminRole ? `, ${adminRole}` : ''}).`);
+  }
 }
 
 main()

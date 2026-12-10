@@ -413,8 +413,8 @@
       "text": "The course builder lets instructors add, rename, delete and drag-and-drop reorder sections and lectures.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Course builder: add, rename, delete and reorder modules, lessons and pages (with up/down buttons, not drag and drop)."
     },
     {
       "id": "FR-INS-003",
@@ -431,8 +431,8 @@
       "text": "Instructors can attach resources, write article lectures and mark lectures as free previews.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Reading pages in Markdown with an optional YouTube or Vimeo video, and the number of free preview pages. No file attachments yet."
     },
     {
       "id": "FR-INS-005",
@@ -440,8 +440,8 @@
       "text": "Instructors can fill in course details: title, subtitle, description, category, level, language, outcomes, requirements, thumbnail and promo video.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Title, web address, subtitle, description, category, level, code language, outcomes and requirements. No promo video or thumbnail yet."
     },
     {
       "id": "FR-INS-006",
@@ -449,8 +449,8 @@
       "text": "Courses are saved as drafts and submitted for review; instructors see the review status and any rejection reason.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Drafts are saved as the instructor types and submitted whole for review; the builder shows the status and the reviewer's reason."
     },
     {
       "id": "FR-INS-007",
@@ -458,8 +458,8 @@
       "text": "Instructors can build quizzes and assignments in the course builder.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Quizzes and tests (single and multiple answer, time limit, pass mark) and labs with a sample solution. No graded assignments."
     },
     {
       "id": "FR-INS-008",
@@ -476,8 +476,8 @@
       "text": "Instructors can update a published course; changes to price or syllabus keep a version history.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Changing a published course opens a new draft; learners keep the approved version until the change is approved. Every approved draft is kept, but there is no screen to compare versions."
     },
     {
       "id": "FR-INS-010",
@@ -485,8 +485,8 @@
       "text": "Instructors can set a course as free or choose a price from the platform price tiers.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Free or any price in rupees; no platform price tiers."
     },
     {
       "id": "FR-INS-011",
@@ -593,8 +593,8 @@
       "text": "Admins can create, edit and reorder categories and subcategories.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Content moderators add categories and subcategories (two levels) while reviewing. No editing or reordering yet."
     },
     {
       "id": "FR-ADM-003",
@@ -611,8 +611,8 @@
       "text": "Admins review submitted courses against a quality checklist and approve or reject them with a reason.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Admins and content moderators preview a submitted course in the player and approve it into a subcategory or send it back with a reason. No quality checklist yet."
     },
     {
       "id": "FR-ADM-005",
@@ -674,8 +674,8 @@
       "text": "Admin access uses roles (super admin, content moderator, finance, support) with different permissions.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Course review is limited to admins and content moderators; finance and support admins cannot review."
     },
     {
       "id": "FR-ADM-012",
@@ -683,8 +683,8 @@
       "text": "The system keeps an audit log of admin actions: who, what, when and the before and after values.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Course approvals and rejections are written to the audit log."
     },
     {
       "id": "FR-PAY-001",

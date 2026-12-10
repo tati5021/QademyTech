@@ -1,0 +1,30 @@
+/** Server-side reads for the course builder and course review (the session cookie is passed along). */
+import { cookies } from 'next/headers';
+import { SESSION_COOKIE, type CategoryOption, type DraftDetail, type DraftSummary } from '@qademy/shared';
+
+const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
+
+async function get<T>(path: string): Promise<T | null> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  try {
+    const res = await fetch(`${API_URL}${path}`, {
+      headers: token ? { cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` } : {},
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+/** The signed-in instructor's courses; null when the API can't be reached. */
+export const getMyDrafts = () => get<DraftSummary[]>('/studio/drafts');
+
+/** One draft (its author, or a reviewer once submitted); null when it isn't there for this user. */
+export const getDraft = (id: string) => get<DraftDetail>(`/studio/drafts/${encodeURIComponent(id)}`);
+
+export const getCategories = () => get<CategoryOption[]>('/studio/categories');
+
+/** Courses waiting for review (oldest first), or recently decided ones. */
+export const getReviewQueue = (status: 'IN_REVIEW' | 'DONE') => get<DraftSummary[]>(`/admin/review/drafts?status=${status}`);

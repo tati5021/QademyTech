@@ -1,0 +1,104 @@
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Req, Res } from '@nestjs/common';
+import { SessionService, type HttpRequest } from '../auth/session.service';
+import { requireSignedIn, requireTeacher } from '../auth/staff';
+import { PlayerService, type PlayerFile } from '../learning/player.service';
+import { CreateDraftDto, SaveDraftDto } from './courses.dto';
+import { DraftsService } from './drafts.service';
+
+interface FileResponse {
+  setHeader(name: string, value: string): void;
+  send(body: string | Buffer): void;
+}
+
+/**
+ * The course builder (FR-INS): an instructor's course drafts.
+ * The preview routes are reached through the web app (next.config rewrites /course-preview/* to
+ * /api/studio/drafts/*), so the player runs on the site's own origin with the session cookie.
+ */
+@Controller('studio')
+export class StudioController {
+  constructor(
+    private readonly drafts: DraftsService,
+    private readonly player: PlayerService,
+    private readonly sessions: SessionService,
+  ) {}
+
+  /** GET /api/studio/categories: categories and their subcategories, to choose from. */
+  @Get('categories')
+  async categories(@Req() req: HttpRequest) {
+    await requireSignedIn(this.sessions, req);
+    return this.drafts.categories();
+  }
+
+  /** GET /api/studio/drafts: the instructor's courses, newest change first. */
+  @Get('drafts')
+  async list(@Req() req: HttpRequest) {
+    return this.drafts.mine(await requireTeacher(this.sessions, req));
+  }
+
+  /** POST /api/studio/drafts { title }: start a new course. */
+  @Post('drafts')
+  async create(@Body() body: CreateDraftDto, @Req() req: HttpRequest) {
+    return this.drafts.create(await requireTeacher(this.sessions, req), body.title);
+  }
+
+  /** GET /api/studio/drafts/:id: the whole draft (its author, or a reviewer once it is submitted). */
+  @Get('drafts/:id')
+  async get(@Param('id') id: string, @Req() req: HttpRequest) {
+    return this.drafts.detail(await this.drafts.find(await requireSignedIn(this.sessions, req), id));
+  }
+
+  /** PUT /api/studio/drafts/:id { details, content }: save the whole draft. */
+  @Put('drafts/:id')
+  async save(@Param('id') id: string, @Body() body: SaveDraftDto, @Req() req: HttpRequest) {
+    return this.drafts.save(await requireTeacher(this.sessions, req), id, body.details, body.content);
+  }
+
+  /** POST /api/studio/drafts/:id/submit: send the course for review (400 with `problems` when it isn't ready). */
+  @Post('drafts/:id/submit')
+  @HttpCode(HttpStatus.OK)
+  async submit(@Param('id') id: string, @Req() req: HttpRequest) {
+    return this.drafts.submit(await requireTeacher(this.sessions, req), id);
+  }
+
+  /** POST /api/studio/drafts/:id/withdraw: take it out of review to change it. */
+  @Post('drafts/:id/withdraw')
+  @HttpCode(HttpStatus.OK)
+  async withdraw(@Param('id') id: string, @Req() req: HttpRequest) {
+    return this.drafts.withdraw(await requireTeacher(this.sessions, req), id);
+  }
+
+  /** DELETE /api/studio/drafts/:id: throw away a draft. */
+  @Delete('drafts/:id')
+  async remove(@Param('id') id: string, @Req() req: HttpRequest) {
+    await this.drafts.remove(await requireTeacher(this.sessions, req), id);
+    return { ok: true };
+  }
+
+  /** POST /api/studio/courses/:slug/edit: start changing a published course (or reopen the change in progress). */
+  @Post('courses/:slug/edit')
+  @HttpCode(HttpStatus.OK)
+  async edit(@Param('slug') slug: string, @Req() req: HttpRequest) {
+    return this.drafts.editPublished(await requireTeacher(this.sessions, req), slug);
+  }
+
+  /** GET /api/studio/drafts/:id/preview/<file>: the draft in the course player, every page open, nothing recorded. */
+  @Get('drafts/:id/preview/*path')
+  async preview(@Param('id') id: string, @Param('path') path: string | string[], @Req() req: HttpRequest, @Res() res: FileResponse) {
+    const user = await requireSignedIn(this.sessions, req);
+    const { dir, row } = await this.drafts.previewDir(user, id);
+    const file = Array.isArray(path) ? path.join('/') : path;
+    let out: PlayerFile;
+    if (file === 'index.html') out = this.player.indexHtml(dir);
+    else if (file === 'qademy-site.js') out = this.player.bridgeJs();
+    else if (file === 'content.js') {
+      const access = { enrolled: false, free: true, previewPageIds: this.drafts.pageIds(row), completedPageIds: [], resumePageId: null };
+      out = this.player.contentJs(dir, row.slug, access, '');
+    } else out = this.player.staticFile(dir, file);
+    res.setHeader('Content-Type', out.contentType);
+    // Drafts change all the time: never cache any of it.
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Robots-Tag', 'noindex');
+    res.send(out.body);
+  }
+}

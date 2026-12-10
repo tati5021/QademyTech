@@ -1,0 +1,46 @@
+import { Type } from 'class-transformer';
+import { ArrayMaxSize, IsArray, IsIn, IsInt, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested } from 'class-validator';
+import { LIMITS, SLUG, type CodeLanguage, type CourseLevelValue, type DraftDetails } from '@qademy/shared';
+
+/** POST /api/studio/drafts */
+export class CreateDraftDto {
+  @IsString() @MaxLength(LIMITS.title) title!: string;
+}
+
+export class DraftDetailsDto implements DraftDetails {
+  @IsString() @Matches(SLUG, { message: 'The web address may only use lowercase letters, digits and single dashes.' }) @MaxLength(LIMITS.slug) slug!: string;
+  @IsString() @MaxLength(LIMITS.title) title!: string;
+  @IsString() @MaxLength(LIMITS.subtitle) subtitle!: string;
+  @IsString() @MaxLength(LIMITS.description) description!: string;
+  @IsIn(['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'ALL_LEVELS']) level!: CourseLevelValue;
+  @IsArray() @ArrayMaxSize(LIMITS.listItems) @IsString({ each: true }) @MaxLength(LIMITS.listItem, { each: true }) outcomes!: string[];
+  @IsArray() @ArrayMaxSize(LIMITS.listItems) @IsString({ each: true }) @MaxLength(LIMITS.listItem, { each: true }) requirements!: string[];
+  /** In paise; 0 is free. */
+  @IsInt() @Min(0) @Max(10_000_000) priceMinor!: number;
+  @IsIn(['NONE', 'PYTHON', 'C', 'CPP', 'JAVASCRIPT']) codeLanguage!: CodeLanguage;
+  @IsInt() @Min(0) @Max(50) previewPages!: number;
+  @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(40) categoryId!: string | null;
+}
+
+/** PUT /api/studio/drafts/:id: the whole draft. The curriculum is checked by parseDraftContent (@qademy/shared). */
+export class SaveDraftDto {
+  @ValidateNested() @Type(() => DraftDetailsDto) details!: DraftDetailsDto;
+  @IsObject() content!: Record<string, unknown>;
+}
+
+/** POST /api/admin/review/drafts/:id/approve */
+export class ApproveDto {
+  /** The subcategory the course goes into (the moderator can change the instructor's choice). */
+  @IsString() @MaxLength(40) categoryId!: string;
+}
+
+/** POST /api/admin/review/drafts/:id/reject */
+export class RejectDto {
+  @IsString() @MinLength(10, { message: 'Tell the instructor what to change (at least 10 characters).' }) @MaxLength(LIMITS.reviewNote) note!: string;
+}
+
+/** POST /api/admin/categories: a category, or a subcategory of parentId. */
+export class CreateCategoryDto {
+  @IsString() @MinLength(2) @MaxLength(LIMITS.categoryName) name!: string;
+  @IsOptional() @IsString() @MaxLength(40) parentId?: string;
+}

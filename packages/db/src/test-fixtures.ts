@@ -11,3 +11,17 @@ export const TEST_LEARNER = {
    */
   passwordTimeline: ['Begin&2024', 'Study#2025', 'Quant!2026', 'Learn@2026'],
 } as const;
+
+/** Local test instructor: builds courses in the course builder (/instructor). Local development only. */
+export const TEST_INSTRUCTOR = {
+  email: 'instructor@qademy.test',
+  name: 'Test Instructor',
+  password: 'Teach@2026',
+} as const;
+
+/** Local test content moderator: reviews submitted courses (/admin/review). Local development only. */
+export const TEST_MODERATOR = {
+  email: 'moderator@qademy.test',
+  name: 'Test Moderator',
+  password: 'Review@2026',
+} as const;

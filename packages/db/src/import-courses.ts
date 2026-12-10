@@ -1,8 +1,12 @@
 /**
  * Import published course packages (Qademy Lesson Player format) into the catalog.
  *
- *   npm run import:courses -w @qademy/db                 uses COURSES_DIR from .env
- *   npm run import:courses -w @qademy/db -- <folder>     or a folder given here
+ *   npm run import:courses -w @qademy/db                 reads COURSES_DIR/<category slug> (COURSES_DIR from .env)
+ *   npm run import:courses -w @qademy/db -- <folder>     or the category's folder given here
+ *
+ * COURSES_DIR is the published/ folder, with one folder per category (programming-languages/, …); each course's
+ * contentPath is relative to it ("programming-languages/python/pe-1"). Courses built in the course builder are
+ * written there by the API when a moderator approves them, not by this script.
  *
  * The catalog file (catalog/programming-languages.json) lists which package folders to import, with the details the
  * packages don't hold (slug, subcategory, level, subtitle, prerequisites, price). Everything else comes from the
@@ -19,8 +23,9 @@
  */
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { CourseLevel, LectureType, Prisma } from '@prisma/client';
-import { loadCoursePackage, pageIdOf, type PackageCourse, type PackagePage } from './course-package';
+import type { CourseLevel, Prisma } from '@prisma/client';
+import { loadCoursePackage, type PackageCourse, type PackagePage } from './course-package';
+import { packageStats, syncCurriculum, textOf } from './course-sync';
 import { prisma } from './index';
 
 // ------------------------------------------------------------------------------------------------ catalog file
@@ -49,19 +54,6 @@ interface CatalogFile {
 
 // ------------------------------------------------------------------------------------------------ text helpers
 
-const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', trade: '™', hellip: '…' };
-/** Visible text of an HTML fragment. */
-function textOf(html: string): string {
-  return html
-    .replace(/<(script|style|svg|pre)[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&(#\d+|[a-z]+);/gi, (m, e: string) => (e.startsWith('#') ? String.fromCodePoint(Number(e.slice(1))) : (ENTITIES[e.toLowerCase()] ?? m)))
-    .replace(/\s+/g, ' ')
-    .replace(/\s+([,.;:!?)])/g, '$1')
-    .replace(/\(\s+/g, '(')
-    .trim();
-}
-const words = (html: string) => textOf(html).split(' ').filter(Boolean).length;
 const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The welcome page's opening paragraphs (before its first heading or table), as plain text. */
@@ -91,17 +83,6 @@ function beforeYouStart(pages: PackagePage[]): string | undefined {
 
 // ------------------------------------------------------------------------------------------------ study time
 
-/** Estimated minutes for one page: reading at 180 words a minute, plus time to try code, do a lab or sit a quiz. */
-function minutesFor(page: PackagePage): number {
-  if (page.quiz) return page.quiz.minutes ?? Math.max(5, (page.quiz.questions?.length ?? 0) * 1.5);
-  let minutes = words(page.html ?? '') / 180;
-  if (page.code !== undefined) minutes += 3;
-  if (page.lab) minutes += 12;
-  return Math.max(1, Math.round(minutes));
-}
-
-const lectureType = (page: PackagePage): LectureType => (page.quiz ? 'QUIZ' : page.lab ? 'ASSIGNMENT' : 'ARTICLE');
-
 /** Newest modification time of any file in the package's content folder. */
 function contentUpdatedAt(dir: string): Date {
   const contentDir = join(dir, 'content');
@@ -128,12 +109,12 @@ interface Prepared {
 }
 
 async function main() {
-  const root = resolve(process.argv[2] ?? process.env.COURSES_DIR ?? '');
   if (!process.argv[2] && !process.env.COURSES_DIR) {
     throw new Error('Give the courses folder: set COURSES_DIR in .env, or run npm run import:courses -w @qademy/db -- <folder>');
   }
-  if (!existsSync(root)) throw new Error(`Courses folder not found: ${root}`);
   const catalog = JSON.parse(readFileSync(join(__dirname, '..', 'catalog', 'programming-languages.json'), 'utf8')) as CatalogFile;
+  const root = resolve(process.argv[2] ?? join(process.env.COURSES_DIR!, catalog.category.slug));
+  if (!existsSync(root)) throw new Error(`Courses folder not found: ${root}`);
 
   // Read every package first, so one broken package stops the import before anything is written.
   const prepared: Prepared[] = [];
@@ -197,16 +178,7 @@ async function main() {
     const before = beforeYouStart(allPages.slice(0, 3));
     // Prerequisite courses are kept in stats.prerequisites and shown as links, so they are not repeated here.
     const requirements = [...(before ? [before] : []), ...catalog.defaults.requirements];
-    const quizzes = allPages.filter((p) => p.quiz);
-    const stats = {
-      modules: pkg.modules.filter((m) => /^module\b/i.test(m.title)).length,
-      pages: allPages.length,
-      labs: allPages.filter((p) => p.lab).length,
-      codePages: allPages.filter((p) => p.code !== undefined).length,
-      quizzes: quizzes.length,
-      questions: quizzes.reduce((n, p) => n + (p.quiz?.questions?.length ?? 0), 0),
-      minutes: allPages.reduce((n, p) => n + minutesFor(p), 0),
-    };
+    const stats = packageStats(pkg);
 
     const data = {
       title: pkg.title,
@@ -218,7 +190,7 @@ async function main() {
       priceMinor: entry.priceMinor ?? catalog.defaults.priceMinor,
       currency: catalog.defaults.currency,
       status: 'PUBLISHED' as const,
-      contentPath: path,
+      contentPath: `${catalog.category.slug}/${path}`,
       contentUpdatedAt: updatedAt,
       stats: { ...stats, position: entry.position, prerequisites: entry.prerequisites ?? [] } as Prisma.InputJsonValue,
       instructorId: teacher.id,
@@ -235,44 +207,7 @@ async function main() {
           create: { ...data, slug: entry.slug, publishedAt: new Date() },
         });
 
-        const sectionKeys: string[] = [];
-        const lectureKeys: string[] = [];
-        for (const [mi, module] of pkg.modules.entries()) {
-          const sectionKey = `${entry.slug}/${module.id ?? `m${mi + 1}`}`;
-          sectionKeys.push(sectionKey);
-          const section = await tx.section.upsert({
-            where: { sourceKey: sectionKey },
-            update: { courseId: course.id, title: module.title, position: mi },
-            create: { courseId: course.id, title: module.title, position: mi, sourceKey: sectionKey },
-          });
-          let position = 0;
-          for (const [si, part] of module.sections.entries()) {
-            for (const [pi, page] of part.pages.entries()) {
-              const key = `${entry.slug}/${pageIdOf(page, mi, si, pi)}`;
-              lectureKeys.push(key);
-              const fields = {
-                sectionId: section.id,
-                title: page.title,
-                topic: part.title,
-                type: lectureType(page),
-                position: position++,
-                durationSeconds: minutesFor(page) * 60,
-                isFreePreview: lectureKeys.length <= previewPages,
-              };
-              const lecture = await tx.lecture.upsert({ where: { sourceKey: key }, update: fields, create: { ...fields, sourceKey: key } });
-              // A quiz's pass mark, so the API can tell when a learner has passed it.
-              if (page.quiz) {
-                const passPct = page.quiz.pass ?? 70;
-                await tx.quiz.upsert({ where: { lectureId: lecture.id }, update: { passPct }, create: { lectureId: lecture.id, passPct } });
-              } else {
-                await tx.quiz.deleteMany({ where: { lectureId: lecture.id } });
-              }
-            }
-          }
-        }
-        // Remove what is no longer in the package.
-        await tx.lecture.deleteMany({ where: { section: { courseId: course.id }, OR: [{ sourceKey: null }, { sourceKey: { notIn: lectureKeys } }] } });
-        await tx.section.deleteMany({ where: { courseId: course.id, OR: [{ sourceKey: null }, { sourceKey: { notIn: sectionKeys } }] } });
+        await syncCurriculum(tx, { courseId: course.id, slug: entry.slug, pkg, previewPages });
       },
       { timeout: 120_000 },
     );

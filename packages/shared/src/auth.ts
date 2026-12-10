@@ -21,6 +21,10 @@ export interface SessionUser {
   name: string;
   email: string;
   initials: string;
+  /** Builds courses in the course builder (/instructor). */
+  canTeach: boolean;
+  /** Reviews submitted courses (/admin/review): admins and content moderators. */
+  canReview: boolean;
 }
 
 /** "Ada Lovelace" -> "AL"; "ada@x.com" -> "A". */

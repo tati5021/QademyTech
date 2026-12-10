@@ -24,3 +24,17 @@ Background jobs (video transcoding, email, certificates, search indexing) run in
 - **Test bed:** `../tests/` (how to run it and add cases: `../tests/README.md`)
 - **Latest test report:** `testing/Test_Report.md` (Word: `testing/Qademy_Test_Report.docx`)
 - **Test cases with steps and results:** `testing/Test_Cases.md`
+
+## Course builder and course review
+
+Instructors build courses at `/instructor`. A draft is stored in the `CourseDraft` table, never in the course folders,
+and is submitted for review as a whole course. Admins and content moderators review it at `/admin/review`: they try
+it in the course player, choose (or create) its category and subcategory, and approve it or send it back with a note.
+
+Approving writes the course as a package to `COURSES_DIR/<category>/<subcategory>/<course>/`, with the player files
+for its code language from `COURSE_TEMPLATES_DIR/<language>/`, and creates or updates its catalog rows from that package.
+The player then serves it like any other course. Changing a published course starts a new draft; learners keep the
+approved version until the change is approved. Drafts are previewed from `COURSE_PREVIEWS_DIR` (see `.env.example`).
+
+Test accounts (local only, from `npm run seed -w @qademy/db`): `instructor@qademy.test` and `moderator@qademy.test`;
+the passwords are in `packages/db/src/test-fixtures.ts`.
