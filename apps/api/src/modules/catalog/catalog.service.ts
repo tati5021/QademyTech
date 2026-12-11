@@ -53,6 +53,7 @@ export interface CourseQuery {
   sub?: string;
   level?: CourseLevel;
   q?: string;
+  topic?: string;
   sort?: CatalogSort;
 }
 
@@ -86,7 +87,8 @@ export class CatalogService {
     const slug = query.sub ?? query.category;
     if (slug) where.category = { OR: [{ slug }, { parent: { slug } }] };
     if (query.level) where.level = query.level;
-    const q = query.q?.trim();
+    // A topic link searches like a typed search, but for whole words in the title: "Java" is not "JavaScript".
+    const q = (query.topic ?? query.q)?.trim();
     // A search that is exactly a category's name ("C", "Python": the Explore menu's topic links) means that category,
     // not every title containing the letters.
     const named = q ? await prisma.category.findFirst({ where: { name: { equals: q, mode: 'insensitive' } }, select: { slug: true } }) : null;
@@ -97,7 +99,12 @@ export class CatalogService {
         { subtitle: { contains: q, mode: 'insensitive' } },
       ];
     }
-    const rows = await prisma.course.findMany({ where, select: summarySelect });
+    let rows = await prisma.course.findMany({ where, select: summarySelect });
+    if (query.topic && q && !named) {
+      const word = new RegExp(`(^|[^\\p{L}\\p{N}])${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\p{N}])`, 'iu');
+      // Titles only: a subtitle that says "writing programs" doesn't make a course about Writing.
+      rows = rows.filter((r) => word.test(r.title));
+    }
     const sort = query.sort ?? 'recommended';
     if (sort === 'title') rows.sort((a, b) => a.title.localeCompare(b.title));
     else if (sort === 'newest') rows.sort((a, b) => (b.contentUpdatedAt ?? b.updatedAt).getTime() - (a.contentUpdatedAt ?? a.updatedAt).getTime());

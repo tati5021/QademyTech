@@ -543,6 +543,12 @@ export const testCases = [
     steps: 'GET /courses?q=testing and /courses?q=zzzz-no-match.',
     expected: 'The first is headed with the search and links to both Python for Testing courses; the second says no courses match and links back to all courses.',
   },
+  {
+    id: 'WEB-23', title: 'A skill link in the footer shows that topic\'s courses, or "Coming soon" when there are none yet', requirements: ['FR-DSC-001', 'FR-DSC-002'],
+    level: 'Web', type: 'Positive',
+    steps: 'Read the home page\'s "Explore top skills and certifications" links; open /courses?topic=Cloud engineer and /courses?topic=Python; ask the catalog for the topics Java, JavaScript and Data analytics, and for a 101-character topic.',
+    expected: 'The links ask for their topic; Cloud engineer shows "Coming soon" with a link to all courses and no course; Python lists every Python course; Java finds no JavaScript course; JavaScript finds courses; Data analytics finds only titles with those words; the long topic is refused (400).',
+  },
 
   // ------------------------------------------------------------------ enrolment, player and progress (apps/api learning module)
   {

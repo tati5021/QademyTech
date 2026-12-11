@@ -25,6 +25,8 @@ export interface CourseFilters {
   sub?: string;
   level?: string;
   q?: string;
+  /** A topic link from the footer: whole-word search; nothing found means the topic is coming soon. */
+  topic?: string;
   sort?: string;
 }
 
