@@ -36,5 +36,18 @@ for its code language from `COURSE_TEMPLATES_DIR/<language>/`, and creates or up
 The player then serves it like any other course. Changing a published course starts a new draft; learners keep the
 approved version until the change is approved. Drafts are previewed from `COURSE_PREVIEWS_DIR` (see `.env.example`).
 
+### Editing the imported courses
+
+The courses imported from lesson packages (Python, C, C++, JavaScript) belong to the Qademy team account until an
+admin or content moderator hands one to an instructor at `/admin/courses`. That instructor then sees it in My courses
+and can open it in the builder. Its pages come in as they are: their HTML (edited as HTML, with an HTML toolbar),
+their ids (so learners' progress stays attached), and player settings the builder doesn't edit (hints, input, extra
+files, quiz gaps, course-wide values), shown as "Kept from the original course". The change is reviewed as usual.
+
+When it is approved, the course stays in its folder (unless the reviewer moves it to another subcategory), keeps its own
+player files instead of the templates', and its HTML is sanitized to an allowlist of tags and attributes. The
+hand-made package it replaces is moved to `COURSE_ARCHIVE_DIR` (default: `archive/` next to `COURSES_DIR`). From then on
+`npm run import:courses` leaves that course alone: it is looked after in the course builder.
+
 Test accounts (local only, from `npm run seed -w @qademy/db`): `instructor@qademy.test` and `moderator@qademy.test`;
 the passwords are in `packages/db/src/test-fixtures.ts`.

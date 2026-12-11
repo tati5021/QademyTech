@@ -20,6 +20,8 @@ export class DraftDetailsDto implements DraftDetails {
   @IsIn(['NONE', 'PYTHON', 'C', 'CPP', 'JAVASCRIPT']) codeLanguage!: CodeLanguage;
   @IsInt() @Min(0) @Max(50) previewPages!: number;
   @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(40) categoryId!: string | null;
+  @IsOptional() @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(60) newCategoryName?: string | null;
+  @IsOptional() @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(40) newCategoryParentId?: string | null;
 }
 
 /** PUT /api/studio/drafts/:id: the whole draft. The curriculum is checked by parseDraftContent (@qademy/shared). */
@@ -37,6 +39,11 @@ export class ApproveDto {
 /** POST /api/admin/review/drafts/:id/reject */
 export class RejectDto {
   @IsString() @MinLength(10, { message: 'Tell the instructor what to change (at least 10 characters).' }) @MaxLength(LIMITS.reviewNote) note!: string;
+}
+
+/** PUT /api/admin/courses/:slug/instructor */
+export class AssignInstructorDto {
+  @IsString() @MaxLength(40) instructorId!: string;
 }
 
 /** POST /api/admin/categories: a category, or a subcategory of parentId. */

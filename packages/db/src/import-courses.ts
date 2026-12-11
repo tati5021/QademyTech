@@ -116,10 +116,18 @@ async function main() {
   const root = resolve(process.argv[2] ?? join(process.env.COURSES_DIR!, catalog.category.slug));
   if (!existsSync(root)) throw new Error(`Courses folder not found: ${root}`);
 
+  // Courses that have been changed in the course builder and approved are looked after there from then on: their
+  // details, instructor and folder may differ from the catalog, so the import leaves them alone.
+  const managed = new Set(
+    (await prisma.course.findMany({ where: { drafts: { some: { status: 'APPROVED' } } }, select: { slug: true } })).map((c) => c.slug),
+  );
+  for (const entry of Object.values(catalog.courses)) if (managed.has(entry.slug)) console.log(`Skipped ${entry.slug}: it is edited in the course builder now`);
+
   // Read every package first, so one broken package stops the import before anything is written.
   const prepared: Prepared[] = [];
   const problems: string[] = [];
   for (const [path, entry] of Object.entries(catalog.courses)) {
+    if (managed.has(entry.slug)) continue;
     const dir = join(root, path);
     if (!existsSync(join(dir, 'index.html'))) {
       problems.push(`${path}: no index.html in ${dir}`);
@@ -134,7 +142,7 @@ async function main() {
   if (problems.length) throw new Error(`Nothing was imported. Fix these packages first:\n  ${problems.join('\n  ')}`);
   const titleOf = new Map(prepared.map((p) => [p.entry.slug, p.pkg.title]));
   for (const p of prepared) {
-    for (const pre of p.entry.prerequisites ?? []) if (!titleOf.has(pre)) throw new Error(`${p.path}: prerequisite "${pre}" is not in the catalog file`);
+    for (const pre of p.entry.prerequisites ?? []) if (!titleOf.has(pre) && !managed.has(pre)) throw new Error(`${p.path}: prerequisite "${pre}" is not in the catalog file`);
   }
 
   // Categories: one top-level category with a subcategory per language.
@@ -201,9 +209,11 @@ async function main() {
     await prisma.$transaction(
       async (tx) => {
         const existing = await tx.course.findUnique({ where: { slug: entry.slug }, select: { publishedAt: true } });
+        // An admin may have handed the course to an instructor (Admin › Courses): keep that on re-import.
+        const { instructorId: _house, ...kept } = data;
         const course = await tx.course.upsert({
           where: { slug: entry.slug },
-          update: { ...data, publishedAt: existing?.publishedAt ?? new Date() },
+          update: { ...kept, publishedAt: existing?.publishedAt ?? new Date() },
           create: { ...data, slug: entry.slug, publishedAt: new Date() },
         });
 

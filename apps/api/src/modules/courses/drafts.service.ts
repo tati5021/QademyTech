@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { prisma, type CourseDraft, type Prisma } from '@qademy/db';
+import { loadCoursePackage, packageDir, prisma, type CourseDraft, type Prisma } from '@qademy/db';
 import {
   allPages,
   draftProblems,
@@ -16,13 +16,16 @@ import {
   type DraftDetails,
   type DraftSummary,
   type SessionUser,
+  type TaughtCourse,
 } from '@qademy/shared';
-import { draftToPackage, inside, previewsDir, writePackage } from './course-folders';
+import { builtByBuilder, draftToPackage, inside, previewsDir, writePackage } from './course-folders';
+import { packageLanguage, packageToDraft } from './course-import';
 
-const draftInclude = {
+export const draftInclude = {
   author: { select: { name: true, email: true } },
   category: { select: { name: true, parent: { select: { name: true } } } },
-  course: { select: { slug: true, contentPath: true } },
+  course: { select: { slug: true, contentPath: true, instructorId: true } },
+  reviewer: { select: { name: true } },
 } satisfies Prisma.CourseDraftInclude;
 type DraftRow = Prisma.CourseDraftGetPayload<{ include: typeof draftInclude }>;
 
@@ -51,6 +54,8 @@ export class DraftsService {
       reviewedAt: row.reviewedAt?.toISOString() ?? null,
       reviewNote: row.reviewNote,
       updatedAt: row.updatedAt.toISOString(),
+      reviewer: row.reviewer,
+      reviewStartedAt: row.reviewStartedAt?.toISOString() ?? null,
     };
   }
 
@@ -66,6 +71,8 @@ export class DraftsService {
       codeLanguage: row.codeLanguage,
       previewPages: row.previewPages,
       categoryId: row.categoryId,
+      newCategoryName: row.newCategoryName,
+      newCategoryParentId: row.newCategoryParentId,
       content: row.content as unknown as DraftContent,
       contentPath: row.course?.contentPath ?? null,
       editable: row.status === 'DRAFT' || row.status === 'REJECTED',
@@ -94,6 +101,8 @@ export class DraftsService {
     return rows
       .filter((r) => {
         if (!r.courseId) return true;
+        // A course handed to another instructor leaves this one's list.
+        if (r.course && r.course.instructorId !== user.id) return false;
         if (seen.has(r.courseId)) return false;
         seen.add(r.courseId);
         return true;
@@ -151,6 +160,11 @@ export class DraftsService {
     if (details.categoryId && !(await prisma.category.findFirst({ where: { id: details.categoryId, parentId: { not: null } }, select: { id: true } }))) {
       throw new BadRequestException({ code: 'BAD_CATEGORY', message: 'Choose a subcategory, such as Programming languages › Python.' });
     }
+    // A proposed new subcategory only counts when no existing one is chosen; it goes under a real top-level category.
+    const newName = details.categoryId ? null : details.newCategoryName?.trim().replace(/\s+/g, ' ') || null;
+    let newParent = newName ? details.newCategoryParentId ?? null : null;
+    if (newName && newName.length < 2) throw new BadRequestException({ code: 'BAD_CATEGORY', message: 'The new category name needs at least 2 characters.' });
+    if (newParent && !(await prisma.category.findFirst({ where: { id: newParent, parentId: null }, select: { id: true } }))) newParent = null;
     const saved = await prisma.courseDraft.update({
       where: { id: row.id },
       data: {
@@ -165,6 +179,8 @@ export class DraftsService {
         codeLanguage: details.codeLanguage,
         previewPages: details.previewPages,
         categoryId: details.categoryId,
+        newCategoryName: newName,
+        newCategoryParentId: newParent,
         content: content as unknown as Prisma.InputJsonValue,
         // Changing a course that was sent back makes it a draft again.
         status: 'DRAFT',
@@ -185,7 +201,7 @@ export class DraftsService {
     }
     const saved = await prisma.courseDraft.update({
       where: { id: row.id },
-      data: { status: 'IN_REVIEW', submittedAt: new Date(), reviewerId: null, reviewedAt: null },
+      data: { status: 'IN_REVIEW', submittedAt: new Date(), reviewerId: null, reviewedAt: null, reviewStartedAt: null },
       include: draftInclude,
     });
     // Tell the reviewers there is a course waiting.
@@ -223,18 +239,64 @@ export class DraftsService {
     await prisma.courseDraft.delete({ where: { id: row.id } });
   }
 
+  /** Published courses this instructor teaches (made in the builder or assigned by an admin), with any change in progress. */
+  async taught(user: SessionUser): Promise<TaughtCourse[]> {
+    const courses = await prisma.course.findMany({
+      where: { instructorId: user.id },
+      orderBy: { title: 'asc' },
+      select: {
+        slug: true,
+        title: true,
+        status: true,
+        category: { select: { name: true, parent: { select: { name: true } } } },
+        drafts: { where: { status: { not: 'APPROVED' } }, select: { id: true, status: true, authorId: true }, take: 1 },
+        _count: { select: { drafts: { where: { status: 'APPROVED' } } } },
+      },
+    });
+    return courses.map((c) => ({
+      slug: c.slug,
+      title: c.title,
+      status: c.status,
+      category: c.category ? { name: c.category.name, parent: c.category.parent?.name ?? null } : null,
+      openDraft: c.drafts[0] && c.drafts[0].authorId === user.id ? { id: c.drafts[0].id, status: c.drafts[0].status } : null,
+      builtHere: c._count.drafts > 0,
+    }));
+  }
+
   /**
-   * Start changing a published course: a new draft with the approved version's content. Returns the open draft if
-   * there already is one. Only courses built in the course builder can be edited here.
+   * Start changing a published course: a new draft with the approved version's content, or, for a course that was
+   * imported from a lesson package, with the package itself (packageToDraft). Returns the open draft if there already
+   * is one. Only the course's instructor can do this; admins assign imported courses to instructors.
    */
   async editPublished(user: SessionUser, slug: string): Promise<DraftDetail> {
     if (!SLUG.test(slug)) throw notFound();
-    const course = await prisma.course.findUnique({ where: { slug }, select: { id: true, instructorId: true } });
+    const course = await prisma.course.findUnique({
+      where: { slug },
+      select: {
+        id: true,
+        instructorId: true,
+        title: true,
+        subtitle: true,
+        description: true,
+        level: true,
+        outcomes: true,
+        requirements: true,
+        priceMinor: true,
+        currency: true,
+        categoryId: true,
+        contentPath: true,
+      },
+    });
     if (!course || course.instructorId !== user.id) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'You have no published course at this address.' });
     const open = await prisma.courseDraft.findFirst({ where: { courseId: course.id, status: { not: 'APPROVED' } }, include: draftInclude });
-    if (open) return this.detail(open);
+    if (open) {
+      if (open.authorId !== user.id) {
+        throw new ConflictException({ code: 'EDIT_IN_PROGRESS', message: `${open.author.name} is already changing this course. Ask an admin to sort it out first.` });
+      }
+      return this.detail(open);
+    }
     const approved = await prisma.courseDraft.findFirst({ where: { courseId: course.id, status: 'APPROVED' }, orderBy: { reviewedAt: 'desc' } });
-    if (!approved) throw new ConflictException({ code: 'NOT_BUILT_HERE', message: 'This course was not made in the course builder, so it cannot be edited here.' });
+    if (!approved) return this.importPublished(user, slug, course);
     const copy = await prisma.courseDraft.create({
       data: {
         ...pick(approved),
@@ -246,6 +308,68 @@ export class DraftsService {
       include: draftInclude,
     });
     return this.detail(copy);
+  }
+
+  /** The first draft of a course imported from a lesson package: its package, as it is, and its catalog details. */
+  private async importPublished(
+    user: SessionUser,
+    slug: string,
+    course: Pick<Prisma.CourseGetPayload<object>, 'id' | 'title' | 'subtitle' | 'description' | 'level' | 'outcomes' | 'requirements' | 'priceMinor' | 'currency' | 'categoryId' | 'contentPath'>,
+  ): Promise<DraftDetail> {
+    const dir = course.contentPath ? packageDir(course.contentPath) : null;
+    if (!dir) throw new ConflictException({ code: 'PACKAGE_MISSING', message: 'The files of this course are not on the server, so it cannot be opened in the builder.' });
+    const pkg = loadCoursePackage(dir);
+    const { content, unknownKeys } = packageToDraft(pkg);
+    // Never open a course in a form that would silently drop part of it when it is published again.
+    if (unknownKeys.length) {
+      throw new ConflictException({ code: 'PACKAGE_UNSUPPORTED', message: `This course uses page settings the builder can't keep yet (${unknownKeys.join(', ')}).` });
+    }
+    let parsed: DraftContent;
+    try {
+      parsed = parseDraftContent(content);
+    } catch (err) {
+      throw new ConflictException({ code: 'PACKAGE_UNSUPPORTED', message: `This course can't be opened in the builder: ${(err as Error).message}.` });
+    }
+    const previewPages = await prisma.lecture.count({ where: { section: { courseId: course.id }, isFreePreview: true } });
+    const draft = await prisma.courseDraft.create({
+      data: {
+        authorId: user.id,
+        courseId: course.id,
+        slug,
+        title: course.title,
+        subtitle: course.subtitle,
+        description: course.description,
+        level: course.level,
+        outcomes: course.outcomes,
+        requirements: course.requirements,
+        priceMinor: course.priceMinor,
+        currency: course.currency,
+        codeLanguage: packageLanguage(pkg),
+        previewPages: Math.min(50, previewPages),
+        categoryId: course.categoryId,
+        status: 'DRAFT',
+        content: parsed as unknown as Prisma.InputJsonValue,
+      },
+      include: draftInclude,
+    });
+    return this.detail(draft);
+  }
+
+  /**
+   * The player files for a draft's package: a course imported from a hand-made package keeps its own (they may
+   * support settings the shared templates don't); everything else uses the template for its language.
+   */
+  templateFor(row: { content: unknown; course: { contentPath: string | null } | null }): string | undefined {
+    if ((row.content as DraftContent).source !== 'package' || !row.course?.contentPath) return undefined;
+    const dir = packageDir(row.course.contentPath);
+    if (!dir) throw new ConflictException({ code: 'PACKAGE_MISSING', message: 'The published files of this course are missing on the server.' });
+    return dir;
+  }
+
+  /** Whether publishing over the course's folder should keep the hand-made version it replaces. */
+  isHandMade(contentPath: string | null): boolean {
+    const dir = contentPath ? packageDir(contentPath) : null;
+    return !!dir && !builtByBuilder(dir);
   }
 
   // ------------------------------------------------------------------------------------------ preview
@@ -262,7 +386,9 @@ export class DraftsService {
     if (!existsSync(stampFile) || readFileSync(stampFile, 'utf8') !== stamp) {
       const content = row.content as unknown as DraftContent;
       const pkg = draftToPackage({ title: row.title, codeLanguage: row.codeLanguage, content });
-      writePackage(dir, pkg, `# Preview of “${row.title}”\n\nRendered from course draft ${row.id} for the course builder. Not shown to learners.\n`).commit();
+      writePackage(dir, pkg, `# Preview of “${row.title}”\n\nRendered from course draft ${row.id} for the course builder. Not shown to learners.\n`, {
+        template: this.templateFor(row),
+      }).commit();
       writeFileSync(stampFile, stamp);
     }
     return { dir, row };
@@ -289,5 +415,7 @@ function pick(d: CourseDraft) {
     codeLanguage: d.codeLanguage,
     previewPages: d.previewPages,
     categoryId: d.categoryId,
+    newCategoryName: d.newCategoryName,
+    newCategoryParentId: d.newCategoryParentId,
   };
 }

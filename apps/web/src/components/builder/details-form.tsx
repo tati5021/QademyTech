@@ -1,9 +1,127 @@
 'use client';
 
+import { useState } from 'react';
 import { CODE_LANGUAGES, COURSE_LEVELS, slugify, type CategoryOption, type DraftDetails } from '@qademy/shared';
 import { Field, iconBtn, input, smallBtn } from './ui';
 import { TextArea, TextField } from './clearable';
 import { TrashIcon } from '../icons';
+
+/** Choices in the category list that aren't existing subcategories: the instructor's own new one, and "add one". */
+const NEW = '__new__';
+const ADD = '__add__';
+
+/**
+ * The suggested category. When none fits, the instructor adds their own item to the list ("+ Add a new category…").
+ * It belongs to this course until a reviewer approves the course: approving creates it for everyone.
+ */
+function CategoryField({
+  details,
+  change,
+  categories,
+  disabled,
+}: {
+  details: DraftDetails;
+  change: (fn: (d: DraftDetails) => void) => void;
+  categories: CategoryOption[];
+  disabled: boolean;
+}) {
+  const [adding, setAdding] = useState<{ name: string; parentId: string } | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const added = details.categoryId === null && details.newCategoryName?.trim() ? details.newCategoryName.trim() : null;
+  const addedParent = categories.find((c) => c.id === details.newCategoryParentId) ?? (categories.length === 1 ? categories[0] : undefined);
+
+  const choose = (v: string) => {
+    setNote(null);
+    if (v === ADD) return setAdding({ name: added ?? '', parentId: addedParent?.id ?? categories[0]?.id ?? '' });
+    if (v === NEW) return;
+    change((d) => {
+      d.categoryId = v || null;
+      d.newCategoryName = null;
+      d.newCategoryParentId = null;
+    });
+  };
+
+  const add = () => {
+    if (!adding) return;
+    const name = adding.name.trim().replace(/\s+/g, ' ');
+    if (name.length < 2) return setNote('Give the category a name of at least 2 characters.');
+    // A name that is already in the list just selects that item.
+    const parent = categories.find((c) => c.id === adding.parentId);
+    const existing = (parent ? [parent] : categories).flatMap((c) => c.children).find((s) => s.name.toLowerCase() === name.toLowerCase() || s.slug === slugify(name));
+    change((d) => {
+      d.categoryId = existing?.id ?? null;
+      d.newCategoryName = existing ? null : name;
+      d.newCategoryParentId = existing ? null : adding.parentId || null;
+    });
+    setNote(existing ? `“${existing.name}” is already in the list, so it is selected.` : null);
+    setAdding(null);
+  };
+
+  return (
+    <Field
+      id="d-cat"
+      title="Category (suggestion)"
+      help={
+        added
+          ? `“${added}” is your new category. The reviewer sees it and adds it to the catalog when they approve the course.`
+          : 'The reviewer confirms it and files the course in that category’s folder. If the right one isn’t in the list, add it.'
+      }
+    >
+      <select id="d-cat" className={input} value={details.categoryId ?? (added ? NEW : '')} disabled={disabled} onChange={(e) => choose(e.target.value)}>
+        <option value="">No suggestion: let the reviewer choose</option>
+        {categories.map((c) => (
+          <optgroup key={c.id} label={c.name}>
+            {c.children.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+            {added && addedParent?.id === c.id && <option value={NEW}>{added} (new)</option>}
+          </optgroup>
+        ))}
+        {added && !addedParent && <option value={NEW}>{added} (new)</option>}
+        <option value={ADD}>+ Add a new category…</option>
+      </select>
+      {note && <p className="mt-1 text-caption text-text-secondary">{note}</p>}
+      {adding && !disabled && (
+        <div className="mt-2 flex flex-col gap-2 rounded-md bg-bg-subtle p-3">
+          {categories.length > 1 && (
+            <select aria-label="Where the new category goes" className={input} value={adding.parentId} onChange={(e) => setAdding({ ...adding, parentId: e.target.value })}>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  Under {c.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <TextField
+            aria-label="Name of the new category"
+            className={input}
+            placeholder="e.g. JSON"
+            maxLength={60}
+            autoFocus
+            value={adding.name}
+            onChange={(e) => setAdding({ ...adding, name: e.target.value })}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                add();
+              }
+            }}
+          />
+          <div className="flex gap-2">
+            <button type="button" className={smallBtn} onClick={add} disabled={adding.name.trim().length < 2}>
+              Add to the list
+            </button>
+            <button type="button" className={smallBtn} onClick={() => setAdding(null)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </Field>
+  );
+}
 
 /** Everything about the course apart from its pages: the catalog card, the course page, price and category. */
 export function DetailsForm({
@@ -56,20 +174,7 @@ export function DetailsForm({
       </Field>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="d-cat" title="Category (suggestion)" help="The reviewer confirms it and files the course in that category’s folder. If none fits, leave it empty: the reviewer can add a new category.">
-          <select id="d-cat" className={input} value={details.categoryId ?? ''} disabled={disabled} onChange={(e) => change((d) => void (d.categoryId = e.target.value || null))}>
-            <option value="">No suggestion: let the reviewer choose</option>
-            {categories.map((c) => (
-              <optgroup key={c.id} label={c.name}>
-                {c.children.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </Field>
+        <CategoryField details={details} change={change} categories={categories} disabled={disabled} />
         <Field id="d-level" title="Level">
           <select id="d-level" className={input} value={details.level} disabled={disabled} onChange={(e) => change((d) => void (d.level = e.target.value as DraftDetails['level']))}>
             {COURSE_LEVELS.map((l) => (

@@ -602,8 +602,8 @@
       "text": "Admins can view, edit, unpublish and delete any course.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Admins and content moderators see every course with its instructor at /admin/courses and hand a course to an instructor, who can then change it in the course builder. Editing, unpublishing and deleting a course directly are not built yet."
     },
     {
       "id": "FR-ADM-004",

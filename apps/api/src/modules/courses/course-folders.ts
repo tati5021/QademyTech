@@ -12,7 +12,8 @@ import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeF
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { InternalServerErrorException } from '@nestjs/common';
 import type { PackageCourse, PackagePage } from '@qademy/db';
-import { renderInlineMarkdown, renderLessonMarkdown, renderPageHtml, escapeHtml, type CodeLanguage, type DraftContent, type DraftPage } from '@qademy/shared';
+import { HTML_EXTRAS, renderInlineMarkdown, renderLessonMarkdown, renderPageHtml, escapeHtml, type CodeLanguage, type DraftContent, type DraftPage } from '@qademy/shared';
+import { sanitizeLessonHtml } from './course-import';
 
 const notConfigured = () =>
   new InternalServerErrorException({ code: 'COURSES_DIR_NOT_SET', message: 'The course folders are not set up on this server (COURSES_DIR).' });
@@ -24,6 +25,14 @@ export function coursesDir(): string {
 }
 export const templatesDir = () => resolve(process.env.COURSE_TEMPLATES_DIR || join(coursesDir(), '..', 'templates'));
 export const previewsDir = () => resolve(process.env.COURSE_PREVIEWS_DIR || join(coursesDir(), '..', 'previews'));
+/** Earlier versions of hand-made course packages, kept when the course builder first replaces them. */
+export const archiveDir = () => resolve(process.env.COURSE_ARCHIVE_DIR || join(coursesDir(), '..', 'archive'));
+
+/** Whether the package in `dir` was written by the course builder (its course.js says so). */
+export function builtByBuilder(dir: string): boolean {
+  const file = join(dir, 'content', 'course.js');
+  return existsSync(file) && readFileSync(file, 'utf8').slice(0, 300).includes("written by Qademy's course builder");
+}
 
 /** `path` inside `root`, or an error: folder names come from slugs, but never trust that alone. */
 export function inside(root: string, path: string): string {
@@ -36,29 +45,57 @@ export function inside(root: string, path: string): string {
 /** The player's language name (QADEMY.language) and template folder for a course's code language. */
 const LANGUAGE: Record<CodeLanguage, string> = { PYTHON: 'python', C: 'c', CPP: 'cpp', JAVASCRIPT: 'javascript', NONE: 'python' };
 
+/** Settings kept from an imported package, with the ones that hold HTML sanitized. */
+function extrasOf(extra: Record<string, unknown> | undefined): Record<string, unknown> {
+  const out = { ...extra };
+  for (const k of HTML_EXTRAS) if (typeof out[k] === 'string') out[k] = sanitizeLessonHtml(out[k]);
+  return out;
+}
+
 /** A draft page as a player page. */
 function toPackagePage(page: DraftPage): PackagePage {
+  const extra = extrasOf(page.extra);
   if (page.kind === 'quiz') {
     const quiz = page.quiz!;
+    // Quizzes imported from a package are HTML; the builder's own are Markdown.
+    const html = quiz.format === 'html';
+    const block = html ? sanitizeLessonHtml : renderLessonMarkdown;
+    const inline = html ? sanitizeLessonHtml : renderInlineMarkdown;
     return {
       id: page.id,
       title: page.title,
+      ...extra,
       type: 'quiz',
       quiz: {
         kind: quiz.kind,
         minutes: quiz.minutes,
         pass: quiz.pass,
-        ...(quiz.intro ? { intro: escapeHtml(quiz.intro) } : {}),
+        ...(quiz.intro ? { intro: html ? sanitizeLessonHtml(quiz.intro) : escapeHtml(quiz.intro) } : {}),
         questions: quiz.questions.map((q) => ({
-          q: renderLessonMarkdown(q.q),
-          options: q.options.map(renderInlineMarkdown),
+          q: block(q.q),
+          ...extrasOf(q.extra),
+          options: q.options.map(inline),
           answer: q.answer,
-          ...(q.explain ? { explain: renderLessonMarkdown(q.explain) } : {}),
+          ...(q.explain ? { explain: block(q.explain) } : {}),
         })),
       },
     };
   }
-  const out: PackagePage = { id: page.id, title: page.title, html: renderPageHtml(page) };
+  const html =
+    page.format === 'html'
+      ? (page.videoUrl ? renderPageHtml({ markdown: '', videoUrl: page.videoUrl, title: page.title }) : '') + sanitizeLessonHtml(page.markdown)
+      : renderPageHtml(page);
+  const out: PackagePage = { id: page.id, title: page.title, html, ...extra };
+  if (page.format === 'html') {
+    // An imported page keeps exactly the fields it had: the player has its own defaults for the others.
+    // Pages whose code comes as several files (extra.files) have no code or solution of their own.
+    const files = page.extra?.files !== undefined;
+    if (page.file) out.file = page.file;
+    if ((page.kind === 'code' || page.kind === 'lab') && (page.code || !files)) out.code = page.code ?? '';
+    if (page.kind === 'lab') out.lab = true;
+    if (page.kind === 'lab' ? page.solution || !files : page.kind === 'code' && page.solution) out.solution = page.solution ?? '';
+    return out;
+  }
   if (page.kind === 'code' || page.kind === 'lab') {
     out.file = page.file || 'main';
     out.code = page.code ?? '';
@@ -76,10 +113,12 @@ export function draftToPackage(draft: { title: string; codeLanguage: CodeLanguag
     title: draft.title,
     brand: 'Qademy',
     language: LANGUAGE[draft.codeLanguage],
+    // Course-wide values of an imported package (they are plain data, used by its pages and player).
+    ...draft.content.extra,
     modules: draft.content.modules.map((m, mi) => ({
       id: m.id,
       title: m.title,
-      short: `Module ${mi + 1}`,
+      short: typeof m.extra?.short === 'string' ? m.extra.short : `Module ${mi + 1}`,
       sections: m.lessons.map((l) => ({ title: l.title, pages: l.pages.map(toPackagePage) })),
     })),
   };
@@ -92,9 +131,15 @@ function indexHtml(template: string, title: string, contentFiles: string[]): str
     throw new InternalServerErrorException({ code: 'TEMPLATE_BROKEN', message: 'The player template has no content scripts or no js/player.js.' });
   }
   const tags = contentFiles.map((f) => `<script src="content/${f}"></script>\n`).join('');
-  let html = template;
-  // Replace the first content script tag with ours and drop the others.
-  for (const [i, m] of scripts.entries()) html = html.replace(m[0], i === 0 ? tags : '');
+  // Put ours where the first content script tag was and drop the others, by position: replacing by text would find
+  // our own new tags (module1.js…) before the template's old ones and scramble the order.
+  let html = '';
+  let from = 0;
+  for (const [i, m] of scripts.entries()) {
+    html += template.slice(from, m.index) + (i === 0 ? tags : '');
+    from = m.index! + m[0].length;
+  }
+  html += template.slice(from);
   return html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`);
 }
 
@@ -103,8 +148,14 @@ function indexHtml(template: string, title: string, contentFiles: string[]): str
  * the package is written next to it first and then swapped in. The caller then commits (the old version is removed)
  * or rolls back (the old version is put back), depending on whether saving to the database worked.
  */
-export function writePackage(dir: string, course: PackageCourse & { language: string }, readme: string): { commit(): void; rollback(): void } {
-  const template = join(templatesDir(), course.language);
+export function writePackage(
+  dir: string,
+  course: PackageCourse & { language: string },
+  readme: string,
+  options: { template?: string; archiveTo?: string } = {},
+): { commit(): void; rollback(): void } {
+  // A course imported from a hand-made package keeps its own player files (options.template: its folder).
+  const template = options.template ?? join(templatesDir(), course.language);
   if (!existsSync(join(template, 'index.html'))) {
     throw new InternalServerErrorException({ code: 'TEMPLATE_MISSING', message: `There is no player template for ${course.language} in ${templatesDir()}.` });
   }
@@ -143,7 +194,12 @@ export function writePackage(dir: string, course: PackageCourse & { language: st
   }
   return {
     commit: () => {
-      if (had) rmSync(previous, { recursive: true, force: true });
+      if (!had) return;
+      if (options.archiveTo) {
+        // The hand-made version is kept, not deleted, the first time the builder replaces it.
+        mkdirSync(dirname(options.archiveTo), { recursive: true });
+        renameSync(previous, options.archiveTo);
+      } else rmSync(previous, { recursive: true, force: true });
     },
     rollback: () => {
       rmSync(dir, { recursive: true, force: true });

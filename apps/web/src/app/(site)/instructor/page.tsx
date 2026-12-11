@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { EditPublishedButton, NewCourseForm } from '@/components/builder/course-list-actions';
 import { formatDate, StatusBadge } from '@/components/builder/ui';
 import { getSessionUser } from '@/lib/session';
-import { getMyDrafts } from '@/lib/studio';
+import { getMyDrafts, getTaughtCourses } from '@/lib/studio';
 
 export const metadata = { title: 'Instructor dashboard' };
 
@@ -28,7 +28,10 @@ export default async function InstructorPage() {
     );
   }
 
-  const drafts = await getMyDrafts();
+  const [drafts, taught] = await Promise.all([getMyDrafts(), getTaughtCourses()]);
+  // Published courses not in the list below yet: imported courses an admin assigned, never changed here.
+  const listed = new Set((drafts ?? []).map((d) => d.courseSlug).filter(Boolean));
+  const assigned = (taught ?? []).filter((c) => !listed.has(c.slug));
   return (
     <section className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -41,13 +44,52 @@ export default async function InstructorPage() {
         </div>
       </div>
 
+      {assigned.length > 0 && (
+        <section className="mt-8" aria-labelledby="assigned-heading">
+          <h2 id="assigned-heading" className="font-display text-h3">
+            Published courses you teach
+          </h2>
+          <p className="mt-1 text-body-sm text-text-secondary">
+            Assigned to you by the Qademy team. Edit a course to open it in the course builder; learners keep seeing the published version until your
+            changes are approved.
+          </p>
+          <ul className="mt-4 divide-y divide-border rounded-lg border border-border">
+            {assigned.map((c) => (
+              <li key={c.slug} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:gap-4">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-display text-card-title">{c.title}</span>
+                    <span className="rounded-full bg-success-50 px-2 py-0.5 text-caption font-semibold text-success-600">Published</span>
+                  </div>
+                  <p className="mt-1 text-caption text-text-secondary">
+                    {c.category ? `${c.category.parent ? `${c.category.parent} › ` : ''}${c.category.name}` : 'No category'}
+                    {!c.builtHere && ' · not changed in the builder yet'}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Link href={`/courses/${c.slug}`} className="text-body-sm text-primary hover:underline">
+                    View in catalog
+                  </Link>
+                  <EditPublishedButton slug={c.slug} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {drafts !== null && drafts.length > 0 && assigned.length > 0 && (
+        <h2 className="mt-10 font-display text-h3">Courses in the builder</h2>
+      )}
       {drafts === null ? (
         <p className="mt-8 text-body text-text-secondary">We couldn’t load your courses just now. Please try again in a moment.</p>
       ) : drafts.length === 0 ? (
+        assigned.length > 0 ? null : (
         <div className="mt-8 rounded-xl border border-border bg-bg-subtle p-8 text-center">
           <p className="font-display text-h4">No courses yet</p>
           <p className="mt-2 text-body text-text-secondary">Give your first course a title above to open the course builder.</p>
         </div>
+        )
       ) : (
         <ul className="mt-8 divide-y divide-border rounded-lg border border-border">
           {drafts.map((d) => (

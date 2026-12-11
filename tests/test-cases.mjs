@@ -163,6 +163,12 @@ export const testCases = [
     expected: '<sup> and <sub> where marked; ~~text~~ stays strikethrough; lone marks, marks next to a space and code are unchanged.',
   },
   {
+    id: 'UT-LES-03', title: 'Lesson HTML shows C++ such as vector<int> as text and keeps real tags', requirements: ['FR-INS-009', 'NFR-004'],
+    level: 'Unit', type: 'Security',
+    steps: 'Escape stray brackets in vector<int>, Grid<char, 3>, a <script> tag, an <iframe>, and in real tags such as <p>, <code>, <svg>, <path/> and a comment.',
+    expected: 'Unknown tags and anything not allowed become text (&lt;); allowed tags, self-closing SVG tags and comments are unchanged.',
+  },
+  {
     id: 'UT-USR-01', title: 'Account menu initials come from the name, or the email when there is no name', requirements: ['FR-ACC-001'],
     level: 'Unit', type: 'Positive',
     steps: 'Run initialsOf on two-word, three-word, one-word and empty names.',
@@ -909,6 +915,30 @@ export const testCases = [
     steps: 'GET /studio/drafts as the instructor and the moderator; GET /studio/categories.',
     expected: 'The instructor sees the published course once, as its newest version, with status, page count and category; nothing of anyone else\'s; the moderator is refused (403); the categories list Programming languages with its subcategories and the test category with its two.',
   },
+  {
+    id: 'API-INS-18', title: 'An admin or moderator assigns an imported course to an instructor, who then sees it in My courses', requirements: ['FR-ADM-003', 'FR-ADM-011', 'FR-ADM-012'],
+    level: 'API', type: 'Security',
+    steps: 'GET /admin/courses and /admin/instructors as the instructor, the learner and the moderator; the instructor tries to edit the course; assign it to the learner, to a course that does not exist, then to the instructor; read the audit log, the notifications and GET /studio/courses.',
+    expected: 'Only the moderator can list (403 otherwise); the instructor can\'t edit a course that isn\'t theirs (404); a non-instructor (400) and an unknown course (404) are refused; after assigning, the course lists the instructor, the change is in the audit log with before and after, the instructor is notified and sees the course as not changed in the builder yet.',
+  },
+  {
+    id: 'API-INS-19', title: 'An imported course opens in the builder as it is: same ids, its HTML, its player settings and its own player files', requirements: ['FR-INS-009'],
+    level: 'API', type: 'Positive',
+    steps: 'POST /studio/courses/:slug/edit twice for a hand-made package; read the draft; open its preview content and a file only that package has; change a page with an event handler and a script in it.',
+    expected: 'One draft (the same one the second time) with the course\'s details, category, free pages and code language; modules and pages keep their ids; pages and quiz questions keep their HTML; hints, input, extra files, gaps and course-wide values are kept; the preview uses the package\'s own player files and serves sanitized HTML; the change saves.',
+  },
+  {
+    id: 'API-INS-20', title: "Approving a change to an imported course rewrites it in place, archives the hand-made original and keeps learners' lectures", requirements: ['FR-INS-009', 'FR-ADM-004'],
+    level: 'API', type: 'Positive',
+    steps: 'Submit the imported course; approve it into its own subcategory; read the package folder, the archive, the course row and its lectures; edit the course again.',
+    expected: 'The course stays in its folder, now written by the builder with its own player files, settings and ids, and the change without the event handler or script; stray "<" in C++ code is shown as text; the original is in the archive; the lectures are the same rows; the catalog position and instructor are kept; a new edit starts from the approved version.',
+  },
+  {
+    id: 'API-INS-21', title: 'The review page groups courses: under review, awaiting review, awaiting the instructor, published', requirements: ['FR-ADM-004', 'FR-INS-005'],
+    level: 'API', type: 'Positive',
+    steps: 'Propose a new subcategory in a draft, then choose an existing one; submit it; open it as the author and as a moderator; send it back; change it; submit it again; approve it. Read the review board after each step.',
+    expected: 'The proposal is saved (tidied) and dropped once a subcategory is chosen; the course moves awaiting → under review (with the moderator\'s name; the author can\'t start it; the first reviewer keeps it) → awaiting the instructor (also while being changed) → awaiting (review start cleared) → published, once; learners can\'t read the board.',
+  },
   // ------------------------------------------------------------------ instructor and review pages (apps/web)
   {
     id: 'WEB-19', title: 'The instructor dashboard lists an instructor\'s courses and explains teaching to other learners', requirements: ['FR-INS-006', 'FR-ADM-011'],
@@ -927,6 +957,12 @@ export const testCases = [
     level: 'Web', type: 'Security',
     steps: 'Open /admin/review as the moderator and the instructor; open /admin/review/<draft> for an unsubmitted draft.',
     expected: 'The moderator sees "Course review" with the decided test course; the instructor is sent to /admin; an unsubmitted draft is not found (404).',
+  },
+  {
+    id: 'WEB-22', title: 'Courses and instructors is only for reviewers; an assigned course shows in My courses', requirements: ['FR-ADM-003', 'FR-ADM-011'],
+    level: 'Web', type: 'Security',
+    steps: 'Open /admin/courses as the moderator, the instructor and a guest; open /instructor as the instructor after the course was assigned.',
+    expected: 'The moderator sees "Courses and instructors" with the test course; the instructor is sent to /admin and a guest to the login page; My courses lists the course under "Published courses you teach" with Edit course.',
   },
 ];
 

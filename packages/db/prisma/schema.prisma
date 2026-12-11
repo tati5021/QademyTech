@@ -322,10 +322,16 @@ model CourseDraft {
   previewPages Int          @default(5)
   /// Subcategory the instructor suggests; the moderator confirms or changes it when approving.
   categoryId   String?
+  /// A subcategory the instructor proposes when none fits (e.g. "JSON"); the reviewer creates it on approval.
+  newCategoryName     String?
+  /// The top-level category the proposed subcategory goes under.
+  newCategoryParentId String?
   /// The curriculum: { modules: [{ id, title, lessons: [{ id, title, pages: [...] }] }] } (see @qademy/shared DraftContent).
   content      Json
   status       DraftStatus  @default(DRAFT)
   submittedAt  DateTime?
+  /// When a reviewer opened the submitted course (it is then "under review"); cleared when it is submitted again.
+  reviewStartedAt DateTime?
   reviewerId   String?
   reviewedAt   DateTime?
   /// The moderator's reason when a draft is sent back.

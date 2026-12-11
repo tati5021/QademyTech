@@ -6,10 +6,12 @@
  * "tb-…" (course address, categories) and is removed afterwards, with the folders it published.
  */
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { after, before } from 'node:test';
 import { TEST_INSTRUCTOR, TEST_MODERATOR } from '@qademy/db/dist/test-fixtures.js';
+import { loadCoursePackage } from '@qademy/db/dist/course-package.js';
+import { syncCurriculum } from '@qademy/db/dist/course-sync.js';
 import { tc } from '../scripts/tc.mjs';
 import { SESSION_COOKIE } from '@qademy/shared';
 import { API, api, assertStackUp, login, page, prisma, reseed, TEST_LEARNER } from './helpers.mjs';
@@ -19,6 +21,13 @@ const TOP = 'Tb Databases';
 const SUB = 'Tb SQL';
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
 const PREVIEWS_DIR = process.env.COURSE_PREVIEWS_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'previews'));
+const ARCHIVE_DIR = process.env.COURSE_ARCHIVE_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'archive'));
+const TEMPLATES_DIR = process.env.COURSE_TEMPLATES_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'templates'));
+/** A hand-made course package, as the courses imported from lesson packages are (API-INS-18 to 20). */
+const IMPORTED = 'tb-imported-course';
+const IMPORTED_PATH = 'tb-imports/tb-imported/tb-imported-course';
+const HOUSE_EMAIL = 'tb-house@qademy.test';
+const OTHER_EMAIL = 'tb-other@qademy.test';
 
 const s = {}; // sessions: teacher, mod, learner
 const ids = {}; // draft, edit, top, sub, and page ids
@@ -48,6 +57,8 @@ async function removeTestData() {
     for (const name of readdirSync(COURSES_DIR)) if (name.startsWith('tb-')) rmSync(join(COURSES_DIR, name), { recursive: true, force: true });
   }
   if (PREVIEWS_DIR && existsSync(PREVIEWS_DIR)) for (const id of draftIds) rmSync(join(PREVIEWS_DIR, id), { recursive: true, force: true });
+  if (ARCHIVE_DIR) rmSync(join(ARCHIVE_DIR, 'tb-imports'), { recursive: true, force: true });
+  await prisma.user.deleteMany({ where: { email: { in: [HOUSE_EMAIL, OTHER_EMAIL] } } });
 }
 
 before(async () => {
@@ -425,8 +436,10 @@ tc('API-INS-13', async () => {
 });
 
 tc('API-INS-14', async () => {
-  const imported = await prisma.course.findFirst({ where: { status: 'PUBLISHED', slug: { not: { startsWith: 'tb-' } } }, select: { slug: true } });
-  assert.equal((await call('teacher', 'POST', `/studio/courses/${imported.slug}/edit`)).status, 404, "another instructor's course");
+  // Its own course of another instructor: the real catalog may all be assigned to the test instructor.
+  const other = await prisma.user.create({ data: { email: OTHER_EMAIL, name: 'TB Other Teacher', roles: ['INSTRUCTOR'], emailVerifiedAt: new Date() } });
+  await prisma.course.create({ data: { slug: 'tb-someone-elses', title: 'TB Someone Else’s Course', status: 'PUBLISHED', publishedAt: new Date(), instructorId: other.id } });
+  assert.equal((await call('teacher', 'POST', '/studio/courses/tb-someone-elses/edit')).status, 404, "another instructor's course");
   assert.equal((await call('teacher', 'POST', '/studio/courses/tb-no-such-course/edit')).status, 404);
   assert.equal((await call('teacher', 'POST', '/studio/courses/Bad_Address/edit')).status, 404);
   assert.equal((await call('learner', 'POST', `/studio/courses/${SLUG}/edit`)).status, 403);
@@ -491,3 +504,286 @@ tc('WEB-21', async () => {
   const unsubmitted = await newDraft('teacher', 'TB Not Submitted');
   assert.equal((await page(`/admin/review/${unsubmitted.id}`, { session: s.mod })).status, 404);
 });
+
+// ------------------------------------------------------------------ courses imported from lesson packages
+
+/**
+ * A published course made by hand, the way the imported courses are: its own package (with a file the templates don't
+ * have), page ids of its own, HTML with SVG and C++ in it, player settings and a quiz with a gap; owned by another
+ * instructor, with lectures and a catalog position.
+ */
+async function makeImportedCourse() {
+  const dir = join(COURSES_DIR, IMPORTED_PATH);
+  cpSync(join(TEMPLATES_DIR, 'python'), dir, { recursive: true });
+  writeFileSync(join(dir, 'js', 'tb-own-player.js'), '// only this package has it\n');
+  const index = readFileSync(join(dir, 'index.html'), 'utf8');
+  const tags = [...index.matchAll(/[ \t]*<script[^>]*\ssrc="content\/[^"]+\.js"[^>]*><\/script>\r?\n?/g)];
+  let html = index;
+  // Like the real packages: module files, then the last module in final.js (a name the builder doesn't use).
+  const ours = '<script src="content/course.js"></script>\n<script src="content/module1.js"></script>\n<script src="content/final.js"></script>\n';
+  html = html.slice(0, tags[0].index) + ours + html.slice(tags.at(-1).index + tags.at(-1)[0].length);
+  writeFileSync(join(dir, 'index.html'), html);
+  rmSync(join(dir, 'content'), { recursive: true, force: true });
+  mkdirSync(join(dir, 'content'));
+  writeFileSync(join(dir, 'content', 'course.js'), `window.QADEMY = { title: 'TB Imported Course', brand: 'Qademy.tech', idPrefix: 'tbi', modules: [] };\n`);
+  const module1 = {
+    id: 'tbi-m1',
+    title: 'Module 1: Basics',
+    short: 'Basics',
+    sections: [
+      {
+        title: '1.1 Start',
+        pages: [
+          {
+            id: 'tbi-m1-intro',
+            title: 'Introduction',
+            html: '<p>Store numbers in a <code>vector<int></code>.</p><figure><svg viewBox="0 0 10 10" role="img" aria-label="A box"><rect class="dg-box" x="1" y="1" width="8" height="8"/><text class="dg-t" x="5" y="5">A</text></svg></figure>',
+          },
+          { id: 'tbi-m1-run', title: 'Run it', html: '<p>Type a number.</p>', code: 'a = input()\nprint(a)', input: ['7'], hint: '<p>Use <b>input()</b><img src="x" onerror="alert(1)"></p>' },
+          { id: 'tbi-m1-lab', title: 'LAB: Two files', html: '<p>Finish both files.</p>', lab: true, files: [{ name: 'main.py', code: 'import util' }, { name: 'util.py', code: '' }] },
+          {
+            id: 'tbi-m1-quiz',
+            title: 'Quiz',
+            type: 'quiz',
+            quiz: {
+              kind: 'Quiz',
+              minutes: 5,
+              pass: 60,
+              intro: 'One question.',
+              questions: [{ q: '<p>Fill the gap: <span class="gap"></span>("hi")</p>', gap: true, options: ['<code>print</code>', '<code>echo</code>'], answer: [0], explain: '<code>print</code> shows text.' }],
+            },
+          },
+        ],
+      },
+    ],
+  };
+  writeFileSync(join(dir, 'content', 'module1.js'), `QADEMY.modules.push(${JSON.stringify(module1)});\n`);
+  const final = { id: 'tbi-final', title: 'Course completion', short: 'Final', sections: [{ title: 'Final test', pages: [{ id: 'tbi-final-test', title: 'Well done', html: '<p>Well done.</p>' }] }] };
+  writeFileSync(join(dir, 'content', 'final.js'), `QADEMY.modules.push(${JSON.stringify(final)});\n`);
+
+  const top = await prisma.category.create({ data: { name: 'Tb Imports', slug: 'tb-imports' } });
+  const sub = await prisma.category.create({ data: { name: 'Tb Imported', slug: 'tb-imported', parentId: top.id } });
+  const house = await prisma.user.create({ data: { email: HOUSE_EMAIL, name: 'TB House Team', roles: ['INSTRUCTOR'], emailVerifiedAt: new Date() } });
+  const course = await prisma.course.create({
+    data: {
+      slug: IMPORTED,
+      title: 'TB Imported Course',
+      subtitle: 'A hand-made package for the tests',
+      description: 'A course made by hand as a lesson package, the way the imported courses are, to open it in the builder.',
+      level: 'BEGINNER',
+      outcomes: ['Read input', 'Use two files'],
+      requirements: ['A browser'],
+      priceMinor: 0,
+      status: 'PUBLISHED',
+      publishedAt: new Date(),
+      contentPath: IMPORTED_PATH,
+      stats: { position: 7, prerequisites: [] },
+      instructorId: house.id,
+      categoryId: sub.id,
+    },
+  });
+  await prisma.$transaction((tx) => syncCurriculum(tx, { courseId: course.id, slug: IMPORTED, pkg: loadCoursePackage(dir), previewPages: 2 }));
+  ids.importedSub = sub.id;
+  ids.house = house.id;
+  ids.lectures = await prisma.lecture.findMany({ where: { section: { courseId: course.id } }, select: { id: true, sourceKey: true }, orderBy: { sourceKey: 'asc' } });
+}
+
+tc('API-INS-18', async () => {
+  await makeImportedCourse();
+  for (const who of ['teacher', 'learner']) {
+    assert.equal((await call(who, 'GET', '/admin/courses')).status, 403, `${who} can't list courses`);
+    assert.equal((await call(who, 'GET', '/admin/instructors')).status, 403);
+  }
+  const list = await call('mod', 'GET', '/admin/courses');
+  assert.equal(list.status, 200);
+  const row = list.body.find((c) => c.slug === IMPORTED);
+  assert.deepEqual(row.instructor, { id: ids.house, name: 'TB House Team', email: HOUSE_EMAIL });
+  assert.deepEqual(row.category, { name: 'Tb Imported', parent: 'Tb Imports' });
+  const instructors = await call('mod', 'GET', '/admin/instructors');
+  assert.ok(instructors.body.some((i) => i.email === TEST_INSTRUCTOR.email), 'the instructor can be chosen');
+  assert.ok(!instructors.body.some((i) => i.email === TEST_LEARNER.email), 'a learner cannot');
+
+  assert.equal((await call('teacher', 'POST', `/studio/courses/${IMPORTED}/edit`)).status, 404, "not the instructor's course yet");
+  assert.equal((await call('mod', 'PUT', `/admin/courses/${IMPORTED}/instructor`, { instructorId: s.learnerUser.id })).status, 400);
+  assert.equal((await call('mod', 'PUT', '/admin/courses/tb-no-such-course/instructor', { instructorId: s.teacherUser.id })).status, 404);
+  assert.equal((await call('teacher', 'PUT', `/admin/courses/${IMPORTED}/instructor`, { instructorId: s.teacherUser.id })).status, 403);
+
+  const assigned = await call('mod', 'PUT', `/admin/courses/${IMPORTED}/instructor`, { instructorId: s.teacherUser.id });
+  assert.equal(assigned.status, 200, JSON.stringify(assigned.body));
+  assert.equal(assigned.body.find((c) => c.slug === IMPORTED).instructor.email, TEST_INSTRUCTOR.email);
+  const course = await prisma.course.findUnique({ where: { slug: IMPORTED }, select: { id: true, instructorId: true } });
+  assert.equal(course.instructorId, s.teacherUser.id);
+  const audit = await prisma.auditLog.findFirst({ where: { action: 'course.assign', targetId: course.id } });
+  assert.deepEqual([audit.before, audit.after], [{ instructorId: ids.house }, { instructorId: s.teacherUser.id }]);
+  const note = await prisma.notification.findFirst({ where: { type: 'course.assigned', user: { email: TEST_INSTRUCTOR.email } }, orderBy: { createdAt: 'desc' } });
+  assert.match(note.title, /You now teach “TB Imported Course”/);
+
+  const taught = await call('teacher', 'GET', '/studio/courses');
+  assert.equal(taught.status, 200);
+  const mine = taught.body.find((c) => c.slug === IMPORTED);
+  assert.deepEqual({ builtHere: mine.builtHere, openDraft: mine.openDraft }, { builtHere: false, openDraft: null });
+  assert.equal((await call('learner', 'GET', '/studio/courses')).status, 403);
+});
+
+tc('WEB-22', async () => {
+  const mod = await page('/admin/courses', { session: s.mod });
+  assert.equal(mod.status, 200);
+  assert.match(mod.html, /Courses and instructors/);
+  assert.match(mod.html, /TB Imported Course/);
+  const teacher = await page('/admin/courses', { session: s.teacher });
+  assert.ok([303, 307, 308].includes(teacher.status), `instructor redirected (got ${teacher.status})`);
+  assert.match(teacher.location ?? '', /\/admin$/);
+  const guest = await page('/admin/courses');
+  assert.ok([303, 307, 308].includes(guest.status));
+  assert.match(decodeURIComponent(guest.location ?? ''), /\/login\?next=\/admin\/courses$/);
+  const mine = await page('/instructor', { session: s.teacher });
+  assert.match(mine.html, /Published courses you teach/);
+  assert.match(mine.html, /TB Imported Course/);
+  assert.match(mine.html, /not changed in the builder yet/);
+});
+
+tc('API-INS-19', async () => {
+  const opened = await call('teacher', 'POST', `/studio/courses/${IMPORTED}/edit`);
+  assert.equal(opened.status, 200, JSON.stringify(opened.body));
+  const d = opened.body;
+  draftIds.push(d.id);
+  ids.imported = d.id;
+  assert.equal((await call('teacher', 'POST', `/studio/courses/${IMPORTED}/edit`)).body.id, d.id, 'opened again, not copied');
+  assert.deepEqual(
+    { slug: d.slug, isUpdate: d.isUpdate, status: d.status, codeLanguage: d.codeLanguage, previewPages: d.previewPages, categoryId: d.categoryId, contentPath: d.contentPath },
+    { slug: IMPORTED, isUpdate: true, status: 'DRAFT', codeLanguage: 'PYTHON', previewPages: 2, categoryId: ids.importedSub, contentPath: IMPORTED_PATH },
+  );
+  assert.deepEqual(d.outcomes, ['Read input', 'Use two files']);
+  const c = d.content;
+  assert.equal(c.source, 'package');
+  assert.deepEqual(c.extra, { brand: 'Qademy.tech', idPrefix: 'tbi' });
+  assert.deepEqual([c.modules[0].id, c.modules[0].extra], ['tbi-m1', { short: 'Basics' }]);
+  assert.equal(c.modules[0].lessons[0].title, '1.1 Start');
+  const [intro, run, lab, quiz] = c.modules[0].lessons[0].pages;
+  assert.deepEqual([intro.id, run.id, lab.id, quiz.id], ['tbi-m1-intro', 'tbi-m1-run', 'tbi-m1-lab', 'tbi-m1-quiz'], 'page ids are kept');
+  assert.deepEqual([intro.kind, intro.format], ['text', 'html']);
+  assert.match(intro.markdown, /<code>vector<int><\/code>/, 'the HTML as written');
+  assert.deepEqual([run.kind, run.code, run.extra.input], ['code', 'a = input()\nprint(a)', ['7']]);
+  assert.match(run.extra.hint, /onerror/, 'kept as written; sanitized when published');
+  assert.equal(lab.kind, 'lab');
+  assert.equal(lab.extra.files.length, 2);
+  assert.deepEqual([quiz.quiz.format, quiz.quiz.questions[0].extra, quiz.quiz.pass], ['html', { gap: true }, 60]);
+
+  // The preview uses the package's own player files and sanitized HTML.
+  const own = await fetch(`${API}/studio/drafts/${d.id}/preview/js/tb-own-player.js`, { headers: { cookie: `${SESSION_COOKIE}=${s.teacher}` } });
+  assert.equal(own.status, 200, "the package's own player files");
+  const preview = await fetch(`${API}/studio/drafts/${d.id}/preview/content.js`, { headers: { cookie: `${SESSION_COOKIE}=${s.teacher}` } });
+  const js = await preview.text();
+  assert.equal(preview.status, 200);
+  assert.match(js, /vector&lt;int&gt;/);
+  assert.doesNotMatch(js, /onerror/);
+  assert.match(js, /"idPrefix":\s*"tbi"/);
+
+  intro.markdown += '<p onclick="steal()">Changed by the test.</p><script>alert(1)</script>';
+  const saved = await call('teacher', 'PUT', `/studio/drafts/${d.id}`, { details: { ...detailsOf(d) }, content: c });
+  assert.equal(saved.status, 200, JSON.stringify(saved.body));
+  assert.doesNotMatch(readFileSync(join(COURSES_DIR, IMPORTED_PATH, 'content', 'module1.js'), 'utf8'), /Changed by the test/, 'learners still get the original');
+});
+
+tc('API-INS-20', async () => {
+  const submitted = await call('teacher', 'POST', `/studio/drafts/${ids.imported}/submit`);
+  assert.equal(submitted.status, 200, JSON.stringify(submitted.body));
+  const approved = await call('mod', 'POST', `/admin/review/drafts/${ids.imported}/approve`, { categoryId: ids.importedSub });
+  assert.equal(approved.status, 200, JSON.stringify(approved.body));
+  assert.equal(approved.body.contentPath, IMPORTED_PATH, 'it stays in its folder');
+
+  const dir = join(COURSES_DIR, IMPORTED_PATH);
+  assert.match(readFileSync(join(dir, 'content', 'course.js'), 'utf8'), /written by Qademy's course builder/);
+  assert.ok(existsSync(join(dir, 'js', 'tb-own-player.js')), 'its own player files are kept');
+  const pkg = loadCoursePackage(dir);
+  assert.deepEqual([pkg.brand, pkg.idPrefix, pkg.modules[0].id, pkg.modules[0].short], ['Qademy.tech', 'tbi', 'tbi-m1', 'Basics']);
+  assert.deepEqual(pkg.modules.map((m) => m.id), ['tbi-m1', 'tbi-final'], 'the modules keep their order');
+  const [intro, run, lab, quiz] = pkg.modules[0].sections[0].pages;
+  assert.match(intro.html, /<p>Changed by the test\.<\/p>/);
+  assert.doesNotMatch(intro.html, /onclick|<script/);
+  assert.match(intro.html, /vector&lt;int&gt;/, 'C++ shows as text');
+  assert.match(intro.html, /<svg viewBox="0 0 10 10"[^>]*><rect class="dg-box"/, 'the diagram is kept');
+  assert.deepEqual(run.input, ['7']);
+  assert.doesNotMatch(run.hint, /onerror/);
+  assert.match(run.hint, /<b>input\(\)<\/b>/);
+  assert.equal(lab.lab, true);
+  assert.equal(lab.files.length, 2);
+  assert.equal('code' in lab, false, 'a lab given as files gets no empty code');
+  assert.equal(quiz.quiz.questions[0].gap, true);
+
+  const archived = readdirSync(join(ARCHIVE_DIR, 'tb-imports', 'tb-imported')).filter((n) => n.startsWith('tb-imported-course@'));
+  assert.equal(archived.length, 1, 'the hand-made original is archived');
+  assert.doesNotMatch(readFileSync(join(ARCHIVE_DIR, 'tb-imports', 'tb-imported', archived[0], 'content', 'course.js'), 'utf8'), /course builder/);
+
+  const course = await prisma.course.findUnique({ where: { slug: IMPORTED }, select: { id: true, instructorId: true, stats: true } });
+  assert.equal(course.instructorId, s.teacherUser.id);
+  assert.equal(course.stats.position, 7, 'its place in the catalog is kept');
+  const lectures = await prisma.lecture.findMany({ where: { section: { courseId: course.id } }, select: { id: true, sourceKey: true }, orderBy: { sourceKey: 'asc' } });
+  assert.deepEqual(lectures, ids.lectures, "the same lecture rows, so learners' progress stays");
+
+  const again = await call('teacher', 'POST', `/studio/courses/${IMPORTED}/edit`);
+  assert.equal(again.status, 200);
+  draftIds.push(again.body.id);
+  assert.notEqual(again.body.id, ids.imported);
+  assert.equal(again.body.content.source, 'package', 'the next edit starts from the approved version');
+  assert.match(again.body.content.modules[0].lessons[0].pages[0].markdown, /Changed by the test/);
+});
+
+tc('API-INS-21', async () => {
+  const board = async () => {
+    const res = await call('mod', 'GET', '/admin/review/board');
+    assert.equal(res.status, 200);
+    return res.body;
+  };
+  const groupOf = (b, id) => Object.entries(b).filter(([, list]) => list.some((d) => d.id === id)).map(([k]) => k);
+  assert.equal((await call('teacher', 'GET', '/admin/review/board')).status, 403);
+
+  // A new subcategory proposed in the builder is kept with the draft.
+  const draft = await newDraft('teacher', 'TB Board Course');
+  const slug = 'tb-board-course';
+  const proposed = await call('teacher', 'PUT', `/studio/drafts/${draft.id}`, {
+    details: details({ slug, title: 'TB Board Course', categoryId: null, newCategoryName: '  Tb   Proposed ', newCategoryParentId: ids.top }),
+    content: content(),
+  });
+  assert.equal(proposed.status, 200, JSON.stringify(proposed.body));
+  assert.deepEqual([proposed.body.newCategoryName, proposed.body.newCategoryParentId], ['Tb Proposed', ids.top]);
+  const save = (over = {}) => call('teacher', 'PUT', `/studio/drafts/${draft.id}`, { details: details({ slug, title: 'TB Board Course', categoryId: ids.sub, ...over }), content: content() });
+  assert.equal((await save()).body.newCategoryName, null, 'an existing subcategory replaces the proposal');
+
+  assert.equal((await call('teacher', 'POST', `/studio/drafts/${draft.id}/submit`)).status, 200);
+  assert.deepEqual(groupOf(await board(), draft.id), ['awaiting']);
+
+  // Opening it starts the review (the author can't), and the first reviewer keeps it.
+  assert.equal((await call('teacher', 'POST', `/admin/review/drafts/${draft.id}/start`)).status, 403);
+  const started = await call('mod', 'POST', `/admin/review/drafts/${draft.id}/start`);
+  assert.equal(started.status, 200);
+  assert.equal(started.body.reviewer, TEST_MODERATOR.name);
+  assert.equal((await call('mod', 'POST', `/admin/review/drafts/${draft.id}/start`)).body.reviewStartedAt, started.body.reviewStartedAt);
+  let b = await board();
+  assert.deepEqual(groupOf(b, draft.id), ['inProgress']);
+  assert.equal(b.inProgress.find((d) => d.id === draft.id).reviewer.name, TEST_MODERATOR.name);
+
+  // Sent back: waiting for the instructor, also while they change it.
+  assert.equal((await call('mod', 'POST', `/admin/review/drafts/${draft.id}/reject`, { note: 'Please add one more example.' })).status, 200);
+  assert.deepEqual(groupOf(await board(), draft.id), ['sentBack']);
+  assert.equal((await save()).body.status, 'DRAFT');
+  assert.deepEqual(groupOf(await board(), draft.id), ['sentBack']);
+
+  // Submitted again, it waits for a review afresh; approved, it is published.
+  assert.equal((await call('teacher', 'POST', `/studio/drafts/${draft.id}/submit`)).status, 200);
+  b = await board();
+  assert.deepEqual(groupOf(b, draft.id), ['awaiting']);
+  assert.equal(b.awaiting.find((d) => d.id === draft.id).reviewStartedAt, null);
+  assert.equal((await call('mod', 'POST', `/admin/review/drafts/${draft.id}/approve`, { categoryId: ids.sub })).status, 200);
+  b = await board();
+  assert.deepEqual(groupOf(b, draft.id), ['published']);
+  const course = await prisma.course.findUnique({ where: { slug }, select: { id: true } });
+  assert.equal(b.published.filter((d) => d.courseSlug === slug).length, 1, 'one row per published course');
+  assert.ok(course);
+});
+
+/** The details part of a draft, as the builder sends it. */
+function detailsOf(d) {
+  const { slug, title, subtitle, description, level, outcomes, requirements, priceMinor, codeLanguage, previewPages, categoryId } = d;
+  return { slug, title, subtitle, description, level, outcomes, requirements, priceMinor, codeLanguage, previewPages, categoryId };
+}

@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import logo from '@qademy/brand/logos/qademy-logo.svg';
 import { getSessionUser } from '@/lib/session';
+import { getCategories } from '@/lib/catalog';
 import { AccountMenu, BusinessMenu, CartMenu, ExploreMenu, TeachMenu } from './header-menus';
 import { headerIconItem as iconButton, headerItem } from './header-styles';
 import { GlobeIcon, SearchIcon } from './icons';
@@ -9,7 +10,8 @@ import { GlobeIcon, SearchIcon } from './icons';
 const button = 'h-10 items-center rounded-md px-4 text-button transition-colors';
 
 export async function SiteHeader() {
-  const user = await getSessionUser();
+  // The live categories go into the Explore menu; without the API the menu keeps its built-in entries.
+  const [user, categories] = await Promise.all([getSessionUser(), getCategories().catch(() => [])]);
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg">
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-page items-center gap-3 px-4 md:h-18 md:gap-3 md:px-6">
@@ -18,7 +20,7 @@ export async function SiteHeader() {
         </Link>
 
         {/* Hover menus, as on large course marketplaces: Explore opens a cascading category menu. */}
-        <ExploreMenu />
+        <ExploreMenu categories={categories} />
 
         <Link href="#" className={`${headerItem} hidden lg:flex`}>
           Subscribe
