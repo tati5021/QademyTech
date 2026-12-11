@@ -89,3 +89,43 @@ export const teachCard = {
   text: 'Turn what you know into an opportunity and reach learners everywhere.',
   cta: { label: 'Learn more', href: '/instructor' },
 };
+
+/** A live category (from the catalog API): a name, its slug, and its subcategories. */
+interface LiveCategory {
+  slug: string;
+  name: string;
+  children: { slug: string; name: string }[];
+}
+
+/**
+ * The Explore menu with the real categories merged in, so a category or subcategory added when a course is approved
+ * shows up straight away. A live category whose name matches a menu entry (e.g. "Web development" under IT & Software)
+ * lists its subcategories first, linking to their courses; one that matches nothing is added as its own entry.
+ */
+export function withLiveCategories(menu: MenuNode[], live: LiveCategory[]): MenuNode[] {
+  const tree = structuredClone(menu);
+  const subsOf = (c: LiveCategory): MenuNode[] => c.children.map((s) => ({ label: s.name, href: `/courses?category=${c.slug}&sub=${s.slug}` }));
+  const merge = (node: MenuNode, c: LiveCategory) => {
+    node.href = `/courses?category=${c.slug}`;
+    const real = subsOf(c);
+    const names = new Set(real.map((r) => r.label.toLowerCase()));
+    node.children = [...real, ...(node.children ?? []).filter((t) => !names.has(t.label.toLowerCase()))];
+  };
+  for (const c of live) {
+    if (!c.children.length) continue;
+    const key = slug(c.name);
+    const top = tree.find((t) => slug(t.label) === key || slug(t.label) === c.slug);
+    // The menu's third level is "popular topics": a live category matching a second-level entry puts its subcategories there.
+    const second = top ? null : tree.flatMap((t) => t.children ?? []).find((n) => slug(n.label) === key || slug(n.label) === c.slug);
+    if (second) merge(second, c);
+    else if (top) {
+      // A top-level match: each live subcategory becomes (or links) a second-level entry.
+      for (const s of subsOf(c)) {
+        const same = top.children?.find((n) => n.label.toLowerCase() === s.label.toLowerCase());
+        if (same) same.href = s.href;
+        else (top.children ??= []).unshift(s);
+      }
+    } else tree.push({ label: c.name, href: `/courses?category=${c.slug}`, children: subsOf(c) });
+  }
+  return tree;
+}

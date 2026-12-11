@@ -27,6 +27,10 @@ export default async function AdminPage() {
             {waiting === null ? 'Approve or send back submitted courses.' : waiting.length ? `${waiting.length} course${waiting.length === 1 ? '' : 's'} waiting.` : 'Nothing waiting.'}
           </span>
         </Link>
+        <Link href="/admin/courses" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+          <span className="font-display text-h4">Courses and instructors</span>
+          <span className="mt-1 block text-body-sm text-text-secondary">Choose who teaches each course and can change it in the course builder.</span>
+        </Link>
       </div>
       <p className="mt-8 text-body-sm text-text-secondary">Still to build: the rest of the admin console (FR-ADM).</p>
     </section>

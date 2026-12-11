@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import type { SessionUser } from '@qademy/shared';
-import { businessMenu, exploreCategories, exploreGoals, teachCard, type MenuNode } from '@/content/navigation';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import type { CategoryNode, SessionUser } from '@qademy/shared';
+import { businessMenu, exploreCategories as staticCategories, exploreGoals, teachCard, withLiveCategories, type MenuNode } from '@/content/navigation';
 import { apiPost } from '@/lib/api';
 import { headerIconItem, headerItem } from './header-styles';
 import { CartIcon, ChevronRightIcon } from './icons';
@@ -131,7 +131,9 @@ function MenuColumn({
   );
 }
 
-export function ExploreMenu() {
+/** `categories`: the live category tree, merged into the menu so newly approved categories appear. */
+export function ExploreMenu({ categories = [] }: { categories?: CategoryNode[] }) {
+  const exploreCategories = useMemo(() => withLiveCategories(staticCategories, categories), [categories]);
   const { open, close, rootProps } = useHoverMenu();
   const id = useId();
   // Path through the tree: [first-column key, second-column index]
@@ -326,6 +328,11 @@ export function AccountMenu({ user }: { user: SessionUser }) {
             {user.canReview && (
               <Link href="/admin/review" onClick={close} className={item}>
                 Review courses
+              </Link>
+            )}
+            {user.canReview && (
+              <Link href="/admin/courses" onClick={close} className={item}>
+                Courses and instructors
               </Link>
             )}
           </nav>

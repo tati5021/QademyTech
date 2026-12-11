@@ -19,6 +19,35 @@ const EXT: Record<CodeLanguage, string> = { PYTHON: '.py', C: '.c', CPP: '.cpp',
 export const newQuiz = (): DraftQuiz => ({ kind: 'Quiz', minutes: 15, pass: 70, intro: '', questions: [newQuestion()] });
 const newQuestion = (): DraftQuestion => ({ q: '', options: ['', ''], answer: [0], explain: '' });
 
+/** What the kept player settings of an imported page do, in words. */
+const EXTRA_NAMES: Record<string, string> = {
+  hint: 'a hint',
+  input: 'keyboard input for the program',
+  inputs: 'keyboard input for the program',
+  args: 'command-line arguments',
+  files: 'several code files',
+  showFiles: 'files shown beside the code',
+  runner: 'a test runner',
+  crashes: 'a program that is meant to crash',
+  expectError: 'an expected error',
+  codeErr: 'an expected error',
+  noCrosscheck: 'no cross-check',
+  noOutputCheck: 'no output check',
+  starterMayFail: 'starting code that may fail',
+  gap: 'a gap to fill',
+};
+
+/** A note on settings an imported page keeps that the builder doesn't edit. */
+function KeptSettings({ extra }: { extra?: Record<string, unknown> }) {
+  const names = [...new Set(Object.keys(extra ?? {}).map((k) => EXTRA_NAMES[k] ?? k))];
+  if (!names.length) return null;
+  return (
+    <p className="rounded-md border border-border bg-bg-subtle px-3 py-2 text-caption text-text-secondary">
+      <b className="text-text">Kept from the original course:</b> {names.join(', ')}. These player settings stay as they are; the builder doesn’t change them.
+    </p>
+  );
+}
+
 /** Edits one page. `change` receives a function that mutates a copy of the page. */
 export function PageEditor({
   page,
@@ -57,6 +86,7 @@ export function PageEditor({
         </Field>
       </div>
       <p className="-mt-3 text-caption text-text-secondary">{KINDS.find((k) => k.value === page.kind)?.help}</p>
+      <KeptSettings extra={page.extra} />
 
       {page.kind === 'quiz' ? (
         <QuizEditor quiz={page.quiz ?? newQuiz()} disabled={disabled} change={(fn) => change((p) => fn((p.quiz ??= newQuiz())))} pageId={page.id} />
@@ -75,10 +105,15 @@ export function PageEditor({
             </Field>
           )}
           <div>
-            <span className={label}>{page.kind === 'lab' ? 'Instructions' : 'Text'}</span>
+            <span className={label}>
+              {page.kind === 'lab' ? 'Instructions' : 'Text'}
+              {page.format === 'html' && <span className="ml-2 font-normal text-text-secondary">HTML, as written in the original course</span>}
+            </span>
             <div className="mt-1.5">
               <MarkdownEditor
                 id={`md-${page.id}`}
+                format={page.format}
+                language={language}
                 value={page.markdown}
                 title={page.title}
                 videoUrl={page.videoUrl}
@@ -101,10 +136,18 @@ export function PageEditor({
                   onChange={(e) => change((p) => void (p.file = e.target.value.replace(/[^A-Za-z0-9_-]/g, '') || undefined))}
                 />
               </Field>
-              <Field id={`code-${page.id}`} title="Starting code" help="What the editor shows when the page opens. Learners can run it, change it and reset it. Tab indents (Shift+Tab undoes it); Esc then Tab moves on.">
+              <Field
+                id={`code-${page.id}`}
+                title="Starting code"
+                help={
+                  page.extra?.files !== undefined && !page.code
+                    ? 'This page’s code comes as several files, kept from the original course. Leave this empty to keep them.'
+                    : 'What the editor shows when the page opens. Learners can run it, change it and reset it. Tab indents (Shift+Tab undoes it); Esc then Tab moves on.'
+                }
+              >
                 <TextArea onKeyDown={(e) => handleTabKey(e, CODE_INDENT)} id={`code-${page.id}`} className={mono} rows={10} spellCheck={false} value={page.code ?? ''} disabled={disabled} onChange={(e) => change((p) => void (p.code = e.target.value))} />
               </Field>
-              {page.kind === 'lab' && (
+              {(page.kind === 'lab' || page.solution) && (
                 <Field id={`sol-${page.id}`} title="Sample solution" help="Learners can show it with the Solution button. Only enrolled learners receive it.">
                   <TextArea onKeyDown={(e) => handleTabKey(e, CODE_INDENT)} id={`sol-${page.id}`} className={mono} rows={10} spellCheck={false} value={page.solution ?? ''} disabled={disabled} onChange={(e) => change((p) => void (p.solution = e.target.value))} />
                 </Field>
@@ -135,6 +178,12 @@ function QuizEditor({ quiz, disabled, change, pageId }: { quiz: DraftQuiz; disab
           <input id={`qp-${pageId}`} type="number" min={1} max={100} className={input} value={quiz.pass} disabled={disabled} onChange={(e) => change((q) => void (q.pass = num(e.target.value, 1, 100)))} />
         </Field>
       </div>
+      {quiz.format === 'html' && (
+        <p className="rounded-md border border-border bg-bg-subtle px-3 py-2 text-caption text-text-secondary">
+          This quiz comes from the original course: its questions, choices and explanations are written in HTML (for example{' '}
+          <code className="font-mono">&lt;code&gt;print()&lt;/code&gt;</code>).
+        </p>
+      )}
       <Field id={`qi-${pageId}`} title="Introduction (optional)" help="One or two sentences shown before the learner starts.">
         <TextField id={`qi-${pageId}`} className={input} value={quiz.intro ?? ''} disabled={disabled} maxLength={2000} onChange={(e) => change((q) => void (q.intro = e.target.value))} />
       </Field>
@@ -169,9 +218,10 @@ function QuizEditor({ quiz, disabled, change, pageId }: { quiz: DraftQuiz; disab
                 rows={3}
                 value={question.q}
                 disabled={disabled}
-                placeholder="The question. Markdown works here, including ```code blocks```."
+                placeholder={quiz.format === 'html' ? 'The question, in HTML: <p>…</p>' : 'The question. Markdown works here, including ```code blocks```.'}
                 onChange={(e) => change((q) => void (q.questions[qi].q = e.target.value))}
               />
+              {question.extra && <KeptSettings extra={question.extra} />}
               <fieldset className="mt-3">
                 <legend className="text-caption text-text-secondary">Choices: tick every right answer</legend>
                 <ul className="mt-1.5 flex flex-col gap-2">

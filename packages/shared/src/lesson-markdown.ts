@@ -159,3 +159,21 @@ export function renderPageHtml(page: { markdown: string; videoUrl?: string; titl
     : '';
   return video + renderLessonMarkdown(page.markdown);
 }
+
+// ------------------------------------------------------------------------------------------------ lesson HTML
+
+/** Tags allowed in lesson HTML (pages of courses imported from lesson packages). The API sanitizes to this list. */
+export const LESSON_HTML_TAGS = [
+  'p', 'br', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'b', 'strong', 'i', 'em', 'u', 's', 'sub', 'sup', 'small', 'mark',
+  'code', 'pre', 'kbd', 'samp', 'var', 'span', 'div', 'blockquote', 'ul', 'ol', 'li', 'dl', 'dt', 'dd',
+  'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'colgroup', 'col', 'figure', 'figcaption',
+  'a', 'img', 'details', 'summary',
+  'svg', 'g', 'defs', 'marker', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'title', 'desc',
+];
+const NOT_A_TAG = new RegExp(`<(?!/?(?:${LESSON_HTML_TAGS.join('|')})(?=[\\s/>])|!--)`, 'gi');
+
+/**
+ * Escape every "<" that doesn't start an allowed tag. Lesson HTML often has C++ such as vector<int> or Grid<char, 3>
+ * written straight into the text: browsers would take it for an unknown tag and hide it.
+ */
+export const escapeStrayBrackets = (html: string) => html.replace(NOT_A_TAG, '&lt;');

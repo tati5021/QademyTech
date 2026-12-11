@@ -75,6 +75,12 @@ export class StudioController {
     return { ok: true };
   }
 
+  /** GET /api/studio/courses: published courses this instructor teaches (built here or assigned by an admin). */
+  @Get('courses')
+  async taught(@Req() req: HttpRequest) {
+    return this.drafts.taught(await requireTeacher(this.sessions, req));
+  }
+
   /** POST /api/studio/courses/:slug/edit: start changing a published course (or reopen the change in progress). */
   @Post('courses/:slug/edit')
   @HttpCode(HttpStatus.OK)

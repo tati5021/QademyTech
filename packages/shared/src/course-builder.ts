@@ -38,6 +38,8 @@ export interface DraftQuestion {
   answer: number[];
   /** Shown after the quiz, in lesson Markdown. */
   explain?: string;
+  /** Player settings kept from an imported course (QUESTION_EXTRAS), e.g. gap: the question has a gap to fill. */
+  extra?: Record<string, unknown>;
 }
 
 export interface DraftQuiz {
@@ -46,6 +48,8 @@ export interface DraftQuiz {
   /** Pass mark, in percent. */
   pass: number;
   intro?: string;
+  /** 'html': the questions, choices and explanations are HTML (a quiz imported from a course package). */
+  format?: 'html';
   questions: DraftQuestion[];
 }
 
@@ -53,8 +57,10 @@ export interface DraftPage {
   id: string;
   title: string;
   kind: DraftPageKind;
-  /** The page's text, in lesson Markdown (see lesson-markdown.ts). Quiz pages don't use it. */
+  /** The page's text, in lesson Markdown (see lesson-markdown.ts), or HTML when format is 'html'. Quiz pages don't use it. */
   markdown: string;
+  /** 'html': the text is HTML, as written in an imported course package; it is sanitized before learners see it. */
+  format?: 'html';
   /** A YouTube or Vimeo link, shown above the text. */
   videoUrl?: string;
   /** code and lab pages: the starting code, its file name (without extension) and, for a lab, the sample solution. */
@@ -62,6 +68,8 @@ export interface DraftPage {
   code?: string;
   solution?: string;
   quiz?: DraftQuiz;
+  /** Player settings kept from an imported course that the builder doesn't edit (PAGE_EXTRAS): hints, input, files… */
+  extra?: Record<string, unknown>;
 }
 
 export interface DraftLesson {
@@ -78,11 +86,28 @@ export interface DraftModule {
   /** Locked in the builder: the module and everything in it can't be changed, moved or deleted until unlocked. */
   locked?: boolean;
   lessons: DraftLesson[];
+  /** Kept from an imported course (MODULE_EXTRAS): short, the module's label in the player's breadcrumb. */
+  extra?: Record<string, unknown>;
 }
 
 export interface DraftContent {
   modules: DraftModule[];
+  /** 'package': opened from a course package that was not made in the builder (it keeps its own player files). */
+  source?: 'package';
+  /** Course-wide values kept from an imported course (COURSE_EXTRAS). */
+  extra?: Record<string, unknown>;
 }
+
+/**
+ * Settings of imported course packages that the builder keeps but doesn't edit. Only these keys are accepted, so the
+ * builder can't be used to slip anything else into a course.
+ */
+export const PAGE_EXTRAS = ['hint', 'input', 'inputs', 'args', 'files', 'showFiles', 'runner', 'crashes', 'expectError', 'codeErr', 'noCrosscheck', 'noOutputCheck', 'starterMayFail'] as const;
+export const QUESTION_EXTRAS = ['gap', 'input'] as const;
+export const MODULE_EXTRAS = ['short'] as const;
+export const COURSE_EXTRAS = ['brand', 'idPrefix', 'ARROW', 'API_SERVER'] as const;
+/** Extras that hold HTML shown to learners (sanitized like page text). */
+export const HTML_EXTRAS = ['hint'] as const;
 
 /** A category with its subcategories (two levels), as the builder and the review page pick from them. */
 export interface CategoryOption {
@@ -106,6 +131,10 @@ export interface DraftDetails {
   previewPages: number;
   /** Suggested subcategory. */
   categoryId: string | null;
+  /** When no subcategory fits: the name of a new one the instructor proposes (the reviewer creates it). */
+  newCategoryName?: string | null;
+  /** The top-level category the proposed subcategory goes under. */
+  newCategoryParentId?: string | null;
 }
 
 export interface DraftSummary {
@@ -124,6 +153,22 @@ export interface DraftSummary {
   reviewedAt: string | null;
   reviewNote: string | null;
   updatedAt: string;
+  /** The reviewer who opened it (while under review) or decided it. */
+  reviewer?: { name: string } | null;
+  /** When a reviewer opened the submitted course; null while nobody has. */
+  reviewStartedAt?: string | null;
+}
+
+/** The moderator's course review page, in this order (GET /api/admin/review/board). */
+export interface ReviewBoard {
+  /** Submitted and opened by a reviewer. */
+  inProgress: DraftSummary[];
+  /** Submitted, not opened by any reviewer yet (oldest first). */
+  awaiting: DraftSummary[];
+  /** Sent back: waiting for the instructor to change it and submit it again. */
+  sentBack: DraftSummary[];
+  /** The approved version of each published course (newest first). */
+  published: DraftSummary[];
 }
 
 export interface DraftDetail extends DraftSummary, DraftDetails {
@@ -132,6 +177,36 @@ export interface DraftDetail extends DraftSummary, DraftDetails {
   contentPath: string | null;
   /** True when the author may change it (it is a draft or was sent back). */
   editable: boolean;
+}
+
+/** A published course an instructor teaches, for My courses (GET /api/studio/courses). */
+export interface TaughtCourse {
+  slug: string;
+  title: string;
+  status: string;
+  category: { name: string; parent: string | null } | null;
+  /** This instructor's change in progress, if any. */
+  openDraft: { id: string; status: DraftStatus } | null;
+  /** False for a course imported from a lesson package that has never been changed in the builder. */
+  builtHere: boolean;
+}
+
+/** A published course and who teaches it, for Admin › Courses. */
+export interface AdminCourseRow {
+  slug: string;
+  title: string;
+  status: string;
+  category: { name: string; parent: string | null } | null;
+  instructor: { id: string; name: string; email: string };
+  /** A change being made in the builder (by whom, and where it is). */
+  openDraft: { author: string; status: DraftStatus } | null;
+}
+
+/** Someone a course can be assigned to. */
+export interface InstructorOption {
+  id: string;
+  name: string;
+  email: string;
 }
 
 // ------------------------------------------------------------------------------------------------ who may do what
@@ -165,7 +240,8 @@ export const LIMITS = {
 } as const;
 
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-export const ITEM_ID = /^[a-z0-9]{6,24}$/;
+/** Ids of modules, lessons and pages: random ones from newItemId, or the ids of an imported package ("c1-m1-intro"). */
+export const ITEM_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/;
 export const FILE_NAME = /^[A-Za-z_][A-Za-z0-9_-]{0,39}$/;
 /** YouTube and Vimeo links (shown as an embedded player). */
 export const VIDEO_URL = /^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=[\w-]{6,}|youtu\.be\/[\w-]{6,}|vimeo\.com\/\d+)/;
@@ -223,7 +299,7 @@ export function parseDraftContent(input: unknown): DraftContent {
     return v as string;
   };
   const id = (v: unknown, what: string) => {
-    const s = str(v, what, 24);
+    const s = str(v, what, 48);
     if (!ITEM_ID.test(s)) fail(`${what} is not a valid id`);
     return s;
   };
@@ -231,6 +307,25 @@ export function parseDraftContent(input: unknown): DraftContent {
     if (typeof v !== 'number' || !Number.isInteger(v) || v < min || v > max) fail(`${what} must be a whole number from ${min} to ${max}`);
     return v as number;
   };
+
+  /** Only the allowed keys, each a plain JSON value, within a size limit; undefined when there are none. */
+  const extras = (v: unknown, what: string, keys: readonly string[], max: number): Record<string, unknown> | undefined => {
+    // Anything but an object is not settings from a package: drop it, like other fields the builder doesn't use.
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+    const o = v as Record<string, unknown>;
+    const out: Record<string, unknown> = {};
+    for (const k of keys) if (o[k] !== undefined) out[k] = o[k];
+    if (!Object.keys(out).length) return undefined;
+    let json = '';
+    try {
+      json = JSON.stringify(out);
+    } catch {
+      fail(`${what} are not plain data`);
+    }
+    if (json.length > max) fail(`${what} are longer than ${max} characters`);
+    return JSON.parse(json) as Record<string, unknown>;
+  };
+  const html = (v: unknown) => (v === 'html' ? { format: 'html' as const } : {});
 
   const seen = new Set<string>();
   const unique = (s: string) => {
@@ -246,6 +341,7 @@ export function parseDraftContent(input: unknown): DraftContent {
       id: unique(id(m.id, `module ${mi + 1} id`)),
       title: str(m.title, `module ${mi + 1} title`, LIMITS.title),
       ...(m.locked === true ? { locked: true } : {}),
+      ...withExtra(extras(m.extra, `module ${mi + 1} settings`, MODULE_EXTRAS, 200)),
       lessons: arr(m.lessons, `module ${mi + 1} lessons`, LIMITS.lessonsPerModule).map((lv, li) => {
         const l = obj(lv, `lesson ${mi + 1}.${li + 1}`);
         const where = `lesson ${mi + 1}.${li + 1}`;
@@ -264,6 +360,8 @@ export function parseDraftContent(input: unknown): DraftContent {
               title: str(p.title, `${at} title`, LIMITS.title),
               kind: kind as DraftPageKind,
               markdown: str(p.markdown, `${at} text`, LIMITS.markdown, true),
+              ...html(p.format),
+              ...withExtra(extras(p.extra, `${at} player settings`, PAGE_EXTRAS, LIMITS.code * 4)),
             };
             const video = str(p.videoUrl, `${at} video link`, 300, true).trim();
             if (video) {
@@ -275,7 +373,9 @@ export function parseDraftContent(input: unknown): DraftContent {
               if (file && !FILE_NAME.test(file)) fail(`${at}: the file name may only use letters, digits, _ and -`);
               if (file) page.file = file;
               page.code = str(p.code, `${at} code`, LIMITS.code, true);
-              if (kind === 'lab') page.solution = str(p.solution, `${at} solution`, LIMITS.code, true);
+              // Labs have a sample solution; some imported code pages ("practice") have one too.
+              const solution = str(p.solution, `${at} solution`, LIMITS.code, true);
+              if (kind === 'lab' || (solution && p.format === 'html')) page.solution = solution;
             }
             if (kind === 'quiz') {
               const q = obj(p.quiz, `${at} quiz`);
@@ -284,6 +384,7 @@ export function parseDraftContent(input: unknown): DraftContent {
                 minutes: int(q.minutes, `${at} time limit`, 1, 240),
                 pass: int(q.pass, `${at} pass mark`, 1, 100),
                 intro: str(q.intro, `${at} introduction`, 2000, true) || undefined,
+                ...html(q.format),
                 questions: arr(q.questions, `${at} questions`, LIMITS.questions).map((qv, qi) => {
                   const qq = obj(qv, `${at} question ${qi + 1}`);
                   const options = arr(qq.options, `${at} question ${qi + 1} choices`, LIMITS.options).map((o, oi) =>
@@ -297,6 +398,7 @@ export function parseDraftContent(input: unknown): DraftContent {
                     options,
                     answer: [...new Set(answer)].sort((a, b) => a - b),
                     explain: str(qq.explain, `${at} question ${qi + 1} explanation`, 5000, true) || undefined,
+                    ...withExtra(extras(qq.extra, `${at} question ${qi + 1} settings`, QUESTION_EXTRAS, 2000)),
                   };
                 }),
               };
@@ -307,8 +409,14 @@ export function parseDraftContent(input: unknown): DraftContent {
       }),
     };
   });
-  return { modules };
+  return {
+    modules,
+    ...(root.source === 'package' ? { source: 'package' as const } : {}),
+    ...withExtra(extras(root.extra, 'course settings', COURSE_EXTRAS, LIMITS.code)),
+  };
 }
+
+const withExtra = (extra: Record<string, unknown> | undefined) => (extra ? { extra } : {});
 
 /** What still stops a draft from being submitted for review (empty when it is ready). */
 export function draftProblems(details: DraftDetails, content: DraftContent): string[] {
@@ -336,8 +444,10 @@ export function draftProblems(details: DraftDetails, content: DraftContent): str
         if (!p.title.trim()) add(`${at}: the page has no title.`);
         if (p.kind !== 'quiz' && !p.markdown.trim() && !p.videoUrl) add(`${at}: the page is empty.`);
         if ((p.kind === 'code' || p.kind === 'lab') && details.codeLanguage === 'NONE') add(`${at}: the course has no code language, so it can't have code pages.`);
-        if ((p.kind === 'code' || p.kind === 'lab') && !p.code?.trim()) add(`${at}: add the starting code.`);
-        if (p.kind === 'lab' && !p.solution?.trim()) add(`${at}: add a sample solution for the lab.`);
+        // Imported pages may give the code as several files (extra.files) instead.
+        const files = Array.isArray(p.extra?.files) || (p.extra?.files && typeof p.extra.files === 'object');
+        if ((p.kind === 'code' || p.kind === 'lab') && !p.code?.trim() && !files) add(`${at}: add the starting code.`);
+        if (p.kind === 'lab' && !p.solution?.trim() && !files) add(`${at}: add a sample solution for the lab.`);
         if (p.kind === 'quiz') {
           const qs = p.quiz?.questions ?? [];
           if (!qs.length) add(`${at}: add at least one question.`);

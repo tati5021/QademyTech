@@ -1,10 +1,10 @@
 'use client';
 
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { renderPageHtml } from '@qademy/shared';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { escapeStrayBrackets, renderPageHtml, type CodeLanguage } from '@qademy/shared';
 import { input, smallBtn } from './ui';
 import { TextArea } from './clearable';
-import { handleTabKey, TEXT_INDENT } from './tab-indent';
+import { CODE_INDENT, handleTabKey, TEXT_INDENT } from './tab-indent';
 import { addColumn, addRow, newTable, removeColumn, removeRow, tableAt, type Edited, type TableAt } from './table-tools';
 
 type Edit = { before: string; after: string; placeholder: string; block?: boolean };
@@ -22,7 +22,6 @@ const TOOLS: { label: string; title: string; edit: Edit; className?: string }[] 
   { label: '1. List', title: 'Numbered list', edit: { before: '1. ', after: '', placeholder: 'item', block: true } },
   { label: 'Link', title: 'Link', edit: { before: '[', after: '](https://)', placeholder: 'link text' } },
   { label: '`code`', title: 'Code in a sentence', edit: { before: '`', after: '`', placeholder: 'code' }, className: 'font-mono' },
-  { label: 'Code block', title: 'Code block', edit: { before: '```python\n', after: '\n```', placeholder: 'print("Hello")', block: true } },
   { label: 'Output', title: 'Program output', edit: { before: '```output\n', after: '\n```', placeholder: 'Hello', block: true } },
   { label: 'Tip', title: 'Tip box', edit: { before: '::: tip Tip\n', after: '\n:::', placeholder: 'A helpful hint.', block: true } },
   { label: 'Warning', title: 'Warning box', edit: { before: '::: warn Watch out\n', after: '\n:::', placeholder: 'A common mistake.', block: true } },
@@ -30,8 +29,87 @@ const TOOLS: { label: string; title: string; edit: Edit; className?: string }[] 
   { label: 'Center', title: 'Centre the text', edit: { before: '::: center\n', after: '\n:::', placeholder: 'Centred text', block: true } },
   { label: 'Image', title: 'Image from an https:// address', edit: { before: '![', after: '](https://)', placeholder: 'description' } },
 ];
-/** The table tools go after this many of TOOLS (after Output). */
-const TABLE_AFTER = 13;
+/** The same tools for pages written in HTML (courses imported from lesson packages), in the same order. */
+const HTML_TOOLS: typeof TOOLS = [
+  { label: 'B', title: 'Bold', edit: { before: '<b>', after: '</b>', placeholder: 'bold text' }, className: 'font-bold' },
+  { label: 'I', title: 'Italic', edit: { before: '<i>', after: '</i>', placeholder: 'italic text' }, className: 'italic' },
+  { label: 'U', title: 'Underline', edit: { before: '<u>', after: '</u>', placeholder: 'underlined text' }, className: 'underline' },
+  { label: 'x²', title: 'Superscript (Ctrl+.)', edit: { before: '<sup>', after: '</sup>', placeholder: '2' } },
+  { label: 'x₂', title: 'Subscript (Ctrl+,)', edit: { before: '<sub>', after: '</sub>', placeholder: '2' } },
+  { label: 'H2', title: 'Heading', edit: { before: '<h2>', after: '</h2>', placeholder: 'Heading', block: true } },
+  { label: 'H3', title: 'Smaller heading', edit: { before: '<h3>', after: '</h3>', placeholder: 'Heading', block: true } },
+  { label: '• List', title: 'Bulleted list', edit: { before: '<ul>\n  <li>', after: '</li>\n</ul>', placeholder: 'item', block: true } },
+  { label: '1. List', title: 'Numbered list', edit: { before: '<ol>\n  <li>', after: '</li>\n</ol>', placeholder: 'item', block: true } },
+  { label: 'Link', title: 'Link', edit: { before: '<a href="https://">', after: '</a>', placeholder: 'link text' } },
+  { label: '`code`', title: 'Code in a sentence', edit: { before: '<code>', after: '</code>', placeholder: 'code' }, className: 'font-mono' },
+  { label: 'Output', title: 'Program output', edit: { before: '<pre class="out"><code>', after: '</code></pre>', placeholder: 'Hello', block: true } },
+  { label: 'Tip', title: 'Tip box', edit: { before: '<div class="callout tip"><b>Tip</b>', after: '</div>', placeholder: 'A helpful hint.', block: true } },
+  { label: 'Warning', title: 'Warning box', edit: { before: '<div class="callout warn"><b>Watch out</b>', after: '</div>', placeholder: 'A common mistake.', block: true } },
+  { label: 'Note', title: 'Note box', edit: { before: '<div class="callout"><b>Note</b>', after: '</div>', placeholder: 'Something to remember.', block: true } },
+  { label: 'Center', title: 'Centre the text', edit: { before: '<p style="text-align:center">', after: '</p>', placeholder: 'Centred text', block: true } },
+  { label: 'Image', title: 'Image from an https:// address', edit: { before: '<img src="https://" alt="', after: '">', placeholder: 'description' } },
+  { label: '¶', title: 'Paragraph', edit: { before: '<p>', after: '</p>', placeholder: 'A paragraph.', block: true } },
+];
+
+/** An HTML table with a heading row; the first heading is selected. */
+function newHtmlTable(cols: number, rows: number): { md: string; select: [number, number] } {
+  const head = `  <tr>${Array.from({ length: cols }, (_, i) => `<th>Heading ${i + 1}</th>`).join('')}</tr>`;
+  const body = Array.from({ length: rows }, () => `  <tr>${'<td></td>'.repeat(cols)}</tr>`).join('\n');
+  const md = `<table>\n${head}\n${body}\n</table>`;
+  const start = md.indexOf('Heading 1');
+  return { md, select: [start, start + 'Heading 1'.length] };
+}
+
+/**
+ * What the builder shows for HTML it previews: no scripts, frames, event handlers or javascript: links. The published
+ * course is sanitized on the server (an allowlist); this only keeps the instructor's own preview harmless.
+ */
+function previewHtml(html: string): string {
+  const doc = new DOMParser().parseFromString(escapeStrayBrackets(html), 'text/html');
+  doc.querySelectorAll('script, iframe, object, embed, link, meta, style, form, input, button, textarea, select, base').forEach((el) => el.remove());
+  doc.querySelectorAll('*').forEach((el) => {
+    for (const attr of [...el.attributes]) {
+      const value = attr.value.trim().toLowerCase();
+      if (attr.name.startsWith('on') || ((attr.name === 'href' || attr.name === 'src' || attr.name.endsWith(':href')) && /^(javascript|data|vbscript):/.test(value))) {
+        el.removeAttribute(attr.name);
+      }
+    }
+  });
+  return doc.body.innerHTML;
+}
+
+/** The code box goes after this many of TOOLS (after `code`), the table tools after this many (after Output). */
+const CODE_AFTER = 11;
+const TABLE_AFTER = 12;
+
+/** Languages offered in the code box: the fence's language name, and what the instructor sees. */
+const SNIPPET_LANGUAGES: { value: string; label: string }[] = [
+  { value: 'python', label: 'Python' },
+  { value: 'c', label: 'C' },
+  { value: 'cpp', label: 'C++' },
+  { value: 'javascript', label: 'JavaScript' },
+  { value: 'typescript', label: 'TypeScript' },
+  { value: 'java', label: 'Java' },
+  { value: 'sql', label: 'SQL' },
+  { value: 'bash', label: 'Shell' },
+  { value: 'html', label: 'HTML' },
+  { value: 'css', label: 'CSS' },
+  { value: 'json', label: 'JSON' },
+  { value: '', label: 'Plain text' },
+];
+const COURSE_SNIPPET_LANGUAGE: Record<CodeLanguage, string> = { PYTHON: 'python', C: 'c', CPP: 'cpp', JAVASCRIPT: 'javascript', NONE: 'python' };
+
+/** The code as a block for the page: a Markdown fence longer than any run of backticks in it, or escaped HTML. */
+function codeBlock(code: string, lang: string, isHtml: boolean): string {
+  const body = code.replace(/\r\n?/g, '\n').replace(/\n+$/, '');
+  if (isHtml) {
+    const esc = body.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return `<pre><code${lang ? ` class="language-${lang}"` : ''}>${esc}</code></pre>`;
+  }
+  const longest = Math.max(0, ...(body.match(/`+/g) ?? []).map((r) => r.length));
+  const fence = '`'.repeat(Math.max(3, longest + 1));
+  return `${fence}${lang}\n${body}\n${fence}`;
+}
 
 /**
  * Lesson Markdown with a formatting toolbar and a live preview of what learners will see.
@@ -45,6 +123,8 @@ export function MarkdownEditor({
   videoUrl,
   disabled,
   rows = 16,
+  format,
+  language,
 }: {
   id: string;
   value: string;
@@ -53,17 +133,38 @@ export function MarkdownEditor({
   videoUrl?: string;
   disabled?: boolean;
   rows?: number;
+  /** 'html': the page is written in HTML (imported from a lesson package); otherwise lesson Markdown. */
+  format?: 'html';
+  /** The course's code language: the code box starts with it. */
+  language?: CodeLanguage;
 }) {
   const area = useRef<HTMLTextAreaElement>(null);
   const [view, setView] = useState<'split' | 'write' | 'preview'>('split');
-  const html = useMemo(() => renderPageHtml({ markdown: value, videoUrl, title }), [value, videoUrl, title]);
+  const isHtml = format === 'html';
+  const tools = isHtml ? HTML_TOOLS : TOOLS;
+  const markdownHtml = useMemo(() => (isHtml ? '' : renderPageHtml({ markdown: value, videoUrl, title })), [isHtml, value, videoUrl, title]);
+  // HTML pages are previewed with the browser's own parser, so only after the page has loaded in the browser.
+  const [htmlPreview, setHtmlPreview] = useState('');
+  useEffect(() => {
+    if (!isHtml) return;
+    const video = videoUrl ? renderPageHtml({ markdown: '', videoUrl, title }) : '';
+    const timer = setTimeout(() => setHtmlPreview(video + previewHtml(value)), 150);
+    return () => clearTimeout(timer);
+  }, [isHtml, value, videoUrl, title]);
+  const html = isHtml ? htmlPreview : markdownHtml;
   /** Whether the cursor is in a table: the column and row buttons show only then. */
   const [inTable, setInTable] = useState(false);
   const [tableMenu, setTableMenu] = useState(false);
   const [size, setSize] = useState({ cols: 3, rows: 2 });
+  /** The code box: open, its language and the code typed or pasted into it. */
+  const [codeMenu, setCodeMenu] = useState(false);
+  const [snippet, setSnippet] = useState({ lang: COURSE_SNIPPET_LANGUAGE[language ?? 'NONE'], code: '' });
+  /** The selection the code box replaces, kept from when it opened (focus moves to the box). */
+  const codeAt = useRef<[number, number]>([0, 0]);
   const checkTable = () => {
     const el = area.current;
-    setInTable(!!el && tableAt(el.value, el.selectionStart) !== null);
+    // The column and row tools work on Markdown tables only.
+    setInTable(!isHtml && !!el && tableAt(el.value, el.selectionStart) !== null);
   };
 
   /** Put new text in and select part of it, keeping the page where it is. */
@@ -94,10 +195,37 @@ export function MarkdownEditor({
     // A table needs a blank line before and after it.
     const lead = !before || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
     const trail = !after || after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n';
-    const { md, select } = newTable(size.cols, size.rows);
+    const { md, select } = isHtml ? newHtmlTable(size.cols, size.rows) : newTable(size.cols, size.rows);
     const at = s + lead.length;
     setTableMenu(false);
     commit({ text: before + lead + md + trail + after, select: [at + select[0], at + select[1]] });
+  };
+
+  const openCodeMenu = () => {
+    if (codeMenu) return setCodeMenu(false);
+    const el = area.current;
+    const s = el?.selectionStart ?? value.length;
+    const e = el?.selectionEnd ?? value.length;
+    codeAt.current = [s, e];
+    // Selected text becomes the code, to be put in a box.
+    setSnippet((z) => ({ ...z, code: value.slice(s, e) }));
+    setTableMenu(false);
+    setCodeMenu(true);
+  };
+
+  const insertCode = () => {
+    if (!snippet.code.trim()) return;
+    const [s, e] = codeAt.current;
+    const before = value.slice(0, s);
+    const after = value.slice(e);
+    // Like a table, a code block stands apart from the text around it.
+    const lead = !before || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
+    const trail = !after || after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n';
+    const block = codeBlock(snippet.code, snippet.lang, isHtml);
+    const end = s + lead.length + block.length;
+    setCodeMenu(false);
+    setSnippet((z) => ({ ...z, code: '' }));
+    commit({ text: before + lead + block + trail + after, select: [end, end] });
   };
 
   // The text box grows with the text instead of scrolling inside itself, so the page scrolls and the toolbar
@@ -140,7 +268,7 @@ export function MarkdownEditor({
     if (!(e.ctrlKey || e.metaKey)) return;
     const key = e.key.toLowerCase();
     // Ctrl+B, I, U; Ctrl+. superscript and Ctrl+, subscript, as in Google Docs (Ctrl+= would zoom the browser).
-    const tool = key === 'b' ? TOOLS[0] : key === 'i' ? TOOLS[1] : key === 'u' ? TOOLS[2] : key === '.' ? TOOLS[3] : key === ',' ? TOOLS[4] : null;
+    const tool = key === 'b' ? tools[0] : key === 'i' ? tools[1] : key === 'u' ? tools[2] : key === '.' ? tools[3] : key === ',' ? tools[4] : null;
     if (tool) {
       e.preventDefault();
       apply(tool.edit);
@@ -153,13 +281,88 @@ export function MarkdownEditor({
       <div className="sticky z-20 flex flex-wrap items-center gap-1 rounded-t-lg border-b border-border bg-bg-subtle p-1.5 shadow-[0_1px_0_var(--border)]" style={{ top: 'var(--studio-top, 8.5rem)' }}>
         {!disabled && (
           <>
-            {TOOLS.slice(0, TABLE_AFTER).map(toolButton)}
+            {tools.slice(0, CODE_AFTER).map(toolButton)}
+            <span className="relative">
+              <button
+                type="button"
+                title="Insert a code block: choose the language and type or paste the code"
+                aria-expanded={codeMenu}
+                onClick={openCodeMenu}
+                className={`${smallBtn} !h-7 !px-2 text-caption ${codeMenu ? '!bg-bg-muted' : ''}`}
+              >
+                Code ▾
+              </button>
+              {codeMenu && (
+                <div
+                  role="dialog"
+                  aria-label="Insert a code block"
+                  className="absolute top-full left-0 z-30 mt-1 w-[min(36rem,calc(100vw-2rem))] rounded-md border border-border bg-bg p-3 shadow-lg"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      e.stopPropagation();
+                      setCodeMenu(false);
+                      area.current?.focus({ preventScroll: true });
+                    }
+                    // Enter makes new lines in the code; Ctrl+Enter inserts it.
+                    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                      e.preventDefault();
+                      insertCode();
+                    }
+                  }}
+                >
+                  <label className="flex items-center gap-2 text-caption text-text-secondary">
+                    Language
+                    <select className={`${input} !w-auto !py-1`} value={snippet.lang} onChange={(e) => setSnippet((z) => ({ ...z, lang: e.target.value }))}>
+                      {SNIPPET_LANGUAGES.map((l) => (
+                        <option key={l.label} value={l.value}>
+                          {l.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="mt-2 block text-caption text-text-secondary">
+                    Code
+                    <textarea
+                      autoFocus
+                      rows={10}
+                      spellCheck={false}
+                      aria-label="Code"
+                      placeholder="Type or paste the code here."
+                      className={`${input} mt-1 resize-y font-mono text-[13px] leading-6`}
+                      value={snippet.code}
+                      onChange={(e) => setSnippet((z) => ({ ...z, code: e.target.value }))}
+                      onKeyDown={(e) => {
+                        if (e.key !== 'Escape') handleTabKey(e, CODE_INDENT);
+                      }}
+                    />
+                  </label>
+                  <p className="mt-1 text-caption text-text-secondary">Learners see it in a code box, exactly as written. Tab indents; Ctrl+Enter inserts.</p>
+                  <div className="mt-2 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={insertCode}
+                      disabled={!snippet.code.trim()}
+                      className={`${smallBtn} !h-7 bg-primary !text-on-primary hover:!bg-primary-hover disabled:opacity-50`}
+                    >
+                      Insert
+                    </button>
+                    <button type="button" onClick={() => setCodeMenu(false)} className={`${smallBtn} !h-7`}>
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </span>
+            {tools.slice(CODE_AFTER, TABLE_AFTER).map(toolButton)}
             <span className="relative">
               <button
                 type="button"
                 title="Insert a table"
                 aria-expanded={tableMenu}
-                onClick={() => setTableMenu((o) => !o)}
+                onClick={() => {
+                  setCodeMenu(false);
+                  setTableMenu((o) => !o);
+                }}
                 className={`${smallBtn} !h-7 !px-2 text-caption ${tableMenu ? '!bg-bg-muted' : ''}`}
               >
                 Table ▾
@@ -202,7 +405,9 @@ export function MarkdownEditor({
                       />
                     </label>
                   </div>
-                  <p className="mt-2 text-caption text-text-secondary">Plus a heading row. Add or remove columns and rows later from the toolbar.</p>
+                  <p className="mt-2 text-caption text-text-secondary">
+                    {isHtml ? 'Plus a heading row.' : 'Plus a heading row. Add or remove columns and rows later from the toolbar.'}
+                  </p>
                   <div className="mt-2 flex gap-2">
                     <button type="button" onClick={insertTable} className={`${smallBtn} !h-7 bg-primary !text-on-primary hover:!bg-primary-hover`}>
                       Insert
@@ -231,7 +436,7 @@ export function MarkdownEditor({
                 </button>
               </span>
             )}
-            {TOOLS.slice(TABLE_AFTER).map(toolButton)}
+            {tools.slice(TABLE_AFTER).map(toolButton)}
           </>
         )}
         <div className="ml-auto flex rounded-md border border-border bg-bg p-0.5" role="group" aria-label="Editor layout">
@@ -260,7 +465,11 @@ export function MarkdownEditor({
             disabled={disabled}
             rows={rows}
             spellCheck
-            placeholder="Write the page here. Use the buttons above for headings, lists, code, tables and tip boxes. Tab indents; Esc then Tab moves on."
+            placeholder={
+              isHtml
+                ? 'Write the page in HTML. The buttons above insert headings, lists, code, tables and tip boxes. Tab indents; Esc then Tab moves on.'
+                : 'Write the page here. Use the buttons above for headings, lists, code, tables and tip boxes. Tab indents; Esc then Tab moves on.'
+            }
             className={`${input} min-h-64 resize-none overflow-hidden rounded-none border-0 font-mono text-[13px] leading-6 focus:outline-none`}
           />
         )}

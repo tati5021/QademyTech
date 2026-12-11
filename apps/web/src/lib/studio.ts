@@ -1,6 +1,6 @@
 /** Server-side reads for the course builder and course review (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type CategoryOption, type DraftDetail, type DraftSummary } from '@qademy/shared';
+import { SESSION_COOKIE, type AdminCourseRow, type CategoryOption, type DraftDetail, type DraftSummary, type InstructorOption, type ReviewBoard, type TaughtCourse } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -27,4 +27,12 @@ export const getDraft = (id: string) => get<DraftDetail>(`/studio/drafts/${encod
 export const getCategories = () => get<CategoryOption[]>('/studio/categories');
 
 /** Courses waiting for review (oldest first), or recently decided ones. */
+export const getReviewBoard = () => get<ReviewBoard>('/admin/review/board');
 export const getReviewQueue = (status: 'IN_REVIEW' | 'DONE') => get<DraftSummary[]>(`/admin/review/drafts?status=${status}`);
+
+/** Published courses the signed-in instructor teaches (built in the builder or assigned by an admin). */
+export const getTaughtCourses = () => get<TaughtCourse[]>('/studio/courses');
+
+/** Admin › Courses: every course with its instructor, and the instructors to choose from. */
+export const getAdminCourses = () => get<AdminCourseRow[]>('/admin/courses');
+export const getInstructors = () => get<InstructorOption[]>('/admin/instructors');

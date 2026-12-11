@@ -1,11 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import { CODE_LANGUAGES, COURSE_LEVELS, allPages, type CategoryOption, type DraftDetail } from '@qademy/shared';
+import { useEffect, useState } from 'react';
+import { CODE_LANGUAGES, COURSE_LEVELS, allPages, slugify, type CategoryOption, type DraftDetail } from '@qademy/shared';
 import { Field, formatDate, input, primaryBtn, secondaryBtn, smallBtn, StatusBadge, dangerBtn } from '@/components/builder/ui';
 import { messageOf, studioRequest } from '@/lib/studio-client';
 import { TextArea, TextField } from '@/components/builder/clearable';
+
+/** Choices in the category list that aren't subcategories (yet). */
+const PROPOSED = '__proposed__';
+const NEW_SUB = '__new__';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
@@ -17,15 +21,47 @@ const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR',
 export function ReviewPanel({ initial, categories: initialCategories, isOwn }: { initial: DraftDetail; categories: CategoryOption[]; isOwn: boolean }) {
   const [draft, setDraft] = useState(initial);
   const [categories, setCategories] = useState(initialCategories);
-  const [categoryId, setCategoryId] = useState(initial.categoryId ?? '');
+  // The subcategory the instructor proposed, if it doesn't exist yet: offered in the list and created on approval.
+  const proposedIn = (all: CategoryOption[]) => {
+    const name = initial.newCategoryName?.trim();
+    if (!name) return null;
+    const parent = all.find((c) => c.id === initial.newCategoryParentId) ?? (all.length === 1 ? all[0] : undefined);
+    const match = all.flatMap((c) => c.children).find((s) => s.slug === slugify(name) || s.name.toLowerCase() === name.toLowerCase());
+    return { name, parent: parent ?? null, existingId: match?.id ?? null };
+  };
+  const initialProposal = proposedIn(initialCategories);
+  const [categoryId, setCategoryId] = useState(initial.categoryId ?? initialProposal?.existingId ?? (initialProposal?.parent ? PROPOSED : ''));
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState<null | 'approve' | 'reject' | 'category'>(null);
   const [error, setError] = useState<string | null>(null);
   const [newCat, setNewCat] = useState<{ parentId: string; name: string } | null>(null);
 
+  const proposal = proposedIn(categories);
   const pending = draft.status === 'IN_REVIEW';
+
+  // Opening a submitted course starts its review: it moves to "Review under progress" with this reviewer's name.
+  useEffect(() => {
+    if (initial.status !== 'IN_REVIEW' || isOwn || initial.reviewStartedAt) return;
+    studioRequest<{ reviewer: string | null; reviewStartedAt: string | null }>('POST', `/admin/review/drafts/${initial.id}/start`)
+      .then((r) => setDraft((d) => ({ ...d, reviewer: r.reviewer ? { name: r.reviewer } : null, reviewStartedAt: r.reviewStartedAt })))
+      .catch(() => undefined);
+  }, [initial.id, initial.status, initial.reviewStartedAt, isOwn]);
   const sub = categories.flatMap((c) => c.children.map((s) => ({ ...s, parent: c }))).find((s) => s.id === categoryId);
-  const folder = sub ? `${sub.parent.slug}/${sub.slug}/${draft.courseSlug ?? draft.slug}` : null;
+  // A published course that stays in its subcategory keeps its folder (even one named before the builder existed).
+  const stays = sub && draft.contentPath?.startsWith(`${sub.parent.slug}/${sub.slug}/`);
+  const folder = sub
+    ? stays
+      ? draft.contentPath
+      : `${sub.parent.slug}/${sub.slug}/${draft.courseSlug ?? draft.slug}`
+    : categoryId === PROPOSED && proposal?.parent
+      ? `${proposal.parent.slug}/${slugify(proposal.name)}/${draft.courseSlug ?? draft.slug}`
+      : null;
+
+  const choose = (value: string) => {
+    if (value !== NEW_SUB) return setCategoryId(value);
+    // "New subcategory…" opens the form below, with the instructor's proposal filled in when there is one.
+    setNewCat({ parentId: proposal?.parent?.id ?? categories[0]?.id ?? '', name: proposal && !proposal.existingId ? proposal.name : '' });
+  };
   const pages = allPages(draft.content);
   const counts = {
     code: pages.filter((p) => p.kind === 'code').length,
@@ -38,10 +74,22 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
     setError(null);
     if (kind === 'approve' && !categoryId) return setError('Choose the subcategory the course goes into.');
     if (kind === 'reject' && note.trim().length < 10) return setError('Tell the instructor what to change (at least 10 characters).');
-    if (kind === 'approve' && !window.confirm(`Publish “${draft.title}” into ${folder}? Learners will see it in the catalog straight away.`)) return;
+    const creating = kind === 'approve' && categoryId === PROPOSED && proposal?.parent ? proposal : null;
+    const ask = creating
+      ? `Add the subcategory “${creating.name}” under ${creating.parent!.name}, and publish “${draft.title}” into ${folder}? Learners will see it in the catalog straight away.`
+      : `Publish “${draft.title}” into ${folder}? Learners will see it in the catalog straight away.`;
+    if (kind === 'approve' && !window.confirm(ask)) return;
     setBusy(kind);
     try {
-      const body = kind === 'approve' ? { categoryId } : { note: note.trim() };
+      let target = categoryId;
+      if (creating) {
+        const all = await studioRequest<CategoryOption[]>('POST', '/admin/categories', { name: creating.name, parentId: creating.parent!.id });
+        setCategories(all);
+        target = all.find((c) => c.id === creating.parent!.id)?.children.find((s) => s.slug === slugify(creating.name))?.id ?? '';
+        if (!target) throw new Error('The new subcategory could not be found. Reload the page and try again.');
+        setCategoryId(target);
+      }
+      const body = kind === 'approve' ? { categoryId: target } : { note: note.trim() };
       setDraft(await studioRequest<DraftDetail>('POST', `/admin/review/drafts/${draft.id}/${kind}`, body));
     } catch (err) {
       setError(messageOf(err));
@@ -194,14 +242,38 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
           {pending && (
             <section className="rounded-lg border-2 border-primary/30 p-4">
               <h2 className="font-display text-h4">Decision</h2>
+              {draft.reviewStartedAt && draft.reviewer && (
+                <p className="mt-1 text-caption text-text-secondary">
+                  Under review by {draft.reviewer.name} since {formatDate(draft.reviewStartedAt)}
+                </p>
+              )}
               {isOwn ? (
                 <p className="mt-2 text-body-sm text-text-secondary">This is your own course: another reviewer must review it.</p>
               ) : (
                 <>
                   <div className="mt-3">
-                    <Field id="r-cat" title="Category" help={draft.categoryId ? 'The instructor’s suggestion is selected. Change it if another fits better.' : undefined}>
-                      <select id="r-cat" className={input} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                    <Field
+                      id="r-cat"
+                      title="Category"
+                      help={
+                        draft.categoryId
+                          ? 'The instructor’s suggestion is selected. Change it if another fits better.'
+                          : proposal && !proposal.existingId
+                            ? proposal.parent
+                              ? `The instructor proposes a new subcategory, “${proposal.name}”: approving adds it. Choose another if one fits better.`
+                              : `The instructor proposes a new subcategory, “${proposal.name}”: choose “+ New subcategory…” to add it.`
+                            : undefined
+                      }
+                    >
+                      <select id="r-cat" className={input} value={categoryId} onChange={(e) => choose(e.target.value)}>
                         <option value="">Choose a subcategory…</option>
+                        {proposal && !proposal.existingId && proposal.parent && (
+                          <optgroup label="Proposed by the instructor">
+                            <option value={PROPOSED}>
+                              {proposal.name} (new, under {proposal.parent.name})
+                            </option>
+                          </optgroup>
+                        )}
                         {categories.map((c) => (
                           <optgroup key={c.id} label={c.name}>
                             {c.children.map((s) => (
@@ -211,6 +283,7 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
                             ))}
                           </optgroup>
                         ))}
+                        <option value={NEW_SUB}>+ New subcategory…</option>
                       </select>
                     </Field>
                     {folder && (

@@ -1,9 +1,20 @@
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { loadCoursePackage, packageDir, packageStats, prisma, syncCurriculum, type Prisma } from '@qademy/db';
-import { slugify, type CategoryOption, type DraftContent, type DraftDetail, type DraftSummary, type SessionUser } from '@qademy/shared';
-import { coursesDir, draftToPackage, inside, writePackage } from './course-folders';
-import { DraftsService } from './drafts.service';
+import {
+  slugify,
+  type AdminCourseRow,
+  type CategoryOption,
+  type DraftContent,
+  type DraftDetail,
+  type DraftSummary,
+  type ReviewBoard,
+  type InstructorOption,
+  type SessionUser,
+} from '@qademy/shared';
+import { archiveDir, coursesDir, draftToPackage, inside, writePackage } from './course-folders';
+import { draftInclude, DraftsService } from './drafts.service';
 
 /** "Before you start" for a course that lists nothing itself (the same note the imported courses carry). */
 const DEFAULT_REQUIREMENT = {
@@ -27,15 +38,123 @@ export class ReviewService {
   async queue(status: 'IN_REVIEW' | 'DONE'): Promise<DraftSummary[]> {
     const rows = await prisma.courseDraft.findMany({
       where: status === 'IN_REVIEW' ? { status: 'IN_REVIEW' } : { status: { in: ['APPROVED', 'REJECTED'] } },
-      include: {
-        author: { select: { name: true, email: true } },
-        category: { select: { name: true, parent: { select: { name: true } } } },
-        course: { select: { slug: true, contentPath: true } },
-      },
+      include: draftInclude,
       orderBy: status === 'IN_REVIEW' ? { submittedAt: 'asc' } : { reviewedAt: 'desc' },
       take: 100,
     });
     return rows.map((r) => this.drafts.summary(r));
+  }
+
+  /**
+   * The review page's four groups, in order: under review, awaiting review, sent back (waiting for the instructor:
+   * still REJECTED, or already being changed again), and the approved version of each published course.
+   */
+  async board(): Promise<ReviewBoard> {
+    const [submitted, sentBack, approved] = await Promise.all([
+      prisma.courseDraft.findMany({ where: { status: 'IN_REVIEW' }, include: draftInclude, orderBy: { submittedAt: 'asc' } }),
+      prisma.courseDraft.findMany({
+        where: { OR: [{ status: 'REJECTED' }, { status: 'DRAFT', reviewNote: { not: null }, reviewedAt: { not: null } }] },
+        include: draftInclude,
+        orderBy: { reviewedAt: 'desc' },
+        take: 200,
+      }),
+      // Newest decision first; only the latest approved version of each course is kept below.
+      prisma.courseDraft.findMany({ where: { status: 'APPROVED' }, include: draftInclude, orderBy: { reviewedAt: 'desc' } }),
+    ]);
+    const seen = new Set<string>();
+    const published = approved.filter((d) => d.courseId && !seen.has(d.courseId) && seen.add(d.courseId));
+    const summary = (d: (typeof submitted)[number]) => this.drafts.summary(d);
+    return {
+      inProgress: submitted.filter((d) => d.reviewStartedAt).map(summary),
+      awaiting: submitted.filter((d) => !d.reviewStartedAt).map(summary),
+      sentBack: sentBack.map(summary),
+      published: published.map(summary),
+    };
+  }
+
+  /**
+   * A reviewer opens a submitted course: it moves to "Review under progress" with their name. The first reviewer to
+   * open it keeps it; the author can't review their own course.
+   */
+  async start(reviewer: SessionUser, id: string): Promise<{ reviewer: string | null; reviewStartedAt: string | null }> {
+    const row = await prisma.courseDraft.findUnique({ where: { id }, select: { status: true, authorId: true } });
+    if (!row || row.status === 'DRAFT') throw new NotFoundException({ code: 'DRAFT_NOT_FOUND', message: 'There is no such course waiting for review.' });
+    if (row.status === 'IN_REVIEW' && row.authorId !== reviewer.id) {
+      await prisma.courseDraft.updateMany({ where: { id, status: 'IN_REVIEW', reviewStartedAt: null }, data: { reviewerId: reviewer.id, reviewStartedAt: new Date() } });
+    }
+    const now = await prisma.courseDraft.findUnique({ where: { id }, select: { reviewStartedAt: true, reviewer: { select: { name: true } } } });
+    return { reviewer: now?.reviewer?.name ?? null, reviewStartedAt: now?.reviewStartedAt?.toISOString() ?? null };
+  }
+
+  // ------------------------------------------------------------------------------------------ who teaches what
+
+  /** Every course with its instructor and any change in progress, for Admin › Courses. */
+  async courses(): Promise<AdminCourseRow[]> {
+    const rows = await prisma.course.findMany({
+      orderBy: [{ category: { name: 'asc' } }, { title: 'asc' }],
+      select: {
+        slug: true,
+        title: true,
+        status: true,
+        category: { select: { name: true, parent: { select: { name: true } } } },
+        instructor: { select: { id: true, name: true, email: true } },
+        drafts: { where: { status: { not: 'APPROVED' } }, select: { status: true, author: { select: { name: true } } }, take: 1 },
+      },
+    });
+    return rows.map((c) => ({
+      slug: c.slug,
+      title: c.title,
+      status: c.status,
+      category: c.category ? { name: c.category.name, parent: c.category.parent?.name ?? null } : null,
+      instructor: c.instructor,
+      openDraft: c.drafts[0] ? { author: c.drafts[0].author.name, status: c.drafts[0].status } : null,
+    }));
+  }
+
+  /** Accounts that can teach (instructors), to assign courses to. */
+  async instructors(): Promise<InstructorOption[]> {
+    return prisma.user.findMany({
+      where: { roles: { has: 'INSTRUCTOR' }, deletedAt: null },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true, email: true },
+    });
+  }
+
+  /**
+   * Hand a course to an instructor: from then on they see it in My courses and can change it in the course builder
+   * (the changes are reviewed as usual). A change already started by the previous instructor moves with the course,
+   * unless it is being reviewed: decide on that first.
+   */
+  async assign(admin: SessionUser, slug: string, instructorId: string): Promise<AdminCourseRow[]> {
+    const course = await prisma.course.findUnique({
+      where: { slug },
+      select: { id: true, title: true, instructorId: true, drafts: { where: { status: { not: 'APPROVED' } }, select: { id: true, status: true } } },
+    });
+    if (!course) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no such course.' });
+    const teacher = await prisma.user.findFirst({ where: { id: instructorId, roles: { has: 'INSTRUCTOR' }, deletedAt: null }, select: { id: true, name: true } });
+    if (!teacher) throw new BadRequestException({ code: 'NOT_INSTRUCTOR', message: 'Choose an instructor account.' });
+    if (course.instructorId === teacher.id) return this.courses();
+    if (course.drafts.some((d) => d.status === 'IN_REVIEW')) {
+      throw new ConflictException({ code: 'IN_REVIEW', message: 'A change to this course is waiting for review. Approve it or send it back before handing the course over.' });
+    }
+    await prisma.$transaction([
+      prisma.course.update({ where: { id: course.id }, data: { instructorId: teacher.id } }),
+      prisma.courseDraft.updateMany({ where: { courseId: course.id, status: { not: 'APPROVED' } }, data: { authorId: teacher.id } }),
+      prisma.auditLog.create({
+        data: { actorId: admin.id, action: 'course.assign', targetType: 'Course', targetId: course.id, before: { instructorId: course.instructorId }, after: { instructorId: teacher.id } },
+      }),
+      prisma.notification.create({
+        data: {
+          userId: teacher.id,
+          type: 'course.assigned',
+          title: `You now teach “${course.title}”`,
+          body: 'Open it from My courses to change it in the course builder. Changes are reviewed before learners see them.',
+          link: '/instructor',
+        },
+      }),
+    ]);
+    this.logger.log(`${admin.email} assigned ${slug} to ${teacher.name}`);
+    return this.courses();
   }
 
   // ------------------------------------------------------------------------------------------ categories
@@ -62,7 +181,7 @@ export class ReviewService {
   // ------------------------------------------------------------------------------------------ decisions
 
   private async submitted(reviewer: SessionUser, id: string) {
-    const row = await prisma.courseDraft.findUnique({ where: { id }, include: { course: { select: { id: true, slug: true, contentPath: true, publishedAt: true } } } });
+    const row = await prisma.courseDraft.findUnique({ where: { id }, include: { course: { select: { id: true, slug: true, contentPath: true, publishedAt: true, categoryId: true, stats: true } } } });
     if (!row || row.status === 'DRAFT') throw new NotFoundException({ code: 'DRAFT_NOT_FOUND', message: 'There is no such course waiting for review.' });
     if (row.status !== 'IN_REVIEW') throw new ConflictException({ code: 'ALREADY_REVIEWED', message: 'This course has already been reviewed.' });
     if (row.authorId === reviewer.id) throw new ForbiddenException({ code: 'OWN_COURSE', message: 'Another reviewer must review your own course.' });
@@ -92,9 +211,12 @@ export class ReviewService {
       throw new ConflictException({ code: 'SLUG_TAKEN', message: `A course at /courses/${slug} was published in the meantime. Send it back so the instructor can choose another address.` });
     }
 
-    // 1. The package, in the folder of its category. Swapped in only once complete.
+    // 1. The package, in the folder of its category (a course that stays in its category keeps its folder, even one
+    //    named before the builder existed). Swapped in only once complete.
     const root = coursesDir();
-    const contentPath = `${sub.parent.slug}/${sub.slug}/${slug}`;
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const sameFolder = !!existing?.contentPath && existing.categoryId === sub.id;
+    const contentPath = sameFolder ? existing!.contentPath! : `${sub.parent.slug}/${sub.slug}/${slug}`;
     const dir = inside(root, contentPath);
     const content = row.content as unknown as DraftContent;
     const pkg = draftToPackage({ title: row.title, codeLanguage: row.codeLanguage, content });
@@ -102,12 +224,24 @@ export class ReviewService {
     const readme =
       `# ${row.title}\n\nWritten by Qademy's course builder. Edit the course in the builder (/instructor), not here: ` +
       `the next approved version replaces this folder.\n\n- Course: /courses/${slug}\n- Draft: ${row.id}\n- Approved: ${now.toISOString()}\n`;
-    const written = writePackage(dir, pkg, readme);
+    // The hand-made package a course was imported from is kept in the archive the first time it is replaced.
+    const oldHandMade = this.drafts.isHandMade(existing?.contentPath ?? null);
+    const archived = existing?.contentPath ? inside(archiveDir(), `${existing.contentPath}@${stamp}`) : undefined;
+    const written = writePackage(dir, pkg, readme, {
+      template: this.drafts.templateFor({ content: row.content, course: existing }),
+      archiveTo: sameFolder && oldHandMade ? archived : undefined,
+    });
 
     try {
-      // What the player will read, so the catalog counts match it exactly.
+      // What the player will read, so the catalog counts match it exactly. An imported course keeps its place in
+      // the catalog, its prerequisites and its way of counting modules (only those called "Module …").
       const loaded = loadCoursePackage(dir);
-      const stats = { ...packageStats(loaded, true), position: 100, prerequisites: [] as string[] };
+      const before = (existing?.stats ?? {}) as { position?: number; prerequisites?: string[] };
+      const stats = {
+        ...packageStats(loaded, content.source !== 'package'),
+        position: before.position ?? 100,
+        prerequisites: before.prerequisites ?? ([] as string[]),
+      };
       const data = {
         title: row.title,
         subtitle: row.subtitle,
@@ -158,11 +292,14 @@ export class ReviewService {
     }
     written.commit();
 
-    // The course moved to another category: remove its old folder (only a folder this builder wrote).
+    // The course moved to another category: remove its old folder, or archive it if it was a hand-made package.
     if (existing?.contentPath && existing.contentPath !== contentPath) {
       const old = packageDir(existing.contentPath);
       if (old && existsSync(old)) {
-        rmSync(old, { recursive: true, force: true });
+        if (oldHandMade && archived) {
+          mkdirSync(dirname(archived), { recursive: true });
+          renameSync(old, archived);
+        } else rmSync(old, { recursive: true, force: true });
         this.logger.log(`Moved ${slug} from ${existing.contentPath} to ${contentPath}`);
       }
     }
