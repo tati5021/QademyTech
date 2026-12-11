@@ -215,3 +215,35 @@ tc('WEB-12', async () => {
   assert.ok(textOf(miss.html).includes('No courses match “zzzz-no-match”'));
   assert.match(miss.html, /href="\/courses"[^>]*>See all courses/);
 });
+
+tc('WEB-23', async () => {
+  // The footer's skill links ask for their topic instead of opening the whole catalog.
+  const home = await page('/');
+  assert.match(home.html, /href="\/courses\?topic=Cloud%20engineer"[^>]*>Cloud engineer</);
+  assert.match(home.html, /href="\/courses\?topic=Python"[^>]*>Python</);
+
+  // No course yet: "Coming soon".
+  const soon = await page('/courses?topic=Cloud%20engineer');
+  assert.equal(soon.status, 200);
+  const text = textOf(soon.html);
+  assert.ok(text.includes('Coming soon'), 'the badge');
+  assert.ok(text.includes('Cloud engineer courses are coming soon'));
+  assert.match(soon.html, /href="\/courses"[^>]*>See all courses/);
+  assert.deepEqual(courseLinks(soon.html), []);
+
+  // A topic that is a category lists its courses.
+  const python = await page('/courses?topic=Python');
+  assert.ok(textOf(python.html).includes('Python courses'));
+  assert.ok(!textOf(python.html).includes('coming soon'));
+  for (const slug of slugsIn('python')) assert.ok(courseLinks(python.html).includes(slug), slug);
+
+  // Topics match whole words of the title: Java is not JavaScript, and a subtitle doesn't count.
+  const java = await api('GET', '/catalog/courses?topic=Java');
+  assert.equal(java.status, 200);
+  assert.equal(java.body.courses.filter((c) => /javascript/i.test(c.title)).length, 0, 'no JavaScript course for Java');
+  const js = await api('GET', '/catalog/courses?topic=JavaScript');
+  assert.ok(js.body.total > 0);
+  const analytics = await api('GET', '/catalog/courses?topic=' + encodeURIComponent('Data analytics'));
+  assert.ok(analytics.body.courses.every((c) => /\bdata analytics\b/i.test(c.title)));
+  assert.equal((await api('GET', '/catalog/courses?topic=' + 'x'.repeat(101))).status, 400);
+});

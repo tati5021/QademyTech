@@ -147,15 +147,18 @@ export const businessBand = {
   href: '#',
 };
 
+/** A skill link: the courses on that topic, or "Coming soon" when there are none yet (see /courses?topic=). */
+const topicLink = (label: string) => ({ label, href: `/courses?topic=${encodeURIComponent(label)}` });
+
 export const footerSkillGroups: LinkGroup[] = [
-  { title: 'In-demand careers', links: ['Data scientist', 'Full stack web developer', 'Cloud engineer', 'Project manager', 'Game developer'].map((l) => ({ label: l, href: '/courses' })) },
-  { title: 'Web development', links: ['Web development', 'JavaScript', 'React', 'Angular', 'Java'].map((l) => ({ label: l, href: '/courses' })) },
-  { title: 'IT certifications', links: ['Cloud practitioner', 'Cloud architect', 'Azure fundamentals', 'Kubernetes', 'Security+'].map((l) => ({ label: l, href: '/courses' })) },
-  { title: 'Leadership', links: ['Leadership', 'Management skills', 'Project management', 'Personal productivity', 'Emotional intelligence'].map((l) => ({ label: l, href: '/courses' })) },
-  { title: 'Certifications by skill', links: ['Cybersecurity', 'Project management', 'Cloud', 'Data analytics', 'HR management'].map((l) => ({ label: l, href: '/courses' })) },
-  { title: 'Data science', links: ['Data science', 'Python', 'Machine learning', 'Generative AI', 'Deep learning'].map((l) => ({ label: l, href: '/courses' })) },
-  { title: 'Communication', links: ['Communication skills', 'Presentation skills', 'Public speaking', 'Writing', 'PowerPoint'].map((l) => ({ label: l, href: '/courses' })) },
-  { title: 'Business analytics', links: ['Microsoft Excel', 'SQL', 'Power BI', 'Data analysis', 'Business analysis'].map((l) => ({ label: l, href: '/courses' })) },
+  { title: 'In-demand careers', links: ['Data scientist', 'Full stack web developer', 'Cloud engineer', 'Project manager', 'Game developer'].map(topicLink) },
+  { title: 'Web development', links: ['Web development', 'JavaScript', 'React', 'Angular', 'Java'].map(topicLink) },
+  { title: 'IT certifications', links: ['Cloud practitioner', 'Cloud architect', 'Azure fundamentals', 'Kubernetes', 'Security+'].map(topicLink) },
+  { title: 'Leadership', links: ['Leadership', 'Management skills', 'Project management', 'Personal productivity', 'Emotional intelligence'].map(topicLink) },
+  { title: 'Certifications by skill', links: ['Cybersecurity', 'Project management', 'Cloud', 'Data analytics', 'HR management'].map(topicLink) },
+  { title: 'Data science', links: ['Data science', 'Python', 'Machine learning', 'Generative AI', 'Deep learning'].map(topicLink) },
+  { title: 'Communication', links: ['Communication skills', 'Presentation skills', 'Public speaking', 'Writing', 'PowerPoint'].map(topicLink) },
+  { title: 'Business analytics', links: ['Microsoft Excel', 'SQL', 'Power BI', 'Data analysis', 'Business analysis'].map(topicLink) },
 ];
 
 export const footerColumns: LinkGroup[] = [

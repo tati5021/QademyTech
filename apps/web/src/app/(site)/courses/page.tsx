@@ -14,7 +14,7 @@ const SORTS = [
 ];
 
 function readFilters(sp: Record<string, string | string[] | undefined>): CourseFilters {
-  return { category: one(sp.category), sub: one(sp.sub), level: one(sp.level), q: one(sp.q), sort: one(sp.sort) };
+  return { category: one(sp.category), sub: one(sp.sub), level: one(sp.level), q: one(sp.q), topic: one(sp.topic), sort: one(sp.sort) };
 }
 
 /** A /courses link with some filters changed (undefined removes one). */
@@ -37,6 +37,7 @@ function locate(categories: CategoryNode[], f: CourseFilters) {
 
 export async function generateMetadata({ searchParams }: { searchParams: Search }): Promise<Metadata> {
   const f = readFilters(await searchParams);
+  if (f.topic) return { title: `${f.topic} courses` };
   if (f.q) return { title: `Courses matching “${f.q}”` };
   try {
     const { top, sub } = locate(await getCategories(), f);
@@ -62,9 +63,9 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
     );
   }
   const { top, sub } = locate(categories, filters);
-  const heading = filters.q ? `Results for “${filters.q}”` : (sub?.name ?? top?.name ?? 'All courses');
+  const heading = filters.topic ? `${filters.topic} courses` : filters.q ? `Results for “${filters.q}”` : (sub?.name ?? top?.name ?? 'All courses');
   const sort = filters.sort ?? 'recommended';
-  const anyFilter = !!(filters.category || filters.sub || filters.level || filters.q);
+  const anyFilter = !!(filters.category || filters.sub || filters.level || filters.q || filters.topic);
 
   return (
     <div className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-10">
@@ -83,7 +84,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
       </nav>
 
       <h1 className="mt-3 font-display text-h1">{sub ? `${sub.name} courses` : heading}</h1>
-      {!filters.q && (
+      {!filters.q && !filters.topic && (
         <p className="mt-2 max-w-3xl text-body-lg text-text-secondary">
           Interactive courses that run in your browser: read a short lesson, change the code and run it, then try a hands-on lab
           and check yourself with a quiz.
@@ -95,20 +96,20 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
           <section>
             <h2 className="text-overline uppercase text-text-secondary">Topic</h2>
             <ul className="mt-2 flex flex-col gap-1 text-body-sm">
-              <FilterLink href={hrefWith(filters, { category: undefined, sub: undefined, q: undefined })} active={!filters.category && !filters.sub && !filters.q}>
+              <FilterLink href={hrefWith(filters, { category: undefined, sub: undefined, q: undefined, topic: undefined })} active={!filters.category && !filters.sub && !filters.q && !filters.topic}>
                 All courses
               </FilterLink>
               {categories.map((cat) => (
                 <li key={cat.slug}>
                   <ul className="flex flex-col gap-1">
-                    <FilterLink href={hrefWith(filters, { category: cat.slug, sub: undefined, q: undefined })} active={filters.category === cat.slug && !filters.sub} count={cat.courseCount}>
+                    <FilterLink href={hrefWith(filters, { category: cat.slug, sub: undefined, q: undefined, topic: undefined })} active={filters.category === cat.slug && !filters.sub} count={cat.courseCount}>
                       {cat.name}
                     </FilterLink>
                     {cat.children.map((s) => (
                       <FilterLink
                         key={s.slug}
                         indent
-                        href={hrefWith(filters, { category: cat.slug, sub: s.slug, q: undefined })}
+                        href={hrefWith(filters, { category: cat.slug, sub: s.slug, q: undefined, topic: undefined })}
                         active={filters.sub === s.slug}
                         count={s.courseCount}
                       >
@@ -161,6 +162,15 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
                 </li>
               ))}
             </ul>
+          ) : filters.topic ? (
+            <div className="mt-10 rounded-lg border border-border bg-bg-subtle p-8 text-center" role="status">
+              <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-label text-amber-900">Coming soon</span>
+              <p className="mt-3 font-display text-h4">{filters.topic} courses are coming soon</p>
+              <p className="mt-2 text-body-sm text-text-secondary">We are preparing courses on {filters.topic}. Until then, explore the courses we already have.</p>
+              <Link href="/courses" className="mt-4 inline-block font-semibold text-primary underline underline-offset-3">
+                See all courses
+              </Link>
+            </div>
           ) : (
             <div className="mt-10 rounded-lg border border-border bg-bg-subtle p-8 text-center">
               <p className="font-display text-h4">No courses match {filters.q ? `“${filters.q}”` : 'these filters'}</p>
