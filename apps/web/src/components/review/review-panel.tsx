@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { CODE_LANGUAGES, COURSE_LEVELS, allPages, slugify, type CategoryOption, type DraftDetail } from '@qademy/shared';
+import { CODE_LANGUAGES, COURSE_LEVELS, allPages, pageCountProblem, previewLabel, slugify, type CategoryOption, type DraftDetail } from '@qademy/shared';
 import { Field, formatDate, input, primaryBtn, secondaryBtn, smallBtn, StatusBadge, dangerBtn } from '@/components/builder/ui';
 import { messageOf, studioRequest } from '@/lib/studio-client';
 import { TextArea, TextField } from '@/components/builder/clearable';
@@ -63,6 +63,8 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
     setNewCat({ parentId: proposal?.parent?.id ?? categories[0]?.id ?? '', name: proposal && !proposal.existingId ? proposal.name : '' });
   };
   const pages = allPages(draft.content);
+  // Published only with at least one page, the same minimum as for submitting (the server checks it too).
+  const tooSmall = pageCountProblem(draft.content);
   const counts = {
     code: pages.filter((p) => p.kind === 'code').length,
     labs: pages.filter((p) => p.kind === 'lab').length,
@@ -195,7 +197,7 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
                 {pages.length} ({counts.code} code, {plural(counts.labs, 'lab')}, {plural(counts.quizzes, 'quiz', 'quizzes')} with {plural(counts.questions, 'question')})
               </dd>
               <dt className="text-text-secondary">Free preview</dt>
-              <dd>{draft.previewPages ? `first ${plural(draft.previewPages, 'page')}` : 'none'}</dd>
+              <dd>{previewLabel(draft.previewPages)}</dd>
             </dl>
             <p className="mt-3 text-body-sm font-semibold">{draft.subtitle}</p>
             <p className="mt-1 text-body-sm whitespace-pre-line text-text-secondary">{draft.description}</p>
@@ -330,7 +332,12 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
                     </button>
                   )}
 
-                  <button type="button" className={`${primaryBtn} mt-4 w-full`} onClick={() => act('approve')} disabled={busy !== null}>
+                  {tooSmall && (
+                    <p role="alert" className="mt-4 rounded-md border border-amber-400 bg-amber-50 p-2 text-body-sm text-amber-900">
+                      {tooSmall} Send it back so the instructor can add one.
+                    </p>
+                  )}
+                  <button type="button" className={`${primaryBtn} mt-4 w-full`} onClick={() => act('approve')} disabled={busy !== null || !!tooSmall}>
                     {busy === 'approve' ? 'Publishing…' : 'Approve and publish'}
                   </button>
 

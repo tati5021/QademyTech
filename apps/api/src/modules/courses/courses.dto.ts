@@ -1,6 +1,6 @@
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsIn, IsInt, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested } from 'class-validator';
-import { LIMITS, SLUG, type CodeLanguage, type CourseLevelValue, type DraftDetails } from '@qademy/shared';
+import { LIMITS, PREVIEW_ALL, SLUG, type CodeLanguage, type CourseLevelValue, type DraftDetails } from '@qademy/shared';
 
 /** POST /api/studio/drafts */
 export class CreateDraftDto {
@@ -18,7 +18,8 @@ export class DraftDetailsDto implements DraftDetails {
   /** In paise; 0 is free. */
   @IsInt() @Min(0) @Max(10_000_000) priceMinor!: number;
   @IsIn(['NONE', 'PYTHON', 'C', 'CPP', 'JAVASCRIPT']) codeLanguage!: CodeLanguage;
-  @IsInt() @Min(0) @Max(50) previewPages!: number;
+  /** Any number of pages the instructor chooses, or PREVIEW_ALL for every page. */
+  @IsInt() @Min(0) @Max(PREVIEW_ALL) previewPages!: number;
   @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(40) categoryId!: string | null;
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(60) newCategoryName?: string | null;
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(40) newCategoryParentId?: string | null;

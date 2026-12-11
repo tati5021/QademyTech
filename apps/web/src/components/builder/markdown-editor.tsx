@@ -95,8 +95,28 @@ const SNIPPET_LANGUAGES: { value: string; label: string }[] = [
   { value: 'html', label: 'HTML' },
   { value: 'css', label: 'CSS' },
   { value: 'json', label: 'JSON' },
+  { value: 'csharp', label: 'C#' },
+  { value: 'go', label: 'Go' },
+  { value: 'rust', label: 'Rust' },
+  { value: 'kotlin', label: 'Kotlin' },
+  { value: 'swift', label: 'Swift' },
+  { value: 'php', label: 'PHP' },
+  { value: 'ruby', label: 'Ruby' },
+  { value: 'r', label: 'R' },
+  { value: 'xml', label: 'XML' },
+  { value: 'yaml', label: 'YAML' },
+  { value: 'markdown', label: 'Markdown' },
   { value: '', label: 'Plain text' },
 ];
+const OTHER = '__other';
+/** A language name typed by the instructor, made safe for a code fence: letters, digits and + # - only. */
+const cleanLanguage = (name: string) =>
+  name
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9+#-]/g, '')
+    .slice(0, 30);
 const COURSE_SNIPPET_LANGUAGE: Record<CodeLanguage, string> = { PYTHON: 'python', C: 'c', CPP: 'cpp', JAVASCRIPT: 'javascript', NONE: 'python' };
 
 /** The code as a block for the page: a Markdown fence longer than any run of backticks in it, or escaped HTML. */
@@ -109,6 +129,150 @@ function codeBlock(code: string, lang: string, isHtml: boolean): string {
   const longest = Math.max(0, ...(body.match(/`+/g) ?? []).map((r) => r.length));
   const fence = '`'.repeat(Math.max(3, longest + 1));
   return `${fence}${lang}\n${body}\n${fence}`;
+}
+
+/**
+ * The Code ▾ button and its box: choose the language (any: the list, or Other… and its name) and type or paste the
+ * code; it goes in at the cursor, or in place of the selected text, as a code block. Used by the lesson editor and by
+ * the quiz question box.
+ */
+export function CodeInsert({
+  area,
+  value,
+  isHtml,
+  language,
+  open,
+  onOpenChange,
+  onInsert,
+}: {
+  area: React.RefObject<HTMLTextAreaElement | null>;
+  value: string;
+  isHtml: boolean;
+  /** The course's code language: the box starts with it. */
+  language?: CodeLanguage;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** The new text, and where the cursor goes (after the block). */
+  onInsert: (text: string, cursor: number) => void;
+}) {
+  const [snippet, setSnippet] = useState({ lang: COURSE_SNIPPET_LANGUAGE[language ?? 'NONE'], other: '', code: '' });
+  /** The selection the code box replaces, kept from when it opened (focus moves to the box). */
+  const codeAt = useRef<[number, number]>([0, 0]);
+  const lang = snippet.lang === OTHER ? cleanLanguage(snippet.other) : snippet.lang;
+  const ready = !!snippet.code.trim() && (snippet.lang !== OTHER || !!lang);
+
+  const openCodeMenu = () => {
+    if (open) return onOpenChange(false);
+    const el = area.current;
+    const s = el?.selectionStart ?? value.length;
+    const e = el?.selectionEnd ?? value.length;
+    codeAt.current = [s, e];
+    // Selected text becomes the code, to be put in a box.
+    setSnippet((z) => ({ ...z, code: value.slice(s, e) }));
+    onOpenChange(true);
+  };
+
+  const insertCode = () => {
+    if (!ready) return;
+    const [s, e] = codeAt.current;
+    const before = value.slice(0, s);
+    const after = value.slice(e);
+    // Like a table, a code block stands apart from the text around it.
+    const lead = !before || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
+    const trail = !after || after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n';
+    const block = codeBlock(snippet.code, lang, isHtml);
+    onOpenChange(false);
+    setSnippet((z) => ({ ...z, code: '' }));
+    onInsert(before + lead + block + trail + after, s + lead.length + block.length);
+  };
+
+  return (
+    <span className="relative">
+      <button
+        type="button"
+        title="Insert a code block: choose the language and type or paste the code"
+        aria-expanded={open}
+        onClick={openCodeMenu}
+        className={`${smallBtn} !h-7 !px-2 text-caption ${open ? '!bg-bg-muted' : ''}`}
+      >
+        Code ▾
+      </button>
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Insert a code block"
+          className="absolute top-full left-0 z-30 mt-1 w-[min(36rem,calc(100vw-2rem))] rounded-md border border-border bg-bg p-3 shadow-lg"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.stopPropagation();
+              onOpenChange(false);
+              area.current?.focus({ preventScroll: true });
+            }
+            // Enter makes new lines in the code; Ctrl+Enter inserts it.
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+              e.preventDefault();
+              insertCode();
+            }
+          }}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2 text-caption text-text-secondary">
+              Language
+              <select className={`${input} !w-auto !py-1`} value={snippet.lang} onChange={(e) => setSnippet((z) => ({ ...z, lang: e.target.value }))}>
+                {SNIPPET_LANGUAGES.map((l) => (
+                  <option key={l.label} value={l.value}>
+                    {l.label}
+                  </option>
+                ))}
+                <option value={OTHER}>Other…</option>
+              </select>
+            </label>
+            {snippet.lang === OTHER && (
+              <input
+                autoFocus
+                aria-label="Language name"
+                placeholder="Its name, e.g. scala, dart, haskell"
+                maxLength={30}
+                className={`${input} !w-56 !py-1`}
+                value={snippet.other}
+                onChange={(e) => setSnippet((z) => ({ ...z, other: e.target.value }))}
+              />
+            )}
+          </div>
+          <label className="mt-2 block text-caption text-text-secondary">
+            Code
+            <textarea
+              autoFocus={snippet.lang !== OTHER}
+              rows={10}
+              spellCheck={false}
+              aria-label="Code"
+              placeholder="Type or paste the code here."
+              className={`${input} mt-1 resize-y font-mono text-[13px] leading-6`}
+              value={snippet.code}
+              onChange={(e) => setSnippet((z) => ({ ...z, code: e.target.value }))}
+              onKeyDown={(e) => {
+                if (e.key !== 'Escape') handleTabKey(e, CODE_INDENT);
+              }}
+            />
+          </label>
+          <p className="mt-1 text-caption text-text-secondary">Learners see it in a code box, exactly as written. Tab indents; Ctrl+Enter inserts.</p>
+          <div className="mt-2 flex gap-2">
+            <button
+              type="button"
+              onClick={insertCode}
+              disabled={!ready}
+              className={`${smallBtn} !h-7 bg-primary !text-on-primary hover:!bg-primary-hover disabled:opacity-50`}
+            >
+              Insert
+            </button>
+            <button type="button" onClick={() => onOpenChange(false)} className={`${smallBtn} !h-7`}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </span>
+  );
 }
 
 /**
@@ -156,11 +320,8 @@ export function MarkdownEditor({
   const [inTable, setInTable] = useState(false);
   const [tableMenu, setTableMenu] = useState(false);
   const [size, setSize] = useState({ cols: 3, rows: 2 });
-  /** The code box: open, its language and the code typed or pasted into it. */
+  /** The code box (see CodeInsert): open or not. */
   const [codeMenu, setCodeMenu] = useState(false);
-  const [snippet, setSnippet] = useState({ lang: COURSE_SNIPPET_LANGUAGE[language ?? 'NONE'], code: '' });
-  /** The selection the code box replaces, kept from when it opened (focus moves to the box). */
-  const codeAt = useRef<[number, number]>([0, 0]);
   const checkTable = () => {
     const el = area.current;
     // The column and row tools work on Markdown tables only.
@@ -199,33 +360,6 @@ export function MarkdownEditor({
     const at = s + lead.length;
     setTableMenu(false);
     commit({ text: before + lead + md + trail + after, select: [at + select[0], at + select[1]] });
-  };
-
-  const openCodeMenu = () => {
-    if (codeMenu) return setCodeMenu(false);
-    const el = area.current;
-    const s = el?.selectionStart ?? value.length;
-    const e = el?.selectionEnd ?? value.length;
-    codeAt.current = [s, e];
-    // Selected text becomes the code, to be put in a box.
-    setSnippet((z) => ({ ...z, code: value.slice(s, e) }));
-    setTableMenu(false);
-    setCodeMenu(true);
-  };
-
-  const insertCode = () => {
-    if (!snippet.code.trim()) return;
-    const [s, e] = codeAt.current;
-    const before = value.slice(0, s);
-    const after = value.slice(e);
-    // Like a table, a code block stands apart from the text around it.
-    const lead = !before || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
-    const trail = !after || after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n';
-    const block = codeBlock(snippet.code, snippet.lang, isHtml);
-    const end = s + lead.length + block.length;
-    setCodeMenu(false);
-    setSnippet((z) => ({ ...z, code: '' }));
-    commit({ text: before + lead + block + trail + after, select: [end, end] });
   };
 
   // The text box grows with the text instead of scrolling inside itself, so the page scrolls and the toolbar
@@ -282,77 +416,18 @@ export function MarkdownEditor({
         {!disabled && (
           <>
             {tools.slice(0, CODE_AFTER).map(toolButton)}
-            <span className="relative">
-              <button
-                type="button"
-                title="Insert a code block: choose the language and type or paste the code"
-                aria-expanded={codeMenu}
-                onClick={openCodeMenu}
-                className={`${smallBtn} !h-7 !px-2 text-caption ${codeMenu ? '!bg-bg-muted' : ''}`}
-              >
-                Code ▾
-              </button>
-              {codeMenu && (
-                <div
-                  role="dialog"
-                  aria-label="Insert a code block"
-                  className="absolute top-full left-0 z-30 mt-1 w-[min(36rem,calc(100vw-2rem))] rounded-md border border-border bg-bg p-3 shadow-lg"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Escape') {
-                      e.stopPropagation();
-                      setCodeMenu(false);
-                      area.current?.focus({ preventScroll: true });
-                    }
-                    // Enter makes new lines in the code; Ctrl+Enter inserts it.
-                    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                      e.preventDefault();
-                      insertCode();
-                    }
-                  }}
-                >
-                  <label className="flex items-center gap-2 text-caption text-text-secondary">
-                    Language
-                    <select className={`${input} !w-auto !py-1`} value={snippet.lang} onChange={(e) => setSnippet((z) => ({ ...z, lang: e.target.value }))}>
-                      {SNIPPET_LANGUAGES.map((l) => (
-                        <option key={l.label} value={l.value}>
-                          {l.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="mt-2 block text-caption text-text-secondary">
-                    Code
-                    <textarea
-                      autoFocus
-                      rows={10}
-                      spellCheck={false}
-                      aria-label="Code"
-                      placeholder="Type or paste the code here."
-                      className={`${input} mt-1 resize-y font-mono text-[13px] leading-6`}
-                      value={snippet.code}
-                      onChange={(e) => setSnippet((z) => ({ ...z, code: e.target.value }))}
-                      onKeyDown={(e) => {
-                        if (e.key !== 'Escape') handleTabKey(e, CODE_INDENT);
-                      }}
-                    />
-                  </label>
-                  <p className="mt-1 text-caption text-text-secondary">Learners see it in a code box, exactly as written. Tab indents; Ctrl+Enter inserts.</p>
-                  <div className="mt-2 flex gap-2">
-                    <button
-                      type="button"
-                      onClick={insertCode}
-                      disabled={!snippet.code.trim()}
-                      className={`${smallBtn} !h-7 bg-primary !text-on-primary hover:!bg-primary-hover disabled:opacity-50`}
-                    >
-                      Insert
-                    </button>
-                    <button type="button" onClick={() => setCodeMenu(false)} className={`${smallBtn} !h-7`}>
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              )}
-            </span>
+            <CodeInsert
+              area={area}
+              value={value}
+              isHtml={isHtml}
+              language={language}
+              open={codeMenu}
+              onOpenChange={(o) => {
+                setCodeMenu(o);
+                if (o) setTableMenu(false);
+              }}
+              onInsert={(text, at) => commit({ text, select: [at, at] })}
+            />
             {tools.slice(CODE_AFTER, TABLE_AFTER).map(toolButton)}
             <span className="relative">
               <button

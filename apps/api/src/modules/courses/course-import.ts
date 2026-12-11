@@ -84,12 +84,26 @@ function toDraftPage(p: PackagePage, id: string, unknownKeys: Set<string>): Draf
       markdown: '',
       quiz: {
         kind: quiz.kind === 'Test' ? 'Test' : 'Quiz',
-        minutes: Math.min(240, Math.max(1, Math.round(quiz.minutes ?? 15))),
+        // No time limit in the package (missing or 0) stays no limit.
+        minutes: quiz.minutes ? Math.min(240, Math.max(1, Math.round(quiz.minutes))) : 0,
         pass: Math.min(100, Math.max(1, Math.round(quiz.pass ?? 70))),
         ...(quiz.intro ? { intro: quiz.intro } : {}),
         format: 'html',
         questions: (quiz.questions ?? []).map((raw): DraftQuestion => {
           const q = raw as Record<string, unknown>;
+          // A "type the answer" blank (made in the builder): accepted answers, no choices.
+          if (q.typed === true) {
+            return {
+              type: 'blank-typed',
+              q: text(q.q),
+              options: [],
+              answer: [],
+              accept: Array.isArray(q.accept) ? q.accept.map(text) : [],
+              ...(q.matchCase === true ? { matchCase: true } : {}),
+              ...(q.explain ? { explain: text(q.explain) } : {}),
+              ...withExtra(pick(q, QUESTION_EXTRAS.filter((k) => k !== 'gap'))),
+            };
+          }
           return {
             q: text(q.q),
             options: Array.isArray(q.options) ? q.options.map(text) : [],

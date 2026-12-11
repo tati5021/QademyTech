@@ -1,10 +1,66 @@
 'use client';
 
 import { useState } from 'react';
-import { CODE_LANGUAGES, COURSE_LEVELS, slugify, type CategoryOption, type DraftDetails } from '@qademy/shared';
+import { CODE_LANGUAGES, COURSE_LEVELS, PREVIEW_ALL, slugify, type CategoryOption, type DraftDetails } from '@qademy/shared';
 import { Field, iconBtn, input, smallBtn } from './ui';
 import { TextArea, TextField } from './clearable';
 import { TrashIcon } from '../icons';
+
+/**
+ * Free preview pages: the instructor types how many pages at the start anyone can read, or ticks "All pages" to make
+ * the whole course free, also as pages are added later.
+ */
+function PreviewField({ value, pageCount, disabled, onChange }: { value: number; pageCount: number; disabled: boolean; onChange: (n: number) => void }) {
+  const all = value >= PREVIEW_ALL;
+  // The number to go back to when "All pages" is unticked.
+  const [lastNumber, setLastNumber] = useState(all ? Math.min(5, pageCount) : value);
+  const coversAll = !all && pageCount > 0 && value >= pageCount;
+  return (
+    <Field
+      id="d-prev"
+      title="Free preview pages"
+      help={
+        all
+          ? 'Anyone can read the whole course before enrolling, including pages you add later.'
+          : `How many pages at the start anyone can read before enrolling. The course has ${pageCount} page${pageCount === 1 ? '' : 's'} now.${
+              coversAll ? ' That is every page: tick All pages to keep pages you add later free too.' : ''
+            }`
+      }
+    >
+      <div className="flex items-center gap-4">
+        <div className="w-28 shrink-0">
+          <input
+            id="d-prev"
+            type="number"
+            min={0}
+            max={PREVIEW_ALL - 1}
+            step={1}
+            inputMode="numeric"
+            className={input}
+            value={all ? '' : value}
+            placeholder={all ? 'All' : undefined}
+            disabled={disabled || all}
+            onChange={(e) => {
+              const n = Math.min(PREVIEW_ALL - 1, Math.max(0, Math.round(Number(e.target.value) || 0)));
+              setLastNumber(n);
+              onChange(n);
+            }}
+          />
+        </div>
+        <label className="flex shrink-0 items-center gap-2 whitespace-nowrap text-body-sm">
+          <input
+            type="checkbox"
+            className="size-4 accent-primary"
+            checked={all}
+            disabled={disabled}
+            onChange={(e) => onChange(e.target.checked ? PREVIEW_ALL : lastNumber)}
+          />
+          All pages
+        </label>
+      </div>
+    </Field>
+  );
+}
 
 /** Choices in the category list that aren't existing subcategories: the instructor's own new one, and "add one". */
 const NEW = '__new__';
@@ -47,7 +103,9 @@ function CategoryField({
     if (name.length < 2) return setNote('Give the category a name of at least 2 characters.');
     // A name that is already in the list just selects that item.
     const parent = categories.find((c) => c.id === adding.parentId);
-    const existing = (parent ? [parent] : categories).flatMap((c) => c.children).find((s) => s.name.toLowerCase() === name.toLowerCase() || s.slug === slugify(name));
+    const existing = (parent ? [parent] : categories)
+      .flatMap((c) => c.children)
+      .find((s) => s.name.toLowerCase() === name.toLowerCase() || s.slug === slugify(name));
     change((d) => {
       d.categoryId = existing?.id ?? null;
       d.newCategoryName = existing ? null : name;
@@ -86,7 +144,12 @@ function CategoryField({
       {adding && !disabled && (
         <div className="mt-2 flex flex-col gap-2 rounded-md bg-bg-subtle p-3">
           {categories.length > 1 && (
-            <select aria-label="Where the new category goes" className={input} value={adding.parentId} onChange={(e) => setAdding({ ...adding, parentId: e.target.value })}>
+            <select
+              aria-label="Where the new category goes"
+              className={input}
+              value={adding.parentId}
+              onChange={(e) => setAdding({ ...adding, parentId: e.target.value })}
+            >
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   Under {c.name}
@@ -130,22 +193,36 @@ export function DetailsForm({
   categories,
   disabled,
   slugLocked,
+  pageCount,
 }: {
   details: DraftDetails;
   change: (fn: (d: DraftDetails) => void) => void;
   categories: CategoryOption[];
   disabled: boolean;
   slugLocked: boolean;
+  /** Pages in the course now, for the free preview hint. */
+  pageCount: number;
 }) {
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <Field id="d-title" title="Course title">
-        <TextField id="d-title" className={input} value={details.title} maxLength={120} disabled={disabled} onChange={(e) => change((d) => void (d.title = e.target.value))} />
+        <TextField
+          id="d-title"
+          className={input}
+          value={details.title}
+          maxLength={120}
+          disabled={disabled}
+          onChange={(e) => change((d) => void (d.title = e.target.value))}
+        />
       </Field>
       <Field
         id="d-slug"
         title="Web address"
-        help={slugLocked ? 'A published course keeps its address, so links and learners’ progress keep working.' : 'Lowercase letters, digits and dashes. It is also the name of the course’s folder.'}
+        help={
+          slugLocked
+            ? 'A published course keeps its address, so links and learners’ progress keep working.'
+            : 'Lowercase letters, digits and dashes. It is also the name of the course’s folder.'
+        }
       >
         <div className="flex items-center gap-2">
           <span className="shrink-0 text-body-sm text-text-secondary">/courses/</span>
@@ -167,16 +244,37 @@ export function DetailsForm({
         </div>
       </Field>
       <Field id="d-sub" title="Subtitle" help="One sentence shown on the course card.">
-        <TextField id="d-sub" className={input} value={details.subtitle} maxLength={200} disabled={disabled} onChange={(e) => change((d) => void (d.subtitle = e.target.value))} />
+        <TextField
+          id="d-sub"
+          className={input}
+          value={details.subtitle}
+          maxLength={200}
+          disabled={disabled}
+          onChange={(e) => change((d) => void (d.subtitle = e.target.value))}
+        />
       </Field>
       <Field id="d-desc" title="Description" help="Shown at the top of the course page. At least 50 characters.">
-        <TextArea id="d-desc" className={input} rows={5} value={details.description} maxLength={4000} disabled={disabled} onChange={(e) => change((d) => void (d.description = e.target.value))} />
+        <TextArea
+          id="d-desc"
+          className={input}
+          rows={5}
+          value={details.description}
+          maxLength={4000}
+          disabled={disabled}
+          onChange={(e) => change((d) => void (d.description = e.target.value))}
+        />
       </Field>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <CategoryField details={details} change={change} categories={categories} disabled={disabled} />
         <Field id="d-level" title="Level">
-          <select id="d-level" className={input} value={details.level} disabled={disabled} onChange={(e) => change((d) => void (d.level = e.target.value as DraftDetails['level']))}>
+          <select
+            id="d-level"
+            className={input}
+            value={details.level}
+            disabled={disabled}
+            onChange={(e) => change((d) => void (d.level = e.target.value as DraftDetails['level']))}
+          >
             {COURSE_LEVELS.map((l) => (
               <option key={l.value} value={l.value}>
                 {l.label}
@@ -185,7 +283,13 @@ export function DetailsForm({
           </select>
         </Field>
         <Field id="d-lang" title="Code language" help="The language learners write on code and lab pages. It decides which player the course gets.">
-          <select id="d-lang" className={input} value={details.codeLanguage} disabled={disabled} onChange={(e) => change((d) => void (d.codeLanguage = e.target.value as DraftDetails['codeLanguage']))}>
+          <select
+            id="d-lang"
+            className={input}
+            value={details.codeLanguage}
+            disabled={disabled}
+            onChange={(e) => change((d) => void (d.codeLanguage = e.target.value as DraftDetails['codeLanguage']))}
+          >
             {CODE_LANGUAGES.map((l) => (
               <option key={l.value} value={l.value}>
                 {l.label}
@@ -205,24 +309,13 @@ export function DetailsForm({
             onChange={(e) => change((d) => void (d.priceMinor = Math.max(0, Math.round((Number(e.target.value) || 0) * 100))))}
           />
         </Field>
-        <Field id="d-prev" title="Free preview pages" help="How many pages at the start anyone can read before enrolling.">
-          <input
-            id="d-prev"
-            type="number"
-            min={0}
-            max={50}
-            className={input}
-            value={details.previewPages}
-            disabled={disabled}
-            onChange={(e) => change((d) => void (d.previewPages = Math.min(50, Math.max(0, Math.round(Number(e.target.value) || 0)))))}
-          />
-        </Field>
+        <PreviewField value={details.previewPages} pageCount={pageCount} disabled={disabled} onChange={(n) => change((d) => void (d.previewPages = n))} />
       </div>
 
       <ListField
         id="d-out"
         title="What learners will be able to do"
-        help="At least two. Shown as a checklist on the course page."
+        help="At least one. Shown as a checklist on the course page."
         items={details.outcomes}
         disabled={disabled}
         placeholder="Write programs that read and write files"

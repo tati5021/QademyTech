@@ -4,7 +4,7 @@
  * and who may build and review courses.
  */
 import assert from 'node:assert/strict';
-import { allPages, canReview, canTeach, draftProblems, emptyContent, ITEM_ID, LIMITS, parseDraftContent, SLUG, slugify } from '@qademy/shared';
+import { allPages, canReview, canTeach, draftProblems, emptyContent, ITEM_ID, LIMITS, MIN_PAGES, pageCountProblem, parseDraftContent, questionType, SLUG, slugify } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
 
 let n = 0;
@@ -98,7 +98,10 @@ tc('UT-BLD-04', () => {
   refused(course([page('video')]), /unknown kind/);
   refused(course([page('text', { videoUrl: 'https://example.com/v.mp4' })]), /YouTube or Vimeo/);
   refused(course([page('code', { file: '../etc/passwd' })]), /file name may only use/);
-  refused(course([quizPage({ quiz: { kind: 'Quiz', minutes: 0, pass: 70, questions: [] } })]), /time limit must be a whole number from 1 to 240/);
+  refused(course([quizPage({ quiz: { kind: 'Quiz', minutes: 241, pass: 70, questions: [] } })]), /time limit must be a whole number from 0 to 240/);
+  refused(course([quizPage({ quiz: { kind: 'Quiz', minutes: -1, pass: 70, questions: [] } })]), /time limit must be a whole number from 0 to 240/);
+  const untimed = parseDraftContent(course([quizPage({ quiz: { kind: 'Test', minutes: 0, pass: 70, questions: [] } })]));
+  assert.equal(allPages(untimed)[0].quiz.minutes, 0, 'a time limit of 0 is no limit');
   refused(course([quizPage({ quiz: { kind: 'Quiz', minutes: 5, pass: 101, questions: [] } })]), /pass mark must be a whole number from 1 to 100/);
   refused(course([quizPage({ quiz: { kind: 'Quiz', minutes: 5, pass: 70, questions: [{ q: 'Q', options: ['A', 'B'], answer: [2] }] } })]), /answer must be a whole number from 0 to 1/);
   refused(course([page('text', { title: 42 })]), /title is not text/);
@@ -121,11 +124,18 @@ tc('UT-BLD-05', () => {
 
 tc('UT-BLD-06', () => {
   assert.deepEqual(draftProblems(details(), fullCourse()), [], 'a finished course has nothing missing');
-  const problems = draftProblems(details({ title: ' ', slug: 'Not A Slug', subtitle: '', description: 'Too short.', outcomes: ['One', ' '] }), course([page('text')]));
-  for (const re of [/a title/, /web address/, /subtitle/, /at least 50 characters/, /two things/, /at least three pages/]) {
+  const problems = draftProblems(details({ title: ' ', slug: 'Not A Slug', subtitle: '', description: 'Too short.', outcomes: [' '] }), { modules: [] });
+  for (const re of [/a title/, /web address/, /subtitle/, /at least 50 characters/, /at least one thing/, /at least one page/]) {
     assert.ok(problems.some((p) => re.test(p)), `${re} is listed (got: ${problems.join(' | ')})`);
   }
   assert.equal(problems.length, 6);
+  assert.deepEqual(draftProblems(details({ outcomes: ['Only one', ' '] }), fullCourse()), [], 'one outcome is enough');
+  // One page of any kind is enough: a lesson, or a quiz on its own.
+  assert.equal(MIN_PAGES, 1);
+  assert.equal(pageCountProblem({ modules: [] }), 'A course needs at least one page.');
+  assert.equal(pageCountProblem(course([page('text')])), null, 'one lesson page is enough');
+  assert.equal(pageCountProblem(course([quizPage()])), null, 'one quiz page is enough');
+  assert.deepEqual(draftProblems(details(), course([page('text')])), [], 'a finished one-page course can be submitted');
 });
 
 tc('UT-BLD-07', () => {
@@ -168,4 +178,29 @@ tc('UT-BLD-08', () => {
   for (const role of ['FINANCE', 'SUPPORT']) assert.equal(canReview(['ADMIN'], role), false, `admin role ${role}`);
   assert.equal(canReview(['INSTRUCTOR'], 'CONTENT_MODERATOR'), false, 'a moderator role without the admin role is not enough');
   assert.equal(canReview(['LEARNER'], null), false);
+});
+
+tc('UT-BLD-09', () => {
+  const quiz = (questions) => course([quizPage({ quiz: { kind: 'Quiz', minutes: 5, pass: 70, questions } })]);
+  const qOf = (content) => allPages(content)[0].quiz.questions;
+  const problemsOf = (questions) => draftProblems(details(), quiz(questions)).filter((p) => /question/.test(p));
+
+  // Typed blanks keep their accepted answers (and letter case setting) and get no choices.
+  const [typed] = qOf(parseDraftContent(quiz([{ type: 'blank-typed', q: 'Use ___ to show text.', options: ['x', 'y'], answer: [1], accept: ['print', 'print()'], matchCase: true }])));
+  assert.deepEqual(typed, { type: 'blank-typed', q: 'Use ___ to show text.', options: [], answer: [], accept: ['print', 'print()'], matchCase: true, explain: undefined });
+  const [picked] = qOf(parseDraftContent(quiz([{ type: 'blank-choice', q: 'Use ___ to show text.', options: ['print', 'echo'], answer: [0] }])));
+  assert.equal(picked.type, 'blank-choice');
+  assert.throws(() => parseDraftContent(quiz([{ type: 'essay', q: 'Q', options: [], answer: [] }])), /unknown kind/);
+
+  // An imported gap question is a "pick a choice" blank; a question without a kind is multiple choice.
+  assert.equal(questionType({ extra: { gap: true } }), 'blank-choice');
+  assert.equal(questionType({}), 'choice');
+
+  // What each kind needs before the course can be submitted.
+  assert.match(problemsOf([{ type: 'blank-typed', q: 'No blank here.', options: [], answer: [], accept: ['print'] }]).join(), /mark the blank with ___/);
+  assert.match(problemsOf([{ type: 'blank-typed', q: 'Use ___.', options: [], answer: [], accept: [' '] }]).join(), /at least one accepted answer/);
+  assert.match(problemsOf([{ type: 'blank-choice', q: 'Use ___.', options: ['a', 'b'], answer: [0, 1] }]).join(), /only the one choice/);
+  assert.deepEqual(problemsOf([{ type: 'blank-typed', q: 'Use ___ to show text.', options: [], answer: [], accept: ['print'] }]), []);
+  assert.deepEqual(problemsOf([{ type: 'blank-choice', q: 'Use ___ to show text.', options: ['print', 'echo'], answer: [0] }]), []);
+  assert.deepEqual(problemsOf([{ q: 'Pick all even numbers', options: ['1', '2', '4'], answer: [1, 2] }]), [], 'multiple choice with two right answers');
 });

@@ -1,14 +1,17 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { EditPublishedButton, NewCourseForm } from '@/components/builder/course-list-actions';
+import type { DraftSummary, TaughtCourse } from '@qademy/shared';
 import { formatDate, StatusBadge } from '@/components/builder/ui';
+import { CollapsibleGroup, GroupsNav } from '@/components/collapsible-groups';
 import { getSessionUser } from '@/lib/session';
 import { getMyDrafts, getTaughtCourses } from '@/lib/studio';
 
 export const metadata = { title: 'Instructor dashboard' };
 
 /**
- * The instructor's courses (FR-INS): drafts, courses in review, courses sent back with notes, and published ones.
+ * The instructor's courses (FR-INS), always in this order: courses being built, courses waiting for the moderator,
+ * courses the moderator sent back (waiting for this instructor), and published courses. Each group opens and closes.
  * A course is built in the course builder and submitted whole; a moderator publishes it into its category.
  */
 export default async function InstructorPage() {
@@ -29,9 +32,30 @@ export default async function InstructorPage() {
   }
 
   const [drafts, taught] = await Promise.all([getMyDrafts(), getTaughtCourses()]);
-  // Published courses not in the list below yet: imported courses an admin assigned, never changed here.
-  const listed = new Set((drafts ?? []).map((d) => d.courseSlug).filter(Boolean));
-  const assigned = (taught ?? []).filter((c) => !listed.has(c.slug));
+  const all = drafts ?? [];
+  // Sent back: still REJECTED, or already being changed again (a draft that keeps the moderator's note).
+  const sentBack = (d: DraftSummary) => d.status === 'REJECTED' || (d.status === 'DRAFT' && !!d.reviewNote && !!d.reviewedAt);
+  const building = all.filter((d) => d.status === 'DRAFT' && !sentBack(d));
+  const inReview = all.filter((d) => d.status === 'IN_REVIEW');
+  const waitingForMe = all.filter(sentBack);
+  // Published: every published course this instructor teaches (built here or assigned), with when it was last approved.
+  const approvedAt = new Map(all.filter((d) => d.status === 'APPROVED' && d.courseSlug).map((d) => [d.courseSlug!, d.reviewedAt]));
+  const published = (taught ?? []).filter((c) => c.status === 'PUBLISHED');
+  const empty = drafts !== null && all.length === 0 && published.length === 0;
+
+  const groups = [
+    { key: 'building', title: 'Building under progress', count: building.length },
+    { key: 'awaiting-moderator', title: 'Awaiting moderator’s response', count: inReview.length },
+    { key: 'waiting-for-me', title: 'Moderator waiting for my response', count: waitingForMe.length },
+    { key: 'published', title: 'Published', count: published.length },
+  ];
+  const lists = {
+    building: <DraftRows drafts={building} empty="No course in progress. Give a new course a title above, or edit a published one." />,
+    'awaiting-moderator': <DraftRows drafts={inReview} empty="Nothing waiting for a moderator. Submitted courses appear here." />,
+    'waiting-for-me': <DraftRows drafts={waitingForMe} empty="Nothing sent back to you." />,
+    published: <PublishedRows courses={published} approvedAt={approvedAt} />,
+  } as const;
+
   return (
     <section className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -44,95 +68,104 @@ export default async function InstructorPage() {
         </div>
       </div>
 
-      {assigned.length > 0 && (
-        <section className="mt-8" aria-labelledby="assigned-heading">
-          <h2 id="assigned-heading" className="font-display text-h3">
-            Published courses you teach
-          </h2>
-          <p className="mt-1 text-body-sm text-text-secondary">
-            Assigned to you by the Qademy team. Edit a course to open it in the course builder; learners keep seeing the published version until your
-            changes are approved.
-          </p>
-          <ul className="mt-4 divide-y divide-border rounded-lg border border-border">
-            {assigned.map((c) => (
-              <li key={c.slug} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:gap-4">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-display text-card-title">{c.title}</span>
-                    <span className="rounded-full bg-success-50 px-2 py-0.5 text-caption font-semibold text-success-600">Published</span>
-                  </div>
-                  <p className="mt-1 text-caption text-text-secondary">
-                    {c.category ? `${c.category.parent ? `${c.category.parent} › ` : ''}${c.category.name}` : 'No category'}
-                    {!c.builtHere && ' · not changed in the builder yet'}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <Link href={`/courses/${c.slug}`} className="text-body-sm text-primary hover:underline">
-                    View in catalog
-                  </Link>
-                  <EditPublishedButton slug={c.slug} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {drafts !== null && drafts.length > 0 && assigned.length > 0 && (
-        <h2 className="mt-10 font-display text-h3">Courses in the builder</h2>
-      )}
       {drafts === null ? (
         <p className="mt-8 text-body text-text-secondary">We couldn’t load your courses just now. Please try again in a moment.</p>
-      ) : drafts.length === 0 ? (
-        assigned.length > 0 ? null : (
+      ) : empty ? (
         <div className="mt-8 rounded-xl border border-border bg-bg-subtle p-8 text-center">
           <p className="font-display text-h4">No courses yet</p>
           <p className="mt-2 text-body text-text-secondary">Give your first course a title above to open the course builder.</p>
         </div>
-        )
       ) : (
-        <ul className="mt-8 divide-y divide-border rounded-lg border border-border">
-          {drafts.map((d) => (
-            <li key={d.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:gap-4">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`/instructor/courses/${d.id}`} className="font-display text-card-title hover:text-primary hover:underline">
-                    {d.title}
-                  </Link>
-                  <StatusBadge status={d.status} isUpdate={d.isUpdate} />
-                </div>
-                <p className="mt-1 text-caption text-text-secondary">
-                  {d.pageCount} page{d.pageCount === 1 ? '' : 's'}
-                  {d.category && ` · ${d.category.parent ? `${d.category.parent} › ` : ''}${d.category.name}`}
-                  {' · '}
-                  {d.status === 'IN_REVIEW'
-                    ? `submitted ${formatDate(d.submittedAt)}`
-                    : d.status === 'APPROVED'
-                      ? `published ${formatDate(d.reviewedAt)}`
-                      : d.status === 'REJECTED'
-                        ? `sent back ${formatDate(d.reviewedAt)}`
-                        : `changed ${formatDate(d.updatedAt)}`}
-                </p>
-                {d.status === 'REJECTED' && d.reviewNote && <p className="mt-1 line-clamp-2 text-body-sm text-danger-600">“{d.reviewNote}”</p>}
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                {d.courseSlug && (
-                  <Link href={`/courses/${d.courseSlug}`} className="text-body-sm text-primary hover:underline">
-                    View in catalog
-                  </Link>
-                )}
-                {d.status === 'APPROVED' && d.courseSlug ? (
-                  <EditPublishedButton slug={d.courseSlug} />
-                ) : (
-                  <Link href={`/instructor/courses/${d.id}`} className="inline-flex h-8 items-center rounded-md border border-border-strong px-3 text-body-sm font-semibold hover:bg-bg-muted">
-                    {d.status === 'IN_REVIEW' ? 'Open' : 'Continue'}
-                  </Link>
-                )}
-              </div>
-            </li>
+        <>
+          <GroupsNav groups={groups} />
+          {/* Groups with courses start open. */}
+          {groups.map((g) => (
+            <CollapsibleGroup key={g.key} id={g.key} title={g.title} count={g.count} open={g.count > 0}>
+              {lists[g.key as keyof typeof lists]}
+            </CollapsibleGroup>
           ))}
-        </ul>
+        </>
       )}
     </section>
+  );
+}
+
+const rowList = 'mt-3 divide-y divide-border rounded-lg border border-border';
+const emptyBox = 'mt-3 rounded-lg border border-border bg-bg-subtle p-6 text-body text-text-secondary';
+const categoryOf = (c: { name: string; parent: string | null } | null) => (c ? `${c.parent ? `${c.parent} › ` : ''}${c.name}` : null);
+
+/** Courses in the builder: being built, submitted, or sent back. */
+function DraftRows({ drafts, empty }: { drafts: DraftSummary[]; empty: string }) {
+  if (drafts.length === 0) return <p className={emptyBox}>{empty}</p>;
+  return (
+    <ul className={rowList}>
+      {drafts.map((d) => {
+        const back = d.status === 'REJECTED' || (d.status === 'DRAFT' && !!d.reviewNote && !!d.reviewedAt);
+        return (
+          <li key={d.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:gap-4">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <Link href={`/instructor/courses/${d.id}`} className="font-display text-card-title hover:text-primary hover:underline">
+                  {d.title}
+                </Link>
+                <StatusBadge status={d.status} isUpdate={d.isUpdate} />
+              </div>
+              <p className="mt-1 text-caption text-text-secondary">
+                {d.pageCount} page{d.pageCount === 1 ? '' : 's'}
+                {categoryOf(d.category) && ` · ${categoryOf(d.category)}`}
+                {' · '}
+                {d.status === 'IN_REVIEW'
+                  ? `submitted ${formatDate(d.submittedAt)}${d.reviewStartedAt ? ' · a moderator is reviewing it' : ''}`
+                  : back
+                    ? `sent back ${formatDate(d.reviewedAt)}${d.status === 'DRAFT' ? ` · you changed it ${formatDate(d.updatedAt)}` : ''}`
+                    : `changed ${formatDate(d.updatedAt)}`}
+              </p>
+              {back && d.reviewNote && <p className="mt-1 line-clamp-2 text-body-sm text-danger-600">“{d.reviewNote}”</p>}
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {d.courseSlug && (
+                <Link href={`/courses/${d.courseSlug}`} className="text-body-sm text-primary hover:underline">
+                  View in catalog
+                </Link>
+              )}
+              <Link href={`/instructor/courses/${d.id}`} className="inline-flex h-8 items-center rounded-md border border-border-strong px-3 text-body-sm font-semibold hover:bg-bg-muted">
+                {d.status === 'IN_REVIEW' ? 'Open' : back ? 'Make changes' : 'Continue'}
+              </Link>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Published courses this instructor teaches. */
+function PublishedRows({ courses, approvedAt }: { courses: TaughtCourse[]; approvedAt: Map<string, string | null> }) {
+  if (courses.length === 0) return <p className={emptyBox}>No published course yet. Approved courses appear here.</p>;
+  return (
+    <ul className={rowList}>
+      {courses.map((c) => (
+        <li key={c.slug} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:gap-4">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-display text-card-title">{c.title}</span>
+              <span className="rounded-full bg-success-50 px-2 py-0.5 text-caption font-semibold text-success-600">Published</span>
+            </div>
+            <p className="mt-1 text-caption text-text-secondary">
+              {categoryOf(c.category) ?? 'No category'}
+              {approvedAt.get(c.slug) ? ` · published ${formatDate(approvedAt.get(c.slug)!)}` : ''}
+              {!c.builtHere && ' · assigned to you, not changed in the builder yet'}
+              {c.openDraft && ' · you have changes in progress'}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link href={`/courses/${c.slug}`} className="text-body-sm text-primary hover:underline">
+              View in catalog
+            </Link>
+            <EditPublishedButton slug={c.slug} />
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
