@@ -12,7 +12,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeF
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { InternalServerErrorException } from '@nestjs/common';
 import type { PackageCourse, PackagePage } from '@qademy/db';
-import { HTML_EXTRAS, renderInlineMarkdown, renderLessonMarkdown, renderPageHtml, escapeHtml, type CodeLanguage, type DraftContent, type DraftPage } from '@qademy/shared';
+import { HTML_EXTRAS, questionType, renderInlineMarkdown, renderLessonMarkdown, renderPageHtml, escapeHtml, type CodeLanguage, type DraftContent, type DraftPage } from '@qademy/shared';
 import { sanitizeLessonHtml } from './course-import';
 
 const notConfigured = () =>
@@ -52,6 +52,15 @@ function extrasOf(extra: Record<string, unknown> | undefined): Record<string, un
   return out;
 }
 
+/** Stands in for a question's blank while its text is rendered (letters only, so Markdown and escaping leave it alone). */
+const GAP_TOKEN = 'QADEMYBLANKGAP7F3';
+
+/** A fill-in-the-blank question's text, rendered, with its first ___ as the player's gap. */
+function withGap(text: string, render: (s: string) => string): string {
+  if (text.includes('<span class="gap"></span>')) return render(text);
+  return render(text.replace(/_{3,}/, GAP_TOKEN)).replace(GAP_TOKEN, '<span class="gap"></span>');
+}
+
 /** A draft page as a player page. */
 function toPackagePage(page: DraftPage): PackagePage {
   const extra = extrasOf(page.extra);
@@ -68,16 +77,29 @@ function toPackagePage(page: DraftPage): PackagePage {
       type: 'quiz',
       quiz: {
         kind: quiz.kind,
-        minutes: quiz.minutes,
+        // No time limit: no minutes, so the player runs no countdown and the catalog estimates the quiz's length.
+        ...(quiz.minutes > 0 ? { minutes: quiz.minutes } : {}),
         pass: quiz.pass,
         ...(quiz.intro ? { intro: html ? sanitizeLessonHtml(quiz.intro) : escapeHtml(quiz.intro) } : {}),
-        questions: quiz.questions.map((q) => ({
-          q: block(q.q),
-          ...extrasOf(q.extra),
-          options: q.options.map(inline),
-          answer: q.answer,
-          ...(q.explain ? { explain: block(q.explain) } : {}),
-        })),
+        questions: quiz.questions.map((q) => {
+          const type = questionType(q);
+          const { gap: _gap, ...rest } = extrasOf(q.extra);
+          const explain = q.explain ? { explain: block(q.explain) } : {};
+          if (type === 'choice') return { q: block(q.q), ...rest, options: q.options.map(inline), answer: q.answer, ...explain };
+          // A blank: its ___ becomes the player's gap, which shows the picked or typed answer.
+          const text = withGap(q.q, block);
+          if (type === 'blank-choice') return { q: text, ...rest, gap: true, options: q.options.map(inline), answer: q.answer.slice(0, 1), ...explain };
+          return {
+            q: text,
+            ...rest,
+            typed: true,
+            accept: (q.accept ?? []).map((a) => a.trim()).filter(Boolean),
+            ...(q.matchCase ? { matchCase: true } : {}),
+            options: [],
+            answer: [],
+            ...explain,
+          };
+        }),
       },
     };
   }

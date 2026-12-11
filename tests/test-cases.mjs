@@ -122,7 +122,7 @@ export const testCases = [
   {
     id: 'UT-BLD-04', title: 'Malformed curricula are refused with a message naming the problem', requirements: ['FR-INS-002', 'FR-INS-004', 'FR-INS-007', 'NFR-004'],
     level: 'Unit', type: 'Negative',
-    steps: 'parseDraftContent on: no object, modules not a list, a bad id, a missing title, an id used twice, an unknown page kind, a video link to another site, a file name with "../", a time limit of 0, a pass mark of 101, an answer that is not a choice, and a title that is not text.',
+    steps: 'parseDraftContent on: no object, modules not a list, a bad id, a missing title, an id used twice, an unknown page kind, a video link to another site, a file name with "../", a time limit of 241 or -1 (0, no limit, is kept), a pass mark of 101, an answer that is not a choice, and a title that is not text.',
     expected: 'Each is refused with a message that says which item is wrong and why.',
   },
   {
@@ -134,8 +134,8 @@ export const testCases = [
   {
     id: 'UT-BLD-06', title: 'A course with missing details lists everything still to do before it can be submitted', requirements: ['FR-INS-005', 'FR-INS-006'],
     level: 'Unit', type: 'Negative',
-    steps: 'draftProblems on a finished course; then on one with a blank title, a bad address, no subtitle, a 10-character description, one outcome and one page.',
-    expected: 'Nothing for the finished course; exactly six problems for the other: title, web address, subtitle, 50-character description, two outcomes, three pages.',
+    steps: 'draftProblems on a finished course; then on one with a blank title, a bad address, no subtitle, a 10-character description, only a blank outcome and no pages; then a finished course with one outcome; then courses of one lesson page and of one quiz page.',
+    expected: 'Nothing for the finished course; exactly six problems for the other: title, web address, subtitle, 50-character description, at least one outcome, at least one page; nothing for the course with one outcome; one page of any kind (a lesson or a quiz) is enough, and a finished one-page course can be submitted.',
   },
   {
     id: 'UT-BLD-07', title: 'Unfinished pages and quizzes are named, and problems in a locked module say to unlock it', requirements: ['FR-INS-002', 'FR-INS-004', 'FR-INS-006', 'FR-INS-007'],
@@ -148,6 +148,12 @@ export const testCases = [
     level: 'Unit', type: 'Security',
     steps: 'canTeach and canReview for learners, instructors and admins with no admin role, SUPER_ADMIN, CONTENT_MODERATOR, FINANCE and SUPPORT.',
     expected: 'Only the instructor role can teach; only the admin role with no admin role, SUPER_ADMIN or CONTENT_MODERATOR can review.',
+  },
+  {
+    id: 'UT-BLD-09', title: 'Quiz questions can be multiple choice, a blank filled by picking a choice, or a blank filled by typing the answer', requirements: ['FR-LRN-007', 'FR-INS-007'],
+    level: 'Unit', type: 'Positive',
+    steps: 'parseDraftContent on a typed blank (with choices left in), a picked blank and an unknown kind; questionType on an imported gap question and a plain one; draftProblems on blanks without ___, without an accepted answer, with two right choices, and on finished questions of each kind.',
+    expected: 'The typed blank keeps its accepted answers and letter case setting and loses its choices; an unknown kind is refused; an imported gap question is a picked blank; each unfinished blank names what is missing; finished questions of every kind (including multiple choice with two right answers) have no problems.',
   },
   // ------------------------------------------------------------------ shared helpers
   {
@@ -858,7 +864,7 @@ export const testCases = [
   {
     id: 'API-INS-08', title: 'Course details are checked on every save: address, price, level, language, free pages and category', requirements: ['FR-INS-005', 'FR-INS-010'],
     level: 'API', type: 'Negative',
-    steps: 'PUT /studio/drafts/:id with an address with capitals, a price of -1 and one over ₹1,00,000, the level EXPERT, the code language RUBY, 51 free pages, 21 outcomes and a top-level category; then a free course (price 0).',
+    steps: 'PUT /studio/drafts/:id with an address with capitals, a price of -1 and one over ₹1,00,000, the level EXPERT, the code language RUBY, -1 and 2.5 free pages, 21 outcomes and a top-level category; then a free course (price 0).',
     expected: 'Each bad value is refused (400) and the draft is unchanged; price 0 is saved, so the course is free.',
   },
   {
@@ -936,8 +942,14 @@ export const testCases = [
   {
     id: 'API-INS-21', title: 'The review page groups courses: under review, awaiting review, awaiting the instructor, published', requirements: ['FR-ADM-004', 'FR-INS-005'],
     level: 'API', type: 'Positive',
-    steps: 'Propose a new subcategory in a draft, then choose an existing one; submit it; open it as the author and as a moderator; send it back; change it; submit it again; approve it. Read the review board after each step.',
-    expected: 'The proposal is saved (tidied) and dropped once a subcategory is chosen; the course moves awaiting → under review (with the moderator\'s name; the author can\'t start it; the first reviewer keeps it) → awaiting the instructor (also while being changed) → awaiting (review start cleared) → published, once; learners can\'t read the board.',
+    steps: 'Propose a new subcategory in a draft, then choose an existing one; submit it; open it as the author and as a moderator; send it back; change it (free preview pages: -1 and more than All are refused, 75 and All are kept); submit it again; approve it. Read the review board after each step.',
+    expected: 'The proposal is saved (tidied) and dropped once a subcategory is chosen; the course moves awaiting → under review (with the moderator\'s name; the author can\'t start it; the first reviewer keeps it) → awaiting the instructor (also while being changed) → awaiting (review start cleared) → published, once, with every page a free preview; learners can\'t read the board.',
+  },
+  {
+    id: 'API-INS-22', title: 'A course needs at least one page to be submitted and to be published', requirements: ['FR-INS-005', 'FR-ADM-004'],
+    level: 'API', type: 'Negative',
+    steps: 'Submit and approve a course of one quiz page. Save a course with no pages and submit it. Give it one page, submit it, take its pages away while it waits for review, and approve it.',
+    expected: 'The one-page course is submitted and published. The course with no pages is not submitted ("A course needs at least one page."). Approving it without pages is refused (400, TOO_FEW_PAGES): nothing is published and it stays in review.',
   },
   // ------------------------------------------------------------------ instructor and review pages (apps/web)
   {
@@ -962,7 +974,7 @@ export const testCases = [
     id: 'WEB-22', title: 'Courses and instructors is only for reviewers; an assigned course shows in My courses', requirements: ['FR-ADM-003', 'FR-ADM-011'],
     level: 'Web', type: 'Security',
     steps: 'Open /admin/courses as the moderator, the instructor and a guest; open /instructor as the instructor after the course was assigned.',
-    expected: 'The moderator sees "Courses and instructors" with the test course; the instructor is sent to /admin and a guest to the login page; My courses lists the course under "Published courses you teach" with Edit course.',
+    expected: 'The moderator sees "Courses and instructors" with the test course; the instructor is sent to /admin and a guest to the login page; My courses shows its groups in order (Building under progress, Awaiting moderator’s response, Moderator waiting for my response, Published), with the course under Published with Edit course.',
   },
 ];
 

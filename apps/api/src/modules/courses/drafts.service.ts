@@ -4,6 +4,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { loadCoursePackage, packageDir, prisma, type CourseDraft, type Prisma } from '@qademy/db';
 import {
   allPages,
+  PREVIEW_ALL,
   draftProblems,
   emptyContent,
   LIMITS,
@@ -330,7 +331,11 @@ export class DraftsService {
     } catch (err) {
       throw new ConflictException({ code: 'PACKAGE_UNSUPPORTED', message: `This course can't be opened in the builder: ${(err as Error).message}.` });
     }
-    const previewPages = await prisma.lecture.count({ where: { section: { courseId: course.id }, isFreePreview: true } });
+    // Its free previews so far: all of its lectures is "All".
+    const [previewPages, lectures] = await Promise.all([
+      prisma.lecture.count({ where: { section: { courseId: course.id }, isFreePreview: true } }),
+      prisma.lecture.count({ where: { section: { courseId: course.id } } }),
+    ]);
     const draft = await prisma.courseDraft.create({
       data: {
         authorId: user.id,
@@ -345,7 +350,7 @@ export class DraftsService {
         priceMinor: course.priceMinor,
         currency: course.currency,
         codeLanguage: packageLanguage(pkg),
-        previewPages: Math.min(50, previewPages),
+        previewPages: lectures > 0 && previewPages >= lectures ? PREVIEW_ALL : previewPages,
         categoryId: course.categoryId,
         status: 'DRAFT',
         content: parsed as unknown as Prisma.InputJsonValue,

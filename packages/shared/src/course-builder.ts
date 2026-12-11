@@ -29,8 +29,28 @@ export type DraftStatus = 'DRAFT' | 'IN_REVIEW' | 'APPROVED' | 'REJECTED';
 /** text: reading. code: reading with a code editor beside it. lab: an exercise with a sample solution. quiz: questions. */
 export type DraftPageKind = 'text' | 'code' | 'lab' | 'quiz';
 
+/**
+ * Kinds of quiz question: multiple choice (one or more right choices), a blank the learner fills by picking a choice,
+ * or a blank the learner fills by typing the answer.
+ */
+export type QuestionType = 'choice' | 'blank-choice' | 'blank-typed';
+
+export const QUESTION_TYPES: { value: QuestionType; label: string }[] = [
+  { value: 'choice', label: 'Multiple choice' },
+  { value: 'blank-choice', label: 'Fill in the blank: pick a choice' },
+  { value: 'blank-typed', label: 'Fill in the blank: type the answer' },
+];
+
+/** Where the blank goes in a fill-in-the-blank question: three or more underscores (or the player's gap span). */
+export const BLANK_MARK = /_{3,}|<span class="gap"><\/span>/;
+
+/** A question's kind: imported fill-in-the-gap questions (extra.gap) are "pick a choice" blanks. */
+export const questionType = (q: Pick<DraftQuestion, 'type' | 'extra'>): QuestionType => q.type ?? (q.extra?.gap ? 'blank-choice' : 'choice');
+
 export interface DraftQuestion {
-  /** The question, in lesson Markdown. */
+  /** Multiple choice when missing. */
+  type?: QuestionType;
+  /** The question, in lesson Markdown. A fill-in-the-blank question marks its blank with ___ (BLANK_MARK). */
   q: string;
   /** The choices, each one line of Markdown. */
   options: string[];
@@ -38,12 +58,17 @@ export interface DraftQuestion {
   answer: number[];
   /** Shown after the quiz, in lesson Markdown. */
   explain?: string;
+  /** "Type the answer" blanks: the answers that count as right (choices and answer are empty). */
+  accept?: string[];
+  /** "Type the answer" blanks: letter case must match (otherwise it is ignored). */
+  matchCase?: boolean;
   /** Player settings kept from an imported course (QUESTION_EXTRAS), e.g. gap: the question has a gap to fill. */
   extra?: Record<string, unknown>;
 }
 
 export interface DraftQuiz {
   kind: 'Quiz' | 'Test';
+  /** Time limit in minutes, 1 to 240; 0 is no limit. */
   minutes: number;
   /** Pass mark, in percent. */
   pass: number;
@@ -220,6 +245,15 @@ export const canReview = (roles: readonly UserRole[], adminRole: AdminRole | nul
 
 // ------------------------------------------------------------------------------------------------ limits and checks
 
+/**
+ * "Free preview pages: All": every page of the course is free, however many it has (a number larger than any course).
+ * Otherwise the instructor chooses the number of pages, from 0 up.
+ */
+export const PREVIEW_ALL = 10_000;
+
+/** The preview setting as a reader sees it: "all pages", "first 3 pages" or "none". */
+export const previewLabel = (n: number) => (n >= PREVIEW_ALL ? 'all pages' : n > 0 ? `first ${n} page${n === 1 ? '' : 's'}` : 'none');
+
 export const LIMITS = {
   title: 120,
   subtitle: 200,
@@ -381,12 +415,30 @@ export function parseDraftContent(input: unknown): DraftContent {
               const q = obj(p.quiz, `${at} quiz`);
               page.quiz = {
                 kind: q.kind === 'Test' ? 'Test' : 'Quiz',
-                minutes: int(q.minutes, `${at} time limit`, 1, 240),
+                minutes: int(q.minutes, `${at} time limit`, 0, 240),
                 pass: int(q.pass, `${at} pass mark`, 1, 100),
                 intro: str(q.intro, `${at} introduction`, 2000, true) || undefined,
                 ...html(q.format),
                 questions: arr(q.questions, `${at} questions`, LIMITS.questions).map((qv, qi) => {
                   const qq = obj(qv, `${at} question ${qi + 1}`);
+                  if (qq.type !== undefined && !QUESTION_TYPES.some((t) => t.value === qq.type)) fail(`${at} question ${qi + 1} has an unknown kind`);
+                  const type = qq.type as QuestionType | undefined;
+                  if (type === 'blank-typed') {
+                    // The learner types the answer: accepted answers instead of choices.
+                    const accept = arr(qq.accept, `${at} question ${qi + 1} accepted answers`, LIMITS.options).map((a, ai) =>
+                      str(a, `${at} question ${qi + 1} accepted answer ${ai + 1}`, 200, true),
+                    );
+                    return {
+                      type,
+                      q: str(qq.q, `${at} question ${qi + 1}`, 10_000),
+                      options: [],
+                      answer: [],
+                      accept,
+                      ...(qq.matchCase === true ? { matchCase: true } : {}),
+                      explain: str(qq.explain, `${at} question ${qi + 1} explanation`, 10_000, true) || undefined,
+                      ...withExtra(extras(qq.extra, `${at} question ${qi + 1} settings`, QUESTION_EXTRAS, 2000)),
+                    };
+                  }
                   const options = arr(qq.options, `${at} question ${qi + 1} choices`, LIMITS.options).map((o, oi) =>
                     str(o, `${at} question ${qi + 1} choice ${oi + 1}`, 1000),
                   );
@@ -394,10 +446,11 @@ export function parseDraftContent(input: unknown): DraftContent {
                     int(a, `${at} question ${qi + 1} answer`, 0, Math.max(0, options.length - 1)),
                   );
                   return {
+                    ...(type ? { type } : {}),
                     q: str(qq.q, `${at} question ${qi + 1}`, 10_000),
                     options,
                     answer: [...new Set(answer)].sort((a, b) => a - b),
-                    explain: str(qq.explain, `${at} question ${qi + 1} explanation`, 5000, true) || undefined,
+                    explain: str(qq.explain, `${at} question ${qi + 1} explanation`, 10_000, true) || undefined,
                     ...withExtra(extras(qq.extra, `${at} question ${qi + 1} settings`, QUESTION_EXTRAS, 2000)),
                   };
                 }),
@@ -418,6 +471,12 @@ export function parseDraftContent(input: unknown): DraftContent {
 
 const withExtra = (extra: Record<string, unknown> | undefined) => (extra ? { extra } : {});
 
+/** The fewest pages (lessons, exercises or quizzes, of any kind) a course can be submitted or published with. */
+export const MIN_PAGES = 1;
+export const MIN_PAGES_PROBLEM = 'A course needs at least one page.';
+/** Why the course can't be submitted or published for its size, or null when it has enough pages. */
+export const pageCountProblem = (content: DraftContent): string | null => (allPages(content).length < MIN_PAGES ? MIN_PAGES_PROBLEM : null);
+
 /** What still stops a draft from being submitted for review (empty when it is ready). */
 export function draftProblems(details: DraftDetails, content: DraftContent): string[] {
   const out: string[] = [];
@@ -425,9 +484,9 @@ export function draftProblems(details: DraftDetails, content: DraftContent): str
   if (!SLUG.test(details.slug)) out.push('The web address may only use lowercase letters, digits and single dashes.');
   if (!details.subtitle.trim()) out.push('Add a subtitle: one sentence shown on the course card.');
   if (details.description.trim().length < 50) out.push('Add a description of at least 50 characters for the course page.');
-  if (details.outcomes.filter((o) => o.trim()).length < 2) out.push('List at least two things learners will be able to do.');
-  const pages = allPages(content);
-  if (pages.length < 3) out.push('A course needs at least three pages.');
+  if (!details.outcomes.some((o) => o.trim())) out.push('List at least one thing learners will be able to do.');
+  const tooSmall = pageCountProblem(content);
+  if (tooSmall) out.push(tooSmall);
   content.modules.forEach((m, mi) => {
     // A locked item can't be edited, so say so: otherwise the fix looks impossible.
     const moduleLock = m.locked ? ' The module is locked: unlock it first.' : '';
@@ -452,9 +511,17 @@ export function draftProblems(details: DraftDetails, content: DraftContent): str
           const qs = p.quiz?.questions ?? [];
           if (!qs.length) add(`${at}: add at least one question.`);
           qs.forEach((q, qi) => {
-            if (!q.q.trim()) add(`${at}, question ${qi + 1}: write the question.`);
-            if (q.options.filter((o) => o.trim()).length < 2 || q.options.some((o) => !o.trim())) add(`${at}, question ${qi + 1}: give at least two choices, none of them empty.`);
-            if (!q.answer.length) add(`${at}, question ${qi + 1}: mark the right answer.`);
+            const type = questionType(q);
+            const where = `${at}, question ${qi + 1}`;
+            if (!q.q.trim()) add(`${where}: write the question.`);
+            else if (type !== 'choice' && !BLANK_MARK.test(q.q)) add(`${where}: mark the blank with ___ (three underscores).`);
+            if (type === 'blank-typed') {
+              if (!(q.accept ?? []).some((a) => a.trim())) add(`${where}: give at least one accepted answer.`);
+            } else {
+              if (q.options.filter((o) => o.trim()).length < 2 || q.options.some((o) => !o.trim())) add(`${where}: give at least two choices, none of them empty.`);
+              if (!q.answer.length) add(`${where}: mark the right answer.`);
+              else if (type === 'blank-choice' && q.answer.length > 1) add(`${where}: mark only the one choice that fills the blank.`);
+            }
           });
         }
       });

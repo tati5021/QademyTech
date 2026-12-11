@@ -3,6 +3,7 @@ import { dirname } from 'node:path';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { loadCoursePackage, packageDir, packageStats, prisma, syncCurriculum, type Prisma } from '@qademy/db';
 import {
+  pageCountProblem,
   slugify,
   type AdminCourseRow,
   type CategoryOption,
@@ -202,6 +203,9 @@ export class ReviewService {
 
   async approve(reviewer: SessionUser, id: string, categoryId: string): Promise<DraftDetail> {
     const row = await this.submitted(reviewer, id);
+    // The same minimum as for submitting: a course (or a quiz on its own) is published only with at least one page.
+    const tooSmall = pageCountProblem(row.content as unknown as DraftContent);
+    if (tooSmall) throw new BadRequestException({ code: 'TOO_FEW_PAGES', message: `${tooSmall} Send it back so the instructor can add one.` });
     const sub = await prisma.category.findUnique({ where: { id: categoryId }, select: { id: true, slug: true, parent: { select: { slug: true } } } });
     if (!sub?.parent) throw new BadRequestException({ code: 'BAD_CATEGORY', message: 'Choose a subcategory for the course, such as Programming languages › Python.' });
 

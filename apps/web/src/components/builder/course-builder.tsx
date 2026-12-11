@@ -423,7 +423,7 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
           open={panels.details}
           onToggle={() => setPanels({ details: !panels.details })}
         >
-          <DetailsForm details={details} change={changeDetails} categories={categories} disabled={!editable} slugLocked={!!meta.courseSlug} />
+          <DetailsForm details={details} change={changeDetails} categories={categories} disabled={!editable} slugLocked={!!meta.courseSlug} pageCount={allPages(content).length} />
         </Panel>
 
         <Panel

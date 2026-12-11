@@ -2,8 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { DraftSummary } from '@qademy/shared';
 import { formatDate, StatusBadge } from '@/components/builder/ui';
-import { ReviewGroupsNav } from '@/components/review/review-groups-nav';
-import { ChevronRightIcon } from '@/components/icons';
+import { CollapsibleGroup, GroupsNav } from '@/components/collapsible-groups';
 import { getSessionUser } from '@/lib/session';
 import { getReviewBoard } from '@/lib/studio';
 
@@ -75,22 +74,16 @@ export default async function ReviewQueuePage() {
         <p className="mt-8 text-body text-text-secondary">We couldn’t load the courses just now.</p>
       ) : (
         <>
-          <ReviewGroupsNav groups={groups.map((g) => ({ key: g.key, title: g.title, count: g.drafts.length }))} />
+          <GroupsNav groups={groups.map((g) => ({ key: g.key, title: g.title, count: g.drafts.length }))} />
           {/* Each group opens and closes from its heading; groups with courses start open. */}
           {groups.map((g) => (
-            <details key={g.key} id={g.key} open={g.drafts.length > 0} className="group mt-8 scroll-mt-24">
-              <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md py-1 hover:text-primary [&::-webkit-details-marker]:hidden">
-                <ChevronRightIcon size={20} className="shrink-0 transition-transform group-open:rotate-90" />
-                <h2 className="font-display text-h3">
-                  {g.title} ({g.drafts.length})
-                </h2>
-              </summary>
+            <CollapsibleGroup key={g.key} id={g.key} title={g.title} count={g.drafts.length} open={g.drafts.length > 0}>
               {g.drafts.length === 0 ? (
                 <p className="mt-3 rounded-lg border border-border bg-bg-subtle p-6 text-body text-text-secondary">{g.empty}</p>
               ) : (
                 <Rows drafts={g.drafts} when={g.when} closed={g.closed} />
               )}
-            </details>
+            </CollapsibleGroup>
           ))}
         </>
       )}

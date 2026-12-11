@@ -173,7 +173,7 @@ tc('API-INS-03', async () => {
   const refused = await call('teacher', 'POST', `/studio/drafts/${ids.draft}/submit`);
   assert.equal(refused.status, 400);
   assert.ok(refused.body.problems.some((p) => /description/.test(p)));
-  assert.ok(refused.body.problems.some((p) => /two things/.test(p)));
+  assert.ok(refused.body.problems.some((p) => /at least one thing/.test(p)));
 
   await call('teacher', 'PUT', `/studio/drafts/${ids.draft}`, { details: details(), content: content() });
   const submitted = await call('teacher', 'POST', `/studio/drafts/${ids.draft}/submit`);
@@ -376,7 +376,8 @@ tc('API-INS-08', async () => {
     'a price over ₹1,00,000': { priceMinor: 10_000_001 },
     'an unknown level': { level: 'EXPERT' },
     'an unknown code language': { codeLanguage: 'RUBY' },
-    '51 free pages': { previewPages: 51 },
+    'negative free pages': { previewPages: -1 },
+    'half a free page': { previewPages: 2.5 },
     '21 outcomes': { outcomes: Array.from({ length: 21 }, (_, i) => `Outcome ${i + 1}`) },
     'a top-level category': { categoryId: ids.top },
   };
@@ -637,8 +638,11 @@ tc('WEB-22', async () => {
   assert.ok([303, 307, 308].includes(guest.status));
   assert.match(decodeURIComponent(guest.location ?? ''), /\/login\?next=\/admin\/courses$/);
   const mine = await page('/instructor', { session: s.teacher });
-  assert.match(mine.html, /Published courses you teach/);
-  assert.match(mine.html, /TB Imported Course/);
+  // My courses: four groups that open and close, always in this order; the assigned course is under Published.
+  const at = ['building', 'awaiting-moderator', 'waiting-for-me', 'published'].map((id) => mine.html.indexOf(`<details id="${id}"`));
+  assert.ok(at.every((i, n) => i > 0 && (n === 0 || i > at[n - 1])), `the groups are in order (${at})`);
+  for (const title of ['Building under progress', 'Awaiting moderator’s response', 'Moderator waiting for my response', 'Published']) assert.ok(mine.html.includes(title), title);
+  assert.ok(mine.html.indexOf('TB Imported Course') > at[3], 'the assigned course is under Published');
   assert.match(mine.html, /not changed in the builder yet/);
 });
 
@@ -766,7 +770,12 @@ tc('API-INS-21', async () => {
   // Sent back: waiting for the instructor, also while they change it.
   assert.equal((await call('mod', 'POST', `/admin/review/drafts/${draft.id}/reject`, { note: 'Please add one more example.' })).status, 200);
   assert.deepEqual(groupOf(await board(), draft.id), ['sentBack']);
-  assert.equal((await save()).body.status, 'DRAFT');
+  // Free preview pages: any number the instructor chooses, or All (PREVIEW_ALL).
+  assert.equal((await save({ previewPages: -1 })).status, 400);
+  assert.equal((await save({ previewPages: 10_001 })).status, 400);
+  assert.equal((await save({ previewPages: 75 })).body.previewPages, 75);
+  const changed = await save({ previewPages: 10_000 });
+  assert.deepEqual([changed.body.status, changed.body.previewPages], ['DRAFT', 10_000]);
   assert.deepEqual(groupOf(await board(), draft.id), ['sentBack']);
 
   // Submitted again, it waits for a review afresh; approved, it is published.
@@ -780,6 +789,8 @@ tc('API-INS-21', async () => {
   const course = await prisma.course.findUnique({ where: { slug }, select: { id: true } });
   assert.equal(b.published.filter((d) => d.courseSlug === slug).length, 1, 'one row per published course');
   assert.ok(course);
+  const lectures = await prisma.lecture.findMany({ where: { section: { courseId: course.id } }, select: { isFreePreview: true } });
+  assert.ok(lectures.length > 1 && lectures.every((l) => l.isFreePreview), 'All: every page is a free preview');
 });
 
 /** The details part of a draft, as the builder sends it. */
@@ -787,3 +798,39 @@ function detailsOf(d) {
   const { slug, title, subtitle, description, level, outcomes, requirements, priceMinor, codeLanguage, previewPages, categoryId } = d;
   return { slug, title, subtitle, description, level, outcomes, requirements, priceMinor, codeLanguage, previewPages, categoryId };
 }
+
+tc('API-INS-22', async () => {
+  // A course of one page can be submitted and published: here, a quiz on its own.
+  const quizOnly = await newDraft('teacher', 'TB One Quiz');
+  const one = {
+    modules: [{ id: rid(), title: 'Check yourself', lessons: [{ id: rid(), title: 'Quiz', pages: [
+      { id: rid(), title: 'A short quiz', kind: 'quiz', markdown: '', quiz: { kind: 'Quiz', minutes: 0, pass: 50, questions: [{ q: 'Is one page enough?', options: ['Yes', 'No'], answer: [0] }] } },
+    ] }] }],
+  };
+  const saved = await call('teacher', 'PUT', `/studio/drafts/${quizOnly.id}`, { details: details({ slug: 'tb-one-quiz', title: 'TB One Quiz' }), content: one });
+  assert.equal(saved.status, 200, JSON.stringify(saved.body));
+  assert.deepEqual(saved.body.problems ?? [], [], 'nothing missing');
+  assert.equal((await call('teacher', 'POST', `/studio/drafts/${quizOnly.id}/submit`)).status, 200);
+  const published = await call('mod', 'POST', `/admin/review/drafts/${quizOnly.id}/approve`, { categoryId: ids.sub });
+  assert.equal(published.status, 200, JSON.stringify(published.body));
+  assert.equal((await prisma.course.findUnique({ where: { slug: 'tb-one-quiz' }, select: { status: true } }))?.status, 'PUBLISHED');
+
+  // A course with no pages can't be submitted…
+  const empty = await newDraft('teacher', 'TB No Pages');
+  const none = await call('teacher', 'PUT', `/studio/drafts/${empty.id}`, { details: details({ slug: 'tb-no-pages', title: 'TB No Pages' }), content: { modules: [] } });
+  assert.equal(none.status, 200, JSON.stringify(none.body));
+  const refused = await call('teacher', 'POST', `/studio/drafts/${empty.id}/submit`);
+  assert.equal(refused.status, 400);
+  assert.ok(refused.body.problems.includes('A course needs at least one page.'), JSON.stringify(refused.body));
+
+  // …nor published: a course that reaches the moderator without pages (a rule that changed while it waited) is refused.
+  assert.equal((await call('teacher', 'PUT', `/studio/drafts/${empty.id}`, { details: details({ slug: 'tb-no-pages', title: 'TB No Pages' }), content: one })).status, 200);
+  assert.equal((await call('teacher', 'POST', `/studio/drafts/${empty.id}/submit`)).status, 200);
+  await prisma.courseDraft.update({ where: { id: empty.id }, data: { content: { modules: [] } } });
+  const approve = await call('mod', 'POST', `/admin/review/drafts/${empty.id}/approve`, { categoryId: ids.sub });
+  assert.equal(approve.status, 400);
+  assert.equal(approve.body.code, 'TOO_FEW_PAGES');
+  assert.match(approve.body.message, /at least one page/);
+  assert.equal(await prisma.course.findUnique({ where: { slug: 'tb-no-pages' } }), null, 'nothing was published');
+  assert.equal((await call('teacher', 'GET', `/studio/drafts/${empty.id}`)).body.status, 'IN_REVIEW', 'still waiting for review');
+});
