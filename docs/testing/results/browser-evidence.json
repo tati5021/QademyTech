@@ -1,7 +1,7 @@
 {
   "UI-01": {
     "id": "UI-01",
-    "ranAt": "2026-12-11T09:19:30.241Z",
+    "ranAt": "2026-12-12T02:34:03.353Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -45,7 +45,7 @@
   },
   "UI-02": {
     "id": "UI-02",
-    "ranAt": "2026-12-11T09:19:34.686Z",
+    "ranAt": "2026-12-12T02:34:07.649Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -84,7 +84,7 @@
   },
   "UI-03": {
     "id": "UI-03",
-    "ranAt": "2026-12-11T09:19:38.530Z",
+    "ranAt": "2026-12-12T02:34:11.472Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -118,7 +118,7 @@
   },
   "UI-04": {
     "id": "UI-04",
-    "ranAt": "2026-12-11T09:19:42.951Z",
+    "ranAt": "2026-12-12T02:34:16.637Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -150,7 +150,7 @@
   },
   "UI-05": {
     "id": "UI-05",
-    "ranAt": "2026-12-11T09:19:47.735Z",
+    "ranAt": "2026-12-12T02:34:22.895Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -184,7 +184,7 @@
   },
   "UI-06": {
     "id": "UI-06",
-    "ranAt": "2026-12-11T09:19:55.033Z",
+    "ranAt": "2026-12-12T02:34:31.685Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -253,7 +253,7 @@
   },
   "UI-07": {
     "id": "UI-07",
-    "ranAt": "2026-12-11T09:20:02.211Z",
+    "ranAt": "2026-12-12T02:34:40.234Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -312,7 +312,7 @@
   },
   "UI-08": {
     "id": "UI-08",
-    "ranAt": "2026-12-11T09:20:09.285Z",
+    "ranAt": "2026-12-12T02:34:49.948Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -330,19 +330,19 @@
       {
         "n": 3,
         "action": "Open the link from the email: choose a new password",
-        "path": "/reset-password?token=aFrRGlzIlcuxZlc1UKpXGFc7FuJFQplPXtvaKfFhLIg",
+        "path": "/reset-password?token=MTSkLqVl4Y8fJ9_t-27zV8Rqt7JX-x4tvugQxFI4LoA",
         "screenshot": "screenshots/UI-08/03-open-the-link-from-the-email-choose-a-new-passwo.jpg"
       },
       {
         "n": 4,
         "action": "Try the current password again: refused, it was used recently",
-        "path": "/reset-password?token=aFrRGlzIlcuxZlc1UKpXGFc7FuJFQplPXtvaKfFhLIg",
+        "path": "/reset-password?token=MTSkLqVl4Y8fJ9_t-27zV8Rqt7JX-x4tvugQxFI4LoA",
         "screenshot": "screenshots/UI-08/04-try-the-current-password-again-refused-it-was-us.jpg"
       },
       {
         "n": 5,
         "action": "Save a new password: changed, and signed out everywhere",
-        "path": "/reset-password?token=aFrRGlzIlcuxZlc1UKpXGFc7FuJFQplPXtvaKfFhLIg",
+        "path": "/reset-password?token=MTSkLqVl4Y8fJ9_t-27zV8Rqt7JX-x4tvugQxFI4LoA",
         "screenshot": "screenshots/UI-08/05-save-a-new-password-changed-and-signed-out-every.jpg"
       },
       {
@@ -355,7 +355,7 @@
     "paths": [
       "/login",
       "/forgot-password",
-      "/reset-password?token=aFrRGlzIlcuxZlc1UKpXGFc7FuJFQplPXtvaKfFhLIg",
+      "/reset-password?token=MTSkLqVl4Y8fJ9_t-27zV8Rqt7JX-x4tvugQxFI4LoA",
       "/login",
       "/my-learning"
     ],
@@ -366,7 +366,7 @@
   },
   "UI-09": {
     "id": "UI-09",
-    "ranAt": "2026-12-11T09:20:15.358Z",
+    "ranAt": "2026-12-12T02:34:58.464Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -404,7 +404,7 @@
   },
   "UI-10": {
     "id": "UI-10",
-    "ranAt": "2026-12-11T09:20:21.138Z",
+    "ranAt": "2026-12-12T02:35:06.565Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -467,7 +467,7 @@
   },
   "UI-11": {
     "id": "UI-11",
-    "ranAt": "2026-12-11T09:20:39.726Z",
+    "ranAt": "2026-12-12T02:35:29.028Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -490,15 +490,15 @@
       },
       {
         "n": 4,
-        "action": "Submit: \"Not passed yet – 0 of 10 correct\", with Review answers and Try again",
+        "action": "Submit: \"Not passed yet – 3 of 10 correct\", with Review answers and Try again",
         "path": "/learn/c-essentials-1?page=c1-m1-quiz",
-        "screenshot": "screenshots/UI-11/04-submit-not-passed-yet-0-of-10-correct-with-revie.jpg"
+        "screenshot": "screenshots/UI-11/04-submit-not-passed-yet-3-of-10-correct-with-revie.jpg"
       },
       {
         "n": 5,
-        "action": "Open the quiz again: the best score is kept (0%)",
+        "action": "Open the quiz again: the best score is kept (30%)",
         "path": "/learn/c-essentials-1?page=c1-m1-quiz",
-        "screenshot": "screenshots/UI-11/05-open-the-quiz-again-the-best-score-is-kept-0.jpg"
+        "screenshot": "screenshots/UI-11/05-open-the-quiz-again-the-best-score-is-kept-30.jpg"
       }
     ],
     "paths": [
@@ -509,7 +509,7 @@
   },
   "UI-12": {
     "id": "UI-12",
-    "ranAt": "2026-12-11T09:20:51.093Z",
+    "ranAt": "2026-12-12T02:35:42.467Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -576,7 +576,7 @@
   },
   "UI-13": {
     "id": "UI-13",
-    "ranAt": "2026-12-11T09:21:02.907Z",
+    "ranAt": "2026-12-12T02:35:57.460Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -621,7 +621,7 @@
   },
   "UI-14": {
     "id": "UI-14",
-    "ranAt": "2026-12-11T09:21:09.056Z",
+    "ranAt": "2026-12-12T02:36:05.487Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -661,7 +661,7 @@
   },
   "UI-15": {
     "id": "UI-15",
-    "ranAt": "2026-12-11T09:21:15.548Z",
+    "ranAt": "2026-12-12T02:36:13.655Z",
     "viewport": "360 x 760",
     "steps": [
       {
@@ -707,155 +707,155 @@
   },
   "UI-16": {
     "id": "UI-16",
-    "ranAt": "2026-12-11T09:21:32.433Z",
+    "ranAt": "2026-12-12T03:29:54.682Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "Open the quiz page in the builder",
-        "path": "/instructor/courses/cmxis0ylj006pj4qagx9dyt6f",
+        "path": "/instructor/courses/cmxjuwm4r000frwqagjv2tojg",
         "screenshot": "screenshots/UI-16/01-open-the-quiz-page-in-the-builder.jpg"
       },
       {
         "n": 2,
         "action": "No limit; a typed blank; Code ▾ › Other… \"Rust\" with ___ in the code",
-        "path": "/instructor/courses/cmxis0ylj006pj4qagx9dyt6f",
+        "path": "/instructor/courses/cmxjuwm4r000frwqagjv2tojg",
         "screenshot": "screenshots/UI-16/02-no-limit-a-typed-blank-code-other-rust-with-in-t.jpg"
       },
       {
         "n": 3,
         "action": "Inserted: the preview shows the Rust code with its blank; accepted answer \"add\", letter case must match",
-        "path": "/instructor/courses/cmxis0ylj006pj4qagx9dyt6f",
+        "path": "/instructor/courses/cmxjuwm4r000frwqagjv2tojg",
         "screenshot": "screenshots/UI-16/03-inserted-the-preview-shows-the-rust-code-with-it.jpg"
       },
       {
         "n": 4,
         "action": "The explanation opens into the lesson editor; a Rust example is added and shown in its preview",
-        "path": "/instructor/courses/cmxis0ylj006pj4qagx9dyt6f",
+        "path": "/instructor/courses/cmxjuwm4r000frwqagjv2tojg",
         "screenshot": "screenshots/UI-16/04-the-explanation-opens-into-the-lesson-editor-a-r.jpg"
       }
     ],
     "paths": [
-      "/instructor/courses/cmxis0ylj006pj4qagx9dyt6f"
+      "/instructor/courses/cmxjuwm4r000frwqagjv2tojg"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-17": {
     "id": "UI-17",
-    "ranAt": "2026-12-11T09:21:37.411Z",
+    "ranAt": "2026-12-12T03:29:59.681Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "Lesson: check a JSON part, run the JavaScript example, and the C example says where C runs",
-        "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview",
+        "path": "/instructor/courses/cmxjuwpzo000grwqa0lz5nrkv/preview",
         "screenshot": "screenshots/UI-17/01-lesson-check-a-json-part-run-the-javascript-exam.jpg"
       },
       {
         "n": 2,
         "action": "Start the quiz: \"No time limit\"; question 1 has two right answers",
-        "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+        "path": "/instructor/courses/cmxjuwpzo000grwqa0lz5nrkv/preview?page=2rfbyn50w3rq",
         "screenshot": "screenshots/UI-17/02-start-the-quiz-no-time-limit-question-1-has-two-.jpg"
       },
       {
         "n": 3,
         "action": "Question 2: picking \"print\" fills the blank",
-        "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+        "path": "/instructor/courses/cmxjuwpzo000grwqa0lz5nrkv/preview?page=2rfbyn50w3rq",
         "screenshot": "screenshots/UI-17/03-question-2-picking-print-fills-the-blank.jpg"
       },
       {
         "n": 4,
         "action": "Question 3: the typed answer \"Input\" fills the blank in the code",
-        "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+        "path": "/instructor/courses/cmxjuwpzo000grwqa0lz5nrkv/preview?page=2rfbyn50w3rq",
         "screenshot": "screenshots/UI-17/04-question-3-the-typed-answer-input-fills-the-blan.jpg"
       },
       {
         "n": 5,
         "action": "Question 4: Rust code shown in the question",
-        "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+        "path": "/instructor/courses/cmxjuwpzo000grwqa0lz5nrkv/preview?page=2rfbyn50w3rq",
         "screenshot": "screenshots/UI-17/05-question-4-rust-code-shown-in-the-question.jpg"
       },
       {
         "n": 6,
         "action": "Submit: 3 of 4 correct (\"Input\" is wrong when letter case must match)",
-        "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+        "path": "/instructor/courses/cmxjuwpzo000grwqa0lz5nrkv/preview?page=2rfbyn50w3rq",
         "screenshot": "screenshots/UI-17/06-submit-3-of-4-correct-input-is-wrong-when-letter.jpg"
       },
       {
         "n": 7,
         "action": "Review question 1: the explanation's example runs and prints [2, 4]",
-        "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+        "path": "/instructor/courses/cmxjuwpzo000grwqa0lz5nrkv/preview?page=2rfbyn50w3rq",
         "screenshot": "screenshots/UI-17/07-review-question-1-the-explanation-s-example-runs.jpg"
       },
       {
         "n": 8,
         "action": "Review question 2: the broken JSON is located (line 1, column 38)",
-        "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+        "path": "/instructor/courses/cmxjuwpzo000grwqa0lz5nrkv/preview?page=2rfbyn50w3rq",
         "screenshot": "screenshots/UI-17/08-review-question-2-the-broken-json-is-located-lin.jpg"
       },
       {
         "n": 9,
         "action": "Fixed, it is valid; \"Use this data in JavaScript\" runs a program on it",
-        "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+        "path": "/instructor/courses/cmxjuwpzo000grwqa0lz5nrkv/preview?page=2rfbyn50w3rq",
         "screenshot": "screenshots/UI-17/09-fixed-it-is-valid-use-this-data-in-javascript-ru.jpg"
       },
       {
         "n": 10,
         "action": "Review question 3: the right answer is shown, and Try it yourself in Python is offered",
-        "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+        "path": "/instructor/courses/cmxjuwpzo000grwqa0lz5nrkv/preview?page=2rfbyn50w3rq",
         "screenshot": "screenshots/UI-17/10-review-question-3-the-right-answer-is-shown-and-.jpg"
       },
       {
         "n": 11,
         "action": "Review question 4: a program that never ends is stopped after 10 seconds",
-        "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+        "path": "/instructor/courses/cmxjuwpzo000grwqa0lz5nrkv/preview?page=2rfbyn50w3rq",
         "screenshot": "screenshots/UI-17/11-review-question-4-a-program-that-never-ends-is-s.jpg"
       }
     ],
     "paths": [
-      "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview",
-      "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q"
+      "/instructor/courses/cmxjuwpzo000grwqa0lz5nrkv/preview",
+      "/instructor/courses/cmxjuwpzo000grwqa0lz5nrkv/preview?page=2rfbyn50w3rq"
     ],
     "failedRequests": [
-      "404 GET /course-preview/cmxis12fu006qj4qaqmi9qf3u/js/cinterp.js",
-      "404 GET /course-preview/cmxis12fu006qj4qaqmi9qf3u/js/cppinterp.js"
+      "404 GET /course-preview/cmxjuwpzo000grwqa0lz5nrkv/js/cinterp.js",
+      "404 GET /course-preview/cmxjuwpzo000grwqa0lz5nrkv/js/cppinterp.js"
     ],
     "consoleErrors": []
   },
   "UI-18": {
     "id": "UI-18",
-    "ranAt": "2026-12-11T09:21:53.813Z",
+    "ranAt": "2026-12-12T03:30:15.953Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "The C example waits for input: type 7",
-        "path": "/instructor/courses/cmxis1f3v006rj4qa7nos1hfp/preview",
+        "path": "/instructor/courses/cmxjux2k7000hrwqau4qo8emw/preview",
         "screenshot": "screenshots/UI-18/01-the-c-example-waits-for-input-type-7.jpg"
       },
       {
         "n": 2,
         "action": "Run: \"7 squared is 49\"",
-        "path": "/instructor/courses/cmxis1f3v006rj4qa7nos1hfp/preview",
+        "path": "/instructor/courses/cmxjux2k7000hrwqau4qo8emw/preview",
         "screenshot": "screenshots/UI-18/02-run-7-squared-is-49.jpg"
       },
       {
         "n": 3,
         "action": "Broken code: a compile error with its line and column",
-        "path": "/instructor/courses/cmxis1f3v006rj4qa7nos1hfp/preview",
+        "path": "/instructor/courses/cmxjux2k7000hrwqau4qo8emw/preview",
         "screenshot": "screenshots/UI-18/03-broken-code-a-compile-error-with-its-line-and-co.jpg"
       }
     ],
     "paths": [
-      "/instructor/courses/cmxis1f3v006rj4qa7nos1hfp/preview"
+      "/instructor/courses/cmxjux2k7000hrwqau4qo8emw/preview"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-19": {
     "id": "UI-19",
-    "ranAt": "2026-12-11T09:21:56.886Z",
+    "ranAt": "2026-12-12T03:30:18.942Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -879,20 +879,20 @@
       {
         "n": 4,
         "action": "A course with no pages: the reason is shown and Approve and publish is disabled",
-        "path": "/admin/review/cmxis1hgn006sj4qad6174laj",
+        "path": "/admin/review/cmxjux4ul000irwqany3rlzxz",
         "screenshot": "screenshots/UI-19/04-a-course-with-no-pages-the-reason-is-shown-and-a.jpg"
       }
     ],
     "paths": [
       "/admin/review",
-      "/admin/review/cmxis1hgn006sj4qad6174laj"
+      "/admin/review/cmxjux4ul000irwqany3rlzxz"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-20": {
     "id": "UI-20",
-    "ranAt": "2026-12-11T09:22:01.467Z",
+    "ranAt": "2026-12-12T03:30:23.292Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -922,7 +922,7 @@
   },
   "UI-21": {
     "id": "UI-21",
-    "ranAt": "2026-12-11T09:22:04.207Z",
+    "ranAt": "2026-12-12T03:30:26.136Z",
     "viewport": "1366 x 860",
     "steps": [
       {
