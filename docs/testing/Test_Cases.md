@@ -1,6 +1,6 @@
 # Qademy test cases
 
-The test bed in `tests/`: every test case, the FRD requirements it verifies, its steps, expected result and latest result. Generated from `tests/test-cases.mjs` on 2026-12-10 15:18:20 UTC; edit the catalog, not this file.
+The test bed in `tests/`: every test case, the FRD requirements it verifies, its steps, expected result and latest result. Generated from `tests/test-cases.mjs` on 2026-12-11 09:22:08 UTC; edit the catalog, not this file.
 
 ## UT-PWD: Password policy (unit)
 
@@ -12,7 +12,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Unit / Positive |
 | Steps | Run failedPasswordRules on valid 8- and 12-character passwords. |
 | Expected | No rules fail. |
-| Latest result | Pass (1 ms) |
+| Latest result | Pass (2 ms) |
 | Automated in | tests/unit/password-policy.test.mjs |
 
 ### UT-PWD-02 Passwords shorter than 8 or longer than 12 characters fail the length rule
@@ -34,7 +34,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Unit / Negative |
 | Steps | Check an all-uppercase and an all-lowercase password. |
 | Expected | "lowercase" fails for the first, "uppercase" for the second. |
-| Latest result | Pass (0 ms) |
+| Latest result | Pass (1 ms) |
 | Automated in | tests/unit/password-policy.test.mjs |
 
 ### UT-PWD-04 A password needs one of the special characters ! @ # &
@@ -78,7 +78,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Unit / Positive |
 | Steps | Read passwordRules and the policy constants. |
 | Expected | Six rules in order (length, lowercase, uppercase, special, allowed, history); 8 to 12 characters; specials are ! @ # &; history depth 3 and checked only by the server. |
-| Latest result | Pass (0 ms) |
+| Latest result | Pass (1 ms) |
 | Automated in | tests/unit/password-policy.test.mjs |
 
 ## UT-HSH: Password hashing (unit)
@@ -91,7 +91,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Unit / Security |
 | Steps | Hash a password and split the stored string. |
 | Expected | Format scrypt$16384$8$1$<salt>$<hash>, with a 16-byte salt and 64-byte hash. |
-| Latest result | Pass (79 ms) |
+| Latest result | Pass (65 ms) |
 | Automated in | tests/unit/password-hash.test.mjs |
 
 ### UT-HSH-02 The same password hashes differently each time
@@ -102,7 +102,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Unit / Security |
 | Steps | Hash the same password twice. |
 | Expected | The two stored values differ (random salt) and both verify. |
-| Latest result | Pass (177 ms) |
+| Latest result | Pass (167 ms) |
 | Automated in | tests/unit/password-hash.test.mjs |
 
 ### UT-HSH-03 Only the exact password verifies
@@ -113,7 +113,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Unit / Negative |
 | Steps | Verify the right password, a different one and the same one in a different case. |
 | Expected | True for the right password only. |
-| Latest result | Pass (263 ms) |
+| Latest result | Pass (341 ms) |
 | Automated in | tests/unit/password-hash.test.mjs |
 
 ### UT-HSH-04 Damaged or unknown stored values never verify
@@ -124,7 +124,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Unit / Security |
 | Steps | Verify against an empty string, a bcrypt-style value and a hash with a changed character. |
 | Expected | False each time, without throwing. |
-| Latest result | Pass (98 ms) |
+| Latest result | Pass (127 ms) |
 | Automated in | tests/unit/password-hash.test.mjs |
 
 ## UT-USR: Shared account helpers (unit)
@@ -137,7 +137,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Unit / Positive |
 | Steps | Run initialsOf on two-word, three-word, one-word and empty names. |
 | Expected | AL, AL (first and last), A, the email's first letter, then "?" when both are empty. |
-| Latest result | Pass (1 ms) |
+| Latest result | Pass (2 ms) |
 | Automated in | tests/unit/account-helpers.test.mjs |
 
 ### UT-USR-02 Session and code settings shared by the web app and API
@@ -148,7 +148,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Unit / Positive |
 | Steps | Read SESSION_COOKIE, SIGNUP_CODE_LENGTH and the auth error codes. |
 | Expected | Cookie qademy_session; 6-digit codes; error codes as documented in the Developer Manual. |
-| Latest result | Pass (0 ms) |
+| Latest result | Pass (1 ms) |
 | Automated in | tests/unit/account-helpers.test.mjs |
 
 ## UT-PAY: Payment signatures and checkout choice (unit)
@@ -161,7 +161,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Unit / Security |
 | Steps | Sign an order and payment id, and a webhook body, with HMAC-SHA256 as Razorpay does; check them, then change one character of the id, body, signature or secret. |
 | Expected | The correct signatures are accepted (in either letter case); every changed one, and a signature that is not hex or has the wrong length, is refused. |
-| Latest result | Pass (2 ms) |
+| Latest result | Pass (4 ms) |
 | Automated in | tests/unit/payments.test.mjs |
 
 ### UT-PAY-02 The checkout is Razorpay with keys, the test checkout without, and never the test checkout in production
@@ -183,7 +183,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Unit / Positive |
 | Steps | Describe Razorpay payments made by UPI, card (credit, debit, EMI, missing or odd details), net banking (known and unknown banks), wallet, another method and none. |
 | Expected | UPI; "Visa credit card ending 1111" style for cards (only the last 4 digits, only when they are 4 digits); "Net banking (HDFC Bank)", or the bank code when the bank is not known; "Paytm wallet"; nothing when there is no method. |
-| Latest result | Pass (2 ms) |
+| Latest result | Pass (3 ms) |
 | Automated in | tests/unit/payments.test.mjs |
 
 ## UT-LES: Lesson Markdown (unit)
@@ -196,7 +196,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Unit / Security |
 | Steps | Render lesson Markdown with a <script> tag, a javascript: link and an https link; a tip box, an output block and ++underline++. |
 | Expected | The script is shown as text, the javascript: link is dropped, the https link opens in a new tab; the tip box, output block and underline become the player's HTML. |
-| Latest result | Pass (48 ms) |
+| Latest result | Pass (64 ms) |
 | Automated in | tests/unit/lesson-markdown.test.mjs |
 
 ### UT-LES-02 Lesson text supports superscript (x^2^) and subscript (H~2~O)
@@ -207,7 +207,18 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Unit / Positive |
 | Steps | Render x^2^, H~2~O, a superscript with spaces, subscript inside bold, ~~strikethrough~~, a lone ^ or ~, and ^ inside code. |
 | Expected | <sup> and <sub> where marked; ~~text~~ stays strikethrough; lone marks, marks next to a space and code are unchanged. |
-| Latest result | Pass (6 ms) |
+| Latest result | Pass (8 ms) |
+| Automated in | tests/unit/lesson-markdown.test.mjs |
+
+### UT-LES-03 Lesson HTML shows C++ such as vector<int> as text and keeps real tags
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-INS-009, NFR-004 |
+| Level / type | Unit / Security |
+| Steps | Escape stray brackets in vector<int>, Grid<char, 3>, a <script> tag, an <iframe>, and in real tags such as <p>, <code>, <svg>, <path/> and a comment. |
+| Expected | Unknown tags and anything not allowed become text (&lt;); allowed tags, self-closing SVG tags and comments are unchanged. |
+| Latest result | Pass (2 ms) |
 | Automated in | tests/unit/lesson-markdown.test.mjs |
 
 ## UT-BLD: Course builder rules (unit)
@@ -220,7 +231,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Unit / Positive |
 | Steps | slugify titles with symbols, "C++", accents, extra spaces and dashes, nothing usable, and 200 characters; check good and bad addresses against SLUG. |
 | Expected | Lowercase words joined by single dashes ("C++" becomes "cpp", accents are dropped); at most 80 characters and never ending in a dash; capitals, double dashes, spaces and underscores are not valid addresses. |
-| Latest result | Pass (1 ms) |
+| Latest result | Pass (2 ms) |
 | Automated in | tests/unit/course-builder.test.mjs |
 
 ### UT-BLD-02 A new course starts with one module, one lesson and one reading page, each with its own id
@@ -251,7 +262,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | --- | --- |
 | Requirements | FR-INS-002, FR-INS-004, FR-INS-007, NFR-004 |
 | Level / type | Unit / Negative |
-| Steps | parseDraftContent on: no object, modules not a list, a bad id, a missing title, an id used twice, an unknown page kind, a video link to another site, a file name with "../", a time limit of 0, a pass mark of 101, an answer that is not a choice, and a title that is not text. |
+| Steps | parseDraftContent on: no object, modules not a list, a bad id, a missing title, an id used twice, an unknown page kind, a video link to another site, a file name with "../", a time limit of 241 or -1 (0, no limit, is kept), a pass mark of 101, an answer that is not a choice, and a title that is not text. |
 | Expected | Each is refused with a message that says which item is wrong and why. |
 | Latest result | Pass (1 ms) |
 | Automated in | tests/unit/course-builder.test.mjs |
@@ -271,10 +282,10 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 
 | Field | Value |
 | --- | --- |
-| Requirements | FR-INS-005, FR-INS-006 |
+| Requirements | FR-INS-005, FR-INS-006, FR-INS-021 |
 | Level / type | Unit / Negative |
-| Steps | draftProblems on a finished course; then on one with a blank title, a bad address, no subtitle, a 10-character description, one outcome and one page. |
-| Expected | Nothing for the finished course; exactly six problems for the other: title, web address, subtitle, 50-character description, two outcomes, three pages. |
+| Steps | draftProblems on a finished course; then on one with a blank title, a bad address, no subtitle, a 10-character description, only a blank outcome and no pages; then a finished course with one outcome; then courses of one lesson page and of one quiz page. |
+| Expected | Nothing for the finished course; exactly six problems for the other: title, web address, subtitle, 50-character description, at least one outcome, at least one page; nothing for the course with one outcome; one page of any kind (a lesson or a quiz) is enough, and a finished one-page course can be submitted. |
 | Latest result | Pass (1 ms) |
 | Automated in | tests/unit/course-builder.test.mjs |
 
@@ -286,7 +297,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Unit / Negative |
 | Steps | draftProblems on: an empty reading page, a video-only page, a code page without code, a lab without a solution, a quiz with no questions and one with an empty question, an empty choice and no answer; a course with code pages and no code language; problems inside a locked module. |
 | Expected | Each problem names the module, lesson and page; a video-only page is not empty; both code pages are flagged when there is no code language; every problem in the locked module ends with "unlock it first". |
-| Latest result | Pass (1 ms) |
+| Latest result | Pass (0 ms) |
 | Automated in | tests/unit/course-builder.test.mjs |
 
 ### UT-BLD-08 Instructors build courses; admins, super admins and content moderators review them, finance and support do not
@@ -300,6 +311,28 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Latest result | Pass (0 ms) |
 | Automated in | tests/unit/course-builder.test.mjs |
 
+### UT-BLD-09 Quiz questions can be multiple choice, a blank filled by picking a choice, or a blank filled by typing the answer
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-LRN-007, FR-INS-007 |
+| Level / type | Unit / Positive |
+| Steps | parseDraftContent on a typed blank (with choices left in), a picked blank and an unknown kind; questionType on an imported gap question and a plain one; draftProblems on blanks without ___, without an accepted answer, with two right choices, and on finished questions of each kind. |
+| Expected | The typed blank keeps its accepted answers and letter case setting and loses its choices; an unknown kind is refused; an imported gap question is a picked blank; each unfinished blank names what is missing; finished questions of every kind (including multiple choice with two right answers) have no problems. |
+| Latest result | Pass (1 ms) |
+| Automated in | tests/unit/course-builder.test.mjs |
+
+### UT-BLD-10 Explanations hold up to 10,000 characters, and questions can show code in any language
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-INS-007, FR-LRN-007 |
+| Level / type | Unit / Boundary |
+| Steps | parseDraftContent a question whose explanation has 10,000 and 10,001 characters; save a question with a Rust code block; render code blocks marked rust, go, kotlin, csharp, scala, c++, f# and my-lang; save a typed blank inside a Go code block. |
+| Expected | 10,000 characters are kept and 10,001 are refused; the question is saved as written; each block keeps its language as language-<name> and shows the code as text (escaped); the blank stays ___ in the code and the question is a typed blank. |
+| Latest result | Pass (51 ms) |
+| Automated in | tests/unit/course-builder.test.mjs |
+
 ## API-SUP: Sign-up and email verification (API)
 
 ### API-SUP-01 A new email gets a 6-digit code by email through the job queue
@@ -310,7 +343,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | POST /auth/signup/code with a new email; read the Mailpit inbox. |
 | Expected | 202 {ok:true}; within 15 s an email "<code> is your Qademy verification code" arrives, with the same 6-digit code in its text and a 10-minute expiry. |
-| Latest result | Pass (662 ms) |
+| Latest result | Pass (967 ms) |
 | Automated in | tests/e2e/1-signup.test.mjs |
 
 ### API-SUP-02 A registered email gets the same reply and an "account exists" email, not a code
@@ -321,7 +354,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | POST /auth/signup/code with the seeded account's email; read the inbox. |
 | Expected | Same 202 body as for a new email; the email offers log-in and password reset and holds no code. |
-| Latest result | Pass (376 ms) |
+| Latest result | Pass (355 ms) |
 | Automated in | tests/e2e/1-signup.test.mjs |
 
 ### API-SUP-03 Asking for another code within 60 seconds is refused
@@ -332,7 +365,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | Request a code twice in a row for the same email. |
 | Expected | Second reply 429 TOO_MANY_ATTEMPTS with retryAfterSeconds between 1 and 60. |
-| Latest result | Pass (43 ms) |
+| Latest result | Pass (24 ms) |
 | Automated in | tests/e2e/1-signup.test.mjs |
 
 ### API-SUP-04 No more than 5 codes an hour for one email
@@ -343,7 +376,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | Request 5 codes (moving each one back past the 60 s wait in the database), then a 6th. |
 | Expected | The 6th is refused with 429 and a one-hour wait. |
-| Latest result | Pass (111 ms) |
+| Latest result | Pass (105 ms) |
 | Automated in | tests/e2e/1-signup.test.mjs |
 
 ### API-SUP-05 Badly formed email or code is rejected
@@ -354,7 +387,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | POST signup/code with "not-an-email"; POST signup/verify with codes "12345" and "abcdef". |
 | Expected | 400 for each. |
-| Latest result | Pass (9 ms) |
+| Latest result | Pass (17 ms) |
 | Automated in | tests/e2e/1-signup.test.mjs |
 
 ### API-SUP-06 A wrong code says how many tries are left
@@ -365,7 +398,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | Request a code, then verify a different 6-digit code. |
 | Expected | 400 SIGNUP_CODE_INVALID, "4 tries left". |
-| Latest result | Pass (362 ms) |
+| Latest result | Pass (359 ms) |
 | Automated in | tests/e2e/1-signup.test.mjs |
 
 ### API-SUP-07 After 5 wrong codes even the right code is refused
@@ -376,7 +409,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | Enter 5 wrong codes, then the right one. |
 | Expected | The 5th wrong try and the right code get 400 SIGNUP_CODE_EXPIRED. |
-| Latest result | Pass (407 ms) |
+| Latest result | Pass (394 ms) |
 | Automated in | tests/e2e/1-signup.test.mjs |
 
 ### API-SUP-08 A code stops working after 10 minutes
@@ -387,7 +420,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | Request a code and move its expiry into the past in the database; verify it. |
 | Expected | 400 SIGNUP_CODE_EXPIRED; the stored expiry was 10 minutes after the request. |
-| Latest result | Pass (381 ms) |
+| Latest result | Pass (358 ms) |
 | Automated in | tests/e2e/1-signup.test.mjs |
 
 ### API-SUP-09 Only the newest code works
@@ -398,7 +431,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | Request code A, skip the 60 s wait, request code B; verify A, then B. |
 | Expected | A is refused (SIGNUP_CODE_INVALID); B returns a proof. |
-| Latest result | Pass (758 ms) |
+| Latest result | Pass (672 ms) |
 | Automated in | tests/e2e/1-signup.test.mjs |
 
 ### API-SUP-10 The right code returns a one-time proof
@@ -409,7 +442,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | Verify the emailed code. |
 | Expected | 200 with a proof token of at least 40 characters; only its SHA-256 is stored. |
-| Latest result | Pass (378 ms) |
+| Latest result | Pass (346 ms) |
 | Automated in | tests/e2e/1-signup.test.mjs |
 
 ### API-SUP-11 A password that breaks the rules is refused, with every failed rule listed
@@ -420,7 +453,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | POST /auth/signup with a valid proof and the password "short". |
 | Expected | 400 PASSWORD_RULES with failed = length, uppercase, special; no account created. |
-| Latest result | Pass (381 ms) |
+| Latest result | Pass (361 ms) |
 | Automated in | tests/e2e/1-signup.test.mjs |
 
 ### API-SUP-12 The account is not created unless the Terms are accepted
@@ -431,7 +464,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | POST /auth/signup with termsAccepted false. |
 | Expected | 400; no account created. |
-| Latest result | Pass (382 ms) |
+| Latest result | Pass (348 ms) |
 | Automated in | tests/e2e/1-signup.test.mjs |
 
 ### API-SUP-13 An unknown proof cannot create an account
@@ -453,7 +486,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | Confirm a code, move the confirmation time back 61 minutes in the database, then create the account. |
 | Expected | 400 EMAIL_VERIFICATION_REQUIRED. |
-| Latest result | Pass (375 ms) |
+| Latest result | Pass (346 ms) |
 | Automated in | tests/e2e/1-signup.test.mjs |
 
 ### API-SUP-15 Creating the account signs the person in and stores what they agreed to
@@ -464,7 +497,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | POST /auth/signup with a valid proof and details; GET /auth/me with the returned cookie; read the User row. |
 | Expected | 201 with name, email and initials; qademy_session cookie is HttpOnly, SameSite=Lax, 30 days; /auth/me returns the user; the row has the verified date, Terms date, country, marketing choice, an scrypt hash and one history entry. |
-| Latest result | Pass (499 ms) |
+| Latest result | Pass (474 ms) |
 | Automated in | tests/e2e/1-signup.test.mjs |
 
 ### API-SUP-16 A proof works only once
@@ -488,7 +521,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | POST /auth/login with the seeded account; GET /auth/me with the cookie. |
 | Expected | 200 with the user and a qademy_session cookie (HttpOnly, SameSite=Lax); /auth/me returns the same user. |
-| Latest result | Pass (1437 ms) |
+| Latest result | Pass (1531 ms) |
 | Automated in | tests/e2e/2-login-session.test.mjs |
 
 ### API-LOG-02 The email is matched without regard to case
@@ -499,7 +532,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | Log in with the seeded email in capitals. (Spaces around the email: see finding F-07.) |
 | Expected | 200 with the email of the account in lower case. |
-| Latest result | Pass (50 ms) |
+| Latest result | Pass (74 ms) |
 | Automated in | tests/e2e/2-login-session.test.mjs |
 
 ### API-LOG-03 A wrong password and an unknown email get the same reply
@@ -510,7 +543,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | Log in with a wrong password for a real account, then with an unknown email. |
 | Expected | Both 401 with the same body: INVALID_CREDENTIALS, "The email or password is incorrect." |
-| Latest result | Pass (157 ms) |
+| Latest result | Pass (208 ms) |
 | Automated in | tests/e2e/2-login-session.test.mjs |
 
 ### API-LOG-04 Unknown emails take about as long as wrong passwords
@@ -521,7 +554,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | Time 3 log-ins of each kind and compare the medians. |
 | Expected | The medians are within a factor of 3 of each other (both run a password hash). |
-| Latest result | Pass (347 ms) |
+| Latest result | Pass (497 ms) |
 | Automated in | tests/e2e/2-login-session.test.mjs |
 
 ### API-LOG-05 Log-in is locked after 5 failures for an email
@@ -532,7 +565,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | Fail 5 log-ins for one email, then try again. |
 | Expected | The 6th try gets 429 TOO_MANY_ATTEMPTS with a wait of 15 minutes or less. |
-| Latest result | Pass (316 ms) |
+| Latest result | Pass (363 ms) |
 | Automated in | tests/e2e/2-login-session.test.mjs |
 
 ### API-LOG-06 Badly formed log-in requests are rejected
@@ -543,7 +576,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | POST /auth/login with an invalid email, then with an empty password. |
 | Expected | 400 for each. |
-| Latest result | Pass (5 ms) |
+| Latest result | Pass (8 ms) |
 | Automated in | tests/e2e/2-login-session.test.mjs |
 
 ### API-LOG-07 Without a valid session nobody is signed in
@@ -554,7 +587,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | GET /auth/me with no cookie, then with a made-up token. |
 | Expected | { user: null } both times. |
-| Latest result | Pass (4 ms) |
+| Latest result | Pass (5 ms) |
 | Automated in | tests/e2e/2-login-session.test.mjs |
 
 ### API-LOG-08 Only a hash of the session token is stored
@@ -565,7 +598,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | Log in and look up the Session row. |
 | Expected | refreshTokenHash equals the SHA-256 of the cookie value; the token itself is not stored; expiry is 30 days. |
-| Latest result | Pass (252 ms) |
+| Latest result | Pass (280 ms) |
 | Automated in | tests/e2e/2-login-session.test.mjs |
 
 ### API-LOG-09 An expired session no longer signs anyone in
@@ -576,7 +609,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | Move a session's expiry into the past; GET /auth/me. |
 | Expected | { user: null } and the Session row is deleted. |
-| Latest result | Pass (95 ms) |
+| Latest result | Pass (101 ms) |
 | Automated in | tests/e2e/2-login-session.test.mjs |
 
 ### API-LOG-10 Log-out ends the session on the server too
@@ -587,7 +620,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | POST /auth/logout with the cookie; replay the old cookie on /auth/me. |
 | Expected | 200 and the cookie is cleared; the replayed cookie returns { user: null }. |
-| Latest result | Pass (67 ms) |
+| Latest result | Pass (92 ms) |
 | Automated in | tests/e2e/2-login-session.test.mjs |
 
 ## API-PWR: Forgot and reset password (API)
@@ -600,7 +633,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | POST /auth/password/forgot with an unknown email; wait 5 s; read the inbox. |
 | Expected | 202 {ok:true}; no email to that address. |
-| Latest result | Pass (5851 ms) |
+| Latest result | Pass (6091 ms) |
 | Automated in | tests/e2e/3-password-reset.test.mjs |
 
 ### API-PWR-02 A registered email gets a reset link that works for 30 minutes
@@ -611,7 +644,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | POST /auth/password/forgot for the seeded account; read the inbox and the token row. |
 | Expected | 202 with the same body as for unknown emails; email "Reset your Qademy password" with a /reset-password?token= link; expiry 30 minutes after the request; only the link's hash is stored. |
-| Latest result | Pass (579 ms) |
+| Latest result | Pass (523 ms) |
 | Automated in | tests/e2e/3-password-reset.test.mjs |
 
 ### API-PWR-03 Asking again within 60 seconds sends no second email
@@ -622,7 +655,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | Request a reset again straight away. |
 | Expected | 202; still one reset email. |
-| Latest result | Pass (3029 ms) |
+| Latest result | Pass (3013 ms) |
 | Automated in | tests/e2e/3-password-reset.test.mjs |
 
 ### API-PWR-04 A valid link is confirmed with a masked email
@@ -633,7 +666,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | POST /auth/password/reset/check with the token. |
 | Expected | { valid: true, email: "le•••••…@qademy.test" } (first 2 letters only). |
-| Latest result | Pass (17 ms) |
+| Latest result | Pass (9 ms) |
 | Automated in | tests/e2e/3-password-reset.test.mjs |
 
 ### API-PWR-05 A made-up or malformed link is not accepted
@@ -644,7 +677,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | Check a random 43-character token and a 5-character token. |
 | Expected | { valid: false } and 400 respectively. |
-| Latest result | Pass (14 ms) |
+| Latest result | Pass (7 ms) |
 | Automated in | tests/e2e/3-password-reset.test.mjs |
 
 ### API-PWR-06 A new password that breaks the rules is refused and the link still works
@@ -655,7 +688,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | POST /auth/password/reset with "password1"; check the token again. |
 | Expected | 400 PASSWORD_RULES with failed = uppercase, special; the link is still valid. |
-| Latest result | Pass (12 ms) |
+| Latest result | Pass (6 ms) |
 | Automated in | tests/e2e/3-password-reset.test.mjs |
 
 ### API-PWR-07 None of the last 3 passwords can be reused
@@ -677,7 +710,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | Move the link's expiry into the past; check it and try a reset. |
 | Expected | { valid: false } and 400 RESET_TOKEN_INVALID. |
-| Latest result | Pass (47 ms) |
+| Latest result | Pass (28 ms) |
 | Automated in | tests/e2e/3-password-reset.test.mjs |
 
 ### API-PWR-09 Only the newest link works
@@ -688,7 +721,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | Skip the 60 s wait and request a second link; check both. |
 | Expected | The first is invalid, the second valid. |
-| Latest result | Pass (381 ms) |
+| Latest result | Pass (352 ms) |
 | Automated in | tests/e2e/3-password-reset.test.mjs |
 
 ### API-PWR-10 Resetting saves the password, signs out everywhere and sends a confirmation
@@ -699,7 +732,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | Log in to get a session; reset with the account's oldest password (outside the last 3); call /auth/me with the old session; read the inbox. |
 | Expected | 200 {ok:true}; the old session returns { user: null }; a "Your Qademy password was changed" email arrives. |
-| Latest result | Pass (736 ms) |
+| Latest result | Pass (668 ms) |
 | Automated in | tests/e2e/3-password-reset.test.mjs |
 
 ### API-PWR-11 A reset link works only once
@@ -710,7 +743,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | Check the used link and try to reset with it again. |
 | Expected | { valid: false } and 400 RESET_TOKEN_INVALID. |
-| Latest result | Pass (16 ms) |
+| Latest result | Pass (14 ms) |
 | Automated in | tests/e2e/3-password-reset.test.mjs |
 
 ### API-PWR-12 Only the new password logs in after a reset
@@ -721,7 +754,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | Log in with the previous password, then with the new one. |
 | Expected | 401, then 200. |
-| Latest result | Pass (165 ms) |
+| Latest result | Pass (149 ms) |
 | Automated in | tests/e2e/3-password-reset.test.mjs |
 
 ## API-CAT: Course catalog and course pages (API)
@@ -734,7 +767,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | GET /catalog/categories. |
 | Expected | Programming languages has Python, C, C++ and JavaScript, in that order; each count equals the published courses in it, and the parent count is their sum. |
-| Latest result | Pass (652 ms) |
+| Latest result | Pass (368 ms) |
 | Automated in | tests/e2e/5-catalog.test.mjs |
 
 ### API-CAT-02 Filtering by category or subcategory returns exactly the published courses in it
@@ -745,7 +778,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | GET /catalog/courses with no filter, with category=programming-languages, and with sub=<each subcategory>; compare with the database. |
 | Expected | The unfiltered and category lists hold every published course; each subcategory list holds exactly that subcategory's published courses, in learning-path order. |
-| Latest result | Pass (104 ms) |
+| Latest result | Pass (64 ms) |
 | Automated in | tests/e2e/5-catalog.test.mjs |
 
 ### API-CAT-03 A course that is not published is neither listed nor shown
@@ -756,7 +789,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | Set one course to DRAFT in the database; GET the list, its subcategory and its course page; then publish it again. |
 | Expected | It is missing from both lists, its page returns 404, and the category counts drop by one. |
-| Latest result | Pass (117 ms) |
+| Latest result | Pass (70 ms) |
 | Automated in | tests/e2e/5-catalog.test.mjs |
 
 ### API-CAT-04 Keyword search, a category-name search and the level filter narrow the list
@@ -767,7 +800,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | GET /catalog/courses?q=oop, ?q=C, ?q=essentials&level=BEGINNER, and ?q=zzzz-no-match. |
 | Expected | oop finds Advanced OOP in Python; C finds the C courses only (not every title containing "c"); the level filter keeps beginner Essentials courses only; a search with no match returns an empty list. |
-| Latest result | Pass (62 ms) |
+| Latest result | Pass (38 ms) |
 | Automated in | tests/e2e/5-catalog.test.mjs |
 
 ### API-CAT-05 Invalid filter values are rejected
@@ -778,7 +811,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | GET /catalog/courses with level=EXPERT, sort=price, category='; DROP TABLE' and q longer than 100 characters; then with an unknown parameter. |
 | Expected | 400 for each bad value; an unknown parameter is ignored (200, same list as no filter). |
-| Latest result | Pass (22 ms) |
+| Latest result | Pass (13 ms) |
 | Automated in | tests/e2e/5-catalog.test.mjs |
 
 ### API-CAT-06 The course page carries every field FR-DSC-004 lists
@@ -789,7 +822,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | GET /catalog/courses/<slug> for every published course. |
 | Expected | Title, subtitle, description, outcomes, requirements, instructor name and bio, rating, enrolment count, price, last-updated date and a syllabus of sections with lectures; section durations add up to their lectures. |
-| Latest result | Pass (323 ms) |
+| Latest result | Fail (15 ms): python-essentials-2: instructor bio |
 | Automated in | tests/e2e/5-catalog.test.mjs |
 
 ### API-CAT-07 An unknown or malformed course address returns 404
@@ -800,7 +833,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | GET /catalog/courses/no-such-course, /catalog/courses/UPPER_case and /catalog/courses/..%2Fetc. |
 | Expected | 404 with code COURSE_NOT_FOUND each time. |
-| Latest result | Pass (19 ms) |
+| Latest result | Pass (9 ms) |
 | Automated in | tests/e2e/5-catalog.test.mjs |
 
 ### API-CAT-08 Each imported syllabus matches its course package
@@ -811,7 +844,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | For each course with a contentPath, load the package under COURSES_DIR (its content files in a vm context) and compare with GET /catalog/courses/<slug>. Skipped when COURSES_DIR is not set. |
 | Expected | Same title, the same modules in order, and the same pages (titles and order) in each module. |
-| Latest result | Pass (630 ms) |
+| Latest result | Pass (435 ms) |
 | Automated in | tests/e2e/5-catalog.test.mjs |
 
 ## API-LRN: Enrolment, course player and progress (API)
@@ -824,7 +857,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | GET /learning/courses/<slug>/state without a session, for a free and a paid course. |
 | Expected | Not signed in, not enrolled, the free flag matches the price, 5 preview pages that are the first 5 lectures, and the first page to resume at. |
-| Latest result | Pass (1258 ms) |
+| Latest result | Pass (828 ms) |
 | Automated in | tests/e2e/6-learning.test.mjs |
 
 ### API-LRN-02 A guest gets the full content of preview pages only; the rest is locked
@@ -835,7 +868,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | GET /learn-player/<slug>/content.js (through the web app) without a session, and run it. |
 | Expected | Every page is listed; the 5 preview pages keep their content; every other page is a locked notice with no code, solution, hint or quiz, and is listed in QADEMY_SITE.locked. |
-| Latest result | Pass (166 ms) |
+| Latest result | Pass (36 ms) |
 | Automated in | tests/e2e/6-learning.test.mjs |
 
 ### API-LRN-03 The player is served without the old gate, and raw content and other files are refused
@@ -846,7 +879,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | GET index.html, css/qademy.css, js/access-gate.js, content/module1.js, a path with .. and a file outside css/, img/ and js/, through /learn-player. |
 | Expected | index.html loads content.js and qademy-site.js, not access-gate.js or content/*.js, and may only be framed by the site; the stylesheet is served; the rest return 404. |
-| Latest result | Pass (103 ms) |
+| Latest result | Pass (83 ms) |
 | Automated in | tests/e2e/6-learning.test.mjs |
 
 ### API-LRN-04 A signed-in learner can enrol in a free course, once
@@ -857,7 +890,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | POST /learning/enrollments { slug } for a free course, twice. |
 | Expected | 200 with enrolled: true; one Enrollment row; the course learner count goes up by exactly one. |
-| Latest result | Pass (103 ms) |
+| Latest result | Pass (85 ms) |
 | Automated in | tests/e2e/6-learning.test.mjs |
 
 ### API-LRN-05 Enrolling needs a session, a known course and, for now, a free one
@@ -868,7 +901,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | POST /learning/enrollments without a session; for an unknown slug; for a paid course; with a malformed slug. |
 | Expected | 401 NOT_SIGNED_IN, 404 COURSE_NOT_FOUND, 402 PAYMENT_REQUIRED and 400; no enrolment is created. |
-| Latest result | Pass (38 ms) |
+| Latest result | Pass (39 ms) |
 | Automated in | tests/e2e/6-learning.test.mjs |
 
 ### API-LRN-06 Opening pages records progress and where to resume
@@ -879,7 +912,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | As an enrolled learner, POST /learn-player/<slug>/progress { pageId } for two lesson pages, then GET the state. |
 | Expected | Each page is complete, the progress percentage equals completed pages over all pages, and the course resumes at the last page opened. |
-| Latest result | Pass (104 ms) |
+| Latest result | Pass (87 ms) |
 | Automated in | tests/e2e/6-learning.test.mjs |
 
 ### API-LRN-07 A quiz page completes only with a passing score, and every score is kept
@@ -890,7 +923,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | POST progress for a quiz page with no score, with a score below its pass mark, then with a passing score. |
 | Expected | Not complete after the first two, complete after the passing score; two quiz attempts are stored with their scores. |
-| Latest result | Pass (142 ms) |
+| Latest result | Pass (98 ms) |
 | Automated in | tests/e2e/6-learning.test.mjs |
 
 ### API-LRN-08 Progress cannot be recorded without enrolment, or for pages and scores that are not valid
@@ -901,7 +934,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | POST progress without a session; for a course the learner is not enrolled in; for an unknown page; with a page id of another course; with scorePct 101. |
 | Expected | 401, 403 NOT_ENROLLED, 404 PAGE_NOT_FOUND (twice) and 400; nothing is recorded. |
-| Latest result | Pass (109 ms) |
+| Latest result | Pass (65 ms) |
 | Automated in | tests/e2e/6-learning.test.mjs |
 
 ### API-LRN-09 An enrolled learner gets every page, with their completed pages and resume point
@@ -912,7 +945,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | GET content.js through /learn-player with the session of an enrolled learner who has completed pages. |
 | Expected | No page is locked; QADEMY_SITE says enrolled and lists the completed pages and the page to resume at. |
-| Latest result | Pass (84 ms) |
+| Latest result | Pass (53 ms) |
 | Automated in | tests/e2e/6-learning.test.mjs |
 
 ### API-LRN-10 Completing the last page completes the course
@@ -923,7 +956,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | Mark every page but one complete in the database, then POST progress for the last one. |
 | Expected | progressPct is 100 and completedAt is set, on the reply and on the enrolment. |
-| Latest result | Pass (167 ms) |
+| Latest result | Pass (94 ms) |
 | Automated in | tests/e2e/6-learning.test.mjs |
 
 ### API-LRN-11 My courses lists enrolments with progress and the page to continue from
@@ -934,7 +967,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | GET /learning/my-courses as an enrolled learner, and without a session. |
 | Expected | The course with its progress, pages completed out of total, and the last page opened; 401 without a session. |
-| Latest result | Pass (26 ms) |
+| Latest result | Pass (17 ms) |
 | Automated in | tests/e2e/6-learning.test.mjs |
 
 ### API-LRN-12 The player is served in the Qademy brand
@@ -945,7 +978,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | GET index.html, qademy-brand.css, the logo, favicon and watermark images and a brand font through /learn-player. |
 | Expected | index.html loads the brand fonts and qademy-brand.css after the package stylesheet and says Qademy, not Qademy.tech; the stylesheet maps the brand palette (teal-600 for the main colour, gray-900 for the player chrome) onto the default theme; the logo and favicon are the brand files and the watermark is built from the brand logo; the font is served; other paths under _brand/ return 404. |
-| Latest result | Pass (119 ms) |
+| Latest result | Pass (86 ms) |
 | Automated in | tests/e2e/6-learning.test.mjs |
 
 ## API-PAY: Checkout, payments and purchases (API)
@@ -958,7 +991,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | POST /payments/checkout without a session; for an unknown course; for a free course; with a malformed slug. |
 | Expected | 401 NOT_SIGNED_IN, 404 COURSE_NOT_FOUND, 400 FREE_COURSE and 400; no order is created. |
-| Latest result | Pass (1625 ms) |
+| Latest result | Pass (1194 ms) |
 | Automated in | tests/e2e/7-payments.test.mjs |
 
 ### API-PAY-02 Checkout creates one pending order at the course price, and reuses it while it is open
@@ -969,7 +1002,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | POST /payments/checkout { slug } for a paid course, twice. |
 | Expected | The same order both times: PENDING, one item for the course at its catalog price, the total equal to that price; the learner is not enrolled yet. |
-| Latest result | Pass (63 ms) |
+| Latest result | Pass (54 ms) |
 | Automated in | tests/e2e/7-payments.test.mjs |
 
 ### API-PAY-03 A failed payment does not enrol the learner, and they can try again
@@ -980,7 +1013,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | Complete the test checkout with outcome failed, then check out again. |
 | Expected | The order is FAILED with no receipt number; the learner is not enrolled; the next checkout is a new order. |
-| Latest result | Pass (38 ms) |
+| Latest result | Pass (35 ms) |
 | Automated in | tests/e2e/7-payments.test.mjs |
 
 ### API-PAY-04 A successful payment enrols the learner, numbers the receipt and emails it
@@ -991,7 +1024,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | Complete the test checkout with outcome paid; get the course state and content.js; read the inbox. |
 | Expected | The order is PAID with a receipt number like QAD-YYYYMMDD-XXXXXXXX; the learner is enrolled, the learner count went up by one, no page is locked, and a receipt email with the course, the amount and the receipt number arrives. |
-| Latest result | Pass (396 ms) |
+| Latest result | Pass (375 ms) |
 | Automated in | tests/e2e/7-payments.test.mjs |
 
 ### API-PAY-05 Confirming a paid order again changes nothing, and the course cannot be bought twice
@@ -1002,7 +1035,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | Complete the paid order again; check out the same course again. |
 | Expected | Still PAID with the same receipt number; one enrolment, the learner count and the receipt emails unchanged; checkout returns 409 ALREADY_ENROLLED. |
-| Latest result | Pass (1571 ms) |
+| Latest result | Pass (1565 ms) |
 | Automated in | tests/e2e/7-payments.test.mjs |
 
 ### API-PAY-06 Payments cannot be confirmed for someone else, without a valid signature, or by a forged webhook
@@ -1013,7 +1046,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | Another learner completes the first learner’s order; POST /payments/verify for a test-checkout order and with malformed values; POST the Razorpay webhook with no signature and with a wrong one. |
 | Expected | 404 ORDER_NOT_FOUND; 400 PAYMENT_NOT_VERIFIED and 400; the webhook is refused (400, or 503 when no webhook secret is set); no order changes and nobody is enrolled. |
-| Latest result | Pass (63 ms) |
+| Latest result | Pass (57 ms) |
 | Automated in | tests/e2e/7-payments.test.mjs |
 
 ### API-PAY-07 The purchase history lists the learner’s own orders, newest first
@@ -1024,7 +1057,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | GET /payments/orders as the learner, as another learner and without a session. |
 | Expected | The learner’s paid and failed orders with course, amount, status and receipt number, newest first; the other learner sees none of them; 401 without a session. |
-| Latest result | Pass (20 ms) |
+| Latest result | Pass (24 ms) |
 | Automated in | tests/e2e/7-payments.test.mjs |
 
 ### API-PAY-08 A paid course still cannot be joined through the free enrolment route
@@ -1035,7 +1068,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | POST /learning/enrollments { slug } for a paid course as a learner who has not bought it. |
 | Expected | 402 PAYMENT_REQUIRED, and no enrolment. |
-| Latest result | Pass (13 ms) |
+| Latest result | Pass (12 ms) |
 | Automated in | tests/e2e/7-payments.test.mjs |
 
 ### API-PAY-09 UPI apps, credit and debit cards and net banking are all accepted and recorded
@@ -1046,7 +1079,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | In the test checkout, pay for three courses with UPI (Google Pay), a debit card and net banking (HDFC Bank); first try paying with no method, an unknown method, an unknown UPI app, a card with no type and an unknown bank. |
 | Expected | The five bad payments are refused with 400 and leave the order pending; each good one is PAID, with its method and "UPI (Google Pay)", "Debit card" or "Net banking (HDFC Bank)" on the order and in the purchase history. |
-| Latest result | Pass (195 ms) |
+| Latest result | Pass (210 ms) |
 | Automated in | tests/e2e/7-payments.test.mjs |
 
 ## API-INS: Course builder and course review (API)
@@ -1059,7 +1092,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | Log in as a learner, an instructor and a content moderator; check the session flags; try POST /studio/drafts, POST /admin/categories and the review queue with each. |
 | Expected | canTeach only for the instructor and canReview only for the moderator; a learner or moderator cannot create drafts (403), an instructor cannot create categories or see the queue (403), and nobody else can read an unsubmitted draft (404). |
-| Latest result | Pass (2426 ms) |
+| Latest result | Pass (1334 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### API-INS-02 An instructor builds a course with reading, code, lab and quiz pages and its details
@@ -1070,7 +1103,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | POST /studio/drafts with a title; PUT /studio/drafts/:id with modules, lessons and pages of every kind, a price and the details; then PUT a malformed curriculum and a web address another course uses. |
 | Expected | The draft is created with an address from its title and saved whole; a malformed curriculum is refused (400) and a taken address is refused (409). |
-| Latest result | Pass (132 ms) |
+| Latest result | Pass (115 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### API-INS-03 A course is submitted whole for review and stays locked while it is reviewed
@@ -1081,7 +1114,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | Submit an unfinished draft; finish it and submit again; try to save it while in review; withdraw it and submit again. |
 | Expected | The unfinished draft is refused with the list of what is missing; the finished one is In review and in the moderators' queue; saving it is refused (409) until it is withdrawn. |
-| Latest result | Pass (212 ms) |
+| Latest result | Pass (124 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### API-INS-04 Moderators preview a submitted course in the player with every page open and raw HTML escaped
@@ -1092,7 +1125,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | GET /studio/drafts/:id/preview/index.html and content.js as the moderator and as a learner. |
 | Expected | The moderator gets the player with every page open and lesson HTML escaped; a learner gets 404; nothing is written to the published folder. |
-| Latest result | Pass (80 ms) |
+| Latest result | Pass (92 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### API-INS-05 A moderator adds a category and subcategory, then sends the course back with a reason
@@ -1103,7 +1136,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | POST /admin/categories for a category, a subcategory and a third level; reject with a short note, then with a real one; the instructor fixes the course and submits it again. |
 | Expected | Two levels are created and a third is refused (400); a note under 10 characters is refused; the course is Changes requested with the note, becomes a draft again when changed, and can be resubmitted. |
-| Latest result | Pass (160 ms) |
+| Latest result | Pass (143 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### API-INS-06 Approving publishes the course into its category's folder and the catalog, with paid pages locked
@@ -1114,7 +1147,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | Approve as the instructor (refused), into a top-level category (refused), then into the new subcategory; look in COURSES_DIR; GET the catalog course and the player content as a guest; read the audit log. |
 | Expected | The package is in COURSES_DIR/<category>/<subcategory>/<slug>/ with the player and content files; the course is in the catalog under its subcategory with a "Before you start" note; a guest gets the preview pages and the rest locked without their answers; the approval is in the audit log. |
-| Latest result | Pass (168 ms) |
+| Latest result | Pass (130 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### API-INS-07 Editing a published course makes a new draft; learners keep the approved version until it is approved
@@ -1125,7 +1158,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | POST /studio/courses/:slug/edit twice; change a page and try to change the address; check the player; submit and approve; check the player and the folder again. |
 | Expected | One new draft (opened again the second time) with the course's address unchanged; learners see the old page until approval and the new one after, with the same lecture rows. |
-| Latest result | Pass (266 ms) |
+| Latest result | Pass (161 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### API-INS-08 Course details are checked on every save: address, price, level, language, free pages and category
@@ -1134,9 +1167,9 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | --- | --- |
 | Requirements | FR-INS-005, FR-INS-010 |
 | Level / type | API / Negative |
-| Steps | PUT /studio/drafts/:id with an address with capitals, a price of -1 and one over ₹1,00,000, the level EXPERT, the code language RUBY, 51 free pages, 21 outcomes and a top-level category; then a free course (price 0). |
+| Steps | PUT /studio/drafts/:id with an address with capitals, a price of -1 and one over ₹1,00,000, the level EXPERT, the code language RUBY, -1 and 2.5 free pages, 21 outcomes and a top-level category; then a free course (price 0). |
 | Expected | Each bad value is refused (400) and the draft is unchanged; price 0 is saved, so the course is free. |
-| Latest result | Pass (121 ms) |
+| Latest result | Pass (64 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### API-INS-09 New drafts get a unique web address, and an empty title becomes "Untitled course"
@@ -1147,7 +1180,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | POST /studio/drafts twice with the same title, once with a blank title and once with a 121-character title. |
 | Expected | The second draft gets the address with "-2"; the blank title is saved as "Untitled course"; the long title is refused (400). |
-| Latest result | Pass (84 ms) |
+| Latest result | Pass (50 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### API-INS-10 Instructors delete their own drafts, but not a course in review, a published version or another person's draft
@@ -1158,7 +1191,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | DELETE /studio/drafts/:id for a draft in review, an approved version, a draft as the moderator, and the instructor's own draft; read it again. |
 | Expected | In review and approved are refused (409); the moderator is refused (403); the own draft is deleted and then not found (404). |
-| Latest result | Pass (163 ms) |
+| Latest result | Pass (109 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### API-INS-11 Submitting tells the reviewers, and sending back or approving tells the instructor
@@ -1169,7 +1202,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | After the submit, reject and approve of API-INS-03 to API-INS-06, read the notifications of the moderator and the instructor. |
 | Expected | The moderator has "waiting for review" linking to /admin/review/<draft>; the instructor has "needs changes" with the reviewer's note and "is published" linking to the course page. |
-| Latest result | Pass (9 ms) |
+| Latest result | Pass (10 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### API-INS-12 A course is reviewed once: reviewed, unsubmitted and unknown drafts cannot be decided again, and every decision is logged
@@ -1180,7 +1213,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | Approve and reject the approved draft; approve an unsubmitted draft and an unknown id; read the decided queue and the audit log. |
 | Expected | A reviewed draft is refused (409); unsubmitted and unknown drafts are not found (404); the decided queue lists the approved course; the rejection is in the audit log with its note. |
-| Latest result | Pass (104 ms) |
+| Latest result | Pass (147 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### API-INS-13 Nobody can approve their own course
@@ -1191,7 +1224,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | Give the moderator the instructor role for the test; as the moderator, build and submit a course, then approve and reject it. |
 | Expected | Both are refused (403, "Another reviewer must review your own course") and the course stays in review. |
-| Latest result | Pass (162 ms) |
+| Latest result | Pass (119 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### API-INS-14 Only the author of a published course can start editing it
@@ -1202,7 +1235,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Negative |
 | Steps | POST /studio/courses/:slug/edit for an imported course of another instructor, an unknown address, a malformed address, and as a learner. |
 | Expected | Another instructor's course, an unknown and a malformed address are not found (404); a learner is refused (403). |
-| Latest result | Pass (37 ms) |
+| Latest result | Pass (39 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### API-INS-15 Draft previews are private, never cached, and cannot read files outside the preview
@@ -1213,7 +1246,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Security |
 | Steps | GET the preview of a new draft as its author, as a guest and as the moderator; check its headers; ask for ../ paths. |
 | Expected | The author gets the player with no-store and noindex headers; a guest is refused (401) and the moderator gets 404 before it is submitted; ../ paths are refused. |
-| Latest result | Pass (99 ms) |
+| Latest result | Pass (78 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### API-INS-16 An approved change can move the course to another subcategory and make it free
@@ -1224,7 +1257,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | Start another edit of the published course, set the price to 0 and submit; the moderator adds a second subcategory and approves the change into it; check the folders, the catalog and the audit log. |
 | Expected | The course moves to <category>/<new subcategory>/<slug>/ and the old folder is removed; the catalog shows it free in the new subcategory; the audit log has an approve-update with the old and new folders. |
-| Latest result | Pass (248 ms) |
+| Latest result | Pass (136 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### API-INS-17 The instructor's list shows each course once, newest version first, and the builder offers the two-level categories
@@ -1235,8 +1268,85 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | API / Positive |
 | Steps | GET /studio/drafts as the instructor and the moderator; GET /studio/categories. |
 | Expected | The instructor sees the published course once, as its newest version, with status, page count and category; nothing of anyone else's; the moderator is refused (403); the categories list Programming languages with its subcategories and the test category with its two. |
-| Latest result | Pass (35 ms) |
+| Latest result | Pass (86 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
+
+### API-INS-18 An admin or moderator assigns an imported course to an instructor, who then sees it in My courses
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ADM-003, FR-ADM-011, FR-ADM-012 |
+| Level / type | API / Security |
+| Steps | GET /admin/courses and /admin/instructors as the instructor, the learner and the moderator; the instructor tries to edit the course; assign it to the learner, to a course that does not exist, then to the instructor; read the audit log, the notifications and GET /studio/courses. |
+| Expected | Only the moderator can list (403 otherwise); the instructor can't edit a course that isn't theirs (404); a non-instructor (400) and an unknown course (404) are refused; after assigning, the course lists the instructor, the change is in the audit log with before and after, the instructor is notified and sees the course as not changed in the builder yet. |
+| Latest result | Pass (158 ms) |
+| Automated in | tests/e2e/9-course-builder.test.mjs |
+
+### API-INS-19 An imported course opens in the builder as it is: same ids, its HTML, its player settings and its own player files
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-INS-009 |
+| Level / type | API / Positive |
+| Steps | POST /studio/courses/:slug/edit twice for a hand-made package; read the draft; open its preview content and a file only that package has; change a page with an event handler and a script in it. |
+| Expected | One draft (the same one the second time) with the course's details, category, free pages and code language; modules and pages keep their ids; pages and quiz questions keep their HTML; hints, input, extra files, gaps and course-wide values are kept; the preview uses the package's own player files and serves sanitized HTML; the change saves. |
+| Latest result | Pass (118 ms) |
+| Automated in | tests/e2e/9-course-builder.test.mjs |
+
+### API-INS-20 Approving a change to an imported course rewrites it in place, archives the hand-made original and keeps learners' lectures
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-INS-009, FR-ADM-004 |
+| Level / type | API / Positive |
+| Steps | Submit the imported course; approve it into its own subcategory; read the package folder, the archive, the course row and its lectures; edit the course again. |
+| Expected | The course stays in its folder, now written by the builder with its own player files, settings and ids, and the change without the event handler or script; stray "<" in C++ code is shown as text; the original is in the archive; the lectures are the same rows; the catalog position and instructor are kept; a new edit starts from the approved version. |
+| Latest result | Pass (98 ms) |
+| Automated in | tests/e2e/9-course-builder.test.mjs |
+
+### API-INS-21 The review page groups courses: under review, awaiting review, awaiting the instructor, published
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ADM-004, FR-INS-006 |
+| Level / type | API / Positive |
+| Steps | Propose a new subcategory in a draft, then choose an existing one; submit it; open it as the author and as a moderator; send it back; change it (free preview pages: -1 and more than All are refused, 75 and All are kept); submit it again; approve it. Read the review board after each step. |
+| Expected | The proposal is saved (tidied) and dropped once a subcategory is chosen; the course moves awaiting → under review (with the moderator's name; the author can't start it; the first reviewer keeps it) → awaiting the instructor (also while being changed) → awaiting (review start cleared) → published, once, with every page a free preview; learners can't read the board. |
+| Latest result | Pass (669 ms) |
+| Automated in | tests/e2e/9-course-builder.test.mjs |
+
+### API-INS-22 A course needs at least one page to be submitted and to be published
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-INS-021, FR-ADM-004 |
+| Level / type | API / Negative |
+| Steps | Submit and approve a course of one quiz page. Save a course with no pages and submit it. Give it one page, submit it, take its pages away while it waits for review, and approve it. |
+| Expected | The one-page course is submitted and published. The course with no pages is not submitted ("A course needs at least one page."). Approving it without pages is refused (400, TOO_FEW_PAGES): nothing is published and it stays in review. |
+| Latest result | Pass (224 ms) |
+| Automated in | tests/e2e/9-course-builder.test.mjs |
+
+### API-INS-23 An approved quiz is published with every question kind, no time limit, rich explanations and code in any language
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-INS-007, FR-LRN-007, FR-ADM-004 |
+| Level / type | API / Positive |
+| Steps | Build a quiz with no time limit and four questions: multiple choice with two right answers, a blank filled by picking a choice, a blank in Python code filled by typing (two accepted answers, letter case must match), and multiple choice showing Rust code, with explanations holding code, output and a tip box. Read the draft preview package, then submit it, approve it into a new category and read the published files. |
+| Expected | The quiz has no minutes; multiple choice keeps both answers; the picked blank has the player's gap and one answer; the typed blank has the gap inside the code, its trimmed accepted answers, matchCase and no choices; the Rust code keeps class language-rust; explanations are HTML with styled code, output and the tip box; the package loads the code runner (js/try-it.js) after the player; the published files match. |
+| Latest result | Pass (1334 ms) |
+| Automated in | tests/e2e/10-quiz-authoring.test.mjs |
+
+### API-INS-24 A hand-made quiz with typed blanks and no time limit opens in the builder as it was
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-INS-009, FR-LRN-007 |
+| Level / type | API / Positive |
+| Steps | Make a hand-made course package whose quiz has no minutes, a picked blank and a typed blank (accepted answers with spaces, matchCase); assign it to the instructor and open it in the builder. |
+| Expected | The quiz has no time limit (0 minutes); the picked blank is a "pick a choice" blank; the typed blank is a "type the answer" blank with its accepted answers, letter case rule and explanation. |
+| Latest result | Pass (83 ms) |
+| Automated in | tests/e2e/10-quiz-authoring.test.mjs |
 
 ## WEB: Web pages (server-rendered)
 
@@ -1248,7 +1358,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Positive |
 | Steps | GET / and read the HTML. |
 | Expected | 200; the hero heading, "Trending courses" and "Popular skills" sections are in the HTML. |
-| Latest result | Pass (904 ms) |
+| Latest result | Pass (989 ms) |
 | Automated in | tests/e2e/4-web-pages.test.mjs |
 
 ### WEB-02 The header offers Log in and Sign up to visitors, and an account menu once signed in
@@ -1259,7 +1369,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Positive |
 | Steps | GET / without a cookie, then with a session cookie. |
 | Expected | Visitors see links to /login and /signup; a signed-in person sees their initials and name, and no Log in link. |
-| Latest result | Pass (270 ms) |
+| Latest result | Pass (313 ms) |
 | Automated in | tests/e2e/4-web-pages.test.mjs |
 
 ### WEB-03 The sign-up, log-in and forgot-password pages render their forms
@@ -1270,7 +1380,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Positive |
 | Steps | GET /signup, /login and /forgot-password. |
 | Expected | 200 each, with the page heading and an email field. |
-| Latest result | Pass (346 ms) |
+| Latest result | Pass (172 ms) |
 | Automated in | tests/e2e/4-web-pages.test.mjs |
 
 ### WEB-04 The reset page does not leak the link to other sites
@@ -1281,7 +1391,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Security |
 | Steps | GET /reset-password?token=… and read the head. |
 | Expected | 200 with <meta name="referrer" content="no-referrer">. |
-| Latest result | Pass (109 ms) |
+| Latest result | Pass (47 ms) |
 | Automated in | tests/e2e/4-web-pages.test.mjs |
 
 ### WEB-05 My learning sends visitors to log in first
@@ -1292,7 +1402,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Negative |
 | Steps | GET /my-learning without a cookie. |
 | Expected | 307 to /login?next=/my-learning. |
-| Latest result | Pass (95 ms) |
+| Latest result | Pass (123 ms) |
 | Automated in | tests/e2e/4-web-pages.test.mjs |
 
 ### WEB-06 My learning greets a signed-in learner
@@ -1303,7 +1413,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Positive |
 | Steps | GET /my-learning with a session cookie for a new account; enrol it in a free course; GET /my-learning again. |
 | Expected | 200 with "Welcome, <first name>" (not "Welcome back") before enrolling, and "Welcome back, <first name>" after. |
-| Latest result | Pass (391 ms) |
+| Latest result | Pass (296 ms) |
 | Automated in | tests/e2e/4-web-pages.test.mjs |
 
 ### WEB-07 Signed-in people skip the log-in and sign-up pages
@@ -1314,7 +1424,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Positive |
 | Steps | GET /login and /signup with a session cookie. |
 | Expected | Each redirects to /my-learning. |
-| Latest result | Pass (254 ms) |
+| Latest result | Pass (146 ms) |
 | Automated in | tests/e2e/4-web-pages.test.mjs |
 
 ### WEB-08 Pages declare their language and title, and form fields have labels
@@ -1325,7 +1435,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Positive |
 | Steps | GET /, /login, /signup and /forgot-password; check <html lang>, <title>, and that each visible input has a name for screen readers (a <label for>, a wrapping <label>, aria-label or aria-labelledby). |
 | Expected | lang="en", a non-empty title, and a name for every visible input. |
-| Latest result | Pass (525 ms) |
+| Latest result | Pass (336 ms) |
 | Automated in | tests/e2e/4-web-pages.test.mjs |
 
 ### WEB-09 The catalog page lists every published course and its subcategory filter narrows the list
@@ -1336,7 +1446,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Positive |
 | Steps | GET /courses and /courses?category=programming-languages&sub=c. |
 | Expected | /courses links to every published course and shows the course count; the C page is titled "C courses" and links only to C courses. |
-| Latest result | Pass (345 ms) |
+| Latest result | Pass (422 ms) |
 | Automated in | tests/e2e/5-catalog.test.mjs |
 
 ### WEB-10 A course page shows the FR-DSC-004 content and no made-up ratings
@@ -1347,7 +1457,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Positive |
 | Steps | GET /courses/<slug> for a course with no ratings. |
 | Expected | The title (also in <title>), subtitle, What you’ll learn, every module in Course content, Requirements, Instructor, the price, "Last updated", and "No ratings yet" instead of stars. |
-| Latest result | Pass (1570 ms) |
+| Latest result | Pass (428 ms) |
 | Automated in | tests/e2e/5-catalog.test.mjs |
 
 ### WEB-11 An unknown course address shows the not-found page
@@ -1358,7 +1468,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Negative |
 | Steps | GET /courses/no-such-course. |
 | Expected | 404. |
-| Latest result | Pass (208 ms) |
+| Latest result | Pass (100 ms) |
 | Automated in | tests/e2e/5-catalog.test.mjs |
 
 ### WEB-12 A search from the header shows its results, or a clear empty state
@@ -1369,8 +1479,30 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Positive |
 | Steps | GET /courses?q=testing and /courses?q=zzzz-no-match. |
 | Expected | The first is headed with the search and links to both Python for Testing courses; the second says no courses match and links back to all courses. |
-| Latest result | Pass (487 ms) |
+| Latest result | Pass (285 ms) |
 | Automated in | tests/e2e/5-catalog.test.mjs |
+
+### WEB-23 A skill link in the footer shows that topic's courses, or "Coming soon" when there are none yet
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-DSC-009, FR-DSC-002 |
+| Level / type | Web / Positive |
+| Steps | Read the home page's "Explore top skills and certifications" links; open /courses?topic=Cloud engineer and /courses?topic=Python; ask the catalog for the topics Java, JavaScript and Data analytics, and for a 101-character topic. |
+| Expected | The links ask for their topic; Cloud engineer shows "Coming soon" with a link to all courses and no course; Python lists every Python course; Java finds no JavaScript course; JavaScript finds courses; Data analytics finds only titles with those words; the long topic is refused (400). |
+| Latest result | Pass (565 ms) |
+| Automated in | tests/e2e/5-catalog.test.mjs |
+
+### WEB-24 A course published into a new category appears in the Explore menu straight away
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-DSC-001, FR-ADM-002 |
+| Level / type | Web / Positive |
+| Steps | Publish a course into a new category and subcategory (API-INS-23); open the home page, then the new category's course list. |
+| Expected | The Explore menu lists the new category, linking to /courses?category=tb-qa-topic, without a rebuild; its course list offers the new subcategory and lists the course. |
+| Latest result | Pass (198 ms) |
+| Automated in | tests/e2e/10-quiz-authoring.test.mjs |
 
 ### WEB-13 A course page offers the right action to guests, and links its preview pages
 
@@ -1380,7 +1512,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Positive |
 | Steps | GET a free and a paid course page without a session. |
 | Expected | Free: "Log in to enrol for free" with ?next back to the course; paid: "Log in to buy for ₹…" with ?next back to the course; both: "Preview the course" and Preview links to /learn/<slug>?page=<id> for the 5 preview pages. |
-| Latest result | Pass (1189 ms) |
+| Latest result | Pass (733 ms) |
 | Automated in | tests/e2e/6-learning.test.mjs |
 
 ### WEB-14 An enrolled learner sees Continue on the course page and the course in My learning
@@ -1391,7 +1523,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Positive |
 | Steps | Enrol a test account, open a page, then GET the course page and /my-learning with its session. |
 | Expected | The course page shows the progress and "Continue learning"; My learning lists the course with its progress and a Continue link to /learn/<slug>?page=<last page>. |
-| Latest result | Pass (828 ms) |
+| Latest result | Pass (569 ms) |
 | Automated in | tests/e2e/6-learning.test.mjs |
 
 ### WEB-15 The learn page frames the course player and opens the page asked for
@@ -1402,7 +1534,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Positive |
 | Steps | GET /learn/<slug>, /learn/<slug>?page=<id>, /learn/<slug>?page=<bad id> and /learn/no-such-course. |
 | Expected | A frame with src /learn-player/<slug>/index.html (with #<id> when a valid page is asked for, none for a bad one) under a bar with the course title; 404 for the unknown course. |
-| Latest result | Pass (1680 ms) |
+| Latest result | Pass (282 ms) |
 | Automated in | tests/e2e/6-learning.test.mjs |
 
 ### WEB-16 Log-in and sign-up keep a same-site ?next= and ignore other sites
@@ -1413,7 +1545,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Security |
 | Steps | GET /login?next=/courses/c-essentials-1, /signup?next=/courses/c-essentials-1 and /login?next=//evil.example. |
 | Expected | The link to the other page carries the same next; a next that leads to another site is dropped. |
-| Latest result | Pass (268 ms) |
+| Latest result | Pass (188 ms) |
 | Automated in | tests/e2e/6-learning.test.mjs |
 
 ### WEB-17 A paid course page offers Buy to learners and Log in to buy to guests
@@ -1424,7 +1556,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Positive |
 | Steps | GET a paid course page without a session and as a signed-in learner. |
 | Expected | Guest: "Log in to buy for ₹750" linking to log-in with ?next back to the course; learner: an enabled "Buy for ₹750" button; both say how payment works. |
-| Latest result | Pass (985 ms) |
+| Latest result | Pass (1243 ms) |
 | Automated in | tests/e2e/7-payments.test.mjs |
 
 ### WEB-18 Purchases lists a bought course with its receipt number, and needs a session
@@ -1435,7 +1567,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Positive |
 | Steps | GET /purchases as the learner who bought a course, and without a session. |
 | Expected | The course, ₹750, how it was paid (UPI (PhonePe)), its receipt number and Paid; without a session, a redirect to /login?next=/purchases. |
-| Latest result | Pass (202 ms) |
+| Latest result | Pass (218 ms) |
 | Automated in | tests/e2e/7-payments.test.mjs |
 
 ### WEB-19 The instructor dashboard lists an instructor's courses and explains teaching to other learners
@@ -1446,7 +1578,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Positive |
 | Steps | Open /instructor as the instructor and as a learner. |
 | Expected | The instructor sees "My courses" with the test course, its status and its category; the learner sees "Teach on Qademy" and that their account is not an instructor account. |
-| Latest result | Pass (434 ms) |
+| Latest result | Pass (330 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### WEB-20 The course builder opens only for the course's author
@@ -1457,7 +1589,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Security |
 | Steps | Open /instructor/courses/<draft> as the author, a learner, a guest, and for an unknown id. |
 | Expected | The author gets the builder (200) with the course title; a learner is sent to /instructor; a guest to log in and back; an unknown id is not found (404). |
-| Latest result | Pass (818 ms) |
+| Latest result | Pass (462 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ### WEB-21 The review queue is only for reviewers, and shows the courses waiting and decided
@@ -1468,7 +1600,18 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Web / Security |
 | Steps | Open /admin/review as the moderator and the instructor; open /admin/review/<draft> for an unsubmitted draft. |
 | Expected | The moderator sees "Course review" with the decided test course; the instructor is sent to /admin; an unsubmitted draft is not found (404). |
-| Latest result | Pass (735 ms) |
+| Latest result | Pass (437 ms) |
+| Automated in | tests/e2e/9-course-builder.test.mjs |
+
+### WEB-22 Courses and instructors is only for reviewers; an assigned course shows in My courses
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ADM-003, FR-ADM-011 |
+| Level / type | Web / Security |
+| Steps | Open /admin/courses as the moderator, the instructor and a guest; open /instructor as the instructor after the course was assigned. |
+| Expected | The moderator sees "Courses and instructors" with the test course; the instructor is sent to /admin and a guest to the login page; My courses shows its groups in order (Building under progress, Awaiting moderator’s response, Moderator waiting for my response, Published), with the course under Published with Edit course. |
+| Latest result | Pass (387 ms) |
 | Automated in | tests/e2e/9-course-builder.test.mjs |
 
 ## UI: Browser journeys in Chrome (with screenshots)
@@ -1481,7 +1624,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Browser / Positive |
 | Steps | Open / as a visitor; hover Explore; scroll the whole page; click Explore; click the Qademy logo. |
 | Expected | The home page shows the header (search, Log in, Sign up), hero and course sections; Explore opens the category menu and then the catalog; the logo returns home. |
-| Latest result | Pass (5414 ms) |
+| Latest result | Pass (5643 ms) |
 | Automated in | tests/e2e/8-browser-journeys.test.mjs |
 | Addresses visited | `/` → `/courses` → `/` |
 | Evidence | 5 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-01-a-visitor-finds-their-way-around-from-the-home-page) |
@@ -1494,7 +1637,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Browser / Positive |
 | Steps | Open /courses; choose the Python subcategory; add the Beginner level; change the sort order. |
 | Expected | All imported courses are listed with a count; each filter narrows the count and is kept in the address; the heading names the subcategory. |
-| Latest result | Pass (3718 ms) |
+| Latest result | Pass (3832 ms) |
 | Automated in | tests/e2e/8-browser-journeys.test.mjs |
 | Addresses visited | `/courses` → `/courses?category=programming-languages&sub=python` → `/courses?category=programming-languages&sub=python&level=BEGINNER` → `/courses?category=programming-languages&sub=python&level=BEGINNER&sort=newest` |
 | Evidence | 4 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-02-the-catalog-lists-the-courses-and-topic-level-and-sort-narrow-and-order-the-list) |
@@ -1507,7 +1650,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Browser / Positive |
 | Steps | From /courses?sub=python open Python Essentials 1; read the whole page; open /courses/no-such-course. |
 | Expected | Title, subtitle, ₹750, "Log in to buy for ₹750", what the course includes and the syllabus, with no made-up ratings; the unknown address shows the not-found page. |
-| Latest result | Pass (4574 ms) |
+| Latest result | Pass (4414 ms) |
 | Automated in | tests/e2e/8-browser-journeys.test.mjs |
 | Addresses visited | `/courses?sub=python` → `/courses/python-essentials-1` → `/courses/no-such-course` |
 | Evidence | 3 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-03-a-course-page-shows-what-the-course-is-and-costs-and-an-unknown-course-is-not-found) |
@@ -1520,7 +1663,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Browser / Positive |
 | Steps | On / type "python" in the header search and press Enter; then search for "zzqxv". |
 | Expected | /courses?q=python lists Python Essentials 1; the second search shows "No courses match". |
-| Latest result | Pass (5208 ms) |
+| Latest result | Pass (4785 ms) |
 | Automated in | tests/e2e/8-browser-journeys.test.mjs |
 | Addresses visited | `/` → `/courses?q=python` → `/courses?q=zzqxv` |
 | Evidence | 3 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-04-searching-from-the-header-lists-matching-courses-or-says-that-none-match) |
@@ -1533,7 +1676,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Browser / Positive |
 | Steps | On /courses/python-essentials-1 click Preview the course; go to the next page; open a page that is not a free preview. |
 | Expected | The player opens marked Preview, free pages open in full, and the other page is replaced by "Buy the course (₹750) to open all … pages". |
-| Latest result | Pass (8526 ms) |
+| Latest result | Pass (7280 ms) |
 | Automated in | tests/e2e/8-browser-journeys.test.mjs |
 | Addresses visited | `/courses/python-essentials-1` → `/learn/python-essentials-1` → `/learn/python-essentials-1?page=p1-welcome` → `/learn/python-essentials-1?page=p1-m1-intro` → `/learn/python-essentials-1?page=p1-m1-interpreter` |
 | Evidence | 3 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-05-a-visitor-previews-a-paid-course-in-the-player-and-other-pages-are-locked) |
@@ -1546,7 +1689,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Browser / Positive |
 | Steps | On /signup: enter an email and a weak password, then a valid one; enter a wrong code, then the code from the email (Mailpit); enter name and country; create the account without and then with the Terms accepted. |
 | Expected | The weak password, wrong code and missing Terms are refused with a message; the right details create the account and open My learning, which says "Welcome, Browser." |
-| Latest result | Pass (7751 ms) |
+| Latest result | Pass (7241 ms) |
 | Automated in | tests/e2e/8-browser-journeys.test.mjs |
 | Addresses visited | `/signup` → `/my-learning` |
 | Evidence | 9 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-06-a-visitor-signs-up-through-the-four-steps-and-bad-input-is-refused-at-each-step) |
@@ -1559,7 +1702,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Browser / Positive |
 | Steps | On /login enter the email, a wrong password, then the right one; open the account menu; log out; open /my-learning. |
 | Expected | The wrong password is refused; the right one opens My learning; the account menu shows Log out; after logging out the header offers Log in and /my-learning sends the visitor to log in. |
-| Latest result | Pass (7875 ms) |
+| Latest result | Pass (7065 ms) |
 | Automated in | tests/e2e/8-browser-journeys.test.mjs |
 | Addresses visited | `/login` → `/my-learning` → `/` → `/login?next=/my-learning` |
 | Evidence | 7 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-07-a-learner-logs-in-a-wrong-password-is-refused-and-logging-out-ends-the-session) |
@@ -1572,9 +1715,9 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Browser / Positive |
 | Steps | From /login follow "Forgot password?", send the link, open it from the email (Mailpit), try the current password, save a new one, and log in with it. |
 | Expected | "Check your email"; the current password is refused as recently used; the new one is saved ("Your password has been changed") and logs in. |
-| Latest result | Pass (6936 ms) |
+| Latest result | Pass (6082 ms) |
 | Automated in | tests/e2e/8-browser-journeys.test.mjs |
-| Addresses visited | `/login` → `/forgot-password` → `/reset-password?token=AffuvaT8GqUqHf0BDDVBP10u5T4TxUJy1qHBwQxhldg` → `/login` → `/my-learning` |
+| Addresses visited | `/login` → `/forgot-password` → `/reset-password?token=aFrRGlzIlcuxZlc1UKpXGFc7FuJFQplPXtvaKfFhLIg` → `/login` → `/my-learning` |
 | Evidence | 6 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-08-a-learner-resets-a-forgotten-password-from-the-emailed-link-and-a-recent-password-is-refused) |
 
 ### UI-09 Account pages send visitors to log in and bring them back afterwards
@@ -1585,7 +1728,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Browser / Positive |
 | Steps | Open /purchases as a visitor and log in; open /my-learning; open /login while signed in. |
 | Expected | Log in returns to /purchases (empty for a new account); My learning says "Welcome" with no courses; the log-in page is skipped when signed in. |
-| Latest result | Pass (6333 ms) |
+| Latest result | Pass (5773 ms) |
 | Automated in | tests/e2e/8-browser-journeys.test.mjs |
 | Addresses visited | `/login?next=/purchases` → `/purchases` → `/my-learning` |
 | Evidence | 4 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-09-account-pages-send-visitors-to-log-in-and-bring-them-back-afterwards) |
@@ -1598,7 +1741,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Browser / Positive |
 | Steps | Signed in, on /courses/c-essentials-1 (made free for the test) click Enrol for free; read four more pages; reload; open My learning and click Continue; reopen the course page. |
 | Expected | The player opens, progress rises above 0% and the page stays in the address after a reload; My learning says "Welcome back" and lists the course with its progress; Continue opens the last page read; the course page says Continue learning. |
-| Latest result | Pass (19823 ms) |
+| Latest result | Pass (18600 ms) |
 | Automated in | tests/e2e/8-browser-journeys.test.mjs |
 | Addresses visited | `/courses/c-essentials-1` → `/learn/c-essentials-1` → `/learn/c-essentials-1?page=c1-welcome` → `/learn/c-essentials-1?page=c1-m1-languages` → `/learn/c-essentials-1?page=c1-m1-compile` → `/learn/c-essentials-1?page=c1-m1-first` → `/learn/c-essentials-1?page=c1-m1-errors` → `/my-learning` → `/learn/c-essentials-1?page=c1-m1-errors` → `/courses/c-essentials-1` |
 | Evidence | 7 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-10-a-learner-enrols-in-a-free-course-reads-pages-and-continues-where-they-stopped) |
@@ -1611,7 +1754,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Browser / Positive |
 | Steps | As the learner from UI-10, open the Module 1 Quiz of C Essentials 1, start it, answer every question and submit; open the quiz again. |
 | Expected | The quiz shows its questions, time limit and pass mark; after submitting a score is shown and saved, and the quiz page then shows a best score. |
-| Latest result | Pass (12132 ms) |
+| Latest result | Pass (11355 ms) |
 | Automated in | tests/e2e/8-browser-journeys.test.mjs |
 | Addresses visited | `/learn/c-essentials-1?page=c1-m1-quiz` |
 | Evidence | 5 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-11-a-learner-takes-a-quiz-in-the-player-and-the-score-is-kept) |
@@ -1624,7 +1767,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Browser / Positive |
 | Steps | Log in; on /courses/python-essentials-1 click Buy for ₹750; simulate a failed payment; buy again with UPI (PhonePe) and pay; open the course page, /purchases and /my-learning. |
 | Expected | The failed payment shows "did not go through" and enrols nothing; the paid one opens the course (no Preview); the course page says enrolled; Purchases lists the paid order (UPI (PhonePe), receipt) and the failed one. |
-| Latest result | Pass (11629 ms) |
+| Latest result | Pass (11323 ms) |
 | Automated in | tests/e2e/8-browser-journeys.test.mjs |
 | Addresses visited | `/login` → `/my-learning` → `/courses/python-essentials-1` → `/learn/python-essentials-1` → `/learn/python-essentials-1?page=p1-welcome` → `/courses/python-essentials-1` → `/purchases` → `/my-learning` |
 | Evidence | 8 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-12-a-learner-buys-a-course-in-the-test-checkout-after-a-failed-attempt-and-finds-it-in-purchases) |
@@ -1637,7 +1780,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Browser / Positive |
 | Steps | Signed in, open the checkout for C++ Essentials 1 (₹500); choose card, then net banking; cancel; buy again with net banking (HDFC Bank); open /purchases. |
 | Expected | Card types and at least three banks are offered; Cancel closes the checkout without buying; net banking pays and opens the course; Purchases shows "Net banking (HDFC Bank)". |
-| Latest result | Pass (6512 ms) |
+| Latest result | Pass (6581 ms) |
 | Automated in | tests/e2e/8-browser-journeys.test.mjs |
 | Addresses visited | `/courses/cpp-essentials-1` → `/learn/cpp-essentials-1` → `/learn/cpp-essentials-1?page=cpp1-welcome` → `/purchases` |
 | Evidence | 5 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-13-the-test-checkout-offers-card-types-and-banks-can-be-cancelled-and-pays-by-net-banking) |
@@ -1650,7 +1793,7 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Browser / Positive |
 | Steps | Click the cart in the header; as a guest open /instructor and /admin; open /certificates/QDM-TEST. |
 | Expected | The cart says multi-course checkout is coming soon; /instructor and /admin send a guest to the log-in page and back afterwards; the certificate page loads with its heading and a "To build" note (FR-CRT is not built yet). |
-| Latest result | Pass (7173 ms) |
+| Latest result | Pass (6505 ms) |
 | Automated in | tests/e2e/8-browser-journeys.test.mjs |
 | Addresses visited | `/` → `/cart` → `/login?next=/instructor` → `/login?next=/admin` → `/certificates/QDM-TEST` |
 | Evidence | 4 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-14-the-cart-explains-that-buying-several-courses-at-once-is-coming-staff-pages-ask-a-guest-to-log-in-and-unbuilt-pages-show-a-holding-page) |
@@ -1663,7 +1806,85 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Level / type | Browser / Positive |
 | Steps | In a 360 x 760 window open /, /courses, /courses/python-essentials-1, /login and /signup. |
 | Expected | Each page is no wider than the screen. |
-| Latest result | Pass (7350 ms) |
+| Latest result | Pass (7786 ms) |
 | Automated in | tests/e2e/8-browser-journeys.test.mjs |
 | Addresses visited | `/` → `/courses` → `/courses/python-essentials-1` → `/login` → `/signup` |
 | Evidence | 5 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-15-the-main-pages-fit-a-360-px-phone-screen-without-sideways-scrolling) |
+
+### UI-16 An instructor composes quiz questions: kinds, code in any language, a blank in the code, accepted answers, no time limit and an explanation with examples
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-INS-007 |
+| Level / type | Browser / Positive |
+| Steps | As the instructor open a quiz in the builder: tick No limit; make question 1 a typed blank; use Code ▾ › Other… to add Rust code with ___ in it; give an accepted answer and tick Letter case must match; open the Explanation with + and add a code example with Code ▾. |
+| Expected | The preview shows the Rust code with the blank; the explanation opens into the lesson editor with its preview; the draft is saved with a typed blank, the rust code block, the accepted answer, matchCase, 0 minutes and the explanation's code. |
+| Latest result | Pass (5257 ms) |
+| Automated in | tests/e2e/10-quiz-authoring.test.mjs |
+| Addresses visited | `/instructor/courses/cmxis0ylj006pj4qagx9dyt6f` |
+| Evidence | 4 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-16-an-instructor-composes-quiz-questions-kinds-code-in-any-language-a-blank-in-the-code-accepted-answers-no-time-limit-and-an-explanation-with-examples) |
+
+### UI-17 A learner takes a quiz with every question kind and no time limit, then reviews the answers and runs the examples
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-LRN-007, FR-LRN-014, FR-LRN-006 |
+| Level / type | Browser / Positive |
+| Steps | Preview a course whose lesson has JSON, JavaScript and C examples and whose quiz has no time limit and four kinds of question. In the lesson, check a JSON part and run the JavaScript example; take the quiz (picking the blank, typing "Input" where the case must match); submit; review each answer: run the JavaScript example, check the broken JSON and use the data in JavaScript, open Try it yourself, and run an endless loop. |
+| Expected | The lesson examples have Run and Check buttons (the JSON part is valid inside { }, the JavaScript prints its result, C says it runs in C and C++ courses only); the quiz says No time limit and shows no Run buttons while it is taken; the picked and typed answers fill the blanks; the score is 3 of 4 (Input is wrong); the review shows each explanation under Why:, runs the JavaScript, locates the JSON mistake (line and column), runs JavaScript on the data, offers Try it yourself in Python, and stops the endless loop after 10 seconds. |
+| Latest result | Pass (16405 ms) |
+| Automated in | tests/e2e/10-quiz-authoring.test.mjs |
+| Addresses visited | `/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview` → `/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q` |
+| Evidence | 11 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-17-a-learner-takes-a-quiz-with-every-question-kind-and-no-time-limit-then-reviews-the-answers-and-runs-the-examples) |
+
+### UI-18 In a C course a learner runs a C example from a quiz explanation, giving it input
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-LRN-014 |
+| Level / type | Browser / Positive |
+| Steps | Preview a C course whose quiz explanation has a program that reads a number with scanf; take the quiz, review it, open the example, type 7 as input and run it; then break the code and run it again. |
+| Expected | The example waits for input instead of running; with 7 it prints "7 squared is 49"; the broken code shows a compile error with its line and column. |
+| Latest result | Pass (3068 ms) |
+| Automated in | tests/e2e/10-quiz-authoring.test.mjs |
+| Addresses visited | `/instructor/courses/cmxis1f3v006rj4qa7nos1hfp/preview` |
+| Evidence | 3 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-18-in-a-c-course-a-learner-runs-a-c-example-from-a-quiz-explanation-giving-it-input) |
+
+### UI-19 A moderator finds courses in ordered groups that open and close, and cannot approve a course with no pages
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ADM-004, FR-INS-021, FR-ADM-011 |
+| Level / type | Browser / Negative |
+| Steps | As the moderator open Course review; collapse and expand all groups; open a submitted course whose pages were taken away while it waited. |
+| Expected | The groups are Review under progress, Awaiting review, Awaiting instructor's response and Published courses, in that order; Collapse all closes them and Expand all opens them; the course's panel says "A course needs at least one page." and Approve and publish is disabled. |
+| Latest result | Pass (4585 ms) |
+| Automated in | tests/e2e/10-quiz-authoring.test.mjs |
+| Addresses visited | `/admin/review` → `/admin/review/cmxis1hgn006sj4qad6174laj` |
+| Evidence | 4 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-19-a-moderator-finds-courses-in-ordered-groups-that-open-and-close-and-cannot-approve-a-course-with-no-pages) |
+
+### UI-20 An instructor's courses are grouped in order, and each group opens and closes with + and −
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-INS-006 |
+| Level / type | Browser / Positive |
+| Steps | As the instructor open My courses with a course being built and a course waiting for review; close and open a group with its − and + signs. |
+| Expected | The groups are Building under progress, Awaiting moderator's response, Moderator waiting for my response and Published, in that order; the courses are in their groups; − closes a group and + opens it. |
+| Latest result | Pass (2740 ms) |
+| Automated in | tests/e2e/10-quiz-authoring.test.mjs |
+| Addresses visited | `/instructor` |
+| Evidence | 3 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-20-an-instructors-courses-are-grouped-in-order-and-each-group-opens-and-closes-with--and-) |
+
+### UI-21 A visitor clicks a skill in the footer: a topic with no courses says Coming soon, a topic with courses lists them
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-DSC-009, FR-DSC-002 |
+| Level / type | Browser / Positive |
+| Steps | On the home page click Cloud engineer under Explore top skills and certifications; go back and click Python. |
+| Expected | Cloud engineer opens "Cloud engineer courses" with a Coming soon badge and a link to all courses; Python lists the Python courses. |
+| Latest result | Pass (4280 ms) |
+| Automated in | tests/e2e/10-quiz-authoring.test.mjs |
+| Addresses visited | `/` → `/courses?topic=Cloud%20engineer` → `/` → `/courses?topic=Python` |
+| Evidence | 2 steps, each with a screenshot: [Test_Report.md](Test_Report.md#ui-21-a-visitor-clicks-a-skill-in-the-footer-a-topic-with-no-courses-says-coming-soon-a-topic-with-courses-lists-them) |

@@ -23,6 +23,7 @@ export class DraftDetailsDto implements DraftDetails {
   @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(40) categoryId!: string | null;
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(60) newCategoryName?: string | null;
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(40) newCategoryParentId?: string | null;
+  @IsOptional() @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(60) newCategoryParentName?: string | null;
 }
 
 /** PUT /api/studio/drafts/:id: the whole draft. The curriculum is checked by parseDraftContent (@qademy/shared). */

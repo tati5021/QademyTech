@@ -65,6 +65,8 @@ function PreviewField({ value, pageCount, disabled, onChange }: { value: number;
 /** Choices in the category list that aren't existing subcategories: the instructor's own new one, and "add one". */
 const NEW = '__new__';
 const ADD = '__add__';
+/** In "where the new category goes": a new top-level category, named by the instructor. */
+const TOP = '__top__';
 
 /**
  * The suggested category. When none fits, the instructor adds their own item to the list ("+ Add a new category…").
@@ -81,35 +83,55 @@ function CategoryField({
   categories: CategoryOption[];
   disabled: boolean;
 }) {
-  const [adding, setAdding] = useState<{ name: string; parentId: string } | null>(null);
+  const [adding, setAdding] = useState<{ name: string; parentId: string; parentName: string } | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const added = details.categoryId === null && details.newCategoryName?.trim() ? details.newCategoryName.trim() : null;
-  const addedParent = categories.find((c) => c.id === details.newCategoryParentId) ?? (categories.length === 1 ? categories[0] : undefined);
+  // The new top-level category the proposed subcategory goes under, when the instructor named one.
+  const addedTop = added && !details.newCategoryParentId && details.newCategoryParentName?.trim() ? details.newCategoryParentName.trim() : null;
+  const addedParent = addedTop
+    ? undefined
+    : (categories.find((c) => c.id === details.newCategoryParentId) ?? (categories.length === 1 ? categories[0] : undefined));
 
   const choose = (v: string) => {
     setNote(null);
-    if (v === ADD) return setAdding({ name: added ?? '', parentId: addedParent?.id ?? categories[0]?.id ?? '' });
+    if (v === ADD) {
+      return setAdding({ name: added ?? '', parentId: addedTop ? TOP : (addedParent?.id ?? categories[0]?.id ?? TOP), parentName: addedTop ?? '' });
+    }
     if (v === NEW) return;
     change((d) => {
       d.categoryId = v || null;
       d.newCategoryName = null;
       d.newCategoryParentId = null;
+      d.newCategoryParentName = null;
     });
   };
 
   const add = () => {
     if (!adding) return;
     const name = adding.name.trim().replace(/\s+/g, ' ');
-    if (name.length < 2) return setNote('Give the category a name of at least 2 characters.');
+    let parentId = adding.parentId === TOP ? '' : adding.parentId;
+    let parentName: string | null = null;
+    if (adding.parentId === TOP) {
+      parentName = adding.parentName.trim().replace(/\s+/g, ' ');
+      if (parentName.length < 2) return setNote('Give the new top-level category a name of at least 2 characters.');
+      // A top-level category that is already in the list is used instead.
+      const top = categories.find((c) => c.name.toLowerCase() === parentName!.toLowerCase() || c.slug === slugify(parentName!));
+      if (top) [parentId, parentName] = [top.id, null];
+    }
+    if (name.length < 2) return setNote('Give the subcategory a name of at least 2 characters.');
+    if (parentName && slugify(parentName) === slugify(name)) {
+      return setNote('Give the subcategory a different name from its top-level category, such as AI › Machine learning.');
+    }
     // A name that is already in the list just selects that item.
-    const parent = categories.find((c) => c.id === adding.parentId);
+    const parent = parentName ? undefined : categories.find((c) => c.id === parentId);
     const existing = (parent ? [parent] : categories)
       .flatMap((c) => c.children)
       .find((s) => s.name.toLowerCase() === name.toLowerCase() || s.slug === slugify(name));
     change((d) => {
       d.categoryId = existing?.id ?? null;
       d.newCategoryName = existing ? null : name;
-      d.newCategoryParentId = existing ? null : adding.parentId || null;
+      d.newCategoryParentId = existing ? null : parentId || null;
+      d.newCategoryParentName = existing ? null : parentName;
     });
     setNote(existing ? `“${existing.name}” is already in the list, so it is selected.` : null);
     setAdding(null);
@@ -121,7 +143,7 @@ function CategoryField({
       title="Category (suggestion)"
       help={
         added
-          ? `“${added}” is your new category. The reviewer sees it and adds it to the catalog when they approve the course.`
+          ? `“${addedTop ? `${addedTop} › ${added}` : added}” is your new category. The reviewer sees it and adds it to the catalog when they approve the course.`
           : 'The reviewer confirms it and files the course in that category’s folder. If the right one isn’t in the list, add it.'
       }
     >
@@ -137,32 +159,50 @@ function CategoryField({
             {added && addedParent?.id === c.id && <option value={NEW}>{added} (new)</option>}
           </optgroup>
         ))}
-        {added && !addedParent && <option value={NEW}>{added} (new)</option>}
+        {addedTop && (
+          <optgroup label={`${addedTop} (new)`}>
+            <option value={NEW}>{added} (new)</option>
+          </optgroup>
+        )}
+        {added && !addedTop && !addedParent && <option value={NEW}>{added} (new)</option>}
         <option value={ADD}>+ Add a new category…</option>
       </select>
       {note && <p className="mt-1 text-caption text-text-secondary">{note}</p>}
       {adding && !disabled && (
         <div className="mt-2 flex flex-col gap-2 rounded-md bg-bg-subtle p-3">
-          {categories.length > 1 && (
-            <select
-              aria-label="Where the new category goes"
+          <select
+            aria-label="Where the new category goes"
+            className={input}
+            value={adding.parentId}
+            onChange={(e) => setAdding({ ...adding, parentId: e.target.value })}
+          >
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                Under {c.name}
+              </option>
+            ))}
+            <option value={TOP}>Under a new top-level category…</option>
+          </select>
+          {adding.parentId === TOP && (
+            <TextField
+              aria-label="Name of the new top-level category"
               className={input}
-              value={adding.parentId}
-              onChange={(e) => setAdding({ ...adding, parentId: e.target.value })}
-            >
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  Under {c.name}
-                </option>
-              ))}
-            </select>
+              placeholder="New top-level category, e.g. AI"
+              maxLength={60}
+              autoFocus
+              value={adding.parentName}
+              onChange={(e) => setAdding({ ...adding, parentName: e.target.value })}
+            />
+          )}
+          {adding.parentId === TOP && (
+            <p className="text-caption text-text-secondary">Courses are filed in a subcategory, so name one for this course too, such as AI › Machine learning.</p>
           )}
           <TextField
             aria-label="Name of the new category"
             className={input}
-            placeholder="e.g. JSON"
+            placeholder={adding.parentId === TOP ? 'Subcategory, e.g. Machine learning' : 'e.g. JSON'}
             maxLength={60}
-            autoFocus
+            autoFocus={adding.parentId !== TOP}
             value={adding.name}
             onChange={(e) => setAdding({ ...adding, name: e.target.value })}
             onKeyDown={(e) => {
@@ -173,7 +213,12 @@ function CategoryField({
             }}
           />
           <div className="flex gap-2">
-            <button type="button" className={smallBtn} onClick={add} disabled={adding.name.trim().length < 2}>
+            <button
+              type="button"
+              className={smallBtn}
+              onClick={add}
+              disabled={adding.name.trim().length < 2 || (adding.parentId === TOP && adding.parentName.trim().length < 2)}
+            >
               Add to the list
             </button>
             <button type="button" className={smallBtn} onClick={() => setAdding(null)}>

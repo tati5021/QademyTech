@@ -1,6 +1,6 @@
 {
   "source": "Qademy_Functional_Requirements_Document.docx",
-  "sourceVersion": "1.0 (draft), 8 December 2026",
+  "sourceVersion": "1.1 (draft), 11 December 2026",
   "requirements": [
     {
       "id": "FR-ACC-001",
@@ -77,7 +77,7 @@
     {
       "id": "FR-DSC-001",
       "section": "3.2 Course discovery",
-      "text": "The catalog lists published courses by category and subcategory.",
+      "text": "The catalog lists published courses by category and subcategory. A new category or subcategory appears in the catalog and the Explore menu as soon as a course is published into it.",
       "priority": "Must",
       "phase": "P1",
       "build": "implemented",
@@ -147,6 +147,15 @@
       "buildNote": ""
     },
     {
+      "id": "FR-DSC-009",
+      "section": "3.2 Course discovery",
+      "text": "The home page's skill and certification links open the courses on that topic, or say Coming soon when the topic has no course yet.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "implemented",
+      "buildNote": "Each footer skill link opens /courses?topic=…, which lists the courses whose category is that topic or whose title contains it as a whole word, or shows a Coming soon panel with a link to all courses."
+    },
+    {
       "id": "FR-LRN-001",
       "section": "3.3 Learning experience",
       "text": "The video player supports play, pause, seek, speed (0.5x to 2x), quality selection, captions and full screen.",
@@ -203,11 +212,11 @@
     {
       "id": "FR-LRN-007",
       "section": "3.3 Learning experience",
-      "text": "Courses can include quizzes with multiple choice, true/false and fill-in-the-blank questions, with scores and explanations.",
+      "text": "Courses can include quizzes with multiple choice (one or more right answers), true/false and fill-in-the-blank questions (the learner picks or types the missing part, which can be inside code), with an optional time limit, scores and explanations. Explanations are shown when the learner reviews the answers and can include code examples, program output and tips.",
       "priority": "Should",
       "phase": "P2",
       "build": "partial",
-      "buildNote": "Course quizzes and tests have multiple-choice, true/false and fill-in-the-gap questions with scores and explanations, and each score is recorded (QuizAttempt). The score is worked out in the browser, not on the server (see finding F-12)."
+      "buildNote": "Course quizzes and tests have multiple-choice (one or several right answers) and fill-in-the-blank questions, where the blank is filled by picking a choice or by typing the answer (with accepted answers and an optional letter-case rule), with scores and explanations; each score is recorded (QuizAttempt). Quizzes can have no time limit. The explanations, shown in the answer review, can teach with code, program output and tip boxes (their examples run: FR-LRN-014). There is no separate true/false kind (a two-choice question is used). The score is worked out in the browser, not on the server (see finding F-12)."
     },
     {
       "id": "FR-LRN-008",
@@ -262,6 +271,15 @@
       "phase": "P1",
       "build": "not-started",
       "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-014",
+      "section": "3.3 Learning experience",
+      "text": "Code examples in lessons and in quiz explanations can be run in the browser: Python, JavaScript and SQL, and C or C++ in C and C++ courses. JSON examples can be checked, with the mistake located, and HTML can be previewed. A program can read input the learner types, and a run longer than 10 seconds is stopped.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "implemented",
+      "buildNote": "js/try-it.js in the course player adds Run (or Check) buttons to lesson code boxes and to the examples in quiz explanations once the answers are reviewed, never during the quiz. Python and SQL run in Pyodide, JavaScript in a worker, C and C++ with the player's compiler; JSON is checked with the line and column of a mistake and can be used in a JavaScript program; HTML is previewed. Input goes in a box; a run is stopped after 10 seconds."
     },
     {
       "id": "FR-COM-001",
@@ -432,7 +450,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "partial",
-      "buildNote": "Reading pages in Markdown with an optional YouTube or Vimeo video, and the number of free preview pages. No file attachments yet."
+      "buildNote": "Reading pages in Markdown with an optional YouTube or Vimeo video, code examples in any language, and the number of free preview pages (any number, or all pages). No file attachments yet."
     },
     {
       "id": "FR-INS-005",
@@ -441,25 +459,25 @@
       "priority": "Must",
       "phase": "P1",
       "build": "partial",
-      "buildNote": "Title, web address, subtitle, description, category, level, code language, outcomes and requirements. No promo video or thumbnail yet."
+      "buildNote": "Title, web address, subtitle, description, category (or a new one proposed by the instructor), level, code language, outcomes (at least one) and requirements. No promo video or thumbnail yet."
     },
     {
       "id": "FR-INS-006",
       "section": "4.1 Course creation",
-      "text": "Courses are saved as drafts and submitted for review; instructors see the review status and any rejection reason.",
+      "text": "Courses are saved as drafts and submitted for review; instructors see the review status and any rejection reason. Instructors see their courses grouped by status: being built, awaiting the moderator, waiting for the instructor, and published.",
       "priority": "Must",
       "phase": "P1",
       "build": "implemented",
-      "buildNote": "Drafts are saved as the instructor types and submitted whole for review; the builder shows the status and the reviewer's reason."
+      "buildNote": "Drafts are saved as the instructor types and submitted whole for review; the builder shows the status and the reviewer's reason. My courses groups the courses: Building under progress, Awaiting moderator’s response, Moderator waiting for my response and Published."
     },
     {
       "id": "FR-INS-007",
       "section": "4.1 Course creation",
-      "text": "Instructors can build quizzes and assignments in the course builder.",
+      "text": "Instructors can build quizzes and assignments in the course builder. For each question they choose its kind, can add code in any programming language, set the accepted answers of a typed blank (optionally case-sensitive), and write the explanation with the lesson editor; a quiz has a time limit or none.",
       "priority": "Should",
       "phase": "P2",
       "build": "partial",
-      "buildNote": "Quizzes and tests (single and multiple answer, time limit, pass mark) and labs with a sample solution. No graded assignments."
+      "buildNote": "Quizzes and tests with multiple-choice questions (one or several right answers) and fill-in-the-blank questions (pick a choice or type the answer, with accepted answers and a letter-case rule), code in any language in the question, a time limit or no limit, a pass mark, and explanations written with the lesson editor (code, output, tip boxes); labs with a sample solution. No graded assignments."
     },
     {
       "id": "FR-INS-008",
@@ -478,6 +496,15 @@
       "phase": "P2",
       "build": "partial",
       "buildNote": "Changing a published course opens a new draft; learners keep the approved version until the change is approved. Every approved draft is kept, but there is no screen to compare versions."
+    },
+    {
+      "id": "FR-INS-021",
+      "section": "4.1 Course creation",
+      "text": "A course needs at least one page to be submitted for review, and admins and content moderators cannot approve a course without one.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "implemented",
+      "buildNote": "The builder lists \"A course needs at least one page.\" until a page exists; the API refuses to approve a course with no pages (TOO_FEW_PAGES) and the review page says why and disables Approve and publish."
     },
     {
       "id": "FR-INS-010",
@@ -594,7 +621,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "partial",
-      "buildNote": "Content moderators add categories and subcategories (two levels) while reviewing. No editing or reordering yet."
+      "buildNote": "Content moderators add categories and subcategories (two levels) while reviewing, including a subcategory the instructor proposed; new categories appear in the Explore menu straight away. No editing or reordering yet."
     },
     {
       "id": "FR-ADM-003",
@@ -608,11 +635,11 @@
     {
       "id": "FR-ADM-004",
       "section": "5. Admin requirements",
-      "text": "Admins review submitted courses against a quality checklist and approve or reject them with a reason.",
+      "text": "Admins review submitted courses against a quality checklist and approve or reject them with a reason. The review list groups courses by status: under review, awaiting review, awaiting the instructor, and published.",
       "priority": "Must",
       "phase": "P1",
       "build": "partial",
-      "buildNote": "Admins and content moderators preview a submitted course in the player and approve it into a subcategory or send it back with a reason. No quality checklist yet."
+      "buildNote": "Admins and content moderators preview a submitted course in the player and approve it into a subcategory or send it back with a reason. The review page groups the courses (under review, awaiting review, awaiting the instructor, published), and a course with no pages cannot be approved. No full quality checklist yet."
     },
     {
       "id": "FR-ADM-005",

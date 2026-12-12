@@ -27,6 +27,7 @@ const detailsOf = (d: DraftDetail): DraftDetails => ({
   categoryId: d.categoryId,
   newCategoryName: d.newCategoryName ?? null,
   newCategoryParentId: d.newCategoryParentId ?? null,
+  newCategoryParentName: d.newCategoryParentName ?? null,
 });
 
 /** Blank list items are for typing into; they are not saved. */

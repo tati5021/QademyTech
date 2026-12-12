@@ -4,7 +4,7 @@
  * and who may build and review courses.
  */
 import assert from 'node:assert/strict';
-import { allPages, canReview, canTeach, draftProblems, emptyContent, ITEM_ID, LIMITS, MIN_PAGES, pageCountProblem, parseDraftContent, questionType, SLUG, slugify } from '@qademy/shared';
+import { allPages, canReview, canTeach, draftProblems, emptyContent, ITEM_ID, LIMITS, MIN_PAGES, pageCountProblem, parseDraftContent, questionType, renderLessonMarkdown, SLUG, slugify } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
 
 let n = 0;
@@ -203,4 +203,27 @@ tc('UT-BLD-09', () => {
   assert.deepEqual(problemsOf([{ type: 'blank-typed', q: 'Use ___ to show text.', options: [], answer: [], accept: ['print'] }]), []);
   assert.deepEqual(problemsOf([{ type: 'blank-choice', q: 'Use ___ to show text.', options: ['print', 'echo'], answer: [0] }]), []);
   assert.deepEqual(problemsOf([{ q: 'Pick all even numbers', options: ['1', '2', '4'], answer: [1, 2] }]), [], 'multiple choice with two right answers');
+});
+
+tc('UT-BLD-10', () => {
+  // Explanations teach with examples: up to 10,000 characters.
+  const withExplain = (explain) => course([quizPage({ quiz: { kind: 'Quiz', minutes: 0, pass: 70, questions: [{ q: 'Pick one', options: ['A', 'B'], answer: [0], explain }] } })]);
+  const long = 'x'.repeat(10_000);
+  assert.equal(parseDraftContent(withExplain(long)).modules[0].lessons[0].pages[0].quiz.questions[0].explain, long, '10,000 characters are kept');
+  refused(withExplain('x'.repeat(10_001)), /explanation is longer than 10000 characters/);
+
+  // A question can show code in any language: the fence's language is kept, and the code is shown as text.
+  const rust = '```rust\nfn main() { let v = vec![1, 2]; println!("{}", v.len()); }\n```';
+  const q = (text) => parseDraftContent(course([quizPage({ quiz: { kind: 'Quiz', minutes: 5, pass: 70, questions: [{ q: text, options: ['A', 'B'], answer: [0] }] } })])).modules[0].lessons[0].pages[0].quiz.questions[0].q;
+  assert.equal(q(`What does this print?\n\n${rust}`), `What does this print?\n\n${rust}`, 'saved as written');
+  for (const lang of ['rust', 'go', 'kotlin', 'csharp', 'scala', 'c++', 'f#', 'my-lang']) {
+    const html = renderLessonMarkdown(`Read this:\n\n\`\`\`${lang}\nif (a < b && b > c) { x = "<b>" }\n\`\`\``);
+    assert.ok(html.includes(`<pre><code class="language-${lang}">`), `${lang}: ${html}`);
+    assert.ok(html.includes('if (a &lt; b &amp;&amp; b &gt; c) { x = &quot;&lt;b&gt;&quot; }') || html.includes('if (a &lt; b &amp;&amp; b &gt; c) { x = "&lt;b&gt;" }'), `${lang}: the code is text, not HTML`);
+  }
+  // A blank can sit in the code: it stays ___ in the draft (the package turns it into the player's gap).
+  const blank = parseDraftContent(course([quizPage({ quiz: { kind: 'Quiz', minutes: 5, pass: 70, questions: [{ type: 'blank-typed', q: '```go\nfmt.___("hi")\n```', options: [], answer: [], accept: ['Println'] }] } })]));
+  const bq = blank.modules[0].lessons[0].pages[0].quiz.questions[0];
+  assert.equal(questionType(bq), 'blank-typed');
+  assert.match(bq.q, /fmt\.___\("hi"\)/);
 });

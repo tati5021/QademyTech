@@ -25,9 +25,15 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
   const proposedIn = (all: CategoryOption[]) => {
     const name = initial.newCategoryName?.trim();
     if (!name) return null;
-    const parent = all.find((c) => c.id === initial.newCategoryParentId) ?? (all.length === 1 ? all[0] : undefined);
-    const match = all.flatMap((c) => c.children).find((s) => s.slug === slugify(name) || s.name.toLowerCase() === name.toLowerCase());
-    return { name, parent: parent ?? null, existingId: match?.id ?? null };
+    // A new top-level category the instructor named (e.g. "AI"), unless one by that name exists by now.
+    const topName = initial.newCategoryParentId ? null : initial.newCategoryParentName?.trim() || null;
+    const existingTop = topName ? all.find((c) => c.slug === slugify(topName) || c.name.toLowerCase() === topName.toLowerCase()) : undefined;
+    if (topName && !existingTop) {
+      return { name, parent: { id: '', name: topName, slug: slugify(topName) }, parentIsNew: true, existingId: null };
+    }
+    const parent = existingTop ?? all.find((c) => c.id === initial.newCategoryParentId) ?? (all.length === 1 ? all[0] : undefined);
+    const match = (parent ? [parent] : all).flatMap((c) => c.children).find((s) => s.slug === slugify(name) || s.name.toLowerCase() === name.toLowerCase());
+    return { name, parent: parent ?? null, parentIsNew: false, existingId: match?.id ?? null };
   };
   const initialProposal = proposedIn(initialCategories);
   const [categoryId, setCategoryId] = useState(initial.categoryId ?? initialProposal?.existingId ?? (initialProposal?.parent ? PROPOSED : ''));
@@ -60,7 +66,11 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
   const choose = (value: string) => {
     if (value !== NEW_SUB) return setCategoryId(value);
     // "New subcategory…" opens the form below, with the instructor's proposal filled in when there is one.
-    setNewCat({ parentId: proposal?.parent?.id ?? categories[0]?.id ?? '', name: proposal && !proposal.existingId ? proposal.name : '' });
+    setNewCat(
+      proposal?.parentIsNew && proposal.parent
+        ? { parentId: '', name: proposal.parent.name }
+        : { parentId: proposal?.parent?.id ?? categories[0]?.id ?? '', name: proposal && !proposal.existingId ? proposal.name : '' },
+    );
   };
   const pages = allPages(draft.content);
   // Published only with at least one page, the same minimum as for submitting (the server checks it too).
@@ -78,16 +88,23 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
     if (kind === 'reject' && note.trim().length < 10) return setError('Tell the instructor what to change (at least 10 characters).');
     const creating = kind === 'approve' && categoryId === PROPOSED && proposal?.parent ? proposal : null;
     const ask = creating
-      ? `Add the subcategory “${creating.name}” under ${creating.parent!.name}, and publish “${draft.title}” into ${folder}? Learners will see it in the catalog straight away.`
+      ? `Add the subcategory “${creating.name}” under ${creating.parentIsNew ? `a new top-level category “${creating.parent!.name}”` : creating.parent!.name}, and publish “${draft.title}” into ${folder}? Learners will see it in the catalog straight away.`
       : `Publish “${draft.title}” into ${folder}? Learners will see it in the catalog straight away.`;
     if (kind === 'approve' && !window.confirm(ask)) return;
     setBusy(kind);
     try {
       let target = categoryId;
       if (creating) {
-        const all = await studioRequest<CategoryOption[]>('POST', '/admin/categories', { name: creating.name, parentId: creating.parent!.id });
+        let parentId = creating.parent!.id;
+        if (creating.parentIsNew) {
+          const tops = await studioRequest<CategoryOption[]>('POST', '/admin/categories', { name: creating.parent!.name });
+          setCategories(tops);
+          parentId = tops.find((c) => c.slug === creating.parent!.slug)?.id ?? '';
+          if (!parentId) throw new Error('The new top-level category could not be found. Reload the page and try again.');
+        }
+        const all = await studioRequest<CategoryOption[]>('POST', '/admin/categories', { name: creating.name, parentId });
         setCategories(all);
-        target = all.find((c) => c.id === creating.parent!.id)?.children.find((s) => s.slug === slugify(creating.name))?.id ?? '';
+        target = all.find((c) => c.id === parentId)?.children.find((s) => s.slug === slugify(creating.name))?.id ?? '';
         if (!target) throw new Error('The new subcategory could not be found. Reload the page and try again.');
         setCategoryId(target);
       }
@@ -272,7 +289,8 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
                         {proposal && !proposal.existingId && proposal.parent && (
                           <optgroup label="Proposed by the instructor">
                             <option value={PROPOSED}>
-                              {proposal.name} (new, under {proposal.parent.name})
+                              {proposal.name} (new, under {proposal.parent.name}
+                              {proposal.parentIsNew ? ', also new' : ''})
                             </option>
                           </optgroup>
                         )}
