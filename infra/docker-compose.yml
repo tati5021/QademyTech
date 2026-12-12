@@ -19,6 +19,8 @@ services:
     image: getmeili/meilisearch:latest
     environment:
       MEILI_MASTER_KEY: qademy-dev-master-key
+      # :latest moves; without this a newer engine refuses to open the existing index data.
+      MEILI_UPGRADE_DB: "true"
     ports: ["7700:7700"]
     volumes: [meilidata:/meili_data]
 

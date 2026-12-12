@@ -326,6 +326,8 @@ model CourseDraft {
   newCategoryName     String?
   /// The top-level category the proposed subcategory goes under.
   newCategoryParentId String?
+  /// When no top-level category fits either: the name of a new one (e.g. "AI"); the reviewer creates it on approval.
+  newCategoryParentName String?
   /// The curriculum: { modules: [{ id, title, lessons: [{ id, title, pages: [...] }] }] } (see @qademy/shared DraftContent).
   content      Json
   status       DraftStatus  @default(DRAFT)

@@ -132,7 +132,7 @@ export const testCases = [
     expected: 'Every case over a limit is refused with the limit in the message; exactly 60 pages in a lesson is accepted.',
   },
   {
-    id: 'UT-BLD-06', title: 'A course with missing details lists everything still to do before it can be submitted', requirements: ['FR-INS-005', 'FR-INS-006'],
+    id: 'UT-BLD-06', title: 'A course with missing details lists everything still to do before it can be submitted', requirements: ['FR-INS-005', 'FR-INS-006', 'FR-INS-021'],
     level: 'Unit', type: 'Negative',
     steps: 'draftProblems on a finished course; then on one with a blank title, a bad address, no subtitle, a 10-character description, only a blank outcome and no pages; then a finished course with one outcome; then courses of one lesson page and of one quiz page.',
     expected: 'Nothing for the finished course; exactly six problems for the other: title, web address, subtitle, 50-character description, at least one outcome, at least one page; nothing for the course with one outcome; one page of any kind (a lesson or a quiz) is enough, and a finished one-page course can be submitted.',
@@ -154,6 +154,12 @@ export const testCases = [
     level: 'Unit', type: 'Positive',
     steps: 'parseDraftContent on a typed blank (with choices left in), a picked blank and an unknown kind; questionType on an imported gap question and a plain one; draftProblems on blanks without ___, without an accepted answer, with two right choices, and on finished questions of each kind.',
     expected: 'The typed blank keeps its accepted answers and letter case setting and loses its choices; an unknown kind is refused; an imported gap question is a picked blank; each unfinished blank names what is missing; finished questions of every kind (including multiple choice with two right answers) have no problems.',
+  },
+  {
+    id: 'UT-BLD-10', title: 'Explanations hold up to 10,000 characters, and questions can show code in any language', requirements: ['FR-INS-007', 'FR-LRN-007'],
+    level: 'Unit', type: 'Boundary',
+    steps: 'parseDraftContent a question whose explanation has 10,000 and 10,001 characters; save a question with a Rust code block; render code blocks marked rust, go, kotlin, csharp, scala, c++, f# and my-lang; save a typed blank inside a Go code block.',
+    expected: '10,000 characters are kept and 10,001 are refused; the question is saved as written; each block keeps its language as language-<name> and shows the code as text (escaped); the blank stays ___ in the code and the question is a typed blank.',
   },
   // ------------------------------------------------------------------ shared helpers
   {
@@ -544,10 +550,16 @@ export const testCases = [
     expected: 'The first is headed with the search and links to both Python for Testing courses; the second says no courses match and links back to all courses.',
   },
   {
-    id: 'WEB-23', title: 'A skill link in the footer shows that topic\'s courses, or "Coming soon" when there are none yet', requirements: ['FR-DSC-001', 'FR-DSC-002'],
+    id: 'WEB-23', title: 'A skill link in the footer shows that topic\'s courses, or "Coming soon" when there are none yet', requirements: ['FR-DSC-009', 'FR-DSC-002'],
     level: 'Web', type: 'Positive',
     steps: 'Read the home page\'s "Explore top skills and certifications" links; open /courses?topic=Cloud engineer and /courses?topic=Python; ask the catalog for the topics Java, JavaScript and Data analytics, and for a 101-character topic.',
     expected: 'The links ask for their topic; Cloud engineer shows "Coming soon" with a link to all courses and no course; Python lists every Python course; Java finds no JavaScript course; JavaScript finds courses; Data analytics finds only titles with those words; the long topic is refused (400).',
+  },
+  {
+    id: 'WEB-24', title: 'A course published into a new category appears in the Explore menu straight away', requirements: ['FR-DSC-001', 'FR-ADM-002'],
+    level: 'Web', type: 'Positive',
+    steps: 'Publish a course into a new category and subcategory (API-INS-23); open the home page, then the new category\'s course list.',
+    expected: 'The Explore menu lists the new category, linking to /courses?category=tb-qa-topic, without a rebuild; its course list offers the new subcategory and lists the course.',
   },
 
   // ------------------------------------------------------------------ enrolment, player and progress (apps/api learning module)
@@ -824,6 +836,42 @@ export const testCases = [
     steps: 'In a 360 x 760 window open /, /courses, /courses/python-essentials-1, /login and /signup.',
     expected: 'Each page is no wider than the screen.',
   },
+  {
+    id: 'UI-16', title: 'An instructor composes quiz questions: kinds, code in any language, a blank in the code, accepted answers, no time limit and an explanation with examples', requirements: ['FR-INS-007'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As the instructor open a quiz in the builder: tick No limit; make question 1 a typed blank; use Code ▾ › Other… to add Rust code with ___ in it; give an accepted answer and tick Letter case must match; open the Explanation with + and add a code example with Code ▾.',
+    expected: "The preview shows the Rust code with the blank; the explanation opens into the lesson editor with its preview; the draft is saved with a typed blank, the rust code block, the accepted answer, matchCase, 0 minutes and the explanation's code.",
+  },
+  {
+    id: 'UI-17', title: 'A learner takes a quiz with every question kind and no time limit, then reviews the answers and runs the examples', requirements: ['FR-LRN-007', 'FR-LRN-014', 'FR-LRN-006'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Preview a course whose lesson has JSON, JavaScript and C examples and whose quiz has no time limit and four kinds of question. In the lesson, check a JSON part and run the JavaScript example; take the quiz (picking the blank, typing "Input" where the case must match); submit; review each answer: run the JavaScript example, check the broken JSON and use the data in JavaScript, open Try it yourself, and run an endless loop.',
+    expected: 'The lesson examples have Run and Check buttons (the JSON part is valid inside { }, the JavaScript prints its result, C says it runs in C and C++ courses only); the quiz says No time limit and shows no Run buttons while it is taken; the picked and typed answers fill the blanks; the score is 3 of 4 (Input is wrong); the review shows each explanation under Why:, runs the JavaScript, locates the JSON mistake (line and column), runs JavaScript on the data, offers Try it yourself in Python, and stops the endless loop after 10 seconds.',
+  },
+  {
+    id: 'UI-18', title: 'In a C course a learner runs a C example from a quiz explanation, giving it input', requirements: ['FR-LRN-014'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Preview a C course whose quiz explanation has a program that reads a number with scanf; take the quiz, review it, open the example, type 7 as input and run it; then break the code and run it again.',
+    expected: 'The example waits for input instead of running; with 7 it prints "7 squared is 49"; the broken code shows a compile error with its line and column.',
+  },
+  {
+    id: 'UI-19', title: 'A moderator finds courses in ordered groups that open and close, and cannot approve a course with no pages', requirements: ['FR-ADM-004', 'FR-INS-021', 'FR-ADM-011'],
+    level: 'Browser', type: 'Negative',
+    steps: 'As the moderator open Course review; collapse and expand all groups; open a submitted course whose pages were taken away while it waited.',
+    expected: 'The groups are Review under progress, Awaiting review, Awaiting instructor\'s response and Published courses, in that order; Collapse all closes them and Expand all opens them; the course\'s panel says "A course needs at least one page." and Approve and publish is disabled.',
+  },
+  {
+    id: 'UI-20', title: "An instructor's courses are grouped in order, and each group opens and closes with + and −", requirements: ['FR-INS-006'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As the instructor open My courses with a course being built and a course waiting for review; close and open a group with its − and + signs.',
+    expected: "The groups are Building under progress, Awaiting moderator's response, Moderator waiting for my response and Published, in that order; the courses are in their groups; − closes a group and + opens it.",
+  },
+  {
+    id: 'UI-21', title: 'A visitor clicks a skill in the footer: a topic with no courses says Coming soon, a topic with courses lists them', requirements: ['FR-DSC-009', 'FR-DSC-002'],
+    level: 'Browser', type: 'Positive',
+    steps: 'On the home page click Cloud engineer under Explore top skills and certifications; go back and click Python.',
+    expected: 'Cloud engineer opens "Cloud engineer courses" with a Coming soon badge and a link to all courses; Python lists the Python courses.',
+  },
   // ------------------------------------------------------------------ course builder and course review (apps/api courses and admin modules)
   {
     id: 'API-INS-01', title: 'Only instructors build courses, only admins and content moderators review them', requirements: ['FR-INS-006', 'FR-ADM-011'],
@@ -946,16 +994,28 @@ export const testCases = [
     expected: 'The course stays in its folder, now written by the builder with its own player files, settings and ids, and the change without the event handler or script; stray "<" in C++ code is shown as text; the original is in the archive; the lectures are the same rows; the catalog position and instructor are kept; a new edit starts from the approved version.',
   },
   {
-    id: 'API-INS-21', title: 'The review page groups courses: under review, awaiting review, awaiting the instructor, published', requirements: ['FR-ADM-004', 'FR-INS-005'],
+    id: 'API-INS-21', title: 'The review page groups courses: under review, awaiting review, awaiting the instructor, published', requirements: ['FR-ADM-004', 'FR-INS-006'],
     level: 'API', type: 'Positive',
     steps: 'Propose a new subcategory in a draft, then choose an existing one; submit it; open it as the author and as a moderator; send it back; change it (free preview pages: -1 and more than All are refused, 75 and All are kept); submit it again; approve it. Read the review board after each step.',
     expected: 'The proposal is saved (tidied) and dropped once a subcategory is chosen; the course moves awaiting → under review (with the moderator\'s name; the author can\'t start it; the first reviewer keeps it) → awaiting the instructor (also while being changed) → awaiting (review start cleared) → published, once, with every page a free preview; learners can\'t read the board.',
   },
   {
-    id: 'API-INS-22', title: 'A course needs at least one page to be submitted and to be published', requirements: ['FR-INS-005', 'FR-ADM-004'],
+    id: 'API-INS-22', title: 'A course needs at least one page to be submitted and to be published', requirements: ['FR-INS-021', 'FR-ADM-004'],
     level: 'API', type: 'Negative',
     steps: 'Submit and approve a course of one quiz page. Save a course with no pages and submit it. Give it one page, submit it, take its pages away while it waits for review, and approve it.',
     expected: 'The one-page course is submitted and published. The course with no pages is not submitted ("A course needs at least one page."). Approving it without pages is refused (400, TOO_FEW_PAGES): nothing is published and it stays in review.',
+  },
+  {
+    id: 'API-INS-23', title: 'An approved quiz is published with every question kind, no time limit, rich explanations and code in any language', requirements: ['FR-INS-007', 'FR-LRN-007', 'FR-ADM-004'],
+    level: 'API', type: 'Positive',
+    steps: 'Build a quiz with no time limit and four questions: multiple choice with two right answers, a blank filled by picking a choice, a blank in Python code filled by typing (two accepted answers, letter case must match), and multiple choice showing Rust code, with explanations holding code, output and a tip box. Read the draft preview package, then submit it, approve it into a new category and read the published files.',
+    expected: "The quiz has no minutes; multiple choice keeps both answers; the picked blank has the player's gap and one answer; the typed blank has the gap inside the code, its trimmed accepted answers, matchCase and no choices; the Rust code keeps class language-rust; explanations are HTML with styled code, output and the tip box; the package loads the code runner (js/try-it.js) after the player; the published files match.",
+  },
+  {
+    id: 'API-INS-24', title: 'A hand-made quiz with typed blanks and no time limit opens in the builder as it was', requirements: ['FR-INS-009', 'FR-LRN-007'],
+    level: 'API', type: 'Positive',
+    steps: 'Make a hand-made course package whose quiz has no minutes, a picked blank and a typed blank (accepted answers with spaces, matchCase); assign it to the instructor and open it in the builder.',
+    expected: 'The quiz has no time limit (0 minutes); the picked blank is a "pick a choice" blank; the typed blank is a "type the answer" blank with its accepted answers, letter case rule and explanation.',
   },
   // ------------------------------------------------------------------ instructor and review pages (apps/web)
   {

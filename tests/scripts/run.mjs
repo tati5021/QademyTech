@@ -31,7 +31,7 @@ if (!['unit', 'e2e', 'all'].includes(scope)) {
 const filesIn = (dir) =>
   readdirSync(join(TESTS_DIR, dir))
     .filter((f) => f.endsWith('.test.mjs'))
-    .sort()
+    .sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0) || a.localeCompare(b)) // 2-… before 10-…
     .map((f) => join(TESTS_DIR, dir, f));
 const files = [...(scope !== 'e2e' ? filesIn('unit') : []), ...(scope !== 'unit' ? filesIn('e2e') : [])];
 

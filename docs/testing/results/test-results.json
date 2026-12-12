@@ -1,12 +1,12 @@
 {
   "run": {
     "scope": "all",
-    "started": "2026-12-10T15:15:25.775Z",
-    "finished": "2026-12-10T15:18:20.161Z",
-    "durationMs": 174386,
+    "started": "2026-12-11T09:18:50.177Z",
+    "finished": "2026-12-11T09:22:08.698Z",
+    "durationMs": 198521,
     "node": "v26.13.1",
     "platform": "Windows_NT 10.0.26300 (x64)",
-    "commit": "d4d0eee",
+    "commit": "45c1032",
     "branch": "main",
     "uncommittedChanges": true,
     "targets": {
@@ -15,23 +15,23 @@
       "mailpit": "http://localhost:8025"
     },
     "counts": {
-      "total": 146,
-      "pass": 146,
-      "fail": 0,
+      "total": 165,
+      "pass": 164,
+      "fail": 1,
       "skip": 0
     },
     "requirementCounts": {
-      "total": 121,
-      "tested": 36,
-      "pass": 7,
+      "total": 124,
+      "tested": 40,
+      "pass": 10,
       "partial": 29,
-      "fail": 0,
-      "notBuilt": 84
+      "fail": 1,
+      "notBuilt": 83
     }
   },
   "requirementsSource": {
     "file": "Qademy_Functional_Requirements_Document.docx",
-    "version": "1.0 (draft), 8 December 2026"
+    "version": "1.1 (draft), 11 December 2026"
   },
   "suites": {
     "UT-PWD": "Password policy (unit)",
@@ -66,7 +66,7 @@
       "result": {
         "id": "UT-PWD-01",
         "status": "pass",
-        "durationMs": 1,
+        "durationMs": 2,
         "file": "unit/password-policy.test.mjs"
       }
     },
@@ -104,7 +104,7 @@
       "result": {
         "id": "UT-PWD-03",
         "status": "pass",
-        "durationMs": 0,
+        "durationMs": 1,
         "file": "unit/password-policy.test.mjs"
       }
     },
@@ -180,7 +180,7 @@
       "result": {
         "id": "UT-PWD-07",
         "status": "pass",
-        "durationMs": 0,
+        "durationMs": 1,
         "file": "unit/password-policy.test.mjs"
       }
     },
@@ -198,7 +198,7 @@
       "result": {
         "id": "UT-HSH-01",
         "status": "pass",
-        "durationMs": 79,
+        "durationMs": 65,
         "file": "unit/password-hash.test.mjs"
       }
     },
@@ -216,7 +216,7 @@
       "result": {
         "id": "UT-HSH-02",
         "status": "pass",
-        "durationMs": 177,
+        "durationMs": 167,
         "file": "unit/password-hash.test.mjs"
       }
     },
@@ -235,7 +235,7 @@
       "result": {
         "id": "UT-HSH-03",
         "status": "pass",
-        "durationMs": 263,
+        "durationMs": 341,
         "file": "unit/password-hash.test.mjs"
       }
     },
@@ -253,7 +253,7 @@
       "result": {
         "id": "UT-HSH-04",
         "status": "pass",
-        "durationMs": 98,
+        "durationMs": 127,
         "file": "unit/password-hash.test.mjs"
       }
     },
@@ -271,7 +271,7 @@
       "result": {
         "id": "UT-BLD-01",
         "status": "pass",
-        "durationMs": 1,
+        "durationMs": 2,
         "file": "unit/course-builder.test.mjs"
       }
     },
@@ -325,7 +325,7 @@
       ],
       "level": "Unit",
       "type": "Negative",
-      "steps": "parseDraftContent on: no object, modules not a list, a bad id, a missing title, an id used twice, an unknown page kind, a video link to another site, a file name with \"../\", a time limit of 0, a pass mark of 101, an answer that is not a choice, and a title that is not text.",
+      "steps": "parseDraftContent on: no object, modules not a list, a bad id, a missing title, an id used twice, an unknown page kind, a video link to another site, a file name with \"../\", a time limit of 241 or -1 (0, no limit, is kept), a pass mark of 101, an answer that is not a choice, and a title that is not text.",
       "expected": "Each is refused with a message that says which item is wrong and why.",
       "suite": "UT-BLD",
       "result": {
@@ -359,12 +359,13 @@
       "title": "A course with missing details lists everything still to do before it can be submitted",
       "requirements": [
         "FR-INS-005",
-        "FR-INS-006"
+        "FR-INS-006",
+        "FR-INS-021"
       ],
       "level": "Unit",
       "type": "Negative",
-      "steps": "draftProblems on a finished course; then on one with a blank title, a bad address, no subtitle, a 10-character description, one outcome and one page.",
-      "expected": "Nothing for the finished course; exactly six problems for the other: title, web address, subtitle, 50-character description, two outcomes, three pages.",
+      "steps": "draftProblems on a finished course; then on one with a blank title, a bad address, no subtitle, a 10-character description, only a blank outcome and no pages; then a finished course with one outcome; then courses of one lesson page and of one quiz page.",
+      "expected": "Nothing for the finished course; exactly six problems for the other: title, web address, subtitle, 50-character description, at least one outcome, at least one page; nothing for the course with one outcome; one page of any kind (a lesson or a quiz) is enough, and a finished one-page course can be submitted.",
       "suite": "UT-BLD",
       "result": {
         "id": "UT-BLD-06",
@@ -390,7 +391,7 @@
       "result": {
         "id": "UT-BLD-07",
         "status": "pass",
-        "durationMs": 1,
+        "durationMs": 0,
         "file": "unit/course-builder.test.mjs"
       }
     },
@@ -414,6 +415,44 @@
       }
     },
     {
+      "id": "UT-BLD-09",
+      "title": "Quiz questions can be multiple choice, a blank filled by picking a choice, or a blank filled by typing the answer",
+      "requirements": [
+        "FR-LRN-007",
+        "FR-INS-007"
+      ],
+      "level": "Unit",
+      "type": "Positive",
+      "steps": "parseDraftContent on a typed blank (with choices left in), a picked blank and an unknown kind; questionType on an imported gap question and a plain one; draftProblems on blanks without ___, without an accepted answer, with two right choices, and on finished questions of each kind.",
+      "expected": "The typed blank keeps its accepted answers and letter case setting and loses its choices; an unknown kind is refused; an imported gap question is a picked blank; each unfinished blank names what is missing; finished questions of every kind (including multiple choice with two right answers) have no problems.",
+      "suite": "UT-BLD",
+      "result": {
+        "id": "UT-BLD-09",
+        "status": "pass",
+        "durationMs": 1,
+        "file": "unit/course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "UT-BLD-10",
+      "title": "Explanations hold up to 10,000 characters, and questions can show code in any language",
+      "requirements": [
+        "FR-INS-007",
+        "FR-LRN-007"
+      ],
+      "level": "Unit",
+      "type": "Boundary",
+      "steps": "parseDraftContent a question whose explanation has 10,000 and 10,001 characters; save a question with a Rust code block; render code blocks marked rust, go, kotlin, csharp, scala, c++, f# and my-lang; save a typed blank inside a Go code block.",
+      "expected": "10,000 characters are kept and 10,001 are refused; the question is saved as written; each block keeps its language as language-<name> and shows the code as text (escaped); the blank stays ___ in the code and the question is a typed blank.",
+      "suite": "UT-BLD",
+      "result": {
+        "id": "UT-BLD-10",
+        "status": "pass",
+        "durationMs": 51,
+        "file": "unit/course-builder.test.mjs"
+      }
+    },
+    {
       "id": "UT-LES-01",
       "title": "Lesson text is shown safely: raw HTML is escaped and only safe links are kept",
       "requirements": [
@@ -428,7 +467,7 @@
       "result": {
         "id": "UT-LES-01",
         "status": "pass",
-        "durationMs": 48,
+        "durationMs": 64,
         "file": "unit/lesson-markdown.test.mjs"
       }
     },
@@ -446,7 +485,26 @@
       "result": {
         "id": "UT-LES-02",
         "status": "pass",
-        "durationMs": 6,
+        "durationMs": 8,
+        "file": "unit/lesson-markdown.test.mjs"
+      }
+    },
+    {
+      "id": "UT-LES-03",
+      "title": "Lesson HTML shows C++ such as vector<int> as text and keeps real tags",
+      "requirements": [
+        "FR-INS-009",
+        "NFR-004"
+      ],
+      "level": "Unit",
+      "type": "Security",
+      "steps": "Escape stray brackets in vector<int>, Grid<char, 3>, a <script> tag, an <iframe>, and in real tags such as <p>, <code>, <svg>, <path/> and a comment.",
+      "expected": "Unknown tags and anything not allowed become text (&lt;); allowed tags, self-closing SVG tags and comments are unchanged.",
+      "suite": "UT-LES",
+      "result": {
+        "id": "UT-LES-03",
+        "status": "pass",
+        "durationMs": 2,
         "file": "unit/lesson-markdown.test.mjs"
       }
     },
@@ -464,7 +522,7 @@
       "result": {
         "id": "UT-USR-01",
         "status": "pass",
-        "durationMs": 1,
+        "durationMs": 2,
         "file": "unit/account-helpers.test.mjs"
       }
     },
@@ -483,7 +541,7 @@
       "result": {
         "id": "UT-USR-02",
         "status": "pass",
-        "durationMs": 0,
+        "durationMs": 1,
         "file": "unit/account-helpers.test.mjs"
       }
     },
@@ -504,7 +562,7 @@
       "result": {
         "id": "API-SUP-01",
         "status": "pass",
-        "durationMs": 662,
+        "durationMs": 967,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -523,7 +581,7 @@
       "result": {
         "id": "API-SUP-02",
         "status": "pass",
-        "durationMs": 376,
+        "durationMs": 355,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -542,7 +600,7 @@
       "result": {
         "id": "API-SUP-03",
         "status": "pass",
-        "durationMs": 43,
+        "durationMs": 24,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -561,7 +619,7 @@
       "result": {
         "id": "API-SUP-04",
         "status": "pass",
-        "durationMs": 111,
+        "durationMs": 105,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -579,7 +637,7 @@
       "result": {
         "id": "API-SUP-05",
         "status": "pass",
-        "durationMs": 9,
+        "durationMs": 17,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -597,7 +655,7 @@
       "result": {
         "id": "API-SUP-06",
         "status": "pass",
-        "durationMs": 362,
+        "durationMs": 359,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -616,7 +674,7 @@
       "result": {
         "id": "API-SUP-07",
         "status": "pass",
-        "durationMs": 407,
+        "durationMs": 394,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -634,7 +692,7 @@
       "result": {
         "id": "API-SUP-08",
         "status": "pass",
-        "durationMs": 381,
+        "durationMs": 358,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -652,7 +710,7 @@
       "result": {
         "id": "API-SUP-09",
         "status": "pass",
-        "durationMs": 758,
+        "durationMs": 672,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -670,7 +728,7 @@
       "result": {
         "id": "API-SUP-10",
         "status": "pass",
-        "durationMs": 378,
+        "durationMs": 346,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -688,7 +746,7 @@
       "result": {
         "id": "API-SUP-11",
         "status": "pass",
-        "durationMs": 381,
+        "durationMs": 361,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -707,7 +765,7 @@
       "result": {
         "id": "API-SUP-12",
         "status": "pass",
-        "durationMs": 382,
+        "durationMs": 348,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -744,7 +802,7 @@
       "result": {
         "id": "API-SUP-14",
         "status": "pass",
-        "durationMs": 375,
+        "durationMs": 346,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -765,7 +823,7 @@
       "result": {
         "id": "API-SUP-15",
         "status": "pass",
-        "durationMs": 499,
+        "durationMs": 474,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -802,7 +860,7 @@
       "result": {
         "id": "API-LOG-01",
         "status": "pass",
-        "durationMs": 1437,
+        "durationMs": 1531,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -820,7 +878,7 @@
       "result": {
         "id": "API-LOG-02",
         "status": "pass",
-        "durationMs": 50,
+        "durationMs": 74,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -839,7 +897,7 @@
       "result": {
         "id": "API-LOG-03",
         "status": "pass",
-        "durationMs": 157,
+        "durationMs": 208,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -857,7 +915,7 @@
       "result": {
         "id": "API-LOG-04",
         "status": "pass",
-        "durationMs": 347,
+        "durationMs": 497,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -875,7 +933,7 @@
       "result": {
         "id": "API-LOG-05",
         "status": "pass",
-        "durationMs": 316,
+        "durationMs": 363,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -893,7 +951,7 @@
       "result": {
         "id": "API-LOG-06",
         "status": "pass",
-        "durationMs": 5,
+        "durationMs": 8,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -912,7 +970,7 @@
       "result": {
         "id": "API-LOG-07",
         "status": "pass",
-        "durationMs": 4,
+        "durationMs": 5,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -930,7 +988,7 @@
       "result": {
         "id": "API-LOG-08",
         "status": "pass",
-        "durationMs": 252,
+        "durationMs": 280,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -948,7 +1006,7 @@
       "result": {
         "id": "API-LOG-09",
         "status": "pass",
-        "durationMs": 95,
+        "durationMs": 101,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -967,7 +1025,7 @@
       "result": {
         "id": "API-LOG-10",
         "status": "pass",
-        "durationMs": 67,
+        "durationMs": 92,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -986,7 +1044,7 @@
       "result": {
         "id": "API-PWR-01",
         "status": "pass",
-        "durationMs": 5851,
+        "durationMs": 6091,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1005,7 +1063,7 @@
       "result": {
         "id": "API-PWR-02",
         "status": "pass",
-        "durationMs": 579,
+        "durationMs": 523,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1024,7 +1082,7 @@
       "result": {
         "id": "API-PWR-03",
         "status": "pass",
-        "durationMs": 3029,
+        "durationMs": 3013,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1042,7 +1100,7 @@
       "result": {
         "id": "API-PWR-04",
         "status": "pass",
-        "durationMs": 17,
+        "durationMs": 9,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1060,7 +1118,7 @@
       "result": {
         "id": "API-PWR-05",
         "status": "pass",
-        "durationMs": 14,
+        "durationMs": 7,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1078,7 +1136,7 @@
       "result": {
         "id": "API-PWR-06",
         "status": "pass",
-        "durationMs": 12,
+        "durationMs": 6,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1114,7 +1172,7 @@
       "result": {
         "id": "API-PWR-08",
         "status": "pass",
-        "durationMs": 47,
+        "durationMs": 28,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1133,7 +1191,7 @@
       "result": {
         "id": "API-PWR-09",
         "status": "pass",
-        "durationMs": 381,
+        "durationMs": 352,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1153,7 +1211,7 @@
       "result": {
         "id": "API-PWR-10",
         "status": "pass",
-        "durationMs": 736,
+        "durationMs": 668,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1172,7 +1230,7 @@
       "result": {
         "id": "API-PWR-11",
         "status": "pass",
-        "durationMs": 16,
+        "durationMs": 14,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1190,7 +1248,7 @@
       "result": {
         "id": "API-PWR-12",
         "status": "pass",
-        "durationMs": 165,
+        "durationMs": 149,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1209,7 +1267,7 @@
       "result": {
         "id": "WEB-01",
         "status": "pass",
-        "durationMs": 904,
+        "durationMs": 989,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1227,7 +1285,7 @@
       "result": {
         "id": "WEB-02",
         "status": "pass",
-        "durationMs": 270,
+        "durationMs": 313,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1247,7 +1305,7 @@
       "result": {
         "id": "WEB-03",
         "status": "pass",
-        "durationMs": 346,
+        "durationMs": 172,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1266,7 +1324,7 @@
       "result": {
         "id": "WEB-04",
         "status": "pass",
-        "durationMs": 109,
+        "durationMs": 47,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1284,7 +1342,7 @@
       "result": {
         "id": "WEB-05",
         "status": "pass",
-        "durationMs": 95,
+        "durationMs": 123,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1302,7 +1360,7 @@
       "result": {
         "id": "WEB-06",
         "status": "pass",
-        "durationMs": 391,
+        "durationMs": 296,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1320,7 +1378,7 @@
       "result": {
         "id": "WEB-07",
         "status": "pass",
-        "durationMs": 254,
+        "durationMs": 146,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1338,7 +1396,7 @@
       "result": {
         "id": "WEB-08",
         "status": "pass",
-        "durationMs": 525,
+        "durationMs": 336,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1356,7 +1414,7 @@
       "result": {
         "id": "API-CAT-01",
         "status": "pass",
-        "durationMs": 652,
+        "durationMs": 368,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1374,7 +1432,7 @@
       "result": {
         "id": "API-CAT-02",
         "status": "pass",
-        "durationMs": 104,
+        "durationMs": 64,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1393,7 +1451,7 @@
       "result": {
         "id": "API-CAT-03",
         "status": "pass",
-        "durationMs": 117,
+        "durationMs": 70,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1412,7 +1470,7 @@
       "result": {
         "id": "API-CAT-04",
         "status": "pass",
-        "durationMs": 62,
+        "durationMs": 38,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1430,7 +1488,7 @@
       "result": {
         "id": "API-CAT-05",
         "status": "pass",
-        "durationMs": 22,
+        "durationMs": 13,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1447,8 +1505,9 @@
       "suite": "API-CAT",
       "result": {
         "id": "API-CAT-06",
-        "status": "pass",
-        "durationMs": 323,
+        "status": "fail",
+        "durationMs": 15,
+        "error": "python-essentials-2: instructor bio",
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1466,7 +1525,7 @@
       "result": {
         "id": "API-CAT-07",
         "status": "pass",
-        "durationMs": 19,
+        "durationMs": 9,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1484,7 +1543,7 @@
       "result": {
         "id": "API-CAT-08",
         "status": "pass",
-        "durationMs": 630,
+        "durationMs": 435,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1502,7 +1561,7 @@
       "result": {
         "id": "WEB-09",
         "status": "pass",
-        "durationMs": 345,
+        "durationMs": 422,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1520,7 +1579,7 @@
       "result": {
         "id": "WEB-10",
         "status": "pass",
-        "durationMs": 1570,
+        "durationMs": 428,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1538,7 +1597,7 @@
       "result": {
         "id": "WEB-11",
         "status": "pass",
-        "durationMs": 208,
+        "durationMs": 100,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1556,8 +1615,46 @@
       "result": {
         "id": "WEB-12",
         "status": "pass",
-        "durationMs": 487,
+        "durationMs": 285,
         "file": "e2e/5-catalog.test.mjs"
+      }
+    },
+    {
+      "id": "WEB-23",
+      "title": "A skill link in the footer shows that topic's courses, or \"Coming soon\" when there are none yet",
+      "requirements": [
+        "FR-DSC-009",
+        "FR-DSC-002"
+      ],
+      "level": "Web",
+      "type": "Positive",
+      "steps": "Read the home page's \"Explore top skills and certifications\" links; open /courses?topic=Cloud engineer and /courses?topic=Python; ask the catalog for the topics Java, JavaScript and Data analytics, and for a 101-character topic.",
+      "expected": "The links ask for their topic; Cloud engineer shows \"Coming soon\" with a link to all courses and no course; Python lists every Python course; Java finds no JavaScript course; JavaScript finds courses; Data analytics finds only titles with those words; the long topic is refused (400).",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-23",
+        "status": "pass",
+        "durationMs": 565,
+        "file": "e2e/5-catalog.test.mjs"
+      }
+    },
+    {
+      "id": "WEB-24",
+      "title": "A course published into a new category appears in the Explore menu straight away",
+      "requirements": [
+        "FR-DSC-001",
+        "FR-ADM-002"
+      ],
+      "level": "Web",
+      "type": "Positive",
+      "steps": "Publish a course into a new category and subcategory (API-INS-23); open the home page, then the new category's course list.",
+      "expected": "The Explore menu lists the new category, linking to /courses?category=tb-qa-topic, without a rebuild; its course list offers the new subcategory and lists the course.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-24",
+        "status": "pass",
+        "durationMs": 198,
+        "file": "e2e/10-quiz-authoring.test.mjs"
       }
     },
     {
@@ -1574,7 +1671,7 @@
       "result": {
         "id": "API-LRN-01",
         "status": "pass",
-        "durationMs": 1258,
+        "durationMs": 828,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1592,7 +1689,7 @@
       "result": {
         "id": "API-LRN-02",
         "status": "pass",
-        "durationMs": 166,
+        "durationMs": 36,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1611,7 +1708,7 @@
       "result": {
         "id": "API-LRN-03",
         "status": "pass",
-        "durationMs": 103,
+        "durationMs": 83,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1629,7 +1726,7 @@
       "result": {
         "id": "API-LRN-04",
         "status": "pass",
-        "durationMs": 103,
+        "durationMs": 85,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1648,7 +1745,7 @@
       "result": {
         "id": "API-LRN-05",
         "status": "pass",
-        "durationMs": 38,
+        "durationMs": 39,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1667,7 +1764,7 @@
       "result": {
         "id": "API-LRN-06",
         "status": "pass",
-        "durationMs": 104,
+        "durationMs": 87,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1686,7 +1783,7 @@
       "result": {
         "id": "API-LRN-07",
         "status": "pass",
-        "durationMs": 142,
+        "durationMs": 98,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1704,7 +1801,7 @@
       "result": {
         "id": "API-LRN-08",
         "status": "pass",
-        "durationMs": 109,
+        "durationMs": 65,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1723,7 +1820,7 @@
       "result": {
         "id": "API-LRN-09",
         "status": "pass",
-        "durationMs": 84,
+        "durationMs": 53,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1741,7 +1838,7 @@
       "result": {
         "id": "API-LRN-10",
         "status": "pass",
-        "durationMs": 167,
+        "durationMs": 94,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1760,7 +1857,7 @@
       "result": {
         "id": "API-LRN-11",
         "status": "pass",
-        "durationMs": 26,
+        "durationMs": 17,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1778,7 +1875,7 @@
       "result": {
         "id": "API-LRN-12",
         "status": "pass",
-        "durationMs": 119,
+        "durationMs": 86,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1796,7 +1893,7 @@
       "result": {
         "id": "WEB-13",
         "status": "pass",
-        "durationMs": 1189,
+        "durationMs": 733,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1815,7 +1912,7 @@
       "result": {
         "id": "WEB-14",
         "status": "pass",
-        "durationMs": 828,
+        "durationMs": 569,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1833,7 +1930,7 @@
       "result": {
         "id": "WEB-15",
         "status": "pass",
-        "durationMs": 1680,
+        "durationMs": 282,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1852,7 +1949,7 @@
       "result": {
         "id": "WEB-16",
         "status": "pass",
-        "durationMs": 268,
+        "durationMs": 188,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1870,7 +1967,7 @@
       "result": {
         "id": "UT-PAY-01",
         "status": "pass",
-        "durationMs": 2,
+        "durationMs": 4,
         "file": "unit/payments.test.mjs"
       }
     },
@@ -1907,7 +2004,7 @@
       "result": {
         "id": "UT-PAY-03",
         "status": "pass",
-        "durationMs": 2,
+        "durationMs": 3,
         "file": "unit/payments.test.mjs"
       }
     },
@@ -1925,7 +2022,7 @@
       "result": {
         "id": "API-PAY-01",
         "status": "pass",
-        "durationMs": 1625,
+        "durationMs": 1194,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -1944,7 +2041,7 @@
       "result": {
         "id": "API-PAY-02",
         "status": "pass",
-        "durationMs": 63,
+        "durationMs": 54,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -1962,7 +2059,7 @@
       "result": {
         "id": "API-PAY-03",
         "status": "pass",
-        "durationMs": 38,
+        "durationMs": 35,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -1982,7 +2079,7 @@
       "result": {
         "id": "API-PAY-04",
         "status": "pass",
-        "durationMs": 396,
+        "durationMs": 375,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2000,7 +2097,7 @@
       "result": {
         "id": "API-PAY-05",
         "status": "pass",
-        "durationMs": 1571,
+        "durationMs": 1565,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2018,7 +2115,7 @@
       "result": {
         "id": "API-PAY-06",
         "status": "pass",
-        "durationMs": 63,
+        "durationMs": 57,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2036,7 +2133,7 @@
       "result": {
         "id": "API-PAY-07",
         "status": "pass",
-        "durationMs": 20,
+        "durationMs": 24,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2054,7 +2151,7 @@
       "result": {
         "id": "API-PAY-08",
         "status": "pass",
-        "durationMs": 13,
+        "durationMs": 12,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2073,7 +2170,7 @@
       "result": {
         "id": "API-PAY-09",
         "status": "pass",
-        "durationMs": 195,
+        "durationMs": 210,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2091,7 +2188,7 @@
       "result": {
         "id": "WEB-17",
         "status": "pass",
-        "durationMs": 985,
+        "durationMs": 1243,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2109,7 +2206,7 @@
       "result": {
         "id": "WEB-18",
         "status": "pass",
-        "durationMs": 202,
+        "durationMs": 218,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2128,12 +2225,12 @@
       "result": {
         "id": "UI-01",
         "status": "pass",
-        "durationMs": 5414,
+        "durationMs": 5643,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-01",
-        "ranAt": "2026-12-10T15:16:10.704Z",
+        "ranAt": "2026-12-11T09:19:30.241Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2191,19 +2288,19 @@
       "result": {
         "id": "UI-02",
         "status": "pass",
-        "durationMs": 3718,
+        "durationMs": 3832,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-02",
-        "ranAt": "2026-12-10T15:16:15.056Z",
+        "ranAt": "2026-12-11T09:19:34.686Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
-            "action": "Open the catalog: 17 courses, with Topic and Level filters",
+            "action": "Open the catalog: 19 courses, with Topic and Level filters",
             "path": "/courses",
-            "screenshot": "screenshots/UI-02/01-open-the-catalog-17-courses-with-topic-and-level.jpg"
+            "screenshot": "screenshots/UI-02/01-open-the-catalog-19-courses-with-topic-and-level.jpg"
           },
           {
             "n": 2,
@@ -2248,12 +2345,12 @@
       "result": {
         "id": "UI-03",
         "status": "pass",
-        "durationMs": 4574,
+        "durationMs": 4414,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-03",
-        "ranAt": "2026-12-10T15:16:18.773Z",
+        "ranAt": "2026-12-11T09:19:38.530Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2300,12 +2397,12 @@
       "result": {
         "id": "UI-04",
         "status": "pass",
-        "durationMs": 5208,
+        "durationMs": 4785,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-04",
-        "ranAt": "2026-12-10T15:16:23.337Z",
+        "ranAt": "2026-12-11T09:19:42.951Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2351,12 +2448,12 @@
       "result": {
         "id": "UI-05",
         "status": "pass",
-        "durationMs": 8526,
+        "durationMs": 7280,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-05",
-        "ranAt": "2026-12-10T15:16:28.621Z",
+        "ranAt": "2026-12-11T09:19:47.735Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2404,12 +2501,12 @@
       "result": {
         "id": "UI-06",
         "status": "pass",
-        "durationMs": 7751,
+        "durationMs": 7241,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-06",
-        "ranAt": "2026-12-10T15:16:37.173Z",
+        "ranAt": "2026-12-11T09:19:55.033Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2491,12 +2588,12 @@
       "result": {
         "id": "UI-07",
         "status": "pass",
-        "durationMs": 7875,
+        "durationMs": 7065,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-07",
-        "ranAt": "2026-12-10T15:16:44.833Z",
+        "ranAt": "2026-12-11T09:20:02.211Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2568,12 +2665,12 @@
       "result": {
         "id": "UI-08",
         "status": "pass",
-        "durationMs": 6936,
+        "durationMs": 6082,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-08",
-        "ranAt": "2026-12-10T15:16:52.715Z",
+        "ranAt": "2026-12-11T09:20:09.285Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2591,19 +2688,19 @@
           {
             "n": 3,
             "action": "Open the link from the email: choose a new password",
-            "path": "/reset-password?token=AffuvaT8GqUqHf0BDDVBP10u5T4TxUJy1qHBwQxhldg",
+            "path": "/reset-password?token=aFrRGlzIlcuxZlc1UKpXGFc7FuJFQplPXtvaKfFhLIg",
             "screenshot": "screenshots/UI-08/03-open-the-link-from-the-email-choose-a-new-passwo.jpg"
           },
           {
             "n": 4,
             "action": "Try the current password again: refused, it was used recently",
-            "path": "/reset-password?token=AffuvaT8GqUqHf0BDDVBP10u5T4TxUJy1qHBwQxhldg",
+            "path": "/reset-password?token=aFrRGlzIlcuxZlc1UKpXGFc7FuJFQplPXtvaKfFhLIg",
             "screenshot": "screenshots/UI-08/04-try-the-current-password-again-refused-it-was-us.jpg"
           },
           {
             "n": 5,
             "action": "Save a new password: changed, and signed out everywhere",
-            "path": "/reset-password?token=AffuvaT8GqUqHf0BDDVBP10u5T4TxUJy1qHBwQxhldg",
+            "path": "/reset-password?token=aFrRGlzIlcuxZlc1UKpXGFc7FuJFQplPXtvaKfFhLIg",
             "screenshot": "screenshots/UI-08/05-save-a-new-password-changed-and-signed-out-every.jpg"
           },
           {
@@ -2616,7 +2713,7 @@
         "paths": [
           "/login",
           "/forgot-password",
-          "/reset-password?token=AffuvaT8GqUqHf0BDDVBP10u5T4TxUJy1qHBwQxhldg",
+          "/reset-password?token=aFrRGlzIlcuxZlc1UKpXGFc7FuJFQplPXtvaKfFhLIg",
           "/login",
           "/my-learning"
         ],
@@ -2641,12 +2738,12 @@
       "result": {
         "id": "UI-09",
         "status": "pass",
-        "durationMs": 6333,
+        "durationMs": 5773,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-09",
-        "ranAt": "2026-12-10T15:16:59.652Z",
+        "ranAt": "2026-12-11T09:20:15.358Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2700,12 +2797,12 @@
       "result": {
         "id": "UI-10",
         "status": "pass",
-        "durationMs": 19823,
+        "durationMs": 18600,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-10",
-        "ranAt": "2026-12-10T15:17:05.993Z",
+        "ranAt": "2026-12-11T09:20:21.138Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2781,12 +2878,12 @@
       "result": {
         "id": "UI-11",
         "status": "pass",
-        "durationMs": 12132,
+        "durationMs": 11355,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-11",
-        "ranAt": "2026-12-10T15:17:25.807Z",
+        "ranAt": "2026-12-11T09:20:39.726Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2809,15 +2906,15 @@
           },
           {
             "n": 4,
-            "action": "Submit: \"Not passed yet – 2 of 10 correct\", with Review answers and Try again",
+            "action": "Submit: \"Not passed yet – 0 of 10 correct\", with Review answers and Try again",
             "path": "/learn/c-essentials-1?page=c1-m1-quiz",
-            "screenshot": "screenshots/UI-11/04-submit-not-passed-yet-2-of-10-correct-with-revie.jpg"
+            "screenshot": "screenshots/UI-11/04-submit-not-passed-yet-0-of-10-correct-with-revie.jpg"
           },
           {
             "n": 5,
-            "action": "Open the quiz again: the best score is kept (20%)",
+            "action": "Open the quiz again: the best score is kept (0%)",
             "path": "/learn/c-essentials-1?page=c1-m1-quiz",
-            "screenshot": "screenshots/UI-11/05-open-the-quiz-again-the-best-score-is-kept-20.jpg"
+            "screenshot": "screenshots/UI-11/05-open-the-quiz-again-the-best-score-is-kept-0.jpg"
           }
         ],
         "paths": [
@@ -2842,12 +2939,12 @@
       "result": {
         "id": "UI-12",
         "status": "pass",
-        "durationMs": 11629,
+        "durationMs": 11323,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-12",
-        "ranAt": "2026-12-10T15:17:37.937Z",
+        "ranAt": "2026-12-11T09:20:51.093Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2927,12 +3024,12 @@
       "result": {
         "id": "UI-13",
         "status": "pass",
-        "durationMs": 6512,
+        "durationMs": 6581,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-13",
-        "ranAt": "2026-12-10T15:17:49.997Z",
+        "ranAt": "2026-12-11T09:21:02.907Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2990,12 +3087,12 @@
       "result": {
         "id": "UI-14",
         "status": "pass",
-        "durationMs": 7173,
+        "durationMs": 6505,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-14",
-        "ranAt": "2026-12-10T15:17:56.085Z",
+        "ranAt": "2026-12-11T09:21:09.056Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -3048,12 +3145,12 @@
       "result": {
         "id": "UI-15",
         "status": "pass",
-        "durationMs": 7350,
+        "durationMs": 7786,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-15",
-        "ranAt": "2026-12-10T15:18:03.246Z",
+        "ranAt": "2026-12-11T09:21:15.548Z",
         "viewport": "360 x 760",
         "steps": [
           {
@@ -3099,6 +3196,361 @@
       }
     },
     {
+      "id": "UI-16",
+      "title": "An instructor composes quiz questions: kinds, code in any language, a blank in the code, accepted answers, no time limit and an explanation with examples",
+      "requirements": [
+        "FR-INS-007"
+      ],
+      "level": "Browser",
+      "type": "Positive",
+      "steps": "As the instructor open a quiz in the builder: tick No limit; make question 1 a typed blank; use Code ▾ › Other… to add Rust code with ___ in it; give an accepted answer and tick Letter case must match; open the Explanation with + and add a code example with Code ▾.",
+      "expected": "The preview shows the Rust code with the blank; the explanation opens into the lesson editor with its preview; the draft is saved with a typed blank, the rust code block, the accepted answer, matchCase, 0 minutes and the explanation's code.",
+      "suite": "UI",
+      "result": {
+        "id": "UI-16",
+        "status": "pass",
+        "durationMs": 5257,
+        "file": "e2e/10-quiz-authoring.test.mjs"
+      },
+      "evidence": {
+        "id": "UI-16",
+        "ranAt": "2026-12-11T09:21:32.433Z",
+        "viewport": "1366 x 860",
+        "steps": [
+          {
+            "n": 1,
+            "action": "Open the quiz page in the builder",
+            "path": "/instructor/courses/cmxis0ylj006pj4qagx9dyt6f",
+            "screenshot": "screenshots/UI-16/01-open-the-quiz-page-in-the-builder.jpg"
+          },
+          {
+            "n": 2,
+            "action": "No limit; a typed blank; Code ▾ › Other… \"Rust\" with ___ in the code",
+            "path": "/instructor/courses/cmxis0ylj006pj4qagx9dyt6f",
+            "screenshot": "screenshots/UI-16/02-no-limit-a-typed-blank-code-other-rust-with-in-t.jpg"
+          },
+          {
+            "n": 3,
+            "action": "Inserted: the preview shows the Rust code with its blank; accepted answer \"add\", letter case must match",
+            "path": "/instructor/courses/cmxis0ylj006pj4qagx9dyt6f",
+            "screenshot": "screenshots/UI-16/03-inserted-the-preview-shows-the-rust-code-with-it.jpg"
+          },
+          {
+            "n": 4,
+            "action": "The explanation opens into the lesson editor; a Rust example is added and shown in its preview",
+            "path": "/instructor/courses/cmxis0ylj006pj4qagx9dyt6f",
+            "screenshot": "screenshots/UI-16/04-the-explanation-opens-into-the-lesson-editor-a-r.jpg"
+          }
+        ],
+        "paths": [
+          "/instructor/courses/cmxis0ylj006pj4qagx9dyt6f"
+        ],
+        "failedRequests": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "id": "UI-17",
+      "title": "A learner takes a quiz with every question kind and no time limit, then reviews the answers and runs the examples",
+      "requirements": [
+        "FR-LRN-007",
+        "FR-LRN-014",
+        "FR-LRN-006"
+      ],
+      "level": "Browser",
+      "type": "Positive",
+      "steps": "Preview a course whose lesson has JSON, JavaScript and C examples and whose quiz has no time limit and four kinds of question. In the lesson, check a JSON part and run the JavaScript example; take the quiz (picking the blank, typing \"Input\" where the case must match); submit; review each answer: run the JavaScript example, check the broken JSON and use the data in JavaScript, open Try it yourself, and run an endless loop.",
+      "expected": "The lesson examples have Run and Check buttons (the JSON part is valid inside { }, the JavaScript prints its result, C says it runs in C and C++ courses only); the quiz says No time limit and shows no Run buttons while it is taken; the picked and typed answers fill the blanks; the score is 3 of 4 (Input is wrong); the review shows each explanation under Why:, runs the JavaScript, locates the JSON mistake (line and column), runs JavaScript on the data, offers Try it yourself in Python, and stops the endless loop after 10 seconds.",
+      "suite": "UI",
+      "result": {
+        "id": "UI-17",
+        "status": "pass",
+        "durationMs": 16405,
+        "file": "e2e/10-quiz-authoring.test.mjs"
+      },
+      "evidence": {
+        "id": "UI-17",
+        "ranAt": "2026-12-11T09:21:37.411Z",
+        "viewport": "1366 x 860",
+        "steps": [
+          {
+            "n": 1,
+            "action": "Lesson: check a JSON part, run the JavaScript example, and the C example says where C runs",
+            "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview",
+            "screenshot": "screenshots/UI-17/01-lesson-check-a-json-part-run-the-javascript-exam.jpg"
+          },
+          {
+            "n": 2,
+            "action": "Start the quiz: \"No time limit\"; question 1 has two right answers",
+            "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+            "screenshot": "screenshots/UI-17/02-start-the-quiz-no-time-limit-question-1-has-two-.jpg"
+          },
+          {
+            "n": 3,
+            "action": "Question 2: picking \"print\" fills the blank",
+            "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+            "screenshot": "screenshots/UI-17/03-question-2-picking-print-fills-the-blank.jpg"
+          },
+          {
+            "n": 4,
+            "action": "Question 3: the typed answer \"Input\" fills the blank in the code",
+            "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+            "screenshot": "screenshots/UI-17/04-question-3-the-typed-answer-input-fills-the-blan.jpg"
+          },
+          {
+            "n": 5,
+            "action": "Question 4: Rust code shown in the question",
+            "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+            "screenshot": "screenshots/UI-17/05-question-4-rust-code-shown-in-the-question.jpg"
+          },
+          {
+            "n": 6,
+            "action": "Submit: 3 of 4 correct (\"Input\" is wrong when letter case must match)",
+            "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+            "screenshot": "screenshots/UI-17/06-submit-3-of-4-correct-input-is-wrong-when-letter.jpg"
+          },
+          {
+            "n": 7,
+            "action": "Review question 1: the explanation's example runs and prints [2, 4]",
+            "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+            "screenshot": "screenshots/UI-17/07-review-question-1-the-explanation-s-example-runs.jpg"
+          },
+          {
+            "n": 8,
+            "action": "Review question 2: the broken JSON is located (line 1, column 38)",
+            "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+            "screenshot": "screenshots/UI-17/08-review-question-2-the-broken-json-is-located-lin.jpg"
+          },
+          {
+            "n": 9,
+            "action": "Fixed, it is valid; \"Use this data in JavaScript\" runs a program on it",
+            "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+            "screenshot": "screenshots/UI-17/09-fixed-it-is-valid-use-this-data-in-javascript-ru.jpg"
+          },
+          {
+            "n": 10,
+            "action": "Review question 3: the right answer is shown, and Try it yourself in Python is offered",
+            "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+            "screenshot": "screenshots/UI-17/10-review-question-3-the-right-answer-is-shown-and-.jpg"
+          },
+          {
+            "n": 11,
+            "action": "Review question 4: a program that never ends is stopped after 10 seconds",
+            "path": "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q",
+            "screenshot": "screenshots/UI-17/11-review-question-4-a-program-that-never-ends-is-s.jpg"
+          }
+        ],
+        "paths": [
+          "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview",
+          "/instructor/courses/cmxis12fu006qj4qaqmi9qf3u/preview?page=4goaxsinjy5q"
+        ],
+        "failedRequests": [
+          "404 GET /course-preview/cmxis12fu006qj4qaqmi9qf3u/js/cinterp.js",
+          "404 GET /course-preview/cmxis12fu006qj4qaqmi9qf3u/js/cppinterp.js"
+        ],
+        "consoleErrors": []
+      }
+    },
+    {
+      "id": "UI-18",
+      "title": "In a C course a learner runs a C example from a quiz explanation, giving it input",
+      "requirements": [
+        "FR-LRN-014"
+      ],
+      "level": "Browser",
+      "type": "Positive",
+      "steps": "Preview a C course whose quiz explanation has a program that reads a number with scanf; take the quiz, review it, open the example, type 7 as input and run it; then break the code and run it again.",
+      "expected": "The example waits for input instead of running; with 7 it prints \"7 squared is 49\"; the broken code shows a compile error with its line and column.",
+      "suite": "UI",
+      "result": {
+        "id": "UI-18",
+        "status": "pass",
+        "durationMs": 3068,
+        "file": "e2e/10-quiz-authoring.test.mjs"
+      },
+      "evidence": {
+        "id": "UI-18",
+        "ranAt": "2026-12-11T09:21:53.813Z",
+        "viewport": "1366 x 860",
+        "steps": [
+          {
+            "n": 1,
+            "action": "The C example waits for input: type 7",
+            "path": "/instructor/courses/cmxis1f3v006rj4qa7nos1hfp/preview",
+            "screenshot": "screenshots/UI-18/01-the-c-example-waits-for-input-type-7.jpg"
+          },
+          {
+            "n": 2,
+            "action": "Run: \"7 squared is 49\"",
+            "path": "/instructor/courses/cmxis1f3v006rj4qa7nos1hfp/preview",
+            "screenshot": "screenshots/UI-18/02-run-7-squared-is-49.jpg"
+          },
+          {
+            "n": 3,
+            "action": "Broken code: a compile error with its line and column",
+            "path": "/instructor/courses/cmxis1f3v006rj4qa7nos1hfp/preview",
+            "screenshot": "screenshots/UI-18/03-broken-code-a-compile-error-with-its-line-and-co.jpg"
+          }
+        ],
+        "paths": [
+          "/instructor/courses/cmxis1f3v006rj4qa7nos1hfp/preview"
+        ],
+        "failedRequests": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "id": "UI-19",
+      "title": "A moderator finds courses in ordered groups that open and close, and cannot approve a course with no pages",
+      "requirements": [
+        "FR-ADM-004",
+        "FR-INS-021",
+        "FR-ADM-011"
+      ],
+      "level": "Browser",
+      "type": "Negative",
+      "steps": "As the moderator open Course review; collapse and expand all groups; open a submitted course whose pages were taken away while it waited.",
+      "expected": "The groups are Review under progress, Awaiting review, Awaiting instructor's response and Published courses, in that order; Collapse all closes them and Expand all opens them; the course's panel says \"A course needs at least one page.\" and Approve and publish is disabled.",
+      "suite": "UI",
+      "result": {
+        "id": "UI-19",
+        "status": "pass",
+        "durationMs": 4585,
+        "file": "e2e/10-quiz-authoring.test.mjs"
+      },
+      "evidence": {
+        "id": "UI-19",
+        "ranAt": "2026-12-11T09:21:56.886Z",
+        "viewport": "1366 x 860",
+        "steps": [
+          {
+            "n": 1,
+            "action": "Course review: four groups, in order",
+            "path": "/admin/review",
+            "screenshot": "screenshots/UI-19/01-course-review-four-groups-in-order.jpg"
+          },
+          {
+            "n": 2,
+            "action": "Collapse all closes every group",
+            "path": "/admin/review",
+            "screenshot": "screenshots/UI-19/02-collapse-all-closes-every-group.jpg"
+          },
+          {
+            "n": 3,
+            "action": "Expand all opens them again",
+            "path": "/admin/review",
+            "screenshot": "screenshots/UI-19/03-expand-all-opens-them-again.jpg"
+          },
+          {
+            "n": 4,
+            "action": "A course with no pages: the reason is shown and Approve and publish is disabled",
+            "path": "/admin/review/cmxis1hgn006sj4qad6174laj",
+            "screenshot": "screenshots/UI-19/04-a-course-with-no-pages-the-reason-is-shown-and-a.jpg"
+          }
+        ],
+        "paths": [
+          "/admin/review",
+          "/admin/review/cmxis1hgn006sj4qad6174laj"
+        ],
+        "failedRequests": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "id": "UI-20",
+      "title": "An instructor's courses are grouped in order, and each group opens and closes with + and −",
+      "requirements": [
+        "FR-INS-006"
+      ],
+      "level": "Browser",
+      "type": "Positive",
+      "steps": "As the instructor open My courses with a course being built and a course waiting for review; close and open a group with its − and + signs.",
+      "expected": "The groups are Building under progress, Awaiting moderator's response, Moderator waiting for my response and Published, in that order; the courses are in their groups; − closes a group and + opens it.",
+      "suite": "UI",
+      "result": {
+        "id": "UI-20",
+        "status": "pass",
+        "durationMs": 2740,
+        "file": "e2e/10-quiz-authoring.test.mjs"
+      },
+      "evidence": {
+        "id": "UI-20",
+        "ranAt": "2026-12-11T09:22:01.467Z",
+        "viewport": "1366 x 860",
+        "steps": [
+          {
+            "n": 1,
+            "action": "My courses: four groups, in order, with the courses in their groups",
+            "path": "/instructor",
+            "screenshot": "screenshots/UI-20/01-my-courses-four-groups-in-order-with-the-courses.jpg"
+          },
+          {
+            "n": 2,
+            "action": "− closes \"Building under progress\"",
+            "path": "/instructor",
+            "screenshot": "screenshots/UI-20/02-closes-building-under-progress.jpg"
+          },
+          {
+            "n": 3,
+            "action": "+ opens it again",
+            "path": "/instructor",
+            "screenshot": "screenshots/UI-20/03-opens-it-again.jpg"
+          }
+        ],
+        "paths": [
+          "/instructor"
+        ],
+        "failedRequests": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "id": "UI-21",
+      "title": "A visitor clicks a skill in the footer: a topic with no courses says Coming soon, a topic with courses lists them",
+      "requirements": [
+        "FR-DSC-009",
+        "FR-DSC-002"
+      ],
+      "level": "Browser",
+      "type": "Positive",
+      "steps": "On the home page click Cloud engineer under Explore top skills and certifications; go back and click Python.",
+      "expected": "Cloud engineer opens \"Cloud engineer courses\" with a Coming soon badge and a link to all courses; Python lists the Python courses.",
+      "suite": "UI",
+      "result": {
+        "id": "UI-21",
+        "status": "pass",
+        "durationMs": 4280,
+        "file": "e2e/10-quiz-authoring.test.mjs"
+      },
+      "evidence": {
+        "id": "UI-21",
+        "ranAt": "2026-12-11T09:22:04.207Z",
+        "viewport": "1366 x 860",
+        "steps": [
+          {
+            "n": 1,
+            "action": "Cloud engineer: Coming soon, with a link to all courses",
+            "path": "/courses?topic=Cloud%20engineer",
+            "screenshot": "screenshots/UI-21/01-cloud-engineer-coming-soon-with-a-link-to-all-co.jpg"
+          },
+          {
+            "n": 2,
+            "action": "Python: the Python courses",
+            "path": "/courses?topic=Python",
+            "screenshot": "screenshots/UI-21/02-python-the-python-courses.jpg"
+          }
+        ],
+        "paths": [
+          "/",
+          "/courses?topic=Cloud%20engineer",
+          "/",
+          "/courses?topic=Python"
+        ],
+        "failedRequests": [],
+        "consoleErrors": []
+      }
+    },
+    {
       "id": "API-INS-01",
       "title": "Only instructors build courses, only admins and content moderators review them",
       "requirements": [
@@ -3113,7 +3565,7 @@
       "result": {
         "id": "API-INS-01",
         "status": "pass",
-        "durationMs": 2426,
+        "durationMs": 1334,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3135,7 +3587,7 @@
       "result": {
         "id": "API-INS-02",
         "status": "pass",
-        "durationMs": 132,
+        "durationMs": 115,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3153,7 +3605,7 @@
       "result": {
         "id": "API-INS-03",
         "status": "pass",
-        "durationMs": 212,
+        "durationMs": 124,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3171,7 +3623,7 @@
       "result": {
         "id": "API-INS-04",
         "status": "pass",
-        "durationMs": 80,
+        "durationMs": 92,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3191,7 +3643,7 @@
       "result": {
         "id": "API-INS-05",
         "status": "pass",
-        "durationMs": 160,
+        "durationMs": 143,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3211,7 +3663,7 @@
       "result": {
         "id": "API-INS-06",
         "status": "pass",
-        "durationMs": 168,
+        "durationMs": 130,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3229,7 +3681,7 @@
       "result": {
         "id": "API-INS-07",
         "status": "pass",
-        "durationMs": 266,
+        "durationMs": 161,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3242,13 +3694,13 @@
       ],
       "level": "API",
       "type": "Negative",
-      "steps": "PUT /studio/drafts/:id with an address with capitals, a price of -1 and one over ₹1,00,000, the level EXPERT, the code language RUBY, 51 free pages, 21 outcomes and a top-level category; then a free course (price 0).",
+      "steps": "PUT /studio/drafts/:id with an address with capitals, a price of -1 and one over ₹1,00,000, the level EXPERT, the code language RUBY, -1 and 2.5 free pages, 21 outcomes and a top-level category; then a free course (price 0).",
       "expected": "Each bad value is refused (400) and the draft is unchanged; price 0 is saved, so the course is free.",
       "suite": "API-INS",
       "result": {
         "id": "API-INS-08",
         "status": "pass",
-        "durationMs": 121,
+        "durationMs": 64,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3267,7 +3719,7 @@
       "result": {
         "id": "API-INS-09",
         "status": "pass",
-        "durationMs": 84,
+        "durationMs": 50,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3285,7 +3737,7 @@
       "result": {
         "id": "API-INS-10",
         "status": "pass",
-        "durationMs": 163,
+        "durationMs": 109,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3304,7 +3756,7 @@
       "result": {
         "id": "API-INS-11",
         "status": "pass",
-        "durationMs": 9,
+        "durationMs": 10,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3323,7 +3775,7 @@
       "result": {
         "id": "API-INS-12",
         "status": "pass",
-        "durationMs": 104,
+        "durationMs": 147,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3342,7 +3794,7 @@
       "result": {
         "id": "API-INS-13",
         "status": "pass",
-        "durationMs": 162,
+        "durationMs": 119,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3360,7 +3812,7 @@
       "result": {
         "id": "API-INS-14",
         "status": "pass",
-        "durationMs": 37,
+        "durationMs": 39,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3380,7 +3832,7 @@
       "result": {
         "id": "API-INS-15",
         "status": "pass",
-        "durationMs": 99,
+        "durationMs": 78,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3402,7 +3854,7 @@
       "result": {
         "id": "API-INS-16",
         "status": "pass",
-        "durationMs": 248,
+        "durationMs": 136,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3421,8 +3873,142 @@
       "result": {
         "id": "API-INS-17",
         "status": "pass",
-        "durationMs": 35,
+        "durationMs": 86,
         "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-18",
+      "title": "An admin or moderator assigns an imported course to an instructor, who then sees it in My courses",
+      "requirements": [
+        "FR-ADM-003",
+        "FR-ADM-011",
+        "FR-ADM-012"
+      ],
+      "level": "API",
+      "type": "Security",
+      "steps": "GET /admin/courses and /admin/instructors as the instructor, the learner and the moderator; the instructor tries to edit the course; assign it to the learner, to a course that does not exist, then to the instructor; read the audit log, the notifications and GET /studio/courses.",
+      "expected": "Only the moderator can list (403 otherwise); the instructor can't edit a course that isn't theirs (404); a non-instructor (400) and an unknown course (404) are refused; after assigning, the course lists the instructor, the change is in the audit log with before and after, the instructor is notified and sees the course as not changed in the builder yet.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-18",
+        "status": "pass",
+        "durationMs": 158,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-19",
+      "title": "An imported course opens in the builder as it is: same ids, its HTML, its player settings and its own player files",
+      "requirements": [
+        "FR-INS-009"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "POST /studio/courses/:slug/edit twice for a hand-made package; read the draft; open its preview content and a file only that package has; change a page with an event handler and a script in it.",
+      "expected": "One draft (the same one the second time) with the course's details, category, free pages and code language; modules and pages keep their ids; pages and quiz questions keep their HTML; hints, input, extra files, gaps and course-wide values are kept; the preview uses the package's own player files and serves sanitized HTML; the change saves.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-19",
+        "status": "pass",
+        "durationMs": 118,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-20",
+      "title": "Approving a change to an imported course rewrites it in place, archives the hand-made original and keeps learners' lectures",
+      "requirements": [
+        "FR-INS-009",
+        "FR-ADM-004"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "Submit the imported course; approve it into its own subcategory; read the package folder, the archive, the course row and its lectures; edit the course again.",
+      "expected": "The course stays in its folder, now written by the builder with its own player files, settings and ids, and the change without the event handler or script; stray \"<\" in C++ code is shown as text; the original is in the archive; the lectures are the same rows; the catalog position and instructor are kept; a new edit starts from the approved version.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-20",
+        "status": "pass",
+        "durationMs": 98,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-21",
+      "title": "The review page groups courses: under review, awaiting review, awaiting the instructor, published",
+      "requirements": [
+        "FR-ADM-004",
+        "FR-INS-006"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "Propose a new subcategory in a draft, then choose an existing one; submit it; open it as the author and as a moderator; send it back; change it (free preview pages: -1 and more than All are refused, 75 and All are kept); submit it again; approve it. Read the review board after each step.",
+      "expected": "The proposal is saved (tidied) and dropped once a subcategory is chosen; the course moves awaiting → under review (with the moderator's name; the author can't start it; the first reviewer keeps it) → awaiting the instructor (also while being changed) → awaiting (review start cleared) → published, once, with every page a free preview; learners can't read the board.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-21",
+        "status": "pass",
+        "durationMs": 669,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-22",
+      "title": "A course needs at least one page to be submitted and to be published",
+      "requirements": [
+        "FR-INS-021",
+        "FR-ADM-004"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "Submit and approve a course of one quiz page. Save a course with no pages and submit it. Give it one page, submit it, take its pages away while it waits for review, and approve it.",
+      "expected": "The one-page course is submitted and published. The course with no pages is not submitted (\"A course needs at least one page.\"). Approving it without pages is refused (400, TOO_FEW_PAGES): nothing is published and it stays in review.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-22",
+        "status": "pass",
+        "durationMs": 224,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-23",
+      "title": "An approved quiz is published with every question kind, no time limit, rich explanations and code in any language",
+      "requirements": [
+        "FR-INS-007",
+        "FR-LRN-007",
+        "FR-ADM-004"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "Build a quiz with no time limit and four questions: multiple choice with two right answers, a blank filled by picking a choice, a blank in Python code filled by typing (two accepted answers, letter case must match), and multiple choice showing Rust code, with explanations holding code, output and a tip box. Read the draft preview package, then submit it, approve it into a new category and read the published files.",
+      "expected": "The quiz has no minutes; multiple choice keeps both answers; the picked blank has the player's gap and one answer; the typed blank has the gap inside the code, its trimmed accepted answers, matchCase and no choices; the Rust code keeps class language-rust; explanations are HTML with styled code, output and the tip box; the package loads the code runner (js/try-it.js) after the player; the published files match.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-23",
+        "status": "pass",
+        "durationMs": 1334,
+        "file": "e2e/10-quiz-authoring.test.mjs"
+      }
+    },
+    {
+      "id": "API-INS-24",
+      "title": "A hand-made quiz with typed blanks and no time limit opens in the builder as it was",
+      "requirements": [
+        "FR-INS-009",
+        "FR-LRN-007"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "Make a hand-made course package whose quiz has no minutes, a picked blank and a typed blank (accepted answers with spaces, matchCase); assign it to the instructor and open it in the builder.",
+      "expected": "The quiz has no time limit (0 minutes); the picked blank is a \"pick a choice\" blank; the typed blank is a \"type the answer\" blank with its accepted answers, letter case rule and explanation.",
+      "suite": "API-INS",
+      "result": {
+        "id": "API-INS-24",
+        "status": "pass",
+        "durationMs": 83,
+        "file": "e2e/10-quiz-authoring.test.mjs"
       }
     },
     {
@@ -3440,7 +4026,7 @@
       "result": {
         "id": "WEB-19",
         "status": "pass",
-        "durationMs": 434,
+        "durationMs": 330,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3459,7 +4045,7 @@
       "result": {
         "id": "WEB-20",
         "status": "pass",
-        "durationMs": 818,
+        "durationMs": 462,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3478,7 +4064,26 @@
       "result": {
         "id": "WEB-21",
         "status": "pass",
-        "durationMs": 735,
+        "durationMs": 437,
+        "file": "e2e/9-course-builder.test.mjs"
+      }
+    },
+    {
+      "id": "WEB-22",
+      "title": "Courses and instructors is only for reviewers; an assigned course shows in My courses",
+      "requirements": [
+        "FR-ADM-003",
+        "FR-ADM-011"
+      ],
+      "level": "Web",
+      "type": "Security",
+      "steps": "Open /admin/courses as the moderator, the instructor and a guest; open /instructor as the instructor after the course was assigned.",
+      "expected": "The moderator sees \"Courses and instructors\" with the test course; the instructor is sent to /admin and a guest to the login page; My courses shows its groups in order (Building under progress, Awaiting moderator’s response, Moderator waiting for my response, Published), with the course under Published with Edit course.",
+      "suite": "WEB",
+      "result": {
+        "id": "WEB-22",
+        "status": "pass",
+        "durationMs": 387,
         "file": "e2e/9-course-builder.test.mjs"
       }
     }
@@ -3560,7 +4165,7 @@
     {
       "id": "FR-DSC-001",
       "section": "3.2 Course discovery",
-      "text": "The catalog lists published courses by category and subcategory.",
+      "text": "The catalog lists published courses by category and subcategory. A new category or subcategory appears in the catalog and the Explore menu as soon as a course is published into it.",
       "priority": "Must",
       "phase": "P1",
       "build": "implemented",
@@ -3630,6 +4235,15 @@
       "buildNote": ""
     },
     {
+      "id": "FR-DSC-009",
+      "section": "3.2 Course discovery",
+      "text": "The home page's skill and certification links open the courses on that topic, or say Coming soon when the topic has no course yet.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "implemented",
+      "buildNote": "Each footer skill link opens /courses?topic=…, which lists the courses whose category is that topic or whose title contains it as a whole word, or shows a Coming soon panel with a link to all courses."
+    },
+    {
       "id": "FR-LRN-001",
       "section": "3.3 Learning experience",
       "text": "The video player supports play, pause, seek, speed (0.5x to 2x), quality selection, captions and full screen.",
@@ -3686,11 +4300,11 @@
     {
       "id": "FR-LRN-007",
       "section": "3.3 Learning experience",
-      "text": "Courses can include quizzes with multiple choice, true/false and fill-in-the-blank questions, with scores and explanations.",
+      "text": "Courses can include quizzes with multiple choice (one or more right answers), true/false and fill-in-the-blank questions (the learner picks or types the missing part, which can be inside code), with an optional time limit, scores and explanations. Explanations are shown when the learner reviews the answers and can include code examples, program output and tips.",
       "priority": "Should",
       "phase": "P2",
       "build": "partial",
-      "buildNote": "Course quizzes and tests have multiple-choice, true/false and fill-in-the-gap questions with scores and explanations, and each score is recorded (QuizAttempt). The score is worked out in the browser, not on the server (see finding F-12)."
+      "buildNote": "Course quizzes and tests have multiple-choice (one or several right answers) and fill-in-the-blank questions, where the blank is filled by picking a choice or by typing the answer (with accepted answers and an optional letter-case rule), with scores and explanations; each score is recorded (QuizAttempt). Quizzes can have no time limit. The explanations, shown in the answer review, can teach with code, program output and tip boxes (their examples run: FR-LRN-014). There is no separate true/false kind (a two-choice question is used). The score is worked out in the browser, not on the server (see finding F-12)."
     },
     {
       "id": "FR-LRN-008",
@@ -3745,6 +4359,15 @@
       "phase": "P1",
       "build": "not-started",
       "buildNote": ""
+    },
+    {
+      "id": "FR-LRN-014",
+      "section": "3.3 Learning experience",
+      "text": "Code examples in lessons and in quiz explanations can be run in the browser: Python, JavaScript and SQL, and C or C++ in C and C++ courses. JSON examples can be checked, with the mistake located, and HTML can be previewed. A program can read input the learner types, and a run longer than 10 seconds is stopped.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "implemented",
+      "buildNote": "js/try-it.js in the course player adds Run (or Check) buttons to lesson code boxes and to the examples in quiz explanations once the answers are reviewed, never during the quiz. Python and SQL run in Pyodide, JavaScript in a worker, C and C++ with the player's compiler; JSON is checked with the line and column of a mistake and can be used in a JavaScript program; HTML is previewed. Input goes in a box; a run is stopped after 10 seconds."
     },
     {
       "id": "FR-COM-001",
@@ -3915,7 +4538,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "partial",
-      "buildNote": "Reading pages in Markdown with an optional YouTube or Vimeo video, and the number of free preview pages. No file attachments yet."
+      "buildNote": "Reading pages in Markdown with an optional YouTube or Vimeo video, code examples in any language, and the number of free preview pages (any number, or all pages). No file attachments yet."
     },
     {
       "id": "FR-INS-005",
@@ -3924,25 +4547,25 @@
       "priority": "Must",
       "phase": "P1",
       "build": "partial",
-      "buildNote": "Title, web address, subtitle, description, category, level, code language, outcomes and requirements. No promo video or thumbnail yet."
+      "buildNote": "Title, web address, subtitle, description, category (or a new one proposed by the instructor), level, code language, outcomes (at least one) and requirements. No promo video or thumbnail yet."
     },
     {
       "id": "FR-INS-006",
       "section": "4.1 Course creation",
-      "text": "Courses are saved as drafts and submitted for review; instructors see the review status and any rejection reason.",
+      "text": "Courses are saved as drafts and submitted for review; instructors see the review status and any rejection reason. Instructors see their courses grouped by status: being built, awaiting the moderator, waiting for the instructor, and published.",
       "priority": "Must",
       "phase": "P1",
       "build": "implemented",
-      "buildNote": "Drafts are saved as the instructor types and submitted whole for review; the builder shows the status and the reviewer's reason."
+      "buildNote": "Drafts are saved as the instructor types and submitted whole for review; the builder shows the status and the reviewer's reason. My courses groups the courses: Building under progress, Awaiting moderator’s response, Moderator waiting for my response and Published."
     },
     {
       "id": "FR-INS-007",
       "section": "4.1 Course creation",
-      "text": "Instructors can build quizzes and assignments in the course builder.",
+      "text": "Instructors can build quizzes and assignments in the course builder. For each question they choose its kind, can add code in any programming language, set the accepted answers of a typed blank (optionally case-sensitive), and write the explanation with the lesson editor; a quiz has a time limit or none.",
       "priority": "Should",
       "phase": "P2",
       "build": "partial",
-      "buildNote": "Quizzes and tests (single and multiple answer, time limit, pass mark) and labs with a sample solution. No graded assignments."
+      "buildNote": "Quizzes and tests with multiple-choice questions (one or several right answers) and fill-in-the-blank questions (pick a choice or type the answer, with accepted answers and a letter-case rule), code in any language in the question, a time limit or no limit, a pass mark, and explanations written with the lesson editor (code, output, tip boxes); labs with a sample solution. No graded assignments."
     },
     {
       "id": "FR-INS-008",
@@ -3961,6 +4584,15 @@
       "phase": "P2",
       "build": "partial",
       "buildNote": "Changing a published course opens a new draft; learners keep the approved version until the change is approved. Every approved draft is kept, but there is no screen to compare versions."
+    },
+    {
+      "id": "FR-INS-021",
+      "section": "4.1 Course creation",
+      "text": "A course needs at least one page to be submitted for review, and admins and content moderators cannot approve a course without one.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "implemented",
+      "buildNote": "The builder lists \"A course needs at least one page.\" until a page exists; the API refuses to approve a course with no pages (TOO_FEW_PAGES) and the review page says why and disables Approve and publish."
     },
     {
       "id": "FR-INS-010",
@@ -4077,7 +4709,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "partial",
-      "buildNote": "Content moderators add categories and subcategories (two levels) while reviewing. No editing or reordering yet."
+      "buildNote": "Content moderators add categories and subcategories (two levels) while reviewing, including a subcategory the instructor proposed; new categories appear in the Explore menu straight away. No editing or reordering yet."
     },
     {
       "id": "FR-ADM-003",
@@ -4085,17 +4717,17 @@
       "text": "Admins can view, edit, unpublish and delete any course.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Admins and content moderators see every course with its instructor at /admin/courses and hand a course to an instructor, who can then change it in the course builder. Editing, unpublishing and deleting a course directly are not built yet."
     },
     {
       "id": "FR-ADM-004",
       "section": "5. Admin requirements",
-      "text": "Admins review submitted courses against a quality checklist and approve or reject them with a reason.",
+      "text": "Admins review submitted courses against a quality checklist and approve or reject them with a reason. The review list groups courses by status: under review, awaiting review, awaiting the instructor, and published.",
       "priority": "Must",
       "phase": "P1",
       "build": "partial",
-      "buildNote": "Admins and content moderators preview a submitted course in the player and approve it into a subcategory or send it back with a reason. No quality checklist yet."
+      "buildNote": "Admins and content moderators preview a submitted course in the player and approve it into a subcategory or send it back with a reason. The review page groups the courses (under review, awaiting review, awaiting the instructor, published), and a course with no pages cannot be approved. No full quality checklist yet."
     },
     {
       "id": "FR-ADM-005",
@@ -4868,6 +5500,7 @@
         "API-CAT-02",
         "API-CAT-03",
         "WEB-09",
+        "WEB-24",
         "UI-02"
       ],
       "failed": []
@@ -4878,7 +5511,9 @@
       "cases": [
         "API-CAT-04",
         "WEB-12",
-        "UI-04"
+        "WEB-23",
+        "UI-04",
+        "UI-21"
       ],
       "failed": []
     },
@@ -4894,7 +5529,7 @@
     },
     {
       "id": "FR-DSC-004",
-      "result": "Pass (partial)",
+      "result": "Fail",
       "cases": [
         "API-CAT-03",
         "API-CAT-06",
@@ -4904,7 +5539,9 @@
         "WEB-11",
         "UI-03"
       ],
-      "failed": []
+      "failed": [
+        "API-CAT-06"
+      ]
     },
     {
       "id": "FR-DSC-005",
@@ -4938,6 +5575,15 @@
       "id": "FR-DSC-008",
       "result": "Not tested",
       "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-DSC-009",
+      "result": "Pass",
+      "cases": [
+        "WEB-23",
+        "UI-21"
+      ],
       "failed": []
     },
     {
@@ -4986,7 +5632,8 @@
         "API-LRN-12",
         "WEB-15",
         "UI-05",
-        "UI-10"
+        "UI-10",
+        "UI-17"
       ],
       "failed": []
     },
@@ -4994,8 +5641,13 @@
       "id": "FR-LRN-007",
       "result": "Pass (partial)",
       "cases": [
+        "UT-BLD-09",
+        "UT-BLD-10",
         "API-LRN-07",
-        "UI-11"
+        "UI-11",
+        "UI-17",
+        "API-INS-23",
+        "API-INS-24"
       ],
       "failed": []
     },
@@ -5033,6 +5685,15 @@
       "id": "FR-LRN-013",
       "result": "Not tested",
       "cases": [],
+      "failed": []
+    },
+    {
+      "id": "FR-LRN-014",
+      "result": "Pass",
+      "cases": [
+        "UI-17",
+        "UI-18"
+      ],
       "failed": []
     },
     {
@@ -5198,6 +5859,7 @@
         "UT-BLD-06",
         "UT-BLD-07",
         "UT-BLD-08",
+        "UI-20",
         "API-INS-01",
         "API-INS-03",
         "API-INS-05",
@@ -5206,6 +5868,7 @@
         "API-INS-11",
         "API-INS-15",
         "API-INS-17",
+        "API-INS-21",
         "WEB-19",
         "WEB-20"
       ],
@@ -5219,7 +5882,11 @@
         "UT-BLD-04",
         "UT-BLD-05",
         "UT-BLD-07",
-        "API-INS-02"
+        "UT-BLD-09",
+        "UT-BLD-10",
+        "UI-16",
+        "API-INS-02",
+        "API-INS-23"
       ],
       "failed": []
     },
@@ -5233,9 +5900,23 @@
       "id": "FR-INS-009",
       "result": "Pass (partial)",
       "cases": [
+        "UT-LES-03",
         "API-INS-07",
         "API-INS-14",
-        "API-INS-16"
+        "API-INS-16",
+        "API-INS-19",
+        "API-INS-20",
+        "API-INS-24"
+      ],
+      "failed": []
+    },
+    {
+      "id": "FR-INS-021",
+      "result": "Pass",
+      "cases": [
+        "UT-BLD-06",
+        "UI-19",
+        "API-INS-22"
       ],
       "failed": []
     },
@@ -5319,6 +6000,7 @@
       "id": "FR-ADM-002",
       "result": "Pass (partial)",
       "cases": [
+        "WEB-24",
         "API-INS-05",
         "API-INS-16"
       ],
@@ -5326,14 +6008,18 @@
     },
     {
       "id": "FR-ADM-003",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass (partial)",
+      "cases": [
+        "API-INS-18",
+        "WEB-22"
+      ],
       "failed": []
     },
     {
       "id": "FR-ADM-004",
       "result": "Pass (partial)",
       "cases": [
+        "UI-19",
         "API-INS-04",
         "API-INS-05",
         "API-INS-06",
@@ -5342,6 +6028,10 @@
         "API-INS-13",
         "API-INS-15",
         "API-INS-16",
+        "API-INS-20",
+        "API-INS-21",
+        "API-INS-22",
+        "API-INS-23",
         "WEB-21"
       ],
       "failed": []
@@ -5387,10 +6077,13 @@
       "result": "Pass (partial)",
       "cases": [
         "UT-BLD-08",
+        "UI-19",
         "API-INS-01",
         "API-INS-13",
+        "API-INS-18",
         "WEB-19",
-        "WEB-21"
+        "WEB-21",
+        "WEB-22"
       ],
       "failed": []
     },
@@ -5400,7 +6093,8 @@
       "cases": [
         "API-INS-06",
         "API-INS-12",
-        "API-INS-16"
+        "API-INS-16",
+        "API-INS-18"
       ],
       "failed": []
     },
@@ -5659,6 +6353,7 @@
         "UT-BLD-03",
         "UT-BLD-04",
         "UT-LES-01",
+        "UT-LES-03",
         "API-INS-15"
       ],
       "failed": []

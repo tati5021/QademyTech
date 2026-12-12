@@ -74,6 +74,7 @@ export class DraftsService {
       categoryId: row.categoryId,
       newCategoryName: row.newCategoryName,
       newCategoryParentId: row.newCategoryParentId,
+      newCategoryParentName: row.newCategoryParentName,
       content: row.content as unknown as DraftContent,
       contentPath: row.course?.contentPath ?? null,
       editable: row.status === 'DRAFT' || row.status === 'REJECTED',
@@ -166,6 +167,19 @@ export class DraftsService {
     let newParent = newName ? details.newCategoryParentId ?? null : null;
     if (newName && newName.length < 2) throw new BadRequestException({ code: 'BAD_CATEGORY', message: 'The new category name needs at least 2 characters.' });
     if (newParent && !(await prisma.category.findFirst({ where: { id: newParent, parentId: null }, select: { id: true } }))) newParent = null;
+    // Or under a new top-level category the instructor names (e.g. "AI"); one that already exists is used instead.
+    let newParentName = newName && !newParent ? details.newCategoryParentName?.trim().replace(/\s+/g, ' ') || null : null;
+    if (newParentName) {
+      if (newParentName.length < 2) throw new BadRequestException({ code: 'BAD_CATEGORY', message: 'The new top-level category name needs at least 2 characters.' });
+      const top = await prisma.category.findFirst({
+        where: { parentId: null, OR: [{ slug: slugify(newParentName) }, { name: { equals: newParentName, mode: 'insensitive' } }] },
+        select: { id: true },
+      });
+      if (top) [newParent, newParentName] = [top.id, null];
+      else if (slugify(newParentName) === slugify(newName!)) {
+        throw new BadRequestException({ code: 'BAD_CATEGORY', message: 'Give the subcategory a different name from its new top-level category, such as AI › Machine learning.' });
+      }
+    }
     const saved = await prisma.courseDraft.update({
       where: { id: row.id },
       data: {
@@ -182,6 +196,7 @@ export class DraftsService {
         categoryId: details.categoryId,
         newCategoryName: newName,
         newCategoryParentId: newParent,
+        newCategoryParentName: newParentName,
         content: content as unknown as Prisma.InputJsonValue,
         // Changing a course that was sent back makes it a draft again.
         status: 'DRAFT',
@@ -422,5 +437,6 @@ function pick(d: CourseDraft) {
     categoryId: d.categoryId,
     newCategoryName: d.newCategoryName,
     newCategoryParentId: d.newCategoryParentId,
+    newCategoryParentName: d.newCategoryParentName,
   };
 }

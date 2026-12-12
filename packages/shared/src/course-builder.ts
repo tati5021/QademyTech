@@ -160,6 +160,8 @@ export interface DraftDetails {
   newCategoryName?: string | null;
   /** The top-level category the proposed subcategory goes under. */
   newCategoryParentId?: string | null;
+  /** When no top-level category fits: the name of a new one (e.g. "AI") for the proposed subcategory to go under. */
+  newCategoryParentName?: string | null;
 }
 
 export interface DraftSummary {
@@ -305,7 +307,8 @@ export const emptyContent = (): DraftContent => ({
     {
       id: newItemId(),
       title: 'Module 1',
-      lessons: [{ id: newItemId(), title: 'Welcome', pages: [{ id: newItemId(), title: 'Welcome', kind: 'text', markdown: '' }] }],
+      // Named like the lessons and pages the builder adds, so no placeholder text (such as "Welcome") reaches learners.
+      lessons: [{ id: newItemId(), title: 'Lesson 1.1', pages: [{ id: newItemId(), title: 'New page', kind: 'text', markdown: '' }] }],
     },
   ],
 });
