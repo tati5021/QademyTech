@@ -30,6 +30,9 @@ export const draftInclude = {
 } satisfies Prisma.CourseDraftInclude;
 type DraftRow = Prisma.CourseDraftGetPayload<{ include: typeof draftInclude }>;
 
+/** Raise when draftToPackage changes what it writes, so previews rendered before are rendered again. */
+const PREVIEW_FORMAT = 2; // 2: a module's own title is its short label in the player
+
 const notFound = () => new NotFoundException({ code: 'DRAFT_NOT_FOUND', message: 'There is no such course draft.' });
 
 /**
@@ -402,7 +405,7 @@ export class DraftsService {
     const row = await this.find(user, id);
     const dir = inside(previewsDir(), row.id);
     const stampFile = join(dir, '.draft-version');
-    const stamp = row.updatedAt.toISOString();
+    const stamp = `${PREVIEW_FORMAT}:${row.updatedAt.toISOString()}`;
     if (!existsSync(stampFile) || readFileSync(stampFile, 'utf8') !== stamp) {
       const content = row.content as unknown as DraftContent;
       const pkg = draftToPackage({ title: row.title, codeLanguage: row.codeLanguage, content });
