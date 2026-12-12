@@ -140,7 +140,9 @@ export function draftToPackage(draft: { title: string; codeLanguage: CodeLanguag
     modules: draft.content.modules.map((m, mi) => ({
       id: m.id,
       title: m.title,
-      short: typeof m.extra?.short === 'string' ? m.extra.short : `Module ${mi + 1}`,
+      // The label in the player's breadcrumb and module progress: an imported package's own (e.g. "Module 2", whose
+      // title reads "Module 2: Strings…"), otherwise the module's title, so an instructor's rename shows there too.
+      short: typeof m.extra?.short === 'string' ? m.extra.short : m.title.trim() || `Module ${mi + 1}`,
       sections: m.lessons.map((l) => ({ title: l.title, pages: l.pages.map(toPackagePage) })),
     })),
   };
