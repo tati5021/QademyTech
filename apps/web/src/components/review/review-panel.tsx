@@ -152,7 +152,7 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
       </div>
       <p className="-mt-4 text-body-sm text-text-secondary">
         By {draft.author.name} ({draft.author.email}) · submitted {formatDate(draft.submittedAt)}
-        {draft.isUpdate && draft.courseSlug && (
+        {draft.isUpdate && draft.courseSlug && !draft.courseUnpublished && (
           <>
             {' '}
             · changes to the published course{' '}
@@ -172,6 +172,15 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
             </Link>
           )}
         </p>
+      )}
+      {draft.courseUnpublished && draft.status === 'IN_REVIEW' && (
+        <div role="status" className="rounded-lg border border-amber-400/50 bg-amber-50 p-4 text-body-sm">
+          <p>
+            <b>This course is unpublished.</b> It was sent back to {draft.author.name} to check, and they have resubmitted it. Approving
+            it puts the course back in the catalog; sending it back keeps it unpublished.
+          </p>
+          {draft.reviewNote && <p className="mt-1 text-text-secondary">Reason it was sent back: “{draft.reviewNote}”</p>}
+        </div>
       )}
       {draft.status === 'REJECTED' && (
         <p role="status" className="rounded-lg border border-danger-600/30 bg-danger-50 p-4 text-body-sm">
@@ -356,7 +365,7 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
                     </p>
                   )}
                   <button type="button" className={`${primaryBtn} mt-4 w-full`} onClick={() => act('approve')} disabled={busy !== null || !!tooSmall}>
-                    {busy === 'approve' ? 'Publishing…' : 'Approve and publish'}
+                    {busy === 'approve' ? 'Publishing…' : draft.courseUnpublished ? 'Approve and publish again' : 'Approve and publish'}
                   </button>
 
                   <div className="mt-5 border-t border-border pt-4">

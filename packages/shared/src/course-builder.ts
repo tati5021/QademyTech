@@ -173,6 +173,8 @@ export interface DraftSummary {
   courseSlug: string | null;
   /** True when this draft changes a course that is already published. */
   isUpdate: boolean;
+  /** The course was unpublished and sent back to its instructor: out of the catalog until this change is approved. */
+  courseUnpublished: boolean;
   pageCount: number;
   category: { name: string; parent: string | null } | null;
   author: { name: string; email: string };
@@ -226,7 +228,10 @@ export interface AdminCourseRow {
   category: { name: string; parent: string | null } | null;
   instructor: { id: string; name: string; email: string };
   /** A change being made in the builder (by whom, and where it is). */
-  openDraft: { author: string; status: DraftStatus } | null;
+  openDraft: { id: string; author: string; status: DraftStatus } | null;
+  /** Learners enrolled (free or paid) and orders placed (any outcome): a course with either can't be deleted. */
+  learners: number;
+  purchases: number;
 }
 
 /** Someone a course can be assigned to. */

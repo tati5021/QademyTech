@@ -1,7 +1,7 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Put, Query, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { SessionService, type HttpRequest } from '../auth/session.service';
 import { requireReviewer } from '../auth/staff';
-import { ApproveDto, AssignInstructorDto, CreateCategoryDto, RejectDto } from '../courses/courses.dto';
+import { ApproveDto, AssignInstructorDto, CreateCategoryDto, RejectDto, UnpublishDto } from '../courses/courses.dto';
 import { ReviewService } from '../courses/review.service';
 
 /** Course review (FR-ADM): admins and content moderators approve or reject submitted courses. */
@@ -65,6 +65,29 @@ export class ReviewController {
   @Put('courses/:slug/instructor')
   async assign(@Param('slug') slug: string, @Body() body: AssignInstructorDto, @Req() req: HttpRequest) {
     return this.review.assign(await requireReviewer(this.sessions, req), slug, body.instructorId);
+  }
+
+  /**
+   * POST /api/admin/courses/:slug/unpublish { reason }: take it out of the catalog (enrolled learners keep it) and send
+   * it back to its instructor to check; returns all courses.
+   */
+  @Post('courses/:slug/unpublish')
+  @HttpCode(HttpStatus.OK)
+  async unpublish(@Param('slug') slug: string, @Body() body: UnpublishDto, @Req() req: HttpRequest) {
+    return this.review.unpublish(await requireReviewer(this.sessions, req), slug, body.reason);
+  }
+
+  /** POST /api/admin/courses/:slug/publish: put an unpublished course back in the catalog; returns all courses. */
+  @Post('courses/:slug/publish')
+  @HttpCode(HttpStatus.OK)
+  async publish(@Param('slug') slug: string, @Req() req: HttpRequest) {
+    return this.review.republish(await requireReviewer(this.sessions, req), slug);
+  }
+
+  /** DELETE /api/admin/courses/:slug: delete an unpublished course nobody enrolled in or bought; returns all courses. */
+  @Delete('courses/:slug')
+  async remove(@Param('slug') slug: string, @Req() req: HttpRequest) {
+    return this.review.remove(await requireReviewer(this.sessions, req), slug);
   }
 
   /** POST /api/admin/categories { name, parentId? }: add a category or subcategory; returns them all. */

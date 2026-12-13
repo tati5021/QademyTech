@@ -630,7 +630,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "partial",
-      "buildNote": "Admins and content moderators see every course with its instructor at /admin/courses and hand a course to an instructor, who can then change it in the course builder. Editing, unpublishing and deleting a course directly are not built yet."
+      "buildNote": "Admins and content moderators see every course with its instructor, status, learners and orders at /admin/courses, hand a course to an instructor (who changes it in the course builder, reviewed as usual), unpublish it with a reason (learners already enrolled keep it, and it goes back to its instructor to check and resubmit; approving their change publishes it again), publish it again directly, and delete an unpublished course nobody enrolled in or bought (its folder is archived). Editing a course directly, without an instructor, is not built."
     },
     {
       "id": "FR-ADM-004",

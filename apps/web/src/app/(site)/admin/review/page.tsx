@@ -57,7 +57,7 @@ export default async function ReviewQueuePage() {
           title: 'Published courses',
           drafts: board.published,
           empty: 'No course has been published from the course builder yet.',
-          when: (d) => `published ${formatDate(d.reviewedAt)}`,
+          when: (d) => (d.courseUnpublished ? `unpublished · last approved ${formatDate(d.reviewedAt)}` : `published ${formatDate(d.reviewedAt)}`),
         },
       ]
     : [];
@@ -100,7 +100,16 @@ function Rows({ drafts, when, closed }: { drafts: DraftSummary[]; when: (d: Draf
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="font-display text-card-title">{d.title}</span>
-                <StatusBadge status={d.status} isUpdate={d.isUpdate} />
+                {d.courseUnpublished && d.status === 'APPROVED' ? (
+                  <span className="inline-flex shrink-0 items-center rounded-sm bg-danger-50 px-2 py-0.5 text-caption font-bold text-danger-600">Unpublished</span>
+                ) : (
+                  <StatusBadge status={d.status} isUpdate={d.isUpdate} />
+                )}
+                {d.courseUnpublished && d.status !== 'APPROVED' && (
+                  <span className="inline-flex shrink-0 items-center rounded-sm bg-danger-50 px-2 py-0.5 text-caption font-bold text-danger-600">
+                    {d.status === 'IN_REVIEW' ? 'Unpublished · resubmitted' : 'Unpublished'}
+                  </span>
+                )}
               </span>
               <span className="mt-1 block text-caption text-text-secondary">
                 {d.author.name} · {d.pageCount} pages

@@ -42,7 +42,8 @@ async function main() {
     [TEST_MODERATOR, ['LEARNER', 'ADMIN'], 'CONTENT_MODERATOR'],
   ] as const) {
     const passwordHash = await hashPassword(who.password);
-    const data = { name: who.name, passwordHash, emailVerifiedAt: new Date(), roles: [...roles], adminRole };
+    const profile = 'bio' in who ? { headline: who.headline, bio: who.bio } : {};
+    const data = { name: who.name, ...profile, passwordHash, emailVerifiedAt: new Date(), roles: [...roles], adminRole };
     await prisma.user.upsert({ where: { email: who.email }, update: data, create: { email: who.email, ...data } });
     console.log(`Seeded ${who.email} (${roles.join(', ')}${adminRole ? `, ${adminRole}` : ''}).`);
   }

@@ -25,13 +25,13 @@ import { packageLanguage, packageToDraft } from './course-import';
 export const draftInclude = {
   author: { select: { name: true, email: true } },
   category: { select: { name: true, parent: { select: { name: true } } } },
-  course: { select: { slug: true, contentPath: true, instructorId: true } },
+  course: { select: { slug: true, status: true, contentPath: true, instructorId: true } },
   reviewer: { select: { name: true } },
 } satisfies Prisma.CourseDraftInclude;
 type DraftRow = Prisma.CourseDraftGetPayload<{ include: typeof draftInclude }>;
 
 /** Raise when draftToPackage changes what it writes, so previews rendered before are rendered again. */
-const PREVIEW_FORMAT = 2; // 2: a module's own title is its short label in the player
+const PREVIEW_FORMAT = 3; // 2: a module's own title is its short label in the player; 3: imported courses' too
 
 const notFound = () => new NotFoundException({ code: 'DRAFT_NOT_FOUND', message: 'There is no such course draft.' });
 
@@ -50,6 +50,7 @@ export class DraftsService {
       title: row.title,
       status: row.status,
       courseSlug: row.course?.slug ?? null,
+      courseUnpublished: row.course?.status === 'UNPUBLISHED',
       isUpdate: !!row.courseId && row.status !== 'APPROVED',
       pageCount: allPages(row.content as unknown as DraftContent).length,
       category: row.category ? { name: row.category.name, parent: row.category.parent?.name ?? null } : null,
@@ -288,6 +289,14 @@ export class DraftsService {
    * is one. Only the course's instructor can do this; admins assign imported courses to instructors.
    */
   async editPublished(user: SessionUser, slug: string): Promise<DraftDetail> {
+    return this.detail(await this.openChange(user.id, slug));
+  }
+
+  /**
+   * The open change to a course its instructor (authorId) teaches: the draft in progress, or a new one from the
+   * approved version. Also used when a reviewer unpublishes a course and sends it back to its instructor.
+   */
+  async openChange(authorId: string, slug: string): Promise<DraftRow> {
     if (!SLUG.test(slug)) throw notFound();
     const course = await prisma.course.findUnique({
       where: { slug },
@@ -306,35 +315,34 @@ export class DraftsService {
         contentPath: true,
       },
     });
-    if (!course || course.instructorId !== user.id) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'You have no published course at this address.' });
+    if (!course || course.instructorId !== authorId) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'You have no published course at this address.' });
     const open = await prisma.courseDraft.findFirst({ where: { courseId: course.id, status: { not: 'APPROVED' } }, include: draftInclude });
     if (open) {
-      if (open.authorId !== user.id) {
+      if (open.authorId !== authorId) {
         throw new ConflictException({ code: 'EDIT_IN_PROGRESS', message: `${open.author.name} is already changing this course. Ask an admin to sort it out first.` });
       }
-      return this.detail(open);
+      return open;
     }
     const approved = await prisma.courseDraft.findFirst({ where: { courseId: course.id, status: 'APPROVED' }, orderBy: { reviewedAt: 'desc' } });
-    if (!approved) return this.importPublished(user, slug, course);
-    const copy = await prisma.courseDraft.create({
+    if (!approved) return this.importPublished(authorId, slug, course);
+    return prisma.courseDraft.create({
       data: {
         ...pick(approved),
-        authorId: user.id,
+        authorId,
         courseId: course.id,
         status: 'DRAFT',
         content: approved.content as Prisma.InputJsonValue,
       },
       include: draftInclude,
     });
-    return this.detail(copy);
   }
 
   /** The first draft of a course imported from a lesson package: its package, as it is, and its catalog details. */
   private async importPublished(
-    user: SessionUser,
+    authorId: string,
     slug: string,
     course: Pick<Prisma.CourseGetPayload<object>, 'id' | 'title' | 'subtitle' | 'description' | 'level' | 'outcomes' | 'requirements' | 'priceMinor' | 'currency' | 'categoryId' | 'contentPath'>,
-  ): Promise<DraftDetail> {
+  ): Promise<DraftRow> {
     const dir = course.contentPath ? packageDir(course.contentPath) : null;
     if (!dir) throw new ConflictException({ code: 'PACKAGE_MISSING', message: 'The files of this course are not on the server, so it cannot be opened in the builder.' });
     const pkg = loadCoursePackage(dir);
@@ -354,9 +362,9 @@ export class DraftsService {
       prisma.lecture.count({ where: { section: { courseId: course.id }, isFreePreview: true } }),
       prisma.lecture.count({ where: { section: { courseId: course.id } } }),
     ]);
-    const draft = await prisma.courseDraft.create({
+    return prisma.courseDraft.create({
       data: {
-        authorId: user.id,
+        authorId,
         courseId: course.id,
         slug,
         title: course.title,
@@ -375,7 +383,6 @@ export class DraftsService {
       },
       include: draftInclude,
     });
-    return this.detail(draft);
   }
 
   /**

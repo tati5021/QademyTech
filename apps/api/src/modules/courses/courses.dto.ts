@@ -43,6 +43,11 @@ export class RejectDto {
   @IsString() @MinLength(10, { message: 'Tell the instructor what to change (at least 10 characters).' }) @MaxLength(LIMITS.reviewNote) note!: string;
 }
 
+/** POST /api/admin/courses/:slug/unpublish: why, for the instructor who gets the course back to check. */
+export class UnpublishDto {
+  @IsString() @MinLength(10, { message: 'Tell the instructor why the course is unpublished and what to check (at least 10 characters).' }) @MaxLength(LIMITS.reviewNote) reason!: string;
+}
+
 /** PUT /api/admin/courses/:slug/instructor */
 export class AssignInstructorDto {
   @IsString() @MaxLength(40) instructorId!: string;

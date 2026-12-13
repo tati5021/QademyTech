@@ -71,13 +71,14 @@ export class LearningController {
   /** GET /api/learning/player/:slug/<file>: the course player (index.html, content.js, qademy-site.js, css/, img/, js/). */
   @Get('player/:slug/*path')
   async playerFile(@Param('slug') slug: string, @Param('path') path: string | string[], @Req() req: HttpRequest, @Res() res: FileResponse) {
-    const course = await this.player.locate(this.slug(slug));
+    const user = await this.sessions.current(req);
+    const course = await this.player.locate(this.slug(slug), user?.id ?? null);
     const file = Array.isArray(path) ? path.join('/') : path;
     let out: PlayerFile;
     if (file === 'index.html') out = this.player.indexHtml(course.dir);
     else if (file === 'qademy-site.js') out = this.player.bridgeJs();
     else if (file === 'content.js') {
-      const state = await this.learning.state(await this.sessions.current(req), course.slug);
+      const state = await this.learning.state(user, course.slug);
       out = this.player.contentJs(course.dir, course.slug, {
         enrolled: state.enrolled,
         free: state.free,

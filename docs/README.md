@@ -36,6 +36,24 @@ for its code language from `COURSE_TEMPLATES_DIR/<language>/`, and creates or up
 The player then serves it like any other course. Changing a published course starts a new draft; learners keep the
 approved version until the change is approved. Drafts are previewed from `COURSE_PREVIEWS_DIR` (see `.env.example`).
 
+### Unpublishing and deleting courses
+
+At `/admin/courses`, admins and content moderators can:
+
+- **Unpublish** a course, with a reason (status `UNPUBLISHED`): it leaves the catalog, search, Explore and its course
+  page, and nobody new can enrol in it or buy it. Learners already enrolled (free or paid) keep it: it stays in My
+  learning, and the player and progress go on working for them. The course goes back to its instructor to check: in
+  My courses under "Moderator waiting for my response", marked as unpublished, with the reason (and a notification).
+  It is their open change if they have one (even one under review), or a new one from the published version. They
+  check it, change what is needed and submit it; once a reviewer approves it, it is back in the catalog.
+- **Publish again**: put it back in the catalog as it is, without waiting for the instructor. A sent-back change they
+  haven't touched is removed; one they already changed stays as their change in progress, without the note.
+- **Delete** an unpublished course that nobody ever enrolled in or bought (a test or a mistake). Its catalog rows,
+  curriculum, drafts (the sent-back one too) and previews are removed; its folder is moved to `COURSE_ARCHIVE_DIR/deleted/<path>@<time>`. A
+  course with learners or orders can only be unpublished, so their access and receipts stay intact.
+
+Each action is written to the audit log and the course's instructor gets a notification.
+
 ### Editing the imported courses
 
 The courses imported from lesson packages (Python, C, C++, JavaScript) belong to the Qademy team account until an

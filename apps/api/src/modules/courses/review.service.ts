@@ -14,7 +14,7 @@ import {
   type InstructorOption,
   type SessionUser,
 } from '@qademy/shared';
-import { archiveDir, coursesDir, draftToPackage, inside, writePackage } from './course-folders';
+import { archiveDir, coursesDir, draftToPackage, inside, previewsDir, writePackage } from './course-folders';
 import { draftInclude, DraftsService } from './drafts.service';
 
 /** "Before you start" for a course that lists nothing itself (the same note the imported courses carry). */
@@ -99,7 +99,8 @@ export class ReviewService {
         status: true,
         category: { select: { name: true, parent: { select: { name: true } } } },
         instructor: { select: { id: true, name: true, email: true } },
-        drafts: { where: { status: { not: 'APPROVED' } }, select: { status: true, author: { select: { name: true } } }, take: 1 },
+        drafts: { where: { status: { not: 'APPROVED' } }, select: { id: true, status: true, author: { select: { name: true } } }, take: 1 },
+        _count: { select: { enrollments: true, orderItems: true } },
       },
     });
     return rows.map((c) => ({
@@ -108,7 +109,9 @@ export class ReviewService {
       status: c.status,
       category: c.category ? { name: c.category.name, parent: c.category.parent?.name ?? null } : null,
       instructor: c.instructor,
-      openDraft: c.drafts[0] ? { author: c.drafts[0].author.name, status: c.drafts[0].status } : null,
+      openDraft: c.drafts[0] ? { id: c.drafts[0].id, author: c.drafts[0].author.name, status: c.drafts[0].status } : null,
+      learners: c._count.enrollments,
+      purchases: c._count.orderItems,
     }));
   }
 
@@ -158,6 +161,184 @@ export class ReviewService {
     return this.courses();
   }
 
+  // ------------------------------------------------------------------------------------------ unpublish, publish, delete
+
+  private async courseBySlug(slug: string) {
+    const course = await prisma.course.findUnique({
+      where: { slug },
+      select: { id: true, slug: true, title: true, status: true, contentPath: true, instructorId: true, _count: { select: { enrollments: true, orderItems: true } } },
+    });
+    if (!course) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no such course.' });
+    return course;
+  }
+
+  /**
+   * Take a course out of the catalog and send it back to its instructor to check: nobody can find, enrol in or buy it
+   * any more, while learners already enrolled (free or paid) keep it and go on learning.
+   *
+   * The instructor gets the course in the builder as a change sent back with the reviewer's reason (Moderator waiting
+   * for my response): their open change if they have one (even one being reviewed), or a new one from the published
+   * version. When they submit it and a reviewer approves it, the course is back in the catalog.
+   */
+  async unpublish(admin: SessionUser, slug: string, reason: string): Promise<AdminCourseRow[]> {
+    const course = await this.courseBySlug(slug);
+    if (course.status !== 'PUBLISHED') throw new ConflictException({ code: 'NOT_PUBLISHED', message: 'This course is not published.' });
+    const note = reason.trim();
+    // A course the builder can't open (an imported one whose files are missing or use settings it can't keep) is still
+    // unpublished: its instructor is told why, without a change to open.
+    let draft: { id: string; status: string } | null = null;
+    try {
+      draft = await this.drafts.openChange(course.instructorId, slug);
+    } catch (err) {
+      if (!(err instanceof ConflictException) || (err.getResponse() as { code?: string }).code === 'EDIT_IN_PROGRESS') throw err;
+      this.logger.warn(`${slug} can't be opened in the builder, so it is unpublished without a change for its instructor: ${(err as Error).message}`);
+    }
+    const now = new Date();
+    await prisma.$transaction([
+      prisma.course.update({ where: { id: course.id }, data: { status: 'UNPUBLISHED' } }),
+      ...(draft
+        ? [
+            prisma.courseDraft.update({
+              where: { id: draft.id },
+              data: { status: 'REJECTED', reviewNote: note, reviewerId: admin.id, reviewedAt: now, submittedAt: null },
+            }),
+          ]
+        : []),
+      prisma.auditLog.create({
+        data: {
+          actorId: admin.id,
+          action: 'course.unpublish',
+          targetType: 'Course',
+          targetId: course.id,
+          before: { status: course.status, draftStatus: draft?.status ?? null },
+          after: { status: 'UNPUBLISHED', reason: note, draftId: draft?.id ?? null },
+        },
+      }),
+      prisma.notification.create({
+        data: {
+          userId: course.instructorId,
+          type: 'course.unpublished',
+          title: draft ? `“${course.title}” was unpublished and sent back to you` : `“${course.title}” was unpublished`,
+          body: draft
+            ? `${note}\n\nCheck the course, make any changes, and submit it for review. Once it is approved it is back in the catalog. Learners already enrolled can still take it meanwhile.`
+            : `${note}\n\nThis course can't be opened in the course builder, so talk to the reviewer about it. Learners already enrolled can still take it meanwhile.`,
+          link: draft ? `/instructor/courses/${draft.id}` : '/instructor',
+        },
+      }),
+    ]);
+    this.logger.log(`${admin.email} unpublished ${slug}${draft ? ` and sent it back to its instructor (draft ${draft.id})` : ''}`);
+    return this.courses();
+  }
+
+  /**
+   * Put an unpublished course back in the catalog as it is, without waiting for its instructor. The change it was sent
+   * back with no longer waits for them: it is removed if they haven't touched it, or kept (without the note) as their
+   * change in progress if they have.
+   */
+  async republish(admin: SessionUser, slug: string): Promise<AdminCourseRow[]> {
+    const course = await this.courseBySlug(slug);
+    if (course.status !== 'UNPUBLISHED') throw new ConflictException({ code: 'NOT_UNPUBLISHED', message: 'Only an unpublished course can be published again.' });
+    if (!course.contentPath || !packageDir(course.contentPath)) {
+      throw new ConflictException({ code: 'NO_CONTENT', message: 'The course’s files are missing, so it cannot be published. Approve a new version of it from the course builder.' });
+    }
+    // The change it was sent back with: still sent back, or taken back after a submit (a draft that keeps the note).
+    const sentBack = await prisma.courseDraft.findFirst({
+      where: { courseId: course.id, OR: [{ status: 'REJECTED' }, { status: 'DRAFT', reviewNote: { not: null }, reviewedAt: { not: null } }] },
+      select: { id: true, updatedAt: true, reviewedAt: true },
+    });
+    if (sentBack) {
+      const untouched = !!sentBack.reviewedAt && sentBack.updatedAt.getTime() - sentBack.reviewedAt.getTime() < 2000;
+      if (untouched) {
+        await prisma.courseDraft.delete({ where: { id: sentBack.id } });
+        rmSync(inside(previewsDir(), sentBack.id), { recursive: true, force: true });
+      } else await prisma.courseDraft.update({ where: { id: sentBack.id }, data: { status: 'DRAFT', reviewNote: null, reviewedAt: null } });
+    }
+    await this.setStatus(admin, course, 'PUBLISHED', {
+      title: `“${course.title}” is published again`,
+      body: sentBack ? 'A reviewer put it back in the catalog, so it no longer needs your check. Learners can find it again.' : 'Learners can find it in the catalog now.',
+    });
+    return this.courses();
+  }
+
+  private async setStatus(
+    admin: SessionUser,
+    course: { id: string; slug: string; status: string; instructorId: string },
+    status: 'PUBLISHED' | 'UNPUBLISHED',
+    note: { title: string; body: string },
+  ) {
+    await prisma.$transaction([
+      prisma.course.update({ where: { id: course.id }, data: { status } }),
+      prisma.auditLog.create({
+        data: {
+          actorId: admin.id,
+          action: status === 'PUBLISHED' ? 'course.republish' : 'course.unpublish',
+          targetType: 'Course',
+          targetId: course.id,
+          before: { status: course.status },
+          after: { status },
+        },
+      }),
+      prisma.notification.create({
+        data: { userId: course.instructorId, type: `course.${status.toLowerCase()}`, title: note.title, body: note.body, link: status === 'PUBLISHED' ? `/courses/${course.slug}` : '/instructor' },
+      }),
+    ]);
+    this.logger.log(`${admin.email} set ${course.slug} to ${status}`);
+  }
+
+  /**
+   * Delete an unpublished course that nobody ever enrolled in or bought (a test or a mistake): its catalog rows, its
+   * drafts and their previews. Its folder is moved to the archive (archive/deleted/<path>@<time>), not erased.
+   * A course with learners or orders is only ever unpublished, so their access and receipts stay intact.
+   */
+  async remove(admin: SessionUser, slug: string): Promise<AdminCourseRow[]> {
+    const course = await this.courseBySlug(slug);
+    if (course.status === 'PUBLISHED') throw new ConflictException({ code: 'PUBLISHED', message: 'Unpublish the course before deleting it.' });
+    if (course._count.enrollments || course._count.orderItems) {
+      throw new ConflictException({
+        code: 'HAS_LEARNERS',
+        message: 'Learners have enrolled in or bought this course, so it cannot be deleted. Keep it unpublished instead: they keep their access and receipts.',
+      });
+    }
+    const drafts = await prisma.courseDraft.findMany({ where: { courseId: course.id }, select: { id: true, status: true } });
+    if (drafts.some((d) => d.status === 'IN_REVIEW')) {
+      throw new ConflictException({ code: 'IN_REVIEW', message: 'A change to this course is waiting for review. Send it back before deleting the course.' });
+    }
+
+    // The folder goes first (so the course can't be re-imported from it), and comes back if the database step fails.
+    const from = course.contentPath ? packageDir(course.contentPath) : null;
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const to = from ? inside(archiveDir(), `deleted/${course.contentPath}@${stamp}`) : null;
+    if (from && to) {
+      mkdirSync(dirname(to), { recursive: true });
+      renameSync(from, to);
+    }
+    try {
+      await prisma.$transaction([
+        prisma.courseDraft.deleteMany({ where: { courseId: course.id } }),
+        prisma.course.delete({ where: { id: course.id } }), // its sections, lectures, quizzes, reviews and wishlist entries go with it
+        prisma.auditLog.create({
+          data: {
+            actorId: admin.id,
+            action: 'course.delete',
+            targetType: 'Course',
+            targetId: course.id,
+            before: { slug: course.slug, title: course.title, contentPath: course.contentPath, drafts: drafts.map((d) => d.id) },
+            after: { archivedTo: to },
+          },
+        }),
+        prisma.notification.create({
+          data: { userId: course.instructorId, type: 'course.deleted', title: `“${course.title}” was deleted`, body: 'A reviewer deleted this course. Ask them if you need it back.', link: '/instructor' },
+        }),
+      ]);
+    } catch (err) {
+      if (from && to) renameSync(to, from);
+      throw err;
+    }
+    for (const d of drafts) rmSync(inside(previewsDir(), d.id), { recursive: true, force: true });
+    this.logger.log(`${admin.email} deleted ${slug}${to ? ` (folder archived to ${to})` : ''}`);
+    return this.courses();
+  }
+
   // ------------------------------------------------------------------------------------------ categories
 
   /** A new category, or a subcategory of a top-level one (two levels only). Its slug is also its folder name. */
@@ -182,7 +363,7 @@ export class ReviewService {
   // ------------------------------------------------------------------------------------------ decisions
 
   private async submitted(reviewer: SessionUser, id: string) {
-    const row = await prisma.courseDraft.findUnique({ where: { id }, include: { course: { select: { id: true, slug: true, contentPath: true, publishedAt: true, categoryId: true, stats: true } } } });
+    const row = await prisma.courseDraft.findUnique({ where: { id }, include: { course: { select: { id: true, slug: true, status: true, contentPath: true, publishedAt: true, categoryId: true, stats: true } } } });
     if (!row || row.status === 'DRAFT') throw new NotFoundException({ code: 'DRAFT_NOT_FOUND', message: 'There is no such course waiting for review.' });
     if (row.status !== 'IN_REVIEW') throw new ConflictException({ code: 'ALREADY_REVIEWED', message: 'This course has already been reviewed.' });
     if (row.authorId === reviewer.id) throw new ForbiddenException({ code: 'OWN_COURSE', message: 'Another reviewer must review your own course.' });
@@ -211,6 +392,8 @@ export class ReviewService {
 
     const existing = row.course;
     const slug = existing?.slug ?? row.slug;
+    // An unpublished course was sent back to its instructor: approving their change puts it back in the catalog.
+    const republished = existing?.status === 'UNPUBLISHED';
     if (!existing && (await prisma.course.findUnique({ where: { slug }, select: { id: true } }))) {
       throw new ConflictException({ code: 'SLUG_TAKEN', message: `A course at /courses/${slug} was published in the meantime. Send it back so the instructor can choose another address.` });
     }
@@ -285,7 +468,13 @@ export class ReviewService {
             },
           });
           await tx.notification.create({
-            data: { userId: row.authorId, type: 'course.approved', title: `“${row.title}” is published`, body: 'Learners can find it in the catalog now.', link: `/courses/${slug}` },
+            data: {
+              userId: row.authorId,
+              type: 'course.approved',
+              title: republished ? `“${row.title}” is published again` : `“${row.title}” is published`,
+              body: 'Learners can find it in the catalog now.',
+              link: `/courses/${slug}`,
+            },
           });
         },
         { timeout: 120_000 },

@@ -72,13 +72,18 @@ export async function api(method, path, { body, session } = {}) {
   return { status: res.status, body: json, setCookies, session: parseSessionCookie(setCookies), ms };
 }
 
-/** Fetch a web page without following redirects. */
+/**
+ * Fetch a web page without following redirects. `main` is the page's own content (its <main> element), without the
+ * header, whose Explore menu carries every published course's title in the page's data.
+ */
 export async function page(path, { session } = {}) {
   const res = await fetch(WEB + path, {
     redirect: 'manual',
     headers: session ? { cookie: `${SESSION_COOKIE}=${encodeURIComponent(session)}` } : {},
   });
-  return { status: res.status, location: res.headers.get('location'), html: await res.text() };
+  const html = await res.text();
+  const main = /<main[\s>][\s\S]*<\/main>/.exec(html)?.[0] ?? '';
+  return { status: res.status, location: res.headers.get('location'), html, main };
 }
 
 // ------------------------------------------------------------------------------------------- Mailpit

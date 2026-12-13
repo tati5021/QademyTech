@@ -470,13 +470,13 @@ tc('WEB-19', async () => {
   const teacher = await page('/instructor', { session: s.teacher });
   assert.equal(teacher.status, 200);
   assert.match(teacher.html, /My courses/);
-  assert.match(teacher.html, /TB Builder: SQL Basics/);
-  assert.match(teacher.html, /Tb Databases/);
+  assert.match(teacher.main, /TB Builder: SQL Basics/);
+  assert.match(teacher.main, /Tb Databases/);
   const learner = await page('/instructor', { session: s.learner });
   assert.equal(learner.status, 200);
   assert.match(learner.html, /Teach on Qademy/);
   assert.match(learner.html, /not an instructor account yet/);
-  assert.doesNotMatch(learner.html, /TB Builder: SQL Basics/);
+  assert.doesNotMatch(learner.main, /TB Builder: SQL Basics/);
 });
 
 tc('WEB-20', async () => {
@@ -498,7 +498,7 @@ tc('WEB-21', async () => {
   const mod = await page('/admin/review', { session: s.mod });
   assert.equal(mod.status, 200);
   assert.match(mod.html, /Course review/);
-  assert.match(mod.html, /TB Builder: SQL Basics/);
+  assert.match(mod.main, /TB Builder: SQL Basics/);
   const teacher = await page('/admin/review', { session: s.teacher });
   assert.ok([303, 307, 308].includes(teacher.status), `instructor redirected (got ${teacher.status})`);
   assert.match(teacher.location ?? '', /\/admin$/);
@@ -700,7 +700,8 @@ tc('API-INS-20', async () => {
   assert.match(readFileSync(join(dir, 'content', 'course.js'), 'utf8'), /written by Qademy's course builder/);
   assert.ok(existsSync(join(dir, 'js', 'tb-own-player.js')), 'its own player files are kept');
   const pkg = loadCoursePackage(dir);
-  assert.deepEqual([pkg.brand, pkg.idPrefix, pkg.modules[0].id, pkg.modules[0].short], ['Qademy.tech', 'tbi', 'tbi-m1', 'Basics']);
+  assert.deepEqual([pkg.brand, pkg.idPrefix, pkg.modules[0].id], ['Qademy.tech', 'tbi', 'tbi-m1']);
+  assert.deepEqual([pkg.modules[0].title, pkg.modules[0].short], ['Module 1: Basics', 'Module 1: Basics'], 'the player shows the module title, not the package\'s own label');
   assert.deepEqual(pkg.modules.map((m) => m.id), ['tbi-m1', 'tbi-final'], 'the modules keep their order');
   const [intro, run, lab, quiz] = pkg.modules[0].sections[0].pages;
   assert.match(intro.html, /<p>Changed by the test\.<\/p>/);
