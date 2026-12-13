@@ -16,6 +16,7 @@ import {
   type SessionUser,
 } from '@qademy/shared';
 import { removeMedia, saveMedia } from '../media/media-store';
+import { eraseAccount } from './erase-account';
 import { NotificationsService } from '../notifications/notifications.service';
 
 const appUrl = () => (process.env.APP_URL ?? process.env.CORS_ORIGIN ?? 'http://localhost:3000').replace(/\/$/, '');
@@ -240,56 +241,7 @@ export class UsersService {
     }
 
     const id = user.id;
-    const enrolled = await prisma.enrollment.findMany({ where: { userId: id }, select: { courseId: true } });
-    const orders = await prisma.order.count({ where: { userId: id } });
-    // Invoices keep the amounts, numbers and seller for tax, but no longer the buyer's name or email.
-    const invoiced = await prisma.order.findMany({ where: { userId: id, invoice: { not: Prisma.AnyNull } }, select: { id: true, invoice: true } });
-    const now = new Date();
-    await prisma.$transaction([
-      prisma.session.deleteMany({ where: { userId: id } }),
-      prisma.oAuthAccount.deleteMany({ where: { userId: id } }),
-      prisma.passwordResetToken.deleteMany({ where: { userId: id } }),
-      prisma.passwordHistory.deleteMany({ where: { userId: id } }),
-      prisma.emailVerification.deleteMany({ where: { email: user.email.toLowerCase() } }),
-      prisma.note.deleteMany({ where: { userId: id } }),
-      prisma.wishlistItem.deleteMany({ where: { userId: id } }),
-      prisma.notification.deleteMany({ where: { userId: id } }),
-      prisma.quizAttempt.deleteMany({ where: { userId: id } }),
-      prisma.lectureProgress.deleteMany({ where: { userId: id } }),
-      prisma.enrollment.deleteMany({ where: { userId: id } }), // and their certificates (cascade)
-      ...enrolled.map((e) => prisma.course.update({ where: { id: e.courseId }, data: { enrollmentCount: { decrement: 1 } } })),
-      prisma.answer.deleteMany({ where: { userId: id } }),
-      prisma.review.deleteMany({ where: { userId: id } }),
-      prisma.report.deleteMany({ where: { reporterId: id } }),
-      prisma.instructorProfile.deleteMany({ where: { userId: id } }),
-      ...invoiced.map((o) =>
-        prisma.order.update({
-          where: { id: o.id },
-          data: { invoice: { ...(o.invoice as unknown as InvoiceSnapshot), buyer: { name: 'Deleted user', email: null } } as unknown as Prisma.InputJsonValue },
-        }),
-      ),
-      prisma.user.update({
-        where: { id },
-        data: {
-          email: `deleted-${id}@deleted.qademy.invalid`,
-          name: 'Deleted user',
-          passwordHash: null,
-          headline: null,
-          bio: null,
-          avatarUrl: null,
-          interests: [],
-          country: null,
-          marketingOptIn: false,
-          twoFactorSecret: null,
-          emailVerifiedAt: null,
-          deletedAt: now,
-        },
-      }),
-      prisma.auditLog.create({
-        data: { actorId: id, action: 'account.delete', targetType: 'user', targetId: id, after: { deletedAt: now.toISOString(), ordersKept: orders, coursesLeft: enrolled.length } },
-      }),
-    ]);
-    await removeMedia(user.avatarUrl).catch(() => undefined);
+    await eraseAccount(user, { actorId: id, action: 'account.delete' });
     this.logger.log(`Account ${id} deleted by its owner`);
     // Sent to the address the account had, as a record for the person. A failure to queue it is logged, not shown.
     await this.notifications

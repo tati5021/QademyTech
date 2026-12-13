@@ -76,7 +76,7 @@ export class LearningController {
     const file = Array.isArray(path) ? path.join('/') : path;
     let out: PlayerFile;
     if (file === 'index.html') out = this.player.indexHtml(course.dir);
-    else if (file === 'qademy-site.js') out = this.player.bridgeJs();
+    else if (this.player.siteFile(file)) out = this.player.siteFile(file)!;
     else if (file === 'content.js') {
       const state = await this.learning.state(user, course.slug);
       out = this.player.contentJs(course.dir, course.slug, {

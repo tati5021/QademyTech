@@ -28,3 +28,17 @@ export const TEST_MODERATOR = {
   name: 'Test Moderator',
   password: 'Review@2026',
 } as const;
+
+/** Local test super admin: manages accounts (/admin/users), staff ones too, and reviews courses. Local development only. */
+export const TEST_SUPER_ADMIN = {
+  email: 'superadmin@qademy.test',
+  name: 'Test Super Admin',
+  password: 'Govern@2026',
+} as const;
+
+/** Local test support admin: manages learner and instructor accounts (/admin/users), not staff ones. Local development only. */
+export const TEST_SUPPORT = {
+  email: 'support@qademy.test',
+  name: 'Test Support',
+  password: 'Assist@2026',
+} as const;

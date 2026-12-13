@@ -105,7 +105,7 @@ function toPackagePage(page: DraftPage): PackagePage {
   }
   const html =
     page.format === 'html'
-      ? (page.videoUrl ? renderPageHtml({ markdown: '', videoUrl: page.videoUrl, title: page.title }) : '') + sanitizeLessonHtml(page.markdown)
+      ? (page.videoUrl ? renderPageHtml({ markdown: '', videoUrl: page.videoUrl, captions: page.captions, title: page.title }) : '') + sanitizeLessonHtml(page.markdown)
       : renderPageHtml(page);
   const out: PackagePage = { id: page.id, title: page.title, html, ...extra };
   if (page.format === 'html') {

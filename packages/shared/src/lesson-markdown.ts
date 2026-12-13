@@ -12,6 +12,7 @@
  * Raw HTML in the text is shown as text, never run, and only http(s), mailto and in-page links are kept.
  */
 import { Marked, type Tokens } from 'marked';
+import { CAPTION_LANG, isCaptionsAddress, videoFileKind, type DraftCaption } from './video';
 
 const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]);
@@ -151,12 +152,36 @@ export function videoEmbedUrl(url: string): string | null {
   return null;
 }
 
+/**
+ * A video file or stream for Qademy's own player (FR-LRN-001). Without the player script it is a plain <video> with
+ * the browser's controls (MP4 and WebM play everywhere, HLS in Safari); the course player's qademy-video.js turns it
+ * into the full player, with HLS through hls.js where the browser can't play it itself.
+ */
+export function videoFileHtml(url: string, title: string, captions: DraftCaption[] = []): string {
+  const kind = videoFileKind(url);
+  if (!kind) return '';
+  const type = kind === 'hls' ? 'application/vnd.apple.mpegurl' : `video/${kind}`;
+  // Only complete captions are shown (a draft may still have a half-filled row).
+  captions = captions.filter((c) => CAPTION_LANG.test(c.lang) && c.label.trim() && isCaptionsAddress(c.url));
+  const tracks = captions
+    .map((c, i) => `<track kind="subtitles" src="${escapeHtml(c.url)}" srclang="${escapeHtml(c.lang)}" label="${escapeHtml(c.label.trim())}"${i === 0 ? ' data-default' : ''}>`)
+    .join('');
+  return (
+    `<figure class="qv" data-kind="${kind}" data-src="${escapeHtml(url)}" data-title="${escapeHtml(title)}">` +
+    // Streams (fetched by hls.js) and captions files from another site need CORS; a plain file does not, so it isn't asked for.
+    `<video controls preload="metadata" playsinline${kind === 'hls' || captions.length ? ' crossorigin="anonymous"' : ''} aria-label="${escapeHtml(`Video: ${title}`)}">` +
+    `<source src="${escapeHtml(url)}" type="${type}">${tracks}</video></figure>\n`
+  );
+}
+
 /** The HTML of a whole text, code or lab page: its video (if any) and then its text. */
-export function renderPageHtml(page: { markdown: string; videoUrl?: string; title: string }): string {
+export function renderPageHtml(page: { markdown: string; videoUrl?: string; captions?: DraftCaption[]; title: string }): string {
   const embed = page.videoUrl ? videoEmbedUrl(page.videoUrl) : null;
   const video = embed
     ? `<div style="position:relative;aspect-ratio:16/9;margin:0 0 1em"><iframe src="${escapeHtml(embed)}" title="${escapeHtml(page.title)}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>\n`
-    : '';
+    : page.videoUrl
+      ? videoFileHtml(page.videoUrl, page.title, page.captions)
+      : '';
   return video + renderLessonMarkdown(page.markdown);
 }
 

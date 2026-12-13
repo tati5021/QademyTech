@@ -1,0 +1,131 @@
+import { Injectable } from '@nestjs/common';
+import { prisma, type Prisma } from '@qademy/db';
+import { AUDIT_DATE, AUDIT_EXPORT_MAX, AUDIT_PAGE_SIZE, auditActionLabel, type AuditEntry, type AuditPage, type AuditQuery } from '@qademy/shared';
+
+/** The start of a day, or of the next day, in India time (the dates on screen are India time). */
+const dayStart = (date: string, plusDays = 0) => {
+  const d = new Date(`${date}T00:00:00+05:30`);
+  if (Number.isNaN(d.getTime())) return null;
+  d.setUTCDate(d.getUTCDate() + plusDays);
+  return d;
+};
+
+type Row = Prisma.AuditLogGetPayload<{ include: { actor: { select: { id: true; name: true; email: true } } } }>;
+
+/** The reason, note or message an entry carries, if any. */
+const reasonOf = (after: unknown): string | null => {
+  const a = (after ?? {}) as Record<string, unknown>;
+  for (const k of ['reason', 'note']) if (typeof a[k] === 'string' && a[k]) return a[k] as string;
+  return null;
+};
+
+/** CSV cell: quoted, with formulas defused so a spreadsheet doesn't run them. */
+const cell = (v: unknown) => {
+  let s = v === null || v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return `"${s.replace(/"/g, '""')}"`;
+};
+
+/**
+ * The audit log (FR-ADM-012): every admin action on courses and accounts, newest first, with who did it, what it was
+ * done to, the reason given and the values before and after. Filters: action (or a group), who did it, the target's
+ * id, and a date range. Super admins only.
+ */
+@Injectable()
+export class AuditService {
+  private where(q: AuditQuery): Prisma.AuditLogWhereInput {
+    const and: Prisma.AuditLogWhereInput[] = [];
+    const action = (q.action ?? '').trim();
+    if (action === 'course' || action === 'user') and.push(action === 'user' ? { OR: [{ action: { startsWith: 'user.' } }, { action: { startsWith: 'account.' } }] } : { action: { startsWith: 'course.' } });
+    else if (action) and.push({ action });
+    const actor = (q.actor ?? '').trim().slice(0, 100);
+    if (actor) and.push({ actor: { OR: [{ name: { contains: actor, mode: 'insensitive' } }, { email: { contains: actor, mode: 'insensitive' } }, { id: actor }] } });
+    const target = (q.target ?? '').trim().slice(0, 100);
+    if (target) and.push({ targetId: target });
+    const from = q.from && AUDIT_DATE.test(q.from) ? dayStart(q.from) : null;
+    const to = q.to && AUDIT_DATE.test(q.to) ? dayStart(q.to, 1) : null;
+    if (from || to) and.push({ createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } });
+    return and.length ? { AND: and } : {};
+  }
+
+  async list(q: AuditQuery): Promise<AuditPage> {
+    const where = this.where(q);
+    const total = await prisma.auditLog.count({ where });
+    const pages = Math.max(1, Math.ceil(total / AUDIT_PAGE_SIZE));
+    const page = Math.min(Math.max(1, Math.floor(q.page ?? 1) || 1), pages);
+    const [rows, groups] = await Promise.all([
+      prisma.auditLog.findMany({
+        where,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: (page - 1) * AUDIT_PAGE_SIZE,
+        take: AUDIT_PAGE_SIZE,
+        include: { actor: { select: { id: true, name: true, email: true } } },
+      }),
+      prisma.auditLog.groupBy({ by: ['action'], _count: true, orderBy: { action: 'asc' } }),
+    ]);
+    return {
+      entries: await this.entries(rows),
+      total,
+      page,
+      pageSize: AUDIT_PAGE_SIZE,
+      actions: groups.map((g) => ({ action: g.action, label: auditActionLabel(g.action), count: g._count })),
+    };
+  }
+
+  /** The filtered log as CSV (newest first, at most 5000 rows). */
+  async csv(q: AuditQuery): Promise<string> {
+    const rows = await prisma.auditLog.findMany({
+      where: this.where(q),
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: AUDIT_EXPORT_MAX,
+      include: { actor: { select: { id: true, name: true, email: true } } },
+    });
+    const head = ['Time (UTC)', 'Action', 'Action code', 'By', 'By email', 'Target type', 'Target id', 'Target', 'Reason', 'Before', 'After'];
+    const lines = (await this.entries(rows)).map((e) =>
+      [e.at, e.label, e.action, e.actor.name, e.actor.email, e.target.type, e.target.id, e.target.label, e.reason, e.before, e.after].map(cell).join(','),
+    );
+    return `﻿${[head.map(cell).join(','), ...lines].join('\r\n')}\r\n`;
+  }
+
+  /** Name each target: accounts by name, courses by title, drafts by title; with a link where there is a page. */
+  private async entries(rows: Row[]): Promise<AuditEntry[]> {
+    const ids = (type: string) => [...new Set(rows.filter((r) => r.targetType === type).map((r) => r.targetId))];
+    const [users, courses, drafts] = await Promise.all([
+      prisma.user.findMany({ where: { id: { in: ids('user') } }, select: { id: true, name: true, email: true } }),
+      prisma.course.findMany({ where: { id: { in: ids('Course') } }, select: { id: true, title: true, slug: true, status: true } }),
+      prisma.courseDraft.findMany({ where: { id: { in: ids('CourseDraft') } }, select: { id: true, title: true } }),
+    ]);
+    const user = new Map(users.map((u) => [u.id, u]));
+    const course = new Map(courses.map((c) => [c.id, c]));
+    const draft = new Map(drafts.map((d) => [d.id, d]));
+    return rows.map((r) => {
+      let label = r.targetId;
+      let href: string | null = null;
+      const before = (r.before ?? {}) as Record<string, unknown>;
+      if (r.targetType === 'user') {
+        const u = user.get(r.targetId);
+        label = u ? `${u.name} (${u.email})` : 'An account no longer here';
+        href = u ? `/admin/users/${r.targetId}` : null;
+      } else if (r.targetType === 'Course') {
+        const c = course.get(r.targetId);
+        label = c ? c.title : typeof before.title === 'string' ? `${before.title} (deleted)` : 'A course no longer here';
+        href = c?.status === 'PUBLISHED' ? `/courses/${c.slug}` : null;
+      } else if (r.targetType === 'CourseDraft') {
+        const d = draft.get(r.targetId);
+        label = d ? d.title : 'A draft no longer here';
+        href = d ? `/admin/review/${r.targetId}` : null;
+      }
+      return {
+        id: r.id,
+        at: r.createdAt.toISOString(),
+        action: r.action,
+        label: auditActionLabel(r.action),
+        actor: r.actor,
+        target: { type: r.targetType === 'user' ? 'Account' : r.targetType === 'CourseDraft' ? 'Course draft' : r.targetType, id: r.targetId, label, href },
+        reason: reasonOf(r.after),
+        before: r.before ?? null,
+        after: r.after ?? null,
+      };
+    });
+  }
+}

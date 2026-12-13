@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
 import { hashPassword, prisma, verifyPassword } from '@qademy/db';
 import { AuthErrorCode } from '@qademy/shared';
 import { SESSION_USER_FIELDS, toSessionUser } from './session.service';
@@ -30,9 +30,13 @@ export class AuthService {
     this.dummyHash ??= hashPassword('qademy-timing-equaliser');
     const ok = await verifyPassword(password, user?.passwordHash ?? (await this.dummyHash));
 
-    if (!user?.passwordHash || !ok || user.suspendedAt) {
+    if (!user?.passwordHash || !ok) {
       this.recordFailure(email);
       throw new UnauthorizedException({ code: AuthErrorCode.INVALID_CREDENTIALS, message: 'The email or password is incorrect.' });
+    }
+    // Only someone who knows the password learns that the account is suspended (FR-ADM-001).
+    if (user.suspendedAt) {
+      throw new ForbiddenException({ code: AuthErrorCode.ACCOUNT_SUSPENDED, message: 'This account is suspended. Check your email for the reason, or contact Qademy support.' });
     }
     this.failures.delete(email);
     return { id: user.id, name: user.name, email: user.email, avatarUrl: user.avatarUrl, roles: user.roles, adminRole: user.adminRole };

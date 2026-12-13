@@ -96,7 +96,7 @@ export class StudioController {
     const file = Array.isArray(path) ? path.join('/') : path;
     let out: PlayerFile;
     if (file === 'index.html') out = this.player.indexHtml(dir);
-    else if (file === 'qademy-site.js') out = this.player.bridgeJs();
+    else if (this.player.siteFile(file)) out = this.player.siteFile(file)!;
     else if (file === 'content.js') {
       const access = { enrolled: false, free: true, previewPageIds: this.drafts.pageIds(row), completedPageIds: [], resumePageId: null };
       out = this.player.contentJs(dir, row.slug, access, '');

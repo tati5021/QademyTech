@@ -22,3 +22,17 @@ export async function requireReviewer(sessions: SessionService, req: HttpRequest
   if (!user.canReview) throw new ForbiddenException({ code: 'NOT_REVIEWER', message: 'Only admins and content moderators can review courses.' });
   return user;
 }
+
+/** A signed-in super admin or support admin, who manages accounts (FR-ADM-001), or 401/403. */
+export async function requireUserAdmin(sessions: SessionService, req: HttpRequest): Promise<SessionUser> {
+  const user = await requireSignedIn(sessions, req);
+  if (!user.canManageUsers) throw new ForbiddenException({ code: 'NOT_USER_ADMIN', message: 'Only super admins and support admins can manage accounts.' });
+  return user;
+}
+
+/** A signed-in super admin, who sees the whole audit log (FR-ADM-012), or 401/403. */
+export async function requireAuditor(sessions: SessionService, req: HttpRequest): Promise<SessionUser> {
+  const user = await requireSignedIn(sessions, req);
+  if (!user.canViewAudit) throw new ForbiddenException({ code: 'NOT_AUDITOR', message: 'Only super admins can see the audit log.' });
+  return user;
+}

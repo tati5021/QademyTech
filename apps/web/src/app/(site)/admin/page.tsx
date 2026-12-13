@@ -8,19 +8,21 @@ export const metadata = { title: 'Admin' };
 export default async function AdminPage() {
   const user = await getSessionUser();
   if (!user) redirect('/login?next=/admin');
-  if (!user.canReview) {
+  if (!user.canReview && !user.canManageUsers) {
     return (
       <section className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
         <h1 className="font-display text-h1">Admin</h1>
-        <p className="mt-2 text-body-lg text-text-secondary">This area is for Qademy admins and content moderators.</p>
+        <p className="mt-2 text-body-lg text-text-secondary">This area is for Qademy admins, content moderators and support.</p>
       </section>
     );
   }
-  const waiting = await getReviewQueue('IN_REVIEW');
+  const waiting = user.canReview ? await getReviewQueue('IN_REVIEW') : null;
   return (
     <section className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
       <h1 className="font-display text-h1">Admin</h1>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {user.canReview && (
+        <>
         <Link href="/admin/review" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
           <span className="font-display text-h4">Course review</span>
           <span className="mt-1 block text-body-sm text-text-secondary">
@@ -31,8 +33,22 @@ export default async function AdminPage() {
           <span className="font-display text-h4">Courses and instructors</span>
           <span className="mt-1 block text-body-sm text-text-secondary">Choose who teaches each course and can change it in the course builder.</span>
         </Link>
+        </>
+        )}
+        {user.canManageUsers && (
+          <Link href="/admin/users" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+            <span className="font-display text-h4">Users</span>
+            <span className="mt-1 block text-body-sm text-text-secondary">Find accounts; edit their details and roles; suspend, reactivate or delete them, one at a time or several at once.</span>
+          </Link>
+        )}
+        {user.canViewAudit && (
+          <Link href="/admin/audit" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+            <span className="font-display text-h4">Audit log</span>
+            <span className="mt-1 block text-body-sm text-text-secondary">Who did what to which course or account, when, and why.</span>
+          </Link>
+        )}
       </div>
-      <p className="mt-8 text-body-sm text-text-secondary">Still to build: the rest of the admin console (FR-ADM).</p>
+      <p className="mt-8 text-body-sm text-text-secondary">Still to build: the rest of the admin console (FR-ADM), such as categories, payouts and reports.</p>
     </section>
   );
 }

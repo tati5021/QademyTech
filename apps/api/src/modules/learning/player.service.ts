@@ -1,9 +1,15 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { contentScripts, contentVersion, loadCoursePackage, packageDir, packagePages, pageIdOf, prisma, type PackageCourse, type PackagePage } from '@qademy/db';
 import { BRAND_LINKS, brandFileFor } from './player-brand';
 import { PLAYER_BRIDGE } from './player-bridge';
+import { PLAYER_VIDEO } from './player-video';
+
+/** hls.js (Apache-2.0), for HLS streams in browsers that can't play them themselves; read once. */
+let hls: string | null = null;
+const hlsJs = () => (hls ??= readFileSync(createRequire(__filename).resolve('hls.js/dist/hls.min.js'), 'utf8'));
 
 /** A file the player needs: its bytes, type and how long browsers may keep it. */
 export interface PlayerFile {
@@ -92,6 +98,8 @@ export class PlayerService {
     const playerTag = '<script src="js/player.js"></script>';
     if (!scripts.length || !html.includes(playerTag)) throw new NotFoundException({ code: 'PLAYER_NOT_FOUND', message: 'This course package has no player.' });
     html = html.replace(playerTag, `<script src="qademy-site.js"></script>\n${playerTag}`);
+    // Qademy's video player (FR-LRN-001) after the package's player, which renders the pages it works on.
+    html = html.replace(playerTag, `${playerTag}\n<script src="qademy-video.js"></script>`);
     // The brand is "Qademy" (the packages still say Qademy.tech in the title and the logo's alt text).
     html = html.replace(/Qademy\.tech/g, 'Qademy');
     // The brand layer goes after the package's own stylesheet, so it wins.
@@ -131,6 +139,14 @@ export class PlayerService {
 
   bridgeJs(): PlayerFile {
     return { body: PLAYER_BRIDGE, contentType: TYPES['.js'], cacheControl: PRIVATE };
+  }
+
+  /** Qademy's own files in the player, other than content.js: the bridge, the video player and hls.js; null for others. */
+  siteFile(file: string): PlayerFile | null {
+    if (file === 'qademy-site.js') return this.bridgeJs();
+    if (file === 'qademy-video.js') return { body: PLAYER_VIDEO, contentType: TYPES['.js'], cacheControl: PRIVATE };
+    if (file === 'qademy-hls.js') return { body: hlsJs(), contentType: TYPES['.js'], cacheControl: STATIC_CACHE };
+    return null;
   }
 
   /** A brand file (stylesheet, logos, watermark, fonts), else a file from the package's css/, img/ or js/ folder, or 404. */

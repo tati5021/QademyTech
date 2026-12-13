@@ -96,7 +96,9 @@ tc('UT-BLD-04', () => {
   allPages(dup)[1].id = allPages(dup)[0].id;
   refused(dup, /is used twice/);
   refused(course([page('video')]), /unknown kind/);
-  refused(course([page('text', { videoUrl: 'https://example.com/v.mp4' })]), /YouTube or Vimeo/);
+  // Hosted .mp4, .webm and .m3u8 files over https are videos too (FR-LRN-001); other files and plain http are not.
+  refused(course([page('text', { videoUrl: 'https://example.com/v.mov' })]), /YouTube or Vimeo/);
+  refused(course([page('text', { videoUrl: 'http://example.com/v.mp4' })]), /YouTube or Vimeo/);
   refused(course([page('code', { file: '../etc/passwd' })]), /file name may only use/);
   refused(course([quizPage({ quiz: { kind: 'Quiz', minutes: 241, pass: 70, questions: [] } })]), /time limit must be a whole number from 0 to 240/);
   refused(course([quizPage({ quiz: { kind: 'Quiz', minutes: -1, pass: 70, questions: [] } })]), /time limit must be a whole number from 0 to 240/);
