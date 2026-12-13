@@ -35,11 +35,11 @@ const filesIn = (dir) =>
     .map((f) => join(TESTS_DIR, dir, f));
 const files = [...(scope !== 'e2e' ? filesIn('unit') : []), ...(scope !== 'unit' ? filesIn('e2e') : [])];
 
-const ID = /^([A-Z]+(?:-[A-Z]+)?-\d+) /;
+const ID = /^([A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)?-\d+) /;
 // The file that automates each case. Node reports where test() was called, which is always the tc() wrapper, so read
 // the test files for their tc('<id>', …) declarations instead.
 const fileOf = new Map();
-for (const f of files) for (const [, id] of readFileSync(f, 'utf8').matchAll(/\btc\(\s*'([A-Z]+(?:-[A-Z]+)?-\d+)'/g)) fileOf.set(id, relative(TESTS_DIR, f).replaceAll('\\', '/'));
+for (const f of files) for (const [, id] of readFileSync(f, 'utf8').matchAll(/\btc\(\s*'([A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)?-\d+)'/g)) fileOf.set(id, relative(TESTS_DIR, f).replaceAll('\\', '/'));
 /** @type {Map<string, {id: string, status: 'pass'|'fail'|'skip', durationMs: number, error?: string, file: string}>} */
 const results = new Map();
 const fileErrors = [];

@@ -32,6 +32,7 @@ export const suites = {
   'API-ACC': 'Download your data and delete your account (API)',
   'API-PRF': 'Profile: photo, name, headline, bio and interests (API)',
   'API-INV': 'Invoices for purchases (API)',
+  E2E: 'End-to-end journeys across features and roles (browser)',
   WEB: 'Web pages (server-rendered)',
   UI: 'Browser journeys in Chrome (with screenshots)',
 };
@@ -1270,6 +1271,25 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'Buy a course in the test checkout, open Purchases and download the receipt.',
     expected: 'Purchases lists the order with a Receipt (PDF) link; the download is a PDF named after the receipt number.',
+  },
+  // ------------------------------------------------------------------ end-to-end journeys across features and roles
+  {
+    id: 'E2E-01', title: 'A course from instructor to learner: built, submitted, approved, found, bought, completed, certified and receipted', requirements: ['FR-INS-002', 'FR-INS-005', 'FR-INS-006', 'FR-INS-010', 'FR-ADM-004', 'FR-ADM-011', 'FR-DSC-001', 'FR-DSC-002', 'FR-DSC-004', 'FR-PAY-001', 'FR-PAY-002', 'FR-PAY-004', 'FR-LRN-006', 'FR-DSH-001', 'FR-DSH-003', 'FR-CRT-001', 'FR-CRT-002', 'FR-NOT-001'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In Chrome, all through the site: the instructor logs in, starts a course, fills in its details (₹49, one outcome), writes the lesson and submits it; the moderator logs in, opens it from Course review, files it in a subcategory and approves it; a learner logs in, finds it with the header search, opens its page, buys it with UPI (Google Pay) in the test checkout, reads the lesson, opens My learning and the certificate, and downloads the receipt from Purchases.',
+    expected: 'The builder says it is ready and then submitted; approval publishes it in the chosen subcategory at ₹49; search finds it and its page shows the subtitle and outcome; paying opens the lesson in the player; the course completes and a certificate is issued, linked from My learning, shown on its public page and emailed; the receipt email has the PDF; Purchases shows the order paid by UPI (Google Pay) and its PDF names the course, ₹49.00, the payment details and the watermark.',
+  },
+  {
+    id: 'E2E-02', title: 'A learner\'s account from sign-up to deletion: profile, purchase, receipt and their data on the way', requirements: ['FR-ACC-001', 'FR-ACC-003', 'FR-ACC-005', 'FR-ACC-008', 'FR-PAY-001', 'FR-PAY-002', 'FR-DSH-003', 'FR-NOT-001', 'NFR-005'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In Chrome: sign up with the emailed code; add a headline and bio on Account; buy Python Essentials 1 by card; download the receipt from Purchases; download my data; delete the account with the password; try to log in again.',
+    expected: 'Signed in and welcomed on My learning and by email; the profile is saved; the course opens in the player; the receipt PDF shows ₹750.00; the data file has the profile and the purchase and no secrets; the account is deleted, signed out and emailed; logging in again is refused, and the order is kept with the buyer shown as Deleted user.',
+  },
+  {
+    id: 'E2E-03', title: 'Unpublishing the course: it leaves the catalog, the learner keeps it, and the instructor gets it back with the reason', requirements: ['FR-ADM-003', 'FR-ADM-013', 'FR-INS-022', 'FR-DSH-001', 'FR-DSC-001'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In Chrome, after E2E-01: the moderator opens Admin › Courses and unpublishes the course with a reason; a visitor searches for it and opens its address; the learner opens My learning and the course; the instructor opens it from My courses.',
+    expected: 'The row shows 1 learner and 1 order; it is unpublished and sent back, and cannot be deleted because someone bought it; search no longer finds it and its page is not found; the learner still has it and it opens in the player; the builder shows the reason, the instructor is notified and learners get no email.',
   },
 ];
 
