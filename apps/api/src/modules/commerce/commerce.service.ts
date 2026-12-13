@@ -8,10 +8,15 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { prisma } from '@qademy/db';
-import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutGateway, type CheckoutReply, type OrderSummary, type PaymentResult, type SandboxPayment, type SessionUser } from '@qademy/shared';
+import { prisma, type Prisma } from '@qademy/db';
+import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutGateway, type CheckoutReply, type OrderSummary, type PaymentResult, type SandboxPayment, type SessionUser, type InvoiceSnapshot, invoicePayment } from '@qademy/shared';
 import { NotificationsService } from '../notifications/notifications.service';
+import { issueInvoice } from './invoice';
+import { invoicePdf } from './invoice-pdf';
 import { checkoutGateway, createRazorpayOrder, describePayment, fetchRazorpayPayment, isValidPaymentSignature, isValidWebhookSignature } from './razorpay';
+
+/** What an invoice needs from an order. */
+const invoiceInclude = { user: { select: { name: true, email: true } }, items: { include: { course: { select: { title: true } } } } } as const;
 
 /** How an order was paid, as stored on it. */
 interface PaidWith {
@@ -208,7 +213,33 @@ export class CommerceService {
       createdAt: o.createdAt.toISOString(),
       paidAt: o.paidAt?.toISOString() ?? null,
       items: o.items.map((i) => ({ slug: i.course.slug, title: i.course.title, priceMinor: i.priceMinor })),
+      taxMinor: o.taxMinor,
+      invoiceKind: o.status === 'PAID' || o.status === 'PARTIALLY_REFUNDED' ? ((o.invoice as InvoiceSnapshot | null)?.kind ?? 'receipt') : null,
     }));
+  }
+
+  /**
+   * The invoice PDF of one of the learner's paid orders (FR-DSH-003). Orders paid before invoices existed get theirs
+   * issued now, once.
+   */
+  async invoiceFor(user: SessionUser, orderId: string): Promise<{ pdf: Uint8Array; filename: string }> {
+    const order = await prisma.order.findFirst({ where: { id: orderId, userId: user.id, status: { in: ['PAID', 'PARTIALLY_REFUNDED'] } } });
+    if (!order) throw new NotFoundException({ code: 'INVOICE_NOT_FOUND', message: 'There is no invoice for this order.' });
+    const invoice = await this.invoiceOf(order.id);
+    return { pdf: await invoicePdf(invoice, invoicePayment(order)), filename: `Qademy-${invoice.kind === 'tax-invoice' ? 'invoice' : 'receipt'}-${invoice.number.replace(/[^A-Za-z0-9-]+/g, '-')}.pdf` };
+  }
+
+  /** The order's invoice as issued, issuing it first if it has none yet. */
+  private async invoiceOf(orderId: string): Promise<InvoiceSnapshot> {
+    return prisma.$transaction(async (tx) => {
+      // Lock the order row so two downloads at once cannot both issue a number.
+      await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${orderId} FOR UPDATE`;
+      const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: invoiceInclude });
+      if (order.invoice) return order.invoice as unknown as InvoiceSnapshot;
+      const invoice = await issueInvoice(tx, order);
+      await tx.order.update({ where: { id: orderId }, data: { invoice: invoice as unknown as Prisma.InputJsonValue, taxMinor: invoice.totals.cgstMinor + invoice.totals.sgstMinor } });
+      return invoice;
+    });
   }
 
   // ------------------------------------------------------------------------------------------------ internals
@@ -238,6 +269,10 @@ export class CommerceService {
         data: { status: 'PAID', paidAt, gatewayPaymentRef: paymentRef, invoiceNumber, paymentMethod: paidWith.method, paymentDetail: paidWith.detail },
       });
       if (claimed.count === 0) return null; // already paid (or refunded)
+      // The invoice (FR-PAY-004), with the tax invoice number taken in the same transaction as the payment.
+      const paid = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: invoiceInclude });
+      const invoice = await issueInvoice(tx, paid);
+      await tx.order.update({ where: { id: orderId }, data: { invoice: invoice as unknown as Prisma.InputJsonValue, taxMinor: invoice.totals.cgstMinor + invoice.totals.sgstMinor } });
       for (const item of order.items) {
         const existing = await tx.enrollment.findUnique({ where: { userId_courseId: { userId: order.userId, courseId: item.courseId } } });
         if (!existing) {
@@ -264,12 +299,21 @@ export class CommerceService {
       include: { user: { select: { name: true, email: true } }, items: { include: { course: { select: { slug: true, title: true } } } } },
     });
     const first = order.items[0]?.course;
+    const invoice = await this.invoiceOf(orderId);
+    const pdf = await invoicePdf(invoice, invoicePayment(order));
+    const kind = invoice.kind === 'tax-invoice' ? 'invoice' : 'receipt';
     await this.notifications.sendEmail({
       to: order.user.email,
       template: 'purchase-receipt',
+      attachments: [
+        { filename: `Qademy-${kind}-${invoice.number.replace(/[^A-Za-z0-9-]+/g, '-')}.pdf`, contentType: 'application/pdf', contentBase64: Buffer.from(pdf).toString('base64') },
+      ],
       data: {
         name: order.user.name,
         invoiceNumber: order.invoiceNumber,
+        taxInvoiceNumber: invoice.kind === 'tax-invoice' ? invoice.number : null,
+        gst: invoice.kind === 'tax-invoice' ? money(invoice.totals.cgstMinor + invoice.totals.sgstMinor, order.currency) : null,
+        gstRatePct: invoice.ratePct,
         paidAt: order.paidAt?.toISOString(),
         total: money(order.totalMinor, order.currency),
         paidWith: order.paymentDetail,

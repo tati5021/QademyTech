@@ -18,7 +18,7 @@ const STATUS: Record<OrderSummary['status'], { label: string; className: string 
   PARTIALLY_REFUNDED: { label: 'Partly refunded', className: 'bg-gray-100 text-gray-700' },
 };
 
-/** The learner's orders: what they bought, when, for how much, and the receipt number (FR-PAY-001). */
+/** The learner's orders: what they bought, when, for how much, the receipt number, and the invoice to download (FR-PAY-001, FR-DSH-003). */
 export default async function PurchasesPage() {
   const user = await getSessionUser();
   if (!user) redirect('/login?next=/purchases');
@@ -27,7 +27,7 @@ export default async function PurchasesPage() {
   return (
     <section className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
       <h1 className="font-display text-h1">Purchases</h1>
-      <p className="mt-2 text-body-lg text-text-secondary">Courses you have bought, with their receipt numbers.</p>
+      <p className="mt-2 text-body-lg text-text-secondary">Courses you have bought, with their receipts and invoices. Prices include GST.</p>
 
       {orders === null ? (
         <p className="mt-8 text-body text-text-secondary">We couldn’t load your purchases just now. Please try again in a moment.</p>
@@ -41,7 +41,7 @@ export default async function PurchasesPage() {
         </div>
       ) : (
         <div className="mt-8 overflow-x-auto rounded-lg border border-border">
-          <table className="w-full min-w-[48rem] text-left text-body-sm">
+          <table className="w-full min-w-[56rem] text-left text-body-sm">
             <thead className="bg-bg-subtle text-label text-text-secondary">
               <tr>
                 <th scope="col" className="px-4 py-3">Date</th>
@@ -50,6 +50,9 @@ export default async function PurchasesPage() {
                 <th scope="col" className="px-4 py-3">Paid with</th>
                 <th scope="col" className="px-4 py-3">Receipt</th>
                 <th scope="col" className="px-4 py-3">Status</th>
+                <th scope="col" className="px-4 py-3">
+                  <span className="sr-only">Invoice</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -63,11 +66,26 @@ export default async function PurchasesPage() {
                       </Link>
                     ))}
                   </td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">{money(o.totalMinor, o.currency)}</td>
+                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                    {money(o.totalMinor, o.currency)}
+                    {o.taxMinor > 0 && <span className="block text-caption text-text-secondary">incl. GST {money(o.taxMinor, o.currency)}</span>}
+                  </td>
                   <td className="px-4 py-3">{o.paymentDetail ?? '—'}</td>
                   <td className="px-4 py-3 font-mono text-caption">{o.invoiceNumber ?? '—'}</td>
                   <td className="px-4 py-3">
                     <span className={`rounded-sm px-2 py-0.5 text-caption font-semibold ${STATUS[o.status].className}`}>{STATUS[o.status].label}</span>
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    {o.invoiceKind && (
+                      <a
+                        href={`/purchases/${o.id}/invoice`}
+                        download
+                        aria-label={`Download ${o.invoiceKind === 'tax-invoice' ? 'invoice' : 'receipt'} ${o.invoiceNumber ?? ''} (PDF)`}
+                        className="font-semibold text-primary underline underline-offset-2 hover:text-primary-hover"
+                      >
+                        {o.invoiceKind === 'tax-invoice' ? 'Invoice' : 'Receipt'} (PDF)
+                      </a>
+                    )}
                   </td>
                 </tr>
               ))}

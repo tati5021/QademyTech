@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Post, Req, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Req, Res, UnauthorizedException, BadRequestException } from '@nestjs/common';
 import type { PaymentsConfig, SessionUser } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
 import { CheckoutDto, SandboxDto, VerifyDto } from './commerce.dto';
@@ -59,5 +59,15 @@ export class CommerceController {
   @Get('orders')
   async orders(@Req() req: HttpRequest) {
     return this.commerce.orders(await this.requireUser(req));
+  }
+
+  /** GET /api/payments/orders/:id/invoice: the tax invoice (or receipt) PDF of a paid order (FR-DSH-003). */
+  @Get('orders/:id/invoice')
+  async invoice(@Param('id') id: string, @Req() req: HttpRequest, @Res() res: { setHeader(n: string, v: string): void; send(b: Buffer): void }) {
+    const { pdf, filename } = await this.commerce.invoiceFor(await this.requireUser(req), id);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.send(Buffer.from(pdf));
   }
 }

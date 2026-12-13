@@ -12,8 +12,17 @@ export interface VideoTranscodeJob {
   sourceKey: string;
 }
 
+/** A file attached to an email, as base64. */
+export interface EmailAttachment {
+  filename: string;
+  contentType: string;
+  contentBase64: string;
+}
+
 export interface EmailJob {
   to: string;
+  /** Files to attach, such as the invoice PDF (keep them small: they travel through the queue). */
+  attachments?: EmailAttachment[];
   template: string;
   data: Record<string, unknown>;
 }

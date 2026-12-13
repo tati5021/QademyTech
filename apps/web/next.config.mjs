@@ -19,6 +19,8 @@ const nextConfig = {
       { source: '/account/download-data', destination: `${API}/account/export` },
       // Uploaded files such as profile photos (FR-ACC-005).
       { source: '/media/:kind/:file', destination: `${API}/media/:kind/:file` },
+      // Invoice PDFs of paid orders (FR-DSH-003), downloaded from the site's own address with the session cookie.
+      { source: '/purchases/:id/invoice', destination: `${API}/payments/orders/:id/invoice` },
     ];
   },
 };

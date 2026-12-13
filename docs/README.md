@@ -104,3 +104,15 @@ FR-ACC-005. The **Profile** section at the top of **Account** (`/account#profile
 - **Photo:** `POST /api/account/photo` (multipart, field `photo`) takes a JPEG, PNG or WebP of up to 5 MB. The API reads the file itself, not its name or type, so other files are refused. The photo is turned upright, cropped square around what matters, resized to 400 px and saved as WebP, which drops camera and location details. `DELETE /api/account/photo` removes it, and initials are shown again.
 - Photos are files under `UPLOADS_DIR` (default `./uploads` where the API runs, which is git-ignored). Each upload gets a new random name, served at `/media/avatars/<file>` with a one-year cache; the old file is deleted when a photo is replaced or removed, or the account is deleted. In production, point `UPLOADS_DIR` at storage that is kept across deploys.
 - The photo shows in the header and the account menu, and an instructor's photo, headline and bio on their course pages.
+
+## Invoices
+
+FR-DSH-003 and FR-PAY-004. When an order is paid, its invoice is issued in the same transaction and stored on the order (`Order.invoice`, the `InvoiceSnapshot` type in `@qademy/shared`). It is never changed afterwards, so later changes to the seller settings don't alter old invoices.
+
+- **Tax invoice or receipt:** with a valid `SELLER_GSTIN`, the order gets a GST tax invoice numbered `QA/<financial year>/<serial>` (for example `QA/26-27/00041`, from the `InvoiceCounter` table). Without it, the order gets a receipt with no GST lines, numbered with its receipt number.
+- **GST:** prices include GST at `GST_RATE_PCT` (18%), so each price is split into the taxable value plus CGST and SGST (`gstFromInclusive`). Learners give no state at checkout, so the place of supply is the seller's state. Finding F-16 lists what an accountant should confirm.
+- **Seller details:** `SELLER_LEGAL_NAME`, `SELLER_ADDRESS` (lines separated by `|`), `SELLER_STATE_NAME`, `SELLER_GSTIN` and `INVOICE_SAC` (999293) go in `.env`.
+- **Look:** the PDF () uses the brand colours: a mint header band with the Qademy mark, the title and a green PAID badge, a teal table header, the total in a tinted box, a faint qademy.tech watermark repeated in staggered diagonal rows across the page, and a thank-you footer.
+- **Payment details:** each PDF has a Payment details section: status, when it was paid (India time), amount, method, payment ID, the gateway's order ID, and who processed it. These are read from the order when the PDF is drawn; they never change once it is paid. The PDF is dated when the invoice was issued, so the same invoice always gives the same file.
+- **Where learners get it:** the PDF is attached to the receipt email, and **Purchases** has an Invoice (PDF) or Receipt (PDF) link for each paid order (`/purchases/<order id>/invoice`, served by `GET /api/payments/orders/:id/invoice`, buyer only). Orders paid before invoices existed get theirs on first download.
+- **Deleted accounts:** deleting an account keeps its invoices for tax but replaces the buyer with "Deleted user".

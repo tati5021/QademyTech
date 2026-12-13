@@ -18,6 +18,7 @@ export const suites = {
   'UT-LES': 'Lesson Markdown (unit)',
   'UT-BLD': 'Course builder rules (unit)',
   'UT-CRT': 'Certificate codes and PDFs (unit)',
+  'UT-INV': 'GST and invoice PDFs (unit)',
   'API-SUP': 'Sign-up and email verification (API)',
   'API-LOG': 'Log-in, sessions and log-out (API)',
   'API-PWR': 'Forgot and reset password (API)',
@@ -30,6 +31,7 @@ export const suites = {
   'API-CRT': 'Certificates of completion (API)',
   'API-ACC': 'Download your data and delete your account (API)',
   'API-PRF': 'Profile: photo, name, headline, bio and interests (API)',
+  'API-INV': 'Invoices for purchases (API)',
   WEB: 'Web pages (server-rendered)',
   UI: 'Browser journeys in Chrome (with screenshots)',
 };
@@ -1213,6 +1215,37 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'Open Account; upload a photo; choose a text file; save a 61-character headline; fill in name, headline, bio, a suggested and a typed interest and save; reload; open the account menu; remove the photo.',
     expected: 'The photo shows on the page and in the header; the text file is refused; the long headline is refused; the profile is saved and kept after reloading, with the new name in the menu; removing the photo brings back the initials.',
+  },
+  // ------------------------------------------------------------------ invoices (FR-PAY-004, FR-DSH-003)
+  {
+    id: 'UT-INV-01', title: 'GST is taken out of GST-inclusive prices exactly, by financial year, with valid numbers and amounts in words', requirements: ['FR-PAY-004'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Split ₹499 and every 37th amount up to ₹3,000 at 18%, and ₹499 at 0%; find the financial year either side of midnight on 1 April (India time); make invoice numbers; check GSTINs; write amounts in words.',
+    expected: '₹499 is 422.88 taxable + 38.06 CGST + 38.06 SGST; the parts always add up to the price, CGST and SGST differ by at most a paisa and GST is 18% of the taxable value; the year turns at midnight India time; numbers are at most 16 characters; malformed GSTINs are refused; words use lakh and crore.',
+  },
+  {
+    id: 'UT-INV-02', title: 'With a GSTIN a paid order gets a numbered tax invoice PDF; without one, a receipt with no GST', requirements: ['FR-PAY-004', 'FR-DSH-003'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Issue the invoice of a two-course ₹998 order with seller name, address, state and GSTIN set; issue another; draw the PDF with the Razorpay payment details; issue it again with a malformed GSTIN and draw it with a name in another script and a partly refunded test-checkout payment with no recorded detail and a long payment ID.',
+    expected: 'Tax invoice QA/26-27/00041 then 00042; state code 29 from the GSTIN and Karnataka as the place of supply; 845.76 taxable + 76.12 + 76.12; the PDF shows the title, number, GSTIN, buyer, CGST 9%, totals, amount in words, wrapping long titles, a PAID badge, qademy.tech repeated across the page as a watermark, a footer, and Payment details: status, paid on (India time), amount, method, payment ID, gateway order ID and Razorpay. Without a valid GSTIN: a receipt with no GST lines and no number taken; any name is drawn; the payment shows as partly refunded, by net banking, through the test checkout (no real payment), with the whole payment ID.',
+  },
+  {
+    id: 'API-INV-01', title: 'A paid order has its invoice issued at payment, emailed as a PDF and downloadable only by its buyer', requirements: ['FR-DSH-003', 'FR-PAY-004', 'NFR-003'],
+    level: 'API', type: 'Positive',
+    steps: 'Buy a course in the test checkout; read the order, Purchases and the receipt email; download the invoice through the site signed out, as another learner, for an unpaid order and as the buyer, twice.',
+    expected: 'The order has its invoice (a receipt while no GSTIN is set, so no GST) and Purchases offers it; the email has the PDF attached; signed out 401, another learner and the unpaid order 404; the buyer gets the same PDF both times, and it and the emailed one show the payment details (payment and order IDs, UPI (PhonePe), test checkout, time in IST).',
+  },
+  {
+    id: 'API-INV-02', title: 'Orders paid before invoices existed get one on first download; deleting the account removes the buyer from invoices', requirements: ['FR-DSH-003', 'FR-ACC-008'],
+    level: 'API', type: 'Positive',
+    steps: 'Take a paid order without an invoice and download it twice; download two at once for another such order; delete the account.',
+    expected: 'The invoice is issued once and kept (the same number each time; asked twice at once, the two files are identical); after deletion the invoices keep their numbers and amounts with the buyer shown as Deleted user.',
+  },
+  {
+    id: 'UI-26', title: 'Download a receipt from Purchases', requirements: ['FR-DSH-003'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Buy a course in the test checkout, open Purchases and download the receipt.',
+    expected: 'Purchases lists the order with a Receipt (PDF) link; the download is a PDF named after the receipt number.',
   },
 ];
 
