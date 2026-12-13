@@ -17,9 +17,17 @@ const pageIdOf = (sourceKey: string | null, slug: string) => (sourceKey?.startsW
  */
 @Injectable()
 export class LearningService {
-  private async publishedCourse(slug: string) {
-    const course = await prisma.course.findFirst({ where: { slug, status: 'PUBLISHED' }, select: { id: true, slug: true, title: true, priceMinor: true, currency: true } });
+  /**
+   * A course this person may open: a published one, or an unpublished one they are enrolled in (learners keep the
+   * courses they joined or bought when a reviewer takes a course out of the catalog). Anything else is not found.
+   */
+  private async openCourse(slug: string, user: SessionUser | null) {
+    const course = await prisma.course.findFirst({
+      where: { slug, status: { in: ['PUBLISHED', 'UNPUBLISHED'] } },
+      select: { id: true, slug: true, title: true, priceMinor: true, currency: true, status: true },
+    });
     if (!course) throw courseNotFound();
+    if (course.status !== 'PUBLISHED' && !(user && (await this.enrollment(user.id, course.id)))) throw courseNotFound();
     return course;
   }
 
@@ -39,7 +47,7 @@ export class LearningService {
 
   /** What this learner (or a guest) can do with the course, and where they are in it. */
   async state(user: SessionUser | null, slug: string): Promise<CourseLearningState> {
-    const course = await this.publishedCourse(slug);
+    const course = await this.openCourse(slug, user);
     const lectures = await this.lectures(course.id, slug);
     const enrollment = user ? await this.enrollment(user.id, course.id) : null;
     const previewPageIds = lectures.filter((l) => l.isFreePreview).map((l) => l.pageId);
@@ -55,6 +63,11 @@ export class LearningService {
       resume = lectures.find((l) => l.id === enrollment.lastLectureId)?.pageId ?? resume;
     }
     return {
+      slug: course.slug,
+      title: course.title,
+      priceMinor: course.priceMinor,
+      currency: course.currency,
+      published: course.status === 'PUBLISHED',
       signedIn: !!user,
       enrolled: !!enrollment,
       free: course.priceMinor === 0,
@@ -68,7 +81,8 @@ export class LearningService {
 
   /** Enrol in a free course (paid courses need payment, which is not built yet). Enrolling again changes nothing. */
   async enroll(user: SessionUser, slug: string): Promise<CourseLearningState> {
-    const course = await this.publishedCourse(slug);
+    const course = await this.openCourse(slug, user); // an unpublished course only for those already enrolled
+    if (course.status !== 'PUBLISHED') return this.restore(user, slug, course.id);
     if (course.priceMinor > 0) {
       throw new HttpException(
         { code: 'PAYMENT_REQUIRED', message: 'This course has to be bought before you can enrol.' },
@@ -87,9 +101,15 @@ export class LearningService {
     return this.state(user, slug);
   }
 
+  /** Enrolling again in an unpublished course the learner already has: bring it back to My learning if they archived it. */
+  private async restore(user: SessionUser, slug: string, courseId: string): Promise<CourseLearningState> {
+    await prisma.enrollment.updateMany({ where: { userId: user.id, courseId, archivedAt: { not: null } }, data: { archivedAt: null } });
+    return this.state(user, slug);
+  }
+
   /** Record that an enrolled learner opened a page, or scored on a quiz page; returns the course progress. */
   async recordProgress(user: SessionUser, slug: string, pageId: string, scorePct?: number): Promise<ProgressReply> {
-    const course = await this.publishedCourse(slug);
+    const course = await this.openCourse(slug, user);
     const enrollment = await this.enrollment(user.id, course.id);
     if (!enrollment) throw new ForbiddenException({ code: 'NOT_ENROLLED', message: 'Enrol in this course to keep track of your progress.' });
     const lecture = await prisma.lecture.findUnique({
@@ -124,13 +144,14 @@ export class LearningService {
   /** The learner's courses, most recently used first. */
   async myCourses(user: SessionUser): Promise<MyCourse[]> {
     const enrollments = await prisma.enrollment.findMany({
-      where: { userId: user.id, archivedAt: null, course: { status: 'PUBLISHED' } },
+      // Unpublished courses stay here for those enrolled in them.
+      where: { userId: user.id, archivedAt: null, course: { status: { in: ['PUBLISHED', 'UNPUBLISHED'] } } },
       select: {
         createdAt: true,
         progressPct: true,
         completedAt: true,
         lastLectureId: true,
-        course: { select: { id: true, slug: true, title: true, subtitle: true, category: { select: { slug: true, name: true } } } },
+        course: { select: { id: true, slug: true, title: true, subtitle: true, status: true, category: { select: { slug: true, name: true } } } },
       },
     });
     const list = await Promise.all(
@@ -146,6 +167,7 @@ export class LearningService {
         return {
           slug: course.slug,
           title: course.title,
+          published: course.status === 'PUBLISHED',
           subtitle: course.subtitle,
           category: course.category,
           progressPct: Math.round(e.progressPct),

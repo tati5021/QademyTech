@@ -8,6 +8,52 @@ import { messageOf, studioRequest } from '@/lib/studio-client';
 
 const STATUS: Record<string, string> = { DRAFT: 'being changed', REJECTED: 'sent back', IN_REVIEW: 'waiting for review' };
 
+type Action = 'unpublish' | 'publish' | 'delete';
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const smallBtn = 'inline-flex h-8 items-center rounded-md border px-3 text-caption font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50';
+
+/**
+ * A course's status and what a reviewer can do with it: unpublish a published course; publish an unpublished one
+ * again, or delete it when nobody ever enrolled in it or bought it (otherwise it stays, so learners keep it).
+ */
+function CourseStatus({ course: c, busy, onAct }: { course: AdminCourseRow; busy: boolean; onAct: (a: Action) => void }) {
+  const published = c.status === 'PUBLISHED';
+  const deletable = !published && c.learners === 0 && c.purchases === 0;
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <span className={`rounded-full px-2 py-0.5 text-caption font-semibold ${published ? 'bg-success-50 text-success-600' : 'bg-bg-muted text-text-secondary'}`}>
+        {published ? 'Published' : c.status === 'UNPUBLISHED' ? 'Unpublished' : c.status.toLowerCase()}
+      </span>
+      <span className="text-caption text-text-secondary">
+        {plural(c.learners, 'learner')} · {plural(c.purchases, 'order')}
+      </span>
+      <span className="flex flex-wrap gap-2">
+        {published && (
+          <button type="button" className={`${smallBtn} border-border-strong text-text hover:border-primary hover:text-primary`} disabled={busy} onClick={() => onAct('unpublish')}>
+            Unpublish
+          </button>
+        )}
+        {c.status === 'UNPUBLISHED' && (
+          <button type="button" className={`${smallBtn} border-primary text-primary hover:bg-teal-50`} disabled={busy} onClick={() => onAct('publish')}>
+            Publish again
+          </button>
+        )}
+        {!published && (
+          <button
+            type="button"
+            className={`${smallBtn} border-danger-600 text-danger-600 hover:bg-danger-50`}
+            disabled={busy || !deletable}
+            title={deletable ? 'Delete this course' : 'Learners enrolled in or bought this course, so it stays (unpublished) for them'}
+            onClick={() => onAct('delete')}
+          >
+            Delete
+          </button>
+        )}
+      </span>
+    </div>
+  );
+}
+
 /** The course list with an instructor picker on each row; a change is saved at once (with a confirmation). */
 export function CourseAssignments({ initialCourses, instructors }: { initialCourses: AdminCourseRow[]; instructors: InstructorOption[] }) {
   const [courses, setCourses] = useState(initialCourses);
@@ -37,8 +83,56 @@ export function CourseAssignments({ initialCourses, instructors }: { initialCour
     }
   };
 
+  /**
+   * Unpublish (with the reason the instructor gets the course back with), publish again or delete, after saying what
+   * happens to learners and the instructor.
+   */
+  const act = async (course: AdminCourseRow, action: Action) => {
+    const learners = plural(course.learners, 'learner');
+    let body: { reason: string } | undefined;
+    if (action === 'unpublish') {
+      const reason = window.prompt(
+        `Unpublish “${course.title}” and send it back to ${course.instructor.name} to check?\n\n` +
+          `It leaves the catalog and nobody new can enrol in it or buy it. ${course.learners ? `The ${learners} already enrolled keep it.` : 'Nobody is enrolled in it.'} ` +
+          'It is back in the catalog once you approve the instructor’s change.\n\nWhy? Tell the instructor what to check (at least 10 characters):',
+      );
+      if (reason === null) return;
+      if (reason.trim().length < 10) {
+        setNotice({ slug: course.slug, text: 'Give the instructor a reason of at least 10 characters.', error: true });
+        return;
+      }
+      body = { reason: reason.trim() };
+    } else {
+      const ask = {
+        publish: `Publish “${course.title}” again? It goes back in the catalog straight away${course.openDraft?.status === 'REJECTED' ? ', and no longer waits for its instructor to check it' : ''}.`,
+        delete: `Delete “${course.title}” for good? Its catalog page, curriculum and drafts are removed. Its files are kept in the archive folder.`,
+      }[action];
+      if (!window.confirm(ask)) return;
+    }
+    setBusy(course.slug);
+    setNotice(null);
+    try {
+      const path = `/admin/courses/${encodeURIComponent(course.slug)}`;
+      setCourses(await studioRequest<AdminCourseRow[]>(action === 'delete' ? 'DELETE' : 'POST', action === 'delete' ? path : `${path}/${action}`, body));
+      setNotice(
+        action === 'delete'
+          ? { slug: '', text: `“${course.title}” was deleted.` }
+          : { slug: course.slug, text: action === 'unpublish' ? `Unpublished and sent back to ${course.instructor.name}.` : 'Published again.' },
+      );
+    } catch (err) {
+      setNotice({ slug: course.slug, text: messageOf(err), error: true });
+    } finally {
+      setBusy(null);
+    }
+  };
+
   return (
     <>
+      {notice?.slug === '' && (
+        <p role="status" className="mt-6 text-body-sm text-success-600">
+          {notice.text}
+        </p>
+      )}
       <div className="mt-6 max-w-sm">
         <label htmlFor="course-filter" className="sr-only">
           Find a course
@@ -52,21 +146,32 @@ export function CourseAssignments({ initialCourses, instructors }: { initialCour
               <th scope="col" className="px-4 py-2.5 font-semibold">Course</th>
               <th scope="col" className="px-4 py-2.5 font-semibold">Category</th>
               <th scope="col" className="px-4 py-2.5 font-semibold">Instructor</th>
+              <th scope="col" className="px-4 py-2.5 font-semibold">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {shown.map((c) => (
               <tr key={c.slug} className="align-top">
                 <td className="px-4 py-3">
-                  <Link href={`/courses/${c.slug}`} className="font-semibold hover:text-primary hover:underline">
-                    {c.title}
-                  </Link>
-                  {c.status !== 'PUBLISHED' && <span className="ml-2 text-caption text-text-secondary">({c.status.toLowerCase()})</span>}
-                  {c.openDraft && (
-                    <p className="mt-0.5 text-caption text-amber-700">
-                      Change {STATUS[c.openDraft.status] ?? 'in progress'} by {c.openDraft.author}
-                    </p>
+                  {c.status === 'PUBLISHED' ? (
+                    <Link href={`/courses/${c.slug}`} className="font-semibold hover:text-primary hover:underline">
+                      {c.title}
+                    </Link>
+                  ) : (
+                    <span className="font-semibold">{c.title}</span>
                   )}
+                  {c.openDraft &&
+                    (c.openDraft.status === 'IN_REVIEW' ? (
+                      <p className="mt-0.5 text-caption">
+                        <Link href={`/admin/review/${c.openDraft.id}`} className="font-semibold text-primary underline">
+                          {c.status === 'UNPUBLISHED' ? 'Resubmitted' : 'Change submitted'} by {c.openDraft.author}: review it
+                        </Link>
+                      </p>
+                    ) : (
+                      <p className="mt-0.5 text-caption text-amber-700">
+                        Change {STATUS[c.openDraft.status] ?? 'in progress'} by {c.openDraft.author}
+                      </p>
+                    ))}
                 </td>
                 <td className="px-4 py-3 text-text-secondary">{c.category ? `${c.category.parent ? `${c.category.parent} › ` : ''}${c.category.name}` : '—'}</td>
                 <td className="px-4 py-3">
@@ -89,6 +194,9 @@ export function CourseAssignments({ initialCourses, instructors }: { initialCour
                     ))}
                   </select>
                   {busy === c.slug && <p className="mt-1 text-caption text-text-secondary">Saving…</p>}
+                </td>
+                <td className="px-4 py-3">
+                  <CourseStatus course={c} busy={busy !== null} onAct={(a) => act(c, a)} />
                   {notice?.slug === c.slug && (
                     <p role={notice.error ? 'alert' : 'status'} className={`mt-1 text-caption ${notice.error ? 'text-danger-600' : 'text-success-600'}`}>
                       {notice.text}
@@ -99,7 +207,7 @@ export function CourseAssignments({ initialCourses, instructors }: { initialCour
             ))}
             {shown.length === 0 && (
               <tr>
-                <td colSpan={3} className="px-4 py-6 text-center text-text-secondary">
+                <td colSpan={4} className="px-4 py-6 text-center text-text-secondary">
                   No course matches “{filter}”.
                 </td>
               </tr>

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { allPages, draftProblems, type CategoryOption, type DraftContent, type DraftDetail, type DraftDetails, type DraftPage } from '@qademy/shared';
+import { BEFORE_REFRESH, type BeforeRefreshDetail } from '@/components/refresh-button';
 import { messageOf, problemsOf, studioRequest } from '@/lib/studio-client';
 import { LockIcon, UnlockIcon } from '../icons';
 import { CurriculumTree } from './curriculum-tree';
@@ -222,9 +223,26 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
     return () => clearTimeout(t);
   }, [save, details, content, editable, flush]);
 
+  // Refresh saves what is not saved yet first; once that worked, the reload doesn't ask about leaving.
+  const savedForRefresh = useRef(false);
+  useEffect(() => {
+    const onRefresh = (e: Event) => {
+      const unsaved = save === 'dirty' || save === 'saving' || save === 'error';
+      if (!unsaved || !editable) return;
+      (e as CustomEvent<BeforeRefreshDetail>).detail.wait.push(
+        flush().then((ok) => {
+          savedForRefresh.current = ok;
+        }),
+      );
+    };
+    window.addEventListener(BEFORE_REFRESH, onRefresh);
+    return () => window.removeEventListener(BEFORE_REFRESH, onRefresh);
+  }, [save, editable, flush]);
+
   // Warn before leaving with unsaved changes.
   useEffect(() => {
     const onLeave = (e: BeforeUnloadEvent) => {
+      if (savedForRefresh.current) return;
       if (save === 'dirty' || save === 'saving' || save === 'error') e.preventDefault();
     };
     window.addEventListener('beforeunload', onLeave);
@@ -357,9 +375,16 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
       <div className="mx-auto flex w-full max-w-page flex-1 flex-col gap-4 px-4 py-5 md:px-6">
         {meta.status === 'REJECTED' && meta.reviewNote && (
           <div role="status" className="rounded-lg border border-danger-600/30 bg-danger-50 p-4">
-            <p className="text-label text-danger-600">The reviewer asked for changes{meta.reviewedAt ? ` (${formatDate(meta.reviewedAt)})` : ''}</p>
+            <p className="text-label text-danger-600">
+              {meta.courseUnpublished ? 'A reviewer unpublished this course and sent it back to you' : 'The reviewer asked for changes'}
+              {meta.reviewedAt ? ` (${formatDate(meta.reviewedAt)})` : ''}
+            </p>
             <p className="mt-1 whitespace-pre-line text-body-sm text-text">{meta.reviewNote}</p>
-            <p className="mt-2 text-caption text-text-secondary">Make the changes, then submit the course again.</p>
+            <p className="mt-2 text-caption text-text-secondary">
+              {meta.courseUnpublished
+                ? 'Check the course and make any changes, then submit it for review. It is back in the catalog once it is approved; learners already enrolled can still take it meanwhile.'
+                : 'Make the changes, then submit the course again.'}
+            </p>
           </div>
         )}
         {meta.status === 'IN_REVIEW' && (
@@ -383,7 +408,7 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
             . To change the course, start a new edit from <Link className="text-primary underline" href="/instructor">My courses</Link>.
           </p>
         )}
-        {meta.isUpdate && editable && (
+        {meta.isUpdate && editable && !meta.courseUnpublished && (
           <p className="rounded-lg border border-info-600/30 bg-info-50 p-3 text-body-sm">
             You are changing a published course. Learners keep seeing the published version until this one is approved.
           </p>

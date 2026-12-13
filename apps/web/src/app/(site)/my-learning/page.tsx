@@ -57,10 +57,15 @@ function EnrolledCourseCard({ course }: { course: MyCourse }) {
       </Link>
       <div className="flex flex-1 flex-col gap-2">
         <h2 className="font-display text-card-title">
-          <Link href={`/courses/${course.slug}`} className="hover:underline hover:underline-offset-3">
-            {course.title}
-          </Link>
+          {course.published ? (
+            <Link href={`/courses/${course.slug}`} className="hover:underline hover:underline-offset-3">
+              {course.title}
+            </Link>
+          ) : (
+            course.title
+          )}
         </h2>
+        {!course.published && <p className="text-caption text-text-secondary">No longer in the catalog. It stays yours to finish.</p>}
         {course.completedAt ? (
           <p className="text-caption font-semibold text-success-600">Completed {formatMonth(course.completedAt)}</p>
         ) : (

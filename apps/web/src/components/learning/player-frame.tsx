@@ -43,9 +43,15 @@ export function PlayerFrame({ slug, title, src, state, priceLabel }: { slug: str
           <Image src={logo} alt="Qademy" className="h-6 w-auto" priority />
         </Link>
         <span aria-hidden="true" className="h-6 w-px bg-border" />
-        <Link href={`/courses/${slug}`} className="min-w-0 truncate font-display text-card-title hover:underline hover:underline-offset-3" title="Course page">
-          {title}
-        </Link>
+        {state.published ? (
+          <Link href={`/courses/${slug}`} className="min-w-0 truncate font-display text-card-title hover:underline hover:underline-offset-3" title="Course page">
+            {title}
+          </Link>
+        ) : (
+          <span className="min-w-0 truncate font-display text-card-title" title="No longer in the catalog">
+            {title}
+          </span>
+        )}
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {state.enrolled ? (

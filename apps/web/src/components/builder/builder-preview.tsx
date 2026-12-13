@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { DraftStatus, PlayerMessage } from '@qademy/shared';
 import { StatusBadge } from './ui';
+import { RefreshButton } from '@/components/refresh-button';
 
 /**
  * An instructor's preview of their course: the draft in the real course player, under a slim bar with the way back
@@ -42,6 +43,7 @@ export function BuilderPreview({ id, title, status, isUpdate, page }: { id: stri
             Preview
           </span>
           <StatusBadge status={status} isUpdate={isUpdate} />
+          <RefreshButton />
         </span>
       </header>
       <iframe ref={frame} src={src} title={`${title}: preview`} className="block w-full flex-1 border-0" allow="clipboard-write; fullscreen" />

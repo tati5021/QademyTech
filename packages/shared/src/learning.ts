@@ -2,6 +2,12 @@
 
 /** What the signed-in learner (or a guest) can do with one course. GET /api/learning/courses/:slug/state */
 export interface CourseLearningState {
+  slug: string;
+  title: string;
+  priceMinor: number;
+  currency: string;
+  /** False for a course taken out of the catalog: only learners already enrolled get here, and they keep learning. */
+  published: boolean;
   signedIn: boolean;
   enrolled: boolean;
   /** Free courses can be enrolled in straight away; paid ones need payment, which is not built yet. */
@@ -20,6 +26,8 @@ export interface CourseLearningState {
 export interface MyCourse {
   slug: string;
   title: string;
+  /** False when the course was taken out of the catalog: the learner keeps it, but it has no catalog page. */
+  published: boolean;
   subtitle: string | null;
   category: { slug: string; name: string } | null;
   progressPct: number;

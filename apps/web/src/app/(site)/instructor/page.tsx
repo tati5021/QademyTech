@@ -38,9 +38,10 @@ export default async function InstructorPage() {
   const building = all.filter((d) => d.status === 'DRAFT' && !sentBack(d));
   const inReview = all.filter((d) => d.status === 'IN_REVIEW');
   const waitingForMe = all.filter(sentBack);
-  // Published: every published course this instructor teaches (built here or assigned), with when it was last approved.
+  // Published: every course this instructor teaches (built here or assigned), with when it was last approved. Unpublished
+  // ones stay here, marked, so the instructor can always open them in the builder again.
   const approvedAt = new Map(all.filter((d) => d.status === 'APPROVED' && d.courseSlug).map((d) => [d.courseSlug!, d.reviewedAt]));
-  const published = (taught ?? []).filter((c) => c.status === 'PUBLISHED');
+  const published = (taught ?? []).filter((c) => c.status === 'PUBLISHED' || c.status === 'UNPUBLISHED');
   const empty = drafts !== null && all.length === 0 && published.length === 0;
 
   const groups = [
@@ -120,10 +121,11 @@ function DraftRows({ drafts, empty }: { drafts: DraftSummary[]; empty: string })
                     ? `sent back ${formatDate(d.reviewedAt)}${d.status === 'DRAFT' ? ` · you changed it ${formatDate(d.updatedAt)}` : ''}`
                     : `changed ${formatDate(d.updatedAt)}`}
               </p>
+              {d.courseUnpublished && <p className="mt-1 text-caption font-semibold text-danger-600">Unpublished: out of the catalog until this change is approved.</p>}
               {back && d.reviewNote && <p className="mt-1 line-clamp-2 text-body-sm text-danger-600">“{d.reviewNote}”</p>}
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              {d.courseSlug && (
+              {d.courseSlug && !d.courseUnpublished && (
                 <Link href={`/courses/${d.courseSlug}`} className="text-body-sm text-primary hover:underline">
                   View in catalog
                 </Link>
@@ -149,7 +151,11 @@ function PublishedRows({ courses, approvedAt }: { courses: TaughtCourse[]; appro
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-display text-card-title">{c.title}</span>
-              <span className="rounded-full bg-success-50 px-2 py-0.5 text-caption font-semibold text-success-600">Published</span>
+              {c.status === 'PUBLISHED' ? (
+                <span className="rounded-full bg-success-50 px-2 py-0.5 text-caption font-semibold text-success-600">Published</span>
+              ) : (
+                <span className="rounded-full bg-danger-50 px-2 py-0.5 text-caption font-semibold text-danger-600">Unpublished</span>
+              )}
             </div>
             <p className="mt-1 text-caption text-text-secondary">
               {categoryOf(c.category) ?? 'No category'}
@@ -159,9 +165,11 @@ function PublishedRows({ courses, approvedAt }: { courses: TaughtCourse[]; appro
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Link href={`/courses/${c.slug}`} className="text-body-sm text-primary hover:underline">
-              View in catalog
-            </Link>
+            {c.status === 'PUBLISHED' && (
+              <Link href={`/courses/${c.slug}`} className="text-body-sm text-primary hover:underline">
+                View in catalog
+              </Link>
+            )}
             <EditPublishedButton slug={c.slug} />
           </div>
         </li>

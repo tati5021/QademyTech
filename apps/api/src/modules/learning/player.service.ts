@@ -48,10 +48,13 @@ export interface ContentAccess {
 export class PlayerService {
   private cache = new Map<string, { version: number; course: PackageCourse }>();
 
-  /** The package folder of a published course, or 404. */
-  async locate(slug: string): Promise<{ courseId: string; slug: string; title: string; dir: string; priceMinor: number }> {
+  /** The package folder of a published course, or of an unpublished one this user is enrolled in; otherwise 404. */
+  async locate(slug: string, userId: string | null): Promise<{ courseId: string; slug: string; title: string; dir: string; priceMinor: number }> {
     const course = await prisma.course.findFirst({
-      where: { slug, status: 'PUBLISHED' },
+      where: {
+        slug,
+        OR: [{ status: 'PUBLISHED' }, ...(userId ? [{ status: 'UNPUBLISHED' as const, enrollments: { some: { userId } } }] : [])],
+      },
       select: { id: true, slug: true, title: true, contentPath: true, priceMinor: true },
     });
     const dir = course?.contentPath ? packageDir(course.contentPath) : null;
