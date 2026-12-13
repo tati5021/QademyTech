@@ -69,3 +69,11 @@ hand-made package it replaces is moved to `COURSE_ARCHIVE_DIR` (default: `archiv
 
 Test accounts (local only, from `npm run seed -w @qademy/db`): `instructor@qademy.test` and `moderator@qademy.test`;
 the passwords are in `packages/db/src/test-fixtures.ts`.
+
+## Certificates
+
+**Certificates (FR-CRT-001, FR-CRT-002).** When a learner first completes every page of a course, the API issues a
+certificate (a `Certificate` row with a code such as `7K3M-9P2X-WT4R`) and queues the "certificate issued" email.
+Courses completed before certificates existed get theirs, without an email, when the learner opens My learning. Anyone
+can check a certificate at `/certificates/<code>`; its PDF is drawn on request (`/certificate-pdf/<code>`, served by
+`GET /api/certificates/:code/pdf`), so no files are stored.

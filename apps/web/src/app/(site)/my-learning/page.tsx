@@ -67,13 +67,27 @@ function EnrolledCourseCard({ course }: { course: MyCourse }) {
         </h2>
         {!course.published && <p className="text-caption text-text-secondary">No longer in the catalog. It stays yours to finish.</p>}
         {course.completedAt ? (
-          <p className="text-caption font-semibold text-success-600">Completed {formatMonth(course.completedAt)}</p>
+          <p className="flex flex-wrap items-center gap-x-2 text-caption">
+            <span className="font-semibold text-success-600">Completed {formatMonth(course.completedAt)}</span>
+            {course.certificateCode && (
+              <Link href={`/certificates/${course.certificateCode}`} className="font-semibold text-primary hover:underline">
+                View certificate
+              </Link>
+            )}
+          </p>
         ) : (
           <>
             <ProgressBar pct={course.progressPct} label={false} />
             <p className="text-caption text-text-secondary">
               {course.progressPct}% complete · {course.pagesCompleted} of {course.pagesTotal} pages
             </p>
+            {started && course.quizzesToPass > 0 && (
+              <p className="text-caption text-text-secondary">
+                {course.quizzesToPass === 1
+                  ? 'Pass the 1 quiz or test still open to complete the course and get your certificate.'
+                  : `Pass the ${course.quizzesToPass} quizzes and tests still open to complete the course and get your certificate.`}
+              </p>
+            )}
           </>
         )}
         {started && course.resumePageTitle && !course.completedAt && (

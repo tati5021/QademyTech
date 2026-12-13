@@ -17,6 +17,8 @@ export interface CourseLearningState {
   /** The page to open: the last one viewed, or the first page. */
   resumePageId: string | null;
   completedPageIds: string[];
+  /** The learner's best recorded score (0–100) on each quiz or test page they have taken, by page id. */
+  quizBest: Record<string, number>;
   /** Pages anyone can open without enrolling (FR-DSC-005). */
   previewPageIds: string[];
   completedAt: string | null;
@@ -33,12 +35,16 @@ export interface MyCourse {
   progressPct: number;
   pagesTotal: number;
   pagesCompleted: number;
+  /** Quiz and test pages not passed yet: the course completes (and earns its certificate) only when all are passed. */
+  quizzesToPass: number;
   /** The page Continue opens, and its title. */
   resumePageId: string | null;
   resumePageTitle: string | null;
   enrolledAt: string;
   lastActiveAt: string | null;
   completedAt: string | null;
+  /** The certificate of a completed course (its public code, FR-CRT-002); null until the course is completed. */
+  certificateCode: string | null;
 }
 
 /** Reply to a progress report from the player. POST /api/learning/player/:slug/progress */

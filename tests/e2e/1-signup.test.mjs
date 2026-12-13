@@ -210,6 +210,23 @@ tc('API-SUP-15', async () => {
   created = { email, proof: details.proof };
 });
 
+tc('API-SUP-17', async () => {
+  // API-SUP-15 created an account: its owner gets one welcome email, with their first name and the ways in.
+  assert.ok(created, 'needs API-SUP-15');
+  const [mail] = await waitForMail(created.email, { subject: 'Welcome to Qademy' });
+  assert.equal(mail.subject, 'Welcome to Qademy');
+  assert.match(mail.text, /^Hi Ada,/);
+  assert.match(mail.text, /\/courses\b/, 'a link to the courses');
+  assert.match(mail.text, /\/my-learning\b/, 'a link to My learning');
+  assert.match(mail.html, /Explore courses/);
+  assert.equal((await inbox(created.email, 'Welcome to Qademy')).length, 1, 'only one');
+  // Asking for a code for an address that already has an account sends no welcome email.
+  await clearSignupCodes(created.email);
+  assert.equal((await api('POST', '/auth/signup/code', { body: { email: created.email } })).status, 202);
+  await waitForMail(created.email, { subject: 'already have' });
+  assert.equal((await inbox(created.email, 'Welcome to Qademy')).length, 1, 'still only one');
+});
+
 tc('API-SUP-16', async () => {
   assert.ok(created, 'needs API-SUP-15');
   const res = await api('POST', '/auth/signup', { body: signupDetails(created.proof) });

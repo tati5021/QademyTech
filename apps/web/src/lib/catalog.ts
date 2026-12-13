@@ -64,3 +64,14 @@ export const formatMonth = (iso: string | null) =>
   iso ? new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric' }).format(new Date(iso)) : null;
 
 export const plural = (n: number, word: string) => `${n.toLocaleString('en-IN')} ${word}${n === 1 ? '' : 's'}`;
+
+/** A certificate, for its public page (no session needed); null if there is no certificate with this code. */
+export async function getCertificate(code: string): Promise<import('@qademy/shared').CertificateView | null> {
+  try {
+    const res = await fetch(`${API_URL}/certificates/${encodeURIComponent(code)}`, { cache: 'no-store' });
+    if (!res.ok) return null;
+    return (await res.json()) as import('@qademy/shared').CertificateView;
+  } catch {
+    return null;
+  }
+}

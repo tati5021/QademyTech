@@ -84,6 +84,8 @@ export class LearningController {
         free: state.free,
         previewPageIds: state.previewPageIds,
         completedPageIds: state.completedPageIds,
+        quizBest: state.quizBest,
+        learnerId: user?.id ?? null,
         resumePageId: state.resumePageId,
       }, inr.format(course.priceMinor / 100));
     } else out = this.player.staticFile(course.dir, file);

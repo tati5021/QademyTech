@@ -156,6 +156,65 @@ Qademy`,
       ),
     };
   },
+  welcome: (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const coursesUrl = String(d.coursesUrl);
+    const learningUrl = String(d.learningUrl);
+    return {
+      subject: 'Welcome to Qademy',
+      text: `Hi ${name},
+
+Welcome to Qademy! Your account is ready.
+
+Find a course: ${coursesUrl}
+Many courses let you try their first pages for free before you enrol. Once you start one, it waits for you in My learning, and Qademy remembers where you stopped, on any device.
+
+My learning: ${learningUrl}
+
+You get this email because you just created a Qademy account with this address. If that wasn't you, reset the password from the log-in page or contact support.
+
+Qademy`,
+      html: layout(
+        'Welcome to Qademy',
+        [
+          `Hi ${escape(name)},`,
+          'Your account is ready. Find a course to start with: many let you try their first pages for free before you enrol.',
+          `Once you start a course, it waits for you in <a href="${escape(learningUrl)}" style="color:#0d6b63;font-weight:700">My learning</a>, and Qademy remembers where you stopped, on any device.`,
+        ],
+        { label: 'Explore courses', url: coursesUrl },
+        "You get this email because you just created a Qademy account with this address. If that wasn't you, reset the password from the log-in page or contact support.",
+      ),
+    };
+  },
+  'certificate-issued': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const course = String(d.courseTitle ?? 'your course');
+    const code = String(d.code ?? '');
+    const url = String(d.certificateUrl);
+    return {
+      subject: `Your certificate for ${course}`,
+      text: `Hi ${name},
+
+Congratulations! You have completed ${course}, and your certificate of completion is ready.
+
+View and download it: ${url}
+Certificate ID: ${code}
+
+Anyone you share the link with (an employer, for example) can check that it is genuine.
+
+Qademy`,
+      html: layout(
+        'Congratulations, you did it!',
+        [
+          `Hi ${escape(name)},`,
+          `You have completed <b>${escape(course)}</b>, and your certificate of completion is ready.`,
+          `<span style="font-size:13px;color:#5b616b">Certificate ID</span><br><span style="font-size:18px;font-weight:700;letter-spacing:1px">${escape(code)}</span>`,
+        ],
+        { label: 'View your certificate', url },
+        'Anyone you share the link with (an employer, for example) can check that it is genuine. You can download it as a PDF from the same page.',
+      ),
+    };
+  },
   'password-changed': (d) => {
     const name = String(d.name ?? '').split(' ')[0] || 'there';
     const url = String(d.loginUrl);
