@@ -395,8 +395,8 @@
       "text": "Learners can see purchase history and download invoices.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Purchases lists every order with its amount (GST included), payment method, receipt number and status, and a PDF download of the tax invoice (or receipt) of each paid order. Orders paid before invoices existed get theirs on first download."
     },
     {
       "id": "FR-DSH-004",
@@ -782,8 +782,8 @@
       "text": "The system creates a tax invoice (including GST for India) for each purchase and emails it.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "Each paid order gets a receipt number (QAD-YYYYMMDD-XXXXXXXX) and a receipt email. It is not a GST tax invoice yet: no GSTIN, tax breakdown or PDF."
+      "build": "implemented",
+      "buildNote": "Each paid order is issued a GST tax invoice when it is paid (prices include GST; CGST and SGST in the seller's state; numbered QA/<year>/<serial> per financial year), stored as issued and emailed as a PDF with the receipt. Without the seller's GSTIN set, orders get receipts with no GST. See finding F-16 for the place of supply."
     },
     {
       "id": "FR-PAY-005",

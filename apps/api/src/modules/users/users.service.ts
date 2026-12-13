@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import sharp from 'sharp';
-import { prisma, verifyPassword, type AdminRole, type UserRole } from '@qademy/db';
+import { Prisma, prisma, verifyPassword, type AdminRole, type UserRole } from '@qademy/db';
 import {
   AccountErrorCode,
   cleanLine,
@@ -9,6 +9,7 @@ import {
   PROFILE_LIMITS,
   profileErrors,
   type AccountSummary,
+  type InvoiceSnapshot,
   type OAuthProviderId,
   type Profile,
   type ProfileUpdate,
@@ -147,6 +148,7 @@ export class UsersService {
             taxMinor: true,
             currency: true,
             paymentDetail: true,
+            invoice: true,
             items: { select: { priceMinor: true, course: { select: { slug: true, title: true } } } },
           },
         }),
@@ -206,6 +208,7 @@ export class UsersService {
         tax: o.taxMinor / 100,
         currency: o.currency,
         paidWith: o.paymentDetail,
+        invoice: o.invoice ? { kind: (o.invoice as unknown as InvoiceSnapshot).kind, number: (o.invoice as unknown as InvoiceSnapshot).number } : null,
         courses: o.items.map((i) => ({ course: i.course.slug, title: i.course.title, price: i.priceMinor / 100 })),
       })),
       wishlist: wishlist.map((w) => ({ course: w.course.slug, title: w.course.title, addedAt: iso(w.createdAt) })),
@@ -239,6 +242,8 @@ export class UsersService {
     const id = user.id;
     const enrolled = await prisma.enrollment.findMany({ where: { userId: id }, select: { courseId: true } });
     const orders = await prisma.order.count({ where: { userId: id } });
+    // Invoices keep the amounts, numbers and seller for tax, but no longer the buyer's name or email.
+    const invoiced = await prisma.order.findMany({ where: { userId: id, invoice: { not: Prisma.AnyNull } }, select: { id: true, invoice: true } });
     const now = new Date();
     await prisma.$transaction([
       prisma.session.deleteMany({ where: { userId: id } }),
@@ -257,6 +262,12 @@ export class UsersService {
       prisma.review.deleteMany({ where: { userId: id } }),
       prisma.report.deleteMany({ where: { reporterId: id } }),
       prisma.instructorProfile.deleteMany({ where: { userId: id } }),
+      ...invoiced.map((o) =>
+        prisma.order.update({
+          where: { id: o.id },
+          data: { invoice: { ...(o.invoice as unknown as InvoiceSnapshot), buyer: { name: 'Deleted user', email: null } } as unknown as Prisma.InputJsonValue },
+        }),
+      ),
       prisma.user.update({
         where: { id },
         data: {

@@ -43,6 +43,10 @@ export interface OrderSummary {
   createdAt: string;
   paidAt: string | null;
   items: { slug: string; title: string; priceMinor: number }[];
+  /** GST included in the total (0 on receipts). */
+  taxMinor: number;
+  /** What the download gives for a paid order: a tax invoice or a receipt; null when not paid. */
+  invoiceKind: 'tax-invoice' | 'receipt' | null;
 }
 
 /** Ways to pay offered at checkout (Razorpay shows the same ones; UPI covers Google Pay, PhonePe, Paytm, BHIM and any UPI app). */

@@ -112,7 +112,8 @@ export async function readMail(id) {
   const res = await fetch(`${MAILPIT}/api/v1/message/${id}`);
   if (!res.ok) throw new Error(`Mailpit read failed: ${res.status}`);
   const m = await res.json();
-  return { id, subject: m.Subject, text: m.Text, html: m.HTML };
+  const attachments = (m.Attachments ?? []).map((x) => ({ name: x.FileName, type: x.ContentType, size: x.Size, url: `${MAILPIT}/api/v1/message/${id}/part/${x.PartID}` }));
+  return { id, subject: m.Subject, text: m.Text, html: m.HTML, attachments };
 }
 
 export const codeFrom = (mail) => /\b(\d{6})\b/.exec(mail.subject)?.[1];

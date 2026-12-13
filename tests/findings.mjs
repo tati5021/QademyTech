@@ -124,12 +124,16 @@ export const findings = [
       '<site>/api/payments/webhooks/razorpay with RAZORPAY_WEBHOOK_SECRET, and keep automatic capture on in the Razorpay dashboard.',
   },
   {
-    id: 'F-16', severity: 'Low', requirements: ['FR-PAY-004'],
-    title: 'Receipts are not GST invoices',
+    id: 'F-16', severity: 'Medium', requirements: ['FR-PAY-004', 'FR-DSH-003'],
+    title: 'Tax invoices need the seller details, and the GST rules should be confirmed by an accountant',
     detail:
-      'A paid order gets a receipt number and a receipt email, but not a GST tax invoice (seller GSTIN, tax amounts, PDF). ' +
-      'Refunds are not part of the requirements (FR-PAY-006 was withdrawn in FRD 1.3); any refund is made by hand in the ' +
-      'Razorpay dashboard.',
+      'Paid orders get a tax invoice PDF (emailed and on Purchases) once SELLER_GSTIN, SELLER_LEGAL_NAME, SELLER_ADDRESS and ' +
+      'SELLER_STATE_NAME are set; until then they get receipts with no GST. Prices include GST at GST_RATE_PCT (18%), under ' +
+      'SAC INVOICE_SAC (999293). Learners give no state at checkout, so every invoice charges CGST and SGST in the seller\u2019s ' +
+      'state; buyers in other states would normally be charged IGST, and buyers outside India may not be charged Indian GST ' +
+      'at all. Confirm the rate, SAC code and place of supply with an accountant, and collect the state at checkout if ' +
+      'needed. Refunds are not part of the requirements (FR-PAY-006 was withdrawn in FRD 1.3); any refund is made by hand ' +
+      'in the Razorpay dashboard.',
   },
   {
     id: 'F-17', severity: 'Medium', requirements: ['FR-DSC-007', 'FR-DSC-004'],

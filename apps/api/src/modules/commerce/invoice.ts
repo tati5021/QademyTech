@@ -1,0 +1,70 @@
+import type { Prisma } from '@qademy/db';
+import { financialYear, gstFromInclusive, isGstin, taxInvoiceNumber, type InvoiceLine, type InvoiceSnapshot } from '@qademy/shared';
+
+/**
+ * The seller on invoices, from the environment (FR-PAY-004):
+ *   SELLER_LEGAL_NAME, SELLER_ADDRESS (lines separated by "|"), SELLER_STATE_NAME, SELLER_GSTIN,
+ *   GST_RATE_PCT (default 18), INVOICE_SAC (default 999293).
+ * With a valid SELLER_GSTIN, paid orders get tax invoices; the state code is the GSTIN's first two digits.
+ */
+export function sellerSettings() {
+  const gstin = (process.env.SELLER_GSTIN ?? '').trim().toUpperCase();
+  const rate = Number(process.env.GST_RATE_PCT ?? 18);
+  return {
+    legalName: (process.env.SELLER_LEGAL_NAME ?? '').trim() || 'Qademy',
+    address: (process.env.SELLER_ADDRESS ?? '').trim() || null,
+    stateName: (process.env.SELLER_STATE_NAME ?? '').trim() || null,
+    gstin: isGstin(gstin) ? gstin : null,
+    ratePct: Number.isFinite(rate) && rate >= 0 && rate <= 28 ? rate : 18,
+    sac: (process.env.INVOICE_SAC ?? '').trim() || '999293',
+  };
+}
+
+type OrderForInvoice = {
+  id: string;
+  totalMinor: number;
+  currency: string;
+  invoiceNumber: string | null;
+  paymentDetail: string | null;
+  paidAt: Date | null;
+  user: { name: string; email: string };
+  items: { priceMinor: number; course: { title: string } }[];
+};
+
+/**
+ * Issue the invoice for a paid order, inside the transaction that marks it paid (or, for orders paid before invoices
+ * existed, when it is first downloaded). Tax invoices take the next number of the financial year.
+ */
+export async function issueInvoice(tx: Prisma.TransactionClient, order: OrderForInvoice): Promise<InvoiceSnapshot> {
+  const s = sellerSettings();
+  const issuedAt = order.paidAt ?? new Date();
+  const taxed = !!s.gstin;
+  const lines: InvoiceLine[] = order.items.map((i) => {
+    const gst = gstFromInclusive(i.priceMinor, taxed ? s.ratePct : 0);
+    return { description: i.course.title, sac: taxed ? s.sac : null, amountMinor: i.priceMinor, ...gst };
+  });
+  const sum = (k: keyof Pick<InvoiceLine, 'amountMinor' | 'taxableMinor' | 'cgstMinor' | 'sgstMinor'>) => lines.reduce((t, l) => t + l[k], 0);
+  let number = order.invoiceNumber ?? order.id;
+  if (taxed) {
+    const fy = financialYear(issuedAt);
+    const counter = await tx.invoiceCounter.upsert({ where: { financialYear: fy }, create: { financialYear: fy, last: 1 }, update: { last: { increment: 1 } } });
+    number = taxInvoiceNumber(fy, counter.last);
+  }
+  const stateCode = s.gstin?.slice(0, 2) ?? null;
+  return {
+    version: 1,
+    kind: taxed ? 'tax-invoice' : 'receipt',
+    number,
+    receiptNumber: order.invoiceNumber ?? order.id,
+    issuedAt: issuedAt.toISOString(),
+    currency: order.currency,
+    seller: { name: s.legalName, address: s.address, gstin: s.gstin, stateName: s.stateName, stateCode },
+    buyer: { name: order.user.name, email: order.user.email },
+    // Learners give no state at checkout, so the place of supply is the seller's state (CGST and SGST).
+    placeOfSupply: { stateName: s.stateName, stateCode },
+    ratePct: taxed ? s.ratePct : 0,
+    lines,
+    totals: { amountMinor: sum('amountMinor'), taxableMinor: sum('taxableMinor'), cgstMinor: sum('cgstMinor'), sgstMinor: sum('sgstMinor') },
+    paidWith: order.paymentDetail,
+  };
+}

@@ -587,12 +587,21 @@ model Order {
   invoiceNumber     String?        @unique
   createdAt         DateTime       @default(now())
   paidAt            DateTime?
+  /// The invoice (or receipt) as issued when the order was paid: seller, buyer, GST lines and number (FR-PAY-004, FR-DSH-003).
+  /// Kept as issued, so later changes to the seller settings never alter it. See @qademy/shared InvoiceSnapshot.
+  invoice           Json?
   user              User           @relation(fields: [userId], references: [id])
   coupon            Coupon?        @relation(fields: [couponId], references: [id])
   items             OrderItem[]
   refunds           Refund[]
 
   @@index([userId, createdAt])
+}
+
+/// Running number of tax invoices per Indian financial year (April to March), e.g. "2026-27" -> 41 (FR-PAY-004).
+model InvoiceCounter {
+  financialYear String @id
+  last          Int    @default(0)
 }
 
 model OrderItem {

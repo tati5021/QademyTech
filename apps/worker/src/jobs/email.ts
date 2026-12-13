@@ -120,12 +120,17 @@ Qademy`,
     const learnUrl = String(d.learnUrl);
     const ordersUrl = String(d.ordersUrl);
     const what = items.length === 1 ? items[0].title : `${items.length} courses`;
+    const taxInvoice = d.taxInvoiceNumber ? String(d.taxInvoiceNumber) : '';
+    const gst = d.gst ? String(d.gst) : '';
+    const gstLabel = `Includes GST (${Number(d.gstRatePct ?? 18)}%)`;
+    const attached = taxInvoice ? `Your tax invoice ${taxInvoice} is attached as a PDF.` : 'Your receipt is attached as a PDF.';
     const rows = items
       .map((i) => `<tr><td style="padding:8px 0;border-bottom:1px solid #e1e4e8">${escape(i.title)}</td><td style="padding:8px 0;border-bottom:1px solid #e1e4e8;text-align:right;white-space:nowrap">${escape(i.price)}</td></tr>`)
       .join('');
     const table =
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:22px;color:#16191d">${rows}` +
       `<tr><td style="padding:12px 0 0;font-weight:700">Total paid</td><td style="padding:12px 0 0;text-align:right;font-weight:700">${escape(total)}</td></tr>` +
+      (gst ? `<tr><td style="padding:4px 0 0;color:#5b616b">${escape(gstLabel)}</td><td style="padding:4px 0 0;text-align:right;color:#5b616b">${escape(gst)}</td></tr>` : '') +
       (paidWith ? `<tr><td style="padding:4px 0 0;color:#5b616b">Paid with</td><td style="padding:4px 0 0;text-align:right;color:#5b616b">${escape(paidWith)}</td></tr>` : '') +
       '</table>';
     return {
@@ -136,8 +141,11 @@ Thank you for your purchase. You now have full access to ${what}.
 
 Receipt ${invoice}${paidOn ? `, paid on ${paidOn}` : ''}
 ${items.map((i) => `${i.title}: ${i.price}`).join('\n')}
-Total paid: ${total}${paidWith ? `
+Total paid: ${total}${gst ? `
+${gstLabel}: ${gst}` : ''}${paidWith ? `
 Paid with: ${paidWith}` : ''}
+
+${attached}
 
 Start learning: ${learnUrl}
 Your purchases: ${ordersUrl}
@@ -150,9 +158,10 @@ Qademy`,
           `You now have full access to <b>${escape(what)}</b>.`,
           `<span style="font-size:13px;color:#5b616b">Receipt ${escape(invoice)}${paidOn ? ` · Paid on ${escape(paidOn)}` : ''}</span>`,
           table,
+          `<span style="font-size:13px;color:#5b616b">${escape(attached)}</span>`,
         ],
         { label: 'Start learning', url: learnUrl },
-        `You can see all your purchases at <a href="${escape(ordersUrl)}" style="color:#0d6b63">${escape(ordersUrl)}</a>.`,
+        `You can download invoices for all your purchases at <a href="${escape(ordersUrl)}" style="color:#0d6b63">${escape(ordersUrl)}</a>.`,
       ),
     };
   },
@@ -265,6 +274,7 @@ export async function sendEmail(job: EmailJob): Promise<void> {
   const render = templates[job.template];
   if (!render) throw new Error(`Unknown email template "${job.template}"`);
   const { subject, text, html } = render(job.data);
-  await transport.sendMail({ from, to: job.to, subject, text, html });
+  const attachments = job.attachments?.map((a) => ({ filename: a.filename, contentType: a.contentType, content: Buffer.from(a.contentBase64, 'base64') }));
+  await transport.sendMail({ from, to: job.to, subject, text, html, attachments });
   console.log(`Sent "${job.template}" email`);
 }
