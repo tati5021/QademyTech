@@ -2,6 +2,7 @@
 
 - **Functional Requirements Document (FRD):** `../Qademy_Functional_Requirements_Document.docx`
   (editable online copy: https://claude.ai/artifact/A4W69G4YHtqQQfGqewVRjd)
+- **Requirements and implementation history:** `Requirements.md` (every feature by commit with its requirement IDs, and the build status of all 127 requirements)
 
 ## Where requirements live in the code
 

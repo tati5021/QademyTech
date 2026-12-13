@@ -9,7 +9,9 @@ import { financialYear, gstFromInclusive, isGstin, taxInvoiceNumber, type Invoic
  */
 export function sellerSettings() {
   const gstin = (process.env.SELLER_GSTIN ?? '').trim().toUpperCase();
-  const rate = Number(process.env.GST_RATE_PCT ?? 18);
+  // A blank setting would read as 0 (Number('') is 0) and silently drop GST, so only a written number counts.
+  const rateText = (process.env.GST_RATE_PCT ?? '').trim();
+  const rate = rateText === '' ? 18 : Number(rateText);
   return {
     legalName: (process.env.SELLER_LEGAL_NAME ?? '').trim() || 'Qademy',
     address: (process.env.SELLER_ADDRESS ?? '').trim() || null,

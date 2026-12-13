@@ -1,6 +1,6 @@
 {
   "source": "Qademy_Functional_Requirements_Document.docx",
-  "sourceVersion": "1.3 (draft), 13 December 2026",
+  "sourceVersion": "1.4 (draft), 13 December 2026",
   "requirements": [
     {
       "id": "FR-ACC-001",
@@ -1039,7 +1039,7 @@
       "area": "Privacy",
       "text": "The platform complies with GDPR and India's DPDP Act: consent, data export and account deletion.",
       "build": "partial",
-      "buildNote": "Terms consent and marketing opt-in are recorded at sign-up. Data export and account deletion are not built."
+      "buildNote": "Terms consent and marketing opt-in are recorded at sign-up, and people can download their data and delete their account (FR-ACC-008). Not built yet: cookie consent, records of processing, retention rules and a legal review."
     },
     {
       "id": "NFR-006",

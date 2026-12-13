@@ -1,0 +1,291 @@
+# Qademy requirements and implementation history
+
+The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.4 (draft), 13 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 13 December 2026, up to commit 08593ac; add a row to the history table with each new feature.
+
+## Summary
+
+| | Functional (FR) | Non-functional (NFR) | All |
+| --- | ---: | ---: | ---: |
+| Built | 23 | 0 | 23 |
+| Partly built | 23 | 5 | 28 |
+| Not started | 65 | 11 | 76 |
+| **Total** | **111** | **16** | **127** |
+
+Phase 1 (launch): 20 of 52 functional requirements built, 18 partly built, 14 not started.
+
+## Features by commit
+
+Every commit on `main` from the first to the latest (34 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+
+| # | Date | Commit | Kind | Feature | Requirement IDs |
+| ---: | --- | --- | --- | --- | --- |
+| 1 | 2026-12-08 | `8512db6` | Maintenance | Project set up: Next.js web app, NestJS API, background worker (BullMQ), Prisma database package, shared types, local services in Docker, CI | NFR-009 |
+| 2 | 2026-12-08 | `62ef2cd` | Maintenance | CI moved to the current GitHub Actions versions | — |
+| 3 | 2026-12-08 | `1e702a0` | Feature | Brand identity: teal and amber colours, fonts, logos, components; every text colour meets WCAG AA contrast | NFR-012 |
+| 4 | 2026-12-08 | `5362f38` | Feature | Web app in the Qademy brand: header with logo and navigation, brand colours and type | NFR-012 |
+| 5 | 2026-12-08 | `00cd50f` | Feature | Home page (hero, skills, trending courses), footer, and header menus for Explore, Business, Teach and the cart | FR-DSC-007, FR-DSC-001 |
+| 6 | 2026-12-08 | `bbe4702` | Feature | Sign-up page in four steps (account, verify email, personal details, account notice) | FR-ACC-001 |
+| 7 | 2026-12-08 | `03000da` | Feature | Log-in page with email and password steps, Remember my email, and Forgot password link | FR-ACC-001, FR-ACC-004 |
+| 8 | 2026-12-08 | `0a63185` | Feature | Sign-up with emailed 6-digit code, log-in with lockout after 5 failures, sessions, forgot and reset password by emailed link, password rules and history, emails sent by the worker | FR-ACC-001, FR-ACC-003, FR-ACC-004, FR-NOT-001, NFR-003 |
+| 9 | 2026-12-08 | `b98f8f1` | Documentation | Developer manual: features built so far and architecture diagrams | — |
+| 10 | 2026-12-08 | `1c63f8d` | Tests | Test bed: 59 test cases mapped to FRD requirements, with Markdown and Word test reports | FR-ACC-001, FR-ACC-003, FR-ACC-004, FR-NOT-001, NFR-003, NFR-005, NFR-011, NFR-012 |
+| 11 | 2026-12-08 | `1a7c960` | Tests | Test report: 59 of 59 pass | — |
+| 12 | 2026-12-08 | `3720a07` | Feature | Course catalog and course pages, imported from the course packages: categories, keyword search, level and topic filters, sorting, outcomes, syllabus, requirements, instructor, price | FR-DSC-001, FR-DSC-002, FR-DSC-003, FR-DSC-004, NFR-011 |
+| 13 | 2026-12-08 | `148a8ac` | Feature | Course player and enrolment: free preview pages, progress, quiz scores and resume point saved on the server, My learning with progress and Continue | FR-DSC-005, FR-LRN-002, FR-LRN-003, FR-LRN-004, FR-LRN-006, FR-LRN-007, FR-LRN-011, FR-DSH-001, FR-DSH-002 |
+| 14 | 2026-12-08 | `be9eee0` | Feature | Payments: buy a course through Razorpay (or the local test checkout), signed payment confirmation, receipt email with receipt number, Purchases page | FR-PAY-001, FR-PAY-002, FR-PAY-004, FR-DSH-003 |
+| 15 | 2026-12-08 | `04011fc` | Feature | UPI apps, cards and net banking at checkout; each order records how it was paid | FR-PAY-002, FR-PAY-004 |
+| 16 | 2026-12-09 | `ed525de` | Feature | Prices for the C and C++ courses, and a Welcome greeting on My learning | FR-INS-010, FR-DSH-001 |
+| 17 | 2026-12-09 | `bd936fb` | Tests | Browser journeys in Chrome with a screenshot of every step, including a 360 px phone screen | NFR-013 |
+| 18 | 2026-12-10 | `d4d0eee` | Feature | Course builder and course review: drafts, curriculum editing, course details, price, quizzes, submit for review, approve or send back, review roles and audit log | FR-INS-002, FR-INS-004, FR-INS-005, FR-INS-006, FR-INS-007, FR-INS-009, FR-INS-010, FR-ADM-002, FR-ADM-004, FR-ADM-011, FR-ADM-012 |
+| 19 | 2026-12-10 | `89b6627` | Tests | Course builder test cases and the course builder traceability report | FR-INS-002, FR-INS-005, FR-INS-006, FR-ADM-004, NFR-004 |
+| 20 | 2026-12-11 | `bfe464c` | Feature | Edit published courses in the builder, instructors propose new categories, review board grouped by stage, live categories in the Explore menu | FR-INS-009, FR-INS-005, FR-ADM-002, FR-ADM-003, FR-ADM-004, FR-DSC-001 |
+| 21 | 2026-12-11 | `32dd9a1` | Feature | Quiz question kinds (multiple choice, fill in the blank), runnable code examples, any number of free preview pages, courses of one page, grouped course lists | FR-INS-007, FR-LRN-007, FR-LRN-014, FR-INS-021, FR-DSC-005, FR-ADM-004 |
+| 22 | 2026-12-11 | `1c377ba` | Feature | Footer skill links open the courses on that topic, or say Coming soon | FR-DSC-009, FR-DSC-002 |
+| 23 | 2026-12-12 | `67c28b4` | Maintenance | Prisma 7 command-line tool; search engine upgrades its data on a new version | — |
+| 24 | 2026-12-12 | `621a40d` | Feature | Propose a new top-level category from the course builder; quiz authoring tests; requirements from FRD 1.1 | FR-ADM-002, FR-DSC-001, FR-INS-007, FR-INS-021, FR-LRN-014, FR-DSC-009 |
+| 25 | 2026-12-12 | `7158f7b` | Feature | The player shows a builder module’s own title in its breadcrumb and progress label | FR-INS-023 |
+| 26 | 2026-12-12 | `7308574` | Tests | Test report: 164 of 165 pass | — |
+| 27 | 2026-12-13 | `fd7f54a` | Maintenance | Development servers no longer restart during test runs; the test instructor gets a headline and bio | FR-DSC-004 |
+| 28 | 2026-12-13 | `edbbb2a` | Feature | Unpublish a course with a reason (back to its instructor), publish it again, delete unused unpublished courses; every module titled in the player; Refresh on instructor and admin screens | FR-ADM-003, FR-ADM-013, FR-INS-022, FR-INS-023, FR-ADM-014, FR-ADM-012 |
+| 29 | 2026-12-13 | `67c7a46` | Tests | Test report: 172 of 172 pass | — |
+| 30 | 2026-12-13 | `21bcb17` | Documentation | FRD 1.2: new requirements for unpublishing, module titles and Refresh | FR-INS-022, FR-INS-023, FR-ADM-013, FR-ADM-014 |
+| 31 | 2026-12-13 | `1356739` | Tests | Test report against FRD 1.2: 172 of 172 pass | — |
+| 32 | 2026-12-13 | `549be04` | Feature | Certificates of completion (PDF, public verification page, email); welcome email; quiz scores kept in the browser now count; FRD 1.3 withdraws refunds (FR-PAY-006) | FR-CRT-001, FR-CRT-002, FR-NOT-001, FR-LRN-007, FR-DSH-001 |
+| 33 | 2026-12-13 | `2447729` | Feature | Sign up and log in with Google, LinkedIn or GitHub; profile editing (photo, name, headline, bio, interests); download your data and delete your account | FR-ACC-002, FR-ACC-005, FR-ACC-008, NFR-005 |
+| 34 | 2026-12-13 | `08593ac` | Feature | Invoices: GST tax invoices (or receipts without a GSTIN) issued at payment, emailed as PDF and downloadable from Purchases, with payment details and a qademy.tech watermark | FR-DSH-003, FR-PAY-004 |
+
+## All requirements
+
+Status: **Built** means the requirement is fully built and tested; **Partly built** means some of it is built and that part is tested; **Not started** means nothing is built yet. "Built in" lists the commits that worked on it.
+
+### 3.1 Account and profile
+
+6 of 8 built or partly built.
+
+| ID | Requirement | Priority | Phase | Status | What is built | Built in |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-ACC-001 | Users can sign up with email and password. | Must | P1 | Built | Email sign-up in three steps, email log-in, log-out and sessions. | `bbe4702`, `03000da`, `0a63185`, `1c63f8d` |
+| FR-ACC-002 | Users can sign up and log in with Google, LinkedIn or GitHub. | Must | P1 | Built | Sign up and log in with Google, LinkedIn or GitHub (OAuth 2.0 / OpenID Connect, with a signed state cookie, and PKCE for Google). A provider account already linked signs in; a verified provider email that matches an account links to it; someone new confirms their name and country and accepts the Terms before the account is created. Without provider keys (development), each provider is a local test sign-in page. Not yet tried with real provider apps (F-08). | `2447729` |
+| FR-ACC-003 | The system sends a verification email; unverified accounts cannot buy courses. | Must | P1 | Built | The email is verified with a 6-digit code before the account is created, so there are no unverified accounts; checkout needs a signed-in (so verified) account. Courses can be bought one at a time (FR-PAY-001). | `0a63185`, `1c63f8d` |
+| FR-ACC-004 | Users can reset a forgotten password through a time-limited email link. | Must | P1 | Built | Reset link by email, valid 30 minutes, one use, newest only; last 3 passwords blocked. | `03000da`, `0a63185`, `1c63f8d` |
+| FR-ACC-005 | Users can edit a profile with name, photo, headline, bio and interests. | Must | P1 | Built | Account page > Profile: photo (JPEG, PNG or WebP up to 5 MB, cropped to a 400 px WebP without location or camera details), name, headline (60), bio (1000) and up to 10 interests with catalog subjects suggested. The photo shows in the header, and an instructor's photo, headline and bio on their course pages. | `2447729` |
+| FR-ACC-006 | Users can turn on two-factor authentication. | Should | P2 | Not started | — | — |
+| FR-ACC-007 | Users can set notification, language and time zone preferences. | Should | P2 | Not started | — | — |
+| FR-ACC-008 | Users can download their data and delete their account. | Must | P1 | Built | Account page (account menu > Account): Download my data gives a JSON file with everything kept about the person; Delete my account asks for the password (or the email for Google, LinkedIn or GitHub accounts), removes the personal data, signs out everywhere and sends a confirmation email. Orders are kept without name or email for tax; instructors with courses and staff are referred to support. | `2447729` |
+
+### 3.2 Course discovery
+
+7 of 9 built or partly built.
+
+| ID | Requirement | Priority | Phase | Status | What is built | Built in |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-DSC-001 | The catalog lists published courses by category and subcategory. A new category or subcategory appears in the catalog and the Explore menu as soon as a course is published into it. | Must | P1 | Built | The catalog (/courses and GET /api/catalog/categories, /catalog/courses) lists published courses by category and subcategory: Programming languages with Python, C, C++ and JavaScript, imported from the course packages. | `00cd50f`, `3720a07`, `bfe464c`, `621a40d` |
+| FR-DSC-002 | Users can search courses by keyword, with typo tolerance. | Must | P1 | Partly built | Keyword search matches course titles and subtitles (case-insensitive), and a search that names a category shows that category. Typo tolerance and search over descriptions and syllabus are not built. | `3720a07`, `1c377ba` |
+| FR-DSC-003 | Search results can be filtered by price, level, rating, duration, language and topic, and sorted by relevance, rating, newest or price. | Must | P1 | Partly built | Filters by topic (category, subcategory) and level, and sorts by recommended order, newest and title. Price, rating, duration and language filters, and sorting by rating or price, are not built. | `3720a07` |
+| FR-DSC-004 | The course page shows title, subtitle, syllabus, learning outcomes, requirements, instructor bio, rating, enrollment count, price and last-updated date. | Must | P1 | Partly built | The course page shows title, subtitle, syllabus, learning outcomes, requirements, instructor bio, price and last-updated date, and the rating as "New, no ratings yet". Ratings and enrolment counts stay at zero until reviews and enrolment are built; the enrolment count is shown once it is above zero. | `3720a07`, `fd7f54a` |
+| FR-DSC-005 | Guests can watch preview lectures marked as free by the instructor. | Must | P1 | Partly built | Anyone, signed in or not, can open a course's free preview pages in the player (/learn/<slug>); the rest of the course is replaced by a locked notice before it leaves the server. Instructors choose in the course builder how many pages at the start are free (any number, or all); imported courses default to the first 5, set in the catalog file. There are no video lectures yet. | `148a8ac`, `32dd9a1` |
+| FR-DSC-006 | Users can add courses to a wishlist. | Should | P2 | Not started | — | — |
+| FR-DSC-007 | The home page shows trending, bestseller and new-course sections. | Should | P2 | Partly built | The home page shows a Trending courses section and other bands with fixed sample content; bestseller and new-course sections, and real course data, are not built. | `00cd50f` |
+| FR-DSC-008 | The system recommends courses based on interests and learning history. | Could | P3 | Not started | — | — |
+| FR-DSC-009 | The home page's skill and certification links open the courses on that topic, or say Coming soon when the topic has no course yet. | Should | P2 | Built | Each footer skill link opens /courses?topic=…, which lists the courses whose category is that topic or whose title contains it as a whole word, or shows a Coming soon panel with a link to all courses. | `1c377ba`, `621a40d` |
+
+### 3.3 Learning experience
+
+7 of 14 built or partly built.
+
+| ID | Requirement | Priority | Phase | Status | What is built | Built in |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-LRN-001 | The video player supports play, pause, seek, speed (0.5x to 2x), quality selection, captions and full screen. | Must | P1 | Not started | — | — |
+| FR-LRN-002 | The player resumes each lecture from the last watched position. | Must | P1 | Partly built | The player reopens the last page the learner viewed, on any device (Enrollment.lastLectureId). There are no videos yet, so there is no position within a lecture to resume. | `148a8ac` |
+| FR-LRN-003 | A lecture is marked complete automatically at 90% watched, or manually by the learner. | Must | P1 | Partly built | Text and lab pages are complete when opened, and quiz pages when the learner reaches the pass mark. There are no videos yet (no 90%-watched rule) and no button to mark a page complete by hand. | `148a8ac` |
+| FR-LRN-004 | The course sidebar shows sections, lectures, durations and completion ticks. | Must | P1 | Partly built | The player sidebar lists modules, sections and pages with completion ticks taken from the server. It does not show durations; the course page syllabus does. | `148a8ac` |
+| FR-LRN-005 | Learners can download resources attached to a lecture (PDF, code, slides). | Must | P1 | Not started | — | — |
+| FR-LRN-006 | Courses can include text articles as lectures. | Must | P1 | Built | Courses are made of text lesson pages (imported from the course packages) shown in the course player. | `148a8ac` |
+| FR-LRN-007 | Courses can include quizzes with multiple choice (one or more right answers), true/false and fill-in-the-blank questions (the learner picks or types the missing part, which can be inside code), with an optional time limit, scores and explanations. Explanations are shown when the learner reviews the answers and can include code examples, program output and tips. | Should | P2 | Partly built | Course quizzes and tests have multiple-choice (one or several right answers) and fill-in-the-blank questions, where the blank is filled by picking a choice or by typing the answer (with accepted answers and an optional letter-case rule), with scores and explanations; each score is recorded (QuizAttempt). Quizzes can have no time limit. The explanations, shown in the answer review, can teach with code, program output and tip boxes (their examples run: FR-LRN-014). There is no separate true/false kind (a two-choice question is used). The score is worked out in the browser, not on the server (see finding F-12). | `148a8ac`, `32dd9a1`, `549be04` |
+| FR-LRN-008 | Learners can submit assignments and projects for instructor or peer review. | Should | P2 | Not started | — | — |
+| FR-LRN-009 | Learners can take notes and bookmarks linked to video timestamps. | Should | P2 | Not started | — | — |
+| FR-LRN-010 | Lectures show a searchable transcript that jumps to the matching time. | Could | P2 | Not started | — | — |
+| FR-LRN-011 | Courses can include coding exercises with an in-browser editor and automatic test checks. | Could | P4 | Partly built | Code pages and labs have an in-browser editor that runs Python, C, C++ and JavaScript, with hints and sample solutions. There are no automatic test checks of the learner’s code. | `148a8ac` |
+| FR-LRN-012 | The mobile app lets learners download lectures for offline viewing. | Should | P3 | Not started | — | — |
+| FR-LRN-013 | The interface supports dark mode, keyboard navigation and screen readers (WCAG 2.1 AA). | Must | P1 | Not started | — | — |
+| FR-LRN-014 | Code examples in lessons and in quiz explanations can be run in the browser: Python, JavaScript and SQL, and C or C++ in C and C++ courses. JSON examples can be checked, with the mistake located, and HTML can be previewed. A program can read input the learner types, and a run longer than 10 seconds is stopped. | Should | P2 | Built | js/try-it.js in the course player adds Run (or Check) buttons to lesson code boxes and to the examples in quiz explanations once the answers are reviewed, never during the quiz. Python and SQL run in Pyodide, JavaScript in a worker, C and C++ with the player's compiler; JSON is checked with the line and column of a mistake and can be used in a JavaScript program; HTML is previewed. Input goes in a box; a run is stopped after 10 seconds. | `32dd9a1`, `621a40d` |
+
+### 3.4 Engagement and community
+
+0 of 6 built or partly built.
+
+| ID | Requirement | Priority | Phase | Status | What is built | Built in |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-COM-001 | Learners can post questions on a lecture; others can reply and upvote. | Should | P2 | Not started | — | — |
+| FR-COM-002 | Learners who are enrolled can rate a course (1 to 5 stars) and write a review. | Should | P2 | Not started | — | — |
+| FR-COM-003 | Learners receive announcements posted by the instructor. | Should | P2 | Not started | — | — |
+| FR-COM-004 | Learners can join study groups or cohorts for a course. | Could | P3 | Not started | — | — |
+| FR-COM-005 | Learners earn streaks, badges and points; an optional leaderboard ranks them. | Could | P3 | Not started | — | — |
+| FR-COM-006 | Users can report a review, question or answer as inappropriate. | Should | P2 | Not started | — | — |
+
+### 3.5 Certificates and learning paths
+
+2 of 4 built or partly built.
+
+| ID | Requirement | Priority | Phase | Status | What is built | Built in |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-CRT-001 | The system issues a PDF certificate when a learner completes 100% of a course. | Must | P1 | Built | Completing all of a course's pages for the first time issues a certificate and emails it ("Your certificate for …"); courses completed earlier get theirs, without an email, when the learner opens My learning. The PDF (A4 landscape, with the learner, course, instructor, date, certificate ID and the address to check it) is drawn when it is downloaded. My learning links to each certificate. | `549be04` |
+| FR-CRT-002 | Each certificate has a unique ID and a public verification URL. | Must | P1 | Built | Each certificate has a unique ID such as 7K3M-9P2X-WT4R (60 random bits, no look-alike letters) and a public page at /certificates/<ID> that anyone can open to check it, with a Download PDF link (/certificate-pdf/<ID>). | `549be04` |
+| FR-CRT-003 | Learners can share a certificate to LinkedIn in one click. | Should | P2 | Not started | — | — |
+| FR-CRT-004 | Admins can group courses into learning paths that award one combined credential. | Could | P3 | Not started | — | — |
+
+### 3.6 My Learning dashboard
+
+3 of 5 built or partly built.
+
+| ID | Requirement | Priority | Phase | Status | What is built | Built in |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-DSH-001 | The dashboard lists enrolled courses with progress percentage. | Must | P1 | Built | My learning lists the courses the learner is enrolled in with their progress percentage and pages completed (GET /api/learning/my-courses). | `148a8ac`, `ed525de`, `549be04` |
+| FR-DSH-002 | A Continue button opens the last lecture the learner watched. | Must | P1 | Built | Continue (My learning) and Continue learning (course page) open the last page the learner viewed. | `148a8ac` |
+| FR-DSH-003 | Learners can see purchase history and download invoices. | Must | P1 | Built | Purchases lists every order with its amount (GST included), payment method, receipt number and status, and a PDF download of the tax invoice (or receipt) of each paid order. Orders paid before invoices existed get theirs on first download. | `be9eee0`, `08593ac` |
+| FR-DSH-004 | Learners can set weekly learning goals and get reminders. | Could | P3 | Not started | — | — |
+| FR-DSH-005 | Learners can archive courses to hide them from the main list. | Could | P2 | Not started | — | — |
+
+### 4.1 Course creation
+
+9 of 12 built or partly built.
+
+| ID | Requirement | Priority | Phase | Status | What is built | Built in |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-INS-001 | Any verified user can apply to become an instructor by accepting the instructor terms and adding payout details. | Must | P1 | Not started | — | — |
+| FR-INS-002 | The course builder lets instructors add, rename, delete and drag-and-drop reorder sections and lectures. | Must | P1 | Partly built | Course builder: add, rename, delete and reorder modules, lessons and pages (with up/down buttons, not drag and drop). | `d4d0eee`, `89b6627` |
+| FR-INS-003 | Instructors can upload videos up to 4 GB each; the system transcodes them to HLS at 360p, 720p and 1080p. | Must | P1 | Not started | — | — |
+| FR-INS-004 | Instructors can attach resources, write article lectures and mark lectures as free previews. | Must | P1 | Partly built | Reading pages in Markdown with an optional YouTube or Vimeo video, code examples in any language, and the number of free preview pages (any number, or all pages). No file attachments yet. | `d4d0eee` |
+| FR-INS-005 | Instructors can fill in course details: title, subtitle, description, category, level, language, outcomes, requirements, thumbnail and promo video. | Must | P1 | Partly built | Title, web address, subtitle, description, category (or a new one proposed by the instructor), level, code language, outcomes (at least one) and requirements. No promo video or thumbnail yet. | `d4d0eee`, `89b6627`, `bfe464c` |
+| FR-INS-006 | Courses are saved as drafts and submitted for review; instructors see the review status and any rejection reason. Instructors see their courses grouped by status: being built, awaiting the moderator, waiting for the instructor, and published. | Must | P1 | Built | Drafts are saved as the instructor types and submitted whole for review; the builder shows the status and the reviewer's reason. My courses groups the courses: Building under progress, Awaiting moderator’s response, Moderator waiting for my response and Published. | `d4d0eee`, `89b6627` |
+| FR-INS-007 | Instructors can build quizzes and assignments in the course builder. For each question they choose its kind, can add code in any programming language, set the accepted answers of a typed blank (optionally case-sensitive), and write the explanation with the lesson editor; a quiz has a time limit or none. | Should | P2 | Partly built | Quizzes and tests with multiple-choice questions (one or several right answers) and fill-in-the-blank questions (pick a choice or type the answer, with accepted answers and a letter-case rule), code in any language in the question, a time limit or no limit, a pass mark, and explanations written with the lesson editor (code, output, tip boxes); labs with a sample solution. No graded assignments. | `d4d0eee`, `32dd9a1`, `621a40d` |
+| FR-INS-008 | The system generates captions automatically; instructors can edit them. | Could | P3 | Not started | — | — |
+| FR-INS-009 | Instructors can update a published course; changes to price or syllabus keep a version history. | Should | P2 | Partly built | Changing a published course opens a new draft; learners keep the approved version until the change is approved. Every approved draft is kept, but there is no screen to compare versions. | `d4d0eee`, `bfe464c` |
+| FR-INS-021 | A course needs at least one page to be submitted for review, and admins and content moderators cannot approve a course without one. | Must | P1 | Built | The builder lists "A course needs at least one page." until a page exists; the API refuses to approve a course with no pages (TOO_FEW_PAGES) and the review page says why and disables Approve and publish. | `32dd9a1`, `621a40d` |
+| FR-INS-022 | When an admin or content moderator unpublishes a course, it goes back to its instructor with the reason, marked as unpublished, to check, change and submit again. Approving the resubmitted course publishes it again; the review list marks it as an unpublished course coming back. | Must | P1 | Built | Unpublishing sends the course to its instructor as a sent-back change with the reason: My courses (Moderator waiting for my response, marked Unpublished), a notification and a builder banner. On resubmission the review page marks it "Unpublished · resubmitted", Admin › Courses links to the review, and Approve and publish again puts it back in the catalog. A course the builder cannot open is still unpublished, and its instructor is told why. | `edbbb2a`, `21bcb17` |
+| FR-INS-023 | The course player labels each module with the title the instructor gives it in the course builder, for courses built there and for imported ones. | Must | P1 | Built | The module label in the player's breadcrumb and progress bar is always the module's title; an imported package's own short label ("Module 1") is no longer used. Previews are rebuilt (preview format 3). | `7158f7b`, `edbbb2a`, `21bcb17` |
+
+### 4.2 Pricing and promotion
+
+1 of 3 built or partly built.
+
+| ID | Requirement | Priority | Phase | Status | What is built | Built in |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-INS-010 | Instructors can set a course as free or choose a price from the platform price tiers. | Must | P1 | Partly built | Free or any price in rupees; no platform price tiers. | `ed525de`, `d4d0eee` |
+| FR-INS-011 | Instructors can create coupon codes with a discount, expiry date and usage limit. | Should | P2 | Not started | — | — |
+| FR-INS-012 | Instructors can opt in to platform-wide sales and subscription catalogs. | Could | P3 | Not started | — | — |
+
+### 4.3 Student engagement
+
+0 of 4 built or partly built.
+
+| ID | Requirement | Priority | Phase | Status | What is built | Built in |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-INS-013 | Instructors can answer Q&A threads and mark an answer as the accepted one. | Should | P2 | Not started | — | — |
+| FR-INS-014 | Instructors can reply publicly to reviews. | Should | P2 | Not started | — | — |
+| FR-INS-015 | Instructors can send announcements and bulk emails to all students in a course. | Should | P2 | Not started | — | — |
+| FR-INS-016 | Instructors can grade assignments and give written feedback. | Should | P2 | Not started | — | — |
+
+### 4.4 Analytics and payouts
+
+0 of 4 built or partly built.
+
+| ID | Requirement | Priority | Phase | Status | What is built | Built in |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-INS-017 | The dashboard shows enrollments, revenue and ratings per course and per period. | Must | P1 | Not started | — | — |
+| FR-INS-018 | Analytics show completion rate, lecture drop-off points and quiz results. | Should | P2 | Not started | — | — |
+| FR-INS-019 | Instructors can see earnings, pending balance and payout history, and download statements. | Must | P1 | Not started | — | — |
+| FR-INS-020 | Payouts run monthly to the instructor's bank or payment account once the balance reaches the minimum threshold. | Must | P1 | Not started | — | — |
+
+### 5. Admin requirements
+
+7 of 14 built or partly built.
+
+| ID | Requirement | Priority | Phase | Status | What is built | Built in |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-ADM-001 | Admins can search, view, suspend, reactivate and delete user accounts. | Must | P1 | Not started | — | — |
+| FR-ADM-002 | Admins can create, edit and reorder categories and subcategories. | Must | P1 | Partly built | Content moderators add categories and subcategories (two levels) while reviewing, including a subcategory the instructor proposed; new categories appear in the Explore menu straight away. No editing or reordering yet. | `d4d0eee`, `bfe464c`, `621a40d` |
+| FR-ADM-003 | Admins can view, edit, unpublish and delete any course. | Must | P1 | Partly built | Admins and content moderators see every course with its instructor, status, learners and orders at /admin/courses, hand a course to an instructor (who changes it in the course builder, reviewed as usual), unpublish it with a reason (learners already enrolled keep it, and it goes back to its instructor to check and resubmit; approving their change publishes it again), publish it again directly, and delete an unpublished course nobody enrolled in or bought (its folder is archived). Editing a course directly, without an instructor, is not built. | `bfe464c`, `edbbb2a` |
+| FR-ADM-004 | Admins review submitted courses against a quality checklist and approve or reject them with a reason. The review list groups courses by status: under review, awaiting review, awaiting the instructor, and published. | Must | P1 | Partly built | Admins and content moderators preview a submitted course in the player and approve it into a subcategory or send it back with a reason. The review page groups the courses (under review, awaiting review, awaiting the instructor, published), and a course with no pages cannot be approved. No full quality checklist yet. | `d4d0eee`, `89b6627`, `bfe464c`, `32dd9a1` |
+| FR-ADM-005 | Admins can review reported reviews, questions and answers, and hide or remove them. | Should | P2 | Not started | — | — |
+| FR-ADM-006 | Admins can view all transactions and hold or release payouts. | Must | P1 | Not started | — | — |
+| FR-ADM-007 | Admins can create platform-wide coupons and timed sales campaigns. | Should | P2 | Not started | — | — |
+| FR-ADM-008 | The admin dashboard shows revenue, new users, active learners, enrollments and top courses for a chosen period. | Should | P2 | Not started | — | — |
+| FR-ADM-009 | Admins can verify instructors (identity and tax details) before their first payout. | Must | P1 | Not started | — | — |
+| FR-ADM-010 | Admins can edit home-page banners, featured courses and SEO landing pages without a code release. | Should | P2 | Not started | — | — |
+| FR-ADM-011 | Admin access uses roles (super admin, content moderator, finance, support) with different permissions. | Must | P1 | Partly built | Course review is limited to admins and content moderators; finance and support admins cannot review. | `d4d0eee` |
+| FR-ADM-012 | The system keeps an audit log of admin actions: who, what, when and the before and after values. | Must | P1 | Partly built | Course actions are written to the audit log with who did them and when: approving a course or a change (with the folder before and after), sending it back (with the note), assigning it to an instructor (previous and new instructor), unpublishing (status, reason), publishing again (status) and deleting (what was deleted and where its folder was archived). Admin actions on users, payments and categories are not logged yet; those consoles are not built. | `d4d0eee`, `edbbb2a` |
+| FR-ADM-013 | Unpublishing a course needs a reason. An unpublished course leaves the catalog, search and its course page, and nobody new can enrol in it or buy it; learners already enrolled keep it, with their progress. Admins can publish it again directly. Only an unpublished course that nobody enrolled in or bought can be deleted, and its files are archived, not erased. | Must | P1 | Built | Admin › Courses shows each course's status, learners and orders, with Unpublish (a reason of at least 10 characters), Publish again and Delete. Enrolled learners keep the course in My learning and the player. Delete is refused for a published course or one with learners or orders, and moves the folder to COURSE_ARCHIVE_DIR/deleted/. Every action is audited and the instructor notified. | `edbbb2a`, `21bcb17` |
+| FR-ADM-014 | Every instructor and admin screen has a Refresh button that loads the latest data; in the course builder it saves any pending change first. | Should | P2 | Built | A Refresh button (with the time the screen was loaded) on Admin, Admin › Courses, the review page and review screen, My courses, the course builder and its preview. It reloads the screen; the builder saves pending changes first, so no edit is lost. | `edbbb2a`, `21bcb17` |
+
+### 6. Payments and monetization
+
+3 of 12 built or partly built.
+
+| ID | Requirement | Priority | Phase | Status | What is built | Built in |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-PAY-001 | Learners can add courses to a cart and check out one or more courses in a single payment. | Must | P1 | Partly built | Learners can buy one course at a time from its course page (Buy for ₹…), and see their orders under Purchases. The order model holds several courses, but there is no cart yet. | `be9eee0` |
+| FR-PAY-002 | Checkout supports cards through Stripe, and UPI, cards and net banking through Razorpay. | Must | P1 | Partly built | Checkout uses Razorpay when its keys are set: UPI (Google Pay, PhonePe, Paytm, BHIM and other UPI apps), credit and debit cards, net banking and wallets. The payment is accepted only with a valid Razorpay signature, from the browser or the webhook, and the order records how it was paid. Without keys, development uses a test checkout that offers the same methods. Stripe is not built. | `be9eee0`, `04011fc` |
+| FR-PAY-003 | Prices show in the learner's local currency where supported. | Should | P2 | Not started | — | — |
+| FR-PAY-004 | The system creates a tax invoice (including GST for India) for each purchase and emails it. | Must | P1 | Built | Each paid order is issued a GST tax invoice when it is paid (prices include GST; CGST and SGST in the seller's state; numbered QA/<year>/<serial> per financial year), stored as issued and emailed as a PDF with the receipt. Without the seller's GSTIN set, orders get receipts with no GST. See finding F-16 for the place of supply. | `be9eee0`, `04011fc`, `08593ac` |
+| FR-PAY-005 | Learners can apply one coupon code at checkout; the system checks validity, expiry and usage limits. | Should | P2 | Not started | — | — |
+| FR-PAY-007 | Each sale is split between instructor and platform by the agreed revenue share; affiliate and instructor-coupon sales can use different shares. | Must | P1 | Not started | — | — |
+| FR-PAY-008 | Learners can buy a monthly or annual subscription that unlocks the subscription catalog. | Should | P3 | Not started | — | — |
+| FR-PAY-009 | Subscribers can cancel at any time; access continues until the paid period ends. | Should | P3 | Not started | — | — |
+| FR-PAY-010 | Users can buy a course as a gift and send it to an email address. | Could | P3 | Not started | — | — |
+| FR-PAY-011 | Partners can join an affiliate program and earn a commission on sales from their links. | Could | P3 | Not started | — | — |
+| FR-PAY-012 | Business customers can buy seats, assign courses to employees and see team progress reports. | Should | P3 | Not started | — | — |
+| FR-PAY-013 | Regional pricing lets admins set lower price tiers for chosen countries. | Could | P3 | Not started | — | — |
+
+### 7. Communication and notifications
+
+1 of 7 built or partly built.
+
+| ID | Requirement | Priority | Phase | Status | What is built | Built in |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-NOT-001 | The system sends transactional emails: welcome, email verification, password reset, purchase receipt and certificate issued. | Must | P1 | Built | Sign-up code (email verification), welcome, account-exists, password reset, password changed, purchase receipt and certificate issued emails are sent through the worker. | `0a63185`, `1c63f8d`, `549be04` |
+| FR-NOT-002 | Instructors get emails for course approval or rejection, new reviews and payouts sent. | Must | P1 | Not started | — | — |
+| FR-NOT-003 | Users see in-app notifications for Q&A replies, announcements and grading results, with an unread count. | Should | P2 | Not started | — | — |
+| FR-NOT-004 | The system sends learning reminders and re-engagement emails to learners inactive for 7 days. | Should | P2 | Not started | — | — |
+| FR-NOT-005 | Admins can send newsletters and marketing emails to chosen user segments. | Could | P3 | Not started | — | — |
+| FR-NOT-006 | The mobile app sends push notifications for reminders and replies. | Should | P3 | Not started | — | — |
+| FR-NOT-007 | Users can choose which notification types they get on each channel; marketing emails include a one-click unsubscribe link. | Must | P1 | Not started | — | — |
+
+### 8. Advanced features
+
+0 of 9 built or partly built.
+
+| ID | Requirement | Priority | Phase | Status | What is built | Built in |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-ADV-001 | An AI tutor answers learner questions using the course content and cites the lecture and timestamp it used. | Could | P4 | Not started | — | — |
+| FR-ADV-002 | The system summarizes each lecture with AI and shows the summary under the video. | Could | P4 | Not started | — | — |
+| FR-ADV-003 | The system generates practice quizzes and flashcards from lecture content; instructors approve them before learners see them. | Could | P4 | Not started | — | — |
+| FR-ADV-004 | Instructors can schedule live classes and webinars through a video-conferencing integration, with recordings added to the course. | Could | P4 | Not started | — | — |
+| FR-ADV-005 | Certification exams can be proctored with webcam monitoring and browser lockdown. | Could | P4 | Not started | — | — |
+| FR-ADV-006 | Learners can take skill assessments and placement tests that recommend a starting course. | Could | P4 | Not started | — | — |
+| FR-ADV-007 | Career tracks bundle learning paths, projects and interview preparation for a job role. | Could | P4 | Not started | — | — |
+| FR-ADV-008 | The interface and course metadata can be translated; courses can carry subtitles in several languages. | Should | P3 | Not started | — | — |
+| FR-ADV-009 | Hands-on labs give each learner a sandboxed environment, such as a test project to automate, inside the browser. | Could | P4 | Not started | — | — |
+
+### 9. Non-functional requirements
+
+5 of 16 built or partly built.
+
+| ID | Area | Requirement | Status | What is built | Built in |
+| --- | --- | --- | --- | --- | --- |
+| NFR-001 | Video | Videos stream through a CDN with adaptive bitrate (HLS). Playback starts within 3 seconds on a 10 Mbps connection. | Not started | — | — |
+| NFR-002 | Content protection | Video URLs are signed and expire; paid content is served only to enrolled users. DRM is added in Phase 3. | Not started | — | — |
+| NFR-003 | Security | All traffic uses HTTPS (TLS 1.2 or later). Passwords are hashed with bcrypt or Argon2. Login and APIs are rate limited. | Partly built | Passwords are hashed with scrypt (the FRD names bcrypt or Argon2). Log-in lockout and sign-up code limits exist; there is no general API rate limit; HTTPS is a deployment item. | `0a63185`, `1c63f8d` |
+| NFR-004 | Security | The application is tested against the OWASP Top 10 before each major release. | Not started | — | `89b6627` |
+| NFR-005 | Privacy | The platform complies with GDPR and India's DPDP Act: consent, data export and account deletion. | Partly built | Terms consent and marketing opt-in are recorded at sign-up, and people can download their data and delete their account (FR-ACC-008). Not built yet: cookie consent, records of processing, retention rules and a legal review. | `1c63f8d`, `2447729` |
+| NFR-006 | Payments | Card data is handled only by the payment gateway, keeping Qademy within PCI DSS SAQ-A scope. | Not started | — | — |
+| NFR-007 | Performance | Catalog and course pages load in under 2.5 seconds (Largest Contentful Paint) at the 75th percentile. | Not started | — | — |
+| NFR-008 | Performance | Search returns results in under 300 ms at the 95th percentile. | Not started | — | — |
+| NFR-009 | Scalability | The system supports 10,000 concurrent learners at launch and scales horizontally. Transcoding and emails run on background job queues. | Partly built | Emails are sent through the Redis queue and worker. Load targets are not tested. | `8512db6` |
+| NFR-010 | Availability | Uptime is at least 99.9% per month, with daily backups and a recovery point objective of 24 hours. | Not started | — | — |
+| NFR-011 | SEO | Course and category pages are rendered on the server, with a sitemap and structured data (schema.org Course). | Partly built | The home and account pages are rendered on the server. Course and category pages, the sitemap and structured data are not built. | `1c63f8d`, `3720a07` |
+| NFR-012 | Accessibility | Pages meet WCAG 2.1 AA. | Partly built | Basic checks only: page language, titles and form labels. A full WCAG 2.1 AA audit is not done. | `1e702a0`, `5362f38`, `1c63f8d` |
+| NFR-013 | Compatibility | The web app works on the latest two versions of Chrome, Edge, Firefox and Safari, and on mobile screens from 360 px wide. | Not started | — | `bd936fb` |
+| NFR-014 | Mobile | Responsive web ships in Phase 1; a native or React Native app follows in Phase 3. | Not started | — | — |
+| NFR-015 | Analytics | Key product events (sign-up, enrollment, lecture complete, purchase) are tracked with a tool such as PostHog, Mixpanel or GA4. | Not started | — | — |
+| NFR-016 | Observability | Logs, metrics and error tracking are centralized, with alerts for errors and downtime. | Not started | — | — |

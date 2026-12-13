@@ -12,7 +12,7 @@ import { isGstin } from '@qademy/shared';
 import { pdfText } from '../scripts/pdf-text.mjs';
 import { tc } from '../scripts/tc.mjs';
 import { closeBrowser, journey, saveEvidence, settle } from './browser.mjs';
-import { api, assertStackUp, cleanUp, createAccount, prisma, removeLearning, waitForMail, WEB } from './helpers.mjs';
+import { api, assertStackUp, cleanUp, createAccount, inbox, prisma, removeLearning, waitForMail, WEB } from './helpers.mjs';
 
 const PAID = 'python-essentials-1';
 const OTHER = 'understanding-json-a-beginner-s-guide';
@@ -151,6 +151,85 @@ tc('API-INV-02', async () => {
     assert.equal(kept.invoice.number, (id === one.id ? issued : issuedTwo).invoice.number, 'the number stays');
     assert.equal(kept.invoice.totals.amountMinor, course.priceMinor, 'the amounts stay');
   }
+});
+
+tc('API-INV-03', async () => {
+  const { issueInvoice } = await import('../../apps/api/dist/modules/commerce/invoice.js');
+  // Financial years no real order will have, so the test owns their counters.
+  const YEARS = ['2099-00', '2100-01'];
+  const saved = process.env.SELLER_GSTIN;
+  process.env.SELLER_GSTIN = '29AABCU9603R1ZM';
+  const order = (paidAt, n) => ({
+    id: `tb-order-${n}`,
+    totalMinor: 49900,
+    currency: 'INR',
+    invoiceNumber: `TB-FY-${n}`,
+    paymentDetail: 'UPI',
+    paidAt: new Date(paidAt),
+    user: { name: 'Testbed Learner', email: 'tb@qademy.test' },
+    items: [{ priceMinor: 49900, course: { title: 'C essentials' } }],
+  });
+  const issue = (paidAt, n) => prisma.$transaction((tx) => issueInvoice(tx, order(paidAt, n)));
+  try {
+    await prisma.invoiceCounter.deleteMany({ where: { financialYear: { in: YEARS } } });
+    // Twelve payments confirmed at the same moment, the first of their year among them.
+    const first = await Promise.all(Array.from({ length: 12 }, (_, n) => issue('2099-06-01T10:00:00Z', n)));
+    const numbers = first.map((inv) => inv.number).sort();
+    assert.deepEqual(numbers, Array.from({ length: 12 }, (_, n) => `QA/99-00/${String(n + 1).padStart(5, '0')}`), 'consecutive, no gaps or repeats');
+    assert.ok(first.every((inv) => inv.kind === 'tax-invoice'));
+    // The next financial year starts again at 1.
+    const next = await Promise.all([0, 1, 2].map((n) => issue('2100-05-01T10:00:00Z', 100 + n)));
+    assert.deepEqual(next.map((inv) => inv.number).sort(), ['QA/00-01/00001', 'QA/00-01/00002', 'QA/00-01/00003']);
+    // A payment whose transaction fails takes no number.
+    await assert.rejects(
+      prisma.$transaction(async (tx) => {
+        await issueInvoice(tx, order('2099-06-01T10:00:00Z', 200));
+        throw new Error('the payment could not be recorded');
+      }),
+      /could not be recorded/,
+    );
+    assert.equal((await issue('2099-06-01T10:00:00Z', 201)).number, 'QA/99-00/00013', 'the failed one left no gap');
+    const counters = await prisma.invoiceCounter.findMany({ where: { financialYear: { in: YEARS } }, orderBy: { financialYear: 'asc' } });
+    assert.deepEqual(counters.map((c) => [c.financialYear, c.last]), [['2099-00', 13], ['2100-01', 3]]);
+  } finally {
+    await prisma.invoiceCounter.deleteMany({ where: { financialYear: { in: YEARS } } });
+    if (saved === undefined) delete process.env.SELLER_GSTIN;
+    else process.env.SELLER_GSTIN = saved;
+  }
+});
+
+tc('API-INV-04', async (t) => {
+  if (needsSandbox(t)) return;
+  const acct = await createAccount('inv-unpaid');
+  const purchases = async () => (await api('GET', '/payments/orders', { session: acct.session })).body;
+
+  // A payment that fails: no invoice, no tax, nothing to download, no receipt.
+  const started = await api('POST', '/payments/checkout', { session: acct.session, body: { slug: OTHER } });
+  assert.equal(started.status, 200, JSON.stringify(started.body));
+  const failed = await api('POST', '/payments/sandbox/complete', { session: acct.session, body: { orderId: started.body.orderId, outcome: 'failed' } });
+  assert.ok(failed.status < 300, JSON.stringify(failed.body));
+  const order = await prisma.order.findUniqueOrThrow({ where: { id: started.body.orderId } });
+  assert.equal(order.status, 'FAILED');
+  assert.equal(order.invoice, null, 'no invoice');
+  assert.equal(order.taxMinor, 0, 'no tax');
+  assert.equal((await purchases()).find((o) => o.id === order.id).invoiceKind, null, 'Purchases offers no invoice');
+  const res = await download(order.id, acct.session);
+  assert.equal(res.status, 404);
+  assert.equal((await res.json()).code, 'INVOICE_NOT_FOUND');
+  assert.equal((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).invoice, null, 'asking for it issues nothing');
+
+  // A paid order that is later partly refunded keeps its invoice; fully refunded, it has none to offer.
+  const paidId = await buy(acct);
+  await waitForMail(acct.email, { subject: 'receipt' });
+  assert.equal((await inbox(acct.email, 'receipt')).length, 1, 'one receipt: for the paid order, none for the failed one');
+  await prisma.order.update({ where: { id: paidId }, data: { status: 'PARTIALLY_REFUNDED' } });
+  const partly = await download(paidId, acct.session);
+  assert.equal(partly.status, 200);
+  assert.ok(pdfText(Buffer.from(await partly.arrayBuffer())).includes('Paid (partly refunded)'));
+  assert.ok((await purchases()).find((o) => o.id === paidId).invoiceKind, 'still offered on Purchases');
+  await prisma.order.update({ where: { id: paidId }, data: { status: 'REFUNDED' } });
+  assert.equal((await download(paidId, acct.session)).status, 404, 'fully refunded');
+  assert.equal((await purchases()).find((o) => o.id === paidId).invoiceKind, null);
 });
 
 tc('UI-26', async (t) => {
