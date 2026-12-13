@@ -1230,6 +1230,18 @@ export const testCases = [
     expected: 'Tax invoice QA/26-27/00041 then 00042; state code 29 from the GSTIN and Karnataka as the place of supply; 845.76 taxable + 76.12 + 76.12; the PDF shows the title, number, GSTIN, buyer, CGST 9%, totals, amount in words, wrapping long titles, a PAID badge, qademy.tech repeated across the page as a watermark, a footer, and Payment details: status, paid on (India time), amount, method, payment ID, gateway order ID and Razorpay. Without a valid GSTIN: a receipt with no GST lines and no number taken; any name is drawn; the payment shows as partly refunded, by net banking, through the test checkout (no real payment), with the whole payment ID.',
   },
   {
+    id: 'UT-INV-03', title: 'The GST rate and SAC come from the settings, numbers run per financial year, and an issued invoice never changes', requirements: ['FR-PAY-004'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Issue a ₹499 invoice with GST_RATE_PCT=5 and INVOICE_SAC=998431; read the settings with the rate missing, blank, not a number, negative or above 28, with 0, with a blank SAC, and with a lower-case GSTIN with spaces and no legal name; issue invoices paid either side of midnight on 1 April (India time) and one paid earlier after them; draw an issued invoice before and after changing the seller settings.',
+    expected: '5%: 475.24 taxable + 11.88 + 11.88 under SAC 998431, shown as CGST 2.5% and SGST 2.5%; any unusable rate means 18% and an explicit 0 is kept; a blank SAC means 999293; the GSTIN is cleaned up and the seller is called Qademy. Numbers go QA/26-27/00001, 00002, then QA/27-28/00001, 00002, and the earlier-paid one takes QA/26-27/00003, dated when paid. The PDF of the issued invoice is identical after the settings change and still shows the old seller and 9%.',
+  },
+  {
+    id: 'UT-INV-04', title: 'The invoice PDF is the same file every time, one A4 page, with a faint qademy.tech watermark at 35 degrees all over it', requirements: ['FR-PAY-004', 'FR-DSH-003'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Draw the same tax invoice with its payment details twice; read the PDF\'s pages, size, title and dates, its transparency settings and where each qademy.tech is drawn; draw the receipt for the same order.',
+    expected: 'The two files are byte for byte the same and under 50 KB; one A4 portrait page titled "Tax invoice QA/26-27/00001", created and modified at the payment time; a 7.5% opacity setting; 40 to 100 copies of qademy.tech turned 35 degrees, at least 5 in each quarter of the page, all drawn after the footer so no box hides them, besides the level one in the header or footer; the receipt has as many copies.',
+  },
+  {
     id: 'API-INV-01', title: 'A paid order has its invoice issued at payment, emailed as a PDF and downloadable only by its buyer', requirements: ['FR-DSH-003', 'FR-PAY-004', 'NFR-003'],
     level: 'API', type: 'Positive',
     steps: 'Buy a course in the test checkout; read the order, Purchases and the receipt email; download the invoice through the site signed out, as another learner, for an unpaid order and as the buyer, twice.',
@@ -1240,6 +1252,18 @@ export const testCases = [
     level: 'API', type: 'Positive',
     steps: 'Take a paid order without an invoice and download it twice; download two at once for another such order; delete the account.',
     expected: 'The invoice is issued once and kept (the same number each time; asked twice at once, the two files are identical); after deletion the invoices keep their numbers and amounts with the buyer shown as Deleted user.',
+  },
+  {
+    id: 'API-INV-03', title: 'Tax invoice numbers taken at the same moment in the database are consecutive, with no gaps or repeats, and restart each financial year', requirements: ['FR-PAY-004', 'NFR-009'],
+    level: 'API', type: 'Positive',
+    steps: 'With a GSTIN set, issue 12 tax invoices at once, each in its own database transaction, for orders paid in a financial year no real order uses; issue 3 for the next year; then one in a transaction that fails.',
+    expected: 'The 12 numbers are 00001 to 00012 of that year, each once; the next year starts again at 00001 to 00003; the failed transaction takes no number, so the next one is 00013. The test removes its counters afterwards.',
+  },
+  {
+    id: 'API-INV-04', title: 'Only paid orders have an invoice: a failed or fully refunded order has none, and a partly refunded one still does', requirements: ['FR-DSH-003', 'FR-PAY-004'],
+    level: 'API', type: 'Negative',
+    steps: 'Start a test-checkout payment and let it fail; read the order, Purchases and the inbox and try to download its invoice; buy a course, then mark the order partly refunded and download it; mark it fully refunded and download it again.',
+    expected: 'The failed order has no invoice or tax, Purchases offers none, no receipt is emailed and the download is 404 INVOICE_NOT_FOUND; the partly refunded order still downloads and its PDF says "Paid (partly refunded)"; once fully refunded, Purchases offers no invoice and the download is 404.',
   },
   {
     id: 'UI-26', title: 'Download a receipt from Purchases', requirements: ['FR-DSH-003'],
