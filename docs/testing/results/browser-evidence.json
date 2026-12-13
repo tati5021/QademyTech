@@ -1,7 +1,7 @@
 {
   "UI-01": {
     "id": "UI-01",
-    "ranAt": "2026-12-13T09:18:46.597Z",
+    "ranAt": "2026-12-13T09:41:31.429Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -45,7 +45,7 @@
   },
   "UI-02": {
     "id": "UI-02",
-    "ranAt": "2026-12-13T09:18:51.113Z",
+    "ranAt": "2026-12-13T09:41:35.854Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -84,7 +84,7 @@
   },
   "UI-03": {
     "id": "UI-03",
-    "ranAt": "2026-12-13T09:18:55.082Z",
+    "ranAt": "2026-12-13T09:41:39.771Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -118,7 +118,7 @@
   },
   "UI-04": {
     "id": "UI-04",
-    "ranAt": "2026-12-13T09:18:59.632Z",
+    "ranAt": "2026-12-13T09:41:44.284Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -150,7 +150,7 @@
   },
   "UI-05": {
     "id": "UI-05",
-    "ranAt": "2026-12-13T09:19:04.608Z",
+    "ranAt": "2026-12-13T09:41:49.135Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -184,7 +184,7 @@
   },
   "UI-06": {
     "id": "UI-06",
-    "ranAt": "2026-12-13T09:19:11.977Z",
+    "ranAt": "2026-12-13T09:41:56.598Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -253,7 +253,7 @@
   },
   "UI-07": {
     "id": "UI-07",
-    "ranAt": "2026-12-13T09:19:19.462Z",
+    "ranAt": "2026-12-13T09:42:04.125Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -312,7 +312,7 @@
   },
   "UI-08": {
     "id": "UI-08",
-    "ranAt": "2026-12-13T09:19:27.717Z",
+    "ranAt": "2026-12-13T09:42:11.997Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -330,19 +330,19 @@
       {
         "n": 3,
         "action": "Open the link from the email: choose a new password",
-        "path": "/reset-password?token=XH2Oz0VAZqNUCTXhP4tReVDzQAS-i4VJ7oTQrMv9WE8",
+        "path": "/reset-password?token=FAKksJdosEncZmOyVpbwa8eTbthwhfrbn7Rjbb5RkJg",
         "screenshot": "screenshots/UI-08/03-open-the-link-from-the-email-choose-a-new-passwo.jpg"
       },
       {
         "n": 4,
         "action": "Try the current password again: refused, it was used recently",
-        "path": "/reset-password?token=XH2Oz0VAZqNUCTXhP4tReVDzQAS-i4VJ7oTQrMv9WE8",
+        "path": "/reset-password?token=FAKksJdosEncZmOyVpbwa8eTbthwhfrbn7Rjbb5RkJg",
         "screenshot": "screenshots/UI-08/04-try-the-current-password-again-refused-it-was-us.jpg"
       },
       {
         "n": 5,
         "action": "Save a new password: changed, and signed out everywhere",
-        "path": "/reset-password?token=XH2Oz0VAZqNUCTXhP4tReVDzQAS-i4VJ7oTQrMv9WE8",
+        "path": "/reset-password?token=FAKksJdosEncZmOyVpbwa8eTbthwhfrbn7Rjbb5RkJg",
         "screenshot": "screenshots/UI-08/05-save-a-new-password-changed-and-signed-out-every.jpg"
       },
       {
@@ -355,7 +355,7 @@
     "paths": [
       "/login",
       "/forgot-password",
-      "/reset-password?token=XH2Oz0VAZqNUCTXhP4tReVDzQAS-i4VJ7oTQrMv9WE8",
+      "/reset-password?token=FAKksJdosEncZmOyVpbwa8eTbthwhfrbn7Rjbb5RkJg",
       "/login",
       "/my-learning"
     ],
@@ -366,7 +366,7 @@
   },
   "UI-09": {
     "id": "UI-09",
-    "ranAt": "2026-12-13T09:19:36.354Z",
+    "ranAt": "2026-12-13T09:42:18.896Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -404,7 +404,7 @@
   },
   "UI-10": {
     "id": "UI-10",
-    "ranAt": "2026-12-13T09:19:43.867Z",
+    "ranAt": "2026-12-13T09:42:25.371Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -467,7 +467,7 @@
   },
   "UI-11": {
     "id": "UI-11",
-    "ranAt": "2026-12-13T09:20:05.715Z",
+    "ranAt": "2026-12-13T09:42:45.312Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -490,15 +490,15 @@
       },
       {
         "n": 4,
-        "action": "Submit: \"Not passed yet – 3 of 10 correct\", with Review answers and Try again",
+        "action": "Submit: \"Not passed yet – 4 of 10 correct\", with Review answers and Try again",
         "path": "/learn/c-essentials-1?page=c1-m1-quiz",
-        "screenshot": "screenshots/UI-11/04-submit-not-passed-yet-3-of-10-correct-with-revie.jpg"
+        "screenshot": "screenshots/UI-11/04-submit-not-passed-yet-4-of-10-correct-with-revie.jpg"
       },
       {
         "n": 5,
-        "action": "Open the quiz again: the best score is kept (30%)",
+        "action": "Open the quiz again: the best score is kept (40%)",
         "path": "/learn/c-essentials-1?page=c1-m1-quiz",
-        "screenshot": "screenshots/UI-11/05-open-the-quiz-again-the-best-score-is-kept-30.jpg"
+        "screenshot": "screenshots/UI-11/05-open-the-quiz-again-the-best-score-is-kept-40.jpg"
       }
     ],
     "paths": [
@@ -509,7 +509,7 @@
   },
   "UI-12": {
     "id": "UI-12",
-    "ranAt": "2026-12-13T09:20:19.460Z",
+    "ranAt": "2026-12-13T09:42:57.622Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -576,7 +576,7 @@
   },
   "UI-13": {
     "id": "UI-13",
-    "ranAt": "2026-12-13T09:20:35.429Z",
+    "ranAt": "2026-12-13T09:43:09.677Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -621,7 +621,7 @@
   },
   "UI-14": {
     "id": "UI-14",
-    "ranAt": "2026-12-13T09:20:43.871Z",
+    "ranAt": "2026-12-13T09:43:15.935Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -663,7 +663,7 @@
   },
   "UI-15": {
     "id": "UI-15",
-    "ranAt": "2026-12-13T09:20:53.631Z",
+    "ranAt": "2026-12-13T09:43:22.588Z",
     "viewport": "360 x 760",
     "steps": [
       {
@@ -709,155 +709,155 @@
   },
   "UI-16": {
     "id": "UI-16",
-    "ranAt": "2026-12-13T09:21:19.098Z",
+    "ranAt": "2026-12-13T09:43:45.615Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "Open the quiz page in the builder",
-        "path": "/instructor/courses/cmxlmwdmo0064z8qawhquhvyu",
+        "path": "/instructor/courses/cmxlnp8m000k8b4qabu4hxjn1",
         "screenshot": "screenshots/UI-16/01-open-the-quiz-page-in-the-builder.jpg"
       },
       {
         "n": 2,
         "action": "No limit; a typed blank; Code ▾ › Other… \"Rust\" with ___ in the code",
-        "path": "/instructor/courses/cmxlmwdmo0064z8qawhquhvyu",
+        "path": "/instructor/courses/cmxlnp8m000k8b4qabu4hxjn1",
         "screenshot": "screenshots/UI-16/02-no-limit-a-typed-blank-code-other-rust-with-in-t.jpg"
       },
       {
         "n": 3,
         "action": "Inserted: the preview shows the Rust code with its blank; accepted answer \"add\", letter case must match",
-        "path": "/instructor/courses/cmxlmwdmo0064z8qawhquhvyu",
+        "path": "/instructor/courses/cmxlnp8m000k8b4qabu4hxjn1",
         "screenshot": "screenshots/UI-16/03-inserted-the-preview-shows-the-rust-code-with-it.jpg"
       },
       {
         "n": 4,
         "action": "The explanation opens into the lesson editor; a Rust example is added and shown in its preview",
-        "path": "/instructor/courses/cmxlmwdmo0064z8qawhquhvyu",
+        "path": "/instructor/courses/cmxlnp8m000k8b4qabu4hxjn1",
         "screenshot": "screenshots/UI-16/04-the-explanation-opens-into-the-lesson-editor-a-r.jpg"
       }
     ],
     "paths": [
-      "/instructor/courses/cmxlmwdmo0064z8qawhquhvyu"
+      "/instructor/courses/cmxlnp8m000k8b4qabu4hxjn1"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-17": {
     "id": "UI-17",
-    "ranAt": "2026-12-13T09:21:24.171Z",
+    "ranAt": "2026-12-13T09:43:50.650Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "Lesson: check a JSON part, run the JavaScript example, and the C example says where C runs",
-        "path": "/instructor/courses/cmxlmwhjo0065z8qakhu7xdj7/preview",
+        "path": "/instructor/courses/cmxlnpchw00k9b4qahgafunxu/preview",
         "screenshot": "screenshots/UI-17/01-lesson-check-a-json-part-run-the-javascript-exam.jpg"
       },
       {
         "n": 2,
         "action": "Start the quiz: \"No time limit\"; question 1 has two right answers",
-        "path": "/instructor/courses/cmxlmwhjo0065z8qakhu7xdj7/preview?page=lj30r8f61xdq",
+        "path": "/instructor/courses/cmxlnpchw00k9b4qahgafunxu/preview?page=x07y2pkrmvqq",
         "screenshot": "screenshots/UI-17/02-start-the-quiz-no-time-limit-question-1-has-two-.jpg"
       },
       {
         "n": 3,
         "action": "Question 2: picking \"print\" fills the blank",
-        "path": "/instructor/courses/cmxlmwhjo0065z8qakhu7xdj7/preview?page=lj30r8f61xdq",
+        "path": "/instructor/courses/cmxlnpchw00k9b4qahgafunxu/preview?page=x07y2pkrmvqq",
         "screenshot": "screenshots/UI-17/03-question-2-picking-print-fills-the-blank.jpg"
       },
       {
         "n": 4,
         "action": "Question 3: the typed answer \"Input\" fills the blank in the code",
-        "path": "/instructor/courses/cmxlmwhjo0065z8qakhu7xdj7/preview?page=lj30r8f61xdq",
+        "path": "/instructor/courses/cmxlnpchw00k9b4qahgafunxu/preview?page=x07y2pkrmvqq",
         "screenshot": "screenshots/UI-17/04-question-3-the-typed-answer-input-fills-the-blan.jpg"
       },
       {
         "n": 5,
         "action": "Question 4: Rust code shown in the question",
-        "path": "/instructor/courses/cmxlmwhjo0065z8qakhu7xdj7/preview?page=lj30r8f61xdq",
+        "path": "/instructor/courses/cmxlnpchw00k9b4qahgafunxu/preview?page=x07y2pkrmvqq",
         "screenshot": "screenshots/UI-17/05-question-4-rust-code-shown-in-the-question.jpg"
       },
       {
         "n": 6,
         "action": "Submit: 3 of 4 correct (\"Input\" is wrong when letter case must match)",
-        "path": "/instructor/courses/cmxlmwhjo0065z8qakhu7xdj7/preview?page=lj30r8f61xdq",
+        "path": "/instructor/courses/cmxlnpchw00k9b4qahgafunxu/preview?page=x07y2pkrmvqq",
         "screenshot": "screenshots/UI-17/06-submit-3-of-4-correct-input-is-wrong-when-letter.jpg"
       },
       {
         "n": 7,
         "action": "Review question 1: the explanation's example runs and prints [2, 4]",
-        "path": "/instructor/courses/cmxlmwhjo0065z8qakhu7xdj7/preview?page=lj30r8f61xdq",
+        "path": "/instructor/courses/cmxlnpchw00k9b4qahgafunxu/preview?page=x07y2pkrmvqq",
         "screenshot": "screenshots/UI-17/07-review-question-1-the-explanation-s-example-runs.jpg"
       },
       {
         "n": 8,
         "action": "Review question 2: the broken JSON is located (line 1, column 38)",
-        "path": "/instructor/courses/cmxlmwhjo0065z8qakhu7xdj7/preview?page=lj30r8f61xdq",
+        "path": "/instructor/courses/cmxlnpchw00k9b4qahgafunxu/preview?page=x07y2pkrmvqq",
         "screenshot": "screenshots/UI-17/08-review-question-2-the-broken-json-is-located-lin.jpg"
       },
       {
         "n": 9,
         "action": "Fixed, it is valid; \"Use this data in JavaScript\" runs a program on it",
-        "path": "/instructor/courses/cmxlmwhjo0065z8qakhu7xdj7/preview?page=lj30r8f61xdq",
+        "path": "/instructor/courses/cmxlnpchw00k9b4qahgafunxu/preview?page=x07y2pkrmvqq",
         "screenshot": "screenshots/UI-17/09-fixed-it-is-valid-use-this-data-in-javascript-ru.jpg"
       },
       {
         "n": 10,
         "action": "Review question 3: the right answer is shown, and Try it yourself in Python is offered",
-        "path": "/instructor/courses/cmxlmwhjo0065z8qakhu7xdj7/preview?page=lj30r8f61xdq",
+        "path": "/instructor/courses/cmxlnpchw00k9b4qahgafunxu/preview?page=x07y2pkrmvqq",
         "screenshot": "screenshots/UI-17/10-review-question-3-the-right-answer-is-shown-and-.jpg"
       },
       {
         "n": 11,
         "action": "Review question 4: a program that never ends is stopped after 10 seconds",
-        "path": "/instructor/courses/cmxlmwhjo0065z8qakhu7xdj7/preview?page=lj30r8f61xdq",
+        "path": "/instructor/courses/cmxlnpchw00k9b4qahgafunxu/preview?page=x07y2pkrmvqq",
         "screenshot": "screenshots/UI-17/11-review-question-4-a-program-that-never-ends-is-s.jpg"
       }
     ],
     "paths": [
-      "/instructor/courses/cmxlmwhjo0065z8qakhu7xdj7/preview",
-      "/instructor/courses/cmxlmwhjo0065z8qakhu7xdj7/preview?page=lj30r8f61xdq"
+      "/instructor/courses/cmxlnpchw00k9b4qahgafunxu/preview",
+      "/instructor/courses/cmxlnpchw00k9b4qahgafunxu/preview?page=x07y2pkrmvqq"
     ],
     "failedRequests": [
-      "404 GET /course-preview/cmxlmwhjo0065z8qakhu7xdj7/js/cinterp.js",
-      "404 GET /course-preview/cmxlmwhjo0065z8qakhu7xdj7/js/cppinterp.js"
+      "404 GET /course-preview/cmxlnpchw00k9b4qahgafunxu/js/cinterp.js",
+      "404 GET /course-preview/cmxlnpchw00k9b4qahgafunxu/js/cppinterp.js"
     ],
     "consoleErrors": []
   },
   "UI-18": {
     "id": "UI-18",
-    "ranAt": "2026-12-13T09:21:41.514Z",
+    "ranAt": "2026-12-13T09:44:07.371Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "The C example waits for input: type 7",
-        "path": "/instructor/courses/cmxlmwuy10066z8qajp95nbof/preview",
+        "path": "/instructor/courses/cmxlnppf100kab4qaimptfo3m/preview",
         "screenshot": "screenshots/UI-18/01-the-c-example-waits-for-input-type-7.jpg"
       },
       {
         "n": 2,
         "action": "Run: \"7 squared is 49\"",
-        "path": "/instructor/courses/cmxlmwuy10066z8qajp95nbof/preview",
+        "path": "/instructor/courses/cmxlnppf100kab4qaimptfo3m/preview",
         "screenshot": "screenshots/UI-18/02-run-7-squared-is-49.jpg"
       },
       {
         "n": 3,
         "action": "Broken code: a compile error with its line and column",
-        "path": "/instructor/courses/cmxlmwuy10066z8qajp95nbof/preview",
+        "path": "/instructor/courses/cmxlnppf100kab4qaimptfo3m/preview",
         "screenshot": "screenshots/UI-18/03-broken-code-a-compile-error-with-its-line-and-co.jpg"
       }
     ],
     "paths": [
-      "/instructor/courses/cmxlmwuy10066z8qajp95nbof/preview"
+      "/instructor/courses/cmxlnppf100kab4qaimptfo3m/preview"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-19": {
     "id": "UI-19",
-    "ranAt": "2026-12-13T09:21:44.669Z",
+    "ranAt": "2026-12-13T09:44:10.463Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -881,20 +881,20 @@
       {
         "n": 4,
         "action": "A course with no pages: the reason is shown and Approve and publish is disabled",
-        "path": "/admin/review/cmxlmwxd10067z8qak70g4vc9",
+        "path": "/admin/review/cmxlnprs600kbb4qak2m2qe7w",
         "screenshot": "screenshots/UI-19/04-a-course-with-no-pages-the-reason-is-shown-and-a.jpg"
       }
     ],
     "paths": [
       "/admin/review",
-      "/admin/review/cmxlmwxd10067z8qak70g4vc9"
+      "/admin/review/cmxlnprs600kbb4qak2m2qe7w"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-20": {
     "id": "UI-20",
-    "ranAt": "2026-12-13T09:21:49.218Z",
+    "ranAt": "2026-12-13T09:44:15.145Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -924,7 +924,7 @@
   },
   "UI-21": {
     "id": "UI-21",
-    "ranAt": "2026-12-13T09:21:52.019Z",
+    "ranAt": "2026-12-13T09:44:18.057Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -951,7 +951,7 @@
   },
   "UI-23": {
     "id": "UI-23",
-    "ranAt": "2026-12-13T09:22:28.254Z",
+    "ranAt": "2026-12-13T09:44:54.161Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -963,7 +963,7 @@
       {
         "n": 2,
         "action": "Choose LinkedIn: the test sign-in page stands in for LinkedIn (no keys in development)",
-        "path": "/auth/oauth/test/authorize?provider=linkedin&state=lv14PtviSJWnnoiE1WeoxXx0iTQMpgwK&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
+        "path": "/auth/oauth/test/authorize?provider=linkedin&state=0sA-AAOXYf4PFEVQ8LYyN-ZtA80U0OYR&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
         "screenshot": "screenshots/UI-23/02-choose-linkedin-the-test-sign-in-page-stands-in-.jpg"
       },
       {
@@ -987,11 +987,11 @@
     ],
     "paths": [
       "/signup",
-      "/auth/oauth/test/authorize?provider=linkedin&state=lv14PtviSJWnnoiE1WeoxXx0iTQMpgwK&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
+      "/auth/oauth/test/authorize?provider=linkedin&state=0sA-AAOXYf4PFEVQ8LYyN-ZtA80U0OYR&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
       "/signup/social",
       "/my-learning",
       "/login?oauth_error=CANCELLED",
-      "/auth/oauth/test/authorize?provider=linkedin&state=-ehZ87QD4IRNoxNW3yryc0o8J8-ZzVrE&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
+      "/auth/oauth/test/authorize?provider=linkedin&state=ZLKz68Du03mYpCqXJjBpxC7dFfKX6BnD&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
       "/my-learning"
     ],
     "failedRequests": [],
@@ -999,7 +999,7 @@
   },
   "UI-24": {
     "id": "UI-24",
-    "ranAt": "2026-12-13T09:22:40.550Z",
+    "ranAt": "2026-12-13T09:45:06.451Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -1052,7 +1052,7 @@
   },
   "UI-25": {
     "id": "UI-25",
-    "ranAt": "2026-12-13T09:22:51.189Z",
+    "ranAt": "2026-12-13T09:45:16.966Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -1106,7 +1106,7 @@
   },
   "UI-26": {
     "id": "UI-26",
-    "ranAt": "2026-12-13T09:23:03.284Z",
+    "ranAt": "2026-12-13T09:45:28.843Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -1117,15 +1117,230 @@
       },
       {
         "n": 2,
-        "action": "Download it: Qademy-receipt-QAD-20261213-U4AV6LSK.pdf",
+        "action": "Download it: Qademy-receipt-QAD-20261213-M0W0F5T1.pdf",
         "path": "/purchases",
-        "screenshot": "screenshots/UI-26/02-download-it-qademy-receipt-qad-20261213-u4av6lsk.jpg"
+        "screenshot": "screenshots/UI-26/02-download-it-qademy-receipt-qad-20261213-m0w0f5t1.jpg"
       }
     ],
     "paths": [
       "/purchases"
     ],
     "failedRequests": [],
+    "consoleErrors": []
+  },
+  "E2E-01": {
+    "id": "E2E-01",
+    "ranAt": "2026-12-13T09:45:33.274Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Instructor: log in, open Teach on Qademy and name a new course",
+        "path": "/instructor",
+        "screenshot": "screenshots/E2E-01/01-instructor-log-in-open-teach-on-qademy-and-name-.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Fill in the details (₹49, one outcome) and write the lesson: ready to submit",
+        "path": "/instructor/courses/cmxlnrmy800q4b4qa6fvw51g3",
+        "screenshot": "screenshots/E2E-01/02-fill-in-the-details-49-one-outcome-and-write-the.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Submit for review: the builder says it is with the moderators",
+        "path": "/instructor/courses/cmxlnrmy800q4b4qa6fvw51g3",
+        "screenshot": "screenshots/E2E-01/03-submit-for-review-the-builder-says-it-is-with-th.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Moderator: log in, open the course from Course review and file it in Tb E2E Testing",
+        "path": "/admin/review/cmxlnrmy800q4b4qa6fvw51g3",
+        "screenshot": "screenshots/E2E-01/04-moderator-log-in-open-the-course-from-course-rev.jpg"
+      },
+      {
+        "n": 5,
+        "action": "Approve and publish: the course is live",
+        "path": "/admin/review/cmxlnrmy800q4b4qa6fvw51g3",
+        "screenshot": "screenshots/E2E-01/05-approve-and-publish-the-course-is-live.jpg"
+      },
+      {
+        "n": 6,
+        "action": "Learner: log in, search for the course and open its page",
+        "path": "/courses/tb-e2e-testing-basics-67s50t",
+        "screenshot": "screenshots/E2E-01/06-learner-log-in-search-for-the-course-and-open-it.jpg"
+      },
+      {
+        "n": 7,
+        "action": "Buy for ₹49: the test checkout, paying by UPI with Google Pay",
+        "path": "/courses/tb-e2e-testing-basics-67s50t",
+        "screenshot": "screenshots/E2E-01/07-buy-for-49-the-test-checkout-paying-by-upi-with-.jpg"
+      },
+      {
+        "n": 8,
+        "action": "Pay: the course opens in the player at its lesson",
+        "path": "/learn/tb-e2e-testing-basics-67s50t?page=lygsfxczqvxu",
+        "screenshot": "screenshots/E2E-01/08-pay-the-course-opens-in-the-player-at-its-lesson.jpg"
+      },
+      {
+        "n": 9,
+        "action": "My learning: the course is complete, with a link to its certificate",
+        "path": "/my-learning",
+        "screenshot": "screenshots/E2E-01/09-my-learning-the-course-is-complete-with-a-link-t.jpg"
+      },
+      {
+        "n": 10,
+        "action": "The public certificate page: 4PTB-DH03-ZTK2",
+        "path": "/certificates/4PTB-DH03-ZTK2",
+        "screenshot": "screenshots/E2E-01/10-the-public-certificate-page-4ptb-dh03-ztk2.jpg"
+      },
+      {
+        "n": 11,
+        "action": "Purchases: the order paid by UPI (Google Pay); Qademy-receipt-QAD-20261213-9VY2U1MF.pdf downloaded",
+        "path": "/purchases",
+        "screenshot": "screenshots/E2E-01/11-purchases-the-order-paid-by-upi-google-pay-qadem.jpg"
+      }
+    ],
+    "paths": [
+      "/login",
+      "/my-learning",
+      "/instructor",
+      "/instructor/courses/cmxlnrmy800q4b4qa6fvw51g3",
+      "/login",
+      "/my-learning",
+      "/admin/review",
+      "/admin/review/cmxlnrmy800q4b4qa6fvw51g3",
+      "/login",
+      "/my-learning",
+      "/",
+      "/courses?q=TB+E2E+Testing+Basics",
+      "/courses/tb-e2e-testing-basics-67s50t",
+      "/learn/tb-e2e-testing-basics-67s50t",
+      "/learn/tb-e2e-testing-basics-67s50t?page=lygsfxczqvxu",
+      "/my-learning",
+      "/certificates/4PTB-DH03-ZTK2",
+      "/purchases"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "E2E-02": {
+    "id": "E2E-02",
+    "ranAt": "2026-12-13T09:45:55.864Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Sign up with the emailed code: signed in, welcomed on My learning and by email",
+        "path": "/my-learning",
+        "screenshot": "screenshots/E2E-02/01-sign-up-with-the-emailed-code-signed-in-welcomed.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Account › Profile: add a headline and bio and save",
+        "path": "/account",
+        "screenshot": "screenshots/E2E-02/02-account-profile-add-a-headline-and-bio-and-save.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Buy Python Essentials 1 by card: it opens in the player",
+        "path": "/learn/python-essentials-1?page=p1-welcome",
+        "screenshot": "screenshots/E2E-02/03-buy-python-essentials-1-by-card-it-opens-in-the-.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Purchases: download the receipt, Qademy-receipt-QAD-20261213-83O0RJDX.pdf",
+        "path": "/purchases",
+        "screenshot": "screenshots/E2E-02/04-purchases-download-the-receipt-qademy-receipt-qa.jpg"
+      },
+      {
+        "n": 5,
+        "action": "Download my data: qademy-data-2026-12-13.json, with the profile and the purchase",
+        "path": "/account",
+        "screenshot": "screenshots/E2E-02/05-download-my-data-qademy-data-2026-12-13-json-wit.jpg"
+      },
+      {
+        "n": 6,
+        "action": "Delete the account with the password: deleted and signed out",
+        "path": "/account/deleted",
+        "screenshot": "screenshots/E2E-02/06-delete-the-account-with-the-password-deleted-and.jpg"
+      },
+      {
+        "n": 7,
+        "action": "Log in with the old email and password: refused",
+        "path": "/login",
+        "screenshot": "screenshots/E2E-02/07-log-in-with-the-old-email-and-password-refused.jpg"
+      }
+    ],
+    "paths": [
+      "/signup",
+      "/my-learning",
+      "/account",
+      "/courses/python-essentials-1",
+      "/learn/python-essentials-1",
+      "/learn/python-essentials-1?page=p1-welcome",
+      "/purchases",
+      "/account",
+      "/account/deleted",
+      "/login"
+    ],
+    "failedRequests": [
+      "401 POST http://localhost:4000/api/auth/login"
+    ],
+    "consoleErrors": []
+  },
+  "E2E-03": {
+    "id": "E2E-03",
+    "ranAt": "2026-12-13T09:46:11.920Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Moderator: Admin › Courses lists the course with 1 learner and 1 order",
+        "path": "/admin/courses",
+        "screenshot": "screenshots/E2E-03/01-moderator-admin-courses-lists-the-course-with-1-.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Unpublish with a reason: sent back to the instructor; it cannot be deleted",
+        "path": "/admin/courses",
+        "screenshot": "screenshots/E2E-03/02-unpublish-with-a-reason-sent-back-to-the-instruc.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Visitor: search no longer finds it and its page is not found",
+        "path": "/courses/tb-e2e-testing-basics-67s50t",
+        "screenshot": "screenshots/E2E-03/03-visitor-search-no-longer-finds-it-and-its-page-i.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Learner: the course is still in My learning and opens in the player",
+        "path": "/learn/tb-e2e-testing-basics-67s50t",
+        "screenshot": "screenshots/E2E-03/04-learner-the-course-is-still-in-my-learning-and-o.jpg"
+      },
+      {
+        "n": 5,
+        "action": "Instructor: the course is back in the builder with the moderator's reason",
+        "path": "/instructor/courses/cmxlnsgkj00qsb4qaj7giadqn",
+        "screenshot": "screenshots/E2E-03/05-instructor-the-course-is-back-in-the-builder-wit.jpg"
+      }
+    ],
+    "paths": [
+      "/login",
+      "/my-learning",
+      "/admin/courses",
+      "/courses?q=TB%20E2E%20Testing%20Basics",
+      "/courses/tb-e2e-testing-basics-67s50t",
+      "/login",
+      "/my-learning",
+      "/learn/tb-e2e-testing-basics-67s50t",
+      "/login",
+      "/my-learning",
+      "/instructor",
+      "/instructor/courses/cmxlnsgkj00qsb4qaj7giadqn"
+    ],
+    "failedRequests": [
+      "404 GET /courses/tb-e2e-testing-basics-67s50t"
+    ],
     "consoleErrors": []
   }
 }
