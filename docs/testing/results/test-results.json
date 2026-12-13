@@ -31,7 +31,7 @@
   },
   "requirementsSource": {
     "file": "Qademy_Functional_Requirements_Document.docx",
-    "version": "1.5 (draft), 13 December 2026"
+    "version": "1.6 (draft), 13 December 2026"
   },
   "suites": {
     "UT-PWD": "Password policy (unit)",

@@ -1,21 +1,21 @@
 # Qademy requirements and implementation history
 
-The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.5 (draft), 13 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 13 December 2026, up to commit da5cd62; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
+The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.6 (draft), 13 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 13 December 2026, up to commit d9b6330; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
 
 ## Summary
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 27 | 0 | 27 |
+| Built | 28 | 0 | 28 |
 | Partly built | 21 | 5 | 26 |
-| Not started | 63 | 11 | 74 |
+| Not started | 62 | 11 | 73 |
 | **Total** | **111** | **16** | **127** |
 
-Phase 1 (launch): 24 of 52 functional requirements built, 16 partly built, 12 not started.
+Phase 1 (launch): 25 of 52 functional requirements built, 16 partly built, 11 not started.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (44 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (46 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -63,6 +63,8 @@ Every commit on `main` from the first to the latest (44 commits, merges left out
 | 42 | 2026-12-13 | `8e08a4b` | Feature | Lesson videos in Qademy’s own player (hosted videos, HLS streams, MP4 or WebM; speed, quality, captions, volume, full screen, all from the keyboard); Admin › Users for super admins and support admins: search, view, suspend, reactivate and delete accounts with a reason the person is emailed, edit names, emails and roles (staff roles by super admins only), and act on up to 100 accounts at once; Admin › Audit log with filters, before and after values and CSV export | FR-LRN-001, FR-ADM-001, FR-ADM-011, FR-ADM-012, FR-ACC-001, FR-ACC-008, FR-NOT-001 |
 | 43 | 2026-12-13 | `03c1c69` | Documentation | Roles and responsibilities of everyone on the site (docs/Roles_and_Responsibilities.md, FRD 1.5 section 2.3); requirements page and FRD section 11 brought up to date (FRD 1.5) | FR-ADM-011 |
 | 44 | 2026-12-13 | `da5cd62` | Tests | Test report: 225 of 225 pass (video player, user management, editing, bulk actions and audit log) | FR-LRN-001, FR-ADM-001, FR-ADM-011, FR-ADM-012 |
+| 45 | 2026-12-13 | `b6ceafc` | Feature | Apply to teach: learners with a verified email accept the Instructor Terms and give an Indian bank account or UPI ID (kept by the payout provider; Qademy stores a token and a masked label), and become instructors at once; instructors see and change their payout details; emails, audit entries, the admin account page and the data download show them masked | FR-INS-001, FR-ADM-012, FR-NOT-001, FR-ACC-008 |
+| 46 | 2026-12-13 | `d9b6330` | Tests | Test report: 232 of 232 pass (applying to teach: Instructor Terms and payout details) | FR-INS-001 |
 
 ## All requirements
 
@@ -81,7 +83,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-ACC-005 | Users can edit a profile with name, photo, headline, bio and interests. | Must | P1 | Built | Account page > Profile: photo (JPEG, PNG or WebP up to 5 MB, cropped to a 400 px WebP without location or camera details), name, headline (60), bio (1000) and up to 10 interests with catalog subjects suggested. The photo shows in the header, and an instructor's photo, headline and bio on their course pages. | `2447729`, `3c1e3fc` |
 | FR-ACC-006 | Users can turn on two-factor authentication. | Should | P2 | Not started | — | — |
 | FR-ACC-007 | Users can set notification, language and time zone preferences. | Should | P2 | Not started | — | — |
-| FR-ACC-008 | Users can download their data and delete their account. | Must | P1 | Built | Account page (account menu > Account): Download my data gives a JSON file with everything kept about the person; Delete my account asks for the password (or the email for Google, LinkedIn or GitHub accounts), removes the personal data, signs out everywhere and sends a confirmation email. Orders are kept without name or email for tax; instructors with courses and staff are referred to support. | `2447729`, `3c1e3fc`, `8e08a4b` |
+| FR-ACC-008 | Users can download their data and delete their account. | Must | P1 | Built | Account page (account menu > Account): Download my data gives a JSON file with everything kept about the person; Delete my account asks for the password (or the email for Google, LinkedIn or GitHub accounts), removes the personal data, signs out everywhere and sends a confirmation email. Orders are kept without name or email for tax; instructors with courses and staff are referred to support. | `2447729`, `3c1e3fc`, `8e08a4b`, `b6ceafc` |
 
 ### 3.2 Course discovery
 
@@ -158,11 +160,11 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 4.1 Course creation
 
-9 of 12 built or partly built.
+10 of 12 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
-| FR-INS-001 | Any verified user can apply to become an instructor by accepting the instructor terms and adding payout details. | Must | P1 | Not started | — | — |
+| FR-INS-001 | Any verified user can apply to become an instructor by accepting the instructor terms and adding payout details. | Must | P1 | Built | Teach on Qademy (/instructor) offers Apply to teach (/instructor/apply) to any learner whose email address is verified: they accept the Instructor Terms (/instructor/terms, versioned) and give payout details, an Indian bank account (name, account number typed twice, IFSC) or a UPI ID, and become an instructor at once (courses are still reviewed before they are published, and identity and tax details are checked before the first payout, FR-ADM-009). The details go to the payout provider (RazorpayX with PAYOUTS_PROVIDER=razorpayx; a local sandbox in development); Qademy keeps only its token and a masked label such as "Bank account ••••6543 (HDFC0001234)". Instructors see and change them at /instructor/payout; an instructor made by an admin is asked to accept the terms and add them. Each step is emailed and written to the audit log; support sees the terms version and masked details in Admin › Users, and the data download includes them masked. RazorpayX is not yet tried with real keys (F-22); payouts outside India are not supported (F-23). | `b6ceafc`, `d9b6330` |
 | FR-INS-002 | The course builder lets instructors add, rename, delete and drag-and-drop reorder sections and lectures. | Must | P1 | Partly built | Course builder: add, rename, delete and reorder modules, lessons and pages (with up/down buttons, not drag and drop). | `d4d0eee`, `89b6627`, `3c1e3fc` |
 | FR-INS-003 | Instructors can upload videos up to 4 GB each; the system transcodes them to HLS at 360p, 720p and 1080p. | Must | P1 | Not started | — | — |
 | FR-INS-004 | Instructors can attach resources, write article lectures and mark lectures as free previews. | Must | P1 | Partly built | Reading pages in Markdown with an optional video (a YouTube or Vimeo link, or a hosted HLS stream or MP4 or WebM file with captions in up to five languages), code examples in any language, and the number of free preview pages (any number, or all pages). No file attachments yet. | `d4d0eee` |
@@ -224,7 +226,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-ADM-009 | Admins can verify instructors (identity and tax details) before their first payout. | Must | P1 | Not started | — | — |
 | FR-ADM-010 | Admins can edit home-page banners, featured courses and SEO landing pages without a code release. | Should | P2 | Not started | — | — |
 | FR-ADM-011 | Admin access uses roles (super admin, content moderator, finance, support) with different permissions. | Must | P1 | Built | Roles decide what each admin sees and does. Course review: admins and content moderators. Accounts (FR-ADM-001): super admins and support admins; only super admins change staff accounts and give or take away admin roles (super admin, content moderator, finance, support), in Admin › Users, and a change takes effect on open sessions at once. The audit log: super admins only. Finance admins have no screens yet, because payouts and refunds are not built. | `d4d0eee`, `3c1e3fc`, `8e08a4b`, `03c1c69`, `da5cd62` |
-| FR-ADM-012 | The system keeps an audit log of admin actions: who, what, when and the before and after values. | Must | P1 | Built | Every admin action on courses and accounts is written to the audit log with who did it, when, the reason or note given, and the values before and after: approving a course or a change, sending it back, assigning it to an instructor, unpublishing, publishing again and deleting; suspending, reactivating, editing (name, email, roles) and deleting an account, and people deleting their own. Super admins browse it at /admin/audit, filtered by action, who did it, what it was done to and a date range, open an entry to see before and after, and download the filtered entries as CSV (up to 5000, with spreadsheet formulas defused). Admin actions on payments and categories will be logged when those consoles are built. | `d4d0eee`, `edbbb2a`, `8e08a4b`, `da5cd62` |
+| FR-ADM-012 | The system keeps an audit log of admin actions: who, what, when and the before and after values. | Must | P1 | Built | Every admin action on courses and accounts is written to the audit log with who did it, when, the reason or note given, and the values before and after: approving a course or a change, sending it back, assigning it to an instructor, unpublishing, publishing again and deleting; suspending, reactivating, editing (name, email, roles) and deleting an account, and people deleting their own. Super admins browse it at /admin/audit, filtered by action, who did it, what it was done to and a date range, open an entry to see before and after, and download the filtered entries as CSV (up to 5000, with spreadsheet formulas defused). Admin actions on payments and categories will be logged when those consoles are built. | `d4d0eee`, `edbbb2a`, `8e08a4b`, `da5cd62`, `b6ceafc` |
 | FR-ADM-013 | Unpublishing a course needs a reason. An unpublished course leaves the catalog, search and its course page, and nobody new can enrol in it or buy it; learners already enrolled keep it, with their progress. Admins can publish it again directly. Only an unpublished course that nobody enrolled in or bought can be deleted, and its files are archived, not erased. | Must | P1 | Built | Admin › Courses shows each course's status, learners and orders, with Unpublish (a reason of at least 10 characters), Publish again and Delete. Enrolled learners keep the course in My learning and the player. Delete is refused for a published course or one with learners or orders, and moves the folder to COURSE_ARCHIVE_DIR/deleted/. Every action is audited and the instructor notified. | `edbbb2a`, `21bcb17`, `3c1e3fc` |
 | FR-ADM-014 | Every instructor and admin screen has a Refresh button that loads the latest data; in the course builder it saves any pending change first. | Should | P2 | Built | A Refresh button (with the time the screen was loaded) on Admin, Admin › Courses, the review page and review screen, My courses, the course builder and its preview. It reloads the screen; the builder saves pending changes first, so no edit is lost. | `edbbb2a`, `21bcb17` |
 
@@ -253,7 +255,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
-| FR-NOT-001 | The system sends transactional emails: welcome, email verification, password reset, purchase receipt and certificate issued. | Must | P1 | Built | Sign-up code (email verification), welcome, account-exists, password reset, password changed, purchase receipt and certificate issued emails are sent through the worker. | `0a63185`, `1c63f8d`, `549be04`, `3c1e3fc`, `8e08a4b` |
+| FR-NOT-001 | The system sends transactional emails: welcome, email verification, password reset, purchase receipt and certificate issued. | Must | P1 | Built | Sign-up code (email verification), welcome, account-exists, password reset, password changed, purchase receipt and certificate issued emails are sent through the worker. | `0a63185`, `1c63f8d`, `549be04`, `3c1e3fc`, `8e08a4b`, `b6ceafc` |
 | FR-NOT-002 | Instructors get emails for course approval or rejection, new reviews and payouts sent. | Must | P1 | Not started | — | — |
 | FR-NOT-003 | Users see in-app notifications for Q&A replies, announcements and grading results, with an unread count. | Should | P2 | Not started | — | — |
 | FR-NOT-004 | The system sends learning reminders and re-engagement emails to learners inactive for 7 days. | Should | P2 | Not started | — | — |
