@@ -11,6 +11,8 @@ const nextConfig = {
       { source: '/learn-player/:path*', destination: `${API}/learning/player/:path*` },
       // A course builder draft in the same player, for its instructor and its reviewers (never for learners).
       { source: '/course-preview/:id/:path*', destination: `${API}/studio/drafts/:id/preview/:path*` },
+      // A certificate's PDF, downloaded from the site's own address (anyone with the code can see it, like the page).
+      { source: '/certificate-pdf/:code', destination: `${API}/certificates/:code/pdf` },
     ];
   },
 };

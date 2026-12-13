@@ -151,6 +151,10 @@ export class SignupService {
         prisma.emailVerification.update({ where: { id: verification.id }, data: { usedAt: now } }),
       ]);
       this.logger.log(`New account ${user.id}`);
+      // Welcome email (FR-NOT-001). The account exists either way: a failure to queue it is logged, not shown.
+      await this.notifications
+        .sendEmail({ to: user.email, template: 'welcome', data: { name: user.name, coursesUrl: `${appUrl()}/courses`, learningUrl: `${appUrl()}/my-learning` } })
+        .catch((e: unknown) => this.logger.warn(`Welcome email for ${user.id} was not queued: ${(e as Error).message}`));
       return user;
     } catch (err) {
       if ((err as { code?: string }).code === 'P2002') {

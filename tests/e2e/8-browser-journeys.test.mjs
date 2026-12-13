@@ -543,9 +543,9 @@ tc('UI-14', () =>
       await page.waitForURL((url) => url.pathname === '/login' && url.searchParams.get('next') === path);
       await j.step(`Open ${path} as a guest: the log-in page, which returns there afterwards`);
     }
-    await j.go('/certificates/QDM-TEST');
-    assert.equal((await text(page.locator('h1'))).trim(), 'Certificate');
-    await j.step('Open /certificates/QDM-TEST: a holding page, still to be built');
+    await j.go('/certificates/ZZZZ-ZZZZ-ZZZZ');
+    await page.getByText('This page could not be found').waitFor();
+    await j.step('Open a certificate code that does not exist: the page is not found');
   }),
 );
 

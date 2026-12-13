@@ -1,6 +1,6 @@
 {
   "source": "Qademy_Functional_Requirements_Document.docx",
-  "sourceVersion": "1.2 (draft), 13 December 2026",
+  "sourceVersion": "1.3 (draft), 13 December 2026",
   "requirements": [
     {
       "id": "FR-ACC-001",
@@ -26,8 +26,8 @@
       "text": "The system sends a verification email; unverified accounts cannot buy courses.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "The email is verified with a code before the account exists, so no unverified accounts are created. Buying is not built yet."
+      "build": "implemented",
+      "buildNote": "The email is verified with a 6-digit code before the account is created, so there are no unverified accounts; checkout needs a signed-in (so verified) account. Courses can be bought one at a time (FR-PAY-001)."
     },
     {
       "id": "FR-ACC-004",
@@ -117,7 +117,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "partial",
-      "buildNote": "Anyone, signed in or not, can open the free preview pages of any course in the player (/learn/<slug>); the rest of the course is replaced by a locked notice before it leaves the server. Preview pages are the first 5 of each course, set in the catalog file; instructors cannot choose them yet (no course builder), and there are no video lectures."
+      "buildNote": "Anyone, signed in or not, can open a course's free preview pages in the player (/learn/<slug>); the rest of the course is replaced by a locked notice before it leaves the server. Instructors choose in the course builder how many pages at the start are free (any number, or all); imported courses default to the first 5, set in the catalog file. There are no video lectures yet."
     },
     {
       "id": "FR-DSC-006",
@@ -341,8 +341,8 @@
       "text": "The system issues a PDF certificate when a learner completes 100% of a course.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Completing all of a course's pages for the first time issues a certificate and emails it (\"Your certificate for …\"); courses completed earlier get theirs, without an email, when the learner opens My learning. The PDF (A4 landscape, with the learner, course, instructor, date, certificate ID and the address to check it) is drawn when it is downloaded. My learning links to each certificate."
     },
     {
       "id": "FR-CRT-002",
@@ -350,8 +350,8 @@
       "text": "Each certificate has a unique ID and a public verification URL.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Each certificate has a unique ID such as 7K3M-9P2X-WT4R (60 random bits, no look-alike letters) and a public page at /certificates/<ID> that anyone can open to check it, with a Download PDF link (/certificate-pdf/<ID>)."
     },
     {
       "id": "FR-CRT-003",
@@ -671,7 +671,7 @@
     {
       "id": "FR-ADM-006",
       "section": "5. Admin requirements",
-      "text": "Admins can view all transactions, issue refunds and hold or release payouts.",
+      "text": "Admins can view all transactions and hold or release payouts.",
       "priority": "Must",
       "phase": "P1",
       "build": "not-started",
@@ -729,7 +729,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "partial",
-      "buildNote": "Course approvals and rejections are written to the audit log."
+      "buildNote": "Course actions are written to the audit log with who did them and when: approving a course or a change (with the folder before and after), sending it back (with the note), assigning it to an instructor (previous and new instructor), unpublishing (status, reason), publishing again (status) and deleting (what was deleted and where its folder was archived). Admin actions on users, payments and categories are not logged yet; those consoles are not built."
     },
     {
       "id": "FR-ADM-013",
@@ -791,15 +791,6 @@
       "text": "Learners can apply one coupon code at checkout; the system checks validity, expiry and usage limits.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
-    },
-    {
-      "id": "FR-PAY-006",
-      "section": "6. Payments and monetization",
-      "text": "Learners can request a refund within 30 days of purchase; refunds are blocked if more than 30% of the course is consumed.",
-      "priority": "Must",
-      "phase": "P1",
       "build": "not-started",
       "buildNote": ""
     },
@@ -869,11 +860,11 @@
     {
       "id": "FR-NOT-001",
       "section": "7. Communication and notifications",
-      "text": "The system sends transactional emails: welcome, email verification, password reset, purchase receipt, refund confirmation and certificate issued.",
+      "text": "The system sends transactional emails: welcome, email verification, password reset, purchase receipt and certificate issued.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "Sign-up code, account-exists, password reset and password changed emails are sent. Welcome, receipt, refund and certificate emails are not built."
+      "build": "implemented",
+      "buildNote": "Sign-up code (email verification), welcome, account-exists, password reset, password changed, purchase receipt and certificate issued emails are sent through the worker."
     },
     {
       "id": "FR-NOT-002",

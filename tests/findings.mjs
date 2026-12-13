@@ -93,13 +93,15 @@ export const findings = [
       'not measured. The subtitles in the same file are drafts for review.',
   },
   {
-    id: 'F-12', severity: 'Medium', requirements: ['FR-LRN-007', 'FR-CRT-001'],
+    id: 'F-12', severity: 'High', requirements: ['FR-LRN-007', 'FR-CRT-001'],
     title: 'Quiz scores are worked out in the learner’s browser',
     detail:
       'The packages’ player marks quizzes and tests in the browser, and an enrolled learner’s content includes the correct ' +
       'answers. The site records the score the player reports (POST /learning/player/:slug/progress), so a learner could ' +
       'report a pass without taking a quiz. This is acceptable for progress ticks, but certificates (FR-CRT-001) should not ' +
-      'rely on it: before certificates, keep the answers on the server and mark the final test there.',
+      'rely on it. Certificates are now built and are earned by completing every page, quiz pages included, so a learner ' +
+      'who fakes quiz passes can earn a certificate. Before certificates are relied on (by employers, for example), keep the ' +
+      'answers on the server and mark quizzes and the final test there.',
   },
   {
     id: 'F-13', severity: 'Info', requirements: ['FR-LRN-003', 'FR-LRN-011'],
@@ -127,12 +129,12 @@ export const findings = [
       '<site>/api/payments/webhooks/razorpay with RAZORPAY_WEBHOOK_SECRET, and keep automatic capture on in the Razorpay dashboard.',
   },
   {
-    id: 'F-16', severity: 'Low', requirements: ['FR-PAY-004', 'FR-PAY-006'],
-    title: 'Receipts are not GST invoices, and refunds are not built',
+    id: 'F-16', severity: 'Low', requirements: ['FR-PAY-004'],
+    title: 'Receipts are not GST invoices',
     detail:
       'A paid order gets a receipt number and a receipt email, but not a GST tax invoice (seller GSTIN, tax amounts, PDF). ' +
-      'Refunds (FR-PAY-006) have no request flow yet; until they do, they have to be made in the Razorpay dashboard and the ' +
-      'learner’s enrolment removed by hand.',
+      'Refunds are not part of the requirements (FR-PAY-006 was withdrawn in FRD 1.3); any refund is made by hand in the ' +
+      'Razorpay dashboard.',
   },
   {
     id: 'F-17', severity: 'Medium', requirements: ['FR-DSC-007', 'FR-DSC-004'],

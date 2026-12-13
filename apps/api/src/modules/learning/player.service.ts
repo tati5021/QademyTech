@@ -34,6 +34,10 @@ export interface ContentAccess {
   free: boolean;
   previewPageIds: string[];
   completedPageIds: string[];
+  /** Best recorded quiz scores by page id, so the player sends a better score kept in the browser. */
+  quizBest?: Record<string, number>;
+  /** The signed-in learner's id, so the player keeps quiz scores apart when several people use one browser. */
+  learnerId?: string | null;
   resumePageId: string | null;
 }
 
@@ -116,6 +120,8 @@ export class PlayerService {
       free: access.free,
       locked,
       completed: access.completedPageIds,
+      best: access.quizBest ?? {},
+      learner: access.enrolled ? (access.learnerId ?? null) : null,
       resume: access.resumePageId,
       courseUrl: `/courses/${slug}`,
     };

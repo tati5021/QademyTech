@@ -1,6 +1,7 @@
 import { ForbiddenException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { prisma } from '@qademy/db';
 import type { CourseLearningState, MyCourse, ProgressReply, SessionUser } from '@qademy/shared';
+import { CertificatesService } from '../certificates/certificates.service';
 
 const courseNotFound = () => new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no published course at this address.' });
 
@@ -17,6 +18,8 @@ const pageIdOf = (sourceKey: string | null, slug: string) => (sourceKey?.startsW
  */
 @Injectable()
 export class LearningService {
+  constructor(private readonly certificates: CertificatesService) {}
+
   /**
    * A course this person may open: a published one, or an unpublished one they are enrolled in (learners keep the
    * courses they joined or bought when a reviewer takes a course out of the catalog). Anything else is not found.
@@ -52,6 +55,7 @@ export class LearningService {
     const enrollment = user ? await this.enrollment(user.id, course.id) : null;
     const previewPageIds = lectures.filter((l) => l.isFreePreview).map((l) => l.pageId);
     let completedPageIds: string[] = [];
+    const quizBest: Record<string, number> = {};
     let resume = lectures[0]?.pageId ?? null;
     if (enrollment) {
       const done = await prisma.lectureProgress.findMany({
@@ -61,6 +65,20 @@ export class LearningService {
       const doneIds = new Set(done.map((d) => d.lectureId));
       completedPageIds = lectures.filter((l) => doneIds.has(l.id)).map((l) => l.pageId);
       resume = lectures.find((l) => l.id === enrollment.lastLectureId)?.pageId ?? resume;
+      const best = await prisma.quizAttempt.groupBy({
+        by: ['quizId'],
+        where: { userId: user!.id, quiz: { lecture: { section: { courseId: course.id } } } },
+        _max: { scorePct: true },
+      });
+      if (best.length) {
+        const quizzes = await prisma.quiz.findMany({ where: { id: { in: best.map((b) => b.quizId) } }, select: { id: true, lectureId: true } });
+        const pageOf = new Map(lectures.map((l) => [l.id, l.pageId]));
+        const lectureOf = new Map(quizzes.map((q) => [q.id, q.lectureId]));
+        for (const b of best) {
+          const pageId = pageOf.get(lectureOf.get(b.quizId) ?? '');
+          if (pageId && b._max.scorePct !== null) quizBest[pageId] = b._max.scorePct;
+        }
+      }
     }
     return {
       slug: course.slug,
@@ -74,6 +92,7 @@ export class LearningService {
       progressPct: enrollment ? Math.round(enrollment.progressPct) : 0,
       resumePageId: resume,
       completedPageIds,
+      quizBest,
       previewPageIds,
       completedAt: enrollment?.completedAt?.toISOString() ?? null,
     };
@@ -138,11 +157,14 @@ export class LearningService {
     const progressPct = total ? Math.round((1000 * done) / total) / 10 : 0;
     const courseDoneAt = enrollment.completedAt ?? (total > 0 && done >= total ? new Date() : null);
     await prisma.enrollment.update({ where: { id: enrollment.id }, data: { lastLectureId: lecture.id, progressPct, completedAt: courseDoneAt } });
+    // Completing the whole course for the first time earns its certificate, sent by email (FR-CRT-001).
+    if (courseDoneAt && !enrollment.completedAt) await this.certificates.issue(enrollment.id, { email: true });
     return { progressPct: Math.round(progressPct), pageCompleted: !!completedAt, completedAt: courseDoneAt?.toISOString() ?? null };
   }
 
   /** The learner's courses, most recently used first. */
   async myCourses(user: SessionUser): Promise<MyCourse[]> {
+    await this.certificates.issueMissing(user.id);
     const enrollments = await prisma.enrollment.findMany({
       // Unpublished courses stay here for those enrolled in them.
       where: { userId: user.id, archivedAt: null, course: { status: { in: ['PUBLISHED', 'UNPUBLISHED'] } } },
@@ -151,6 +173,7 @@ export class LearningService {
         progressPct: true,
         completedAt: true,
         lastLectureId: true,
+        certificate: { select: { verifyCode: true } },
         course: { select: { id: true, slug: true, title: true, subtitle: true, status: true, category: { select: { slug: true, name: true } } } },
       },
     });
@@ -161,6 +184,9 @@ export class LearningService {
         const progress = await prisma.lectureProgress.findMany({
           where: { userId: user.id, lecture: { section: { courseId: course.id } } },
           select: { completedAt: true, updatedAt: true },
+        });
+        const quizzesToPass = await prisma.lecture.count({
+          where: { section: { courseId: course.id }, quiz: { isNot: null }, progress: { none: { userId: user.id, completedAt: { not: null } } } },
         });
         const resume = lectures.find((l) => l.id === e.lastLectureId) ?? lectures[0] ?? null;
         const lastActive = progress.reduce<Date | null>((d, p) => (!d || p.updatedAt > d ? p.updatedAt : d), null);
@@ -173,11 +199,13 @@ export class LearningService {
           progressPct: Math.round(e.progressPct),
           pagesTotal: lectures.length,
           pagesCompleted: progress.filter((p) => p.completedAt).length,
+          quizzesToPass,
           resumePageId: resume?.pageId ?? null,
           resumePageTitle: resume?.title ?? null,
           enrolledAt: e.createdAt.toISOString(),
           lastActiveAt: lastActive?.toISOString() ?? null,
           completedAt: e.completedAt?.toISOString() ?? null,
+          certificateCode: e.certificate?.verifyCode ?? null,
         };
       }),
     );

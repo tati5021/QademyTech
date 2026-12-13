@@ -17,6 +17,7 @@ export const suites = {
   'UT-PAY': 'Payment signatures and checkout choice (unit)',
   'UT-LES': 'Lesson Markdown (unit)',
   'UT-BLD': 'Course builder rules (unit)',
+  'UT-CRT': 'Certificate codes and PDFs (unit)',
   'API-SUP': 'Sign-up and email verification (API)',
   'API-LOG': 'Log-in, sessions and log-out (API)',
   'API-PWR': 'Forgot and reset password (API)',
@@ -25,6 +26,7 @@ export const suites = {
   'API-PAY': 'Checkout, payments and purchases (API)',
   'API-INS': 'Course builder and course review (API)',
   'API-ADM': 'Unpublishing, publishing again and deleting courses (API)',
+  'API-CRT': 'Certificates of completion (API)',
   WEB: 'Web pages (server-rendered)',
   UI: 'Browser journeys in Chrome (with screenshots)',
 };
@@ -284,6 +286,12 @@ export const testCases = [
     level: 'API', type: 'Positive',
     steps: 'POST /auth/signup with a valid proof and details; GET /auth/me with the returned cookie; read the User row.',
     expected: '201 with name, email and initials; qademy_session cookie is HttpOnly, SameSite=Lax, 30 days; /auth/me returns the user; the row has the verified date, Terms date, country, marketing choice, an scrypt hash and one history entry.',
+  },
+  {
+    id: 'API-SUP-17', title: 'A new account gets one welcome email', requirements: ['FR-NOT-001', 'FR-ACC-001'],
+    level: 'API', type: 'Positive',
+    steps: 'Read the inbox of the account created in API-SUP-15; ask for a sign-up code for the same address again.',
+    expected: 'One "Welcome to Qademy" email, greeting the person by first name, with links to the courses and to My learning; asking again for that address sends the "already have an account" email and no second welcome.',
   },
   {
     id: 'API-SUP-16', title: 'A proof works only once', requirements: ['FR-ACC-003', 'NFR-003'],
@@ -681,6 +689,12 @@ export const testCases = [
     expected: 'UPI; "Visa credit card ending 1111" style for cards (only the last 4 digits, only when they are 4 digits); "Net banking (HDFC Bank)", or the bank code when the bank is not known; "Paytm wallet"; nothing when there is no method.',
   },
   {
+    id: 'UT-CRT-01', title: 'Certificate codes are unique and unambiguous, and any name can go on a certificate PDF', requirements: ['FR-CRT-001', 'FR-CRT-002'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Make 2,000 certificate codes; clean names with typographic marks, accents and another script for the PDF.',
+    expected: 'No repeats, every code like 7K3M-9P2X-WT4R without I, L, O or U; quotes and dashes become plain, accents stay, other scripts become ? instead of breaking the PDF.',
+  },
+  {
     id: 'API-PAY-01', title: 'Checkout needs a session and a paid, published course the learner does not have', requirements: ['FR-PAY-001'],
     level: 'API', type: 'Negative',
     steps: 'POST /payments/checkout without a session; for an unknown course; for a free course; with a malformed slug.',
@@ -826,10 +840,10 @@ export const testCases = [
     expected: 'Card types and at least three banks are offered; Cancel closes the checkout without buying; net banking pays and opens the course; Purchases shows "Net banking (HDFC Bank)".',
   },
   {
-    id: 'UI-14', title: 'The cart explains that buying several courses at once is coming, staff pages ask a guest to log in, and unbuilt pages show a holding page', requirements: ['FR-PAY-001'],
+    id: 'UI-14', title: 'The cart explains that buying several courses at once is coming, staff pages ask a guest to log in, and an unknown certificate is not found', requirements: ['FR-PAY-001', 'FR-CRT-002'],
     level: 'Browser', type: 'Positive',
-    steps: 'Click the cart in the header; as a guest open /instructor and /admin; open /certificates/QDM-TEST.',
-    expected: 'The cart says multi-course checkout is coming soon; /instructor and /admin send a guest to the log-in page and back afterwards; the certificate page loads with its heading and a "To build" note (FR-CRT is not built yet).',
+    steps: 'Click the cart in the header; as a guest open /instructor and /admin; open /certificates/ZZZZ-ZZZZ-ZZZZ.',
+    expected: 'The cart says multi-course checkout is coming soon; /instructor and /admin send a guest to the log-in page and back afterwards; a certificate code that does not exist shows the not-found page.',
   },
   {
     id: 'UI-15', title: 'The main pages fit a 360 px phone screen without sideways scrolling', requirements: ['NFR-013'],
@@ -1086,6 +1100,36 @@ export const testCases = [
     level: 'Web', type: 'Positive',
     steps: 'Open Admin, Admin › Courses, the review page and a review screen as the moderator; My courses, the course builder and its preview as the instructor; the home page and My learning as a learner.',
     expected: 'Each instructor and moderator screen has a Refresh button (which reloads the screen with the latest, saving the builder first); the learner\'s pages have none.',
+  },
+  {
+    id: 'API-CRT-01', title: 'Completing a course issues a certificate and emails it', requirements: ['FR-CRT-001', 'FR-NOT-001', 'FR-DSH-001'],
+    level: 'API', type: 'Positive',
+    steps: 'Enrol in a free two-page course; open the first page, then the second; read the certificates, My learning and the inbox.',
+    expected: 'No certificate at 50%; at 100% one certificate with a code like 7K3M-9P2X-WT4R, linked from My learning, and a "Your certificate for …" email with the code and the link to its page.',
+  },
+  {
+    id: 'API-CRT-02', title: 'Anyone can check a certificate by its code and download it as a PDF', requirements: ['FR-CRT-002', 'FR-CRT-001'],
+    level: 'API', type: 'Positive',
+    steps: 'As a guest, read the certificate by its code (and in lower case), try unknown and malformed codes, and download the PDF.',
+    expected: 'The learner, course, instructor and date; the code works in any case; unknown or malformed codes are 404; the PDF is a real PDF named after the code; an unknown code has no PDF.',
+  },
+  {
+    id: 'API-CRT-03', title: 'A course gives one certificate, courses completed earlier get theirs quietly, and each learner sees only their own', requirements: ['FR-CRT-001', 'FR-NOT-001'],
+    level: 'API', type: 'Negative',
+    steps: 'Open the completed course\'s pages again; remove the certificate and open My learning; read another learner\'s and a guest\'s certificates.',
+    expected: 'Still one certificate and one email; a completed course without a certificate gets a new one without an email; another learner has none; a guest gets 401.',
+  },
+  {
+    id: 'WEB-27', title: 'A certificate has a public page with a PDF download, linked from My learning', requirements: ['FR-CRT-002', 'FR-CRT-001', 'FR-DSH-001'],
+    level: 'Web', type: 'Positive',
+    steps: 'Open /certificates/<code> as a guest and download the PDF from the site; open an unknown and a malformed code; open My learning as the learner.',
+    expected: 'The page says the certificate is valid, with the learner, course and code, and a Download PDF link that serves the PDF; unknown codes are 404; My learning links to the certificate.',
+  },
+  {
+    id: 'UI-22', title: 'Quiz scores kept in the browser count: opening the course sends them, completes it and issues the certificate', requirements: ['FR-CRT-001', 'FR-LRN-007', 'FR-DSH-001'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Enrol a learner in Python Essentials 1 with every lesson done and its quizzes passed only in the browser; open My learning, then the course, then the course again; open it as another learner in the same browser.',
+    expected: 'My learning says how many quizzes and tests are left; opening the course sends each saved score once, completes the course, issues the certificate and emails it; the other learner gets none of those scores.',
   },
 ];
 

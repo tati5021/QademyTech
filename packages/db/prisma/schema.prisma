@@ -442,7 +442,7 @@ model Certificate {
   verifyCode   String     @unique // public verification URL (FR-CRT-002)
   pdfKey       String?
   issuedAt     DateTime   @default(now())
-  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id])
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
 }
 
 model Note {
