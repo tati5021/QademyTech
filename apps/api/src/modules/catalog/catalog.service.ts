@@ -127,7 +127,7 @@ export class CatalogService {
         outcomes: true,
         requirements: true,
         categoryId: true,
-        instructor: { select: { name: true, headline: true, bio: true } },
+        instructor: { select: { name: true, headline: true, bio: true, avatarUrl: true } },
         category: { select: { slug: true, name: true, parent: { select: { slug: true, name: true } } } },
         sections: {
           orderBy: { position: 'asc' },

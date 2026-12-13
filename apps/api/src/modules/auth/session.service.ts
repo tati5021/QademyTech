@@ -16,7 +16,7 @@ export interface HttpResponse {
   clearCookie(name: string, options: Record<string, unknown>): void;
 }
 
-function cookieOptions() {
+export function cookieOptions() {
   return {
     httpOnly: true, // not readable by page scripts
     sameSite: 'lax', // not sent on cross-site POSTs
@@ -45,13 +45,14 @@ export function readCookie(req: HttpRequest, name: string): string | undefined {
 }
 
 /** The fields of a User that make up a SessionUser (select these wherever a SessionUser is built). */
-export const SESSION_USER_FIELDS = { id: true, name: true, email: true, roles: true, adminRole: true } as const;
+export const SESSION_USER_FIELDS = { id: true, name: true, email: true, avatarUrl: true, roles: true, adminRole: true } as const;
 
-export const toSessionUser = (u: { id: string; name: string; email: string; roles: UserRole[]; adminRole: AdminRole | null }): SessionUser => ({
+export const toSessionUser = (u: { id: string; name: string; email: string; avatarUrl: string | null; roles: UserRole[]; adminRole: AdminRole | null }): SessionUser => ({
   id: u.id,
   name: u.name,
   email: u.email,
   initials: initialsOf(u.name, u.email),
+  avatarUrl: u.avatarUrl,
   canTeach: canTeach(u.roles),
   canReview: canReview(u.roles, u.adminRole),
 });

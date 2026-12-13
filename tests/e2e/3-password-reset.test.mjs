@@ -15,11 +15,11 @@ let resetMailsBefore;
 
 before(async () => {
   await assertStackUp();
-  reseed();
+  await reseed();
   resetMailsBefore = (await inbox(email, RESET_SUBJECT)).length;
 });
 after(async () => {
-  reseed();
+  await reseed();
   await cleanUp();
   await prisma.$disconnect();
 });

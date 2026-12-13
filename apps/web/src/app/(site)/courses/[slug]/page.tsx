@@ -175,13 +175,18 @@ export default async function CoursePage({ params }: { params: Params }) {
           <section id="instructor" aria-labelledby="instructor-h" className="scroll-mt-4">
             <h2 id="instructor-h" className="font-display text-h3">Instructor</h2>
             <div className="mt-3 flex gap-4">
-              <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-full bg-primary font-display text-h3 text-on-primary">
-                {course.instructorProfile.name.charAt(0)}
-              </span>
+              {course.instructorProfile.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- a small square photo already sized by the API
+                <img src={course.instructorProfile.avatarUrl} alt="" width={64} height={64} className="size-16 shrink-0 rounded-full object-cover" />
+              ) : (
+                <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-full bg-primary font-display text-h3 text-on-primary">
+                  {course.instructorProfile.name.charAt(0)}
+                </span>
+              )}
               <div>
                 <p className="font-display text-h4 text-primary">{course.instructorProfile.name}</p>
                 {course.instructorProfile.headline && <p className="text-body-sm text-text-secondary">{course.instructorProfile.headline}</p>}
-                {course.instructorProfile.bio && <p className="mt-2 max-w-3xl text-body">{course.instructorProfile.bio}</p>}
+                {course.instructorProfile.bio && <p className="mt-2 max-w-3xl whitespace-pre-line text-body">{course.instructorProfile.bio}</p>}
               </div>
             </div>
           </section>

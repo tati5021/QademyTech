@@ -186,6 +186,36 @@ Qademy`,
       ),
     };
   },
+  'account-deleted': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const signupUrl = String(d.signupUrl);
+    return {
+      subject: 'Your Qademy account has been deleted',
+      text: `Hi ${name},
+
+Your Qademy account has been deleted, as you asked. Your profile, sign-ins, course progress, quiz scores, certificates, notes and notifications have been removed, and you have been signed out everywhere.
+
+Records of your purchases are kept, without your name or email, because the law requires them for tax.
+
+You are welcome back at any time: you can create a new account with this email address.
+${signupUrl}
+
+If you did not delete your account, contact support straight away.
+
+Qademy`,
+      html: layout(
+        'Your account has been deleted',
+        [
+          `Hi ${escape(name)},`,
+          'Your Qademy account has been deleted, as you asked. Your profile, sign-ins, course progress, quiz scores, certificates, notes and notifications have been removed, and you have been signed out everywhere.',
+          'Records of your purchases are kept, without your name or email, because the law requires them for tax.',
+          'You are welcome back at any time: you can create a new account with this email address.',
+        ],
+        { label: 'Create a new account', url: signupUrl },
+        'If you did not delete your account, contact support straight away.',
+      ),
+    };
+  },
   'certificate-issued': (d) => {
     const name = String(d.name ?? '').split(' ')[0] || 'there';
     const course = String(d.courseTitle ?? 'your course');

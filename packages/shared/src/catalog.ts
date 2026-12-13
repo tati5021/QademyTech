@@ -61,7 +61,7 @@ export interface CourseDetail extends CourseSummary {
   description: string | null;
   outcomes: string[];
   requirements: string[];
-  instructorProfile: { name: string; headline: string | null; bio: string | null };
+  instructorProfile: { name: string; headline: string | null; bio: string | null; avatarUrl: string | null };
   /** Breadcrumb from the top category down. */
   categoryPath: { slug: string; name: string }[];
   sections: SectionOutline[];

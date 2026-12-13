@@ -295,15 +295,25 @@ export function AccountMenu({ user }: { user: SessionUser }) {
         aria-expanded={open}
         aria-controls={id}
         aria-label={`Account: ${user.name}`}
-        className="grid size-10 place-items-center rounded-full bg-text font-display text-label text-bg transition-opacity hover:opacity-85"
+        className="grid size-10 place-items-center overflow-hidden rounded-full bg-text font-display text-label text-bg transition-opacity hover:opacity-85"
       >
-        {user.initials}
+        {user.avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- a small square photo already sized by the API
+          <img src={user.avatarUrl} alt="" width={40} height={40} className="size-full object-cover" />
+        ) : (
+          user.initials
+        )}
       </Link>
       <Panel open={open} id={id} align="right">
         <div className="w-72 p-2">
           <div className="flex items-center gap-3 border-b border-border px-3 pt-2 pb-4">
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-text font-display text-h4 text-bg" aria-hidden="true">
-              {user.initials}
+            <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-text font-display text-h4 text-bg" aria-hidden="true">
+              {user.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- a small square photo already sized by the API
+                <img src={user.avatarUrl} alt="" width={48} height={48} className="size-full object-cover" />
+              ) : (
+                user.initials
+              )}
             </span>
             <span className="min-w-0">
               <span className="block truncate text-label text-text">{user.name}</span>
@@ -319,6 +329,9 @@ export function AccountMenu({ user }: { user: SessionUser }) {
             </Link>
             <Link href="/purchases" onClick={close} className={item}>
               Purchases
+            </Link>
+            <Link href="/account" onClick={close} className={item}>
+              Account
             </Link>
             {user.canTeach && (
               <Link href="/instructor" onClick={close} className={item}>

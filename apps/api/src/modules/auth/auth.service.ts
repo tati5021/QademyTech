@@ -7,7 +7,8 @@ const MAX_FAILURES = 5;
 const LOCK_MINUTES = 15;
 
 /**
- * Email + password log-in (FR-ACC-002). Wrong email and wrong password get the same reply, and take about the same
+ * Email + password log-in (FR-ACC-001; log-in with Google, LinkedIn or GitHub is FR-ACC-002, in OAuthService).
+ * Wrong email and wrong password get the same reply, and take about the same
  * time, so log-in can't be used to find out who is registered. After 5 failures for an email within 15 minutes,
  * further tries for it are refused until the window passes.
  * TODO: keep the failure counts in Redis once the API runs on more than one process.
@@ -34,7 +35,7 @@ export class AuthService {
       throw new UnauthorizedException({ code: AuthErrorCode.INVALID_CREDENTIALS, message: 'The email or password is incorrect.' });
     }
     this.failures.delete(email);
-    return { id: user.id, name: user.name, email: user.email, roles: user.roles, adminRole: user.adminRole };
+    return { id: user.id, name: user.name, email: user.email, avatarUrl: user.avatarUrl, roles: user.roles, adminRole: user.adminRole };
   }
 
   private assertNotLocked(email: string) {

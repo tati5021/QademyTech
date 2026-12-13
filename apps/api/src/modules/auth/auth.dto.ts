@@ -51,3 +51,23 @@ export class SignupDto {
   @Equals(true, { message: 'Agree to the Terms of Use to create your account.' })
   termsAccepted!: boolean;
 }
+
+/** Finish creating an account after signing in with Google, LinkedIn or GitHub (FR-ACC-002). */
+export class SocialSignupDto {
+  @IsString()
+  @Length(1, 60)
+  firstName!: string;
+
+  @IsString()
+  @Length(1, 60)
+  lastName!: string;
+
+  @Matches(/^[A-Z]{2}$/, { message: 'Choose your country or region.' })
+  country!: string;
+
+  @IsBoolean()
+  marketingOptIn!: boolean;
+
+  @Equals(true, { message: 'Agree to the Terms of Use to create your account.' })
+  termsAccepted!: boolean;
+}

@@ -8,7 +8,7 @@ let account; // a throwaway account for the wrong-password checks, so the seeded
 
 before(async () => {
   await assertStackUp();
-  reseed();
+  await reseed();
   account = await createAccount('login');
 });
 after(async () => {

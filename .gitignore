@@ -26,3 +26,6 @@ Thumbs.db
 
 # Office lock files
 ~$*
+
+# Files people upload in development (profile photos)
+apps/api/uploads/

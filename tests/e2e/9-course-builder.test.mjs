@@ -63,7 +63,7 @@ async function removeTestData() {
 
 before(async () => {
   await assertStackUp();
-  reseed(); // the test learner, instructor and moderator
+  await reseed(); // the test learner, instructor and moderator
   await removeTestData();
   for (const [who, email, password] of [
     ['teacher', TEST_INSTRUCTOR.email, TEST_INSTRUCTOR.password],

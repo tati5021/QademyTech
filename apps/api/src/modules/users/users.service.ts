@@ -1,8 +1,306 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import sharp from 'sharp';
+import { prisma, verifyPassword, type AdminRole, type UserRole } from '@qademy/db';
+import {
+  AccountErrorCode,
+  cleanLine,
+  cleanText,
+  normalizeInterests,
+  PROFILE_LIMITS,
+  profileErrors,
+  type AccountSummary,
+  type OAuthProviderId,
+  type Profile,
+  type ProfileUpdate,
+  type SessionUser,
+} from '@qademy/shared';
+import { removeMedia, saveMedia } from '../media/media-store';
+import { NotificationsService } from '../notifications/notifications.service';
+
+const appUrl = () => (process.env.APP_URL ?? process.env.CORS_ORIGIN ?? 'http://localhost:3000').replace(/\/$/, '');
+const iso = (d: Date | null | undefined) => d?.toISOString() ?? null;
 
 /**
- * Profiles, preferences, data export and account deletion.
- * Requirements: FR-ACC-005, FR-ACC-007, FR-ACC-008 (see docs/ and the FRD).
+ * Profile (FR-ACC-005), your data and deleting your account (FR-ACC-008).
+ *
+ * Export: everything Qademy keeps about the person, as JSON. Never password hashes, token hashes or 2FA secrets.
+ *
+ * Delete: after the person confirms (password, or their email if they have no password), their personal data is
+ * removed: sessions, linked sign-ins, password history and reset links, learning (enrolments, page progress, quiz
+ * attempts, certificates, notes), wishlist, notifications, reviews and answers, reports, and their instructor profile.
+ * The account record stays as an anonymous "Deleted user" (with deletedAt), because orders must be kept for tax
+ * records and the audit log keeps who did what; it can no longer sign in, and the email is free to sign up again.
+ * Questions they asked stay, anonymised, because other people's answers belong to them.
+ * Instructors with courses or drafts, and staff, cannot delete their account here.
  */
+const profileOf = (u: { name: string; headline: string | null; bio: string | null; avatarUrl: string | null; interests: string[] }): Profile => ({
+  name: u.name,
+  headline: u.headline,
+  bio: u.bio,
+  avatarUrl: u.avatarUrl,
+  interests: u.interests,
+});
+
 @Injectable()
-export class UsersService {}
+export class UsersService {
+  private readonly logger = new Logger(UsersService.name);
+
+  constructor(private readonly notifications: NotificationsService) {}
+
+  async summary(me: SessionUser): Promise<AccountSummary> {
+    const user = await this.load(me.id);
+    return {
+      name: user.name,
+      email: user.email,
+      createdAt: user.createdAt.toISOString(),
+      hasPassword: !!user.passwordHash,
+      providers: user.accounts.map((a) => a.provider.toLowerCase() as OAuthProviderId),
+      deleteBlockedReason: await this.blockedReason(user),
+      profile: profileOf(user),
+      interestSuggestions: (await prisma.category.findMany({ orderBy: { name: 'asc' }, select: { name: true } })).map((c) => c.name),
+    };
+  }
+
+  /** Save name, headline, bio and interests (FR-ACC-005). Empty headline or bio clears it. */
+  async updateProfile(me: SessionUser, update: ProfileUpdate): Promise<Profile> {
+    await this.load(me.id);
+    const errors = profileErrors(update);
+    if (Object.keys(errors).length) {
+      throw new BadRequestException({ code: 'PROFILE_INVALID', message: Object.values(errors)[0], fields: errors });
+    }
+    const user = await prisma.user.update({
+      where: { id: me.id },
+      data: {
+        name: cleanLine(update.name),
+        headline: cleanLine(update.headline) || null,
+        bio: cleanText(update.bio) || null,
+        interests: normalizeInterests(update.interests),
+      },
+    });
+    return profileOf(user);
+  }
+
+  /**
+   * Set the profile photo (FR-ACC-005). The file must really be a JPEG, PNG or WebP image (its contents are read, not
+   * its name or type). It is turned upright, cropped square around what matters, resized to 400 px and saved as WebP,
+   * which also drops its metadata (camera, place). The old photo is removed.
+   */
+  async setPhoto(me: SessionUser, file: { buffer: Buffer; size: number } | undefined): Promise<Profile> {
+    const user = await this.load(me.id);
+    if (!file?.size) throw new BadRequestException({ code: 'PHOTO_MISSING', message: 'Choose a photo to upload.' });
+    if (file.size > PROFILE_LIMITS.photoBytes) throw new BadRequestException({ code: 'PHOTO_TOO_LARGE', message: 'Choose a photo of at most 5 MB.' });
+    const notImage = new BadRequestException({ code: 'PHOTO_NOT_IMAGE', message: 'Choose a JPEG, PNG or WebP image.' });
+    let webp: Buffer;
+    try {
+      const meta = await sharp(file.buffer, { limitInputPixels: 50_000_000 }).metadata();
+      if (!['jpeg', 'png', 'webp'].includes(meta.format ?? '')) throw notImage;
+      const side = PROFILE_LIMITS.photoPixels;
+      webp = await sharp(file.buffer, { limitInputPixels: 50_000_000 }).rotate().resize(side, side, { fit: 'cover', position: 'attention' }).webp({ quality: 82 }).toBuffer();
+    } catch (e) {
+      if (e === notImage) throw e;
+      throw notImage;
+    }
+    const avatarUrl = await saveMedia('avatars', user.id, webp);
+    const updated = await prisma.user.update({ where: { id: user.id }, data: { avatarUrl } });
+    await removeMedia(user.avatarUrl).catch(() => undefined);
+    return profileOf(updated);
+  }
+
+  async removePhoto(me: SessionUser): Promise<Profile> {
+    const user = await this.load(me.id);
+    const updated = await prisma.user.update({ where: { id: user.id }, data: { avatarUrl: null } });
+    await removeMedia(user.avatarUrl).catch(() => undefined);
+    return profileOf(updated);
+  }
+
+  /** Everything Qademy keeps about the person (FR-ACC-008). */
+  async export(me: SessionUser) {
+    const id = me.id;
+    const [user, sessions, enrollments, progress, attempts, orders, notes, wishlist, notifications, reviews, questions, answers, drafts, taught] =
+      await Promise.all([
+        this.load(id),
+        prisma.session.findMany({ where: { userId: id }, orderBy: { createdAt: 'desc' }, select: { createdAt: true, expiresAt: true, userAgent: true, ipAddress: true } }),
+        prisma.enrollment.findMany({
+          where: { userId: id },
+          orderBy: { createdAt: 'asc' },
+          select: { createdAt: true, progressPct: true, completedAt: true, archivedAt: true, course: { select: { slug: true, title: true } }, certificate: { select: { verifyCode: true, issuedAt: true } } },
+        }),
+        prisma.lectureProgress.findMany({
+          where: { userId: id },
+          orderBy: { updatedAt: 'asc' },
+          select: { completedAt: true, positionSeconds: true, updatedAt: true, lecture: { select: { title: true, section: { select: { course: { select: { slug: true } } } } } } },
+        }),
+        prisma.quizAttempt.findMany({
+          where: { userId: id },
+          orderBy: { createdAt: 'asc' },
+          select: { scorePct: true, createdAt: true, quiz: { select: { lecture: { select: { title: true, section: { select: { course: { select: { slug: true } } } } } } } } },
+        }),
+        prisma.order.findMany({
+          where: { userId: id },
+          orderBy: { createdAt: 'asc' },
+          select: {
+            invoiceNumber: true,
+            status: true,
+            createdAt: true,
+            paidAt: true,
+            totalMinor: true,
+            taxMinor: true,
+            currency: true,
+            paymentDetail: true,
+            items: { select: { priceMinor: true, course: { select: { slug: true, title: true } } } },
+          },
+        }),
+        prisma.note.findMany({ where: { userId: id }, select: { body: true, timestampSeconds: true, createdAt: true, lecture: { select: { title: true } } } }),
+        prisma.wishlistItem.findMany({ where: { userId: id }, select: { createdAt: true, course: { select: { slug: true, title: true } } } }),
+        prisma.notification.findMany({ where: { userId: id }, orderBy: { createdAt: 'asc' }, select: { type: true, title: true, body: true, link: true, readAt: true, createdAt: true } }),
+        prisma.review.findMany({ where: { userId: id }, select: { rating: true, body: true, createdAt: true, course: { select: { slug: true } } } }),
+        prisma.question.findMany({ where: { userId: id }, select: { title: true, body: true, createdAt: true } }),
+        prisma.answer.findMany({ where: { userId: id }, select: { body: true, createdAt: true } }),
+        prisma.courseDraft.findMany({ where: { authorId: id }, select: { title: true, slug: true, status: true, createdAt: true, updatedAt: true } }),
+        prisma.course.findMany({ where: { instructorId: id }, select: { title: true, slug: true, status: true, publishedAt: true } }),
+      ]);
+    const courseOf = (l: { section: { course: { slug: string } } }) => l.section.course.slug;
+    return {
+      about:
+        'All the personal data Qademy keeps about you, as of exportedAt. Passwords are stored only as one-way hashes and are not included; neither are sign-in tokens.',
+      exportedAt: new Date().toISOString(),
+      account: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        headline: user.headline,
+        bio: user.bio,
+        avatarUrl: user.avatarUrl,
+        interests: user.interests,
+        country: user.country,
+        locale: user.locale,
+        timeZone: user.timeZone,
+        roles: user.roles,
+        marketingEmails: user.marketingOptIn,
+        emailVerifiedAt: iso(user.emailVerifiedAt),
+        termsAcceptedAt: iso(user.termsAcceptedAt),
+        createdAt: iso(user.createdAt),
+        signIn: { password: !!user.passwordHash, providers: user.accounts.map((a) => a.provider.toLowerCase()) },
+      },
+      sessions: sessions.map((s) => ({ startedAt: iso(s.createdAt), expiresAt: iso(s.expiresAt), browser: s.userAgent, ipAddress: s.ipAddress })),
+      learning: {
+        courses: enrollments.map((e) => ({
+          course: e.course.slug,
+          title: e.course.title,
+          enrolledAt: iso(e.createdAt),
+          progressPct: Math.round(e.progressPct),
+          completedAt: iso(e.completedAt),
+          archivedAt: iso(e.archivedAt),
+          certificate: e.certificate ? { code: e.certificate.verifyCode, issuedAt: iso(e.certificate.issuedAt), url: `${appUrl()}/certificates/${e.certificate.verifyCode}` } : null,
+        })),
+        pages: progress.map((p) => ({ course: courseOf(p.lecture), page: p.lecture.title, completedAt: iso(p.completedAt), lastOpenedAt: iso(p.updatedAt) })),
+        quizAttempts: attempts.map((a) => ({ course: courseOf(a.quiz.lecture), quiz: a.quiz.lecture.title, scorePct: a.scorePct, at: iso(a.createdAt) })),
+        notes: notes.map((n) => ({ page: n.lecture.title, atSecond: n.timestampSeconds, note: n.body, createdAt: iso(n.createdAt) })),
+      },
+      purchases: orders.map((o) => ({
+        receipt: o.invoiceNumber,
+        status: o.status,
+        createdAt: iso(o.createdAt),
+        paidAt: iso(o.paidAt),
+        total: o.totalMinor / 100,
+        tax: o.taxMinor / 100,
+        currency: o.currency,
+        paidWith: o.paymentDetail,
+        courses: o.items.map((i) => ({ course: i.course.slug, title: i.course.title, price: i.priceMinor / 100 })),
+      })),
+      wishlist: wishlist.map((w) => ({ course: w.course.slug, title: w.course.title, addedAt: iso(w.createdAt) })),
+      notifications: notifications.map((n) => ({ type: n.type, title: n.title, body: n.body, link: n.link, readAt: iso(n.readAt), createdAt: iso(n.createdAt) })),
+      community: {
+        reviews: reviews.map((r) => ({ course: r.course.slug, rating: r.rating, review: r.body, createdAt: iso(r.createdAt) })),
+        questions: questions.map((q) => ({ title: q.title, question: q.body, createdAt: iso(q.createdAt) })),
+        answers: answers.map((a) => ({ answer: a.body, createdAt: iso(a.createdAt) })),
+      },
+      teaching: {
+        courses: taught.map((c) => ({ course: c.slug, title: c.title, status: c.status, publishedAt: iso(c.publishedAt) })),
+        drafts: drafts.map((d) => ({ title: d.title, address: d.slug, status: d.status, createdAt: iso(d.createdAt), updatedAt: iso(d.updatedAt) })),
+      },
+    };
+  }
+
+  /** Delete the account (FR-ACC-008), then email the address it had. */
+  async delete(me: SessionUser, confirm: { password?: string; confirmEmail?: string }): Promise<void> {
+    const user = await this.load(me.id);
+    const blocked = await this.blockedReason(user);
+    if (blocked) throw new ConflictException({ code: AccountErrorCode.DELETE_BLOCKED, message: blocked });
+    if (user.passwordHash) {
+      if (!confirm.password) throw new BadRequestException({ code: AccountErrorCode.PASSWORD_INCORRECT, message: 'Enter your password to delete your account.' });
+      if (!(await verifyPassword(confirm.password, user.passwordHash))) {
+        throw new UnauthorizedException({ code: AccountErrorCode.PASSWORD_INCORRECT, message: 'That password is not right.' });
+      }
+    } else if ((confirm.confirmEmail ?? '').trim().toLowerCase() !== user.email.toLowerCase()) {
+      throw new BadRequestException({ code: AccountErrorCode.EMAIL_MISMATCH, message: 'Type your email address exactly as shown to confirm.' });
+    }
+
+    const id = user.id;
+    const enrolled = await prisma.enrollment.findMany({ where: { userId: id }, select: { courseId: true } });
+    const orders = await prisma.order.count({ where: { userId: id } });
+    const now = new Date();
+    await prisma.$transaction([
+      prisma.session.deleteMany({ where: { userId: id } }),
+      prisma.oAuthAccount.deleteMany({ where: { userId: id } }),
+      prisma.passwordResetToken.deleteMany({ where: { userId: id } }),
+      prisma.passwordHistory.deleteMany({ where: { userId: id } }),
+      prisma.emailVerification.deleteMany({ where: { email: user.email.toLowerCase() } }),
+      prisma.note.deleteMany({ where: { userId: id } }),
+      prisma.wishlistItem.deleteMany({ where: { userId: id } }),
+      prisma.notification.deleteMany({ where: { userId: id } }),
+      prisma.quizAttempt.deleteMany({ where: { userId: id } }),
+      prisma.lectureProgress.deleteMany({ where: { userId: id } }),
+      prisma.enrollment.deleteMany({ where: { userId: id } }), // and their certificates (cascade)
+      ...enrolled.map((e) => prisma.course.update({ where: { id: e.courseId }, data: { enrollmentCount: { decrement: 1 } } })),
+      prisma.answer.deleteMany({ where: { userId: id } }),
+      prisma.review.deleteMany({ where: { userId: id } }),
+      prisma.report.deleteMany({ where: { reporterId: id } }),
+      prisma.instructorProfile.deleteMany({ where: { userId: id } }),
+      prisma.user.update({
+        where: { id },
+        data: {
+          email: `deleted-${id}@deleted.qademy.invalid`,
+          name: 'Deleted user',
+          passwordHash: null,
+          headline: null,
+          bio: null,
+          avatarUrl: null,
+          interests: [],
+          country: null,
+          marketingOptIn: false,
+          twoFactorSecret: null,
+          emailVerifiedAt: null,
+          deletedAt: now,
+        },
+      }),
+      prisma.auditLog.create({
+        data: { actorId: id, action: 'account.delete', targetType: 'user', targetId: id, after: { deletedAt: now.toISOString(), ordersKept: orders, coursesLeft: enrolled.length } },
+      }),
+    ]);
+    await removeMedia(user.avatarUrl).catch(() => undefined);
+    this.logger.log(`Account ${id} deleted by its owner`);
+    // Sent to the address the account had, as a record for the person. A failure to queue it is logged, not shown.
+    await this.notifications
+      .sendEmail({ to: user.email, template: 'account-deleted', data: { name: user.name, signupUrl: `${appUrl()}/signup` } })
+      .catch((e: unknown) => this.logger.warn(`Deletion email for ${id} was not queued: ${(e as Error).message}`));
+  }
+
+  private async load(id: string) {
+    const user = await prisma.user.findFirst({ where: { id, deletedAt: null }, include: { accounts: { select: { provider: true } } } });
+    if (!user) throw new NotFoundException({ code: 'ACCOUNT_NOT_FOUND', message: 'This account no longer exists.' });
+    return user;
+  }
+
+  /** Staff (any admin role), and instructors with courses or drafts, cannot delete their own account here. */
+  private async blockedReason(user: { id: string; roles: UserRole[]; adminRole: AdminRole | null }) {
+    if (user.roles.includes('ADMIN') || user.adminRole) {
+      return 'Staff accounts are closed by an administrator. Ask a super admin to close yours.';
+    }
+    const [courses, drafts] = await Promise.all([prisma.course.count({ where: { instructorId: user.id } }), prisma.courseDraft.count({ where: { authorId: user.id } })]);
+    if (courses || drafts) {
+      return 'You have courses in the course builder or on Qademy. Contact support to hand them over or remove them before deleting your account.';
+    }
+    return null;
+  }
+}

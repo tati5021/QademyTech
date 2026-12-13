@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
-import { AuthErrorCode } from '@qademy/shared';
+import { AuthErrorCode, type OAuthProviderInfo } from '@qademy/shared';
 import { ApiError, apiPost } from '@/lib/api';
 import { afterAuthDestination } from '@/lib/next-path';
 import { ArrowRightIcon, EyeIcon, EyeOffIcon } from '../icons';
@@ -12,7 +12,8 @@ import { ErrorText, inputBase, OrDivider, SocialButtons, StatusNote, textLink } 
  * Two-step log-in: choose how to sign in and enter an email (or a company domain for business SSO),
  * then enter the password. "Remember my email" keeps the address on this device.
  * On success the API sets the session cookie and the page reloads at `?next=` (a same-site path) or My learning.
- * TODO(FR-ACC-002): Qademy Business SSO and Google/GitHub sign-in need provider apps registered first.
+ * Below the form, log in with Google, LinkedIn or GitHub (FR-ACC-002).
+ * TODO: Qademy Business SSO needs its identity provider set up first.
  */
 
 type Method = 'email' | 'sso';
@@ -25,7 +26,7 @@ const fullButton =
 
 const destination = afterAuthDestination;
 
-export function LoginForm() {
+export function LoginForm({ providers, next }: { providers: OAuthProviderInfo[]; next: string | null }) {
   const uid = useId();
   const [method, setMethod] = useState<Method>('email');
   const [identifier, setIdentifier] = useState('');
@@ -249,8 +250,8 @@ export function LoginForm() {
         {status && <StatusNote>{status}</StatusNote>}
       </form>
 
-      <OrDivider label="Or" />
-      <SocialButtons verb="Continue with" onChoose={(name) => setStatus(`Log in with ${name} will be available soon.`)} />
+      {providers.length > 0 && <OrDivider label="Or" />}
+      <SocialButtons verb="Continue with" providers={providers} next={next} from="login" />
     </div>
   );
 }
