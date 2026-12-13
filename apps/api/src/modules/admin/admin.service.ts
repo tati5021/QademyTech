@@ -37,6 +37,8 @@ const EVENT_LABEL: Record<string, string> = {
   'user.update': 'Edited',
   'user.delete': 'Deleted by an admin',
   'account.delete': 'Deleted by its owner',
+  'instructor.apply': 'Became an instructor',
+  'instructor.payout': 'Changed payout details',
 };
 
 /** "Learner", "Instructor", "Super admin"...: the roles as people say them. */
@@ -141,6 +143,7 @@ export class AdminService {
         country: true,
         accounts: { select: { provider: true } },
         coursesTaught: { orderBy: { title: 'asc' }, select: { slug: true, title: true, status: true } },
+        instructorProfile: { select: { termsVersion: true, termsAcceptedAt: true, payoutLabel: true, payoutUpdatedAt: true, verifiedAt: true } },
         _count: { select: { enrollments: true, orders: true, courseDrafts: { where: { status: { not: 'APPROVED' } } } } },
       },
     });
@@ -156,7 +159,7 @@ export class AdminService {
     const history: AdminUserEvent[] = events.map((e) => ({
       action: e.action,
       label: EVENT_LABEL[e.action] ?? e.action,
-      by: e.actorId === id ? (e.action === 'account.delete' ? 'Themselves' : u.name) : e.actor.name,
+      by: e.actorId === id ? (e.action.startsWith('account.') || e.action.startsWith('instructor.') ? 'Themselves' : u.name) : e.actor.name,
       reason: typeof (e.after as { reason?: unknown } | null)?.reason === 'string' ? (e.after as { reason: string }).reason : null,
       at: e.createdAt.toISOString(),
     }));
@@ -180,6 +183,13 @@ export class AdminService {
       paid: paid.map((p) => ({ currency: p.currency, totalMinor: p._sum.totalMinor ?? 0 })),
       coursesTaught: u.coursesTaught,
       drafts: u._count.courseDrafts,
+      teaching: u.instructorProfile && {
+        termsVersion: u.instructorProfile.termsVersion,
+        termsAcceptedAt: u.instructorProfile.termsAcceptedAt.toISOString(),
+        payoutLabel: u.instructorProfile.payoutLabel,
+        payoutUpdatedAt: iso(u.instructorProfile.payoutUpdatedAt),
+        verifiedAt: iso(u.instructorProfile.verifiedAt),
+      },
       suspendReason: status === 'suspended' ? (history.find((h) => h.action === 'user.suspend')?.reason ?? null) : null,
       history,
       can: {

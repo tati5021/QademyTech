@@ -36,7 +36,7 @@ export class AuditService {
   private where(q: AuditQuery): Prisma.AuditLogWhereInput {
     const and: Prisma.AuditLogWhereInput[] = [];
     const action = (q.action ?? '').trim();
-    if (action === 'course' || action === 'user') and.push(action === 'user' ? { OR: [{ action: { startsWith: 'user.' } }, { action: { startsWith: 'account.' } }] } : { action: { startsWith: 'course.' } });
+    if (action === 'course' || action === 'user') and.push(action === 'user' ? { OR: [{ action: { startsWith: 'user.' } }, { action: { startsWith: 'account.' } }, { action: { startsWith: 'instructor.' } }] } : { action: { startsWith: 'course.' } });
     else if (action) and.push({ action });
     const actor = (q.actor ?? '').trim().slice(0, 100);
     if (actor) and.push({ actor: { OR: [{ name: { contains: actor, mode: 'insensitive' } }, { email: { contains: actor, mode: 'insensitive' } }, { id: actor }] } });

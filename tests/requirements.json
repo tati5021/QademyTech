@@ -422,8 +422,8 @@
       "text": "Any verified user can apply to become an instructor by accepting the instructor terms and adding payout details.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Teach on Qademy (/instructor) offers Apply to teach (/instructor/apply) to any learner whose email address is verified: they accept the Instructor Terms (/instructor/terms, versioned) and give payout details, an Indian bank account (name, account number typed twice, IFSC) or a UPI ID, and become an instructor at once (courses are still reviewed before they are published, and identity and tax details are checked before the first payout, FR-ADM-009). The details go to the payout provider (RazorpayX with PAYOUTS_PROVIDER=razorpayx; a local sandbox in development); Qademy keeps only its token and a masked label such as \"Bank account ••••6543 (HDFC0001234)\". Instructors see and change them at /instructor/payout; an instructor made by an admin is asked to accept the terms and add them. Each step is emailed and written to the audit log; support sees the terms version and masked details in Admin › Users, and the data download includes them masked. RazorpayX is not yet tried with real keys (F-22); payouts outside India are not supported (F-23)."
     },
     {
       "id": "FR-INS-002",

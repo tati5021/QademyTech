@@ -1,0 +1,32 @@
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { PayoutPanel } from '@/components/instructor/payout-form';
+import { getSessionUser } from '@/lib/session';
+import { getInstructorStatus } from '@/lib/studio';
+
+export const metadata = { title: 'Payout details' };
+
+/** An instructor's payout details (FR-INS-001): where payouts go (masked), and changing them. */
+export default async function PayoutPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+  const user = await getSessionUser();
+  if (!user) redirect('/login?next=/instructor/payout');
+  const status = await getInstructorStatus();
+  if (status && !status.instructor) redirect('/instructor/apply');
+  const { saved } = await searchParams;
+
+  return (
+    <section className="mx-auto max-w-3xl px-4 py-8 md:px-6 md:py-12">
+      <Link href="/instructor" className="text-body-sm text-primary hover:underline">
+        ← My courses
+      </Link>
+      <h1 className="mt-2 font-display text-h1">Payout details</h1>
+      <p className="mt-2 text-body text-text-secondary">Where Qademy sends your earnings each month. Only the last digits are shown; the full details are kept by our payment partner.</p>
+      {saved && (
+        <p role="status" className="mt-6 rounded-lg bg-success-50 px-4 py-3 text-body-sm text-success-600">
+          Saved. We emailed you about the change.
+        </p>
+      )}
+      <div className="mt-6">{status === null ? <p className="text-body text-text-secondary">We couldn’t load your payout details just now. Please try again in a moment.</p> : <PayoutPanel key={status.profile?.payoutUpdatedAt ?? 'none'} status={status} />}</div>
+    </section>
+  );
+}

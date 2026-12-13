@@ -99,6 +99,11 @@ enum RefundStatus {
   PROCESSED
 }
 
+enum PayoutMethod {
+  BANK
+  UPI
+}
+
 enum PayoutStatus {
   PENDING
   ON_HOLD
@@ -231,9 +236,18 @@ model InstructorProfile {
   userId           String    @unique
   verifiedAt       DateTime? // FR-ADM-009
   payoutAccountRef String? // token from the payment provider, never raw bank data
+  /// FR-INS-001: how payouts are made, and what the site shows for them (masked; never the full account number).
+  payoutMethod     PayoutMethod?
+  payoutLabel      String?
+  /// The name on the bank account (bank payouts only).
+  payoutHolder     String?
+  payoutUpdatedAt  DateTime?
   taxId            String?
   revenueSharePct  Int       @default(50)
   termsAcceptedAt  DateTime
+  /// The INSTRUCTOR_TERMS_VERSION accepted (null for profiles made before versions were kept).
+  termsVersion     String?
+  createdAt        DateTime  @default(now())
   user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   payouts          Payout[]
 }

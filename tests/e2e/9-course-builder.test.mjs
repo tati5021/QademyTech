@@ -475,7 +475,8 @@ tc('WEB-19', async () => {
   const learner = await page('/instructor', { session: s.learner });
   assert.equal(learner.status, 200);
   assert.match(learner.html, /Teach on Qademy/);
-  assert.match(learner.html, /not an instructor account yet/);
+  assert.match(learner.main, /Become an instructor/);
+  assert.match(learner.main, /href="\/instructor\/apply"/, 'offers Apply to teach');
   assert.doesNotMatch(learner.main, /TB Builder: SQL Basics/);
 });
 

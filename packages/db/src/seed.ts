@@ -49,6 +49,15 @@ async function main() {
     await prisma.user.upsert({ where: { email: who.email }, update: data, create: { email: who.email, ...data } });
     console.log(`Seeded ${who.email} (${roles.join(', ')}${adminRole ? `, ${adminRole}` : ''}).`);
   }
+
+  // The test instructor has accepted the Instructor Terms and given payout details (FR-INS-001): a made-up UPI ID,
+  // kept as the local sandbox provider would keep it (a token and a masked label).
+  const instructor = await prisma.user.findUniqueOrThrow({ where: { email: TEST_INSTRUCTOR.email }, select: { id: true } });
+  const payout = { payoutAccountRef: 'sandbox:fa_seededinstructor', payoutMethod: 'UPI', payoutLabel: 'UPI ID te•••@okhdfcbank', payoutHolder: null, payoutUpdatedAt: new Date() } as const;
+  // The version is INSTRUCTOR_TERMS_VERSION in @qademy/shared (which this package does not depend on); keep them the same.
+  const terms = { termsAcceptedAt: new Date(), termsVersion: '2026-12-13' };
+  await prisma.instructorProfile.upsert({ where: { userId: instructor.id }, update: { ...payout, ...terms }, create: { userId: instructor.id, ...payout, ...terms } });
+  console.log(`Seeded ${TEST_INSTRUCTOR.email}'s Instructor Terms and payout details.`);
 }
 
 main()

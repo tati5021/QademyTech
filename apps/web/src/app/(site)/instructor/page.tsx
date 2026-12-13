@@ -5,7 +5,7 @@ import type { DraftSummary, TaughtCourse } from '@qademy/shared';
 import { formatDate, StatusBadge } from '@/components/builder/ui';
 import { CollapsibleGroup, GroupsNav } from '@/components/collapsible-groups';
 import { getSessionUser } from '@/lib/session';
-import { getMyDrafts, getTaughtCourses } from '@/lib/studio';
+import { getInstructorStatus, getMyDrafts, getTaughtCourses } from '@/lib/studio';
 
 export const metadata = { title: 'Instructor dashboard' };
 
@@ -14,7 +14,7 @@ export const metadata = { title: 'Instructor dashboard' };
  * courses the moderator sent back (waiting for this instructor), and published courses. Each group opens and closes.
  * A course is built in the course builder and submitted whole; a moderator publishes it into its category.
  */
-export default async function InstructorPage() {
+export default async function InstructorPage({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const user = await getSessionUser();
   if (!user) redirect('/login?next=/instructor');
 
@@ -26,12 +26,29 @@ export default async function InstructorPage() {
           Instructors build courses in Qademy’s course builder: reading pages, code pages with a live editor, labs and quizzes. Every course is
           reviewed before it is published.
         </p>
-        <p className="mt-4 max-w-2xl text-body text-text-secondary">Your account is not an instructor account yet. Ask the Qademy team to make it one.</p>
+        <div className="mt-8 max-w-2xl rounded-xl border border-border bg-bg-subtle p-6">
+          <h2 className="font-display text-h4">Become an instructor</h2>
+          <ol className="mt-3 list-decimal space-y-1 pl-5 text-body text-text-secondary">
+            <li>Accept the Instructor Terms.</li>
+            <li>Tell us where to send your earnings: an Indian bank account or a UPI ID.</li>
+            <li>Start building your first course straight away.</li>
+          </ol>
+          <div className="mt-5 flex flex-wrap items-center gap-4">
+            <Link href="/instructor/apply" className="inline-flex h-10 items-center rounded-md bg-primary px-4 text-body-sm font-semibold text-on-primary hover:bg-primary-hover">
+              Apply to teach
+            </Link>
+            <Link href="/instructor/terms" className="text-body-sm text-primary hover:underline">
+              Read the Instructor Terms
+            </Link>
+          </div>
+        </div>
       </section>
     );
   }
 
-  const [drafts, taught] = await Promise.all([getMyDrafts(), getTaughtCourses()]);
+  const [drafts, taught, status, { welcome }] = await Promise.all([getMyDrafts(), getTaughtCourses(), getInstructorStatus(), searchParams]);
+  // Instructors made by an admin, or whose terms changed, are asked for the terms and payout details.
+  const payoutMissing = status !== null && (!status.profile?.payoutLabel || !status.profile.termsCurrent);
   const all = drafts ?? [];
   // Sent back: still REJECTED, or already being changed again (a draft that keeps the moderator's note).
   const sentBack = (d: DraftSummary) => d.status === 'REJECTED' || (d.status === 'DRAFT' && !!d.reviewNote && !!d.reviewedAt);
@@ -63,11 +80,28 @@ export default async function InstructorPage() {
         <div>
           <h1 className="font-display text-h1">My courses</h1>
           <p className="mt-2 text-body-lg text-text-secondary">Build a course, preview it in the player, and submit it for review when it is ready.</p>
+          <Link href="/instructor/payout" className="mt-2 inline-block text-body-sm text-primary hover:underline">
+            Payout details
+          </Link>
         </div>
         <div className="md:w-[28rem]">
           <NewCourseForm />
         </div>
       </div>
+
+      {welcome && (
+        <p role="status" className="mt-6 rounded-lg bg-success-50 px-4 py-3 text-body-sm text-success-600">
+          Welcome to teaching on Qademy. Give your first course a title to open the course builder.
+        </p>
+      )}
+      {payoutMissing && (
+        <div role="status" className="mt-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-body-sm text-amber-900">
+          {status?.profile?.payoutLabel ? 'The Instructor Terms have changed.' : 'Accept the Instructor Terms and add your payout details, so Qademy can pay you.'}{' '}
+          <Link href="/instructor/payout" className="font-semibold underline">
+            {status?.profile?.payoutLabel ? 'Read and accept them' : 'Add payout details'}
+          </Link>
+        </div>
+      )}
 
       {drafts === null ? (
         <p className="mt-8 text-body text-text-secondary">We couldn’t load your courses just now. Please try again in a moment.</p>

@@ -54,7 +54,7 @@ export function UserAccount({ initial }: { initial: AdminUserDetail }) {
         <Fact term="Paid in all">{u.paid.length ? u.paid.map((p) => money(p.totalMinor, p.currency)).join(', ') : '—'}</Fact>
       </dl>
 
-      {(u.coursesTaught.length > 0 || u.drafts > 0) && (
+      {(u.coursesTaught.length > 0 || u.drafts > 0 || u.teaching || u.instructor) && (
         <div className="mt-6 rounded-lg border border-border p-5">
           <h2 className="font-display text-h4">Teaching</h2>
           {u.coursesTaught.length > 0 && (
@@ -70,6 +70,15 @@ export function UserAccount({ initial }: { initial: AdminUserDetail }) {
             </ul>
           )}
           {u.drafts > 0 && <p className="mt-2 text-body-sm text-text-secondary">{`${u.drafts} unpublished draft${u.drafts === 1 ? '' : 's'} in the course builder.`}</p>}
+          {u.teaching ? (
+            <p className="mt-2 text-body-sm text-text-secondary">
+              {`Accepted the Instructor Terms${u.teaching.termsVersion ? ` (version ${u.teaching.termsVersion})` : ''} on ${when(u.teaching.termsAcceptedAt)}. `}
+              {u.teaching.payoutLabel ? `Payouts to ${u.teaching.payoutLabel}, given ${when(u.teaching.payoutUpdatedAt ?? u.teaching.termsAcceptedAt)}. ` : 'No payout details yet. '}
+              {u.teaching.verifiedAt ? `Identity and tax details checked ${when(u.teaching.verifiedAt)}.` : 'Identity and tax details not checked yet.'}
+            </p>
+          ) : (
+            u.instructor && <p className="mt-2 text-body-sm text-text-secondary">Has not accepted the Instructor Terms or given payout details yet.</p>
+          )}
         </div>
       )}
 
