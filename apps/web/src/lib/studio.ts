@@ -1,6 +1,6 @@
 /** Server-side reads for the course builder and course review (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type InstructorOption, type ReviewBoard, type TaughtCourse } from '@qademy/shared';
+import { SESSION_COOKIE, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type InstructorOption, type InstructorStatus, type ReviewBoard, type TaughtCourse } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -43,3 +43,6 @@ export const getAdminUser = (id: string) => get<AdminUserDetail>(`/admin/users/$
 
 /** Admin › Audit log (FR-ADM-012): a page of entries; `query` is the filters as a query string. */
 export const getAudit = (query: string) => get<AuditPage>(`/admin/audit${query ? `?${query}` : ''}`);
+
+/** The signed-in person's standing as an instructor and their masked payout details (FR-INS-001); null when signed out. */
+export const getInstructorStatus = () => get<InstructorStatus>('/instructor/status');

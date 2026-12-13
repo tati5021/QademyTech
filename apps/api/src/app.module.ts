@@ -11,6 +11,7 @@ import { CommerceModule } from './modules/commerce/commerce.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { InstructorsModule } from './modules/instructors/instructors.module';
 import { MediaModule } from './modules/media/media.module';
 
 @Module({
@@ -26,6 +27,7 @@ import { MediaModule } from './modules/media/media.module';
     NotificationsModule,
     AnalyticsModule,
     AdminModule,
+    InstructorsModule,
     MediaModule,
   ],
   controllers: [HealthController],

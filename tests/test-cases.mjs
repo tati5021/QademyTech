@@ -21,6 +21,7 @@ export const suites = {
   'UT-INV': 'GST and invoice PDFs (unit)',
   'UT-VID': 'Video addresses, captions and the player markup (unit)',
   'UT-ADM': 'Who manages accounts, and the reason rule (unit)',
+  'UT-TCH': 'Instructor Terms and payout details rules (unit)',
   'API-SUP': 'Sign-up and email verification (API)',
   'API-LOG': 'Log-in, sessions and log-out (API)',
   'API-PWR': 'Forgot and reset password (API)',
@@ -37,6 +38,7 @@ export const suites = {
   'API-VID': 'Lesson videos in the course player (API)',
   'API-USR': 'User management: search, edit, suspend, reactivate and delete accounts, one or many (API)',
   'API-AUD': 'The audit log (API)',
+  'API-TCH': 'Applying to teach: Instructor Terms and payout details (API)',
   E2E: 'End-to-end journeys across features and roles (browser)',
   WEB: 'Web pages (server-rendered)',
   UI: 'Browser journeys in Chrome (with screenshots)',
@@ -1045,10 +1047,10 @@ export const testCases = [
   },
   // ------------------------------------------------------------------ instructor and review pages (apps/web)
   {
-    id: 'WEB-19', title: 'The instructor dashboard lists an instructor\'s courses and explains teaching to other learners', requirements: ['FR-INS-006', 'FR-ADM-011'],
+    id: 'WEB-19', title: 'The instructor dashboard lists an instructor\'s courses and explains teaching to other learners', requirements: ['FR-INS-006', 'FR-ADM-011', 'FR-INS-001'],
     level: 'Web', type: 'Positive',
     steps: 'Open /instructor as the instructor and as a learner.',
-    expected: 'The instructor sees "My courses" with the test course, its status and its category; the learner sees "Teach on Qademy" and that their account is not an instructor account.',
+    expected: 'The instructor sees "My courses" with the test course, its status and its category; the learner sees "Teach on Qademy" and a "Become an instructor" panel that links to Apply to teach.',
   },
   {
     id: 'WEB-20', title: 'The course builder opens only for the course\'s author', requirements: ['FR-INS-002', 'FR-INS-006'],
@@ -1407,6 +1409,50 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'Suspend a throwaway account. As a super admin, open Admin › Audit log; filter by "Account suspended" and the account id; open the entry; download the CSV. As support, open /admin/audit.',
     expected: 'One entry; opening it shows the reason and the values before and after; the download is qademy-audit-log-<date>.csv. Support is sent to Admin, which has no Audit log card.',
+  },
+
+  // ------------------------------------------------------------------ applying to teach (FR-INS-001)
+  {
+    id: 'UT-TCH-01', title: 'Good payout details are tidied and shown masked; the current Instructor Terms must be accepted first', requirements: ['FR-INS-001'],
+    level: 'Unit', type: 'Positive',
+    steps: 'payoutProblems on a bank account typed with spaces, dashes and a lower-case IFSC, and on a UPI ID with capitals and spaces; payoutLabel on both; applicationProblems with the terms accepted, not accepted, and accepted in an old version; the terms version in the seed.',
+    expected: 'The account number keeps only its digits, the IFSC is upper-cased and the UPI ID lower-cased; the labels read "Bank account ••••9012 (HDFC0001234)" and "UPI ID as•••@okhdfcbank", never the whole number; the terms not accepted, or an old version, are refused with a reason; the seeded test instructor accepted the current version.',
+  },
+  {
+    id: 'UT-TCH-02', title: 'Payout details are refused with every problem listed: method, name, account number, IFSC and UPI ID', requirements: ['FR-INS-001'],
+    level: 'Unit', type: 'Negative',
+    steps: 'payoutProblems with no method, an unknown method, an empty bank form, a 1-character and a 121-character name, account numbers of 8 and 19 digits or with letters, two numbers that differ, five malformed IFSCs and seven malformed UPI IDs; then account numbers of 9 and 18 digits.',
+    expected: 'Each is refused with a sentence saying what to fix (an empty bank form lists all three problems); 9 and 18 digits pass.',
+  },
+  {
+    id: 'API-TCH-01', title: 'A learner with a verified email accepts the Instructor Terms, gives a bank account and becomes an instructor at once', requirements: ['FR-INS-001', 'FR-ADM-012', 'FR-NOT-001'],
+    level: 'API', type: 'Positive',
+    steps: 'A new learner reads GET /instructor/status, then POSTs /instructor/apply with the terms and a bank account; reads /auth/me, the course builder\'s list, the status again, the database row and the audit log; checks the email.',
+    expected: 'Before: can apply, not an instructor, and the builder refuses them. After: the instructor role, canTeach in the session, the builder answers; the status shows the current terms and "Bank account ••••<last 4> (<IFSC>)"; the database keeps only a payout-provider token and the masked label, never the account number; the audit log has "Became an instructor"; a welcome email says where payouts go.',
+  },
+  {
+    id: 'API-TCH-02', title: 'Applying is refused when signed out, with an unverified email, without the current terms, with bad payout details, or twice', requirements: ['FR-INS-001'],
+    level: 'API', type: 'Negative',
+    steps: 'POST /instructor/apply signed out; with the terms not accepted; with an old terms version; with a bad IFSC, account numbers that differ and a bad UPI ID; from an account whose email is not verified; from an instructor. PUT /instructor/payout from a learner.',
+    expected: '401 signed out; 400 with every problem listed for the terms and the details; 403 for an unverified email; 409 for an existing instructor; 403 when a learner changes payout details. Nothing is saved and no role is given.',
+  },
+  {
+    id: 'API-TCH-03', title: 'Instructors change their payout details; one made an instructor by an admin accepts the terms and adds them; support sees them masked', requirements: ['FR-INS-001', 'FR-ADM-001', 'FR-ADM-012', 'FR-ACC-008', 'NFR-005'],
+    level: 'API', type: 'Positive',
+    steps: 'The new instructor PUTs /instructor/payout with a UPI ID. Support makes another learner an instructor; that instructor reads the status, PUTs payout details without and then with the terms. Support opens both accounts; the first instructor downloads their data.',
+    expected: 'The label becomes "UPI ID …", an email gives the old and new details, and the audit log has "Payout details changed". The admin-made instructor has no profile until they accept the terms (400 without them). Support\'s account page shows the terms version and the masked details; the data download has them masked, never the full number.',
+  },
+  {
+    id: 'UI-35', title: 'A learner opens Teach on Qademy, applies with the Instructor Terms and a bank account, and lands in the course builder', requirements: ['FR-INS-001'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As a new learner, open /instructor; follow Apply to teach; submit the empty form; tick the terms and give a bank account with the second number mistyped; correct it and submit.',
+    expected: 'Teach on Qademy offers Apply to teach and the terms; the empty form lists the terms, name, account number and IFSC; the mistyped number is flagged; then My courses opens with a welcome and a Payout details link.',
+  },
+  {
+    id: 'UI-36', title: 'An instructor sees where payouts go and changes them to a UPI ID; an instructor made by an admin is asked for payout details', requirements: ['FR-INS-001'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As the instructor from UI-35, open Payout details, choose Change payout details, switch to UPI and save. As an instructor made by support, open My courses and follow the prompt.',
+    expected: 'The page shows the masked bank account and that the identity and tax check is not done; after saving it shows "Saved" and the UPI ID masked. The admin-made instructor sees "Add payout details", which opens the form with the Instructor Terms.',
   },
 
   // ------------------------------------------------------------------ end-to-end journeys across features and roles

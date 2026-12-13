@@ -300,6 +300,65 @@ Qademy`,
       ),
     };
   },
+  'instructor-welcome': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const payout = String(d.payout ?? '');
+    const url = String(d.url);
+    return {
+      subject: 'You can now teach on Qademy',
+      text: `Hi ${name},
+
+You accepted the Qademy Instructor Terms, and your account is now an instructor account. Open the course builder to start your first course: every course is reviewed before it is published.
+
+Payouts will go to: ${payout}
+Before your first payout, Qademy checks your identity and tax details.
+
+${url}
+
+If you didn't apply to teach, reply to this email or contact Qademy support.
+
+Qademy`,
+      html: layout(
+        'You can now teach on Qademy',
+        [
+          `Hi ${escape(name)},`,
+          'You accepted the Qademy Instructor Terms, and your account is now an instructor account. Build your first course in the course builder: every course is reviewed before it is published.',
+          `Payouts will go to <b>${escape(payout)}</b>. Before your first payout, Qademy checks your identity and tax details.`,
+        ],
+        { label: 'Open the course builder', url },
+        "If you didn't apply to teach, reply to this email or contact Qademy support.",
+      ),
+    };
+  },
+  'payout-details-changed': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const payout = String(d.payout ?? '');
+    const before = d.before ? String(d.before) : '';
+    const url = String(d.url);
+    return {
+      subject: 'Your Qademy payout details were changed',
+      text: `Hi ${name},
+
+The payout details on your Qademy instructor account were changed.
+${before ? `Before: ${before}\n` : ''}Now: ${payout}
+
+If you didn't make this change, contact Qademy support at once, and change your password.
+
+${url}
+
+Qademy`,
+      html: layout(
+        'Your payout details were changed',
+        [
+          `Hi ${escape(name)},`,
+          'The payout details on your Qademy instructor account were changed.',
+          `${before ? `Before: ${escape(before)}<br>` : ''}Now: <b>${escape(payout)}</b>`,
+        ],
+        { label: 'See your payout details', url },
+        "If you didn't make this change, contact Qademy support at once, and change your password.",
+      ),
+    };
+  },
   'account-closed': (d) => {
     const name = String(d.name ?? '').split(' ')[0] || 'there';
     const reason = String(d.reason ?? '');

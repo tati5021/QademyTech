@@ -92,6 +92,8 @@ export interface AdminUserDetail extends AdminUserRow {
   paid: { currency: string; totalMinor: number }[];
   coursesTaught: { slug: string; title: string; status: string }[];
   drafts: number;
+  /** Instructor Terms and payout details (FR-INS-001), masked; null when never given. */
+  teaching: null | { termsVersion: string | null; termsAcceptedAt: string; payoutLabel: string | null; payoutUpdatedAt: string | null; verifiedAt: string | null };
   /** Why the account is suspended (from its history), while it is. */
   suspendReason: string | null;
   history: AdminUserEvent[];
@@ -194,6 +196,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'user.update': 'Account edited',
   'user.delete': 'Account deleted by an admin',
   'account.delete': 'Account deleted by its owner',
+  'instructor.apply': 'Became an instructor',
+  'instructor.payout': 'Payout details changed',
 };
 export const auditActionLabel = (action: string) => AUDIT_ACTION_LABELS[action] ?? action;
 

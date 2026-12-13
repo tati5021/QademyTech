@@ -118,7 +118,7 @@ export class UsersService {
   /** Everything Qademy keeps about the person (FR-ACC-008). */
   async export(me: SessionUser) {
     const id = me.id;
-    const [user, sessions, enrollments, progress, attempts, orders, notes, wishlist, notifications, reviews, questions, answers, drafts, taught] =
+    const [user, sessions, enrollments, progress, attempts, orders, notes, wishlist, notifications, reviews, questions, answers, drafts, taught, profile] =
       await Promise.all([
         this.load(id),
         prisma.session.findMany({ where: { userId: id }, orderBy: { createdAt: 'desc' }, select: { createdAt: true, expiresAt: true, userAgent: true, ipAddress: true } }),
@@ -161,6 +161,7 @@ export class UsersService {
         prisma.answer.findMany({ where: { userId: id }, select: { body: true, createdAt: true } }),
         prisma.courseDraft.findMany({ where: { authorId: id }, select: { title: true, slug: true, status: true, createdAt: true, updatedAt: true } }),
         prisma.course.findMany({ where: { instructorId: id }, select: { title: true, slug: true, status: true, publishedAt: true } }),
+        prisma.instructorProfile.findUnique({ where: { userId: id }, select: { termsVersion: true, termsAcceptedAt: true, payoutMethod: true, payoutLabel: true, payoutHolder: true, payoutUpdatedAt: true } }),
       ]);
     const courseOf = (l: { section: { course: { slug: string } } }) => l.section.course.slug;
     return {
@@ -222,6 +223,9 @@ export class UsersService {
       teaching: {
         courses: taught.map((c) => ({ course: c.slug, title: c.title, status: c.status, publishedAt: iso(c.publishedAt) })),
         drafts: drafts.map((d) => ({ title: d.title, address: d.slug, status: d.status, createdAt: iso(d.createdAt), updatedAt: iso(d.updatedAt) })),
+        // FR-INS-001: Qademy keeps only a masked label; the full details are held by the payout provider.
+        instructorTerms: profile ? { version: profile.termsVersion, acceptedAt: iso(profile.termsAcceptedAt) } : null,
+        payoutDetails: profile?.payoutLabel ? { method: profile.payoutMethod, shownAs: profile.payoutLabel, nameOnAccount: profile.payoutHolder, givenAt: iso(profile.payoutUpdatedAt) } : null,
       },
     };
   }

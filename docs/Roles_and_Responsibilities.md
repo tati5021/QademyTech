@@ -1,6 +1,6 @@
 # Qademy roles and responsibilities
 
-Who uses qademy.tech, what each of them is responsible for, and what each can do. The list covers the people, the staff roles and the systems that act on the site. It is recorded as of 13 December 2026 and matches section 2.3 of the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.5).
+Who uses qademy.tech, what each of them is responsible for, and what each can do. The list covers the people, the staff roles and the systems that act on the site. It is recorded as of 13 December 2026 (updated for FR-INS-001, applying to teach) and matches section 2.3 of the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.5).
 
 **Built** means the site does it today and the test bed checks it. **Planned** means the FRD asks for it but it is not built yet; the requirement ID says where. Build status for every requirement is in [Requirements.md](Requirements.md).
 
@@ -12,7 +12,8 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
   - Staff also have one `adminRole`: SUPER_ADMIN, CONTENT_MODERATOR, FINANCE or SUPPORT.
   - An ADMIN with no `adminRole` is treated as a super admin.
 - **Who gives roles.**
-  - Super admins and support admins make an account an instructor, or take that role away.
+  - A learner with a verified email becomes an instructor by applying: they accept the Instructor Terms and give payout details (FR-INS-001).
+  - Super admins and support admins can also make an account an instructor, or take that role away.
   - Only super admins give or take away staff roles.
   - Both happen in Admin › Users, and the change applies to the person's open sessions straight away.
 - **Status of an account.**
@@ -26,7 +27,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | --- | --- | --- | --- | --- |
 | Guest | Anyone on the site who is not logged in | — | Find a course worth taking | Home, Explore, search, course pages, free preview pages, certificate verification |
 | Learner | Anyone with an account | Sign up (email, Google, LinkedIn or GitHub) | Keep their account accurate and secure; pay for what they take; learn honestly | My learning, the course player, Purchases, Account |
-| Instructor | A learner who builds and teaches courses | A super admin or support admin ticks Instructor (self-service application is planned: FR-INS-001) | Build accurate, original, complete courses; submit them for review; fix what review sends back; keep published courses current | Teach on Qademy (`/instructor`), the course builder |
+| Instructor | A learner who builds and teaches courses | Applies at Teach on Qademy: accepts the Instructor Terms and gives payout details (FR-INS-001); or a super admin or support admin ticks Instructor | Build accurate, original, complete courses; submit them for review; fix what review sends back; keep published courses current; keep payout details correct | Teach on Qademy (`/instructor`), the course builder, Payout details |
 | Content moderator | Staff who look after course quality | Given by a super admin | Review every submitted course before it is published; keep the catalog's categories tidy; unpublish courses that break the rules | Admin › Course review, Admin › Courses and instructors |
 | Support admin | Staff who look after accounts | Given by a super admin | Help people with their accounts; suspend, reactivate or delete accounts with a reason; make people instructors | Admin › Users |
 | Finance admin | Staff who look after money | Given by a super admin | Payments, payouts and instructor verification (all planned) | No screens yet |
@@ -47,6 +48,8 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | See Purchases and download invoices | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Edit profile, download own data | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Delete own account | — | ✅ | Only while teaching no course | — | — | — | — |
+| Apply to teach (Instructor Terms and payout details) | — | With a verified email | — | ✅ | ✅ | ✅ | ✅ |
+| See and change own payout details | — | — | ✅ | — | — | — | — |
 | Build courses, submit them for review | — | — | ✅ | — | — | — | — |
 | Change a published course (as a new version, reviewed) | — | — | Own courses | — | — | — | — |
 | Review courses: approve, or send back with a reason | — | — | — | ✅ | — | — | ✅ |
@@ -95,6 +98,7 @@ Notes:
     - buy a course one at a time, by UPI, card, net banking or wallet through Razorpay;
     - get a receipt and a GST tax invoice by email;
     - download invoices from Purchases.
+  - **Teaching:** apply to teach (Instructor Terms and payout details) once their email address is verified.
   - **Learning:**
     - enrol in free courses;
     - learn in the course player: reading pages, code pages that run in the browser, videos (speed, quality, captions, full screen) and quizzes;
@@ -114,8 +118,14 @@ Notes:
   - submitting each course and each change for review;
   - fixing what a moderator sends back;
   - reviewing a course that was unpublished and resubmitting it;
-  - choosing a fair price.
+  - choosing a fair price;
+  - keeping their payout details correct.
 - **Can do now:**
+  - **Becoming an instructor** (Teach on Qademy › Apply to teach):
+    - accept the Instructor Terms (`/instructor/terms`, versioned);
+    - give payout details: an Indian bank account (name, account number typed twice, IFSC) or a UPI ID;
+    - the account becomes an instructor account at once, with a welcome email.
+  - **Payout details** (`/instructor/payout`): see where payouts go (masked, such as "Bank account ••••6543 (HDFC0001234)") and change them; each change is emailed. Someone an admin made an instructor is asked here to accept the terms and add details.
   - **Building courses:**
     - create course drafts in the course builder: modules and pages (reading, code with a live editor, labs, quizzes with multiple choice and fill in the blank, lesson videos by link);
     - mark free preview pages;
@@ -132,7 +142,6 @@ Notes:
   - A course needs at least one page before it can be submitted.
   - The Instructor role can't be taken away, and the account can't be deleted, while they teach a published course. Their courses are handed on first.
 - **Planned:**
-  - **Becoming an instructor:** applying to become an instructor (FR-INS-001).
   - **Course content:** video upload and conversion (FR-INS-003); resources (FR-INS-004); captions (FR-INS-008); version history (FR-INS-009).
   - **Selling:** coupons and sales (FR-INS-011, FR-INS-012).
   - **Working with students:** Q&A, review replies, announcements and grading (FR-INS-013 to FR-INS-016).
@@ -181,6 +190,7 @@ Notes:
     - change the name and email (the new email is unverified unless marked verified, and both addresses are told);
     - give or take away the Instructor role.
   - **Bulk:** tick up to 100 accounts and suspend, reactivate or delete them together; each one is checked as if done alone.
+  - **Teaching:** see whether an instructor accepted the Instructor Terms (and which version) and where payouts go, masked.
 - **Cannot:**
   - act on staff accounts or their own account;
   - give staff roles;
@@ -225,7 +235,7 @@ Notes:
 | --- | --- |
 | Qademy API (`apps/api`) | Enforces every rule above. Each request is checked against the signed-in account's roles, whatever the screen shows. Writes the audit log. |
 | Background worker (`apps/worker`) | Sends every email from a queue: sign-up code, welcome, password reset and change, receipt and invoice, certificate, and account suspended, reactivated, updated or closed. |
-| Razorpay | Takes payments (UPI, cards, net banking, wallets). Qademy never sees card details. A payment counts only with a valid Razorpay signature. |
+| Razorpay | Takes payments (UPI, cards, net banking, wallets). Qademy never sees card details. A payment counts only with a valid Razorpay signature. With RazorpayX, it also holds instructors' bank accounts and UPI IDs: Qademy keeps only its token and a masked label. |
 | Google, LinkedIn, GitHub | Confirm who someone is when they sign up or log in with that provider. |
 | Search engine (Meilisearch) | Keeps the catalog searchable. |
 | Video hosts | Host lesson videos. Qademy plays them; uploading and converting videos is planned (FR-INS-003, NFR-001). |
@@ -239,6 +249,7 @@ Notes:
 - **Teaching comes first:**
   - The Instructor role can't be removed, and the account can't be deleted, while the person teaches a course.
   - An unpublished course stays with the learners already enrolled.
+- **Payout details stay with the payment partner:** Qademy never stores a full bank account number or UPI ID, not even in the audit log or emails; changing them emails the instructor.
 - **Suspended means locked out:** sessions end at once, and the log-in page explains why. Someone with the wrong password is only told that it is wrong, so nobody learns which accounts are suspended.
 
 ## Test accounts

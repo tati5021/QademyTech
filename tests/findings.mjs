@@ -179,4 +179,31 @@ export const findings = [
       'the same browser but not on another device. A page with a video is complete when opened, like any reading page; ' +
       'the 90%-watched rule of FR-LRN-003 would need the player to report how much was watched to the API.',
   },
+  {
+    id: 'F-22', severity: 'Medium', requirements: ['FR-INS-001'],
+    title: 'Payout details have only been saved through the local sandbox, not RazorpayX',
+    detail:
+      'With PAYOUTS_PROVIDER=razorpayx the API creates a RazorpayX contact and fund account (POST /v1/contacts and ' +
+      '/v1/fund_accounts) and keeps the fund account id. That needs RazorpayX turned on for the Razorpay account, and it ' +
+      'has not been tried with real keys: the tests use the sandbox, which returns a made-up token. Try it with RazorpayX ' +
+      'test-mode keys before launch, including a refused account, which should show "Our payment partner couldn\u2019t ' +
+      'save these payout details".',
+  },
+  {
+    id: 'F-23', severity: 'Low', requirements: ['FR-INS-001', 'FR-INS-020'],
+    title: 'Only Indian bank accounts and UPI IDs can be given for payouts',
+    detail:
+      'RazorpayX pays out within India only, so instructors outside India cannot finish the application. Payouts abroad ' +
+      '(for example through Stripe Connect, which the FRD names for international cards) would need another payout ' +
+      'method and provider.',
+  },
+  {
+    id: 'F-24', severity: 'Medium', requirements: ['FR-INS-001'],
+    title: 'The Instructor Terms are a working draft written for the build, not reviewed by a lawyer',
+    detail:
+      'The seven sections in packages/shared/src/instructor.ts (INSTRUCTOR_TERMS) cover courses, review, the licence to ' +
+      'Qademy, prices, payouts, conduct and changes, but the wording, the licence and the liability sentence need legal ' +
+      'review, as do tax (TDS) and the revenue share figures, before real instructors accept them. A reviewed version ' +
+      'should be published with a new INSTRUCTOR_TERMS_VERSION, which asks instructors to accept it again.',
+  },
 ];

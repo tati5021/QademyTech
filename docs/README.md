@@ -106,6 +106,29 @@ for each action are `AUDIT_ACTION_LABELS` in `@qademy/shared`, so add one there 
 admin acts on staff accounts. Local test accounts: `superadmin@qademy.test` and `support@qademy.test` (passwords in
 `packages/db/src/test-fixtures.ts`; run `npm run seed -w @qademy/db` to create them).
 
+## Becoming an instructor
+
+Teach on Qademy (`/instructor`) offers **Apply to teach** (`/instructor/apply`, FR-INS-001) to any learner whose email
+address is verified. They accept the Instructor Terms (`/instructor/terms`; the text and `INSTRUCTOR_TERMS_VERSION` are
+in `packages/shared/src/instructor.ts`) and give payout details, then become an instructor at once. Every course is
+still reviewed before it is published, and identity and tax details are checked before the first payout (FR-ADM-009,
+not built).
+
+- **Payout details**: an Indian bank account (name, account number typed twice, IFSC) or a UPI ID. They go to the
+  payout provider (`apps/api/src/modules/instructors/payout-provider.ts`): RazorpayX with `PAYOUTS_PROVIDER=razorpayx`
+  and the Razorpay keys, or a local sandbox in development. Qademy keeps only the provider's token
+  (`InstructorProfile.payoutAccountRef`) and a masked label such as "Bank account ••••6543 (HDFC0001234)".
+- **Changing them**: instructors open **Payout details** (`/instructor/payout`) from My courses. Someone an admin made
+  an instructor is asked to accept the terms and add payout details there.
+- **New terms**: changing the terms means a new `INSTRUCTOR_TERMS_VERSION`; instructors are asked to accept it the next
+  time they change their payout details (and see a prompt on My courses). Keep the version in `packages/db/src/seed.ts`
+  the same (a unit test checks it).
+- **Records**: the `instructor-welcome` and `payout-details-changed` emails; audit entries `instructor.apply` and
+  `instructor.payout` (the masked label only); support sees the terms version and payout label in Admin › Users; the
+  data download includes them masked.
+
+API: `GET /api/instructor/status`, `POST /api/instructor/apply`, `PUT /api/instructor/payout`.
+
 ## Lesson videos
 
 A reading page can show a video above its text (FR-LRN-001). The instructor gives its address in the course builder:
