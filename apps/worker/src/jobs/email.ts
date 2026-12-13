@@ -225,6 +225,111 @@ Qademy`,
       ),
     };
   },
+  // FR-ADM-001: an admin suspended, reactivated or deleted the account.
+  'account-suspended': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const reason = String(d.reason ?? '');
+    return {
+      subject: 'Your Qademy account has been suspended',
+      text: `Hi ${name},
+
+Your Qademy account has been suspended, so you can't log in for now. You have been signed out everywhere.
+
+The reason given:
+${reason}
+
+Your courses, progress and purchases are kept, and are there again if the account is reactivated. To ask about this, reply to this email or contact Qademy support.
+
+Qademy`,
+      html: layout(
+        'Your account has been suspended',
+        [
+          `Hi ${escape(name)},`,
+          "Your Qademy account has been suspended, so you can't log in for now. You have been signed out everywhere.",
+          `The reason given:<br><span style="display:block;margin-top:8px;padding:12px 16px;background:#f4f6f7;border-radius:8px;white-space:pre-wrap">${escape(reason)}</span>`,
+          'Your courses, progress and purchases are kept, and are there again if the account is reactivated.',
+        ],
+        undefined,
+        'To ask about this, reply to this email or contact Qademy support.',
+      ),
+    };
+  },
+  'account-reactivated': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const url = String(d.loginUrl);
+    return {
+      subject: 'Your Qademy account is active again',
+      text: `Hi ${name},
+
+Your Qademy account has been reactivated. You can log in again, and your courses, progress and purchases are where you left them.
+
+Log in: ${url}
+
+Qademy`,
+      html: layout(
+        'Your account is active again',
+        [`Hi ${escape(name)},`, 'Your Qademy account has been reactivated. You can log in again, and your courses, progress and purchases are where you left them.'],
+        { label: 'Log in', url },
+      ),
+    };
+  },
+  'account-updated': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const changes = Array.isArray(d.changes) ? d.changes.map(String) : [];
+    const note = d.note ? String(d.note) : '';
+    return {
+      subject: 'Your Qademy account was changed',
+      text: `Hi ${name},
+
+A Qademy administrator changed your account:
+${changes.map((c) => `- ${c}`).join('\n')}
+${note ? `\nTheir note:\n${note}\n` : ''}
+If you didn't ask for this, reply to this email or contact Qademy support.
+
+Qademy`,
+      html: layout(
+        'Your account was changed',
+        [
+          `Hi ${escape(name)},`,
+          'A Qademy administrator changed your account:',
+          `<ul style="margin:0;padding-left:20px">${changes.map((c) => `<li>${escape(c)}</li>`).join('')}</ul>`,
+          ...(note ? [`Their note:<br><span style="display:block;margin-top:8px;padding:12px 16px;background:#f4f6f7;border-radius:8px;white-space:pre-wrap">${escape(note)}</span>`] : []),
+        ],
+        undefined,
+        "If you didn't ask for this, reply to this email or contact Qademy support.",
+      ),
+    };
+  },
+  'account-closed': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const reason = String(d.reason ?? '');
+    return {
+      subject: 'Your Qademy account has been deleted',
+      text: `Hi ${name},
+
+A Qademy administrator has deleted your account. Your profile, sign-ins, course progress, quiz scores, certificates, notes and notifications have been removed, and you have been signed out everywhere.
+
+The reason given:
+${reason}
+
+Records of your purchases are kept, without your name or email, because the law requires them for tax.
+
+If you think this is a mistake, reply to this email or contact Qademy support.
+
+Qademy`,
+      html: layout(
+        'Your account has been deleted',
+        [
+          `Hi ${escape(name)},`,
+          'A Qademy administrator has deleted your account. Your profile, sign-ins, course progress, quiz scores, certificates, notes and notifications have been removed, and you have been signed out everywhere.',
+          `The reason given:<br><span style="display:block;margin-top:8px;padding:12px 16px;background:#f4f6f7;border-radius:8px;white-space:pre-wrap">${escape(reason)}</span>`,
+          'Records of your purchases are kept, without your name or email, because the law requires them for tax.',
+        ],
+        undefined,
+        'If you think this is a mistake, reply to this email or contact Qademy support.',
+      ),
+    };
+  },
   'certificate-issued': (d) => {
     const name = String(d.name ?? '').split(' ')[0] || 'there';
     const course = String(d.courseTitle ?? 'your course');

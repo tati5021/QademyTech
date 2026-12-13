@@ -9,5 +9,7 @@ export * from './payments';
 export * from './certificates';
 export * from './course-builder';
 export * from './lesson-markdown';
+export * from './video';
 export * from './account';
 export * from './invoice';
+export * from './admin-users';

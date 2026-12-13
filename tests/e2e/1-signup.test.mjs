@@ -187,7 +187,7 @@ tc('API-SUP-15', async () => {
   const details = signupDetails(await getProof(email), { firstName: 'Ada', lastName: 'Lovelace', country: 'GB', marketingOptIn: true });
   const res = await api('POST', '/auth/signup', { body: details });
   assert.equal(res.status, 201);
-  assert.deepEqual(res.body.user, { id: res.body.user.id, name: 'Ada Lovelace', email, initials: 'AL', avatarUrl: null, canTeach: false, canReview: false });
+  assert.deepEqual(res.body.user, { id: res.body.user.id, name: 'Ada Lovelace', email, initials: 'AL', avatarUrl: null, canTeach: false, canReview: false, canManageUsers: false, canViewAudit: false });
 
   const cookie = res.session;
   assert.ok(cookie, 'a qademy_session cookie is set');

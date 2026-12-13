@@ -1,6 +1,6 @@
 /** Server-side reads for the course builder and course review (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type AdminCourseRow, type CategoryOption, type DraftDetail, type DraftSummary, type InstructorOption, type ReviewBoard, type TaughtCourse } from '@qademy/shared';
+import { SESSION_COOKIE, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type InstructorOption, type ReviewBoard, type TaughtCourse } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -36,3 +36,10 @@ export const getTaughtCourses = () => get<TaughtCourse[]>('/studio/courses');
 /** Admin › Courses: every course with its instructor, and the instructors to choose from. */
 export const getAdminCourses = () => get<AdminCourseRow[]>('/admin/courses');
 export const getInstructors = () => get<InstructorOption[]>('/admin/instructors');
+
+/** Admin › Users (FR-ADM-001): a page of accounts matching the search, and one account. */
+export const getAdminUsers = (params: URLSearchParams) => get<AdminUserList>(`/admin/users?${params}`);
+export const getAdminUser = (id: string) => get<AdminUserDetail>(`/admin/users/${encodeURIComponent(id)}`);
+
+/** Admin › Audit log (FR-ADM-012): a page of entries; `query` is the filters as a query string. */
+export const getAudit = (query: string) => get<AuditPage>(`/admin/audit${query ? `?${query}` : ''}`);

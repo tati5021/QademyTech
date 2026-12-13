@@ -161,4 +161,22 @@ export const findings = [
       'corner), and pages are compiled on first visit, so timings are not representative. Run the journeys against a ' +
       'production build (next build && next start) before release to check speed (NFR-007) and the final look.',
   },
+  {
+    id: 'F-20', severity: 'Medium', requirements: ['NFR-002', 'FR-LRN-001'],
+    title: 'Hosted lesson videos are loaded from their own address, which is neither signed nor limited to enrolled learners',
+    detail:
+      'Pages that learners may not open are replaced before they leave the server, so the video address of a locked page ' +
+      'never reaches them. But an enrolled learner can copy the address of a video (or HLS stream) and share it, and ' +
+      'anyone with it can watch, because the address does not expire. NFR-002 asks for signed, expiring video URLs; ' +
+      'they come with uploading and converting videos (FR-INS-003), when Qademy hosts the files itself. Until then, ' +
+      'instructors should use a host that can sign addresses, or accept the risk for free or preview content.',
+  },
+  {
+    id: 'F-21', severity: 'Info', requirements: ['FR-LRN-002', 'FR-LRN-003'],
+    title: 'The place in a video is kept in the browser, and watching a video does not yet count towards completion',
+    detail:
+      'The video player remembers where the learner stopped each video in localStorage, so the video carries on there in ' +
+      'the same browser but not on another device. A page with a video is complete when opened, like any reading page; ' +
+      'the 90%-watched rule of FR-LRN-003 would need the player to report how much was watched to the API.',
+  },
 ];

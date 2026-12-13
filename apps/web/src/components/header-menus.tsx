@@ -348,6 +348,16 @@ export function AccountMenu({ user }: { user: SessionUser }) {
                 Courses and instructors
               </Link>
             )}
+            {user.canManageUsers && (
+              <Link href="/admin/users" onClick={close} className={item}>
+                Users
+              </Link>
+            )}
+            {user.canViewAudit && (
+              <Link href="/admin/audit" onClick={close} className={item}>
+                Audit log
+              </Link>
+            )}
           </nav>
           <div className="border-t border-border pt-2">
             <button type="button" onClick={logOut} disabled={busy} className={`${item} w-full text-left disabled:cursor-wait disabled:opacity-60`}>

@@ -6,6 +6,7 @@
  * so a learner's progress stays attached when a course is edited and approved again.
  */
 import type { UserRole, AdminRole } from './roles';
+import { captionProblems, isVideoAddress, VIDEO_LIMITS, VIDEO_URL, videoFileKind, type DraftCaption } from './video';
 
 export type CodeLanguage = 'NONE' | 'PYTHON' | 'C' | 'CPP' | 'JAVASCRIPT';
 export const CODE_LANGUAGES: { value: CodeLanguage; label: string }[] = [
@@ -86,8 +87,10 @@ export interface DraftPage {
   markdown: string;
   /** 'html': the text is HTML, as written in an imported course package; it is sanitized before learners see it. */
   format?: 'html';
-  /** A YouTube or Vimeo link, shown above the text. */
+  /** The page's video, shown above the text: a YouTube or Vimeo link, or a video file or HLS stream (see video.ts). */
   videoUrl?: string;
+  /** Captions for a video file or stream, one WebVTT file per language. */
+  captions?: DraftCaption[];
   /** code and lab pages: the starting code, its file name (without extension) and, for a lab, the sample solution. */
   file?: string;
   code?: string;
@@ -284,8 +287,6 @@ export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Ids of modules, lessons and pages: random ones from newItemId, or the ids of an imported package ("c1-m1-intro"). */
 export const ITEM_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/;
 export const FILE_NAME = /^[A-Za-z_][A-Za-z0-9_-]{0,39}$/;
-/** YouTube and Vimeo links (shown as an embedded player). */
-export const VIDEO_URL = /^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=[\w-]{6,}|youtu\.be\/[\w-]{6,}|vimeo\.com\/\d+)/;
 
 /** A random id for a module, lesson or page. */
 export function newItemId(): string {
@@ -407,8 +408,22 @@ export function parseDraftContent(input: unknown): DraftContent {
             };
             const video = str(p.videoUrl, `${at} video link`, 300, true).trim();
             if (video) {
-              if (!VIDEO_URL.test(video)) fail(`${at}: the video link must be a YouTube or Vimeo address`);
+              if (!isVideoAddress(video)) fail(`${at}: the video must be a YouTube or Vimeo link, or an https address of an .m3u8 stream or an .mp4 or .webm file`);
               page.videoUrl = video;
+            }
+            // Captions are kept as typed, so a half-filled row still saves; the submit checks (draftProblems) ask for complete ones.
+            if (p.captions !== undefined && p.captions !== null) {
+              if (!Array.isArray(p.captions)) fail(`${at} captions must be a list`);
+              if ((p.captions as unknown[]).length > VIDEO_LIMITS.captions) fail(`${at}: at most ${VIDEO_LIMITS.captions} captions files`);
+              const captions = (p.captions as unknown[]).map((c, ci) => {
+                const o = (c && typeof c === 'object' ? c : {}) as Record<string, unknown>;
+                return {
+                  lang: str(o.lang, `${at} captions ${ci + 1} language`, 12, true).trim(),
+                  label: str(o.label, `${at} captions ${ci + 1} name`, VIDEO_LIMITS.captionLabel, true),
+                  url: str(o.url, `${at} captions ${ci + 1} address`, VIDEO_LIMITS.url, true).trim(),
+                };
+              });
+              if (captions.length) page.captions = captions;
             }
             if (kind === 'code' || kind === 'lab') {
               const file = str(p.file, `${at} file name`, 40, true).trim();
@@ -510,6 +525,10 @@ export function draftProblems(details: DraftDetails, content: DraftContent): str
         const add = (problem: string) => out.push(problem + lock);
         if (!p.title.trim()) add(`${at}: the page has no title.`);
         if (p.kind !== 'quiz' && !p.markdown.trim() && !p.videoUrl) add(`${at}: the page is empty.`);
+        if (p.captions?.length) {
+          if (!p.videoUrl || VIDEO_URL.test(p.videoUrl) || !videoFileKind(p.videoUrl)) add(`${at}: captions need a hosted video file or stream (YouTube and Vimeo show their own).`);
+          for (const problem of captionProblems(p.captions, at)) add(`${problem}.`);
+        }
         if ((p.kind === 'code' || p.kind === 'lab') && details.codeLanguage === 'NONE') add(`${at}: the course has no code language, so it can't have code pages.`);
         // Imported pages may give the code as several files (extra.files) instead.
         const files = Array.isArray(p.extra?.files) || (p.extra?.files && typeof p.extra.files === 'object');

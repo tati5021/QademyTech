@@ -1,0 +1,100 @@
+/** Lesson videos (FR-LRN-001): suite UT-VID. Address rules, captions checks and the markup the player starts from. */
+import assert from 'node:assert/strict';
+import { tc } from '../scripts/tc.mjs';
+
+const STREAM = 'https://cdn.example.com/course/intro/master.m3u8';
+const FILE = 'https://cdn.example.com/course/intro/clip.mp4';
+const EN = { lang: 'en', label: 'English', url: 'https://cdn.example.com/course/intro/en.vtt' };
+const HI = { lang: 'hi', label: 'हिन्दी', url: 'https://cdn.example.com/course/intro/hi.vtt' };
+
+tc('UT-VID-01', async () => {
+  const { isVideoAddress, videoFileKind, isCaptionsAddress, renderPageHtml, videoFileHtml } = await import('@qademy/shared');
+
+  // Which addresses are accepted, and as what.
+  const kinds = {
+    [STREAM]: 'hls',
+    [FILE]: 'mp4',
+    'https://cdn.example.com/a.M4V': 'mp4',
+    'https://cdn.example.com/a.webm?token=abc&exp=1': 'webm',
+    'http://localhost:9000/a.m3u8': 'hls', // a local server, outside production
+    'http://127.0.0.1:8080/a.mp4': 'mp4',
+  };
+  for (const [url, kind] of Object.entries(kinds)) {
+    assert.equal(videoFileKind(url), kind, url);
+    assert.ok(isVideoAddress(url), url);
+  }
+  for (const url of [
+    'http://cdn.example.com/a.mp4', // not https
+    'http://localhost.example.com/a.mp4',
+    'https://cdn.example.com/a.mov',
+    'https://cdn.example.com/a.mp4/page.html',
+    'javascript:alert(1)//a.mp4',
+    'data:video/mp4;base64,AAAA.mp4',
+    'https://user:secret@cdn.example.com/a.mp4',
+    'https://cdn.example.com/a".mp4',
+    "https://cdn.example.com/a'onerror='x.mp4",
+    'https://cdn.example.com/a b.mp4',
+    `https://cdn.example.com/${'a'.repeat(300)}.mp4`,
+    '',
+  ]) {
+    assert.equal(videoFileKind(url), null, url);
+    assert.equal(isVideoAddress(url), false, url);
+  }
+  assert.ok(isVideoAddress('https://www.youtube.com/watch?v=dQw4w9WgXcQ') && videoFileKind('https://www.youtube.com/watch?v=dQw4w9WgXcQ') === null, 'YouTube is a video, but not a file');
+  assert.ok(isCaptionsAddress(EN.url));
+  for (const url of ['https://cdn.example.com/en.srt', 'http://cdn.example.com/en.vtt', 'https://cdn.example.com/en.vtt.js']) assert.equal(isCaptionsAddress(url), false, url);
+
+  // A stream: the player markup, with a subtitles track per complete captions file and CORS for hls.js and the tracks.
+  const stream = renderPageHtml({ title: 'Intro "one" <1>', markdown: 'Text', videoUrl: STREAM, captions: [EN, HI, { lang: 'ta', label: '', url: '' }] });
+  assert.match(stream, /^<figure class="qv" data-kind="hls" data-src="https:\/\/cdn\.example\.com\/course\/intro\/master\.m3u8" data-title="Intro &quot;one&quot; &lt;1&gt;">/);
+  assert.match(stream, /<video controls preload="metadata" playsinline crossorigin="anonymous" aria-label="Video: Intro &quot;one&quot; &lt;1&gt;">/);
+  assert.match(stream, /<source src="[^"]+master\.m3u8" type="application\/vnd\.apple\.mpegurl">/);
+  assert.match(stream, /<track kind="subtitles" src="[^"]+en\.vtt" srclang="en" label="English" data-default><track kind="subtitles" src="[^"]+hi\.vtt" srclang="hi" label="हिन्दी"><\/video><\/figure>/);
+  assert.equal((stream.match(/<track /g) ?? []).length, 2, 'the half-filled captions row is left out');
+  assert.match(stream, /<\/figure>\n<p>Text<\/p>/, 'the text follows the video');
+
+  // A plain file without captions: no CORS asked for, so files on hosts without CORS still play.
+  const file = videoFileHtml(FILE, 'Clip');
+  assert.match(file, /data-kind="mp4"/);
+  assert.match(file, /<video controls preload="metadata" playsinline aria-label="Video: Clip"><source src="[^"]+clip\.mp4" type="video\/mp4"><\/video>/);
+  assert.match(videoFileHtml('https://cdn.example.com/a.webm', 'W', [EN]), /type="video\/webm"/);
+  assert.match(videoFileHtml('https://cdn.example.com/a.webm', 'W', [EN]), /crossorigin="anonymous"/, 'captions from another site need CORS');
+  assert.equal(videoFileHtml('https://cdn.example.com/a.mov', 'X'), '', 'nothing for an address that is not a video file');
+
+  // YouTube stays an embed; captions given for it are not drawn.
+  const yt = renderPageHtml({ title: 'Y', markdown: '', videoUrl: 'https://youtu.be/dQw4w9WgXcQ', captions: [EN] });
+  assert.match(yt, /<iframe src="https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ"/);
+  assert.ok(!yt.includes('<track') && !yt.includes('figure'));
+  assert.equal(renderPageHtml({ title: 'N', markdown: 'Only text' }).trim(), '<p>Only text</p>', 'no video, only the text');
+});
+
+tc('UT-VID-02', async () => {
+  const { parseDraftContent, draftProblems } = await import('@qademy/shared');
+  const page = (over) => ({ id: 'p1', title: 'Video page', kind: 'text', markdown: 'Watch this.', videoUrl: STREAM, ...over });
+  const draft = (over) => ({ modules: [{ id: 'm1', title: 'M', lessons: [{ id: 'l1', title: 'L', pages: [page(over)] }] }] });
+  const details = { title: 'T', slug: 'tb-vid', subtitle: 'S', description: 'A description that is long enough for the course page, over fifty.', level: 'BEGINNER', outcomes: ['O'], requirements: [], priceMinor: 0, codeLanguage: 'NONE', previewPages: 1, categoryId: null };
+  const pageOf = (c) => c.modules[0].lessons[0].pages[0];
+
+  // Saving keeps captions as typed, so a half-filled row does not stop the builder saving.
+  assert.deepEqual(pageOf(parseDraftContent(draft({ captions: [EN, HI] }))).captions, [EN, HI]);
+  assert.deepEqual(pageOf(parseDraftContent(draft({ captions: [{ lang: ' en ', label: '', url: '' }] }))).captions, [{ lang: 'en', label: '', url: '' }]);
+  assert.equal(pageOf(parseDraftContent(draft({ captions: [] }))).captions, undefined, 'no captions, no field');
+  assert.throws(() => parseDraftContent(draft({ captions: Array(6).fill(EN) })), /at most 5 captions files/);
+  assert.throws(() => parseDraftContent(draft({ captions: 'en.vtt' })), /captions must be a list/);
+  assert.throws(() => parseDraftContent(draft({ videoUrl: 'http://cdn.example.com/a.mp4' })), /YouTube or Vimeo link, or an https address of an \.m3u8 stream or an \.mp4 or \.webm file/);
+  assert.equal(pageOf(parseDraftContent(draft({ videoUrl: FILE }))).videoUrl, FILE);
+
+  // Submitting needs them complete, in distinct languages, and on a hosted video.
+  const problems = (over) => draftProblems(details, parseDraftContent(draft(over)));
+  assert.deepEqual(problems({ captions: [EN, HI] }), [], 'complete captions pass');
+  assert.deepEqual(problems({}), [], 'a video without captions passes');
+  const half = problems({ captions: [{ lang: 'en', label: '', url: '' }] });
+  assert.ok(half.some((p) => /captions 1: the captions must be a \.vtt file at an https address\./.test(p)), half.join(' | '));
+  assert.ok(half.some((p) => /captions 1: give the language's name/.test(p)));
+  assert.ok(problems({ captions: [{ ...EN, lang: 'English' }] }).some((p) => /give the language as a code such as en, hi or ta-IN/.test(p)));
+  assert.ok(problems({ captions: [EN, { ...HI, lang: 'en' }] }).some((p) => /captions 2: there are already captions in en/.test(p)));
+  assert.ok(problems({ captions: [{ ...EN, lang: 'EN' }] }).some((p) => /give the language as a code/.test(p)), 'codes are lower case');
+  assert.ok(problems({ videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', captions: [EN] }).some((p) => /captions need a hosted video file or stream/.test(p)));
+  assert.ok(problems({ videoUrl: undefined, captions: [EN] }).some((p) => /captions need a hosted video file or stream/.test(p)));
+  assert.deepEqual(problems({ captions: [{ ...EN, lang: 'ta-IN', label: 'தமிழ்' }] }), [], 'a regional language code is fine');
+});

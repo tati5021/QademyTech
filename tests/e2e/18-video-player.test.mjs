@@ -1,0 +1,420 @@
+/**
+ * Qademy's video player (FR-LRN-001): suite API-VID, and UI-27, UI-28.
+ *
+ * A course made here through the API has three pages: an HLS stream with 360p, 720p and 1080p and captions in
+ * English and Hindi; a plain MP4 file; and a YouTube link, which keeps YouTube's own player. The videos are recorded
+ * by Chrome (scripts/video-fixtures.mjs, no ffmpeg needed) into a folder in the system's temp directory, kept
+ * between runs, and served from 127.0.0.1 with CORS like a CDN. Everything else made here is named tb-vid… and removed
+ * afterwards.
+ */
+import assert from 'node:assert/strict';
+import { rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { after, before } from 'node:test';
+import { TEST_INSTRUCTOR, TEST_MODERATOR } from '@qademy/db/dist/test-fixtures.js';
+import { tc } from '../scripts/tc.mjs';
+import { CAPTION_TEXT, makeVideoFixtures, serveFixtures } from '../scripts/video-fixtures.mjs';
+import { closeBrowser, journey, playerFrame, saveEvidence, settle } from './browser.mjs';
+import { API, api, assertStackUp, cleanUp, createAccount, login, prisma } from './helpers.mjs';
+
+const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
+const PREVIEWS_DIR = process.env.COURSE_PREVIEWS_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'previews'));
+const FIXTURES = join(tmpdir(), 'qademy-test-videos');
+const SLUG = 'tb-vid-player';
+const YOUTUBE = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+const rid = () => Math.random().toString(36).slice(2, 14).padEnd(12, 'v');
+
+const s = {};
+let server; // the fixture server
+let files; // fixture file names
+let learner;
+let draftId;
+const pages = { hls: rid(), mp4: rid(), youtube: rid() };
+const call = (who, method, path, body) => api(method, path, { session: s[who], body });
+
+const details = (sub) => ({
+  slug: SLUG,
+  title: 'TB Video Player',
+  subtitle: 'Lessons with videos in every format.',
+  description: 'A course made by the tests: an HLS stream with three qualities and captions, a plain MP4 file and a YouTube video.',
+  level: 'BEGINNER',
+  outcomes: ['Watch lesson videos'],
+  requirements: [],
+  priceMinor: 0,
+  codeLanguage: 'NONE',
+  previewPages: 0,
+  categoryId: sub,
+});
+const content = (base, over = {}) => ({
+  modules: [
+    {
+      id: rid(),
+      title: 'Videos',
+      lessons: [
+        {
+          id: rid(),
+          title: 'Watching',
+          pages: [
+            {
+              id: pages.hls,
+              title: 'A stream in three qualities',
+              kind: 'text',
+              markdown: 'The stream below has 360p, 720p and 1080p, and captions in English and Hindi.',
+              videoUrl: `${base}/${files.master}`,
+              captions: [
+                { lang: 'en', label: 'English', url: `${base}/${files.captions}` },
+                { lang: 'hi', label: 'हिन्दी', url: `${base}/${files.captionsHi}` },
+              ],
+              ...over,
+            },
+            { id: pages.mp4, title: 'A single file', kind: 'text', markdown: 'A plain MP4 file.', videoUrl: `${base}/${files.mp4}` },
+            { id: pages.youtube, title: 'From YouTube', kind: 'text', markdown: 'YouTube keeps its own player.', videoUrl: YOUTUBE },
+          ],
+        },
+      ],
+    },
+  ],
+});
+
+async function removeTestData() {
+  const drafts = await prisma.courseDraft.findMany({ where: { slug: { startsWith: 'tb-vid' } }, select: { id: true } });
+  const courses = await prisma.course.findMany({ where: { slug: { startsWith: 'tb-vid' } }, select: { id: true } });
+  const ids = courses.map((c) => c.id);
+  await prisma.order.deleteMany({ where: { items: { some: { courseId: { in: ids } } } } });
+  await prisma.enrollment.deleteMany({ where: { courseId: { in: ids } } });
+  await prisma.auditLog.deleteMany({ where: { targetId: { in: [...ids, ...drafts.map((d) => d.id)] } } });
+  await prisma.courseDraft.deleteMany({ where: { id: { in: drafts.map((d) => d.id) } } });
+  await prisma.course.deleteMany({ where: { id: { in: ids } } });
+  await prisma.notification.deleteMany({ where: { type: { startsWith: 'course.' }, user: { email: { in: [TEST_INSTRUCTOR.email, TEST_MODERATOR.email] } } } });
+  await prisma.category.deleteMany({ where: { slug: { startsWith: 'tb-vid' }, parentId: { not: null } } });
+  await prisma.category.deleteMany({ where: { slug: { startsWith: 'tb-vid' } } });
+  if (COURSES_DIR) rmSync(join(COURSES_DIR, 'tb-vid-topic'), { recursive: true, force: true });
+  if (PREVIEWS_DIR) for (const d of drafts) rmSync(join(PREVIEWS_DIR, d.id), { recursive: true, force: true });
+}
+
+before(async () => {
+  await assertStackUp();
+  await removeTestData();
+  files = await makeVideoFixtures(FIXTURES);
+  server = await serveFixtures(FIXTURES);
+  for (const [who, email, password] of [
+    ['teacher', TEST_INSTRUCTOR.email, TEST_INSTRUCTOR.password],
+    ['mod', TEST_MODERATOR.email, TEST_MODERATOR.password],
+  ]) {
+    const res = await login(email, password);
+    assert.equal(res.status, 200, `log in as ${email}`);
+    s[who] = res.session.value;
+  }
+  learner = await createAccount('vid');
+  s.learner = learner.session;
+});
+after(async () => {
+  saveEvidence();
+  await closeBrowser();
+  await server?.close();
+  await removeTestData();
+  await cleanUp();
+  await prisma.$disconnect();
+});
+
+const playerUrl = (file) => `${API}/learning/player/${SLUG}/${file}`;
+const get = async (url, session) => {
+  const res = await fetch(url, { headers: session ? { cookie: `qademy_session=${encodeURIComponent(session)}` } : {} });
+  return { status: res.status, type: res.headers.get('content-type'), cache: res.headers.get('cache-control'), text: await res.text() };
+};
+
+tc('API-VID-01', async (t) => {
+  if (!COURSES_DIR) return t.skip('COURSES_DIR is not set, so a course cannot be published');
+  const top = await prisma.category.create({ data: { name: 'Tb Vid Topic', slug: 'tb-vid-topic' } });
+  const sub = await prisma.category.create({ data: { name: 'Tb Vid Videos', slug: 'tb-vid-videos', parentId: top.id } });
+  const draft = (await call('teacher', 'POST', '/studio/drafts', { title: 'TB Video Player' })).body;
+  draftId = draft.id;
+  const save = (c) => call('teacher', 'PUT', `/studio/drafts/${draft.id}`, { details: details(sub.id), content: c });
+
+  // Addresses that are not a video, or not https, are refused when saving.
+  for (const bad of ['http://videos.example.com/a.mp4', 'https://videos.example.com/a.mov', 'javascript:alert(1)//a.mp4', 'https://user:pw@videos.example.com/a.m3u8']) {
+    const res = await save(content(server.base, { videoUrl: bad, captions: [] }));
+    assert.equal(res.status, 400, `${bad} is refused`);
+    assert.match(JSON.stringify(res.body), /YouTube or Vimeo link, or an https address/);
+  }
+  // A half-filled captions row saves (the builder saves as you type), but the course cannot be submitted with it.
+  const half = await save(content(server.base, { captions: [{ lang: 'en', label: '', url: '' }] }));
+  assert.equal(half.status, 200, JSON.stringify(half.body));
+  const refused = await call('teacher', 'POST', `/studio/drafts/${draft.id}/submit`);
+  assert.equal(refused.status, 400);
+  assert.match(JSON.stringify(refused.body), /captions 1: the captions must be a \.vtt file/);
+  // Captions on a YouTube page are refused at submit too: YouTube shows its own.
+  await save({ ...content(server.base), modules: [{ ...content(server.base).modules[0], lessons: [{ id: rid(), title: 'L', pages: [{ id: rid(), title: 'Y', kind: 'text', markdown: 'x', videoUrl: YOUTUBE, captions: [{ lang: 'en', label: 'English', url: `${server.base}/${files.captions}` }] }] }] }] });
+  assert.match(JSON.stringify((await call('teacher', 'POST', `/studio/drafts/${draft.id}/submit`)).body), /captions need a hosted video/);
+
+  // The real course: saved, previewed, submitted and approved.
+  assert.equal((await save(content(server.base))).status, 200);
+  const preview = await get(`${API}/studio/drafts/${draft.id}/preview/index.html`, s.teacher);
+  assert.equal(preview.status, 200);
+  assert.match(preview.text, /<script src="js\/player\.js"><\/script>\s*<script src="qademy-video\.js"><\/script>/, 'the preview loads the video player after the course player');
+  assert.equal((await get(`${API}/studio/drafts/${draft.id}/preview/qademy-video.js`, s.teacher)).status, 200);
+  assert.equal((await call('teacher', 'POST', `/studio/drafts/${draft.id}/submit`)).status, 200);
+  const approved = await call('mod', 'POST', `/admin/review/drafts/${draft.id}/approve`, { categoryId: sub.id });
+  assert.equal(approved.status, 200, JSON.stringify(approved.body));
+  assert.equal((await call('learner', 'POST', '/learning/enrollments', { slug: SLUG })).status, 200);
+
+  // The published player loads the video player, and serves it and hls.js.
+  const index = await get(playerUrl('index.html'), s.learner);
+  assert.equal(index.status, 200);
+  assert.match(index.text, /<script src="js\/player\.js"><\/script>\s*<script src="qademy-video\.js"><\/script>/);
+  const script = await get(playerUrl('qademy-video.js'), s.learner);
+  assert.equal(script.status, 200);
+  assert.match(script.type, /javascript/);
+  assert.match(script.text, /Qademy video player/);
+  const hls = await get(playerUrl('qademy-hls.js'), s.learner);
+  assert.equal(hls.status, 200);
+  assert.match(hls.text, /Hls/);
+  assert.match(hls.cache, /max-age/);
+  assert.ok(hls.text.length > 100_000, 'the whole of hls.js');
+
+  // The pages: the stream with both captions files; the file without CORS; YouTube embedded as before.
+  const js = (await get(playerUrl('content.js'), s.learner)).text;
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+  assert.match(js, new RegExp(`<figure class=\\\\"qv\\\\" data-kind=\\\\"hls\\\\" data-src=\\\\"${esc(`${server.base}/${files.master}`)}`));
+  assert.match(js, /<track kind=\\"subtitles\\" src=\\"[^"\\]+en\.vtt\\" srclang=\\"en\\" label=\\"English\\" data-default>/);
+  assert.match(js, /srclang=\\"hi\\" label=\\"हिन्दी\\"/);
+  assert.match(js, new RegExp(`data-kind=\\\\"mp4\\\\" data-src=\\\\"${esc(`${server.base}/${files.mp4}`)}\\\\"[^>]*><video controls preload=\\\\"metadata\\\\" playsinline aria-label`), 'a plain file is not asked for with CORS');
+  assert.match(js, /youtube-nocookie\.com\/embed\/dQw4w9WgXcQ/);
+});
+
+/** Open a page of the course in the player, as the learner; returns the player frame and the video figure. */
+async function openPage(j, pageId) {
+  await j.go(`/learn/${SLUG}?page=${pageId}`);
+  const frame = await playerFrame(j.page);
+  const fig = frame.locator('figure.qv[data-player="qademy"]');
+  await fig.waitFor();
+  return { frame, fig };
+}
+const videoState = (fig) =>
+  fig.evaluate((f) => {
+    const v = f.querySelector('video');
+    const shown = Array.from(v.textTracks).find((t) => t.mode === 'showing');
+    return {
+      paused: v.paused,
+      time: v.currentTime,
+      duration: v.duration,
+      rate: v.playbackRate,
+      muted: v.muted,
+      volume: v.volume,
+      controls: v.hasAttribute('controls'),
+      height: v.videoHeight,
+      captions: shown ? shown.language : 'off',
+      cue: shown && shown.activeCues && shown.activeCues[0] ? shown.activeCues[0].text : null,
+      full: document.fullscreenElement === f,
+      playing: f.dataset.playing || '',
+      quality: f.dataset.quality || '',
+      level: f.__hls ? f.__hls.currentLevel : null,
+      auto: f.__hls ? f.__hls.autoLevelEnabled : null,
+    };
+  });
+async function until(fig, check, what, ms = 15_000) {
+  const end = Date.now() + ms;
+  let last;
+  while (Date.now() < end) {
+    last = await videoState(fig);
+    if (check(last)) return last;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  throw new Error(`${what}: still ${JSON.stringify(last)}`);
+}
+
+tc('UI-27', async (t) => {
+  if (!draftId) return t.skip('needs the course published by API-VID-01');
+  const j = await journey('UI-27', { session: learner.session });
+  try {
+    const { frame, fig } = await openPage(j, pages.hls);
+    await fig.locator('select.qv-quality:not([hidden])').waitFor(); // once hls.js has read the stream
+    const st = await videoState(fig);
+    assert.equal(st.controls, false, "Qademy's controls replace the browser's");
+    const levels = await fig.locator('select.qv-quality option').allInnerTexts();
+    assert.match(levels[0], /^Auto( \(\d+p\))?$/, 'Auto, with the quality it is playing');
+    assert.deepEqual(levels.slice(1), ['1080p', '720p', '360p']);
+    assert.deepEqual(await fig.locator('select.qv-captions option').allInnerTexts(), ['Captions off', 'English', 'हिन्दी']);
+    assert.deepEqual(await fig.locator('select.qv-speed option').allInnerTexts(), ['0.5x', '0.75x', '1x', '1.25x', '1.5x', '1.75x', '2x']);
+    const rows = await fig.locator('.qv-bar > :not(.qv-seek):not([hidden])').evaluateAll((els) => new Set(els.filter((e) => e.offsetParent).map((e) => Math.round((e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2) / 8))).size);
+    assert.equal(rows, 1, 'the controls fit on one row under the seek bar');
+    await j.step('Open a lesson with an HLS video: Qademy\'s player with speed, quality (Auto, 1080p, 720p, 360p), captions and full screen');
+
+    // Play, then pause.
+    await fig.locator('.qv-big').click();
+    await until(fig, (x) => !x.paused && x.time > 1, 'playing');
+    await j.step('Click play: the video plays, and the bar hides while the mouse rests');
+    await fig.locator('.qv-play').click();
+    const paused = await until(fig, (x) => x.paused, 'paused');
+    assert.ok(paused.time > 1);
+
+    // Quality: 1080p, then 360p, then Auto.
+    // The test clip is 6 seconds long, so each switch starts from the beginning to see a frame of the new quality.
+    const switchTo = async (h) => {
+      await fig.locator('select.qv-quality').selectOption({ label: `${h}p` });
+      await fig.evaluate((f) => {
+        const v = f.querySelector('video');
+        v.currentTime = 0;
+        return v.play();
+      });
+      await until(fig, (x) => x.playing === `${h}p` && x.height === h, `switch to ${h}p`);
+      await fig.evaluate((f) => f.querySelector('video').pause());
+    };
+    await switchTo(1080);
+    await j.step('Choose 1080p: the stream switches to the 1080p picture');
+    await switchTo(360);
+    await fig.locator('select.qv-quality').selectOption('-1'); // Auto (its label names the quality it plays)
+    assert.equal((await videoState(fig)).auto, true, 'Auto lets the player choose');
+
+    // Speed: the menu and the < > keys, kept for the next video.
+    await fig.locator('select.qv-speed').selectOption('2');
+    assert.equal((await videoState(fig)).rate, 2);
+    await fig.focus();
+    await j.page.keyboard.press('<');
+    assert.equal((await videoState(fig)).rate, 1.75, '< slows down one step');
+    await fig.locator('select.qv-speed').selectOption('0.5');
+    assert.equal((await videoState(fig)).rate, 0.5);
+    await j.step('Speed: 2x from the menu, 1.75x with <, then 0.5x');
+
+    // Captions: English, Hindi, and C to turn them off and on again.
+    await fig.locator('select.qv-captions').selectOption({ label: 'English' });
+    await fig.evaluate((f) => (f.querySelector('video').currentTime = 1));
+    const en = await until(fig, (x) => x.captions === 'en' && x.cue === CAPTION_TEXT, 'English captions');
+    assert.equal(en.cue, CAPTION_TEXT);
+    await j.step(`Captions in English: "${CAPTION_TEXT}" over the picture`);
+    await fig.locator('select.qv-captions').selectOption({ label: 'हिन्दी' });
+    await until(fig, (x) => x.captions === 'hi' && x.cue, 'Hindi captions');
+    await fig.focus();
+    await j.page.keyboard.press('c');
+    assert.equal((await videoState(fig)).captions, 'off', 'C turns captions off');
+    await j.page.keyboard.press('c');
+    assert.equal((await videoState(fig)).captions, 'hi', 'and C brings back the last language');
+
+    // Seeking with the keyboard, and the volume.
+    await j.page.keyboard.press('0');
+    assert.equal(Math.round((await videoState(fig)).time), 0, '0 goes to the start');
+    await j.page.keyboard.press('ArrowRight');
+    await until(fig, (x) => Math.abs(x.time - 5) < 0.6, '→ skips 5 seconds');
+    await j.page.keyboard.press('ArrowLeft');
+    await until(fig, (x) => x.time < 0.6, '← goes back 5 seconds');
+    await j.page.keyboard.press('5');
+    await until(fig, (x) => Math.abs(x.time - x.duration / 2) < 0.6, '5 goes half way');
+    await j.page.keyboard.press('m');
+    assert.equal((await videoState(fig)).muted, true, 'M mutes');
+    await j.page.keyboard.press('m');
+    await j.page.keyboard.press('ArrowDown');
+    assert.equal((await videoState(fig)).volume, 0.9, '↓ lowers the volume');
+    await j.page.keyboard.press(' ');
+    await until(fig, (x) => !x.paused, 'Space plays');
+    await j.page.keyboard.press(' ');
+    await until(fig, (x) => x.paused, 'Space pauses');
+    await j.step('Keyboard: 0, →, ←, 5 seek; M mutes; ↓ lowers the volume; Space plays and pauses; C toggles captions');
+
+    // Full screen: the button and F.
+    await fig.locator('.qv-full').click();
+    await until(fig, (x) => x.full, 'full screen');
+    assert.equal(await fig.locator('.qv-full').getAttribute('aria-label'), 'Exit full screen');
+    await j.step('Full screen: the player fills the screen with its controls');
+    await j.page.keyboard.press('f');
+    await until(fig, (x) => !x.full, 'F leaves full screen');
+
+    // The choices are kept: another video starts at 0.5x with captions in the same language where it has them.
+    assert.equal(await frame.evaluate(() => JSON.parse(localStorage.getItem('qademy:video:speed'))), 0.5);
+    assert.equal(await frame.evaluate(() => JSON.parse(localStorage.getItem('qademy:video:captions'))), 'hi');
+    assert.equal(j.evidence.consoleErrors.length, 0, j.evidence.consoleErrors.join('; '));
+  } catch (err) {
+    await j.step(`FAILED here: ${String(err.message ?? err).split('\n')[0].slice(0, 80)}`).catch(() => {});
+    throw err;
+  } finally {
+    await j.close();
+  }
+});
+
+tc('UI-28', async (t) => {
+  if (!draftId) return t.skip('needs the course published by API-VID-01');
+  const j = await journey('UI-28', { session: learner.session });
+  try {
+    let { fig } = await openPage(j, pages.mp4);
+    assert.equal(await fig.locator('select.qv-quality').isHidden(), true, 'one file: no quality menu');
+    assert.equal(await fig.locator('select.qv-captions').isHidden(), true, 'no captions: no captions menu');
+    await fig.locator('.qv-big').click();
+    await until(fig, (x) => !x.paused && x.time > 0.5, 'the MP4 plays');
+    await fig.locator('.qv-play').click();
+    await fig.evaluate((f) => (f.querySelector('video').currentTime = 3));
+    await until(fig, (x) => Math.abs(x.time - 3) < 0.3, 'seek to 0:03');
+    await fig.locator('.qv-play').click();
+    await fig.locator('.qv-play').click(); // pausing saves the place
+    await j.step('A lesson with an MP4 file: it plays in the same player, with no quality or captions menu; stop at 0:03');
+
+    // Reload: the video carries on where the learner stopped.
+    await j.page.reload();
+    await settle(j.page);
+    ({ fig } = await openPage(j, pages.mp4));
+    const resumed = await until(fig, (x) => x.duration > 0 && x.time >= 2.5, 'resume');
+    assert.ok(resumed.time < 4.5, `resumes near 0:03 (${resumed.time})`);
+    assert.match((await fig.getAttribute('data-resumed')) ?? '', /^[34]$/);
+    await j.step('Reload the page: the video is back at 0:03, where the learner stopped');
+
+    // YouTube keeps its own player.
+    await j.go(`/learn/${SLUG}?page=${pages.youtube}`);
+    const frame = await playerFrame(j.page);
+    const yt = frame.locator('iframe[src*="youtube-nocookie.com/embed/dQw4w9WgXcQ"]');
+    await yt.waitFor({ state: 'attached' });
+    assert.equal(await frame.locator('figure.qv').count(), 0);
+    assert.match((await yt.getAttribute('allow')) ?? '', /fullscreen/);
+    await j.step('A YouTube lesson keeps YouTube\'s own player (with its own speed, quality, captions and full screen)');
+  } catch (err) {
+    await j.step(`FAILED here: ${String(err.message ?? err).split('\n')[0].slice(0, 80)}`).catch(() => {});
+    throw err;
+  } finally {
+    await j.close();
+  }
+});
+
+tc('UI-29', async () => {
+  const j = await journey('UI-29', { session: s.teacher });
+  try {
+    const { page } = j;
+    await j.go('/instructor');
+    await page.getByPlaceholder('Title of your new course').fill('TB Vid Builder');
+    await page.getByRole('button', { name: 'New course' }).click();
+    await page.waitForURL('**/instructor/courses/**');
+    await settle(page);
+    const id = page.url().split('/instructor/courses/')[1].split(/[?#]/)[0];
+    const video = page.getByLabel('Video (optional)');
+
+    await video.fill('http://videos.example.com/lesson.mov');
+    await page.getByText('Use a YouTube or Vimeo link, or an https address ending in .m3u8, .mp4 or .webm.').waitFor();
+    assert.equal(await page.getByRole('group', { name: 'Captions (optional)' }).count(), 0, 'no captions for an address that is not a video file');
+    await j.step('Builder: a video address that is not https or not a video file is flagged');
+
+    await video.fill(`${server.base}/${files.master}`);
+    const captions = page.getByRole('group', { name: 'Captions (optional)' });
+    await captions.waitFor();
+    assert.equal(await page.getByText('Use a YouTube or Vimeo link').count(), 0);
+    await captions.getByRole('button', { name: '+ Add captions' }).click();
+    await captions.getByLabel('Captions 1: language code').fill('en');
+    await captions.getByLabel('Captions 1: file address').fill(`${server.base}/${files.captions}`);
+    await captions.getByText(/give the language's name/).waitFor();
+    await j.step('An HLS stream: the Captions section appears; a half-filled row says what is missing');
+    await captions.getByLabel('Captions 1: language name').fill('English');
+    await page.getByText('All changes saved').waitFor({ timeout: 15_000 });
+    assert.equal(await captions.getByText(/give the language/).count(), 0);
+    const draft = await prisma.courseDraft.findUniqueOrThrow({ where: { id } });
+    const saved = draft.content.modules[0].lessons[0].pages[0];
+    assert.equal(saved.videoUrl, `${server.base}/${files.master}`);
+    assert.deepEqual(saved.captions, [{ lang: 'en', label: 'English', url: `${server.base}/${files.captions}` }]);
+    await j.step('Fill in the language name: saved with the video and its English captions');
+
+    await video.fill(YOUTUBE);
+    await page.getByText('All changes saved').waitFor({ timeout: 15_000 });
+    assert.equal(await page.getByRole('group', { name: 'Captions (optional)' }).count(), 0, 'YouTube shows its own captions');
+    await j.step('Change it to a YouTube link: the Captions section goes (YouTube has its own)');
+  } catch (err) {
+    await j.step(`FAILED here: ${String(err.message ?? err).split('\n')[0].slice(0, 80)}`).catch(() => {});
+    throw err;
+  } finally {
+    await j.close();
+  }
+});

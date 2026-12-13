@@ -2,6 +2,7 @@
 
 - **Functional Requirements Document (FRD):** `../Qademy_Functional_Requirements_Document.docx`
   (editable online copy: https://claude.ai/artifact/A4W69G4YHtqQQfGqewVRjd)
+- **Roles and responsibilities:** `Roles_and_Responsibilities.md` (guest, learner, instructor, content moderator, support admin, finance admin, super admin, business admin: what each is responsible for and may do, a permission table, and the safeguards between roles; FRD section 2.3)
 - **Requirements and implementation history:** `Requirements.md` (every feature by commit with its requirement IDs, and the build status of all 127 requirements)
 
 ## Where requirements live in the code
@@ -70,6 +71,63 @@ hand-made package it replaces is moved to `COURSE_ARCHIVE_DIR` (default: `archiv
 
 Test accounts (local only, from `npm run seed -w @qademy/db`): `instructor@qademy.test` and `moderator@qademy.test`;
 the passwords are in `packages/db/src/test-fixtures.ts`.
+
+## User management
+
+Admin › Users (`/admin/users`, FR-ADM-001) is for super admins and support admins (`canManageUsers` in
+`@qademy/shared`); content moderators and finance admins don't see it. Search by name, email or account id, filter by
+status (active, suspended, deleted) and role, and open an account to see its details, learning, purchases, courses
+taught and history.
+
+- **Suspend** (with a reason): signs the person out everywhere and refuses log-ins with "This account is suspended…",
+  shown only after the right password. Social sign-in and password reset are refused too. Nothing else changes.
+- **Reactivate**: they can log in again.
+- **Delete** (with a reason, and typing DELETE): the same erasure as deleting your own account
+  (`apps/api/src/modules/users/erase-account.ts`), plus their unpublished drafts. Refused while they teach a course:
+  give it to another instructor in Courses and instructors first.
+
+- **Edit details and roles**: name, email (a new address is unverified unless you tick verified; both addresses are
+  told) and the instructor role. Admin roles (super admin, content moderator, finance, support) are given and taken
+  away by super admins only, and apply to the person's open sessions at once.
+- **Bulk actions**: tick accounts in the list (up to 100) to suspend, reactivate or delete them together. Each goes
+  through the same checks as on its own page; the result lists any that were skipped, and why.
+
+The person is emailed each time with the reason (`account-suspended`, `account-reactivated`, `account-closed`,
+`account-updated`), and each action goes into the audit log, shown as the account's history.
+
+### Audit log
+
+Admin › Audit log (`/admin/audit`, FR-ADM-012) is for super admins (`canViewAudit`). It lists every admin action on
+courses and accounts, newest first, 50 a page. Filter by action (or all course or all account actions), who did it,
+the id of what it was done to, and a date range (India time). Each entry opens to show the reason and the values
+before and after. **Download CSV** gives the filtered entries (up to 5000) through `/admin/audit/export`; cells that
+start like a spreadsheet formula get a leading apostrophe. Code: `apps/api/src/modules/admin/audit.service.ts`; labels
+for each action are `AUDIT_ACTION_LABELS` in `@qademy/shared`, so add one there when the API logs a new action. Nobody acts on their own account here, and only a super
+admin acts on staff accounts. Local test accounts: `superadmin@qademy.test` and `support@qademy.test` (passwords in
+`packages/db/src/test-fixtures.ts`; run `npm run seed -w @qademy/db` to create them).
+
+## Lesson videos
+
+A reading page can show a video above its text (FR-LRN-001). The instructor gives its address in the course builder:
+
+- **YouTube or Vimeo link:** shown in that site's own embedded player.
+- **Hosted video:** an `https` address of an HLS stream (`.m3u8`, ideally with several qualities) or an `.mp4` or `.webm`
+  file, with optional captions as WebVTT files (`.vtt`), one per language, up to five. Outside production,
+  `http://localhost` and `http://127.0.0.1` addresses work too, for trying videos from a local server.
+
+Hosted videos play in Qademy's own player: `apps/api/src/modules/learning/player-video.ts`, served into every course
+player (and the builder's preview) as `qademy-video.js`, next to `qademy-hls.js` (hls.js, Apache-2.0). It gives play and
+pause, seeking, speed 0.5x to 2x, quality (Auto or a fixed height, for HLS), captions, volume and full screen, all from
+the keyboard too (Space or K, arrows, J and L, 0 to 9, M, F, C, < and >). The speed, the captions language and the
+place in each video are remembered in the browser. The page markup comes from `videoFileHtml` in `@qademy/shared`
+(`video.ts` has the address and captions rules).
+
+Streams and captions on another site must send CORS headers (`Access-Control-Allow-Origin`); a plain `.mp4` or `.webm`
+without captions does not need them. Uploading and converting videos (FR-INS-003) is not built yet, so videos are hosted
+elsewhere, and their addresses are not signed (finding F-20).
+
+The tests make their own videos without ffmpeg: Chrome records 360p, 720p and 1080p clips that become an HLS stream
+(`tests/scripts/video-fixtures.mjs`), served from 127.0.0.1 while `tests/e2e/18-video-player.test.mjs` runs.
 
 ## Certificates
 

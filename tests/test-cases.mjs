@@ -19,6 +19,8 @@ export const suites = {
   'UT-BLD': 'Course builder rules (unit)',
   'UT-CRT': 'Certificate codes and PDFs (unit)',
   'UT-INV': 'GST and invoice PDFs (unit)',
+  'UT-VID': 'Video addresses, captions and the player markup (unit)',
+  'UT-ADM': 'Who manages accounts, and the reason rule (unit)',
   'API-SUP': 'Sign-up and email verification (API)',
   'API-LOG': 'Log-in, sessions and log-out (API)',
   'API-PWR': 'Forgot and reset password (API)',
@@ -32,6 +34,9 @@ export const suites = {
   'API-ACC': 'Download your data and delete your account (API)',
   'API-PRF': 'Profile: photo, name, headline, bio and interests (API)',
   'API-INV': 'Invoices for purchases (API)',
+  'API-VID': 'Lesson videos in the course player (API)',
+  'API-USR': 'User management: search, edit, suspend, reactivate and delete accounts, one or many (API)',
+  'API-AUD': 'The audit log (API)',
   E2E: 'End-to-end journeys across features and roles (browser)',
   WEB: 'Web pages (server-rendered)',
   UI: 'Browser journeys in Chrome (with screenshots)',
@@ -131,7 +136,7 @@ export const testCases = [
   {
     id: 'UT-BLD-04', title: 'Malformed curricula are refused with a message naming the problem', requirements: ['FR-INS-002', 'FR-INS-004', 'FR-INS-007', 'NFR-004'],
     level: 'Unit', type: 'Negative',
-    steps: 'parseDraftContent on: no object, modules not a list, a bad id, a missing title, an id used twice, an unknown page kind, a video link to another site, a file name with "../", a time limit of 241 or -1 (0, no limit, is kept), a pass mark of 101, an answer that is not a choice, and a title that is not text.',
+    steps: 'parseDraftContent on: no object, modules not a list, a bad id, a missing title, an id used twice, an unknown page kind, a video that is neither YouTube, Vimeo nor an https video file (a .mov, or an .mp4 over plain http), a file name with "../", a time limit of 241 or -1 (0, no limit, is kept), a pass mark of 101, an answer that is not a choice, and a title that is not text.',
     expected: 'Each is refused with a message that says which item is wrong and why.',
   },
   {
@@ -198,7 +203,7 @@ export const testCases = [
   {
     id: 'UT-USR-02', title: 'Session and code settings shared by the web app and API', requirements: ['FR-ACC-001', 'FR-ACC-003'],
     level: 'Unit', type: 'Positive',
-    steps: 'Read SESSION_COOKIE, SIGNUP_CODE_LENGTH and the auth error codes.',
+    steps: 'Read SESSION_COOKIE, SIGNUP_CODE_LENGTH and the auth error codes (including ACCOUNT_SUSPENDED).',
     expected: 'Cookie qademy_session; 6-digit codes; error codes as documented in the Developer Manual.',
   },
 
@@ -1272,6 +1277,138 @@ export const testCases = [
     steps: 'Buy a course in the test checkout, open Purchases and download the receipt.',
     expected: 'Purchases lists the order with a Receipt (PDF) link; the download is a PDF named after the receipt number.',
   },
+  // ------------------------------------------------------------------ video player (FR-LRN-001)
+  {
+    id: 'UT-VID-01', title: 'Only https video files, HLS streams and WebVTT captions are accepted, and they are drawn as Qademy player markup', requirements: ['FR-LRN-001', 'FR-INS-004', 'NFR-003'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Check addresses of .m3u8, .mp4, .webm and .vtt files over https and from a local server, and plain http, other extensions, javascript:, credentials and quotes; render pages with a stream and captions, a file, a YouTube link, half-filled captions and a title with quotes.',
+    expected: 'https files and streams (and localhost outside production) are accepted with their kind; the rest are refused; a stream renders as figure.qv with a <video>, its source type and a subtitles track per complete captions file, asking for CORS; a plain file does not ask for CORS; YouTube stays an embed; half-filled captions are left out; everything is escaped.',
+  },
+  {
+    id: 'UT-VID-02', title: 'Captions save as typed but must be complete, unique and on a hosted video before the course can be submitted', requirements: ['FR-LRN-001', 'FR-INS-004', 'FR-INS-006'],
+    level: 'Unit', type: 'Negative',
+    steps: 'Parse drafts with a video and captions (complete, half-filled, six files, not a list, a bad video address); run the submit checks with half-filled captions, a bad or upper-case language code, a repeated language, captions on a YouTube page and complete captions.',
+    expected: 'Half-filled captions are kept when saving; more than five files, captions that are not a list and a bad video address are refused; the submit checks name each problem (.vtt address, language code, repeated language, no hosted video) and pass complete captions.',
+  },
+  {
+    id: 'API-VID-01', title: 'Lesson videos: bad addresses are refused, captions are checked at submit, and the course player loads Qademy\'s video player and hls.js', requirements: ['FR-LRN-001', 'FR-INS-004', 'FR-INS-006', 'NFR-003'],
+    level: 'API', type: 'Positive',
+    steps: 'Save a page with plain http, .mov, javascript: and credential addresses; save half-filled captions and submit; put captions on a YouTube page and submit; save the real course (HLS with English and Hindi captions, MP4, YouTube), preview, submit, approve and enrol; read index.html, qademy-video.js, qademy-hls.js and content.js.',
+    expected: 'Bad addresses 400; half-filled captions save but submit is refused naming them; captions on YouTube are refused at submit; the preview and the published player load qademy-video.js right after js/player.js, and serve it and hls.js (cached); content.js has the stream with both subtitles tracks, the MP4 without CORS, and the YouTube embed.',
+  },
+  {
+    id: 'UI-27', title: 'Watch an HLS lesson video: play, pause, quality 1080p and 360p, speed 0.5x to 2x, captions in two languages, keyboard seeking and volume, full screen', requirements: ['FR-LRN-001', 'NFR-012'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As an enrolled learner, open the stream lesson; play and pause; choose 1080p, 360p and Auto; set 2x, press <, set 0.5x; turn on English then Hindi captions and press C twice; press 0, →, ←, 5, M twice, ↓, Space twice; go full screen with the button and leave with F.',
+    expected: "Qademy's controls replace the browser's, with Auto (naming the quality it plays), 1080p, 720p, 360p, seven speeds and Captions off, English, हिन्दी; the video plays and pauses; the picture switches to 1080 and 360 lines; the speed follows; the English caption shows over the picture, then Hindi, off and back; each key seeks, mutes, changes the volume or plays as labelled; full screen opens and closes; the speed and captions are remembered; no console errors.",
+  },
+  {
+    id: 'UI-28', title: 'An MP4 lesson video plays in the same player and carries on where the learner stopped; YouTube keeps its own player', requirements: ['FR-LRN-001', 'FR-LRN-002'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Open the MP4 lesson, play it, stop at 0:03 and reload the page; open the YouTube lesson.',
+    expected: 'No quality or captions menu for a single file without captions; it plays; after reloading it is back at 0:03; the YouTube lesson shows YouTube\'s embedded player, allowed to go full screen.',
+  },
+
+  {
+    id: 'UI-29', title: 'An instructor adds a hosted video and its captions to a page in the course builder', requirements: ['FR-INS-004', 'FR-LRN-001'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As the instructor, start a course; type a plain-http .mov address as the video; type an HLS stream address; add captions with a language code and file address but no name; add the name; change the video to a YouTube link.',
+    expected: 'The .mov address is flagged and no Captions section shows; the stream shows the Captions section; the half-filled row says the name is missing; once complete the draft is saved with the video and its English captions; with YouTube the Captions section goes.',
+  },
+
+  // ------------------------------------------------------------------ user management (FR-ADM-001)
+  {
+    id: 'UT-ADM-01', title: 'Super admins and support admins manage accounts; only super admins act on staff; moderators and finance admins do neither', requirements: ['FR-ADM-001', 'FR-ADM-011'],
+    level: 'Unit', type: 'Positive',
+    steps: 'canManageUsers, isSuperAdmin, isStaff and canReview for a learner, an instructor, a business admin, a plain admin, a super admin, a support admin, a content moderator, a finance admin, and an admin role without the ADMIN role.',
+    expected: 'Plain admins, super admins and support admins manage accounts; only plain admins and super admins are super admins; everyone with the ADMIN role or an admin role is staff; reviewing courses is unchanged; an admin role without the ADMIN role grants nothing.',
+  },
+  {
+    id: 'UT-ADM-02', title: 'A suspend or delete reason has 10 to 1000 characters, not counting the spaces around it', requirements: ['FR-ADM-001'],
+    level: 'Unit', type: 'Negative',
+    steps: 'reasonProblem on: nothing, a number, blank text, 9 characters, 10 characters padded with spaces, 1000 and 1001 characters. Also the list filters, limits and error codes.',
+    expected: 'Under 10 characters, or not text, asks for at least 10; 10 to 1000 pass; 1001 asks to keep it to 1000. The filters are current, active, suspended and deleted, and any, learner, instructor and staff; 25 accounts a page.',
+  },
+  {
+    id: 'API-USR-01', title: 'Only super admins and support admins search accounts, by name, email or id, with status and role filters, 25 a page', requirements: ['FR-ADM-001', 'FR-ADM-011'],
+    level: 'API', type: 'Positive',
+    steps: 'Call GET /admin/users signed out, and as a learner, a content moderator, a support admin and a super admin. As support, search for throwaway accounts by part of a name, an email in capitals, and an account id; filter by status and role; page through 30 matching accounts.',
+    expected: '401 signed out, 403 for the learner and the moderator, 200 for support and the super admin. Searches match name and email in any case and the exact id; filters keep only matching accounts; pages hold 25, the second the remaining 5, and a page past the end shows the last.',
+  },
+  {
+    id: 'API-USR-02', title: 'Suspending signs the person out and stops log-ins with a clear message; reactivating lets them back in; both are emailed and logged', requirements: ['FR-ADM-001', 'FR-ADM-012', 'FR-NOT-001'],
+    level: 'API', type: 'Positive',
+    steps: 'As support, suspend a signed-in learner with a 9-character reason, then a proper one; check their session, log in with the right and a wrong password, and ask for a password reset. Suspend again; reactivate; reactivate again; log in.',
+    expected: 'The short reason is refused (400). Suspended: the old session no longer works, the right password gets 403 ACCOUNT_SUSPENDED with a message to check email, a wrong one the usual "incorrect" message, and no reset email is sent. The person gets an email with the reason; the account shows Suspended, the reason and a history entry by the admin. A second suspend is 409. Reactivated: they are emailed, can log in, and the history shows it; a second reactivate is 409.',
+  },
+  {
+    id: 'API-USR-03', title: 'Admins cannot act on their own account, support cannot act on staff, and suspended instructors are not offered for courses', requirements: ['FR-ADM-001', 'FR-ADM-011'],
+    level: 'API', type: 'Negative',
+    steps: 'As support: view and suspend your own account; suspend and delete a throwaway content moderator; act on an unknown id. As a super admin: suspend and reactivate that moderator. Suspend a throwaway instructor and list the instructors courses can be given to.',
+    expected: 'Own account: can.why says it is yours and suspending is 403 USER_SELF. Support on staff: 403 USER_STAFF, and the detail says only a super admin can. Unknown id: 404. The super admin can suspend and reactivate the moderator. The suspended instructor is missing from the instructor list until reactivated.',
+  },
+  {
+    id: 'API-USR-04', title: 'Deleting an account removes its personal data, keeps its orders anonymously, and is refused while the person teaches a course', requirements: ['FR-ADM-001', 'NFR-005', 'FR-ADM-012'],
+    level: 'API', type: 'Positive',
+    steps: 'Give a throwaway instructor a course they teach and try to delete them; give the course to someone else and delete them with a reason. Give a learner an enrolment with a certificate, progress, a note, a draft and a paid order, delete them, and look at what is left. Delete again; log in; search for deleted accounts.',
+    expected: 'While teaching: 409 USER_DELETE_BLOCKED naming the course count, and the detail says why. Deleted: the account is an anonymous "Deleted user" with no sign-ins, enrolments, progress, notes or unpublished drafts; the order stays without their name on the invoice; an email with the reason goes to the old address; the history has "Deleted by an admin" with the reason; a second delete is 404; log-in fails; the status filter "deleted" lists it.',
+  },
+  {
+    id: 'UI-30', title: 'A support admin finds an account, suspends it with a reason, reactivates it and deletes it in Admin › Users', requirements: ['FR-ADM-001'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As support, open Admin and then Users; search for a throwaway learner; open the account; suspend with a short reason, then a proper one; reactivate; start deleting without typing DELETE, then type it; open the deleted list.',
+    expected: 'The admin home shows the Users card; the search finds the learner; the account page shows its details and actions; the short reason is flagged; the account shows Suspended with the reason and a history entry; reactivating shows Active; deleting asks for DELETE and then shows Deleted, "Deleted user" and its history; the Deleted filter lists it.',
+  },
+  {
+    id: 'UI-31', title: 'A suspended learner is told at log-in that the account is suspended; a staff account cannot be changed by support', requirements: ['FR-ADM-001', 'FR-ACC-001', 'FR-ADM-011'],
+    level: 'Browser', type: 'Negative',
+    steps: 'Suspend a throwaway learner through the API, then log in as them in the browser. As support, open the content moderator test account.',
+    expected: 'The log-in page shows "This account is suspended…" under the password. The moderator\'s page shows the account but no actions, only "Only a super admin can change, suspend or delete a staff account."',
+  },
+
+  {
+    id: 'UT-ADM-03', title: 'Account edits are checked field by field; bulk actions and the audit log have their limits and labels', requirements: ['FR-ADM-001', 'FR-ADM-011', 'FR-ADM-012'],
+    level: 'Unit', type: 'Negative',
+    steps: 'accountEditProblems on nothing, a full valid edit, a blank or 121-character name, five bad emails, a deleted-account address, an unknown admin role, a 1001-character note and several problems at once; the bulk and audit constants; canViewAudit for each role; the label of every audit action.',
+    expected: 'Only fields given are checked, each problem has its own message and all are listed; 100 accounts per bulk action, 50 audit entries a page, 5000 per CSV; only super admins and plain admins see the audit log; every action the API writes has a label, and an unknown one shows its code.',
+  },
+  {
+    id: 'API-USR-05', title: 'Editing an account: name and email (unverified when changed), the instructor role, and admin roles by super admins only', requirements: ['FR-ADM-001', 'FR-ADM-011', 'FR-ADM-012'],
+    level: 'API', type: 'Positive',
+    steps: 'As support: send a blank name, a bad email, a deleted-account address, an unknown role, another account\'s email in capitals, and no change; then change the name and email with a note; mark the email verified; make them an instructor; try an admin role; take the instructor role away while they teach a course, then after. As a super admin, make them a support admin and take it away, checking their open session each time.',
+    expected: 'Bad values 400, a taken email 409 USER_EMAIL_TAKEN, no change 400. The edit tidies the name, keeps the email in lower case and unverified, logs before and after with the note, emails the old and new addresses, and they log in with the new one. Support gives the instructor role but gets 403 for admin roles; removing the instructor role is 409 while they teach. The super admin\'s change applies to the open session at once; support then gets USER_STAFF on that account, and the person USER_SELF on their own.',
+  },
+  {
+    id: 'API-USR-06', title: 'Bulk actions suspend, reactivate or delete up to 100 accounts, skipping the ones that cannot be changed and saying why', requirements: ['FR-ADM-001'],
+    level: 'API', type: 'Positive',
+    steps: 'As a moderator, try a bulk action. As support, send none, 101 ids, an unknown action, and a suspend with no reason; suspend two learners, one already suspended, a staff account, an unknown id and a repeated id; reactivate three with no reason; delete a learner and an instructor who teaches a course. As a super admin, suspend the staff account.',
+    expected: 'The moderator gets 403; the bad requests 400. The result lists each account once with its name: two suspended and emailed; the others skipped as already suspended, staff, or not found. Reactivating needs no reason. Deleting removes the learner and skips the instructor with the reason. The super admin can suspend the staff account.',
+  },
+  {
+    id: 'API-AUD-01', title: 'Super admins see the audit log, filtered by action, who, what and when, and download it as CSV with formulas defused', requirements: ['FR-ADM-012', 'FR-ADM-011'],
+    level: 'API', type: 'Positive',
+    steps: 'Call the log signed out and as a learner, support and a moderator. Edit, suspend (with a reason that starts with =) and reactivate an account; read the log for that account; filter by one action, the account group, the course group, who did it, today and a past year, and a bad date; download the CSV through the site.',
+    expected: '401, then 403 for everyone but super admins. Three entries, newest first, each with its label, who did it, the account\'s name and link, the reason, and the values before and after. Filters give 1, 3, 0, 2 and 1, 3 for today and 0 for 2020; a bad date is ignored. The CSV has a byte-order mark, a header and three rows, and the formula starts with an apostrophe.',
+  },
+  {
+    id: 'UI-32', title: 'Support edits an account\'s name and instructor role; a super admin gives it an admin role', requirements: ['FR-ADM-001', 'FR-ADM-011'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As support, open an account and Edit details and roles; save a blank name; rename it, tick Instructor and add a note. As a super admin, choose Content moderator as the admin role and save.',
+    expected: 'Support sees no admin role field, only that a super admin gives roles; the blank name is flagged; the save shows the new name, "Learner, Instructor" and the note in the history. The super admin\'s save shows "Learner, Instructor, Content moderator".',
+  },
+  {
+    id: 'UI-33', title: 'Support ticks accounts in the list and suspends or deletes them together', requirements: ['FR-ADM-001'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As support, search for three throwaway accounts (one of them staff); tick all; suspend without a reason, then with one; tick two and delete them, first without typing DELETE.',
+    expected: 'The bar shows "3 chosen"; a missing reason is flagged; the result says 2 of 3 changed and the staff account was skipped with why; the rows show Suspended. Deleting asks for DELETE, then says 2 of 2 changed and the list has 1 account.',
+  },
+  {
+    id: 'UI-34', title: 'A super admin filters the audit log, opens an entry and downloads it as CSV; support cannot open it', requirements: ['FR-ADM-012', 'FR-ADM-011'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Suspend a throwaway account. As a super admin, open Admin › Audit log; filter by "Account suspended" and the account id; open the entry; download the CSV. As support, open /admin/audit.',
+    expected: 'One entry; opening it shows the reason and the values before and after; the download is qademy-audit-log-<date>.csv. Support is sent to Admin, which has no Audit log card.',
+  },
+
   // ------------------------------------------------------------------ end-to-end journeys across features and roles
   {
     id: 'E2E-01', title: 'A course from instructor to learner: built, submitted, approved, found, bought, completed, certified and receipted', requirements: ['FR-INS-002', 'FR-INS-005', 'FR-INS-006', 'FR-INS-010', 'FR-ADM-004', 'FR-ADM-011', 'FR-DSC-001', 'FR-DSC-002', 'FR-DSC-004', 'FR-PAY-001', 'FR-PAY-002', 'FR-PAY-004', 'FR-LRN-006', 'FR-DSH-001', 'FR-DSH-003', 'FR-CRT-001', 'FR-CRT-002', 'FR-NOT-001'],

@@ -118,7 +118,7 @@ export class ReviewService {
   /** Accounts that can teach (instructors), to assign courses to. */
   async instructors(): Promise<InstructorOption[]> {
     return prisma.user.findMany({
-      where: { roles: { has: 'INSTRUCTOR' }, deletedAt: null },
+      where: { roles: { has: 'INSTRUCTOR' }, deletedAt: null, suspendedAt: null },
       orderBy: { name: 'asc' },
       select: { id: true, name: true, email: true },
     });

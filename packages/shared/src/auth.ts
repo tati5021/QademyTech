@@ -13,6 +13,7 @@ export const AuthErrorCode = {
   CODE_EXPIRED: 'SIGNUP_CODE_EXPIRED',
   VERIFICATION_REQUIRED: 'EMAIL_VERIFICATION_REQUIRED',
   EMAIL_TAKEN: 'EMAIL_TAKEN',
+  ACCOUNT_SUSPENDED: 'ACCOUNT_SUSPENDED',
 } as const;
 
 /** The signed-in person, as the API returns it from /auth/me, /auth/login and /auth/signup. */
@@ -27,6 +28,10 @@ export interface SessionUser {
   canTeach: boolean;
   /** Reviews submitted courses (/admin/review): admins and content moderators. */
   canReview: boolean;
+  /** Manages accounts (/admin/users): super admins and support admins (FR-ADM-001). */
+  canManageUsers: boolean;
+  /** Sees the whole audit log (/admin/audit): super admins (FR-ADM-012). */
+  canViewAudit: boolean;
 }
 
 /** "Ada Lovelace" -> "AL"; "ada@x.com" -> "A". */

@@ -8,7 +8,7 @@
  */
 import { prisma } from './index';
 import { hashPassword } from './password-hash';
-import { TEST_INSTRUCTOR, TEST_LEARNER, TEST_MODERATOR } from './test-fixtures';
+import { TEST_INSTRUCTOR, TEST_LEARNER, TEST_MODERATOR, TEST_SUPER_ADMIN, TEST_SUPPORT } from './test-fixtures';
 
 const TEST_EMAIL = TEST_LEARNER.email;
 // Oldest first; the last one is the current password.
@@ -40,6 +40,8 @@ async function main() {
   for (const [who, roles, adminRole] of [
     [TEST_INSTRUCTOR, ['LEARNER', 'INSTRUCTOR'], null],
     [TEST_MODERATOR, ['LEARNER', 'ADMIN'], 'CONTENT_MODERATOR'],
+    [TEST_SUPER_ADMIN, ['LEARNER', 'ADMIN'], 'SUPER_ADMIN'],
+    [TEST_SUPPORT, ['LEARNER', 'ADMIN'], 'SUPPORT'],
   ] as const) {
     const passwordHash = await hashPassword(who.password);
     const profile = 'bio' in who ? { headline: who.headline, bio: who.bio } : {};
