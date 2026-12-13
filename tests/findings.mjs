@@ -42,13 +42,6 @@ export const findings = [
       'password rules do not allow, so the rules check always refuses such a password first. The check is harmless but dead code.',
   },
   {
-    id: 'F-06', severity: 'Low', requirements: ['FR-ACC-001', 'FR-ACC-002'],
-    title: 'A code comment labels email log-in as FR-ACC-002',
-    detail:
-      'apps/api/src/modules/auth/auth.service.ts says "Email + password log-in (FR-ACC-002)". In the FRD, FR-ACC-002 is social ' +
-      'log-in; email log-in belongs with FR-ACC-001. Correct the comment so traceability searches find the right code.',
-  },
-  {
     id: 'F-07', severity: 'Low', requirements: ['FR-ACC-001', 'FR-ACC-004'],
     title: 'The API refuses an email with spaces around it, although the services trim it',
     detail:
@@ -58,11 +51,13 @@ export const findings = [
       'or remove the unreachable trim() calls.',
   },
   {
-    id: 'F-08', severity: 'Info', requirements: ['FR-ACC-002'],
-    title: 'Social sign-in (a Phase 1 "Must") is not built',
+    id: 'F-08', severity: 'Medium', requirements: ['FR-ACC-002'],
+    title: 'Google, LinkedIn and GitHub sign-in are built but not yet tried with real provider apps',
     detail:
-      'The sign-up and log-in pages show Google and GitHub buttons, but they are not connected, and LinkedIn is not offered. ' +
-      'FR-ACC-002 has no tests yet.',
+      'Without GOOGLE_, LINKEDIN_ and GITHUB_CLIENT_ID and _CLIENT_SECRET, each provider is a local test sign-in page, and ' +
+      'that is what API-OAU-01..04 and UI-23 test. Before launch, register an app with each provider (redirect URI ' +
+      '<APP_URL>/auth/oauth/<google|linkedin|github>/callback), set the keys and sign in with real accounts once. LinkedIn ' +
+      'needs its "Sign In with LinkedIn using OpenID Connect" product enabled. Set AUTH_SECRET, which signs the sign-in cookies.',
   },
   {
     id: 'F-09', severity: 'Info', requirements: ['NFR-003'],

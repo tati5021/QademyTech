@@ -1,0 +1,70 @@
+import { redirect } from 'next/navigation';
+import { OAUTH_PROVIDER_NAMES } from '@qademy/shared';
+import { DeleteAccountForm } from '@/components/account/delete-account-form';
+import { ProfileForm } from '@/components/account/profile-form';
+import { getAccountSummary } from '@/lib/account';
+import { getSessionUser } from '@/lib/session';
+
+export const metadata = { title: 'Account' };
+
+const longDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** The signed-in person's account: profile (FR-ACC-005), sign-in details, a download of their data, and deleting the account (FR-ACC-008). */
+export default async function AccountPage() {
+  if (!(await getSessionUser())) redirect('/login?next=/account');
+  const account = await getAccountSummary();
+  if (!account) redirect('/login?next=/account');
+  const signIn = [account.hasPassword ? 'Email and password' : null, ...account.providers.map((p) => OAUTH_PROVIDER_NAMES[p])].filter(Boolean).join(', ');
+
+  return (
+    <section className="mx-auto flex max-w-page flex-col gap-10 px-4 py-8 md:px-6 md:py-12">
+      <div>
+        <h1 className="font-display text-h1">Account</h1>
+        <p className="mt-2 text-body-lg text-text-secondary">Your profile, how you sign in, your data, and closing your account.</p>
+      </div>
+
+      <div id="profile" className="flex scroll-mt-4 flex-col gap-3">
+        <h2 className="font-display text-h3">Profile</h2>
+        <p className="max-w-2xl text-body text-text-secondary">Your photo and name show in the header. If you teach, learners see your photo, headline and bio on your course pages.</p>
+        <ProfileForm profile={account.profile} email={account.email} suggestions={account.interestSuggestions} />
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <h2 className="font-display text-h3">Signing in</h2>
+        <dl className="grid max-w-xl grid-cols-[10rem_1fr] gap-x-4 gap-y-2 text-body">
+          <dt className="text-text-secondary">Email</dt>
+          <dd className="break-all">{account.email}</dd>
+          <dt className="text-text-secondary">Sign in with</dt>
+          <dd>{signIn}</dd>
+          <dt className="text-text-secondary">Member since</dt>
+          <dd>{longDate(account.createdAt)}</dd>
+        </dl>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <h2 className="font-display text-h3">Download your data</h2>
+        <p className="max-w-2xl text-body text-text-secondary">
+          A file (JSON) with everything Qademy keeps about you: your details, the devices you are signed in on, your courses, progress, quiz scores and
+          certificates, your purchases, notes, wishlist and notifications, and, if you teach, your courses and drafts.
+        </p>
+        <a
+          href="/account/download-data"
+          download
+          className="inline-flex h-11 w-fit items-center rounded-md bg-primary px-5 text-button text-on-primary hover:bg-primary-hover"
+        >
+          Download my data
+        </a>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <h2 className="font-display text-h3">Delete your account</h2>
+        <p className="max-w-2xl text-body text-text-secondary">
+          Your profile, sign-ins, course progress, quiz scores, certificates, notes and notifications are removed, you lose access to the courses you
+          bought, and you are signed out everywhere. Records of your purchases are kept without your name or email, because the law requires them for
+          tax. You can create a new account with the same email later. Download your data first if you want a copy.
+        </p>
+        <DeleteAccountForm account={account} />
+      </div>
+    </section>
+  );
+}

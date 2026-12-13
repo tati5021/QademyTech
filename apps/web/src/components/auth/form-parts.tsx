@@ -1,6 +1,6 @@
 /** Pieces shared by the sign-up, log-in and password-reset forms. */
-import { passwordRules, type PasswordRuleId } from '@qademy/shared';
-import { AlertIcon, CheckIcon, CloseIcon, GitHubMark, GoogleMark } from '../icons';
+import { passwordRules, type OAuthProviderId, type OAuthProviderInfo, type PasswordRuleId } from '@qademy/shared';
+import { AlertIcon, CheckIcon, CloseIcon, GitHubMark, GoogleMark, LinkedInMark } from '../icons';
 
 export const inputBase =
   'h-11 w-full rounded-md border bg-bg px-3 text-body text-text transition-colors placeholder:text-text-secondary hover:border-gray-600 focus:border-focus focus:outline-2 focus:outline-focus';
@@ -38,30 +38,56 @@ export function OrDivider({ label = 'OR' }: { label?: string }) {
   );
 }
 
-const providers = [
-  { name: 'Google', Mark: GoogleMark },
-  { name: 'GitHub', Mark: GitHubMark },
-] as const;
+const MARKS: Record<OAuthProviderId, (p: { size?: number }) => React.ReactElement> = { google: GoogleMark, linkedin: LinkedInMark, github: GitHubMark };
 
-/** Google and GitHub buttons side by side. On phones the visible text shortens to the provider name. */
-export function SocialButtons({ verb, onChoose }: { verb: 'Sign up with' | 'Continue with'; onChoose: (provider: string) => void }) {
+/** A problem shown at the top of a form (for example a social sign-in that did not work). */
+export function AlertNote({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-2 gap-3">
-      {providers.map(({ name, Mark }) => (
-        <button
-          key={name}
-          type="button"
-          onClick={() => onChoose(name)}
-          aria-label={`${verb} ${name}`}
-          className="flex h-12 items-center justify-center gap-2 rounded-md border border-border-strong bg-bg px-3 text-label text-text transition-colors hover:border-primary hover:bg-teal-50"
-        >
-          <Mark />
-          <span aria-hidden="true">
-            <span className="hidden sm:inline">{verb} </span>
-            {name}
-          </span>
-        </button>
-      ))}
+    <p role="alert" className="flex items-start gap-2 rounded-md border border-danger-600/30 bg-danger-50 px-3 py-2 text-body-sm text-text">
+      <AlertIcon size={16} className="mt-0.5 shrink-0 text-danger-600" />
+      {children}
+    </p>
+  );
+}
+
+/**
+ * Sign in with Google, LinkedIn or GitHub (FR-ACC-002): links to /auth/oauth/<provider>/start, which goes to the
+ * provider and back. Only the providers the API offers are shown; on phones the text shortens to the provider name.
+ */
+export function SocialButtons({
+  verb,
+  providers,
+  next,
+  from,
+}: {
+  verb: 'Sign up with' | 'Continue with';
+  providers: OAuthProviderInfo[];
+  next: string | null;
+  from: 'login' | 'signup';
+}) {
+  if (!providers.length) return null;
+  const cols = providers.length === 1 ? 'grid-cols-1' : providers.length === 2 ? 'grid-cols-2' : 'grid-cols-3';
+  return (
+    <div className={`grid gap-3 ${cols}`}>
+      {providers.map(({ id, name }) => {
+        const Mark = MARKS[id];
+        const q = new URLSearchParams({ from });
+        if (next) q.set('next', next);
+        return (
+          <a
+            key={id}
+            href={`/auth/oauth/${id}/start?${q}`}
+            aria-label={`${verb} ${name}`}
+            className="flex h-12 items-center justify-center gap-2 rounded-md border border-border-strong bg-bg px-3 text-label text-text transition-colors hover:border-primary hover:bg-teal-50"
+          >
+            <Mark />
+            <span aria-hidden="true">
+              <span className={providers.length > 2 ? 'hidden xl:inline' : 'hidden sm:inline'}>{verb} </span>
+              {name}
+            </span>
+          </a>
+        );
+      })}
     </div>
   );
 }

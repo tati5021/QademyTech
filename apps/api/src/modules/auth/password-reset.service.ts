@@ -33,7 +33,7 @@ export class PasswordResetService {
       where: { email: { equals: email, mode: 'insensitive' }, deletedAt: null, suspendedAt: null },
       select: { id: true, email: true, name: true, passwordHash: true },
     });
-    // Accounts that only use Google/GitHub have no password to reset; treat them like unknown emails.
+    // Accounts that only use Google, LinkedIn or GitHub (FR-ACC-002) have no password to reset; treat them like unknown emails.
     if (!user?.passwordHash) return;
 
     const recent = await prisma.passwordResetToken.findFirst({

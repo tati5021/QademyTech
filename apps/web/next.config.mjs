@@ -13,6 +13,12 @@ const nextConfig = {
       { source: '/course-preview/:id/:path*', destination: `${API}/studio/drafts/:id/preview/:path*` },
       // A certificate's PDF, downloaded from the site's own address (anyone with the code can see it, like the page).
       { source: '/certificate-pdf/:code', destination: `${API}/certificates/:code/pdf` },
+      // Social sign-in (FR-ACC-002): providers send people back to the site's own address, where the API takes over.
+      { source: '/auth/oauth/:path*', destination: `${API}/auth/oauth/:path*` },
+      // Your data as a file (FR-ACC-008), downloaded from the site's own address with the session cookie.
+      { source: '/account/download-data', destination: `${API}/account/export` },
+      // Uploaded files such as profile photos (FR-ACC-005).
+      { source: '/media/:kind/:file', destination: `${API}/media/:kind/:file` },
     ];
   },
 };

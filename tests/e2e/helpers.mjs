@@ -163,9 +163,27 @@ export async function login(email, password) {
 
 // ------------------------------------------------------------------------------------------- set-up and clean-up
 
-/** Reset the seeded test account (password history, no reset links) by running the seed script. */
-export function reseed() {
+/**
+ * Reset the seeded test account (password history, no reset links) by running the seed script.
+ * On Windows, running a script from packages/db/dist can make the API's file watcher (npm run dev) restart the API
+ * although nothing changed, so wait until the API answers steadily before the tests go on.
+ */
+export async function reseed() {
   execFileSync(process.execPath, [join(ROOT, 'packages', 'db', 'dist', 'seed.js')], { env: process.env, stdio: 'pipe' });
+  await waitForSteadyApi();
+}
+
+/** Wait until the API has answered its health check three times in a row, half a second apart (at most 90 seconds). */
+export async function waitForSteadyApi() {
+  const until = Date.now() + 90_000;
+  let ok = 0;
+  await sleep(1_000); // a watcher restart starts within this time
+  while (ok < 3) {
+    if (Date.now() > until) throw new Error(`The API did not come back at ${API}/health.`);
+    const up = await fetch(`${API}/health`).then((r) => r.ok, () => false);
+    ok = up ? ok + 1 : 0;
+    await sleep(500);
+  }
 }
 
 /** Forget sign-up codes sent to an address, so the 60-second and hourly limits start afresh. */

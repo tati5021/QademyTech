@@ -26,7 +26,10 @@ export const suites = {
   'API-PAY': 'Checkout, payments and purchases (API)',
   'API-INS': 'Course builder and course review (API)',
   'API-ADM': 'Unpublishing, publishing again and deleting courses (API)',
+  'API-OAU': 'Sign-up and log-in with Google, LinkedIn or GitHub (API)',
   'API-CRT': 'Certificates of completion (API)',
+  'API-ACC': 'Download your data and delete your account (API)',
+  'API-PRF': 'Profile: photo, name, headline, bio and interests (API)',
   WEB: 'Web pages (server-rendered)',
   UI: 'Browser journeys in Chrome (with screenshots)',
 };
@@ -1130,6 +1133,86 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'Enrol a learner in Python Essentials 1 with every lesson done and its quizzes passed only in the browser; open My learning, then the course, then the course again; open it as another learner in the same browser.',
     expected: 'My learning says how many quizzes and tests are left; opening the course sends each saved score once, completes the course, issues the certificate and emails it; the other learner gets none of those scores.',
+  },
+  {
+    id: 'API-OAU-01', title: 'Google, LinkedIn and GitHub are offered, and starting a sign-in ties it to the browser', requirements: ['FR-ACC-002'],
+    level: 'API', type: 'Positive',
+    steps: 'Read the providers; start a LinkedIn sign-in from Sign up and open the page it leads to; start one with an unknown provider.',
+    expected: 'Google, LinkedIn and GitHub, as test sign-in pages without keys; a signed state cookie, a random state and a return address on the site; the test page says which keys are missing; an unknown provider goes back with NOT_AVAILABLE.',
+  },
+  {
+    id: 'API-OAU-02', title: 'Someone new signs up with Google: they accept the Terms, the account is created and Google signs them in next time', requirements: ['FR-ACC-002', 'FR-ACC-001', 'FR-NOT-001'],
+    level: 'API', type: 'Positive',
+    steps: 'Sign in with Google with a new email from Sign up; read the pending details; finish without the Terms, with a bad country, then properly; sign in with Google again, with and without a next page.',
+    expected: 'The finish page first, with no account yet; the Terms and a country code are required; the account is created signed in, with a verified email, no password and Google linked, and a welcome email; next time Google signs straight in to the next page or My learning.',
+  },
+  {
+    id: 'API-OAU-03', title: 'A verified provider email links to the existing account; an unverified one never does, and a suspended account cannot sign in', requirements: ['FR-ACC-002', 'NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'Create an account with email; sign in with GitHub with the same email (in capitals); log in with the password; sign in with LinkedIn with the email unverified; suspend the account and sign in with GitHub.',
+    expected: 'GitHub is linked and signs in to the same account, and the password still works; the unverified email is refused (NO_VERIFIED_EMAIL) and links nothing; the suspended account is refused (ACCOUNT_UNAVAILABLE).',
+  },
+  {
+    id: 'API-OAU-04', title: 'Sign-ins that were cancelled, replayed, changed or forged are refused, and only site pages are followed', requirements: ['FR-ACC-002', 'NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'Cancel at the provider; replay a callback without its cookie; change the state; send a made-up code; ask to go to //evil.example afterwards; finish a sign-up with no or a made-up cookie; point the test page at another site.',
+    expected: 'Cancelled goes back to Sign up; replayed and changed states are EXPIRED; a made-up code is FAILED with no session; the next page falls back to My learning; finishing without the signed cookie is 404; the test page only returns to the site.',
+  },
+  {
+    id: 'UI-23', title: 'Sign up with LinkedIn, accept the Terms, and log in with LinkedIn again', requirements: ['FR-ACC-002', 'FR-ACC-001'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Open Sign up and choose LinkedIn; fill in the test sign-in page; on the finish page create the account without and then with the Terms; sign out, open Log in after a cancelled sign-in and continue with LinkedIn.',
+    expected: 'Three provider buttons; the finish page shows the LinkedIn email and name and requires the Terms; the account opens on My learning; Log in explains the cancelled sign-in, and LinkedIn signs straight in.',
+  },
+  // ------------------------------------------------------------------ your data and deleting your account (FR-ACC-008)
+  {
+    id: 'API-ACC-01', title: 'A signed-in person downloads everything Qademy keeps about them, without any secrets', requirements: ['FR-ACC-008', 'NFR-003'],
+    level: 'API', type: 'Positive',
+    steps: 'Ask for the account and the download signed out; sign up, give the account a finished course with a certificate, page progress, a quiz score, a note, a wishlist item and a purchase; download the data through the site.',
+    expected: 'Signed out is 401; the account summary shows the email and password sign-in; the download is a dated JSON attachment, not cached, with the account, sessions, course, certificate link, page, quiz score, note, wishlist and purchase, and no password hash, token or session.',
+  },
+  {
+    id: 'API-ACC-02', title: 'Deleting the account needs the password, removes the personal data, signs out everywhere and keeps the order anonymously', requirements: ['FR-ACC-008', 'FR-NOT-001', 'NFR-003'],
+    level: 'API', type: 'Positive',
+    steps: 'With learning and a paid order, and signed in on two devices: delete signed out, with no password and with a wrong one; then with the right password. Check the sessions, log-in, data, order, learner count, audit log and email; start sign-up again with the same email.',
+    expected: 'Signed out 401, no password 400 and wrong password 401, with nothing deleted; then 200 and the cookie cleared; both devices signed out and the password refused; enrolments, certificates, progress, quiz scores, notes, wishlist and password history gone; the order kept under "Deleted user"; the learner count drops; one audit entry; the confirmation email arrives; the email can sign up again.',
+  },
+  {
+    id: 'API-ACC-03', title: 'Accounts without a password confirm with their email; instructors with courses and staff cannot delete here', requirements: ['FR-ACC-008', 'FR-ACC-002'],
+    level: 'API', type: 'Negative',
+    steps: 'For an account that signs in with GitHub only: check the summary, delete with another email, then with its own email in other case and spaces. Log in as the instructor and the moderator and try to delete.',
+    expected: 'The summary shows GitHub and no password; another email is EMAIL_MISMATCH; its own email deletes it and unlinks GitHub; the instructor and the moderator see a reason and get 409 ACCOUNT_DELETE_BLOCKED, and still exist.',
+  },
+  {
+    id: 'UI-24', title: 'Open Account, download your data, and delete the account', requirements: ['FR-ACC-008'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Signed in with some learning: open Account from the account menu; Download my data; Delete my account without ticking the box, then with a wrong password, then with the password; open Account again.',
+    expected: 'The page shows the details; the download is a JSON file with the account and course; the unticked box and the wrong password are refused; the right password lands on "Your account has been deleted" signed out; Account then asks to log in.',
+  },
+  // ------------------------------------------------------------------ profile (FR-ACC-005)
+  {
+    id: 'API-PRF-01', title: 'Name, headline, bio and interests are saved cleaned up, within their limits', requirements: ['FR-ACC-005'],
+    level: 'API', type: 'Positive',
+    steps: 'Save signed out; save with extra spaces, tabs, blank lines, a control character and a repeated interest; check the header user, account summary and data download; save an empty name, a 61-character headline, a 1001-character bio, 11 interests, a 41-character interest and interests that are not a list; clear the headline, bio and interests.',
+    expected: 'Signed out is 401; the profile is saved tidied (spaces collapsed, one blank line, no control character, no repeat) and shows in the header (new initials), summary, suggestions and download; each broken rule is 400 PROFILE_INVALID with its message and saves nothing; empty headline and bio are cleared.',
+  },
+  {
+    id: 'API-PRF-02', title: 'A profile photo is checked, cropped to 400 px WebP without location details, replaced and removed', requirements: ['FR-ACC-005', 'NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'Upload signed out; upload a 900 x 600 JPEG with camera and GPS details and fetch it through the site; upload text called .png, a GIF, a file over 5 MB and no file; upload a PNG, then remove the photo; ask for files outside the photo names.',
+    expected: 'Signed out 401; the photo is a 400 x 400 WebP with no EXIF, cached for good, and in the header user; the fake image and GIF are PHOTO_NOT_IMAGE, too big is 413 and no file is 400, all keeping the photo; the new photo replaces the old, whose file is deleted; removing goes back to no photo; other names and folders are 404.',
+  },
+  {
+    id: 'API-PRF-03', title: 'An instructor\'s photo, headline and bio show on their course page', requirements: ['FR-ACC-005', 'FR-DSC-004'],
+    level: 'Web', type: 'Positive',
+    steps: 'As the instructor, upload a photo and save a headline and a two-line bio; open their published course page; put the profile back.',
+    expected: 'The course page shows the photo, the headline and the bio with its line break.',
+  },
+  {
+    id: 'UI-25', title: 'Edit the profile: upload a photo, fill in headline, bio and interests, and remove the photo', requirements: ['FR-ACC-005'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Open Account; upload a photo; choose a text file; save a 61-character headline; fill in name, headline, bio, a suggested and a typed interest and save; reload; open the account menu; remove the photo.',
+    expected: 'The photo shows on the page and in the header; the text file is refused; the long headline is refused; the profile is saved and kept after reloading, with the new name in the menu; removing the photo brings back the initials.',
   },
 ];
 

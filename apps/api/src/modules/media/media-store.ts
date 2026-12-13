@@ -1,0 +1,33 @@
+import { randomBytes } from 'node:crypto';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+
+/**
+ * Files people upload (profile photos for now, FR-ACC-005), kept on disk under UPLOADS_DIR
+ * (default: ./uploads next to where the API runs). Served at /api/media/<kind>/<file>.
+ * Each upload gets a new random name, so a file never changes and can be cached for good.
+ */
+export const uploadsDir = () => resolve(process.env.UPLOADS_DIR ?? join(process.cwd(), 'uploads'));
+
+export const MEDIA_KINDS = ['avatars'] as const;
+export type MediaKind = (typeof MEDIA_KINDS)[number];
+
+/** The only file names ever written: <owner id>-<16 hex>.webp. */
+export const MEDIA_FILE = /^[a-z0-9]{1,40}-[a-f0-9]{16}\.webp$/;
+
+export const mediaPath = (kind: MediaKind, file: string) => join(uploadsDir(), kind, file);
+export const mediaUrl = (kind: MediaKind, file: string) => `/media/${kind}/${file}`;
+
+export async function saveMedia(kind: MediaKind, ownerId: string, data: Buffer): Promise<string> {
+  const file = `${ownerId.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40)}-${randomBytes(8).toString('hex')}.webp`;
+  await mkdir(join(uploadsDir(), kind), { recursive: true });
+  await writeFile(mediaPath(kind, file), data);
+  return mediaUrl(kind, file);
+}
+
+/** Remove a file this store wrote, given its URL. Anything else (an outside URL, a made-up path) is left alone. */
+export async function removeMedia(url: string | null | undefined): Promise<void> {
+  const m = /^\/media\/([a-z]+)\/([^/]+)$/.exec(url ?? '');
+  if (!m || !(MEDIA_KINDS as readonly string[]).includes(m[1]) || !MEDIA_FILE.test(m[2])) return;
+  await rm(mediaPath(m[1] as MediaKind, m[2]), { force: true });
+}

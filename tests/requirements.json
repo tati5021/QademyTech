@@ -17,8 +17,8 @@
       "text": "Users can sign up and log in with Google, LinkedIn or GitHub.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": "Google and GitHub buttons are shown but not connected; LinkedIn is not offered."
+      "build": "implemented",
+      "buildNote": "Sign up and log in with Google, LinkedIn or GitHub (OAuth 2.0 / OpenID Connect, with a signed state cookie, and PKCE for Google). A provider account already linked signs in; a verified provider email that matches an account links to it; someone new confirms their name and country and accepts the Terms before the account is created. Without provider keys (development), each provider is a local test sign-in page. Not yet tried with real provider apps (F-08)."
     },
     {
       "id": "FR-ACC-003",
@@ -44,8 +44,8 @@
       "text": "Users can edit a profile with name, photo, headline, bio and interests.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Account page > Profile: photo (JPEG, PNG or WebP up to 5 MB, cropped to a 400 px WebP without location or camera details), name, headline (60), bio (1000) and up to 10 interests with catalog subjects suggested. The photo shows in the header, and an instructor's photo, headline and bio on their course pages."
     },
     {
       "id": "FR-ACC-006",
@@ -71,8 +71,8 @@
       "text": "Users can download their data and delete their account.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Account page (account menu > Account): Download my data gives a JSON file with everything kept about the person; Delete my account asks for the password (or the email for Google, LinkedIn or GitHub accounts), removes the personal data, signs out everywhere and sends a confirmation email. Orders are kept without name or email for tax; instructors with courses and staff are referred to support."
     },
     {
       "id": "FR-DSC-001",

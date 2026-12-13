@@ -1,12 +1,100 @@
-import { Controller, Get } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Patch, Post, Req, Res, UnauthorizedException, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ArrayMaxSize, IsArray, IsOptional, IsString, MaxLength } from 'class-validator';
+import { PROFILE_LIMITS, SESSION_COOKIE } from '@qademy/shared';
+import { cookieOptions, SessionService, type HttpRequest, type HttpResponse } from '../auth/session.service';
 import { UsersService } from './users.service';
 
-@Controller('users')
-export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+class DeleteAccountDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  password?: string;
 
-  @Get('status')
-  status() {
-    return { module: 'users', ready: false };
+  @IsOptional()
+  @IsString()
+  @MaxLength(320)
+  confirmEmail?: string;
+}
+
+/** Shape only; the profile rules themselves (lengths, cleaning) are in @qademy/shared profileErrors. */
+class ProfileDto {
+  @IsString()
+  @MaxLength(500)
+  name!: string;
+
+  @IsString()
+  @MaxLength(500)
+  headline!: string;
+
+  @IsString()
+  @MaxLength(5000)
+  bio!: string;
+
+  @IsArray()
+  @ArrayMaxSize(50)
+  @IsString({ each: true })
+  @MaxLength(200, { each: true })
+  interests!: string[];
+}
+
+interface DownloadResponse {
+  setHeader(name: string, value: string): void;
+  send(body: string): void;
+}
+
+/** The signed-in person's account: profile (FR-ACC-005), data download and deletion (FR-ACC-008). */
+@Controller('account')
+export class UsersController {
+  constructor(
+    private readonly users: UsersService,
+    private readonly sessions: SessionService,
+  ) {}
+
+  private async me(req: HttpRequest) {
+    const user = await this.sessions.current(req);
+    if (!user) throw new UnauthorizedException({ code: 'NOT_SIGNED_IN', message: 'Log in to continue.' });
+    return user;
+  }
+
+  @Get()
+  async summary(@Req() req: HttpRequest) {
+    return this.users.summary(await this.me(req));
+  }
+
+  @Patch('profile')
+  async updateProfile(@Body() body: ProfileDto, @Req() req: HttpRequest) {
+    return this.users.updateProfile(await this.me(req), body);
+  }
+
+  /** multipart/form-data with one file field, "photo". */
+  @Post('photo')
+  @HttpCode(HttpStatus.OK)
+  @UseInterceptors(FileInterceptor('photo', { limits: { fileSize: PROFILE_LIMITS.photoBytes, files: 1, fields: 0 } }))
+  async setPhoto(@UploadedFile() file: { buffer: Buffer; size: number } | undefined, @Req() req: HttpRequest) {
+    return this.users.setPhoto(await this.me(req), file);
+  }
+
+  @Delete('photo')
+  async removePhoto(@Req() req: HttpRequest) {
+    return this.users.removePhoto(await this.me(req));
+  }
+
+  /** A JSON file with everything Qademy keeps about the person. */
+  @Get('export')
+  async export(@Req() req: HttpRequest, @Res() res: DownloadResponse) {
+    const data = await this.users.export(await this.me(req));
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="qademy-data-${data.exportedAt.slice(0, 10)}.json"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(JSON.stringify(data, null, 2));
+  }
+
+  @Post('delete')
+  @HttpCode(HttpStatus.OK)
+  async delete(@Body() body: DeleteAccountDto, @Req() req: HttpRequest, @Res({ passthrough: true }) res: HttpResponse) {
+    await this.users.delete(await this.me(req), body);
+    res.clearCookie(SESSION_COOKIE, cookieOptions());
+    return { ok: true };
   }
 }

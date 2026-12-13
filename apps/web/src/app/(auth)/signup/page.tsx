@@ -1,6 +1,9 @@
 import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/lib/session';
+import { oauthErrorMessage } from '@qademy/shared';
+import { AlertNote } from '@/components/auth/form-parts';
 import { nextQuery, safeNextPath } from '@/lib/next-path';
+import { getOAuthProviders } from '@/lib/oauth';
 import Link from 'next/link';
 import { SignupWizard } from '@/components/auth/signup-wizard';
 import { SignupIllustration } from '@/components/auth/signup-illustration';
@@ -8,9 +11,12 @@ import { SignupIllustration } from '@/components/auth/signup-illustration';
 export const metadata = { title: 'Sign up' };
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const next = safeNextPath((await searchParams).next);
+  const params = await searchParams;
+  const next = safeNextPath(params.next);
+  const oauthError = oauthErrorMessage(params.oauth_error);
   // Already signed in: nothing to do here.
   if (await getSessionUser()) redirect(next ?? '/my-learning');
+  const providers = await getOAuthProviders();
   return (
     <div className="grid flex-1 lg:grid-cols-2">
       {/* Form side: on the right from lg up */}
@@ -24,7 +30,12 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
             </Link>
           </p>
           <div className="mt-10">
-            <SignupWizard />
+            {oauthError && (
+            <div className="mb-6">
+              <AlertNote>{oauthError}</AlertNote>
+            </div>
+          )}
+          <SignupWizard providers={providers} next={next} />
           </div>
           <p className="mt-12 text-caption text-text-secondary">© {new Date().getFullYear()} Qademy. All rights reserved.</p>
         </div>

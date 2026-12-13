@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { AuthErrorCode, failedPasswordRules, PasswordErrorCode } from '@qademy/shared';
+import { AuthErrorCode, COUNTRY_CODES, failedPasswordRules, PasswordErrorCode, type OAuthProviderInfo } from '@qademy/shared';
 import { ApiError, apiPost } from '@/lib/api';
 import { afterAuthDestination } from '@/lib/next-path';
 import { ArrowRightIcon, CheckIcon, EyeIcon, EyeOffIcon } from '../icons';
@@ -35,7 +35,6 @@ interface Data {
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const COUNTRY_CODES = ['IN', 'US', 'GB', 'CA', 'AU', 'NZ', 'IE', 'SG', 'MY', 'AE', 'SA', 'QA', 'DE', 'FR', 'NL', 'ES', 'IT', 'SE', 'CH', 'ZA', 'NG', 'KE', 'BD', 'LK', 'NP', 'PK', 'PH', 'ID', 'JP', 'KR', 'BR', 'MX'];
 
 // ---------------------------------------------------------------- validation
 
@@ -84,7 +83,7 @@ function StepMarker({ state }: { state: 'done' | 'active' | 'upcoming' }) {
 
 // ---------------------------------------------------------------- the wizard
 
-export function SignupWizard() {
+export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo[]; next: string | null }) {
   const uid = useId();
   const [data, setData] = useState<Data>({ email: '', password: '', code: '', firstName: '', lastName: '', country: 'IN', offers: false, terms: false });
   const [active, setActive] = useState<StepId>('account');
@@ -335,9 +334,9 @@ export function SignupWizard() {
           </div>
         </div>
 
-        <OrDivider />
+        {providers.length > 0 && <OrDivider />}
 
-        <SocialButtons verb="Sign up with" onChoose={(name) => setStatus(`Sign up with ${name} will be available soon.`)} />
+        <SocialButtons verb="Sign up with" providers={providers} next={next} from="signup" />
       </>
     ),
 
