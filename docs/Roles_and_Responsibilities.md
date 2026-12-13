@@ -1,0 +1,246 @@
+# Qademy roles and responsibilities
+
+Who uses qademy.tech, what each of them is responsible for, and what each can do. The list covers the people, the staff roles and the systems that act on the site. It is recorded as of 13 December 2026 and matches section 2.3 of the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.5).
+
+**Built** means the site does it today and the test bed checks it. **Planned** means the FRD asks for it but it is not built yet; the requirement ID says where. Build status for every requirement is in [Requirements.md](Requirements.md).
+
+## How roles work
+
+- **One account, several roles.** Every account is a learner. It can also be an instructor, a staff member, or both. For example, an instructor can enrol in other courses as a learner.
+- **Roles stored on an account.**
+  - `roles` holds LEARNER, INSTRUCTOR, ADMIN and BUSINESS_ADMIN.
+  - Staff also have one `adminRole`: SUPER_ADMIN, CONTENT_MODERATOR, FINANCE or SUPPORT.
+  - An ADMIN with no `adminRole` is treated as a super admin.
+- **Who gives roles.**
+  - Super admins and support admins make an account an instructor, or take that role away.
+  - Only super admins give or take away staff roles.
+  - Both happen in Admin › Users, and the change applies to the person's open sessions straight away.
+- **Status of an account.**
+  - *Active*: can log in.
+  - *Suspended*: signed out everywhere and refused at log-in with a message to check their email.
+  - *Deleted*: personal data removed; orders kept without the name or email, for tax.
+
+## The players at a glance
+
+| Player | Who they are | How they get the role | Main responsibilities | Where they work |
+| --- | --- | --- | --- | --- |
+| Guest | Anyone on the site who is not logged in | — | Find a course worth taking | Home, Explore, search, course pages, free preview pages, certificate verification |
+| Learner | Anyone with an account | Sign up (email, Google, LinkedIn or GitHub) | Keep their account accurate and secure; pay for what they take; learn honestly | My learning, the course player, Purchases, Account |
+| Instructor | A learner who builds and teaches courses | A super admin or support admin ticks Instructor (self-service application is planned: FR-INS-001) | Build accurate, original, complete courses; submit them for review; fix what review sends back; keep published courses current | Teach on Qademy (`/instructor`), the course builder |
+| Content moderator | Staff who look after course quality | Given by a super admin | Review every submitted course before it is published; keep the catalog's categories tidy; unpublish courses that break the rules | Admin › Course review, Admin › Courses and instructors |
+| Support admin | Staff who look after accounts | Given by a super admin | Help people with their accounts; suspend, reactivate or delete accounts with a reason; make people instructors | Admin › Users |
+| Finance admin | Staff who look after money | Given by a super admin | Payments, payouts and instructor verification (all planned) | No screens yet |
+| Super admin | Staff in charge of the platform | Given by another super admin (the first one is seeded) | Everything the other staff do, plus staff accounts, staff roles and the audit log | Every admin screen |
+| Business admin | A company buying seats for its employees | Phase 3 (FR-PAY-012); the role exists but has no screens | Buy seats, assign courses, track team progress | Planned team dashboard |
+| Subscriber, gift buyer, affiliate partner | Learners or partners in later phases | Phase 3 (FR-PAY-008 to FR-PAY-011) | — | Planned |
+
+## What each role can do (built)
+
+✅ = allowed. — = not allowed. Some ✅ entries carry a condition, given in the cell or in a note under the table. Staff are learners too, so each staff column also has everything in the Learner column.
+
+| Action | Guest | Learner | Instructor | Content moderator | Support admin | Finance admin | Super admin |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| Browse, search and open course pages | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Open a course's free preview pages | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Check a certificate on its public page | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Enrol, buy a course, learn in the player, earn certificates | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| See Purchases and download invoices | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Edit profile, download own data | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Delete own account | — | ✅ | Only while teaching no course | — | — | — | — |
+| Build courses, submit them for review | — | — | ✅ | — | — | — | — |
+| Change a published course (as a new version, reviewed) | — | — | Own courses | — | — | — | — |
+| Review courses: approve, or send back with a reason | — | — | — | ✅ | — | — | ✅ |
+| Add categories and subcategories while approving | — | — | — | ✅ | — | — | ✅ |
+| Assign a course to an instructor | — | — | — | ✅ | — | — | ✅ |
+| Unpublish, publish again, delete an unused unpublished course | — | — | — | ✅ | — | — | ✅ |
+| Find and view accounts | — | — | — | — | ✅ | — | ✅ |
+| Suspend, reactivate or delete an account (one or in bulk) | — | — | — | — | Learners and instructors | — | ✅ |
+| Edit an account's name and email; give or take away Instructor | — | — | — | — | Learners and instructors | — | ✅ |
+| Give or take away staff roles | — | — | — | — | — | — | ✅ |
+| Browse and export the audit log | — | — | — | — | — | — | ✅ |
+
+Notes:
+- **Staff deleting their own account:** they can't do it themselves; they ask support.
+- **Acting on themselves:** no one can suspend, delete or change the roles of their own account from Admin › Users. They change it from their own account settings.
+
+## Responsibilities in detail
+
+### Guest
+
+- **Responsible for:** nothing on the platform. A guest is someone deciding whether to learn here.
+- **Can do now:**
+  - see the home page, the Explore menu and the categories;
+  - search the catalog, filter it by level and topic, and sort it;
+  - open course pages (outcomes, syllabus, requirements, instructor, price);
+  - try a course's free preview pages;
+  - check a certificate on its public verification page;
+  - sign up or log in.
+- **Planned:** wishlist (FR-DSC-006), recommendations (FR-DSC-008), local currency prices (FR-PAY-003).
+
+### Learner
+
+- **Responsible for:**
+  - giving true account details and keeping their password safe;
+  - paying for the courses they take;
+  - not sharing paid content;
+  - doing their own quizzes and work.
+- **Can do now:**
+  - **Account:**
+    - sign up with email (a 6-digit code confirms the address) or with Google, LinkedIn or GitHub;
+    - log in, log out, and reset a forgotten password;
+    - edit their profile (photo, name, headline, bio, interests);
+    - download their data;
+    - delete their account.
+  - **Buying:**
+    - buy a course one at a time, by UPI, card, net banking or wallet through Razorpay;
+    - get a receipt and a GST tax invoice by email;
+    - download invoices from Purchases.
+  - **Learning:**
+    - enrol in free courses;
+    - learn in the course player: reading pages, code pages that run in the browser, videos (speed, quality, captions, full screen) and quizzes;
+    - pick up where they left off from My learning;
+    - get a PDF certificate with a public verification link when they finish a course.
+- **Planned:**
+  - **Account and buying:** two-factor sign-in (FR-ACC-006); preferences (FR-ACC-007); cart and several courses in one payment (FR-PAY-001); coupons (FR-PAY-005).
+  - **Learning:** downloadable resources (FR-LRN-005); assignments (FR-LRN-008); notes and bookmarks (FR-LRN-009); transcripts (FR-LRN-010).
+  - **Community:** Q&A, reviews and ratings, announcements, reporting content (FR-COM-001 to FR-COM-006); sharing a certificate to LinkedIn (FR-CRT-003).
+  - **Dashboard:** learning goals and archiving courses (FR-DSH-004, FR-DSH-005).
+  - **Later phases:** subscriptions and gifts (FR-PAY-008 to FR-PAY-010).
+
+### Instructor
+
+- **Responsible for:**
+  - the content of their courses: accurate, original, legal to sell and complete;
+  - submitting each course and each change for review;
+  - fixing what a moderator sends back;
+  - reviewing a course that was unpublished and resubmitting it;
+  - choosing a fair price.
+- **Can do now:**
+  - **Building courses:**
+    - create course drafts in the course builder: modules and pages (reading, code with a live editor, labs, quizzes with multiple choice and fill in the blank, lesson videos by link);
+    - mark free preview pages;
+    - fill in the course details and choose a price;
+    - propose a new category or subcategory.
+  - **Review:**
+    - submit a course for review, withdraw it, or delete a draft;
+    - see each course grouped by stage (being built, waiting for review, sent back, published);
+    - see the moderator's note when a course comes back.
+  - **Published courses:**
+    - change a published course: the change is a new version, reviewed before it goes live;
+    - get back a course an admin unpublished, with the reason, to check and resubmit.
+- **Limits:**
+  - A course needs at least one page before it can be submitted.
+  - The Instructor role can't be taken away, and the account can't be deleted, while they teach a published course. Their courses are handed on first.
+- **Planned:**
+  - **Becoming an instructor:** applying to become an instructor (FR-INS-001).
+  - **Course content:** video upload and conversion (FR-INS-003); resources (FR-INS-004); captions (FR-INS-008); version history (FR-INS-009).
+  - **Selling:** coupons and sales (FR-INS-011, FR-INS-012).
+  - **Working with students:** Q&A, review replies, announcements and grading (FR-INS-013 to FR-INS-016).
+  - **Earnings:** analytics, earnings and monthly payouts (FR-INS-017 to FR-INS-020); emails about approvals, reviews and payouts (FR-NOT-002).
+
+### Content moderator
+
+- **Responsible for:**
+  - the quality of the catalog: every course is reviewed before learners see it;
+  - each course sits in the right category;
+  - a course that breaks the rules is taken down, with the reason given to its instructor.
+- **Can do now:**
+  - **Review** (Admin › Course review):
+    - see courses grouped as under review, awaiting review, awaiting the instructor and published;
+    - open a submitted course in the player;
+    - approve it into a subcategory, adding a new category or subcategory if needed;
+    - or send it back with a reason.
+  - **Courses** (Admin › Courses and instructors):
+    - see every course with its instructor, status, learners and orders;
+    - assign a course to another instructor;
+    - unpublish a course with a reason (enrolled learners keep it);
+    - publish it again;
+    - delete an unpublished course nobody enrolled in or bought (its files are archived).
+- **Cannot:** manage accounts, change roles, or see the audit log.
+- **Planned:** a quality checklist (FR-ADM-004), editing and reordering categories (FR-ADM-002), moderating reported reviews and Q&A (FR-ADM-005).
+
+### Support admin
+
+- **Responsible for:**
+  - helping learners and instructors with their accounts;
+  - acting on abuse or fraud by suspending or deleting accounts, always with a reason the person is told;
+  - making people instructors when Qademy agrees they can teach.
+- **Can do now** (Admin › Users):
+  - search accounts by name, email or account id, and filter them by status and role;
+  - open an account to see its roles, sign-in methods, last log-in, devices, enrolments, certificates, orders, amount paid, courses taught and history.
+  - **Suspend:**
+    - needs a reason of at least 10 characters, which is emailed to the person;
+    - signs them out everywhere and blocks log-in.
+  - **Reactivate:** lets them back in.
+  - **Delete:**
+    - needs a reason and typing DELETE to confirm;
+    - removes the personal data;
+    - keeps orders anonymously;
+    - is refused while the person teaches a course.
+  - **Edit:**
+    - change the name and email (the new email is unverified unless marked verified, and both addresses are told);
+    - give or take away the Instructor role.
+  - **Bulk:** tick up to 100 accounts and suspend, reactivate or delete them together; each one is checked as if done alone.
+- **Cannot:**
+  - act on staff accounts or their own account;
+  - give staff roles;
+  - review courses;
+  - see the audit log.
+
+### Finance admin
+
+- **Responsible for (planned):**
+  - transactions and payouts: viewing all transactions, holding or releasing payouts (FR-ADM-006);
+  - checking instructors' identity and tax details before their first payout (FR-ADM-009);
+  - revenue shares (FR-PAY-007);
+  - coupons and sales campaigns (FR-ADM-007).
+- **Can do now:** everything a learner can. The finance screens are not built yet, so a finance admin can't review courses, manage accounts or see the audit log.
+
+### Super admin
+
+- **Responsible for:**
+  - the platform as a whole;
+  - who is staff and what each staff member may do;
+  - looking into what happened through the audit log.
+- **Can do now:**
+  - everything content moderators and support admins can do;
+  - act on staff accounts;
+  - give or take away the staff roles (super admin, content moderator, finance, support), after a confirm step;
+  - browse the whole audit log (Admin › Audit log): filter it by action, who did it, what it was done to and a date range; open an entry to see the reason and the values before and after; download the entries as CSV (up to 5000).
+- **Planned:**
+  - the admin dashboard and reports (FR-ADM-008);
+  - editing home-page banners and landing pages (FR-ADM-010);
+  - learning paths (FR-CRT-004);
+  - newsletters (FR-NOT-005);
+  - regional pricing (FR-PAY-013).
+
+### Business admin (Phase 3)
+
+- **Responsible for:** their company's seats.
+- **Planned:** buy seats, assign courses to employees and see team progress reports (FR-PAY-012). The BUSINESS_ADMIN role exists in the database, but no screen uses it yet.
+
+## Systems that act on the site
+
+| System | What it is responsible for |
+| --- | --- |
+| Qademy API (`apps/api`) | Enforces every rule above. Each request is checked against the signed-in account's roles, whatever the screen shows. Writes the audit log. |
+| Background worker (`apps/worker`) | Sends every email from a queue: sign-up code, welcome, password reset and change, receipt and invoice, certificate, and account suspended, reactivated, updated or closed. |
+| Razorpay | Takes payments (UPI, cards, net banking, wallets). Qademy never sees card details. A payment counts only with a valid Razorpay signature. |
+| Google, LinkedIn, GitHub | Confirm who someone is when they sign up or log in with that provider. |
+| Search engine (Meilisearch) | Keeps the catalog searchable. |
+| Video hosts | Host lesson videos. Qademy plays them; uploading and converting videos is planned (FR-INS-003, NFR-001). |
+
+## Safeguards between roles
+
+- **A reason, every time:** suspending, deleting, unpublishing and sending a course back all need a reason, which the person is told.
+- **Everything is recorded:** every admin action on courses and accounts is written to the audit log with who, when, the reason, and the values before and after. People deleting their own accounts are logged too.
+- **Nobody acts on themselves:** an admin can't suspend, delete or change the roles of their own account from the admin screens.
+- **Staff are protected:** only super admins can change, suspend or delete a staff account, or give staff roles.
+- **Teaching comes first:**
+  - The Instructor role can't be removed, and the account can't be deleted, while the person teaches a course.
+  - An unpublished course stays with the learners already enrolled.
+- **Suspended means locked out:** sessions end at once, and the log-in page explains why. Someone with the wrong password is only told that it is wrong, so nobody learns which accounts are suspended.
+
+## Test accounts
+
+The local test bed seeds one account for each role (learner, instructor, content moderator, super admin and support admin). Their emails and passwords are in `packages/db/src/test-fixtures.ts`.
