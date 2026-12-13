@@ -17,6 +17,9 @@ export const TEST_INSTRUCTOR = {
   email: 'instructor@qademy.test',
   name: 'Test Instructor',
   password: 'Teach@2026',
+  // Shown on the course pages of the courses this account owns (FR-DSC-004 asks for the instructor's bio).
+  headline: 'Course author for Qademy (local test account)',
+  bio: 'The local test instructor. Builds courses in the course builder so they can be reviewed and published while developing Qademy.',
 } as const;
 
 /** Local test content moderator: reviews submitted courses (/admin/review). Local development only. */
