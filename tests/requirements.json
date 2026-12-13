@@ -1,6 +1,6 @@
 {
   "source": "Qademy_Functional_Requirements_Document.docx",
-  "sourceVersion": "1.1 (draft), 11 December 2026",
+  "sourceVersion": "1.2 (draft), 13 December 2026",
   "requirements": [
     {
       "id": "FR-ACC-001",
@@ -507,6 +507,24 @@
       "buildNote": "The builder lists \"A course needs at least one page.\" until a page exists; the API refuses to approve a course with no pages (TOO_FEW_PAGES) and the review page says why and disables Approve and publish."
     },
     {
+      "id": "FR-INS-022",
+      "section": "4.1 Course creation",
+      "text": "When an admin or content moderator unpublishes a course, it goes back to its instructor with the reason, marked as unpublished, to check, change and submit again. Approving the resubmitted course publishes it again; the review list marks it as an unpublished course coming back.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "implemented",
+      "buildNote": "Unpublishing sends the course to its instructor as a sent-back change with the reason: My courses (Moderator waiting for my response, marked Unpublished), a notification and a builder banner. On resubmission the review page marks it \"Unpublished · resubmitted\", Admin › Courses links to the review, and Approve and publish again puts it back in the catalog. A course the builder cannot open is still unpublished, and its instructor is told why."
+    },
+    {
+      "id": "FR-INS-023",
+      "section": "4.1 Course creation",
+      "text": "The course player labels each module with the title the instructor gives it in the course builder, for courses built there and for imported ones.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "implemented",
+      "buildNote": "The module label in the player's breadcrumb and progress bar is always the module's title; an imported package's own short label (\"Module 1\") is no longer used. Previews are rebuilt (preview format 3)."
+    },
+    {
       "id": "FR-INS-010",
       "section": "4.2 Pricing and promotion",
       "text": "Instructors can set a course as free or choose a price from the platform price tiers.",
@@ -712,6 +730,24 @@
       "phase": "P1",
       "build": "partial",
       "buildNote": "Course approvals and rejections are written to the audit log."
+    },
+    {
+      "id": "FR-ADM-013",
+      "section": "5. Admin requirements",
+      "text": "Unpublishing a course needs a reason. An unpublished course leaves the catalog, search and its course page, and nobody new can enrol in it or buy it; learners already enrolled keep it, with their progress. Admins can publish it again directly. Only an unpublished course that nobody enrolled in or bought can be deleted, and its files are archived, not erased.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "implemented",
+      "buildNote": "Admin › Courses shows each course's status, learners and orders, with Unpublish (a reason of at least 10 characters), Publish again and Delete. Enrolled learners keep the course in My learning and the player. Delete is refused for a published course or one with learners or orders, and moves the folder to COURSE_ARCHIVE_DIR/deleted/. Every action is audited and the instructor notified."
+    },
+    {
+      "id": "FR-ADM-014",
+      "section": "5. Admin requirements",
+      "text": "Every instructor and admin screen has a Refresh button that loads the latest data; in the course builder it saves any pending change first.",
+      "priority": "Should",
+      "phase": "P2",
+      "build": "implemented",
+      "buildNote": "A Refresh button (with the time the screen was loaded) on Admin, Admin › Courses, the review page and review screen, My courses, the course builder and its preview. It reloads the screen; the builder saves pending changes first, so no edit is lost."
     },
     {
       "id": "FR-PAY-001",

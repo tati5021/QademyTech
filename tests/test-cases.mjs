@@ -989,7 +989,7 @@ export const testCases = [
     expected: 'One draft (the same one the second time) with the course\'s details, category, free pages and code language; modules and pages keep their ids; pages and quiz questions keep their HTML; hints, input, extra files, gaps and course-wide values are kept; the preview uses the package\'s own player files and serves sanitized HTML; the change saves.',
   },
   {
-    id: 'API-INS-20', title: "Approving a change to an imported course rewrites it in place, archives the hand-made original and keeps learners' lectures", requirements: ['FR-INS-009', 'FR-ADM-004'],
+    id: 'API-INS-20', title: "Approving a change to an imported course rewrites it in place, archives the hand-made original and keeps learners' lectures", requirements: ['FR-INS-009', 'FR-ADM-004', 'FR-INS-023'],
     level: 'API', type: 'Positive',
     steps: 'Submit the imported course; approve it into its own subcategory; read the package folder, the archive, the course row and its lectures; edit the course again.',
     expected: 'The course stays in its folder, now written by the builder with its own player files, settings and ids, and the change without the event handler or script; stray "<" in C++ code is shown as text; the original is in the archive; the lectures are the same rows; the catalog position and instructor are kept; a new edit starts from the approved version.',
@@ -1046,43 +1046,43 @@ export const testCases = [
 
   // ------------------------------------------------------------------ unpublish, publish again, delete (tests/e2e/11-course-status.test.mjs)
   {
-    id: 'API-ADM-01', title: 'Unpublishing takes a course out of the catalog and sends it back to its instructor, and learners already enrolled keep it', requirements: ['FR-ADM-003', 'FR-ADM-012', 'FR-INS-006', 'FR-DSH-001'],
+    id: 'API-ADM-01', title: 'Unpublishing takes a course out of the catalog and sends it back to its instructor, and learners already enrolled keep it', requirements: ['FR-ADM-003', 'FR-ADM-012', 'FR-INS-006', 'FR-DSH-001', 'FR-ADM-013', 'FR-INS-022'],
     level: 'API', type: 'Positive',
     steps: 'Publish a free course and enrol a learner; unpublish it as the moderator with a reason; ask for it as a guest, another learner and the enrolled learner (catalog, search, state, enrol, player, progress, My learning); read the instructor\'s drafts, courses and notifications.',
     expected: 'The course is gone from the catalog, search and course page (404), and nobody new can see, enrol in or open it; the enrolled learner still gets its state (published: false), player and progress, and it stays in My learning; the instructor gets it back as a sent-back change with the reason (marked as unpublished), still among their courses, and a notification that opens it; the change is logged with the reason.',
   },
   {
-    id: 'API-ADM-02', title: 'Publishing again puts the course back as it was, and withdraws the request to the instructor', requirements: ['FR-ADM-003', 'FR-ADM-012'],
+    id: 'API-ADM-02', title: 'Publishing again puts the course back as it was, and withdraws the request to the instructor', requirements: ['FR-ADM-003', 'FR-ADM-012', 'FR-ADM-013'],
     level: 'API', type: 'Positive',
     steps: 'Publish the unpublished course again as the moderator; open it as a guest and another learner; read the enrolled learner\'s My learning. Unpublish it again, let the instructor save a change to the sent-back course, and publish it again.',
     expected: 'The course page is back (200), others see it as published, the learner\'s progress is kept, and the change is logged; an untouched sent-back change is removed, while one the instructor already changed stays as their change in progress, without the note.',
   },
   {
-    id: 'API-ADM-03', title: 'Only an unpublished course nobody enrolled in or bought can be deleted, and its folder is archived', requirements: ['FR-ADM-003', 'FR-ADM-012'],
+    id: 'API-ADM-03', title: 'Only an unpublished course nobody enrolled in or bought can be deleted, and its folder is archived', requirements: ['FR-ADM-003', 'FR-ADM-012', 'FR-ADM-013'],
     level: 'API', type: 'Negative',
     steps: 'Try to delete a published course, then the unpublished course with a learner; publish, unpublish and delete a course nobody joined.',
     expected: 'A published course is refused (409, unpublish first); one with a learner is refused (409) and kept; the other is deleted with its drafts (the sent-back one too) and curriculum, its folder moved to archive/deleted/, and the deletion logged with what was deleted.',
   },
   {
-    id: 'API-ADM-04', title: 'Only reviewers can unpublish, publish again or delete a course, and unpublishing needs a reason', requirements: ['FR-ADM-003', 'FR-ADM-011'],
+    id: 'API-ADM-04', title: 'Only reviewers can unpublish, publish again or delete a course, and unpublishing needs a reason', requirements: ['FR-ADM-003', 'FR-ADM-011', 'FR-ADM-013'],
     level: 'API', type: 'Security',
     steps: 'Unpublish, publish and delete as a guest, a learner and the instructor; act on an unknown course; unpublish a course twice; unpublish with no reason and with one too short.',
     expected: 'Guests get 401, learners and instructors 403, and nothing changes; an unknown course is 404; unpublishing an unpublished course is refused (409); without a reason of at least 10 characters it is refused (400) and the course stays published.',
   },
   {
-    id: 'API-ADM-05', title: 'When the instructor resubmits the sent-back course and it is approved, it is back in the catalog', requirements: ['FR-ADM-003', 'FR-INS-006', 'FR-INS-009'],
+    id: 'API-ADM-05', title: 'When the instructor resubmits the sent-back course and it is approved, it is back in the catalog', requirements: ['FR-ADM-003', 'FR-INS-006', 'FR-INS-009', 'FR-INS-022'],
     level: 'API', type: 'Positive',
     steps: 'As the instructor, open the unpublished course with Edit course, change its title and submit it; as the moderator, read the review page, Admin › Courses and the review screen, then approve it.',
     expected: 'Edit course opens the sent-back change; the moderator is notified and finds it in Awaiting review marked Unpublished · resubmitted, linked from Admin › Courses, with a review screen that says approving publishes it again; once approved the course is published again with the new title (catalog page 200), the enrolled learner keeps their progress, and the instructor is told it is published again.',
   },
   {
-    id: 'WEB-25', title: 'An unpublished course opens only for learners enrolled in it, and waits for its instructor in the course builder', requirements: ['FR-ADM-003', 'FR-INS-006', 'FR-DSH-001'],
+    id: 'WEB-25', title: 'An unpublished course opens only for learners enrolled in it, and waits for its instructor in the course builder', requirements: ['FR-ADM-003', 'FR-INS-006', 'FR-DSH-001', 'FR-ADM-013', 'FR-INS-022'],
     level: 'Web', type: 'Security',
     steps: 'Open /learn/<course> as the enrolled learner, another learner and a guest; open its course page; open My learning as the learner, /admin/courses as the moderator, and /instructor and the sent-back course in the builder as the instructor.',
     expected: 'The enrolled learner gets the player with the course title; others and guests get 404, as does the course page; My learning lists it as no longer in the catalog; Admin › Courses shows it as Unpublished with Publish again; My courses shows it waiting for the instructor, marked unpublished, with the reason; the builder says a reviewer unpublished it and sent it back.',
   },
   {
-    id: 'WEB-26', title: 'Every instructor and moderator screen has a Refresh button', requirements: ['FR-INS-006', 'FR-ADM-003'],
+    id: 'WEB-26', title: 'Every instructor and moderator screen has a Refresh button', requirements: ['FR-INS-006', 'FR-ADM-003', 'FR-ADM-014'],
     level: 'Web', type: 'Positive',
     steps: 'Open Admin, Admin › Courses, the review page and a review screen as the moderator; My courses, the course builder and its preview as the instructor; the home page and My learning as a learner.',
     expected: 'Each instructor and moderator screen has a Refresh button (which reloads the screen with the latest, saving the builder first); the learner\'s pages have none.',
