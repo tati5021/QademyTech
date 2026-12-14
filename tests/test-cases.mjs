@@ -20,6 +20,7 @@ export const suites = {
   'UT-CRT': 'Certificate codes and PDFs (unit)',
   'UT-INV': 'GST and invoice PDFs (unit)',
   'UT-VID': 'Video addresses, captions and the player markup (unit)',
+  'UT-UPL': 'Uploaded videos: addresses, qualities and the ffmpeg command (unit)',
   'UT-ADM': 'Who manages accounts, and the reason rule (unit)',
   'UT-TCH': 'Instructor Terms and payout details rules (unit)',
   'API-SUP': 'Sign-up and email verification (API)',
@@ -40,6 +41,7 @@ export const suites = {
   'API-AUD': 'The audit log (API)',
   'API-TCH': 'Applying to teach: Instructor Terms and payout details (API)',
   'API-RES': 'Lecture downloads: PDFs, code and slides (API)',
+  'API-UPL': 'Video upload and transcoding to HLS (API)',
   E2E: 'End-to-end journeys across features and roles (browser)',
   WEB: 'Web pages (server-rendered)',
   UI: 'Browser journeys in Chrome (with screenshots)',
@@ -1294,6 +1296,18 @@ export const testCases = [
     expected: 'Half-filled captions are kept when saving; more than five files, captions that are not a list and a bad video address are refused; the submit checks name each problem (.vtt address, language code, repeated language, no hosted video) and pass complete captions.',
   },
   {
+    id: 'UT-UPL-01', title: 'An uploaded video is kept as /media/videos/<24 hex>/master.m3u8, plays as HLS, and is made in 360p, 720p and 1080p without enlarging', requirements: ['FR-INS-003'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Build the address of an uploaded video and read its id back; try look-alike addresses (another playlist, capitals, a longer id, a path, another host, another folder); render a page with it. Check the accepted file names, the 4 GB and 8 MB limits, and the qualities for sources 2160, 1080, 1079, 720, 480 and 240 pixels tall.',
+    expected: 'Only the exact address is an uploaded video, of kind hls, drawn as Qademy player markup; the look-alikes are refused. MP4, MOV, M4V, WebM, MKV and AVI (any case) are accepted, nothing else. 2160 and 1080 give 360/720/1080, 1079 and 720 give 360/720, 480 and 240 give 360.',
+  },
+  {
+    id: 'UT-UPL-02', title: 'The worker reads the source from ffmpeg (size, rotation, length, sound) and builds one HLS command for every quality', requirements: ['FR-INS-003', 'NFR-001'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Parse ffmpeg descriptions of a 1080p MP4 with sound, a rotated phone video without sound, a text file and a sound-only file; build the ffmpeg arguments for the first two.',
+    expected: '1920x1080, 62.5 s, with sound; the phone video reads as 1080x1920 portrait, 10 s, silent; the others are not videos. The command splits the picture into 360p, 720p and 1080p (by height, or by width for portrait), at 800k, 2800k and 5000k, H.264 with AAC in every quality when there is sound (none otherwise), as 6-second VOD segments named <quality>_<n>.ts, with master.m3u8.',
+  },
+  {
     id: 'API-VID-01', title: 'Lesson videos: bad addresses are refused, captions are checked at submit, and the course player loads Qademy\'s video player and hls.js', requirements: ['FR-LRN-001', 'FR-INS-004', 'FR-INS-006', 'NFR-003'],
     level: 'API', type: 'Positive',
     steps: 'Save a page with plain http, .mov, javascript: and credential addresses; save half-filled captions and submit; put captions on a YouTube page and submit; save the real course (HLS with English and Hindi captions, MP4, YouTube), preview, submit, approve and enrol; read index.html, qademy-video.js, qademy-hls.js and content.js.',
@@ -1528,6 +1542,37 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'In Chrome, after E2E-01: the moderator opens Admin › Courses and unpublishes the course with a reason; a visitor searches for it and opens its address; the learner opens My learning and the course; the instructor opens it from My courses.',
     expected: 'The row shows 1 learner and 1 order; it is unpublished and sent back, and cannot be deleted because someone bought it; search no longer finds it and its page is not found; the learner still has it and it opens in the player; the builder shows the reason, the instructor is notified and learners get no email.',
+  },
+  // ------------------------------------------------------------------ video upload and transcoding (FR-INS-003)
+  {
+    id: 'API-UPL-01', title: 'An instructor uploads a video in 8 MB pieces; pieces from the wrong place or too large are refused, and the last one queues it', requirements: ['FR-INS-003'],
+    level: 'API', type: 'Positive',
+    steps: 'As the instructor, start an upload of "Lecture 1 — intro.MP4" (17 MB) to a draft; PUT the first 8 MB at offset 0; PUT at offset 5, at offset 0 again, and more than 8 MB; PUT the rest; PUT one more byte. Ask for the stream through the site.',
+    expected: 'The upload gets a 24-hex id, pieces of 8 MB, status UPLOADING and the address /media/videos/<id>/master.m3u8. Wrong offsets get 409 VIDEO_OFFSET with the bytes received so far; the oversized piece 413 VIDEO_CHUNK. After the last piece the video is PROCESSING with every byte received; more bytes get 409 VIDEO_UPLOADED. The stream is 404 until it is ready.',
+  },
+  {
+    id: 'API-UPL-02', title: 'Starting an upload is refused for other file types, empty and over-4 GB files, learners, visitors and unknown drafts; unfinished uploads can be cancelled', requirements: ['FR-INS-003'],
+    level: 'API', type: 'Negative',
+    steps: 'As the instructor, start uploads of setup.exe, a name without extension, an empty file, one of 4 GB + 1 byte and one of exactly 4 GB; as the learner and as a visitor; to a made-up draft. Send a piece of the instructor\'s upload as the learner and to a made-up id; cancel the upload; ask the stream route for the source file and for a path.',
+    expected: 'VIDEO_TYPE (400) for the .exe and the extensionless name, VIDEO_EMPTY (400), VIDEO_TOO_LARGE (413); exactly 4 GB is accepted. The learner gets 403, the visitor 401, the made-up draft 404, and only the 4 GB upload is created. Pieces from the learner get 403 and to a made-up id 404. The cancelled upload is gone (204, then 404) with its folder. The stream route serves none of the other paths (404).',
+  },
+  {
+    id: 'API-UPL-03', title: 'The worker transcodes an upload to HLS at 360p, 720p and 1080p (never above the source), and the page plays it', requirements: ['FR-INS-003', 'FR-LRN-001', 'NFR-001'],
+    level: 'API', type: 'Positive',
+    steps: 'Make a 4-second 1080p MP4 with sound and a 3-second 480p MOV without (ffmpeg). Upload both; save a reading page with the 1080p video; wait for the worker. Fetch the master playlist, the 720p playlist and a segment through the site; open the preview\'s content.js; submit the course; try to remove the ready video.',
+    expected: 'The 1080p video is READY with 360p, 720p and 1080p, 100% and 4 seconds; the 480p one with 360p only. The upload is removed. The master playlist (application/vnd.apple.mpegurl) lists the three qualities with 1920x1080; the 720p playlist is VOD; segments come as video/mp2t, cached as immutable. The preview page shows the video in Qademy\'s player (data-kind="hls"). The course is submitted. Removing a ready video gets 409. Skipped when ffmpeg is not installed.',
+  },
+  {
+    id: 'API-UPL-04', title: 'A file that is not a video fails with a reason, and a course can\'t be submitted while a video is failed, unfinished or unknown', requirements: ['FR-INS-003', 'FR-INS-006'],
+    level: 'API', type: 'Negative',
+    steps: 'Upload a text file named notes.mp4 and wait for the worker. Save it on a reading page and submit the course; then do the same with an upload that has not finished, and with a made-up uploaded-video address. Remove the failed video.',
+    expected: 'The video is FAILED with a sentence the instructor can act on, and no stream is left. Each submission gets 400 NOT_READY naming the page: "the video could not be processed …", "the video has not finished uploading. Upload it again." and "the uploaded video was not found. Upload it again." The failed video is removed (204).',
+  },
+  {
+    id: 'UI-43', title: 'An instructor uploads a video file to a page in the course builder; it uploads in pieces and its status shows, and a failed one can be removed', requirements: ['FR-INS-003'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In Chrome, as the instructor, create a course; on its reading page choose "Upload a video file" and pick "Week 1 lecture.mp4" (9 MB, not a real video). Wait for its status; then click Remove video.',
+    expected: 'The page offers the upload under its video address. The file uploads in two pieces and the page is saved with /media/videos/<id>/master.m3u8 in place of the address field; the status says the video could not be processed, with the reason. Remove video brings the address field and the upload button back, saves the page without a video and removes the failed video.',
   },
 ];
 
