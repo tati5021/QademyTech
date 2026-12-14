@@ -1,0 +1,162 @@
+# Qademy: roles and responsibilities of the five players
+
+This document covers the five people who use the Qademy site today: the learner, the instructor, the content moderator, the support admin and the super admin. For each one it gives what they are responsible for, what they can do on the site now, what they cannot do, and the local test account to try it with. It is recorded as of 14 December 2026 and follows the full roles document, `docs/Roles_and_Responsibilities.md`, and the FRD (version 1.6).
+
+## How roles work
+
+- **One account, several roles.** Every account is a learner. It can also be an instructor, a staff member, or both. Staff can enrol in courses like any learner.
+- **Instructors apply.** A learner with a verified email address becomes an instructor by accepting the Instructor Terms and giving payout details. A super admin or support admin can also make an account an instructor.
+- **Only super admins create staff.** The content moderator, support admin and super admin roles are given by a super admin.
+- **The server enforces the rules.** Every request is checked against the signed-in account's roles, whatever the screen shows.
+
+## The five players at a glance
+
+| Player | Who they are | How they get the role | Main responsibility | Where they work |
+| --- | --- | --- | --- | --- |
+| Learner | Anyone with an account | Sign up with email, Google, LinkedIn or GitHub | Learn honestly, pay for what they take, keep their account secure | My learning, the course player, Purchases, Account |
+| Instructor | A learner who builds and teaches courses | Applies at Teach on Qademy, or is made one by a super admin or support admin | Build accurate, original, complete courses and keep them current | Teach on Qademy (`/instructor`), the course builder, Payout details |
+| Content moderator | Staff who look after course quality | Given by a super admin | Review every course before learners see it; keep the catalog tidy | Admin › Course review, Admin › Courses and instructors |
+| Support admin | Staff who look after accounts | Given by a super admin | Help people with their accounts; act on abuse with a reason | Admin › Users |
+| Super admin | Staff in charge of the platform | Given by another super admin (the first one is seeded) | The whole platform: staff, roles and the audit log | Every admin screen |
+
+## What each player can do
+
+✅ = allowed. — = not allowed. Staff are learners too, so every staff column also has everything in the Learner column.
+
+| Action | Learner | Instructor | Content moderator | Support admin | Super admin |
+| --- | :-: | :-: | :-: | :-: | :-: |
+| Browse, search and open course pages, try free previews | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Enrol, buy a course, learn in the player, earn certificates | ✅ | ✅ | ✅ | ✅ | ✅ |
+| See Purchases and download invoices | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Edit profile, download own data | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Delete own account | ✅ | Only while teaching no course | — | — | — |
+| Apply to teach | With a verified email | — | ✅ | ✅ | ✅ |
+| See and change own payout details | — | ✅ | — | — | — |
+| Build courses and submit them for review | — | ✅ | — | — | — |
+| Change a published course (as a new, reviewed version) | — | Own courses | — | — | — |
+| Review courses: approve, or send back with a reason | — | — | ✅ | — | ✅ |
+| Add categories and subcategories while approving | — | — | ✅ | — | ✅ |
+| Assign a course to an instructor | — | — | ✅ | — | ✅ |
+| Unpublish, publish again, delete an unused unpublished course | — | — | ✅ | — | ✅ |
+| Find and view accounts | — | — | — | ✅ | ✅ |
+| Suspend, reactivate or delete accounts | — | — | — | Learners and instructors | ✅ |
+| Edit name and email; give or take away Instructor | — | — | — | Learners and instructors | ✅ |
+| Give or take away staff roles | — | — | — | — | ✅ |
+| Browse and export the audit log | — | — | — | — | ✅ |
+
+Staff can't delete their own accounts; they ask support. Nobody can suspend, delete or change the roles of their own account from Admin › Users.
+
+## 1. Learner
+
+**Test account:** `learner@qademy.test`, password `Learn@2026`. Start at `/my-learning` or `/courses`.
+
+- **Responsible for:**
+  - giving true account details and keeping their password safe;
+  - paying for the courses they take, and not sharing paid content;
+  - doing their own quizzes and work.
+- **Can do now:**
+  - sign up with email (a 6-digit code confirms the address) or with Google, LinkedIn or GitHub;
+  - log in, log out and reset a forgotten password;
+  - edit their profile, download their data and delete their account;
+  - browse and search the catalog, open course pages and try free preview pages;
+  - enrol in free courses, or buy a course through Razorpay (UPI, card, net banking or wallet), and get a receipt and GST invoice;
+  - learn in the course player: reading pages, code pages that run in the browser, videos and quizzes;
+  - pick up where they left off from My learning;
+  - get a PDF certificate with a public verification link when they finish a course;
+  - apply to teach once their email address is verified.
+- **Cannot:** build courses, review courses, or use any admin screen.
+
+## 2. Instructor
+
+**Test account:** `instructor@qademy.test`, password `Teach@2026`. Start at `/instructor`.
+
+- **Responsible for:**
+  - the content of their courses: accurate, original, legal to sell and complete;
+  - submitting each course, and each change to it, for review;
+  - fixing what a moderator sends back, and resubmitting a course that was unpublished;
+  - choosing a fair price;
+  - keeping their payout details correct.
+- **Can do now:**
+  - **Become an instructor:** accept the Instructor Terms (`/instructor/terms`) and give payout details, an Indian bank account or a UPI ID. The account becomes an instructor at once, with a welcome email.
+  - **Payout details** (`/instructor/payout`): see where payouts go, masked, and change it; each change is emailed.
+  - **Build courses** in the course builder: modules and pages (reading, code with a live editor, labs, quizzes, lesson videos by link), free preview pages, course details and price; propose a new category or subcategory.
+  - **Review:** submit a course, withdraw it or delete a draft; see each course by stage (being built, waiting for review, sent back, published) and read the moderator's note.
+  - **Published courses:** change one as a new version that is reviewed before it goes live.
+- **Limits:**
+  - A course needs at least one page before it can be submitted.
+  - While they teach a published course, the Instructor role can't be taken away and the account can't be deleted.
+- **Cannot:** publish a course without review, review courses, or manage accounts.
+
+## 3. Content moderator
+
+**Test account:** `moderator@qademy.test`, password `Review@2026`. Start at `/admin/review`.
+
+- **Responsible for:**
+  - the quality of the catalog: every course is reviewed before learners see it;
+  - each course sitting in the right category;
+  - taking down a course that breaks the rules, with the reason given to its instructor.
+- **Can do now:**
+  - **Course review** (`/admin/review`): see courses under review, awaiting review, awaiting the instructor and published; open a submitted course in the player; approve it into a subcategory, adding a category or subcategory if needed; or send it back with a reason.
+  - **Courses and instructors** (`/admin/courses`): see every course with its instructor, status, learners and orders; assign a course to another instructor; unpublish a course with a reason (enrolled learners keep it); publish it again; delete an unpublished course nobody enrolled in or bought.
+- **Cannot:** manage accounts, change roles, or see the audit log.
+
+## 4. Support admin
+
+**Test account:** `support@qademy.test`, password `Assist@2026`. Start at `/admin/users`.
+
+- **Responsible for:**
+  - helping learners and instructors with their accounts;
+  - acting on abuse or fraud by suspending or deleting accounts, always with a reason the person is told;
+  - making people instructors when Qademy agrees they can teach.
+- **Can do now** (`/admin/users`):
+  - search accounts by name, email or account id, and filter them by status and role;
+  - open an account to see its roles, sign-in methods, last log-in, devices, enrolments, certificates, orders, courses taught and history;
+  - **suspend** an account with a reason of at least 10 characters, which is emailed to the person; they are signed out everywhere;
+  - **reactivate** a suspended account;
+  - **delete** an account with a reason, typing DELETE to confirm; personal data is removed and orders are kept without the name or email; refused while the person teaches a course;
+  - **edit** the name and email, and give or take away the Instructor role;
+  - act on up to 100 accounts at once (suspend, reactivate or delete);
+  - see whether an instructor accepted the Instructor Terms and where payouts go, masked.
+- **Cannot:** act on staff accounts or their own account, give staff roles, review courses, or see the audit log.
+
+## 5. Super admin
+
+**Test account:** `superadmin@qademy.test`, password `Govern@2026`. Start at `/admin/users` or `/admin/audit`.
+
+- **Responsible for:**
+  - the platform as a whole;
+  - who is staff and what each staff member may do;
+  - looking into what happened, through the audit log.
+- **Can do now:**
+  - everything the content moderator and the support admin can do;
+  - act on staff accounts: edit, suspend, reactivate or delete them;
+  - give or take away the staff roles (super admin, content moderator, finance, support), after a confirm step;
+  - browse the audit log (`/admin/audit`): filter by action, who did it, what it was done to and a date range; open an entry to see the reason and the values before and after; download entries as CSV (up to 5000).
+- **Cannot:** act on their own account from Admin › Users; they change it from their own account settings.
+
+## Safeguards between the players
+
+- **A reason, every time:** suspending, deleting, unpublishing and sending a course back all need a reason, which the person is told.
+- **Everything is recorded:** every admin action on courses and accounts goes into the audit log, with who did it, when, the reason, and the values before and after.
+- **Nobody acts on themselves:** an admin can't suspend, delete or change the roles of their own account from the admin screens.
+- **Staff are protected:** only a super admin can change, suspend or delete a staff account, or give staff roles.
+- **Teaching comes first:** the Instructor role can't be removed, and the account can't be deleted, while the person teaches a course. An unpublished course stays with the learners already enrolled.
+- **Payout details stay with the payment partner:** Qademy never stores a full bank account number or UPI ID.
+
+## Logging in as each player (local test site)
+
+1. Make sure the local stack is running: `npm run infra:up`, then `npm run dev`.
+2. Open http://localhost:3000/login.
+3. Enter the email and password of the player from the table below, and click **Log in**.
+4. Go to the player's start page.
+5. Log out before switching players, or use a separate browser profile or private window for each.
+
+| Player | Email | Password | Start page |
+| --- | --- | --- | --- |
+| Learner | `learner@qademy.test` | `Learn@2026` | `/my-learning` |
+| Instructor | `instructor@qademy.test` | `Teach@2026` | `/instructor` |
+| Content moderator | `moderator@qademy.test` | `Review@2026` | `/admin/review` |
+| Support admin | `support@qademy.test` | `Assist@2026` | `/admin/users` |
+| Super admin | `superadmin@qademy.test` | `Govern@2026` | `/admin/audit` |
+
+These accounts exist only in local development (seeded from `packages/db/src/test-fixtures.ts`); never create them in production. Emails the site sends, such as sign-up codes, go to the Mailpit test inbox at http://localhost:8025. To restore all five accounts after changing them, run `npm run seed -w @qademy/db`.
