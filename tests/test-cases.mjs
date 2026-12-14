@@ -39,6 +39,7 @@ export const suites = {
   'API-USR': 'User management: search, edit, suspend, reactivate and delete accounts, one or many (API)',
   'API-AUD': 'The audit log (API)',
   'API-TCH': 'Applying to teach: Instructor Terms and payout details (API)',
+  'API-RES': 'Lecture downloads: PDFs, code and slides (API)',
   E2E: 'End-to-end journeys across features and roles (browser)',
   WEB: 'Web pages (server-rendered)',
   UI: 'Browser journeys in Chrome (with screenshots)',
@@ -1443,6 +1444,24 @@ export const testCases = [
     expected: 'The label becomes "UPI ID …", an email gives the old and new details, and the audit log has "Payout details changed". The admin-made instructor has no profile until they accept the terms (400 without them). Support\'s account page shows the terms version and the masked details; the data download has them masked, never the full number.',
   },
   {
+    id: 'API-RES-01', title: 'An instructor uploads a PDF and a code file, attaches them to pages, and the preview lists them and downloads them', requirements: ['FR-LRN-005', 'FR-INS-004'],
+    level: 'API', type: 'Positive',
+    steps: 'As the instructor, POST "Week 1 slides — intro.pdf" and greet.py to /studio/drafts/:id/resources; save them on a reading page and a code page (the code renamed "Starter code"); save a download naming ../../.env. Open the preview\'s content.js and download both files; try the preview as a learner.',
+    expected: 'Each upload is stored under a new name (24 hex characters and its extension) and comes back with its name and size. The saved draft keeps them, the renamed one as "Starter code.py"; the made-up file is refused (400). The preview lists both under a Downloads heading; the PDF comes as application/pdf, the Python file as text/plain, both as attachments under their names (UTF-8 name included) with nosniff. A learner gets 404.',
+  },
+  {
+    id: 'API-RES-02', title: 'Uploading a download is refused for other file types, empty files, learners, visitors and unknown drafts, and stores nothing', requirements: ['FR-LRN-005', 'FR-INS-004'],
+    level: 'API', type: 'Negative',
+    steps: 'As the instructor, upload setup.exe, diagram.svg, a file with no extension, an empty PDF and a request with no file; upload a PDF as the learner, as a visitor, and to a draft that does not exist.',
+    expected: 'The .exe, .svg and extensionless files get 400 RESOURCE_TYPE, the empty file 400 RESOURCE_EMPTY and the missing file 400; the learner gets 403, the visitor 401 and the unknown draft 404. No file is added to the uploads folder.',
+  },
+  {
+    id: 'API-RES-03', title: 'In a published course, enrolled learners download every page\'s files; others only the free preview pages\'', requirements: ['FR-LRN-005', 'FR-DSC-005'],
+    level: 'API', type: 'Positive',
+    steps: 'Submit the course (one free preview page with the slides, a code page with the code) and have the moderator approve it; try an upload while it is in review. As a visitor, then as the learner before and after enrolling, open the player\'s content.js and download both files; ask for a made-up file, a path and the slides with the extension in capitals.',
+    expected: 'Uploading during review gets 409. Approval writes a Resource row for each download. Visitors and learners who are not enrolled see and get the slides only (the code page lists nothing and its file is 404 RESOURCE_NOT_FOUND). Once enrolled the learner sees and gets the code too, as greet.py, not cached. The made-up file, the path and the changed name are 404.',
+  },
+  {
     id: 'UI-35', title: 'A learner opens Teach on Qademy, applies with the Instructor Terms and a bank account, and lands in the course builder', requirements: ['FR-INS-001'],
     level: 'Browser', type: 'Positive',
     steps: 'As a new learner, open /instructor; follow Apply to teach; submit the empty form; tick the terms and give a bank account with the second number mistyped; correct it and submit.',
@@ -1465,6 +1484,12 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: "As the instructor, in the same course: lock Module One with its padlock; open it with + and look at lesson 1.1's title; unlock it; undo, then redo; lock it again, save and reload the builder. Lock lesson 2.1 on its own.",
     expected: 'Locking Module One closes it and its summary reads "Locked · 2 lessons · 3 pages"; + opens it read-only (the lesson titles are disabled); unlocking opens it; undo locks and closes it again, redo unlocks and opens it. After saving, the draft has Module One locked, and after the reload it starts closed while Module Two is open. A lesson locked on its own stays open, with its title disabled.',
+  },
+  {
+    id: 'UI-39', title: 'An instructor adds a file to a page in the builder; an enrolled learner sees it under Downloads in the player and downloads it', requirements: ['FR-LRN-005', 'FR-INS-004'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As the instructor, open a draft in the builder; in the page\'s Downloads section choose tool.exe, then "Lesson notes.pdf"; rename it "Lesson 1 notes.pdf" and save. As the learner enrolled in API-RES-03, open its code page in the player and click its download.',
+    expected: 'The .exe is refused in the page, naming the kinds of file that can be added. The PDF is listed with its name, type and size; after saving, the draft has it under its new name. The player shows a Downloads box under the page with greet.py ("PY, … B"); clicking it downloads greet.py with the uploaded contents.',
   },
 
   // ------------------------------------------------------------------ end-to-end journeys across features and roles

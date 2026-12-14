@@ -1,13 +1,23 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Req, Res } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Post, Put, Req, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { RESOURCE_LIMITS } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
 import { requireSignedIn, requireTeacher } from '../auth/staff';
-import { PlayerService, type PlayerFile } from '../learning/player.service';
+import { PlayerService, sendResource, type PlayerFile } from '../learning/player.service';
 import { CreateDraftDto, SaveDraftDto } from './courses.dto';
 import { DraftsService } from './drafts.service';
+
+/** A file from the multipart upload (multer, kept in memory). */
+interface UploadedResource {
+  buffer: Buffer;
+  size: number;
+  originalname: string;
+}
 
 interface FileResponse {
   setHeader(name: string, value: string): void;
   send(body: string | Buffer): void;
+  sendFile(path: string): void;
 }
 
 /**
@@ -54,6 +64,19 @@ export class StudioController {
     return this.drafts.save(await requireTeacher(this.sessions, req), id, body.details, body.content);
   }
 
+  /**
+   * POST /api/studio/drafts/:id/resources (multipart, one field "file"): store a file for learners to download from a
+   * page (FR-LRN-005). Returns it as a download for the page; the builder adds it to the page and saves the draft.
+   */
+  @Post('drafts/:id/resources')
+  @HttpCode(HttpStatus.OK)
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: RESOURCE_LIMITS.bytes, files: 1, fields: 0 } }))
+  async uploadResource(@Param('id') id: string, @UploadedFile() file: UploadedResource | undefined, @Req() req: HttpRequest) {
+    const user = await requireTeacher(this.sessions, req);
+    if (!file) throw new BadRequestException({ code: 'NO_FILE', message: 'Choose a file to upload.' });
+    return this.drafts.addResource(user, id, file);
+  }
+
   /** POST /api/studio/drafts/:id/submit: send the course for review (400 with `problems` when it isn't ready). */
   @Post('drafts/:id/submit')
   @HttpCode(HttpStatus.OK)
@@ -94,6 +117,12 @@ export class StudioController {
     const user = await requireSignedIn(this.sessions, req);
     const { dir, row } = await this.drafts.previewDir(user, id);
     const file = Array.isArray(path) ? path.join('/') : path;
+    // A download from any page of the draft: the preview opens every page.
+    if (file.startsWith('resources/')) {
+      const found = this.player.resource(dir, file.slice('resources/'.length), null);
+      if (!found) throw new NotFoundException({ code: 'RESOURCE_NOT_FOUND', message: 'There is no such download in this draft.' });
+      return sendResource(res, found);
+    }
     let out: PlayerFile;
     if (file === 'index.html') out = this.player.indexHtml(dir);
     else if (this.player.siteFile(file)) out = this.player.siteFile(file)!;

@@ -18,6 +18,7 @@ import {
   type QuestionType,
 } from '@qademy/shared';
 import { CodeInsert, MarkdownEditor } from './markdown-editor';
+import { ResourcesField } from './resources-field';
 import { Field, iconBtn, input, label, mono, smallBtn } from './ui';
 import { TextArea, TextField } from './clearable';
 import { MinusIcon, PlusIcon, TrashIcon } from '../icons';
@@ -338,11 +339,13 @@ function KeptSettings({ extra }: { extra?: Record<string, unknown> }) {
 
 /** Edits one page. `change` receives a function that mutates a copy of the page. */
 export function PageEditor({
+  draftId,
   page,
   language,
   disabled,
   change,
 }: {
+  draftId: string;
   page: DraftPage;
   language: CodeLanguage;
   disabled: boolean;
@@ -482,6 +485,7 @@ export function PageEditor({
               )}
             </div>
           )}
+          <ResourcesField draftId={draftId} page={page} disabled={disabled} change={change} />
         </>
       )}
     </div>

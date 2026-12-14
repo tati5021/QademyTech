@@ -7,6 +7,7 @@
  */
 import type { UserRole, AdminRole } from './roles';
 import { captionProblems, isVideoAddress, VIDEO_LIMITS, VIDEO_URL, videoFileKind, type DraftCaption } from './video';
+import { cleanResourceName, extensionOf, RESOURCE_FILE, RESOURCE_LIMITS, type DraftResource } from './resources';
 
 export type CodeLanguage = 'NONE' | 'PYTHON' | 'C' | 'CPP' | 'JAVASCRIPT';
 export const CODE_LANGUAGES: { value: CodeLanguage; label: string }[] = [
@@ -96,6 +97,8 @@ export interface DraftPage {
   code?: string;
   solution?: string;
   quiz?: DraftQuiz;
+  /** Files learners download from this page: PDFs, code, slides (FR-LRN-005). Not on quiz pages. */
+  resources?: DraftResource[];
   /** Player settings kept from an imported course that the builder doesn't edit (PAGE_EXTRAS): hints, input, files… */
   extra?: Record<string, unknown>;
 }
@@ -424,6 +427,23 @@ export function parseDraftContent(input: unknown): DraftContent {
                 };
               });
               if (captions.length) page.captions = captions;
+            }
+            if (p.resources !== undefined && p.resources !== null && kind !== 'quiz') {
+              if (!Array.isArray(p.resources)) fail(`${at} downloads must be a list`);
+              if ((p.resources as unknown[]).length > RESOURCE_LIMITS.perPage) fail(`${at}: at most ${RESOURCE_LIMITS.perPage} downloads on a page`);
+              const resources = (p.resources as unknown[]).map((r, ri) => {
+                const o = obj(r, `${at} download ${ri + 1}`);
+                const file = str(o.file, `${at} download ${ri + 1} file`, 40);
+                if (!RESOURCE_FILE.test(file)) fail(`${at}: download ${ri + 1} is not a file uploaded to Qademy`);
+                const size = o.size;
+                if (typeof size !== 'number' || !Number.isInteger(size) || size < 0 || size > RESOURCE_LIMITS.bytes) fail(`${at}: download ${ri + 1} has a wrong size`);
+                // The name keeps the file's own extension, so a download always opens as what it is.
+                const ext = extensionOf(file);
+                let name = cleanResourceName(str(o.name, `${at} download ${ri + 1} name`, RESOURCE_LIMITS.name * 2, true));
+                if (extensionOf(name) !== ext) name = cleanResourceName(`${name.replace(/\.$/, '')}.${ext}`);
+                return { id: unique(id(o.id, `${at} download ${ri + 1} id`)), name, file, size: size as number } satisfies DraftResource;
+              });
+              if (resources.length) page.resources = resources;
             }
             if (kind === 'code' || kind === 'lab') {
               const file = str(p.file, `${at} file name`, 40, true).trim();
