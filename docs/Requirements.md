@@ -1,21 +1,21 @@
 # Qademy requirements and implementation history
 
-The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.6 (draft), 13 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 13 December 2026, up to commit d9b6330; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
+The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.7 (draft), 14 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 14 December 2026, up to commit c2c181e; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
 
 ## Summary
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 28 | 0 | 28 |
+| Built | 29 | 0 | 29 |
 | Partly built | 21 | 5 | 26 |
 | Not started | 62 | 11 | 73 |
-| **Total** | **111** | **16** | **127** |
+| **Total** | **112** | **16** | **128** |
 
-Phase 1 (launch): 25 of 52 functional requirements built, 16 partly built, 11 not started.
+Phase 1 (launch): 26 of 53 functional requirements built, 16 partly built, 11 not started.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (46 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (52 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -44,6 +44,7 @@ Every commit on `main` from the first to the latest (46 commits, merges left out
 | 23 | 2026-12-12 | `67c28b4` | Maintenance | Prisma 7 command-line tool; search engine upgrades its data on a new version | — |
 | 24 | 2026-12-12 | `621a40d` | Feature | Propose a new top-level category from the course builder; quiz authoring tests; requirements from FRD 1.1 | FR-ADM-002, FR-DSC-001, FR-INS-007, FR-INS-021, FR-LRN-014, FR-DSC-009 |
 | 25 | 2026-12-12 | `7158f7b` | Feature | The player shows a builder module’s own title in its breadcrumb and progress label | FR-INS-023 |
+| FR-INS-024 | The course builder’s outline lets instructors lock a module or a lesson so it can’t be changed, moved or deleted by accident, and expand and collapse each module and each lesson, or all of them at once. Locking a module hides its lessons until the instructor opens it; the page being edited is never hidden by a change elsewhere. | Must | P1 | Built | Modules and lessons lock with a padlock (a locked lesson, or everything in a locked module, can’t be changed, moved or deleted, and nothing moves past it). Each module and lesson has a + / − button; a closed one shows how many lessons and pages it holds, and Expand all and Collapse all do every module and lesson. Locking a module (padlock, undo or redo) closes it and unlocking opens it; locked modules start closed. The module and lesson of the selected page open when the selection moves into them, except in a locked module. Tested by UI-37 (opening and closing) and UI-38 (locking hides a module’s lessons), in e2e/21-builder-outline.test.mjs. | `d4d0eee`, `35def75` |
 | 26 | 2026-12-12 | `7308574` | Tests | Test report: 164 of 165 pass | — |
 | 27 | 2026-12-13 | `fd7f54a` | Maintenance | Development servers no longer restart during test runs; the test instructor gets a headline and bio | FR-DSC-004 |
 | 28 | 2026-12-13 | `edbbb2a` | Feature | Unpublish a course with a reason (back to its instructor), publish it again, delete unused unpublished courses; every module titled in the player; Refresh on instructor and admin screens | FR-ADM-003, FR-ADM-013, FR-INS-022, FR-INS-023, FR-ADM-014, FR-ADM-012 |
@@ -65,6 +66,12 @@ Every commit on `main` from the first to the latest (46 commits, merges left out
 | 44 | 2026-12-13 | `da5cd62` | Tests | Test report: 225 of 225 pass (video player, user management, editing, bulk actions and audit log) | FR-LRN-001, FR-ADM-001, FR-ADM-011, FR-ADM-012 |
 | 45 | 2026-12-13 | `b6ceafc` | Feature | Apply to teach: learners with a verified email accept the Instructor Terms and give an Indian bank account or UPI ID (kept by the payout provider; Qademy stores a token and a masked label), and become instructors at once; instructors see and change their payout details; emails, audit entries, the admin account page and the data download show them masked | FR-INS-001, FR-ADM-012, FR-NOT-001, FR-ACC-008 |
 | 46 | 2026-12-13 | `d9b6330` | Tests | Test report: 232 of 232 pass (applying to teach: Instructor Terms and payout details) | FR-INS-001 |
+| 47 | 2026-12-13 | `ebf4082` | Documentation | FRD 1.6: applying to teach is built; section 2.3, the requirements page and section 11 brought up to date | FR-INS-001 |
+| 48 | 2026-12-14 | `35def75` | Feature | Course builder outline: each module and lesson opens and closes, with Expand all and Collapse all; locking a module hides its lessons | FR-INS-024 |
+| 49 | 2026-12-14 | `b044217` | Maintenance | The course builder’s Before you submit checklist gives each item its own key, so two pages with the same problem no longer cause an error | FR-INS-006 |
+| 50 | 2026-12-14 | `d999605` | Tests | Test evidence from a full end-to-end run: 191 of 191 pass | — |
+| 51 | 2026-12-14 | `ce8bcda` | Documentation | Roles and responsibilities of the five players ([Qademy_Five_Players_Roles.md](Qademy_Five_Players_Roles.md) and .docx) | — |
+| 52 | 2026-12-14 | `c2c181e` | Maintenance | CI fails fast when the Prisma packages are on different major versions (`npm run check:deps`) | — |
 
 ## All requirements
 
@@ -160,7 +167,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 4.1 Course creation
 
-10 of 12 built or partly built.
+11 of 13 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |

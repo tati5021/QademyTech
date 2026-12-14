@@ -90,13 +90,14 @@ export function CurriculumTree({
   const holderModule = content.modules.find((m) => m.lessons.some((l) => l.pages.some((p) => p.id === selected)));
   const holder = holderModule?.id;
   const holderLesson = holderModule?.lessons.find((l) => l.pages.some((p) => p.id === selected))?.id;
-  // Open the module and lesson of the selected page when the selection moves (not when they are closed by hand, and
-  // not when the module is locked: a locked module's lessons stay hidden until it is opened by hand).
+  // Open the module and lesson of the selected page when the selection moves, or when the selected page comes back
+  // into a lesson (undoing its deletion keeps the same selection) — not when they are closed by hand, and not when
+  // the module is locked: a locked module's lessons stay hidden until it is opened by hand.
   useEffect(() => {
     if (!holderModule || holderModule.locked) return;
     setOpen(holderModule.id, true);
     if (holderLesson) setOpen(holderLesson, true);
-  }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [selected, holder, holderLesson]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Close a module when it becomes locked and open it when it is unlocked, whatever locked it (padlock, undo, redo).
   const lockedKey = content.modules

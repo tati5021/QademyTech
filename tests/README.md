@@ -35,6 +35,7 @@ From the repository root:
 | `e2e/8-browser-journeys.test.mjs` | Journeys through the web app in Chrome (suite UI): sign-up, log-in, reset, catalog, search, preview, enrolment, the player and quizzes, checkout, and a phone-sized screen |
 | `e2e/9-course-builder.test.mjs` | The course builder and review (suite API-INS, and WEB-19 to WEB-21): build, submit, send back, approve into a category folder, edit, move, and who may do each |
 | `e2e/10-quiz-authoring.test.mjs` | Quiz authoring and what learners get (API-INS-23/24, WEB-24, UI-16 to UI-21): question kinds, no time limit, code in any language, explanations with runnable examples, grouped course lists, the one-page rule at approval, live categories and the footer's Coming soon topics |
+| `e2e/21-builder-outline.test.mjs` | The course builder's outline (UI-37, UI-38, FR-INS-024): modules and lessons open and close, one at a time or all at once, and locking a module hides its lessons, also through undo, redo and a reload |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |
 | `findings.mjs` | Reviewed observations that are not test failures (gaps against the FRD, risks) |
@@ -72,6 +73,8 @@ but only part of it is built, **Fail** when any of its cases fail, and **Not tes
 - Course builder tests (`e2e/9-course-builder.test.mjs`) use the seeded test instructor and moderator. Everything they
   create is named `tb-…` (drafts, course, categories) and is deleted afterwards, with the folders published into
   `COURSES_DIR` and the draft previews. API-INS-13 gives the moderator the instructor role for the test and takes it back.
+- Outline tests (`e2e/21-builder-outline.test.mjs`) use the seeded test instructor. Their drafts are named `tb-ol-…` and are
+  deleted afterwards, with their previews.
 - Quiz authoring tests (`e2e/10-quiz-authoring.test.mjs`) use the seeded test instructor and moderator. Everything they
   create is named `tb-qa…` (drafts, courses, categories, the folders under `COURSES_DIR`, draft previews) and is deleted
   afterwards. The player checks use the templates' `js/try-it.js` (in `COURSE_TEMPLATES_DIR`, or next to `COURSES_DIR`)

@@ -1,6 +1,6 @@
 {
   "source": "Qademy_Functional_Requirements_Document.docx",
-  "sourceVersion": "1.6 (draft), 13 December 2026",
+  "sourceVersion": "1.7 (draft), 14 December 2026",
   "requirements": [
     {
       "id": "FR-ACC-001",
@@ -523,6 +523,15 @@
       "phase": "P1",
       "build": "implemented",
       "buildNote": "The module label in the player's breadcrumb and progress bar is always the module's title; an imported package's own short label (\"Module 1\") is no longer used. Previews are rebuilt (preview format 3)."
+    },
+    {
+      "id": "FR-INS-024",
+      "section": "4.1 Course creation",
+      "text": "The course builder’s outline lets instructors lock a module or a lesson so it can’t be changed, moved or deleted by accident, and expand and collapse each module and each lesson, or all of them at once. Locking a module hides its lessons until the instructor opens it; the page being edited is never hidden by a change elsewhere.",
+      "priority": "Must",
+      "phase": "P1",
+      "build": "implemented",
+      "buildNote": "Modules and lessons lock with a padlock (a locked lesson, or everything in a locked module, can’t be changed, moved or deleted, and nothing moves past it). Each module and lesson has a + / − button; a closed one shows how many lessons and pages it holds, and Expand all and Collapse all do every module and lesson. Locking a module (padlock, undo or redo) closes it and unlocking opens it; locked modules start closed. The module and lesson of the selected page open when the selection moves into them, except in a locked module. Tested by UI-37 (opening and closing) and UI-38 (locking hides a module’s lessons), in e2e/21-builder-outline.test.mjs."
     },
     {
       "id": "FR-INS-010",

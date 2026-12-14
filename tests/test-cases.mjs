@@ -1454,6 +1454,18 @@ export const testCases = [
     steps: 'As the instructor from UI-35, open Payout details, choose Change payout details, switch to UPI and save. As an instructor made by support, open My courses and follow the prompt.',
     expected: 'The page shows the masked bank account and that the identity and tax check is not done; after saving it shows "Saved" and the UPI ID masked. The admin-made instructor sees "Add payout details", which opens the form with the Instructor Terms.',
   },
+  {
+    id: 'UI-37', title: 'An instructor opens and closes the modules and lessons of the course outline, one at a time or all at once', requirements: ['FR-INS-024'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As the instructor open a course with two modules (Module One: lessons of 1 and 2 pages; Module Two: one lesson) in the builder. Close lesson 1.2, then Module One, and open Module One again; close Module Two and open it from its summary line; use Collapse all, then Expand all; close lesson 1.1, then select a page of lesson 1.1 by adding a page to it after Expand all.',
+    expected: 'Every module and lesson starts open, with Expand all disabled. A closed lesson shows "2 pages" in place of its pages, and a closed module "2 lessons · 3 pages"; each toggle says whether it is open (aria-expanded). Lesson 1.2 stays closed when its module is closed and opened again. Clicking a summary opens it. Collapse all closes every module and lesson and is then disabled; Expand all opens them all. Adding a page selects it and its lesson opens.',
+  },
+  {
+    id: 'UI-38', title: "Locking a module hides its lessons: closed when locked, open when unlocked, also by undo and redo and after a reload", requirements: ['FR-INS-024'],
+    level: 'Browser', type: 'Positive',
+    steps: "As the instructor, in the same course: lock Module One with its padlock; open it with + and look at lesson 1.1's title; unlock it; undo, then redo; lock it again, save and reload the builder. Lock lesson 2.1 on its own.",
+    expected: 'Locking Module One closes it and its summary reads "Locked · 2 lessons · 3 pages"; + opens it read-only (the lesson titles are disabled); unlocking opens it; undo locks and closes it again, redo unlocks and opens it. After saving, the draft has Module One locked, and after the reload it starts closed while Module Two is open. A lesson locked on its own stays open, with its title disabled.',
+  },
 
   // ------------------------------------------------------------------ end-to-end journeys across features and roles
   {
