@@ -1,6 +1,6 @@
 {
   "source": "Qademy_Functional_Requirements_Document.docx",
-  "sourceVersion": "1.8 (draft), 14 December 2026",
+  "sourceVersion": "1.9 (draft), 14 December 2026",
   "requirements": [
     {
       "id": "FR-ACC-001",
@@ -269,8 +269,8 @@
       "text": "The interface supports dark mode, keyboard navigation and screen readers (WCAG 2.1 AA).",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Dark mode: a System / Light / Dark theme menu in the header, the footer (on phones) and the course player's top bar, kept in the qademy-theme cookie and applied before the first paint; System follows the device. The dark palette meets AA contrast (4.5:1 for text). The course player shows the site's theme, switches with it at once, and its colour menu offers the same System, Light and Dark. Keyboard: a Skip to main content link on every page, menus and dialogs by keyboard (arrows, Escape, focus returned), a visible focus ring in both themes, and the player's dead Prev and Next out of the Tab order. Screen readers: names and labels fixed where axe-core found them missing or mismatched. axe-core finds no WCAG 2.1 A or AA problem on 17 pages of every role in both themes, with menus and the checkout open and inside the player, and no page scrolls sideways at 320 px. Tested by UI-40 to UI-42, in e2e/23-accessibility.test.mjs. Not yet checked: a session with a real screen reader (NVDA, VoiceOver), and every lesson page of every course package."
     },
     {
       "id": "FR-LRN-014",
