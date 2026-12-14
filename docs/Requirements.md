@@ -1,21 +1,21 @@
 # Qademy requirements and implementation history
 
-The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.8 (draft), 14 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 14 December 2026, up to commit 38e9160; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
+The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.9 (draft), 14 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 14 December 2026, up to commit 56aa9f4; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
 
 ## Summary
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 30 | 0 | 30 |
+| Built | 31 | 0 | 31 |
 | Partly built | 21 | 5 | 26 |
-| Not started | 61 | 11 | 72 |
+| Not started | 60 | 11 | 71 |
 | **Total** | **112** | **16** | **128** |
 
-Phase 1 (launch): 27 of 53 functional requirements built, 16 partly built, 10 not started.
+Phase 1 (launch): 28 of 53 functional requirements built, 16 partly built, 9 not started.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (58 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (62 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -77,6 +77,10 @@ Every commit on `main` from the first to the latest (58 commits, merges left out
 | 56 | 2026-12-14 | `c7c8691` | Tests | Test report: 234 of 234 pass | FR-INS-024 |
 | 57 | 2026-12-14 | `2f426ac` | Feature | Lecture downloads: instructors attach PDFs, code, slides and other files to pages in the course builder; the player lists them under the page, for enrolled learners on every page and for others on the free preview pages only | FR-LRN-005, FR-INS-004 |
 | 58 | 2026-12-14 | `38e9160` | Tests | Tests for lecture downloads: API-RES-01 to 03 and UI-39 | FR-LRN-005, FR-INS-004 |
+| 59 | 2026-12-14 | `37af440` | Documentation | FRD 1.8: FR-LRN-005, lecture downloads, is built; history up to 38e9160 | FR-LRN-005, FR-INS-004 |
+| 60 | 2026-12-14 | `99919ba` | Tests | Test report: 238 of 238 pass | FR-LRN-005 |
+| 61 | 2026-12-14 | `e207cac` | Feature | Dark mode (System, Light or Dark, also in the course player), a skip link and keyboard-friendly menus, and the screen-reader, contrast and reflow fixes axe-core found | FR-LRN-013 |
+| 62 | 2026-12-14 | `56aa9f4` | Tests | Tests for dark mode, keyboard use and screen readers: UI-40 to UI-42 (axe-core, WCAG 2.1 AA, both themes) | FR-LRN-013 |
 
 ## All requirements
 
@@ -115,7 +119,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 3.3 Learning experience
 
-9 of 14 built or partly built.
+10 of 14 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -131,7 +135,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-LRN-010 | Lectures show a searchable transcript that jumps to the matching time. | Could | P2 | Not started | — | — |
 | FR-LRN-011 | Courses can include coding exercises with an in-browser editor and automatic test checks. | Could | P4 | Partly built | Code pages and labs have an in-browser editor that runs Python, C, C++ and JavaScript, with hints and sample solutions. There are no automatic test checks of the learner’s code. | `148a8ac` |
 | FR-LRN-012 | The mobile app lets learners download lectures for offline viewing. | Should | P3 | Not started | — | — |
-| FR-LRN-013 | The interface supports dark mode, keyboard navigation and screen readers (WCAG 2.1 AA). | Must | P1 | Not started | — | — |
+| FR-LRN-013 | The interface supports dark mode, keyboard navigation and screen readers (WCAG 2.1 AA). | Must | P1 | Built | Dark mode: a System / Light / Dark theme menu in the header, the footer (on phones) and the course player's top bar, kept in the qademy-theme cookie and applied before the first paint; System follows the device. The dark palette meets AA contrast (4.5:1 for text). The course player shows the site's theme, switches with it at once, and its colour menu offers the same System, Light and Dark. Keyboard: a Skip to main content link on every page, menus and dialogs by keyboard (arrows, Escape, focus returned), a visible focus ring in both themes, and the player's dead Prev and Next out of the Tab order. Screen readers: names and labels fixed where axe-core found them missing or mismatched. axe-core finds no WCAG 2.1 A or AA problem on 17 pages of every role in both themes, with menus and the checkout open and inside the player, and no page scrolls sideways at 320 px. Tested by UI-40 to UI-42, in e2e/23-accessibility.test.mjs. Not yet checked: a session with a real screen reader (NVDA, VoiceOver), and every lesson page of every course package. | `e207cac`, `56aa9f4` |
 | FR-LRN-014 | Code examples in lessons and in quiz explanations can be run in the browser: Python, JavaScript and SQL, and C or C++ in C and C++ courses. JSON examples can be checked, with the mistake located, and HTML can be previewed. A program can read input the learner types, and a run longer than 10 seconds is stopped. | Should | P2 | Built | js/try-it.js in the course player adds Run (or Check) buttons to lesson code boxes and to the examples in quiz explanations once the answers are reviewed, never during the quiz. Python and SQL run in Pyodide, JavaScript in a worker, C and C++ with the player's compiler; JSON is checked with the line and column of a mistake and can be used in a JavaScript program; HTML is previewed. Input goes in a box; a run is stopped after 10 seconds. | `32dd9a1`, `621a40d` |
 
 ### 3.4 Engagement and community

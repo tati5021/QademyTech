@@ -31,8 +31,14 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
   // the site's choices, System, Light and Dark, in place of the package's own five themes. A choice there is the site's
   // choice (the qademy-theme cookie), so the page around the player and every other page follow it too.
   const THEME_COOKIE = "qademy-theme";
+  let host = null;
+  try { host = window.parent !== window && window.parent.document ? window.parent : null; } catch (e) { /* another origin */ }
+  // The cookie is read and written through the page around the player: Chrome updates another page's document.cookie
+  // a moment after a write, so reading the player's own copy just after the page wrote it (or the other way round)
+  // could see the old theme.
+  const cookieDoc = () => (host ? host.document : document);
   const siteChoice = () => {
-    const c = new RegExp("(?:^|; )" + THEME_COOKIE + "=(light|dark)(?:;|$)").exec(document.cookie);
+    const c = new RegExp("(?:^|; )" + THEME_COOKIE + "=(light|dark)(?:;|$)").exec(cookieDoc().cookie);
     return c ? c[1] : "system";
   };
   const siteDark = () => siteChoice() === "dark" || (siteChoice() === "system" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
@@ -41,8 +47,6 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
   write("theme", playerTheme());
   try { localStorage.removeItem("qademy:site-theme"); } catch (e) { /* storage blocked */ }
 
-  let host = null;
-  try { host = window.parent !== window && window.parent.document ? window.parent : null; } catch (e) { /* another origin */ }
   const CHOICES = [
     { id: "system", name: "System", note: "Follows your device", sw: ["classic", "midnight"] },
     { id: "light", name: "Light", note: "Qademy light", sw: ["classic"] },
@@ -58,7 +62,7 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
     markChoice();
   };
   const choose = (id) => {
-    document.cookie = id === "system"
+    cookieDoc().cookie = id === "system"
       ? THEME_COOKIE + "=; path=/; max-age=0; SameSite=Lax"
       : THEME_COOKIE + "=" + id + "; path=/; max-age=31536000; SameSite=Lax";
     if (host) {
