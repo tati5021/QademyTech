@@ -418,8 +418,8 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
             {error}
             {serverProblems.length > 0 && (
               <ul className="mt-2 list-disc pl-5 text-text">
-                {serverProblems.map((p) => (
-                  <li key={p}>{p}</li>
+                {serverProblems.map((p, i) => (
+                  <li key={`${i}:${p}`}>{p}</li>
                 ))}
               </ul>
             )}
@@ -433,8 +433,8 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
             </summary>
             {problems.length > 0 && (
               <ul className="list-disc px-4 pb-3 pl-9 text-body-sm text-text-secondary">
-                {problems.slice(0, 30).map((p) => (
-                  <li key={p}>{p}</li>
+                {problems.slice(0, 30).map((p, i) => (
+                  <li key={`${i}:${p}`}>{p}</li>
                 ))}
                 {problems.length > 30 && <li>…and {problems.length - 30} more.</li>}
               </ul>
