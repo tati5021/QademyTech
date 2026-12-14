@@ -45,7 +45,7 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
  * Send JSON or a form (for file uploads) with any method and return the parsed reply. Throws ApiError for 4xx/5xx,
  * and a plain Error if the API can't be reached.
  */
-export async function apiSend<T>(method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
+export async function apiSend<T>(method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
   const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
   let res: Response;
   try {
@@ -56,6 +56,23 @@ export async function apiSend<T>(method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', pa
       credentials: 'include',
     });
   } catch {
+    throw new Error("We couldn't reach Qademy. Check your connection and try again.");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, data);
+  return data as T;
+}
+
+/**
+ * PUT raw bytes (a piece of a video upload, FR-INS-003) and return the parsed reply. Throws ApiError for 4xx/5xx, and a
+ * plain Error if the API can't be reached; `signal` cancels it.
+ */
+export async function apiPutBytes<T>(path: string, body: Blob, signal?: AbortSignal): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, { method: 'PUT', headers: { 'Content-Type': 'application/octet-stream' }, body, credentials: 'include', signal });
+  } catch (err) {
+    if ((err as Error).name === 'AbortError') throw err;
     throw new Error("We couldn't reach Qademy. Check your connection and try again.");
   }
   const data = await res.json().catch(() => ({}));

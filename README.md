@@ -35,7 +35,7 @@ qademy/
 
 ## Getting started
 
-Requirements: Node.js 20 or later, and Docker for the local services.
+Requirements: Node.js 20 or later, Docker for the local services, and [ffmpeg](https://ffmpeg.org/download.html) for transcoding uploaded videos (on the PATH, or set `FFMPEG_PATH`).
 
 ```bash
 npm install

@@ -1,0 +1,201 @@
+import { randomBytes } from 'node:crypto';
+import { mkdir, open, rm, truncate } from 'node:fs/promises';
+import { join } from 'node:path';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, PayloadTooLargeException, type OnModuleDestroy } from '@nestjs/common';
+import { prisma, type VideoAsset } from '@qademy/db';
+import {
+  formatBytes,
+  isVideoUploadType,
+  MAX_VIDEO_UPLOAD_BYTES,
+  QueueName,
+  uploadedVideoId,
+  uploadedVideoUrl,
+  VIDEO_ID,
+  VIDEO_UPLOAD,
+  type DraftContent,
+  type SessionUser,
+  type UploadedVideo,
+  type VideoTranscodeJob,
+} from '@qademy/shared';
+import { Queue } from 'bullmq';
+import IORedis from 'ioredis';
+import { uploadsDir } from './media-store';
+
+/**
+ * Videos instructors upload in the course builder (FR-INS-003).
+ *
+ * The builder starts an upload (name and size, up to 4 GB), then sends the file in pieces of VIDEO_UPLOAD.chunkBytes,
+ * each at the offset the API has reached, so a 4 GB file never sits in memory and an interrupted upload carries on
+ * from the last piece that arrived. When the last piece arrives, the worker transcodes the file to HLS at 360p, 720p
+ * and 1080p (apps/worker/src/jobs/video-transcode.ts) and records the result on the VideoAsset row.
+ *
+ * Files: UPLOADS_DIR/videos/<id>/source.<ext> (the upload, removed once transcoded) and UPLOADS_DIR/videos/<id>/hls/
+ * (the stream, which only exists once it is complete), served at /api/media/videos/<id>/<file>.
+ */
+export const videoDir = (id: string) => join(uploadsDir(), 'videos', id);
+export const videoHlsDir = (id: string) => join(videoDir(id), 'hls');
+const sourcePath = (row: Pick<VideoAsset, 'id' | 'originalName'>) => join(videoDir(row.id), `source.${extOf(row.originalName)}`);
+const extOf = (name: string) => /\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase() ?? 'bin';
+
+/** The files of a stream: the master playlist, one playlist per quality, and their segments. Nothing else is served. */
+export const HLS_FILE = /^(?:master|(?:360|720|1080)p)\.m3u8$|^(?:360|720|1080)p_\d{5}\.ts$/;
+
+const notFound = () => new NotFoundException({ code: 'VIDEO_NOT_FOUND', message: 'There is no such video.' });
+
+export function toUploadedVideo(row: VideoAsset): UploadedVideo {
+  return {
+    id: row.id,
+    name: row.originalName,
+    size: Number(row.sizeBytes),
+    received: Number(row.receivedBytes),
+    status: row.status,
+    progress: row.progress,
+    durationSeconds: row.durationSeconds,
+    renditions: row.renditions,
+    error: row.error,
+    url: uploadedVideoUrl(row.id),
+  };
+}
+
+/**
+ * Problems with a draft's uploaded videos, for its submission (FR-INS-006): each page's uploaded video must belong to
+ * the author and be transcoded. Worded like the builder's other checks (draftProblems).
+ */
+export async function uploadedVideoProblems(authorId: string, content: DraftContent): Promise<string[]> {
+  const uses: { at: string; id: string }[] = [];
+  content.modules.forEach((m, mi) =>
+    m.lessons.forEach((l, li) =>
+      l.pages.forEach((p, pi) => {
+        const id = uploadedVideoId(p.videoUrl);
+        if (id) uses.push({ id, at: `${m.title.trim() || `Module ${mi + 1}`} › ${l.title.trim() || `lesson ${li + 1}`} › ${p.title.trim() || `page ${pi + 1}`}` });
+      }),
+    ),
+  );
+  if (!uses.length) return [];
+  const rows = await prisma.videoAsset.findMany({ where: { id: { in: uses.map((u) => u.id) } } });
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  return uses.flatMap(({ id, at }) => {
+    const row = byId.get(id);
+    if (!row || row.ownerId !== authorId) return [`${at}: the uploaded video was not found. Upload it again.`];
+    if (row.status === 'UPLOADING') return [`${at}: the video has not finished uploading. Upload it again.`];
+    if (row.status === 'PROCESSING') return [`${at}: the video is still being processed (${row.progress}%). Submit the course when it is ready.`];
+    if (row.status === 'FAILED') return [`${at}: the video could not be processed${row.error ? ` (${row.error})` : ''}. Upload another file.`];
+    return [];
+  });
+}
+
+@Injectable()
+export class VideosService implements OnModuleDestroy {
+  private readonly logger = new Logger(VideosService.name);
+  private connection?: IORedis;
+  private transcodeQueue?: Queue<VideoTranscodeJob>;
+
+  private queue(): Queue<VideoTranscodeJob> {
+    if (!this.transcodeQueue) {
+      this.connection = new IORedis(process.env.REDIS_URL ?? 'redis://localhost:6379', { maxRetriesPerRequest: null });
+      this.transcodeQueue = new Queue<VideoTranscodeJob>(QueueName.VIDEO_TRANSCODE, { connection: this.connection });
+    }
+    return this.transcodeQueue;
+  }
+
+  async onModuleDestroy() {
+    await this.transcodeQueue?.close();
+    await this.connection?.quit();
+  }
+
+  /** Start uploading a video to a draft the instructor may change. Returns the video, with nothing received yet. */
+  async start(user: SessionUser, draftId: string, rawName: unknown, rawSize: unknown): Promise<UploadedVideo & { chunkBytes: number }> {
+    const draft = await prisma.courseDraft.findUnique({ where: { id: draftId }, select: { authorId: true, status: true } });
+    if (!draft || draft.authorId !== user.id) throw new NotFoundException({ code: 'DRAFT_NOT_FOUND', message: 'There is no such course draft.' });
+    if (draft.status === 'IN_REVIEW') throw new ConflictException({ code: 'IN_REVIEW', message: 'This course is being reviewed. Withdraw it from review to change it.' });
+    if (draft.status === 'APPROVED') throw new ConflictException({ code: 'APPROVED', message: 'This version is published. Start a new edit of the course to change it.' });
+    const name = typeof rawName === 'string' ? rawName.replace(/[\u0000-\u001f\u007f/\\]/g, '').trim().slice(-VIDEO_UPLOAD.name) : '';
+    const size = typeof rawSize === 'number' ? rawSize : NaN;
+    if (!name) throw new BadRequestException({ code: 'VIDEO_NAME', message: 'Give the file name.' });
+    if (!isVideoUploadType(name)) {
+      throw new BadRequestException({ code: 'VIDEO_TYPE', message: `Upload a video file: ${VIDEO_UPLOAD.extensions.map((e) => `.${e}`).join(', ')}.` });
+    }
+    if (!Number.isSafeInteger(size) || size <= 0) throw new BadRequestException({ code: 'VIDEO_EMPTY', message: 'The file is empty.' });
+    if (size > MAX_VIDEO_UPLOAD_BYTES) {
+      throw new PayloadTooLargeException({ code: 'VIDEO_TOO_LARGE', message: `The video is ${(size / 1024 ** 3).toFixed(1)} GB; a video can be at most ${MAX_VIDEO_UPLOAD_BYTES / 1024 ** 3} GB.` });
+    }
+    const row = await prisma.videoAsset.create({
+      data: { id: randomBytes(12).toString('hex'), ownerId: user.id, draftId, originalName: name, sizeBytes: BigInt(size), renditions: [] },
+    });
+    await mkdir(videoDir(row.id), { recursive: true });
+    // The whole file's room is not taken up front; pieces are written at their offsets.
+    await (await open(sourcePath(row), 'w')).close();
+    this.logger.log(`Upload ${row.id} started: ${name}, ${formatBytes(size)}`);
+    return { ...toUploadedVideo(row), chunkBytes: VIDEO_UPLOAD.chunkBytes };
+  }
+
+  private async own(user: SessionUser, id: string): Promise<VideoAsset> {
+    if (!VIDEO_ID.test(id)) throw notFound();
+    const row = await prisma.videoAsset.findUnique({ where: { id } });
+    if (!row || row.ownerId !== user.id) throw notFound();
+    return row;
+  }
+
+  async get(user: SessionUser, id: string): Promise<UploadedVideo> {
+    return toUploadedVideo(await this.own(user, id));
+  }
+
+  /**
+   * Store one piece of the file, which must start where the upload has reached (409 with `received` otherwise, so the
+   * builder can carry on from there). After the last piece, the video is queued for transcoding.
+   */
+  async receive(user: SessionUser, id: string, rawOffset: unknown, body: AsyncIterable<Buffer>): Promise<UploadedVideo> {
+    const row = await this.own(user, id);
+    const received = Number(row.receivedBytes);
+    const size = Number(row.sizeBytes);
+    if (row.status !== 'UPLOADING') throw new ConflictException({ code: 'VIDEO_UPLOADED', message: 'This video has already been uploaded.', received });
+    const offset = typeof rawOffset === 'string' && /^\d+$/.test(rawOffset) ? Number(rawOffset) : NaN;
+    if (offset !== received) throw new ConflictException({ code: 'VIDEO_OFFSET', message: `Send the file from byte ${received}.`, received });
+    const room = Math.min(VIDEO_UPLOAD.chunkBytes, size - received);
+    const parts: Buffer[] = [];
+    let length = 0;
+    for await (const part of body) {
+      length += part.length;
+      if (length > room) {
+        throw new PayloadTooLargeException({ code: 'VIDEO_CHUNK', message: `Send at most ${room} bytes from byte ${received}.`, received });
+      }
+      parts.push(part);
+    }
+    if (!length) throw new BadRequestException({ code: 'VIDEO_CHUNK', message: 'The piece is empty.', received });
+    const file = await open(sourcePath(row), 'r+');
+    try {
+      await file.write(Buffer.concat(parts, length), 0, length, offset);
+    } finally {
+      await file.close();
+    }
+    const now = received + length;
+    const done = now === size;
+    // Only one piece may move the upload on from `received`: another request sending the same piece gets 409.
+    const moved = await prisma.videoAsset.updateMany({
+      where: { id, receivedBytes: BigInt(received), status: 'UPLOADING' },
+      data: { receivedBytes: BigInt(now), ...(done ? { status: 'PROCESSING', progress: 0 } : {}) },
+    });
+    if (!moved.count) throw new ConflictException({ code: 'VIDEO_OFFSET', message: 'Another piece arrived first.', received });
+    if (done) {
+      await truncate(sourcePath(row), size); // a piece written after a failed attempt may have left bytes past the end
+      // One attempt: the worker records a failure on the video itself, and trying again would fail the same way.
+      await this.queue().add(
+        'transcode',
+        { videoId: id, sourcePath: sourcePath(row), outputDir: videoHlsDir(id) },
+        { jobId: id, removeOnComplete: 1000, removeOnFail: 1000 },
+      );
+      this.logger.log(`Upload ${id} complete (${formatBytes(size)}); queued for transcoding`);
+    }
+    return toUploadedVideo((await prisma.videoAsset.findUnique({ where: { id } }))!);
+  }
+
+  /** Cancel an upload that hasn't finished, or remove one that failed. Transcoding and ready videos stay (pages may use them). */
+  async remove(user: SessionUser, id: string): Promise<void> {
+    const row = await this.own(user, id);
+    if (row.status === 'PROCESSING' || row.status === 'READY') {
+      throw new ConflictException({ code: 'VIDEO_IN_USE', message: 'Only an upload in progress or a video that failed can be removed.' });
+    }
+    await prisma.videoAsset.delete({ where: { id } });
+    await rm(videoDir(id), { recursive: true, force: true });
+  }
+}

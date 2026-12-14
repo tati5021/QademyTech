@@ -9,6 +9,7 @@ import {
   VIDEO_LIMITS,
   VIDEO_URL,
   videoFileKind,
+  uploadedVideoId,
   renderLessonMarkdown,
   type CodeLanguage,
   type DraftPage,
@@ -19,6 +20,7 @@ import {
 } from '@qademy/shared';
 import { CodeInsert, MarkdownEditor } from './markdown-editor';
 import { ResourcesField } from './resources-field';
+import { VideoUploadField } from './video-upload-field';
 import { Field, iconBtn, input, label, mono, smallBtn } from './ui';
 import { TextArea, TextField } from './clearable';
 import { MinusIcon, PlusIcon, TrashIcon } from '../icons';
@@ -394,20 +396,24 @@ export function PageEditor({
             <Field
               id={`video-${page.id}`}
               title="Video (optional)"
-              help="A YouTube or Vimeo address, or the https address of a video you host: an HLS stream (.m3u8, with several qualities) or an .mp4 or .webm file. Hosted videos play in Qademy's player, with speed, quality, captions and full screen. The video is shown above the text."
+              help="Upload a video file, or give a YouTube or Vimeo address, or the https address of a video you host: an HLS stream (.m3u8, with several qualities) or an .mp4 or .webm file. Uploaded and hosted videos play in Qademy's player, with speed, quality, captions and full screen. The video is shown above the text."
             >
-              <TextField
-                id={`video-${page.id}`}
-                className={input}
-                value={page.videoUrl ?? ''}
-                disabled={disabled}
-                placeholder="https://www.youtube.com/watch?v=… or https://…/video.m3u8"
-                aria-invalid={!!page.videoUrl && !isVideoAddress(page.videoUrl.trim())}
-                onChange={(e) => change((p) => void (p.videoUrl = e.target.value || undefined))}
-              />
+              {/* An uploaded video's address is Qademy's own: it is shown by the upload's status, not typed. */}
+              {!uploadedVideoId(page.videoUrl?.trim()) && (
+                <TextField
+                  id={`video-${page.id}`}
+                  className={input}
+                  value={page.videoUrl ?? ''}
+                  disabled={disabled}
+                  placeholder="https://www.youtube.com/watch?v=… or https://…/video.m3u8"
+                  aria-invalid={!!page.videoUrl && !isVideoAddress(page.videoUrl.trim())}
+                  onChange={(e) => change((p) => void (p.videoUrl = e.target.value || undefined))}
+                />
+              )}
               {page.videoUrl && !isVideoAddress(page.videoUrl.trim()) && (
                 <p className="mt-1 text-caption text-danger-600">Use a YouTube or Vimeo link, or an https address ending in .m3u8, .mp4 or .webm.</p>
               )}
+              <VideoUploadField draftId={draftId} page={page} disabled={disabled} change={change} />
             </Field>
           )}
           {page.kind === 'text' && page.videoUrl && videoFileKind(page.videoUrl.trim()) && !VIDEO_URL.test(page.videoUrl) && (

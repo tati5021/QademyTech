@@ -25,6 +25,7 @@ import {
   type TaughtCourse,
 } from '@qademy/shared';
 import { saveResource } from '../media/media-store';
+import { uploadedVideoProblems } from '../media/videos.service';
 import { builtByBuilder, draftToPackage, inside, previewsDir, writePackage } from './course-folders';
 import { packageLanguage, packageToDraft } from './course-import';
 
@@ -239,7 +240,8 @@ export class DraftsService {
     const row = await this.findOwn(user, id);
     if (row.status !== 'DRAFT' && row.status !== 'REJECTED') throw new ConflictException({ code: 'NOT_A_DRAFT', message: 'Only a draft can be submitted for review.' });
     const detail = this.detail(row);
-    const problems = draftProblems(detail, detail.content);
+    // Uploaded videos must be transcoded first (FR-INS-003).
+    const problems = [...draftProblems(detail, detail.content), ...(await uploadedVideoProblems(row.authorId, detail.content))];
     if (problems.length) throw new BadRequestException({ code: 'NOT_READY', message: 'The course is not ready for review yet.', problems });
     if (!row.courseId && (await this.slugTaken(row.slug, row.id))) {
       throw new ConflictException({ code: 'SLUG_TAKEN', message: `Another course already uses the address /courses/${row.slug}. Choose another one.` });

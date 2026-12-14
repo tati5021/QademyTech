@@ -1,21 +1,21 @@
 # Qademy requirements and implementation history
 
-The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.9 (draft), 14 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 14 December 2026, up to commit 56aa9f4; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
+The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.9 (draft), 14 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 15 December 2026, up to commit fa29b43; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
 
 ## Summary
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 31 | 0 | 31 |
+| Built | 32 | 0 | 32 |
 | Partly built | 21 | 5 | 26 |
-| Not started | 60 | 11 | 71 |
+| Not started | 59 | 11 | 70 |
 | **Total** | **112** | **16** | **128** |
 
-Phase 1 (launch): 28 of 53 functional requirements built, 16 partly built, 9 not started.
+Phase 1 (launch): 29 of 53 functional requirements built, 16 partly built, 8 not started.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (62 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (64 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -81,6 +81,8 @@ Every commit on `main` from the first to the latest (62 commits, merges left out
 | 60 | 2026-12-14 | `99919ba` | Tests | Test report: 238 of 238 pass | FR-LRN-005 |
 | 61 | 2026-12-14 | `e207cac` | Feature | Dark mode (System, Light or Dark, also in the course player), a skip link and keyboard-friendly menus, and the screen-reader, contrast and reflow fixes axe-core found | FR-LRN-013 |
 | 62 | 2026-12-14 | `56aa9f4` | Tests | Tests for dark mode, keyboard use and screen readers: UI-40 to UI-42 (axe-core, WCAG 2.1 AA, both themes) | FR-LRN-013 |
+| 63 | 2026-12-15 | `d28df10` | Feature | Video upload in the course builder (up to 4 GB, in 8 MB pieces) and transcoding by the worker with ffmpeg to HLS at 360p, 720p and 1080p, played in Qademy's player; a course can't be submitted until its videos are ready | FR-INS-003, FR-INS-006, FR-LRN-001 |
+| 64 | 2026-12-15 | `fa29b43` | Tests | Tests for video upload and transcoding: UT-UPL-01 and 02, API-UPL-01 to 04 and UI-43 | FR-INS-003 |
 
 ## All requirements
 
@@ -182,7 +184,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | --- | --- | --- | --- | --- | --- | --- |
 | FR-INS-001 | Any verified user can apply to become an instructor by accepting the instructor terms and adding payout details. | Must | P1 | Built | Teach on Qademy (/instructor) offers Apply to teach (/instructor/apply) to any learner whose email address is verified: they accept the Instructor Terms (/instructor/terms, versioned) and give payout details, an Indian bank account (name, account number typed twice, IFSC) or a UPI ID, and become an instructor at once (courses are still reviewed before they are published, and identity and tax details are checked before the first payout, FR-ADM-009). The details go to the payout provider (RazorpayX with PAYOUTS_PROVIDER=razorpayx; a local sandbox in development); Qademy keeps only its token and a masked label such as "Bank account ••••6543 (HDFC0001234)". Instructors see and change them at /instructor/payout; an instructor made by an admin is asked to accept the terms and add them. Each step is emailed and written to the audit log; support sees the terms version and masked details in Admin › Users, and the data download includes them masked. RazorpayX is not yet tried with real keys (F-22); payouts outside India are not supported (F-23). | `b6ceafc`, `d9b6330` |
 | FR-INS-002 | The course builder lets instructors add, rename, delete and drag-and-drop reorder sections and lectures. | Must | P1 | Partly built | Course builder: add, rename, delete and reorder modules, lessons and pages (with up/down buttons, not drag and drop). | `d4d0eee`, `89b6627`, `3c1e3fc` |
-| FR-INS-003 | Instructors can upload videos up to 4 GB each; the system transcodes them to HLS at 360p, 720p and 1080p. | Must | P1 | Not started | — | — |
+| FR-INS-003 | Instructors can upload videos up to 4 GB each; the system transcodes them to HLS at 360p, 720p and 1080p. | Must | P1 | Built | Instructors upload a video to a reading page in the course builder (MP4, MOV, M4V, WebM, MKV or AVI, up to 4 GB), sent in 8 MB pieces that carry on from the last one received after a dropped connection, with progress and Cancel. The worker transcodes it with ffmpeg to HLS at 360p, 720p and 1080p (never above the source's height; portrait by its width), H.264 and AAC in 6-second segments, and the builder shows its progress, length and qualities. The page plays the stream (/media/videos/<id>/master.m3u8) in Qademy's player with the quality menu. A course can't be submitted while a video is uploading, processing or failed; files that are not videos fail with a reason. ffmpeg comes from FFMPEG_PATH or the PATH. Tested by UT-UPL-01 and 02, API-UPL-01 to 04 and UI-43, in e2e/24-video-upload.test.mjs. Stream addresses are unguessable but not signed (NFR-002). | `d28df10`, `fa29b43` |
 | FR-INS-004 | Instructors can attach resources, write article lectures and mark lectures as free previews. | Must | P1 | Partly built | Reading pages in Markdown with an optional video (a YouTube or Vimeo link, or a hosted HLS stream or MP4 or WebM file with captions in up to five languages), code examples in any language, file downloads on reading, code and lab pages (FR-LRN-005), and the number of free preview pages (any number, or all pages). Free previews are the first pages of the course, not chosen lecture by lecture. | `d4d0eee`, `2f426ac` |
 | FR-INS-005 | Instructors can fill in course details: title, subtitle, description, category, level, language, outcomes, requirements, thumbnail and promo video. | Must | P1 | Partly built | Title, web address, subtitle, description, category (or a new one proposed by the instructor), level, code language, outcomes (at least one) and requirements. No promo video or thumbnail yet. | `d4d0eee`, `89b6627`, `bfe464c`, `3c1e3fc` |
 | FR-INS-006 | Courses are saved as drafts and submitted for review; instructors see the review status and any rejection reason. Instructors see their courses grouped by status: being built, awaiting the moderator, waiting for the instructor, and published. | Must | P1 | Built | Drafts are saved as the instructor types and submitted whole for review; the builder shows the status and the reviewer's reason. My courses groups the courses: Building under progress, Awaiting moderator’s response, Moderator waiting for my response and Published. | `d4d0eee`, `89b6627`, `3c1e3fc` |
