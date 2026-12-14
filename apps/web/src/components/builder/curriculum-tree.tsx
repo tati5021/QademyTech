@@ -1,9 +1,12 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { newItemId, type DraftContent, type DraftPage } from '@qademy/shared';
 import { iconBtn, smallBtn } from './ui';
 import { TextField } from './clearable';
-import { LockIcon, TrashIcon, UnlockIcon } from '../icons';
+import { LockIcon, MinusIcon, PlusIcon, TrashIcon, UnlockIcon } from '../icons';
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 const KIND_MARK: Record<DraftPage['kind'], string> = { text: '¶', code: '</>', lab: 'LAB', quiz: '?' };
 
@@ -45,6 +48,18 @@ function LockButton({ locked, inherited, what, onToggle }: { locked: boolean; in
  * Modules and lessons can be locked against accidental changes. A locked lesson's title and pages (and their content)
  * can't be changed and it can't be moved or deleted; a locked module is the same for everything in it. Locked items
  * also keep their place: nothing can be moved past them.
+ *
+ * Each module opens and closes (+ / −), and "Expand all" / "Collapse all" do every module at once. A closed module
+ * shows how many lessons and pages it has. The module holding the selected page opens whenever the selection moves
+ * into it, so the page being edited is never hidden by a change elsewhere (undo, + Page, coming back from preview).
+ *
+ * Locking a module hides its lessons: a locked module is closed when the builder opens and whenever it is locked
+ * (by its padlock, undo or redo), and opens again when it is unlocked. Its + button still opens it to look inside,
+ * read-only; moving the selection into a locked module doesn't open it.
+ *
+ * Lessons open and close the same way inside their module (+ / −); a closed lesson shows how many pages it has.
+ * "Expand all" and "Collapse all" cover lessons as well as modules, and the lesson holding the selected page opens
+ * with its module.
  */
 export function CurriculumTree({
   content,
@@ -62,16 +77,90 @@ export function CurriculumTree({
   const confirmDelete = (what: string) => window.confirm(`Delete ${what}? This can't be undone once the course is saved.`);
   const pageCount = (mi: number) => content.modules[mi].lessons.reduce((n, l) => n + l.pages.length, 0);
 
+  // Ids of the closed modules and lessons (ids are unique across both). Locked modules start closed; every other
+  // module and every lesson starts open, and so does a new one.
+  const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set(content.modules.filter((m) => m.locked).map((m) => m.id)));
+  const setOpen = (id: string, open: boolean) =>
+    setClosed((prev) => {
+      const next = new Set(prev);
+      if (open) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const holderModule = content.modules.find((m) => m.lessons.some((l) => l.pages.some((p) => p.id === selected)));
+  const holder = holderModule?.id;
+  const holderLesson = holderModule?.lessons.find((l) => l.pages.some((p) => p.id === selected))?.id;
+  // Open the module and lesson of the selected page when the selection moves (not when they are closed by hand, and
+  // not when the module is locked: a locked module's lessons stay hidden until it is opened by hand).
+  useEffect(() => {
+    if (!holderModule || holderModule.locked) return;
+    setOpen(holderModule.id, true);
+    if (holderLesson) setOpen(holderLesson, true);
+  }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Close a module when it becomes locked and open it when it is unlocked, whatever locked it (padlock, undo, redo).
+  const lockedKey = content.modules
+    .filter((m) => m.locked)
+    .map((m) => m.id)
+    .join(' ');
+  const wasLocked = useRef(new Set(lockedKey ? lockedKey.split(' ') : []));
+  useEffect(() => {
+    const now = new Set(lockedKey ? lockedKey.split(' ') : []);
+    const before = wasLocked.current;
+    wasLocked.current = now;
+    const locked = [...now].filter((id) => !before.has(id));
+    const unlocked = [...before].filter((id) => !now.has(id));
+    if (!locked.length && !unlocked.length) return;
+    setClosed((prev) => {
+      const next = new Set(prev);
+      locked.forEach((id) => next.add(id));
+      unlocked.forEach((id) => next.delete(id));
+      return next;
+    });
+  }, [lockedKey]);
+  const allIds = content.modules.flatMap((m) => [m.id, ...m.lessons.map((l) => l.id)]);
+  const closedCount = allIds.filter((id) => closed.has(id)).length;
+
   return (
     <nav aria-label="Course outline" className="flex flex-col gap-3">
+      {allIds.length > 2 && (
+        <div className="flex items-center justify-end gap-1">
+          <button type="button" className={`${smallBtn} !h-7 !px-2 !text-caption`} disabled={closedCount === 0} onClick={() => setClosed(new Set())}>
+            <PlusIcon size={14} aria-hidden /> Expand all
+          </button>
+          <button
+            type="button"
+            className={`${smallBtn} !h-7 !px-2 !text-caption`}
+            disabled={closedCount === allIds.length}
+            onClick={() => setClosed(new Set(allIds))}
+          >
+            <MinusIcon size={14} aria-hidden /> Collapse all
+          </button>
+        </div>
+      )}
       {content.modules.map((m, mi) => {
+        const open = !closed.has(m.id);
+        const lessonsId = `outline-module-${m.id}`;
         const mLocked = !!m.locked;
         const hasLockedLesson = m.lessons.some((l) => l.locked);
         const prevLocked = !!content.modules[mi - 1]?.locked;
         const nextLocked = !!content.modules[mi + 1]?.locked;
         return (
           <section key={m.id} className={`rounded-lg border bg-bg ${mLocked ? 'border-amber-400/60' : 'border-border'}`}>
-            <div className={`flex items-center gap-1 border-b px-2 py-1.5 ${mLocked ? 'border-amber-400/60 bg-amber-50' : 'border-border bg-bg-subtle'}`}>
+            <div
+              className={`flex items-center gap-1 px-2 py-1.5 ${open ? 'border-b' : 'rounded-lg'} ${mLocked ? 'border-amber-400/60 bg-amber-50' : 'border-border bg-bg-subtle'}`}
+            >
+              <button
+                type="button"
+                className={iconBtn}
+                aria-expanded={open}
+                aria-controls={lessonsId}
+                aria-label={`${open ? 'Collapse' : 'Expand'} module ${mi + 1}${m.title ? `: ${m.title}` : ''}`}
+                title={open ? 'Collapse module' : 'Expand module'}
+                onClick={() => setOpen(m.id, !open)}
+              >
+                {open ? <MinusIcon size={15} /> : <PlusIcon size={15} />}
+              </button>
               <TextField
                 aria-label={`Module ${mi + 1} title`}
                 wrapperClassName="min-w-0 flex-1"
@@ -115,14 +204,41 @@ export function CurriculumTree({
               )}
             </div>
 
-            <ol className="flex flex-col gap-1 p-2">
+            {!open && (
+              <button
+                type="button"
+                className="block w-full px-3 pb-1.5 text-left text-caption text-text-secondary hover:text-primary"
+                aria-controls={lessonsId}
+                aria-expanded={false}
+                onClick={() => setOpen(m.id, true)}
+              >
+                {mLocked && <LockIcon size={12} className="mr-1 inline-block align-[-1px] text-amber-600" />}
+                {mLocked && 'Locked · '}
+                {plural(m.lessons.length, 'lesson')} · {plural(pageCount(mi), 'page')}
+                {holder === m.id && ' · includes the page you are editing'}
+              </button>
+            )}
+            <ol id={lessonsId} hidden={!open} className="flex flex-col gap-1 p-2">
               {m.lessons.map((l, li) => {
                 const lLocked = mLocked || !!l.locked;
+                const lOpen = !closed.has(l.id);
+                const pagesId = `outline-lesson-${l.id}`;
                 const lPrevLocked = !!m.lessons[li - 1]?.locked;
                 const lNextLocked = !!m.lessons[li + 1]?.locked;
                 return (
                   <li key={l.id} className={l.locked && !mLocked ? 'rounded-md bg-amber-50/60 ring-1 ring-amber-400/50' : ''}>
                     <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        className={`${iconBtn} !size-6`}
+                        aria-expanded={lOpen}
+                        aria-controls={pagesId}
+                        aria-label={`${lOpen ? 'Collapse' : 'Expand'} lesson ${mi + 1}.${li + 1}${l.title ? `: ${l.title}` : ''}`}
+                        title={lOpen ? 'Collapse lesson' : 'Expand lesson'}
+                        onClick={() => setOpen(l.id, !lOpen)}
+                      >
+                        {lOpen ? <MinusIcon size={13} /> : <PlusIcon size={13} />}
+                      </button>
                       <TextField
                         aria-label={`Lesson ${mi + 1}.${li + 1} title`}
                         wrapperClassName="min-w-0 flex-1"
@@ -170,7 +286,19 @@ export function CurriculumTree({
                         </>
                       )}
                     </div>
-                    <ol className="mt-0.5 ml-2 flex flex-col border-l border-border pl-2">
+                    {!lOpen && (
+                      <button
+                        type="button"
+                        className="ml-7 block px-1 pb-0.5 text-left text-caption text-text-secondary hover:text-primary"
+                        aria-controls={pagesId}
+                        aria-expanded={false}
+                        onClick={() => setOpen(l.id, true)}
+                      >
+                        {plural(l.pages.length, 'page')}
+                        {holderLesson === l.id && ' · includes the page you are editing'}
+                      </button>
+                    )}
+                    <ol id={pagesId} hidden={!lOpen} className="mt-0.5 ml-2 flex flex-col border-l border-border pl-2">
                       {l.pages.map((p, pi) => {
                         const active = p.id === selected;
                         return (
