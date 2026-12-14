@@ -3,6 +3,7 @@ import Link from 'next/link';
 import logoReversed from '@qademy/brand/logos/qademy-logo-reversed.svg';
 import { businessBand, footerColumns, footerSkillGroups, partners } from '@/content/home';
 import { GlobeIcon } from './icons';
+import { ThemeSwitch } from './theme-switch';
 
 const footLink = 'text-body-sm text-gray-300 transition-colors hover:text-white hover:underline';
 
@@ -79,7 +80,7 @@ export function SiteFooter() {
             <Image src={logoReversed} alt="Qademy" className="h-7 w-auto" />
             <p className="text-caption text-gray-300">© {new Date().getFullYear()} Qademy</p>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <button type="button" className="text-body-sm text-gray-300 hover:text-white hover:underline">
               Cookie settings
             </button>
@@ -89,6 +90,7 @@ export function SiteFooter() {
             >
               <GlobeIcon size={18} /> English
             </button>
+            <ThemeSwitch variant="footer" />
           </div>
         </div>
       </div>

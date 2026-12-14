@@ -127,7 +127,7 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
       )}
 
       {users.length > 0 && (
-      <div className="mt-3 overflow-x-auto rounded-lg border border-border">
+      <div className="relative mt-3 overflow-x-auto rounded-lg border border-border">
         <table className="w-full min-w-[760px] text-left text-body-sm">
           <thead className="bg-bg-subtle text-caption uppercase tracking-wide text-text-secondary">
             <tr>

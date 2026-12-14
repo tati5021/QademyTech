@@ -1491,6 +1491,24 @@ export const testCases = [
     steps: 'As the instructor, open a draft in the builder; in the page\'s Downloads section choose tool.exe, then "Lesson notes.pdf"; rename it "Lesson 1 notes.pdf" and save. As the learner enrolled in API-RES-03, open its code page in the player and click its download.',
     expected: 'The .exe is refused in the page, naming the kinds of file that can be added. The PDF is listed with its name, type and size; after saving, the draft has it under its new name. The player shows a Downloads box under the page with greet.py ("PY, … B"); clicking it downloads greet.py with the uploaded contents.',
   },
+  {
+    id: 'UI-40', title: 'A visitor chooses System, Light or Dark, also from the course player page; the choice is kept, applied before the page shows, and followed by the player at once', requirements: ['FR-LRN-013'],
+    level: 'Browser', type: 'Positive',
+    steps: 'With the device in light mode open the home page, then switch the device to dark. Open the theme menu, choose Light, then Dark, and reload with the device light. On a 360 px screen choose System in the footer. As the learner open a course in the player with the site dark; choose Light in the player page\'s top bar; open the player\'s own theme menu and choose Dark; save Sepia as the player\'s theme the old way and reload; choose System in the player\'s menu and switch the device between light and dark.',
+    expected: 'System follows the device as it changes, with no cookie. Light and Dark are saved in the qademy-theme cookie and change the colours at once; after a reload the page is dark from the first paint (the script in <head> sets it; the server sends light) and shows the light logo. On a phone the theme menu is in the footer; System forgets the choice. The player is Midnight with the site dark. The player page\'s top bar has the theme menu, and choosing Light there turns the player light at once, without reloading it. The player\'s own theme menu offers System, Light and Dark (not the package\'s five themes), opens on the current choice, and choosing Dark there turns the player, the page around it and the top-bar menu dark, saved as the site theme; the menu closes and focus returns to its button. An old player theme (Sepia) is replaced by the site theme, and System in the player follows the device.',
+  },
+  {
+    id: 'UI-41', title: 'Keyboard users skip to the content, use the theme menu with the arrows and Escape, and Tab past the player\'s Prev on the first page', requirements: ['FR-LRN-013'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As the learner open My learning and press Tab, then Enter, then Tab. Focus the theme button: Down, Down, End, Down, Escape; then Enter, Up, Enter. Open a course in the player on its first page and go to the next.',
+    expected: 'The first Tab shows "Skip to main content" at the top; Enter moves focus to the main content and the next Tab stays there. Down opens the menu on the checked item (System); arrows and End move and wrap; Escape closes it and focus returns to the button; Enter chooses Dark. The focus ring is light teal in the dark theme. Prev on the first page is aria-disabled and out of the Tab order; on the second page it works again.',
+  },
+  {
+    id: 'UI-42', title: 'No WCAG 2.1 A or AA problems (axe-core) on the main pages of every role in both themes, and no sideways scrolling at 320 px', requirements: ['FR-LRN-013', 'NFR-013'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In the light and the dark theme, run axe-core (WCAG 2.0 and 2.1, A and AA) on 17 pages: the home, catalog, course, log-in, sign-up and forgot-password pages; the learner\'s My learning, account, purchases and cart; the instructor\'s dashboard, payout details and a draft in the builder; the moderator\'s review, courses, users and a user\'s account; with the theme, Explore and account menus and the checkout open; and inside the course player. Then open the 17 pages 320 px wide.',
+    expected: 'axe-core finds no problem anywhere, in either theme (contrast, names and labels, roles, landmarks and the rest). At 320 px no page scrolls sideways; wide tables scroll in their own box.',
+  },
 
   // ------------------------------------------------------------------ end-to-end journeys across features and roles
   {

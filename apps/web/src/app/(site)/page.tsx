@@ -115,7 +115,7 @@ export default function HomePage() {
             {partners.map((p) => (
               <li
                 key={p}
-                className="grid h-12 w-32 place-items-center rounded-md border border-dashed border-gray-400 text-body-sm text-text-secondary"
+                className="grid h-12 w-32 place-items-center rounded-md border border-dashed border-border-strong text-body-sm text-text-secondary"
               >
                 {p}
               </li>
@@ -132,7 +132,7 @@ export default function HomePage() {
         <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {testimonials.map((t) => (
             <li key={t.course.slug} className="flex flex-col rounded-lg border border-border bg-bg p-6">
-              <QuoteIcon size={28} className="text-teal-500" />
+              <QuoteIcon size={28} className="text-primary" />
               <blockquote className="mt-4 flex-1 text-body">{t.quote}</blockquote>
               <p className="mt-6 text-label">{t.name}</p>
               <Link href={`/courses/${t.course.slug}`} className="mt-3 inline-flex items-center gap-1 text-body-sm font-semibold text-primary hover:text-primary-hover">
@@ -154,7 +154,7 @@ export default function HomePage() {
             <p className="mt-3 text-body-lg text-gray-300">{certifications.body}</p>
             <Link
               href="/courses"
-              className="mt-6 inline-flex h-11 items-center gap-2 rounded-md bg-white px-5 text-button text-text transition-colors hover:bg-gray-200"
+              className="mt-6 inline-flex h-11 items-center gap-2 rounded-md bg-white px-5 text-button text-gray-900 transition-colors hover:bg-gray-200"
             >
               Explore certifications <ArrowRightIcon size={18} />
             </Link>
@@ -162,7 +162,7 @@ export default function HomePage() {
           <ul className="grid gap-6 sm:grid-cols-3">
             {certifications.tracks.map((track) => (
               <li key={track.title}>
-                <Link href="/courses" className="group block overflow-hidden rounded-lg bg-white text-text">
+                <Link href="/courses" className="group block overflow-hidden rounded-lg bg-bg text-text dark:bg-bg-muted">
                   <div className="aspect-video">
                     <CourseThumb art={track.art} />
                   </div>
@@ -220,7 +220,7 @@ export default function HomePage() {
           <ol className="mt-8 grid gap-6 md:grid-cols-3">
             {aiBand.paths.map((p) => (
               <li key={p.step} className="rounded-lg bg-bg p-6 shadow-sm">
-                <span className="font-display text-h3 text-teal-600">{p.step}</span>
+                <span className="font-display text-h3 text-primary">{p.step}</span>
                 <h3 className="mt-2 font-display text-h4">{p.title}</h3>
                 <p className="mt-1 text-body-sm text-text-secondary">{p.detail}</p>
               </li>

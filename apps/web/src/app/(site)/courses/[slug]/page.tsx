@@ -227,7 +227,7 @@ function Include({ children }: { children: React.ReactNode }) {
 
 const TYPE_LABEL: Record<LectureOutline['type'], string> = { ARTICLE: 'Lesson', ASSIGNMENT: 'Lab', QUIZ: 'Quiz', VIDEO: 'Video' };
 const TYPE_STYLE: Record<LectureOutline['type'], string> = {
-  ARTICLE: 'bg-bg-muted text-gray-700',
+  ARTICLE: 'bg-bg-muted text-text',
   ASSIGNMENT: 'bg-teal-50 text-teal-800',
   QUIZ: 'bg-amber-50 text-amber-900',
   VIDEO: 'bg-info-50 text-info-600',

@@ -294,7 +294,8 @@ export function AccountMenu({ user }: { user: SessionUser }) {
         data-open={open}
         aria-expanded={open}
         aria-controls={id}
-        aria-label={`Account: ${user.name}`}
+        // The name starts with the initials shown, so speech users can say what they see (WCAG 2.5.3).
+        aria-label={user.avatarUrl ? `Account: ${user.name}` : `${user.initials}: account, ${user.name}`}
         className="grid size-10 place-items-center overflow-hidden rounded-full bg-text font-display text-label text-bg transition-opacity hover:opacity-85"
       >
         {user.avatarUrl ? (

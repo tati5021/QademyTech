@@ -126,6 +126,8 @@ export function ProfileForm({ profile, email, suggestions }: { profile: Profile;
               id={`${uid}-photo`}
               type="file"
               accept={PHOTO_TYPES.join(',')}
+              aria-label="Choose a profile photo"
+              tabIndex={-1}
               className="sr-only"
               onChange={(e) => void uploadPhoto(e.target.files?.[0])}
             />

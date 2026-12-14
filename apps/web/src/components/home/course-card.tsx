@@ -45,7 +45,7 @@ export function Rating({ rating, count }: { rating: number; count: number }) {
 const badgeStyles: Record<NonNullable<Course['badge']>, string> = {
   Bestseller: 'bg-amber-100 text-amber-900',
   New: 'bg-teal-50 text-teal-800',
-  'Highest rated': 'bg-bg-muted text-gray-700',
+  'Highest rated': 'bg-bg-muted text-text',
 };
 
 export function CourseCard({ course }: { course: Course }) {

@@ -139,7 +139,7 @@ export function CourseAssignments({ initialCourses, instructors }: { initialCour
         </label>
         <input id="course-filter" className={input} placeholder="Find a course, instructor or category" value={filter} onChange={(e) => setFilter(e.target.value)} />
       </div>
-      <div className="mt-4 overflow-x-auto rounded-lg border border-border">
+      <div className="relative mt-4 overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-left text-body-sm">
           <thead className="bg-bg-subtle text-caption text-text-secondary">
             <tr>

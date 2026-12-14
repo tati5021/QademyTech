@@ -58,6 +58,37 @@ ${CLASSIC} {
   --preview-bg: var(--white); --preview-note: var(--gray-600);
 }
 
+/* ---- the site's dark theme (FR-LRN-013) on the player's dark theme, Midnight: the same colours as the site's
+   [data-theme="dark"] (apps/web/src/app/globals.css), each text pair at least 4.5:1 ---- */
+[data-theme="midnight"] {
+  --brand: #4fc1b3; --brand-hover: #73d0c4; --brand-dark: #0b0d10; --brand-ink: #9fd8cf;
+  --accent: #62c7bb; --on-brand: #08332f; --on-accent: #08332f;
+  --ink: #e6e8eb; --muted: #a8afb8; --line: #2f343b;
+  --paper: #121417; --panel: #191c20; --surface: #191c20; --surface-alt: #23272d;
+  --code-bg: #23272d; --code-ink: #9fd8cf; --editor-ink: #e6e8eb; --console-bg: #0f1114;
+  --ok: #5cc983; --bad: #f28b82; --warn: #f0b35a;
+  --tint: #10302c; --tint-strong: #163f3a;
+  --tint-ok: #10291a; --tint-warn: #33250c; --tint-bad: #3a1614;
+  --table-bg: rgba(25,28,32,.92); --opt-bg: rgba(25,28,32,.9); --callout-bg: #10302c;
+  --out-bg: #0f2a27; --out-head: #133a36; --out-ink: #73d0c4; --codebox-head: #23272d;
+  --quiz-bg: #0b0d10; --quiz-q-bg: #191c20;
+  --track: #163f3a; --mark: #4a515a;
+  --dot-ok: #10291a; --dot-ok-line: #5cc983; --dot-no: #3a1614; --dot-no-line: #f28b82;
+  --dot-on: #10302c; --dot-on-line: #4fc1b3;
+  --handle: #23272d; --handle-grip: #6e7680; --handle-hover: #163f3a;
+  --pop-tools: #0b0d10; --icon-ink: #e6e8eb; --bar-ink: #e6e8eb;
+  --side-ink: #e6e8eb; --side-ink-2: #a8afb8; --side-head: #62c7bb; --side-tick: #62c7bb;
+  --sb-bg: #0b0d10; --sb-line: #2f343b; --sb-step: #163f3a; --sb-step-ink: #9fd8cf;
+  --sb-thumb: #2fa295; --sb-thumb-on: #4fc1b3; --sb-off: #2f343b; --sb-off-ink: #6e7680;
+  --dg-fill: #10302c; --dg-stroke: #4fc1b3; --dg-fill-2: #2b2112; --dg-stroke-2: #f5b331;
+  --dg-fill-3: #23272d; --dg-stroke-3: #a8afb8; --dg-text: #e6e8eb; --dg-sub: #a8afb8; --dg-line: #a8afb8;
+  --preview-bg: #121417; --preview-note: #a8afb8;
+}
+html[data-theme="midnight"] .bar i { background: #4fc1b3; }
+html[data-theme="midnight"] .quiz-card { box-shadow: none; border: 1px solid var(--line); }
+html[data-theme="midnight"] .btn { font-weight: 700; border-radius: 8px; }
+html[data-theme="midnight"] .run-btn { border-radius: 8px; font-weight: 700; }
+
 /* ---- type: Inter for text, Plus Jakarta Sans bold for headings ---- */
 :root {
   --font: Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;

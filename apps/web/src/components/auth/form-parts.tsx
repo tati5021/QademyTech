@@ -3,7 +3,7 @@ import { passwordRules, type OAuthProviderId, type OAuthProviderInfo, type Passw
 import { AlertIcon, CheckIcon, CloseIcon, GitHubMark, GoogleMark, LinkedInMark } from '../icons';
 
 export const inputBase =
-  'h-11 w-full rounded-md border bg-bg px-3 text-body text-text transition-colors placeholder:text-text-secondary hover:border-gray-600 focus:border-focus focus:outline-2 focus:outline-focus';
+  'h-11 w-full rounded-md border bg-bg px-3 text-body text-text transition-colors placeholder:text-text-secondary hover:border-text-secondary focus:border-focus focus:outline-2 focus:outline-focus';
 
 export const primaryButton =
   'inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary px-6 text-button text-on-primary transition-colors hover:bg-primary-hover';
@@ -118,7 +118,7 @@ export function PasswordRulesList({
           <li key={rule.id} className={`flex items-start gap-2 text-body-sm ${met ? 'text-success-600' : rejected ? 'font-bold text-danger-600' : 'text-text-secondary'}`}>
             <span
               aria-hidden="true"
-              className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded-full text-white ${met ? 'bg-success-600' : 'bg-danger-600'}`}
+              className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded-full text-bg ${met ? 'bg-success-600' : 'bg-danger-600'}`}
             >
               {met ? <CheckIcon size={11} strokeWidth={3} /> : <CloseIcon size={10} strokeWidth={3} />}
             </span>

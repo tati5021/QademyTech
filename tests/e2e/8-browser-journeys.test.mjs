@@ -256,7 +256,7 @@ tc('UI-07', () =>
     await settle(page);
     await j.step('Enter the right password: signed in and taken to My learning');
 
-    await page.getByRole('link', { name: /^Account:/ }).hover();
+    await page.getByRole('link', { name: /^Account:|^[A-Z]{1,2}: account, / }).hover();
     await page.getByRole('button', { name: 'Log out' }).waitFor({ state: 'visible' });
     await j.step('Open the account menu: name, email, My learning, Purchases and Log out');
     await page.getByRole('button', { name: 'Log out' }).click();

@@ -12,10 +12,10 @@ const date = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: '
 
 const STATUS: Record<OrderSummary['status'], { label: string; className: string }> = {
   PAID: { label: 'Paid', className: 'bg-success-50 text-success-600' },
-  PENDING: { label: 'Not completed', className: 'bg-gray-100 text-gray-700' },
+  PENDING: { label: 'Not completed', className: 'bg-bg-muted text-text' },
   FAILED: { label: 'Payment failed', className: 'bg-danger-50 text-danger-600' },
-  REFUNDED: { label: 'Refunded', className: 'bg-gray-100 text-gray-700' },
-  PARTIALLY_REFUNDED: { label: 'Partly refunded', className: 'bg-gray-100 text-gray-700' },
+  REFUNDED: { label: 'Refunded', className: 'bg-bg-muted text-text' },
+  PARTIALLY_REFUNDED: { label: 'Partly refunded', className: 'bg-bg-muted text-text' },
 };
 
 /** The learner's orders: what they bought, when, for how much, the receipt number, and the invoice to download (FR-PAY-001, FR-DSH-003). */
@@ -40,7 +40,7 @@ export default async function PurchasesPage() {
           </Link>
         </div>
       ) : (
-        <div className="mt-8 overflow-x-auto rounded-lg border border-border">
+        <div className="relative mt-8 overflow-x-auto rounded-lg border border-border">
           <table className="w-full min-w-[56rem] text-left text-body-sm">
             <thead className="bg-bg-subtle text-label text-text-secondary">
               <tr>

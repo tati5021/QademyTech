@@ -65,7 +65,7 @@ export function LoginShowcase() {
         </Link>
         <ul className="mt-6 flex flex-col gap-4 px-5" aria-hidden="true">
           {upcoming.map((s, i) => (
-            <li key={s} className={`truncate text-body ${i === 0 ? 'text-text-secondary' : 'text-gray-400'}`}>
+            <li key={s} className={`truncate text-body ${i === 0 ? 'text-text-secondary' : 'text-text-secondary'}`}>
               {s}
             </li>
           ))}
