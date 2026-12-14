@@ -230,7 +230,10 @@ export async function makeFree(slugs) {
   return () => Promise.all(courses.map((c) => prisma.course.update({ where: { slug: c.slug }, data: { priceMinor: c.priceMinor } })));
 }
 
-/** Fail fast, with a clear message, when the stack is not running. */
+/**
+ * Fail with a clear message when the stack is not running. A dev server that is restarting (its file watcher sees a
+ * change) is back within seconds, so each check is retried for up to 30 seconds before the file fails.
+ */
 export async function assertStackUp() {
   const checks = [
     ['API', `${API}/health`],
@@ -238,7 +241,11 @@ export async function assertStackUp() {
     ['Mailpit', `${MAILPIT}/api/v1/info`],
   ];
   for (const [name, url] of checks) {
-    const ok = await fetch(url, { redirect: 'manual' }).then((r) => r.status < 500, () => false);
+    let ok = false;
+    for (const end = Date.now() + 30_000; !ok && Date.now() < end; ) {
+      ok = await fetch(url, { redirect: 'manual' }).then((r) => r.status < 500, () => false);
+      if (!ok) await new Promise((r) => setTimeout(r, 1000));
+    }
     if (!ok) throw new Error(`The ${name} is not reachable at ${url}. Start the stack first: npm run infra:up, then npm run dev.`);
   }
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not set. Add it to .env (see .env.example).');
