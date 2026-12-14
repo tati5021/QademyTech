@@ -168,6 +168,7 @@ model User {
   quizAttempts        QuizAttempt[]
   reports             Report[]
   auditLogs           AuditLog[]
+  videos              VideoAsset[]
 }
 
 model OAuthAccount {
@@ -401,14 +402,35 @@ model Lecture {
   @@index([sectionId, position])
 }
 
+/// A video an instructor uploaded in the course builder (FR-INS-003), and its HLS stream once transcoded.
+/// Pages refer to it by its stream address, /media/videos/<id>/master.m3u8; files are under UPLOADS_DIR/videos/<id>.
 model VideoAsset {
-  id             String      @id @default(cuid())
-  lectureId      String      @unique
-  sourceKey      String
-  hlsManifestKey String?
-  status         VideoStatus @default(UPLOADING)
-  captionsKey    String?
-  lecture        Lecture     @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+  /// 24 hex characters, random: part of the stream's address.
+  id              String      @id
+  ownerId         String
+  /// The draft it was uploaded to.
+  draftId         String?
+  /// Not used yet: the published lecture it belongs to.
+  lectureId       String?     @unique
+  originalName    String
+  sizeBytes       BigInt
+  receivedBytes   BigInt      @default(0)
+  status          VideoStatus @default(UPLOADING)
+  /// Transcoding progress, 0 to 100.
+  progress        Int         @default(0)
+  durationSeconds Int?
+  /// The qualities made, such as [360, 720, 1080].
+  renditions      Int[]
+  /// Why transcoding failed, for the instructor.
+  error           String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  readyAt         DateTime?
+  owner           User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  lecture         Lecture?    @relation(fields: [lectureId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId, createdAt])
+  @@index([draftId])
 }
 
 model Resource {

@@ -1,0 +1,69 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Post, Put, Query, Req, Res } from '@nestjs/common';
+import { VIDEO_ID } from '@qademy/shared';
+import { SessionService, type HttpRequest } from '../auth/session.service';
+import { requireTeacher } from '../auth/staff';
+import { HLS_FILE, videoHlsDir, VideosService } from './videos.service';
+
+interface FileResponse {
+  setHeader(name: string, value: string): void;
+  sendFile(path: string): void;
+}
+
+/** The request body as it arrives: pieces of a video are sent as application/octet-stream, which no parser reads. */
+type StreamRequest = HttpRequest & AsyncIterable<Buffer>;
+
+/**
+ * Video uploads in the course builder (FR-INS-003), and the HLS streams made from them.
+ *  - POST   /api/studio/drafts/:id/videos { name, size }  start an upload (up to 4 GB)
+ *  - PUT    /api/studio/videos/:id/content?offset=N        one piece of the file (application/octet-stream)
+ *  - GET    /api/studio/videos/:id                         where it is: uploading, processing (with %), ready or failed
+ *  - DELETE /api/studio/videos/:id                         cancel an upload, or remove one that failed
+ *  - GET    /api/media/videos/:id/:file                     the stream (reached through the site as /media/videos/…)
+ */
+@Controller()
+export class VideosController {
+  constructor(
+    private readonly videos: VideosService,
+    private readonly sessions: SessionService,
+  ) {}
+
+  @Post('studio/drafts/:id/videos')
+  async start(@Param('id') id: string, @Body() body: { name?: unknown; size?: unknown }, @Req() req: HttpRequest) {
+    return this.videos.start(await requireTeacher(this.sessions, req), id, body?.name, body?.size);
+  }
+
+  @Put('studio/videos/:id/content')
+  @HttpCode(HttpStatus.OK)
+  async receive(@Param('id') id: string, @Query('offset') offset: unknown, @Req() req: StreamRequest) {
+    return this.videos.receive(await requireTeacher(this.sessions, req), id, offset, req);
+  }
+
+  @Get('studio/videos/:id')
+  async get(@Param('id') id: string, @Req() req: HttpRequest) {
+    return this.videos.get(await requireTeacher(this.sessions, req), id);
+  }
+
+  @Delete('studio/videos/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(@Param('id') id: string, @Req() req: HttpRequest) {
+    await this.videos.remove(await requireTeacher(this.sessions, req), id);
+  }
+
+  /**
+   * A file of a transcoded stream. The stream folder only exists once transcoding has finished, and its files never
+   * change, so segments are cached for good. Ids are random (96 bits), like the other uploaded files' names.
+   */
+  @Get('media/videos/:id/:file')
+  stream(@Param('id') id: string, @Param('file') file: string, @Res() res: FileResponse) {
+    if (!VIDEO_ID.test(id) || !HLS_FILE.test(file)) throw new NotFoundException();
+    const path = join(videoHlsDir(id), file);
+    if (!existsSync(path)) throw new NotFoundException();
+    const playlist = file.endsWith('.m3u8');
+    res.setHeader('Content-Type', playlist ? 'application/vnd.apple.mpegurl' : 'video/mp2t');
+    res.setHeader('Cache-Control', playlist ? 'public, max-age=3600' : 'public, max-age=31536000, immutable');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.sendFile(path);
+  }
+}

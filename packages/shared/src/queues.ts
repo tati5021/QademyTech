@@ -7,9 +7,14 @@ export const QueueName = {
 } as const;
 export type QueueName = (typeof QueueName)[keyof typeof QueueName];
 
+/** Transcode an uploaded video (FR-INS-003). Paths are absolute, as the API wrote them, so the worker needs no setting. */
 export interface VideoTranscodeJob {
-  lectureId: string;
-  sourceKey: string;
+  /** The VideoAsset row to report progress and the result on. */
+  videoId: string;
+  /** The uploaded file. */
+  sourcePath: string;
+  /** The folder to write the HLS stream into (master.m3u8, one playlist per quality, and their segments). */
+  outputDir: string;
 }
 
 /** A file attached to an email, as base64. */

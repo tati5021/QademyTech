@@ -45,6 +45,7 @@ export function isMediaAddress(url: string): boolean {
 
 /** The kind of a video file or stream address, from its extension; null for anything else (including YouTube and Vimeo). */
 export function videoFileKind(url: string): VideoKind | null {
+  if (uploadedVideoId(url)) return 'hls';
   if (!isMediaAddress(url)) return null;
   const path = new URL(url).pathname.toLowerCase();
   if (path.endsWith('.m3u8')) return 'hls';
@@ -73,4 +74,78 @@ export function captionProblems(captions: DraftCaption[], at: string): string[] 
     if (!c.label.trim() || c.label.trim().length > VIDEO_LIMITS.captionLabel) out.push(`${where}: give the language's name, up to ${VIDEO_LIMITS.captionLabel} characters`);
   });
   return out;
+}
+
+// ------------------------------------------------------------------------------------------------ uploaded videos
+
+/**
+ * Videos instructors upload in the course builder (FR-INS-003). The file is sent to the API in pieces of
+ * VIDEO_UPLOAD.chunkBytes, up to MAX_VIDEO_UPLOAD_BYTES (4 GB); the worker then transcodes it to an HLS stream at
+ * 360p, 720p and 1080p (never above the source's own height). A page refers to the stream by its site-relative address,
+ * /media/videos/<id>/master.m3u8, which the web app passes to the API, so it plays in Qademy's player with the
+ * quality menu, on any domain the site runs on.
+ */
+export const VIDEO_UPLOAD = {
+  /** Size of each piece sent to the API. */
+  chunkBytes: 8 * 1024 * 1024,
+  /** File types accepted: what the transcoder reads (MP4 and MOV from phones and cameras, WebM, MKV, AVI). */
+  extensions: ['mp4', 'm4v', 'mov', 'webm', 'mkv', 'avi'],
+  /** Longest file name kept. */
+  name: 200,
+} as const;
+
+/** The `accept` list for the builder's file picker. */
+export const VIDEO_ACCEPT = VIDEO_UPLOAD.extensions.map((e) => `.${e}`).join(',') + ',video/*';
+
+/** The HLS qualities made from an upload, with their video and audio bitrates (kbit/s). */
+export const VIDEO_RENDITIONS = [
+  { height: 360, videoKbps: 800, audioKbps: 96 },
+  { height: 720, videoKbps: 2800, audioKbps: 128 },
+  { height: 1080, videoKbps: 5000, audioKbps: 128 },
+] as const;
+
+/** The qualities made from a source `sourceHeight` pixels tall: those not above it, and always at least 360p. */
+export function renditionsFor(sourceHeight: number): (typeof VIDEO_RENDITIONS)[number][] {
+  const fit = VIDEO_RENDITIONS.filter((r) => r.height <= sourceHeight);
+  return fit.length ? fit : [VIDEO_RENDITIONS[0]];
+}
+
+/** An uploaded video's id: 24 hex characters, random. */
+export const VIDEO_ID = /^[a-f0-9]{24}$/;
+const UPLOADED_VIDEO = /^\/media\/videos\/([a-f0-9]{24})\/master\.m3u8$/;
+
+/** The address a page uses for an uploaded video's stream. */
+export const uploadedVideoUrl = (id: string) => `/media/videos/${id}/master.m3u8`;
+
+/** The id of the uploaded video at `url`, or null when `url` is not one. */
+export const uploadedVideoId = (url: string | undefined | null): string | null => UPLOADED_VIDEO.exec(url ?? '')?.[1] ?? null;
+
+/** Whether a file name has an extension the transcoder accepts. */
+export function isVideoUploadType(name: string): boolean {
+  const ext = /\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase();
+  return !!ext && (VIDEO_UPLOAD.extensions as readonly string[]).includes(ext);
+}
+
+/** Where an uploaded video is: still arriving, being transcoded (or waiting to be), playable, or failed. */
+export type VideoUploadStatus = 'UPLOADING' | 'PROCESSING' | 'READY' | 'FAILED';
+
+/** An uploaded video, as the builder shows it. */
+export interface UploadedVideo {
+  id: string;
+  /** The file name it was uploaded with. */
+  name: string;
+  /** Its size in bytes, and how much of it has arrived. */
+  size: number;
+  received: number;
+  status: VideoUploadStatus;
+  /** Transcoding progress, 0 to 100. */
+  progress: number;
+  /** Its length, once it has been read. */
+  durationSeconds: number | null;
+  /** The qualities made, such as [360, 720, 1080], once ready. */
+  renditions: number[];
+  /** Why it failed, for the instructor. */
+  error: string | null;
+  /** The address for the page's video. */
+  url: string;
 }
