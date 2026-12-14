@@ -78,7 +78,7 @@ function StepMarker({ state }: { state: 'done' | 'active' | 'upcoming' }) {
         <span className="size-2.5 rounded-full bg-primary" />
       </span>
     );
-  return <span className="block size-6 rounded-full border-2 border-dashed border-gray-400 bg-bg" />;
+  return <span className="block size-6 rounded-full border-2 border-dashed border-border-strong bg-bg" />;
 }
 
 // ---------------------------------------------------------------- the wizard
@@ -302,7 +302,7 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
           {errorOf('email') && <ErrorText id={`${uid}-email-error`}>{errorOf('email')}</ErrorText>}
         </div>
 
-        <div className={`flex flex-col gap-1.5 ${passwordOpen ? '' : 'pointer-events-none opacity-50'}`} aria-hidden={!passwordOpen}>
+        <div className={`flex flex-col gap-1.5 ${passwordOpen ? '' : 'pointer-events-none'}`} aria-hidden={!passwordOpen}>
           <label htmlFor={`${uid}-password`} className="text-label">
             Password
           </label>
@@ -469,7 +469,7 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
           return (
             <li
               key={step.id}
-              className={`relative border-l-2 pb-8 pl-8 last:pb-0 ${state === 'active' ? 'border-primary' : done.has(step.id) ? 'border-teal-300' : 'border-gray-200'}`}
+              className={`relative border-l-2 pb-8 pl-8 last:pb-0 ${state === 'active' ? 'border-primary' : done.has(step.id) ? 'border-teal-300' : 'border-border'}`}
               aria-current={state === 'active' ? 'step' : undefined}
             >
               <span className="absolute top-0 -left-[13px]">

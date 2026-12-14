@@ -41,7 +41,7 @@ export function HeroCarousel() {
         <button
           type="button"
           onClick={() => go(index - 1)}
-          className="absolute top-1/2 -left-2 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-gray-900 text-white shadow-md transition-colors hover:bg-gray-700 md:grid"
+          className="absolute top-1/2 -left-2 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-gray-900 text-white shadow-md transition-colors hover:bg-gray-700 dark:bg-gray-700 dark:hover:bg-gray-600 md:grid"
           aria-label="Previous slide"
         >
           <ChevronLeftIcon size={24} />
@@ -49,7 +49,7 @@ export function HeroCarousel() {
         <button
           type="button"
           onClick={() => go(index + 1)}
-          className="absolute top-1/2 -right-2 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-gray-900 text-white shadow-md transition-colors hover:bg-gray-700 md:grid"
+          className="absolute top-1/2 -right-2 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-gray-900 text-white shadow-md transition-colors hover:bg-gray-700 dark:bg-gray-700 dark:hover:bg-gray-600 md:grid"
           aria-label="Next slide"
         >
           <ChevronRightIcon size={24} />

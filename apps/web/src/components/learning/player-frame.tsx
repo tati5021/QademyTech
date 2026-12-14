@@ -4,8 +4,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import logo from '@qademy/brand/logos/qademy-logo.svg';
+import logoReversed from '@qademy/brand/logos/qademy-logo-reversed.svg';
 import type { CourseLearningState, PlayerMessage } from '@qademy/shared';
 import { BuyButton } from './buy-button';
+import { ThemeSwitch } from '../theme-switch';
 import { EnrolButton } from './enrol-button';
 
 const barButton = 'inline-flex h-9 items-center rounded-md px-3 text-body-sm font-semibold transition-colors';
@@ -40,7 +42,8 @@ export function PlayerFrame({ slug, title, src, state, priceLabel }: { slug: str
     <>
       <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-bg px-3 md:px-4">
         <Link href="/" aria-label="Qademy home" className="shrink-0">
-          <Image src={logo} alt="Qademy" className="h-6 w-auto" priority />
+          <Image src={logo} alt="Qademy" className="h-6 w-auto dark:hidden" priority />
+          <Image src={logoReversed} alt="Qademy" className="hidden h-6 w-auto dark:block" priority />
         </Link>
         <span aria-hidden="true" className="h-6 w-px bg-border" />
         {state.published ? (
@@ -54,6 +57,7 @@ export function PlayerFrame({ slug, title, src, state, priceLabel }: { slug: str
         )}
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
+          <ThemeSwitch />
           {state.enrolled ? (
             <>
               <div className="hidden items-center gap-2 sm:flex" aria-live="polite">

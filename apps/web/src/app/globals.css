@@ -6,6 +6,66 @@
 @import '@qademy/brand/tokens.css';
 @import '@qademy/brand/tailwind.css';
 
+/* ---------------------------------------------------------------- dark theme (FR-LRN-013)
+   <html data-theme="dark"> is set before the first paint by the script in app/layout.tsx, from the visitor's choice
+   (the qademy-theme cookie) or, without one, their system setting. `dark:` utilities apply under it. Semantic colors
+   change, and so do the palette tints that pages use with dark text on them (teal-50 with teal-800, amber-100 with
+   amber-900, the status colors). The dark bands (gray-700, gray-900, teal-900 and white text) stay as they are.
+   Every text pair meets WCAG 2.1 AA (4.5:1; borders and focus rings 3:1). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #121417;
+  --color-bg-subtle: #191c20;
+  --color-bg-muted: #23272d;
+  --color-bg-inverse: #0b0d10;
+  --color-text: #e6e8eb;
+  --color-text-secondary: #a8afb8;
+  --color-border: #2f343b;
+  --color-border-strong: #6e7680;
+  --color-primary: #4fc1b3;
+  --color-primary-hover: #73d0c4;
+  --color-primary-subtle: #0f2a27;
+  --color-on-primary: #08332f;
+  --color-rating: #f5b331;
+  --color-focus: #62c7bb;
+  --color-teal-50: #10302c;
+  --color-teal-100: #163f3a;
+  --color-teal-800: #9fd8cf;
+  --color-amber-50: #2b2112;
+  --color-amber-100: #3a2d12;
+  --color-amber-300: #8a6a1f;
+  --color-amber-600: #f5b331;
+  --color-amber-700: #f5b331;
+  --color-amber-900: #fdefc8;
+  --color-success-50: #10291a;
+  --color-success-600: #5cc983;
+  --color-warning-50: #33250c;
+  --color-warning-700: #f0b35a;
+  --color-danger-50: #3a1614;
+  --color-danger-600: #f28b82;
+  --color-info-50: #0f2240;
+  --color-info-600: #8ab4f8;
+  /* The same values under the brand's own names (tokens.css), used by plain CSS such as .lesson-html. */
+  --bg: var(--color-bg);
+  --bg-subtle: var(--color-bg-subtle);
+  --bg-muted: var(--color-bg-muted);
+  --bg-inverse: var(--color-bg-inverse);
+  --text: var(--color-text);
+  --text-secondary: var(--color-text-secondary);
+  --border: var(--color-border);
+  --border-strong: var(--color-border-strong);
+  --primary: var(--color-primary);
+  --primary-hover: var(--color-primary-hover);
+  --primary-subtle: var(--color-primary-subtle);
+  --on-primary: var(--color-on-primary);
+  --focus: var(--color-focus);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
@@ -32,6 +92,23 @@
     outline-offset: 2px;
   }
 
+  /* "Skip to main content": the first thing a keyboard user reaches, shown only when focused. */
+  .skip-link {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 100;
+    transform: translateY(-200%);
+    border-radius: var(--radius-md);
+    background: var(--primary);
+    color: var(--on-primary);
+    padding: 10px 16px;
+    font-weight: 700;
+  }
+  .skip-link:focus {
+    transform: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -40,6 +117,13 @@
       animation-duration: 0.01ms !important;
     }
   }
+}
+
+/* Line-art illustrations (ink on white) drawn in the brand palette: in the dark theme the ink is light and the paper
+   dark, so they read on dark pages; their teal and amber stay. */
+[data-theme='dark'] .dark-ink {
+  --white: #1d2126;
+  --gray-900: #e6e8eb;
 }
 
 /* Gentle entrance for text that changes in place (e.g. the log-in page's cycling suggestions). */

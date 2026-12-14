@@ -2,7 +2,7 @@
 import type { DraftStatus } from '@qademy/shared';
 
 export const input =
-  'w-full rounded-md border border-border-strong bg-bg px-3 py-2 text-body-sm text-text placeholder:text-text-secondary hover:border-gray-600 focus:border-focus focus:outline-2 focus:outline-focus disabled:bg-bg-subtle disabled:text-text-secondary';
+  'w-full rounded-md border border-border-strong bg-bg px-3 py-2 text-body-sm text-text placeholder:text-text-secondary hover:border-text-secondary focus:border-focus focus:outline-2 focus:outline-focus disabled:bg-bg-subtle disabled:text-text-secondary';
 export const mono = `${input} font-mono text-[13px] leading-5`;
 export const label = 'block text-label text-text';
 export const hint = 'mt-1 text-caption text-text-secondary';
@@ -15,7 +15,7 @@ export const smallBtn = `${btn} h-8 border border-border bg-bg px-2.5 text-text 
 export const iconBtn = `${btn} size-7 text-text-secondary hover:bg-bg-muted hover:text-text`;
 
 const STATUS: Record<DraftStatus, { label: string; cls: string }> = {
-  DRAFT: { label: 'Draft', cls: 'bg-gray-100 text-gray-700' },
+  DRAFT: { label: 'Draft', cls: 'bg-bg-muted text-text' },
   IN_REVIEW: { label: 'In review', cls: 'bg-amber-100 text-amber-900' },
   APPROVED: { label: 'Published', cls: 'bg-success-50 text-success-600' },
   REJECTED: { label: 'Changes requested', cls: 'bg-danger-50 text-danger-600' },

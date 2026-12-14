@@ -14,7 +14,7 @@ export function SkillTabs() {
 
   return (
     <div>
-      <div role="tablist" aria-label="Course categories" className="flex gap-6 overflow-x-auto border-b border-border [scrollbar-width:none]">
+      <div role="tablist" aria-label="Course categories" className="relative flex gap-6 overflow-x-auto border-b border-border [scrollbar-width:none]">
         {skillTabs.map((t, i) => (
           <button
             key={t.label}

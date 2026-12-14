@@ -43,7 +43,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
 
       {/* Illustration side: on the left, hidden on small screens */}
       <aside className="hidden items-center justify-center bg-bg px-12 py-14 lg:order-1 lg:flex">
-        <SignupIllustration className="h-auto w-full max-w-[560px]" />
+        <SignupIllustration className="dark-ink h-auto w-full max-w-[560px]" />
       </aside>
     </div>
   );

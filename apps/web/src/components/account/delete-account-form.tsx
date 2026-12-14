@@ -70,7 +70,7 @@ export function DeleteAccountForm({ account }: { account: AccountSummary }) {
       </label>
       {error && <ErrorText id={`${uid}-error`}>{error}</ErrorText>}
       <div className="flex flex-wrap gap-3">
-        <button type="submit" disabled={busy} className="inline-flex h-11 items-center rounded-md bg-danger-600 px-5 text-button text-white hover:opacity-90 disabled:cursor-wait disabled:opacity-60">
+        <button type="submit" disabled={busy} className="inline-flex h-11 items-center rounded-md bg-danger-600 px-5 text-button text-bg hover:opacity-90 disabled:cursor-wait disabled:opacity-60">
           {busy ? 'Deleting…' : 'Delete my account'}
         </button>
         <button type="button" onClick={() => setOpen(false)} disabled={busy} className="inline-flex h-11 items-center rounded-md px-5 text-button hover:bg-bg-subtle">

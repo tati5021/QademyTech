@@ -11,6 +11,11 @@
  *    on the server, are sent when the course opens, and a quiz passed in this browser always counts.
  *  - The /learn page around the player hears about each page and the course progress through postMessage
  *    (same origin only).
+ *  - Prev and Next that lead nowhere are marked disabled and leave the Tab order (FR-LRN-013).
+ *  - Theme (FR-LRN-013): the player shows the site's theme (the qademy-theme cookie, or the system setting): Midnight
+ *    when the site is dark, the default otherwise, and changes at once when the page around it changes theme. Its colour
+ *    menu offers the site's System, Light and Dark in place of the package's five themes, and choosing there sets the
+ *    site's theme.
  *
  * Kept as a string so it ships with the compiled API without a build step for assets.
  */
@@ -21,6 +26,96 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
   if (!S || !Q) return;
   const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem("qademy:" + k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem("qademy:" + k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } };
+
+  // Theme (FR-LRN-013): the player shows the site's theme, Light or Dark (its Midnight theme), and its colour menu offers
+  // the site's choices, System, Light and Dark, in place of the package's own five themes. A choice there is the site's
+  // choice (the qademy-theme cookie), so the page around the player and every other page follow it too.
+  const THEME_COOKIE = "qademy-theme";
+  const siteChoice = () => {
+    const c = new RegExp("(?:^|; )" + THEME_COOKIE + "=(light|dark)(?:;|$)").exec(document.cookie);
+    return c ? c[1] : "system";
+  };
+  const siteDark = () => siteChoice() === "dark" || (siteChoice() === "system" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
+  const playerTheme = () => (siteDark() ? "midnight" : "classic");
+  // Before js/player.js reads it: the theme it starts with (one picked earlier from the old menu is replaced).
+  write("theme", playerTheme());
+  try { localStorage.removeItem("qademy:site-theme"); } catch (e) { /* storage blocked */ }
+
+  let host = null;
+  try { host = window.parent !== window && window.parent.document ? window.parent : null; } catch (e) { /* another origin */ }
+  const CHOICES = [
+    { id: "system", name: "System", note: "Follows your device", sw: ["classic", "midnight"] },
+    { id: "light", name: "Light", note: "Qademy light", sw: ["classic"] },
+    { id: "dark", name: "Dark", note: "Easy on the eyes", sw: ["midnight"] },
+  ];
+  const markChoice = () => document.querySelectorAll("#theme-menu .theme-item").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.id === siteChoice())));
+  const showTheme = () => {
+    const theme = playerTheme();
+    write("theme", theme);
+    document.documentElement.setAttribute("data-theme", theme);
+    const logo = document.querySelector(".brand img");
+    if (logo) logo.src = theme === "midnight" ? "img/logo-dark.svg" : "img/logo.svg";
+    markChoice();
+  };
+  const choose = (id) => {
+    document.cookie = id === "system"
+      ? THEME_COOKIE + "=; path=/; max-age=0; SameSite=Lax"
+      : THEME_COOKIE + "=" + id + "; path=/; max-age=31536000; SameSite=Lax";
+    if (host) {
+      // The page around the player applies it and tells its listeners, this player among them (showTheme).
+      try { if (host.__qademyTheme) host.__qademyTheme(); host.dispatchEvent(new Event("qademy-theme")); } catch (e) { showTheme(); }
+    } else showTheme();
+  };
+  if (host) host.addEventListener("qademy-theme", showTheme);
+  else if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (siteChoice() === "system") showTheme(); });
+
+  // The menu: rebuilt once js/player.js has made its own (it runs before DOMContentLoaded). Its keyboard handling
+  // (arrows, Home, End, Escape, Tab) works on these items too; choosing is handled here, before the player's own click.
+  document.addEventListener("DOMContentLoaded", () => {
+    const menu = document.getElementById("theme-menu"), button = document.getElementById("theme-btn");
+    if (!menu || !button) return;
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    menu.setAttribute("aria-label", "Theme");
+    button.setAttribute("aria-label", "Theme");
+    button.title = "Theme";
+    const swatch = (c) => c.sw.map((t) => '<span data-theme="' + t + '" style="display:flex;flex:1"><i></i><i></i>' + (c.sw.length === 1 ? "<i></i><i></i>" : "") + "</span>").join("");
+    menu.innerHTML = '<div class="tm-head">Theme</div>' + CHOICES.map((c) =>
+      '<button class="theme-item" role="menuitemradio" aria-checked="false" data-id="' + c.id + '">' +
+      '<span class="sw" aria-hidden="true">' + swatch(c) + "</span>" +
+      '<span class="nm">' + esc(c.name) + "<small>" + esc(c.note) + '</small></span><span class="ck" aria-hidden="true">&#10003;</span>' +
+      "</button>").join("");
+    markChoice();
+    menu.addEventListener("click", (e) => {
+      const item = e.target.closest(".theme-item");
+      if (!item) return;
+      e.stopPropagation();
+      choose(item.dataset.id);
+      menu.classList.add("hidden");
+      button.classList.remove("active");
+      button.setAttribute("aria-expanded", "false");
+      button.focus();
+    }, true);
+    // Opening the menu puts focus on the current choice.
+    button.addEventListener("click", () => {
+      if (menu.classList.contains("hidden")) return;
+      const on = menu.querySelector('.theme-item[aria-checked="true"]');
+      if (on) on.focus();
+    });
+  });
+
+  // Prev and Next on the first and last page (FR-LRN-013): the player only dims them (class "off"), so mark them
+  // disabled for screen readers and take them out of the Tab order while they lead nowhere.
+  ["top-prev", "foot-prev", "top-next", "foot-next"].forEach((id) => {
+    const a = document.getElementById(id);
+    if (!a) return;
+    const sync = () => {
+      const off = a.classList.contains("off");
+      if (off) { a.setAttribute("aria-disabled", "true"); a.setAttribute("tabindex", "-1"); }
+      else { a.removeAttribute("aria-disabled"); a.removeAttribute("tabindex"); }
+    };
+    sync();
+    new MutationObserver(sync).observe(a, { attributes: true, attributeFilter: ["class"] });
+  });
 
   const pages = [];
   Q.modules.forEach((m) => m.sections.forEach((s) => s.pages.forEach((p) => pages.push(p))));

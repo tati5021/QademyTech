@@ -1,11 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import logo from '@qademy/brand/logos/qademy-logo.svg';
+import logoReversed from '@qademy/brand/logos/qademy-logo-reversed.svg';
 import { getSessionUser } from '@/lib/session';
 import { getCategories } from '@/lib/catalog';
 import { AccountMenu, BusinessMenu, CartMenu, ExploreMenu, TeachMenu } from './header-menus';
 import { headerIconItem as iconButton, headerItem } from './header-styles';
 import { GlobeIcon, SearchIcon } from './icons';
+import { ThemeSwitch } from './theme-switch';
 
 const button = 'h-10 items-center rounded-md px-4 text-button transition-colors';
 
@@ -16,7 +18,8 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-bg">
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-page items-center gap-3 px-4 md:h-18 md:gap-3 md:px-6">
         <Link href="/" className="shrink-0" aria-label="Qademy home">
-          <Image src={logo} alt="Qademy" className="h-7 w-auto md:h-8" priority />
+          <Image src={logo} alt="Qademy" className="h-7 w-auto md:h-8 dark:hidden" priority />
+          <Image src={logoReversed} alt="Qademy" className="hidden h-7 w-auto md:h-8 dark:block" priority />
         </Link>
 
         {/* Hover menus, as on large course marketplaces: Explore opens a cascading category menu. */}
@@ -58,6 +61,7 @@ export async function SiteHeader() {
               </Link>
             </>
           )}
+          <ThemeSwitch className="hidden sm:block" />
           <button type="button" className={`${iconButton} ml-1 hidden border border-text md:grid`} aria-label="Choose a language">
             <GlobeIcon />
           </button>

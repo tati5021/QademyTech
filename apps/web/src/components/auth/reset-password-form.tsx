@@ -107,7 +107,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <div className="flex flex-col gap-5">
         <div className="rounded-lg border border-success-600/30 bg-success-50 p-5">
           <p className="flex items-center gap-2">
-            <span className="grid size-6 place-items-center rounded-full bg-success-600 text-white" aria-hidden="true">
+            <span className="grid size-6 place-items-center rounded-full bg-success-600 text-bg" aria-hidden="true">
               <CheckIcon size={14} strokeWidth={3} />
             </span>
             <span ref={doneRef} tabIndex={-1} className="font-display text-h4 outline-none">

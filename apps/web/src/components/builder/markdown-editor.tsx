@@ -549,7 +549,7 @@ export function MarkdownEditor({
           />
         )}
         {view !== 'write' && (
-          <div className={`min-h-64 min-w-0 overflow-x-auto rounded-b-lg bg-bg p-4 ${view === 'split' ? 'border-t border-border md:border-t-0 md:border-l' : ''}`}>
+          <div className={`relative min-h-64 min-w-0 overflow-x-auto rounded-b-lg bg-bg p-4 ${view === 'split' ? 'border-t border-border md:border-t-0 md:border-l' : ''}`}>
             {html ? (
               <div className="lesson-html" dangerouslySetInnerHTML={{ __html: html }} />
             ) : (
