@@ -709,155 +709,155 @@
   },
   "UI-16": {
     "id": "UI-16",
-    "ranAt": "2026-12-14T11:31:40.612Z",
+    "ranAt": "2026-12-14T12:15:15.881Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "Open the quiz page in the builder",
-        "path": "/instructor/courses/cmxn6zvf40096pgqag8817o1s",
+        "path": "/instructor/courses/cmxn8jxdb000jgkqa1nb5w1fa",
         "screenshot": "screenshots/UI-16/01-open-the-quiz-page-in-the-builder.jpg"
       },
       {
         "n": 2,
         "action": "No limit; a typed blank; Code ▾ › Other… \"Rust\" with ___ in the code",
-        "path": "/instructor/courses/cmxn6zvf40096pgqag8817o1s",
+        "path": "/instructor/courses/cmxn8jxdb000jgkqa1nb5w1fa",
         "screenshot": "screenshots/UI-16/02-no-limit-a-typed-blank-code-other-rust-with-in-t.jpg"
       },
       {
         "n": 3,
         "action": "Inserted: the preview shows the Rust code with its blank; accepted answer \"add\", letter case must match",
-        "path": "/instructor/courses/cmxn6zvf40096pgqag8817o1s",
+        "path": "/instructor/courses/cmxn8jxdb000jgkqa1nb5w1fa",
         "screenshot": "screenshots/UI-16/03-inserted-the-preview-shows-the-rust-code-with-it.jpg"
       },
       {
         "n": 4,
         "action": "The explanation opens into the lesson editor; a Rust example is added and shown in its preview",
-        "path": "/instructor/courses/cmxn6zvf40096pgqag8817o1s",
+        "path": "/instructor/courses/cmxn8jxdb000jgkqa1nb5w1fa",
         "screenshot": "screenshots/UI-16/04-the-explanation-opens-into-the-lesson-editor-a-r.jpg"
       }
     ],
     "paths": [
-      "/instructor/courses/cmxn6zvf40096pgqag8817o1s"
+      "/instructor/courses/cmxn8jxdb000jgkqa1nb5w1fa"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-17": {
     "id": "UI-17",
-    "ranAt": "2026-12-14T11:31:45.967Z",
+    "ranAt": "2026-12-14T12:15:20.894Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "Lesson: check a JSON part, run the JavaScript example, and the C example says where C runs",
-        "path": "/instructor/courses/cmxn6zzjm0097pgqahr59u1sz/preview",
+        "path": "/instructor/courses/cmxn8k18p000kgkqa8rirtcse/preview",
         "screenshot": "screenshots/UI-17/01-lesson-check-a-json-part-run-the-javascript-exam.jpg"
       },
       {
         "n": 2,
         "action": "Start the quiz: \"No time limit\"; question 1 has two right answers",
-        "path": "/instructor/courses/cmxn6zzjm0097pgqahr59u1sz/preview?page=hjbxb2qkzt5q",
+        "path": "/instructor/courses/cmxn8k18p000kgkqa8rirtcse/preview?page=hdvrdyfhvldq",
         "screenshot": "screenshots/UI-17/02-start-the-quiz-no-time-limit-question-1-has-two-.jpg"
       },
       {
         "n": 3,
         "action": "Question 2: picking \"print\" fills the blank",
-        "path": "/instructor/courses/cmxn6zzjm0097pgqahr59u1sz/preview?page=hjbxb2qkzt5q",
+        "path": "/instructor/courses/cmxn8k18p000kgkqa8rirtcse/preview?page=hdvrdyfhvldq",
         "screenshot": "screenshots/UI-17/03-question-2-picking-print-fills-the-blank.jpg"
       },
       {
         "n": 4,
         "action": "Question 3: the typed answer \"Input\" fills the blank in the code",
-        "path": "/instructor/courses/cmxn6zzjm0097pgqahr59u1sz/preview?page=hjbxb2qkzt5q",
+        "path": "/instructor/courses/cmxn8k18p000kgkqa8rirtcse/preview?page=hdvrdyfhvldq",
         "screenshot": "screenshots/UI-17/04-question-3-the-typed-answer-input-fills-the-blan.jpg"
       },
       {
         "n": 5,
         "action": "Question 4: Rust code shown in the question",
-        "path": "/instructor/courses/cmxn6zzjm0097pgqahr59u1sz/preview?page=hjbxb2qkzt5q",
+        "path": "/instructor/courses/cmxn8k18p000kgkqa8rirtcse/preview?page=hdvrdyfhvldq",
         "screenshot": "screenshots/UI-17/05-question-4-rust-code-shown-in-the-question.jpg"
       },
       {
         "n": 6,
         "action": "Submit: 3 of 4 correct (\"Input\" is wrong when letter case must match)",
-        "path": "/instructor/courses/cmxn6zzjm0097pgqahr59u1sz/preview?page=hjbxb2qkzt5q",
+        "path": "/instructor/courses/cmxn8k18p000kgkqa8rirtcse/preview?page=hdvrdyfhvldq",
         "screenshot": "screenshots/UI-17/06-submit-3-of-4-correct-input-is-wrong-when-letter.jpg"
       },
       {
         "n": 7,
         "action": "Review question 1: the explanation's example runs and prints [2, 4]",
-        "path": "/instructor/courses/cmxn6zzjm0097pgqahr59u1sz/preview?page=hjbxb2qkzt5q",
+        "path": "/instructor/courses/cmxn8k18p000kgkqa8rirtcse/preview?page=hdvrdyfhvldq",
         "screenshot": "screenshots/UI-17/07-review-question-1-the-explanation-s-example-runs.jpg"
       },
       {
         "n": 8,
         "action": "Review question 2: the broken JSON is located (line 1, column 38)",
-        "path": "/instructor/courses/cmxn6zzjm0097pgqahr59u1sz/preview?page=hjbxb2qkzt5q",
+        "path": "/instructor/courses/cmxn8k18p000kgkqa8rirtcse/preview?page=hdvrdyfhvldq",
         "screenshot": "screenshots/UI-17/08-review-question-2-the-broken-json-is-located-lin.jpg"
       },
       {
         "n": 9,
         "action": "Fixed, it is valid; \"Use this data in JavaScript\" runs a program on it",
-        "path": "/instructor/courses/cmxn6zzjm0097pgqahr59u1sz/preview?page=hjbxb2qkzt5q",
+        "path": "/instructor/courses/cmxn8k18p000kgkqa8rirtcse/preview?page=hdvrdyfhvldq",
         "screenshot": "screenshots/UI-17/09-fixed-it-is-valid-use-this-data-in-javascript-ru.jpg"
       },
       {
         "n": 10,
         "action": "Review question 3: the right answer is shown, and Try it yourself in Python is offered",
-        "path": "/instructor/courses/cmxn6zzjm0097pgqahr59u1sz/preview?page=hjbxb2qkzt5q",
+        "path": "/instructor/courses/cmxn8k18p000kgkqa8rirtcse/preview?page=hdvrdyfhvldq",
         "screenshot": "screenshots/UI-17/10-review-question-3-the-right-answer-is-shown-and-.jpg"
       },
       {
         "n": 11,
         "action": "Review question 4: a program that never ends is stopped after 10 seconds",
-        "path": "/instructor/courses/cmxn6zzjm0097pgqahr59u1sz/preview?page=hjbxb2qkzt5q",
+        "path": "/instructor/courses/cmxn8k18p000kgkqa8rirtcse/preview?page=hdvrdyfhvldq",
         "screenshot": "screenshots/UI-17/11-review-question-4-a-program-that-never-ends-is-s.jpg"
       }
     ],
     "paths": [
-      "/instructor/courses/cmxn6zzjm0097pgqahr59u1sz/preview",
-      "/instructor/courses/cmxn6zzjm0097pgqahr59u1sz/preview?page=hjbxb2qkzt5q"
+      "/instructor/courses/cmxn8k18p000kgkqa8rirtcse/preview",
+      "/instructor/courses/cmxn8k18p000kgkqa8rirtcse/preview?page=hdvrdyfhvldq"
     ],
     "failedRequests": [
-      "404 GET /course-preview/cmxn6zzjm0097pgqahr59u1sz/js/cinterp.js",
-      "404 GET /course-preview/cmxn6zzjm0097pgqahr59u1sz/js/cppinterp.js"
+      "404 GET /course-preview/cmxn8k18p000kgkqa8rirtcse/js/cinterp.js",
+      "404 GET /course-preview/cmxn8k18p000kgkqa8rirtcse/js/cppinterp.js"
     ],
     "consoleErrors": []
   },
   "UI-18": {
     "id": "UI-18",
-    "ranAt": "2026-12-14T11:32:02.505Z",
+    "ranAt": "2026-12-14T12:15:37.488Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "The C example waits for input: type 7",
-        "path": "/instructor/courses/cmxn70cc00098pgqa5hyla9c2/preview",
+        "path": "/instructor/courses/cmxn8ke2a000lgkqau5frt7gs/preview",
         "screenshot": "screenshots/UI-18/01-the-c-example-waits-for-input-type-7.jpg"
       },
       {
         "n": 2,
         "action": "Run: \"7 squared is 49\"",
-        "path": "/instructor/courses/cmxn70cc00098pgqa5hyla9c2/preview",
+        "path": "/instructor/courses/cmxn8ke2a000lgkqau5frt7gs/preview",
         "screenshot": "screenshots/UI-18/02-run-7-squared-is-49.jpg"
       },
       {
         "n": 3,
         "action": "Broken code: a compile error with its line and column",
-        "path": "/instructor/courses/cmxn70cc00098pgqa5hyla9c2/preview",
+        "path": "/instructor/courses/cmxn8ke2a000lgkqau5frt7gs/preview",
         "screenshot": "screenshots/UI-18/03-broken-code-a-compile-error-with-its-line-and-co.jpg"
       }
     ],
     "paths": [
-      "/instructor/courses/cmxn70cc00098pgqa5hyla9c2/preview"
+      "/instructor/courses/cmxn8ke2a000lgkqau5frt7gs/preview"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-19": {
     "id": "UI-19",
-    "ranAt": "2026-12-14T11:32:05.601Z",
+    "ranAt": "2026-12-14T12:15:40.555Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -881,20 +881,20 @@
       {
         "n": 4,
         "action": "A course with no pages: the reason is shown and Approve and publish is disabled",
-        "path": "/admin/review/cmxn70ep20099pgqa6q6hmvg5",
+        "path": "/admin/review/cmxn8kget000mgkqadly9ow4u",
         "screenshot": "screenshots/UI-19/04-a-course-with-no-pages-the-reason-is-shown-and-a.jpg"
       }
     ],
     "paths": [
       "/admin/review",
-      "/admin/review/cmxn70ep20099pgqa6q6hmvg5"
+      "/admin/review/cmxn8kget000mgkqadly9ow4u"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-20": {
     "id": "UI-20",
-    "ranAt": "2026-12-14T11:32:10.139Z",
+    "ranAt": "2026-12-14T12:15:44.812Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -924,7 +924,7 @@
   },
   "UI-21": {
     "id": "UI-21",
-    "ranAt": "2026-12-14T11:32:12.835Z",
+    "ranAt": "2026-12-14T12:15:47.468Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -1753,6 +1753,108 @@
       "/instructor/payout?saved=1",
       "/instructor",
       "/instructor/payout"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-37": {
+    "id": "UI-37",
+    "ranAt": "2026-12-14T12:15:53.156Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "The outline: two modules and three lessons, all open",
+        "path": "/instructor/courses/cmxn8kq4r000qgkqatcigmfy7",
+        "screenshot": "screenshots/UI-37/01-the-outline-two-modules-and-three-lessons-all-op.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Close lesson 1.2: \"2 pages\" in place of its pages",
+        "path": "/instructor/courses/cmxn8kq4r000qgkqatcigmfy7",
+        "screenshot": "screenshots/UI-37/02-close-lesson-1-2-2-pages-in-place-of-its-pages.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Close Module One: \"2 lessons · 3 pages\"",
+        "path": "/instructor/courses/cmxn8kq4r000qgkqatcigmfy7",
+        "screenshot": "screenshots/UI-37/03-close-module-one-2-lessons-3-pages.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Open Module One again: lesson 1.2 is still closed",
+        "path": "/instructor/courses/cmxn8kq4r000qgkqatcigmfy7",
+        "screenshot": "screenshots/UI-37/04-open-module-one-again-lesson-1-2-is-still-closed.jpg"
+      },
+      {
+        "n": 5,
+        "action": "Collapse all: every module and lesson closed",
+        "path": "/instructor/courses/cmxn8kq4r000qgkqatcigmfy7",
+        "screenshot": "screenshots/UI-37/05-collapse-all-every-module-and-lesson-closed.jpg"
+      },
+      {
+        "n": 6,
+        "action": "Expand all: every module and lesson open",
+        "path": "/instructor/courses/cmxn8kq4r000qgkqatcigmfy7",
+        "screenshot": "screenshots/UI-37/06-expand-all-every-module-and-lesson-open.jpg"
+      },
+      {
+        "n": 7,
+        "action": "Delete Page B2 and close lesson 1.2",
+        "path": "/instructor/courses/cmxn8kq4r000qgkqatcigmfy7",
+        "screenshot": "screenshots/UI-37/07-delete-page-b2-and-close-lesson-1-2.jpg"
+      },
+      {
+        "n": 8,
+        "action": "Undo: Page B2 is back and selected, and lesson 1.2 opens",
+        "path": "/instructor/courses/cmxn8kq4r000qgkqatcigmfy7",
+        "screenshot": "screenshots/UI-37/08-undo-page-b2-is-back-and-selected-and-lesson-1-2.jpg"
+      }
+    ],
+    "paths": [
+      "/instructor/courses/cmxn8kq4r000qgkqatcigmfy7"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-38": {
+    "id": "UI-38",
+    "ranAt": "2026-12-14T12:15:57.948Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Lock Module One: closed, \"Locked · 2 lessons · 3 pages\"",
+        "path": "/instructor/courses/cmxn8ktu2000rgkqarf955mjk",
+        "screenshot": "screenshots/UI-38/01-lock-module-one-closed-locked-2-lessons-3-pages.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Open it with +: its lessons can be read, not changed",
+        "path": "/instructor/courses/cmxn8ktu2000rgkqarf955mjk",
+        "screenshot": "screenshots/UI-38/02-open-it-with-its-lessons-can-be-read-not-changed.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Unlock, undo (locked and closed), redo (unlocked and open)",
+        "path": "/instructor/courses/cmxn8ktu2000rgkqarf955mjk",
+        "screenshot": "screenshots/UI-38/03-unlock-undo-locked-and-closed-redo-unlocked-and-.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Save and reload: locked Module One starts closed",
+        "path": "/instructor/courses/cmxn8ktu2000rgkqarf955mjk",
+        "screenshot": "screenshots/UI-38/04-save-and-reload-locked-module-one-starts-closed.jpg"
+      },
+      {
+        "n": 5,
+        "action": "Lock lesson 2.1 on its own: it stays open, its title disabled",
+        "path": "/instructor/courses/cmxn8ktu2000rgkqarf955mjk",
+        "screenshot": "screenshots/UI-38/05-lock-lesson-2-1-on-its-own-it-stays-open-its-tit.jpg"
+      }
+    ],
+    "paths": [
+      "/instructor/courses/cmxn8ktu2000rgkqarf955mjk"
     ],
     "failedRequests": [],
     "consoleErrors": []
