@@ -3,12 +3,13 @@ import type { SessionUser } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
 import { EnrollDto, isCourseSlug, ProgressDto } from './learning.dto';
 import { LearningService } from './learning.service';
-import { PlayerService, type PlayerFile } from './player.service';
+import { PlayerService, sendResource, type PlayerFile } from './player.service';
 
 /** The parts of an Express response the player routes use. */
 interface FileResponse {
   setHeader(name: string, value: string): void;
   send(body: string | Buffer): void;
+  sendFile(path: string): void;
 }
 
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
@@ -74,6 +75,13 @@ export class LearningController {
     const user = await this.sessions.current(req);
     const course = await this.player.locate(this.slug(slug), user?.id ?? null);
     const file = Array.isArray(path) ? path.join('/') : path;
+    // A download from a page (FR-LRN-005): for enrolled learners, or anyone when it is on a free preview page.
+    if (file.startsWith('resources/')) {
+      const state = await this.learning.state(user, course.slug);
+      const found = this.player.resource(course.dir, file.slice('resources/'.length), state.enrolled ? null : new Set(state.previewPageIds));
+      if (!found) throw new NotFoundException({ code: 'RESOURCE_NOT_FOUND', message: 'There is no such download, or it is part of the full course.' });
+      return sendResource(res, found);
+    }
     let out: PlayerFile;
     if (file === 'index.html') out = this.player.indexHtml(course.dir);
     else if (this.player.siteFile(file)) out = this.player.siteFile(file)!;

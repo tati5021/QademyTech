@@ -108,6 +108,8 @@ function toPackagePage(page: DraftPage): PackagePage {
       ? (page.videoUrl ? renderPageHtml({ markdown: '', videoUrl: page.videoUrl, captions: page.captions, title: page.title }) : '') + sanitizeLessonHtml(page.markdown)
       : renderPageHtml(page);
   const out: PackagePage = { id: page.id, title: page.title, html, ...extra };
+  // Downloads (FR-LRN-005): the player lists them under the page, for learners who may open it.
+  if (page.resources?.length) out.resources = page.resources.map(({ id, name, file, size }) => ({ id, name, file, size }));
   if (page.format === 'html') {
     // An imported page keeps exactly the fields it had: the player has its own defaults for the others.
     // Pages whose code comes as several files (extra.files) have no code or solution of their own.

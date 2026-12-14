@@ -484,7 +484,7 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
                       </button>
                     </div>
                   )}
-                  <PageEditor key={page.id} page={page} language={details.codeLanguage} disabled={!editable || !!lock} change={changePage} />
+                  <PageEditor key={page.id} draftId={meta.id} page={page} language={details.codeLanguage} disabled={!editable || !!lock} change={changePage} />
                 </>
               ) : (
                 <p className="text-body text-text-secondary">Choose a page in the outline, or add one.</p>

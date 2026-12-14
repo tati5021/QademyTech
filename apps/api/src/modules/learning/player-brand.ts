@@ -93,6 +93,22 @@ html.in-site .brand { display: none; }
   -webkit-mask: var(--lock-icon) center / contain no-repeat; mask: var(--lock-icon) center / contain no-repeat;
 }
 .lock-note p:last-child { margin-bottom: 0; }
+
+/* ---- a page's downloads (FR-LRN-005) ---- */
+:root {
+  --download-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3Cpath d='M12 15V3'/%3E%3C/svg%3E");
+}
+.qademy-downloads { margin-top: 28px; padding: 14px 16px; border: 1px solid var(--border, rgba(0,0,0,.12)); border-radius: 10px; }
+.qademy-downloads h3 { margin: 0 0 8px; font-size: 1rem; }
+.qademy-downloads ul { margin: 0; padding: 0; list-style: none; }
+.qademy-downloads li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 6px 0; }
+.qademy-downloads li + li { border-top: 1px solid var(--border, rgba(0,0,0,.08)); }
+.qademy-downloads a { font-weight: 600; overflow-wrap: anywhere; }
+.qademy-downloads a::before {
+  content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 8px; vertical-align: -2px; background: currentColor;
+  -webkit-mask: var(--download-icon) center / contain no-repeat; mask: var(--download-icon) center / contain no-repeat;
+}
+.qademy-downloads-meta { font-size: .85em; opacity: .7; }
 `;
 
 /** The brand's palette variables (colours only) from the generated tokens.css. */

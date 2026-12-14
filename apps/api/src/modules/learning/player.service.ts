@@ -3,6 +3,8 @@ import { createRequire } from 'node:module';
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { contentScripts, contentVersion, loadCoursePackage, packageDir, packagePages, pageIdOf, prisma, type PackageCourse, type PackagePage } from '@qademy/db';
+import { extensionOf, formatBytes, RESOURCE_FILE, RESOURCE_TYPES } from '@qademy/shared';
+import { resourcePath } from '../media/media-store';
 import { BRAND_LINKS, brandFileFor } from './player-brand';
 import { PLAYER_BRIDGE } from './player-bridge';
 import { PLAYER_VIDEO } from './player-video';
@@ -120,7 +122,7 @@ export class PlayerService {
       if (open && !open.has(id)) {
         locked.push(id);
         lockPage(page, slug, pages.length, access.free, priceLabel);
-      }
+      } else addDownloads(page);
     }
     const site = {
       slug,
@@ -135,6 +137,23 @@ export class PlayerService {
     };
     const body = `window.QADEMY = ${JSON.stringify(course)};\nwindow.QADEMY_SITE = ${JSON.stringify(site)};\n`;
     return { body, contentType: TYPES['.js'], cacheControl: PRIVATE };
+  }
+
+  /**
+   * A download from a page this learner may open (FR-LRN-005): every page when `openPageIds` is null (enrolled, or a
+   * draft's preview), otherwise only those pages. Null when the file is on no such page, or is not stored.
+   */
+  resource(dir: string, file: string, openPageIds: Set<string> | null): { path: string; name: string; contentType: string } | null {
+    if (!RESOURCE_FILE.test(file)) return null;
+    for (const { page, mi, si, pi } of packagePages(this.course(dir))) {
+      if (openPageIds && !openPageIds.has(pageIdOf(page, mi, si, pi))) continue;
+      const found = resourcesOf(page).find((r) => r.file === file);
+      if (!found) continue;
+      const path = resourcePath(file);
+      if (!existsSync(path)) return null;
+      return { path, name: found.name, contentType: RESOURCE_TYPES[extensionOf(file)] ?? 'application/octet-stream' };
+    }
+    return null;
   }
 
   bridgeJs(): PlayerFile {
@@ -165,6 +184,42 @@ export class PlayerService {
     if (!contentType) throw notFound();
     return { body: readFileSync(file), contentType, cacheControl: STATIC_CACHE };
   }
+}
+
+/** Send a lecture download as an attachment, under the name the instructor gave it. */
+export function sendResource(res: { setHeader(name: string, value: string): void; sendFile(path: string): void }, r: { path: string; name: string; contentType: string }) {
+  const ascii = r.name.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
+  res.setHeader('Content-Type', r.contentType);
+  res.setHeader('Content-Disposition', `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(r.name)}`);
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.sendFile(r.path);
+}
+
+/** A page's downloads as the package lists them (only well-formed entries). */
+function resourcesOf(page: PackagePage): { name: string; file: string; size: number }[] {
+  if (!Array.isArray(page.resources)) return [];
+  return (page.resources as Record<string, unknown>[]).filter((r) => typeof r?.name === 'string' && typeof r.file === 'string' && RESOURCE_FILE.test(r.file)).map((r) => ({
+    name: r.name as string,
+    file: r.file as string,
+    size: typeof r.size === 'number' ? r.size : 0,
+  }));
+}
+
+/** List a page's downloads under its text, as links the player's own address serves (resources/<file>). */
+function addDownloads(page: PackagePage) {
+  const list = resourcesOf(page);
+  delete page.resources;
+  if (!list.length) return;
+  const items = list
+    .map((r) => {
+      const kind = extensionOf(r.file).toUpperCase();
+      return `<li><a href="resources/${r.file}" download="${escapeHtml(r.name)}">${escapeHtml(r.name)}</a> <span class="qademy-downloads-meta">${kind}, ${formatBytes(r.size)}</span></li>`;
+    })
+    .join('');
+  page.html =
+    (typeof page.html === 'string' ? page.html : '') +
+    `<section class="qademy-downloads" aria-label="Downloads"><h3>Downloads</h3><ul>${items}</ul></section>`;
 }
 
 const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);

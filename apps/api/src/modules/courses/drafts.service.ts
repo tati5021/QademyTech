@@ -4,6 +4,10 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { loadCoursePackage, packageDir, prisma, type CourseDraft, type Prisma } from '@qademy/db';
 import {
   allPages,
+  cleanResourceName,
+  extensionOf,
+  isResourceType,
+  newItemId,
   PREVIEW_ALL,
   draftProblems,
   emptyContent,
@@ -15,10 +19,12 @@ import {
   type DraftContent,
   type DraftDetail,
   type DraftDetails,
+  type DraftResource,
   type DraftSummary,
   type SessionUser,
   type TaughtCourse,
 } from '@qademy/shared';
+import { saveResource } from '../media/media-store';
 import { builtByBuilder, draftToPackage, inside, previewsDir, writePackage } from './course-folders';
 import { packageLanguage, packageToDraft } from './course-import';
 
@@ -137,6 +143,25 @@ export class DraftsService {
       include: draftInclude,
     });
     return this.detail(row);
+  }
+
+  /**
+   * Store a file for a page's downloads (FR-LRN-005) and return it as a download; the builder adds it to the page and
+   * saves. Only the draft's author, while the draft can be changed; only the file types learners may be given.
+   */
+  async addResource(user: SessionUser, id: string, upload: { buffer: Buffer; size: number; originalname: string }): Promise<DraftResource> {
+    const row = await this.findOwn(user, id);
+    if (row.status === 'IN_REVIEW') throw new ConflictException({ code: 'IN_REVIEW', message: 'This course is being reviewed. Withdraw it from review to change it.' });
+    if (row.status === 'APPROVED') throw new ConflictException({ code: 'APPROVED', message: 'This version is published. Start a new edit of the course to change it.' });
+    // Browsers send the name as UTF-8; multer reads it as Latin-1.
+    const name = cleanResourceName(Buffer.from(upload.originalname ?? '', 'latin1').toString('utf8'));
+    const ext = extensionOf(name);
+    if (!isResourceType(name)) {
+      throw new BadRequestException({ code: 'RESOURCE_TYPE', message: `Learners can't be given ${ext ? `.${ext} files` : 'files without an extension'}. Upload a PDF, slides, a document, a spreadsheet, code, text, data, a ZIP or an image.` });
+    }
+    if (!upload.size) throw new BadRequestException({ code: 'RESOURCE_EMPTY', message: 'The file is empty.' });
+    const file = await saveResource(ext, upload.buffer);
+    return { id: newItemId(), name, file, size: upload.size };
   }
 
   /** Whether a course or another new course's draft already uses this web address. */

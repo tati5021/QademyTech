@@ -50,7 +50,7 @@ export function packageStats(pkg: PackageCourse, allModules = false) {
 
 /**
  * Create, update or remove the course's Sections (one per package module) and Lectures (one per page), with a Quiz row
- * for each quiz page. The first `previewPages` pages become free previews. Run inside the caller's transaction.
+ * for each quiz page and a Resource row for each download. The first `previewPages` pages become free previews. Run inside the caller's transaction.
  */
 export async function syncCurriculum(tx: Prisma.TransactionClient, args: { courseId: string; slug: string; pkg: PackageCourse; previewPages: number }) {
   const { courseId, slug, pkg, previewPages } = args;
@@ -86,6 +86,13 @@ export async function syncCurriculum(tx: Prisma.TransactionClient, args: { cours
         } else {
           await tx.quiz.deleteMany({ where: { lectureId: lecture.id } });
         }
+        // Its downloads (FR-LRN-005), as the package lists them: replaced as a whole, the files themselves stay stored.
+        await tx.resource.deleteMany({ where: { lectureId: lecture.id } });
+        const resources = Array.isArray(page.resources) ? (page.resources as { name?: unknown; file?: unknown; size?: unknown }[]) : [];
+        const rows = resources
+          .filter((r) => typeof r?.file === 'string' && typeof r.name === 'string')
+          .map((r) => ({ lectureId: lecture.id, name: r.name as string, fileKey: r.file as string, sizeBytes: typeof r.size === 'number' ? r.size : 0 }));
+        if (rows.length) await tx.resource.createMany({ data: rows });
       }
     }
   }

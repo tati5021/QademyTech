@@ -31,3 +31,19 @@ export async function removeMedia(url: string | null | undefined): Promise<void>
   if (!m || !(MEDIA_KINDS as readonly string[]).includes(m[1]) || !MEDIA_FILE.test(m[2])) return;
   await rm(mediaPath(m[1] as MediaKind, m[2]), { force: true });
 }
+
+// ------------------------------------------------------------------------------------------------ lecture resources
+
+/**
+ * Files instructors attach to pages for learners to download (FR-LRN-005), under UPLOADS_DIR/resources. Each upload
+ * gets a new random name (RESOURCE_FILE), so a stored file never changes; drafts and published courses refer to it
+ * by that name, and who may download it is decided by the page it is on.
+ */
+export const resourcePath = (file: string) => join(uploadsDir(), 'resources', file);
+
+export async function saveResource(ext: string, data: Buffer): Promise<string> {
+  const file = `${randomBytes(12).toString('hex')}.${ext}`;
+  await mkdir(join(uploadsDir(), 'resources'), { recursive: true });
+  await writeFile(resourcePath(file), data);
+  return file;
+}

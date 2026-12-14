@@ -11,7 +11,7 @@
  */
 import sanitizeHtml from 'sanitize-html';
 import { pageIdOf, type PackageCourse, type PackagePage } from '@qademy/db';
-import { COURSE_EXTRAS, escapeStrayBrackets, LESSON_HTML_TAGS, MODULE_EXTRAS, PAGE_EXTRAS, QUESTION_EXTRAS, newItemId, type CodeLanguage, type DraftContent, type DraftPage, type DraftQuestion } from '@qademy/shared';
+import { COURSE_EXTRAS, escapeStrayBrackets, LESSON_HTML_TAGS, MODULE_EXTRAS, PAGE_EXTRAS, QUESTION_EXTRAS, newItemId, type CodeLanguage, type DraftContent, type DraftPage, type DraftQuestion, type DraftResource } from '@qademy/shared';
 
 // ------------------------------------------------------------------------------------------------ sanitizing
 
@@ -62,7 +62,7 @@ const LANGUAGES: Record<string, CodeLanguage> = { python: 'PYTHON', c: 'C', cpp:
 /** The code language of a package (packages without one are Python: that is the player's default). */
 export const packageLanguage = (pkg: PackageCourse): CodeLanguage => LANGUAGES[(pkg.language ?? 'python').toLowerCase()] ?? 'PYTHON';
 
-const PAGE_KEYS = new Set<string>(['id', 'title', 'html', 'code', 'file', 'lab', 'solution', 'type', 'quiz', ...PAGE_EXTRAS]);
+const PAGE_KEYS = new Set<string>(['id', 'title', 'html', 'code', 'file', 'lab', 'solution', 'type', 'quiz', 'resources', ...PAGE_EXTRAS]);
 
 function pick(from: object, keys: readonly string[]): Record<string, unknown> | undefined {
   const source = from as Record<string, unknown>;
@@ -126,6 +126,7 @@ function toDraftPage(p: PackagePage, id: string, unknownKeys: Set<string>): Draf
     ...(typeof p.file === 'string' ? { file: p.file } : {}),
     ...(typeof p.code === 'string' ? { code: p.code } : {}),
     ...(typeof p.solution === 'string' ? { solution: p.solution } : {}),
+    ...(Array.isArray(p.resources) && p.resources.length ? { resources: p.resources as DraftResource[] } : {}),
     ...withExtra(pick(p, PAGE_EXTRAS)),
   };
 }
