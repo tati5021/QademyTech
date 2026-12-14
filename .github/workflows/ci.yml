@@ -14,6 +14,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      # Fails in seconds when the prisma CLI and @prisma/client drift apart (it broke the build from d4d0eee to 45c1032).
+      - run: npm run check:deps
       - run: npm ci
       - run: npm run build
       - run: npm run typecheck
