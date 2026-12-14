@@ -193,7 +193,7 @@ tc('UI-24', async () => {
   try {
     await page.context().addCookies([{ name: 'qademy_session', value: encodeURIComponent(acct.session), url: WEB }]);
     await j.go('/my-learning');
-    await page.getByRole('link', { name: /^Account:/ }).click();
+    await page.getByRole('link', { name: /^Account:|^[A-Z]{1,2}: account, / }).click();
     await page.getByRole('link', { name: 'Account', exact: true }).click();
     await page.waitForURL('**/account');
     await settle(page);
