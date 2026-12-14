@@ -146,8 +146,13 @@ place in each video are remembered in the browser. The page markup comes from `v
 (`video.ts` has the address and captions rules).
 
 Streams and captions on another site must send CORS headers (`Access-Control-Allow-Origin`); a plain `.mp4` or `.webm`
-without captions does not need them. Uploading and converting videos (FR-INS-003) is not built yet, so videos are hosted
-elsewhere, and their addresses are not signed (finding F-20).
+without captions does not need them. Addresses of hosted videos are not signed (finding F-20).
+
+Instructors can also upload a video (FR-INS-003): the builder sends it in 8 MB pieces to `/api/studio/videos/:id/content`
+(`apps/api/src/modules/media/videos.service.ts`), and the worker converts it with ffmpeg (`FFMPEG_PATH`, or `ffmpeg` on
+the PATH) to HLS at 360p, 720p and 1080p, never above the source's height (`apps/worker/src/jobs/video-transcode.ts`).
+Pages refer to the stream as `/media/videos/<id>/master.m3u8`; files are under `UPLOADS_DIR/videos/<id>/hls/`. Stream
+addresses are random but not signed either (NFR-002).
 
 The tests make their own videos without ffmpeg: Chrome records 360p, 720p and 1080p clips that become an HLS stream
 (`tests/scripts/video-fixtures.mjs`), served from 127.0.0.1 while `tests/e2e/18-video-player.test.mjs` runs.

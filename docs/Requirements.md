@@ -1,6 +1,6 @@
 # Qademy requirements and implementation history
 
-The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.9 (draft), 14 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 15 December 2026, up to commit fa29b43; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
+The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.10 (draft), 15 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 15 December 2026, up to commit afb67d6; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
 
 ## Summary
 
@@ -15,7 +15,7 @@ Phase 1 (launch): 29 of 53 functional requirements built, 16 partly built, 8 not
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (64 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (69 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -63,26 +63,31 @@ Every commit on `main` from the first to the latest (64 commits, merges left out
 | 42 | 2026-12-13 | `8e08a4b` | Feature | Lesson videos in Qademy’s own player (hosted videos, HLS streams, MP4 or WebM; speed, quality, captions, volume, full screen, all from the keyboard); Admin › Users for super admins and support admins: search, view, suspend, reactivate and delete accounts with a reason the person is emailed, edit names, emails and roles (staff roles by super admins only), and act on up to 100 accounts at once; Admin › Audit log with filters, before and after values and CSV export | FR-LRN-001, FR-ADM-001, FR-ADM-011, FR-ADM-012, FR-ACC-001, FR-ACC-008, FR-NOT-001 |
 | 43 | 2026-12-13 | `03c1c69` | Documentation | Roles and responsibilities of everyone on the site (docs/Roles_and_Responsibilities.md, FRD 1.5 section 2.3); requirements page and FRD section 11 brought up to date (FRD 1.5) | FR-ADM-011 |
 | 44 | 2026-12-13 | `da5cd62` | Tests | Test report: 225 of 225 pass (video player, user management, editing, bulk actions and audit log) | FR-LRN-001, FR-ADM-001, FR-ADM-011, FR-ADM-012 |
-| 45 | 2026-12-13 | `b6ceafc` | Feature | Apply to teach: learners with a verified email accept the Instructor Terms and give an Indian bank account or UPI ID (kept by the payout provider; Qademy stores a token and a masked label), and become instructors at once; instructors see and change their payout details; emails, audit entries, the admin account page and the data download show them masked | FR-INS-001, FR-ADM-012, FR-NOT-001, FR-ACC-008 |
-| 46 | 2026-12-13 | `d9b6330` | Tests | Test report: 232 of 232 pass (applying to teach: Instructor Terms and payout details) | FR-INS-001 |
-| 47 | 2026-12-13 | `ebf4082` | Documentation | FRD 1.6: applying to teach is built; section 2.3, the requirements page and section 11 brought up to date | FR-INS-001 |
-| 48 | 2026-12-14 | `35def75` | Feature | Course builder outline: each module and lesson opens and closes, with Expand all and Collapse all; locking a module hides its lessons | FR-INS-024 |
-| 49 | 2026-12-14 | `b044217` | Maintenance | The course builder’s Before you submit checklist gives each item its own key, so two pages with the same problem no longer cause an error | FR-INS-006 |
-| 50 | 2026-12-14 | `d999605` | Tests | Test evidence from a full end-to-end run: 191 of 191 pass | — |
-| 51 | 2026-12-14 | `ce8bcda` | Documentation | Roles and responsibilities of the five players ([Qademy_Five_Players_Roles.md](Qademy_Five_Players_Roles.md) and .docx) | — |
-| 52 | 2026-12-14 | `c2c181e` | Maintenance | CI fails fast when the Prisma packages are on different major versions (`npm run check:deps`) | — |
-| 53 | 2026-12-14 | `f9f2024` | Feature | Course builder outline: the lesson of a selected page that comes back (undo after deleting it) opens again | FR-INS-024 |
-| 54 | 2026-12-14 | `c954324` | Tests | Tests for the course builder outline: UI-37 (opening and closing) and UI-38 (locking hides a module’s lessons) | FR-INS-024 |
-| 55 | 2026-12-14 | `f15333f` | Documentation | FRD 1.7: FR-INS-024, the course builder outline; history up to c2c181e | FR-INS-024 |
-| 56 | 2026-12-14 | `c7c8691` | Tests | Test report: 234 of 234 pass | FR-INS-024 |
-| 57 | 2026-12-14 | `2f426ac` | Feature | Lecture downloads: instructors attach PDFs, code, slides and other files to pages in the course builder; the player lists them under the page, for enrolled learners on every page and for others on the free preview pages only | FR-LRN-005, FR-INS-004 |
-| 58 | 2026-12-14 | `38e9160` | Tests | Tests for lecture downloads: API-RES-01 to 03 and UI-39 | FR-LRN-005, FR-INS-004 |
-| 59 | 2026-12-14 | `37af440` | Documentation | FRD 1.8: FR-LRN-005, lecture downloads, is built; history up to 38e9160 | FR-LRN-005, FR-INS-004 |
-| 60 | 2026-12-14 | `99919ba` | Tests | Test report: 238 of 238 pass | FR-LRN-005 |
-| 61 | 2026-12-14 | `e207cac` | Feature | Dark mode (System, Light or Dark, also in the course player), a skip link and keyboard-friendly menus, and the screen-reader, contrast and reflow fixes axe-core found | FR-LRN-013 |
-| 62 | 2026-12-14 | `56aa9f4` | Tests | Tests for dark mode, keyboard use and screen readers: UI-40 to UI-42 (axe-core, WCAG 2.1 AA, both themes) | FR-LRN-013 |
-| 63 | 2026-12-15 | `d28df10` | Feature | Video upload in the course builder (up to 4 GB, in 8 MB pieces) and transcoding by the worker with ffmpeg to HLS at 360p, 720p and 1080p, played in Qademy's player; a course can't be submitted until its videos are ready | FR-INS-003, FR-INS-006, FR-LRN-001 |
-| 64 | 2026-12-15 | `fa29b43` | Tests | Tests for video upload and transcoding: UT-UPL-01 and 02, API-UPL-01 to 04 and UI-43 | FR-INS-003 |
+| 45 | 2026-12-13 | `e54f456` | Documentation | Implementation history: the commit IDs for the video player, user management and FRD 1.5 (rows that said "not committed" or "pending" now name their commits) | — |
+| 46 | 2026-12-13 | `b6ceafc` | Feature | Apply to teach: learners with a verified email accept the Instructor Terms and give an Indian bank account or UPI ID (kept by the payout provider; Qademy stores a token and a masked label), and become instructors at once; instructors see and change their payout details; emails, audit entries, the admin account page and the data download show them masked | FR-INS-001, FR-ADM-012, FR-NOT-001, FR-ACC-008 |
+| 47 | 2026-12-13 | `d9b6330` | Tests | Test report: 232 of 232 pass (applying to teach: Instructor Terms and payout details) | FR-INS-001 |
+| 48 | 2026-12-13 | `ebf4082` | Documentation | FRD 1.6: applying to teach is built; section 2.3, the requirements page and section 11 brought up to date | FR-INS-001 |
+| 49 | 2026-12-14 | `35def75` | Feature | Course builder outline: each module and lesson opens and closes, with Expand all and Collapse all; locking a module hides its lessons | FR-INS-024 |
+| 50 | 2026-12-14 | `b044217` | Maintenance | The course builder’s Before you submit checklist gives each item its own key, so two pages with the same problem no longer cause an error | FR-INS-006 |
+| 51 | 2026-12-14 | `d999605` | Tests | Test evidence from a full end-to-end run: 191 of 191 pass | — |
+| 52 | 2026-12-14 | `ce8bcda` | Documentation | Roles and responsibilities of the five players ([Qademy_Five_Players_Roles.md](Qademy_Five_Players_Roles.md) and .docx) | — |
+| 53 | 2026-12-14 | `c2c181e` | Maintenance | CI fails fast when the Prisma packages are on different major versions (`npm run check:deps`) | — |
+| 54 | 2026-12-14 | `f9f2024` | Feature | Course builder outline: the lesson of a selected page that comes back (undo after deleting it) opens again | FR-INS-024 |
+| 55 | 2026-12-14 | `c954324` | Tests | Tests for the course builder outline: UI-37 (opening and closing) and UI-38 (locking hides a module’s lessons) | FR-INS-024 |
+| 56 | 2026-12-14 | `f15333f` | Documentation | FRD 1.7: FR-INS-024, the course builder outline; history up to c2c181e | FR-INS-024 |
+| 57 | 2026-12-14 | `c7c8691` | Tests | Test report: 234 of 234 pass | FR-INS-024 |
+| 58 | 2026-12-14 | `2f426ac` | Feature | Lecture downloads: instructors attach PDFs, code, slides and other files to pages in the course builder; the player lists them under the page, for enrolled learners on every page and for others on the free preview pages only | FR-LRN-005, FR-INS-004 |
+| 59 | 2026-12-14 | `38e9160` | Tests | Tests for lecture downloads: API-RES-01 to 03 and UI-39 | FR-LRN-005, FR-INS-004 |
+| 60 | 2026-12-14 | `37af440` | Documentation | FRD 1.8: FR-LRN-005, lecture downloads, is built; history up to 38e9160 | FR-LRN-005, FR-INS-004 |
+| 61 | 2026-12-14 | `99919ba` | Tests | Test report: 238 of 238 pass | FR-LRN-005 |
+| 62 | 2026-12-14 | `e207cac` | Feature | Dark mode (System, Light or Dark, also in the course player), a skip link and keyboard-friendly menus, and the screen-reader, contrast and reflow fixes axe-core found | FR-LRN-013 |
+| 63 | 2026-12-14 | `56aa9f4` | Tests | Tests for dark mode, keyboard use and screen readers: UI-40 to UI-42 (axe-core, WCAG 2.1 AA, both themes) | FR-LRN-013 |
+| 64 | 2026-12-14 | `71437b8` | Maintenance | The page around the course player follows a theme chosen in the player | FR-LRN-013 |
+| 65 | 2026-12-14 | `c1b75d2` | Documentation | FRD 1.9: FR-LRN-013, dark mode, keyboard use and screen readers, is built; history up to 56aa9f4 | FR-LRN-013 |
+| 66 | 2026-12-14 | `1297a59` | Tests | Test report: 241 of 241 pass | FR-LRN-013 |
+| 67 | 2026-12-15 | `d28df10` | Feature | Video upload in the course builder (up to 4 GB, in 8 MB pieces) and transcoding by the worker with ffmpeg to HLS at 360p, 720p and 1080p, played in Qademy's player; a course can't be submitted until its videos are ready | FR-INS-003, FR-INS-006, FR-LRN-001 |
+| 68 | 2026-12-15 | `fa29b43` | Tests | Tests for video upload and transcoding: UT-UPL-01 and 02, API-UPL-01 to 04 and UI-43 | FR-INS-003 |
+| 69 | 2026-12-15 | `afb67d6` | Documentation | Requirements page: FR-INS-003, video upload and transcoding, is built | FR-INS-003 |
 
 ## All requirements
 
@@ -178,7 +183,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 4.1 Course creation
 
-11 of 13 built or partly built.
+12 of 13 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |

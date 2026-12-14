@@ -127,7 +127,8 @@ Notes:
     - the account becomes an instructor account at once, with a welcome email.
   - **Payout details** (`/instructor/payout`): see where payouts go (masked, such as "Bank account ••••6543 (HDFC0001234)") and change them; each change is emailed. Someone an admin made an instructor is asked here to accept the terms and add details.
   - **Building courses:**
-    - create course drafts in the course builder: modules and pages (reading, code with a live editor, labs, quizzes with multiple choice and fill in the blank, lesson videos by link);
+    - create course drafts in the course builder: modules and pages (reading, code with a live editor, labs, quizzes with multiple choice and fill in the blank, lesson videos by link or uploaded);
+    - upload a video of up to 4 GB to a reading page; Qademy converts it to 360p, 720p and 1080p and the builder shows its progress (FR-INS-003);
     - mark free preview pages;
     - fill in the course details and choose a price;
     - propose a new category or subcategory.
@@ -142,7 +143,7 @@ Notes:
   - A course needs at least one page before it can be submitted.
   - The Instructor role can't be taken away, and the account can't be deleted, while they teach a published course. Their courses are handed on first.
 - **Planned:**
-  - **Course content:** video upload and conversion (FR-INS-003); resources (FR-INS-004); captions (FR-INS-008); version history (FR-INS-009).
+  - **Course content:** resources (FR-INS-004); captions (FR-INS-008); version history (FR-INS-009).
   - **Selling:** coupons and sales (FR-INS-011, FR-INS-012).
   - **Working with students:** Q&A, review replies, announcements and grading (FR-INS-013 to FR-INS-016).
   - **Earnings:** analytics, earnings and monthly payouts (FR-INS-017 to FR-INS-020); emails about approvals, reviews and payouts (FR-NOT-002).
@@ -234,11 +235,11 @@ Notes:
 | System | What it is responsible for |
 | --- | --- |
 | Qademy API (`apps/api`) | Enforces every rule above. Each request is checked against the signed-in account's roles, whatever the screen shows. Writes the audit log. |
-| Background worker (`apps/worker`) | Sends every email from a queue: sign-up code, welcome, password reset and change, receipt and invoice, certificate, and account suspended, reactivated, updated or closed. |
+| Background worker (`apps/worker`) | Converts uploaded videos to HLS at 360p, 720p and 1080p with ffmpeg, recording progress for the course builder (FR-INS-003). Sends every email from a queue: sign-up code, welcome, password reset and change, receipt and invoice, certificate, and account suspended, reactivated, updated or closed. |
 | Razorpay | Takes payments (UPI, cards, net banking, wallets). Qademy never sees card details. A payment counts only with a valid Razorpay signature. With RazorpayX, it also holds instructors' bank accounts and UPI IDs: Qademy keeps only its token and a masked label. |
 | Google, LinkedIn, GitHub | Confirm who someone is when they sign up or log in with that provider. |
 | Search engine (Meilisearch) | Keeps the catalog searchable. |
-| Video hosts | Host lesson videos. Qademy plays them; uploading and converting videos is planned (FR-INS-003, NFR-001). |
+| Video hosts | Host lesson videos. Qademy plays them; instructors can also upload videos to Qademy, which converts them itself (FR-INS-003). |
 
 ## Safeguards between roles
 
