@@ -1,6 +1,6 @@
 {
   "source": "Qademy_Functional_Requirements_Document.docx",
-  "sourceVersion": "1.7 (draft), 14 December 2026",
+  "sourceVersion": "1.8 (draft), 14 December 2026",
   "requirements": [
     {
       "id": "FR-ACC-001",
@@ -197,8 +197,8 @@
       "text": "Learners can download resources attached to a lecture (PDF, code, slides).",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Reading, code and lab pages carry downloads: in the course builder's Downloads section instructors upload up to 10 files of 50 MB each (PDFs, slides, documents, spreadsheets, code, text, data, ZIP and images; other types are refused), rename and remove them. The player lists a page's downloads under its text. Enrolled learners download every page's files; everyone else only the free preview pages'. Files are served only when listed on a page the learner may open, as attachments under their names (code and text as plain text). Approval records them as Resource rows. Tested by API-RES-01 to 03 and UI-39, in e2e/22-lecture-resources.test.mjs."
     },
     {
       "id": "FR-LRN-006",
@@ -450,7 +450,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "partial",
-      "buildNote": "Reading pages in Markdown with an optional video (a YouTube or Vimeo link, or a hosted HLS stream or MP4 or WebM file with captions in up to five languages), code examples in any language, and the number of free preview pages (any number, or all pages). No file attachments yet."
+      "buildNote": "Reading pages in Markdown with an optional video (a YouTube or Vimeo link, or a hosted HLS stream or MP4 or WebM file with captions in up to five languages), code examples in any language, file downloads on reading, code and lab pages (FR-LRN-005), and the number of free preview pages (any number, or all pages). Free previews are the first pages of the course, not chosen lecture by lecture."
     },
     {
       "id": "FR-INS-005",
