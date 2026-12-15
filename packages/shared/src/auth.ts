@@ -32,6 +32,8 @@ export interface SessionUser {
   canManageUsers: boolean;
   /** Sees the whole audit log (/admin/audit): super admins (FR-ADM-012). */
   canViewAudit: boolean;
+  /** Checks instructors' identity and tax details (/admin/verifications): finance and super admins (FR-ADM-009). */
+  canVerifyInstructors: boolean;
 }
 
 /** "Ada Lovelace" -> "AL"; "ada@x.com" -> "A". */

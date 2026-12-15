@@ -1,6 +1,6 @@
 /** Server-side reads for the course builder and course review (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type InstructorOption, type InstructorStatus, type ReviewBoard, type TaughtCourse } from '@qademy/shared';
+import { SESSION_COOKIE, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type InstructorOption, type InstructorStatus, type MyVerification, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -46,3 +46,11 @@ export const getAudit = (query: string) => get<AuditPage>(`/admin/audit${query ?
 
 /** The signed-in person's standing as an instructor and their masked payout details (FR-INS-001); null when signed out. */
 export const getInstructorStatus = () => get<InstructorStatus>('/instructor/status');
+
+/** The instructor's own identity and tax details (FR-ADM-009); null when they couldn't be loaded. */
+export const getMyVerification = () => get<{ verification: MyVerification | null }>('/instructor/verification');
+
+/** Admin › Instructor verification (FR-ADM-009): the details of one status, and one instructor's details. */
+export const getVerifications = (status: VerificationStatus) =>
+  get<{ status: VerificationStatus; items: VerificationSummary[]; waiting: number }>(`/admin/verifications?status=${status}`);
+export const getVerification = (userId: string) => get<VerificationDetail>(`/admin/verifications/${encodeURIComponent(userId)}`);

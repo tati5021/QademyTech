@@ -74,7 +74,13 @@ export function UserAccount({ initial }: { initial: AdminUserDetail }) {
             <p className="mt-2 text-body-sm text-text-secondary">
               {`Accepted the Instructor Terms${u.teaching.termsVersion ? ` (version ${u.teaching.termsVersion})` : ''} on ${when(u.teaching.termsAcceptedAt)}. `}
               {u.teaching.payoutLabel ? `Payouts to ${u.teaching.payoutLabel}, given ${when(u.teaching.payoutUpdatedAt ?? u.teaching.termsAcceptedAt)}. ` : 'No payout details yet. '}
-              {u.teaching.verifiedAt ? `Identity and tax details checked ${when(u.teaching.verifiedAt)}.` : 'Identity and tax details not checked yet.'}
+              {u.teaching.verifiedAt
+                ? `Identity and tax details checked ${when(u.teaching.verifiedAt)} (PAN ${u.teaching.verification?.pan ?? 'not kept'}).`
+                : u.teaching.verification?.status === 'IN_REVIEW'
+                  ? `Identity and tax details (PAN ${u.teaching.verification.pan}) waiting for a finance admin since ${when(u.teaching.verification.submittedAt)}.`
+                  : u.teaching.verification?.status === 'REJECTED'
+                    ? `Identity and tax details (PAN ${u.teaching.verification.pan}) sent back; waiting for the instructor.`
+                    : 'Identity and tax details not given yet.'}
             </p>
           ) : (
             u.instructor && <p className="mt-2 text-body-sm text-text-secondary">Has not accepted the Instructor Terms or given payout details yet.</p>

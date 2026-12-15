@@ -14,6 +14,7 @@ import {
   type Profile,
   type ProfileUpdate,
   type SessionUser,
+  maskGstin,
 } from '@qademy/shared';
 import { removeMedia, saveMedia } from '../media/media-store';
 import { eraseAccount } from './erase-account';
@@ -118,7 +119,7 @@ export class UsersService {
   /** Everything Qademy keeps about the person (FR-ACC-008). */
   async export(me: SessionUser) {
     const id = me.id;
-    const [user, sessions, enrollments, progress, attempts, orders, notes, wishlist, notifications, reviews, questions, answers, drafts, taught, profile] =
+    const [user, sessions, enrollments, progress, attempts, orders, notes, wishlist, notifications, reviews, questions, answers, drafts, taught, profile, verification] =
       await Promise.all([
         this.load(id),
         prisma.session.findMany({ where: { userId: id }, orderBy: { createdAt: 'desc' }, select: { createdAt: true, expiresAt: true, userAgent: true, ipAddress: true } }),
@@ -162,6 +163,7 @@ export class UsersService {
         prisma.courseDraft.findMany({ where: { authorId: id }, select: { title: true, slug: true, status: true, createdAt: true, updatedAt: true } }),
         prisma.course.findMany({ where: { instructorId: id }, select: { title: true, slug: true, status: true, publishedAt: true } }),
         prisma.instructorProfile.findUnique({ where: { userId: id }, select: { termsVersion: true, termsAcceptedAt: true, payoutMethod: true, payoutLabel: true, payoutHolder: true, payoutUpdatedAt: true } }),
+        prisma.instructorVerification.findUnique({ where: { userId: id }, select: { status: true, legalName: true, panMasked: true, gstin: true, panCheck: true, submittedAt: true, decidedAt: true, decisionNote: true } }),
       ]);
     const courseOf = (l: { section: { course: { slug: string } } }) => l.section.course.slug;
     return {
@@ -227,6 +229,19 @@ export class UsersService {
         // FR-INS-001: Qademy keeps only a masked label; the full details are held by the payout provider.
         instructorTerms: profile ? { version: profile.termsVersion, acceptedAt: iso(profile.termsAcceptedAt) } : null,
         payoutDetails: profile?.payoutLabel ? { method: profile.payoutMethod, shownAs: profile.payoutLabel, nameOnAccount: profile.payoutHolder, givenAt: iso(profile.payoutUpdatedAt) } : null,
+        // FR-ADM-009: the PAN is kept encrypted and shown masked here, as everywhere; the PAN card is deleted once checked.
+        identityAndTaxDetails: verification
+          ? {
+              status: verification.status,
+              nameOnPanCard: verification.legalName,
+              pan: verification.panMasked,
+              gstin: verification.gstin && maskGstin(verification.gstin),
+              panCheck: verification.panCheck,
+              givenAt: iso(verification.submittedAt),
+              decidedAt: iso(verification.decidedAt),
+              ...(verification.status === 'REJECTED' ? { reason: verification.decisionNote } : {}),
+            }
+          : null,
       },
     };
   }

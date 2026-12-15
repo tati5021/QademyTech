@@ -359,6 +359,73 @@ Qademy`,
       ),
     };
   },
+  'instructor-verification': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const pan = String(d.pan ?? '');
+    const url = String(d.url);
+    const outcome = String(d.outcome);
+    const reason = String(d.reason ?? '');
+    if (outcome === 'submitted') {
+      return {
+        subject: 'We have your identity and tax details',
+        text: `Hi ${name},
+
+Thank you: we have your identity and tax details (PAN ${pan}). Qademy checks them before your first payout, usually within two working days, and emails you when they are checked.
+
+${url}
+
+If you didn't send these details, contact Qademy support at once, and change your password.
+
+Qademy`,
+        html: layout(
+          'We have your identity and tax details',
+          [`Hi ${escape(name)},`, `Thank you: we have your identity and tax details (PAN <b>${escape(pan)}</b>). Qademy checks them before your first payout, usually within two working days, and emails you when they are checked.`],
+          { label: 'See your verification', url },
+          "If you didn't send these details, contact Qademy support at once, and change your password.",
+        ),
+      };
+    }
+    if (outcome === 'verified') {
+      return {
+        subject: 'Your identity and tax details are verified',
+        text: `Hi ${name},
+
+Your identity and tax details (PAN ${pan}) are verified, so your earnings can be paid out. The copy of your PAN card has been deleted.
+
+${url}
+
+Qademy`,
+        html: layout(
+          'Your details are verified',
+          [`Hi ${escape(name)},`, `Your identity and tax details (PAN <b>${escape(pan)}</b>) are verified, so your earnings can be paid out. The copy of your PAN card has been deleted.`],
+          { label: 'See your verification', url },
+        ),
+      };
+    }
+    return {
+      subject: 'Please check your identity and tax details',
+      text: `Hi ${name},
+
+We couldn't verify the identity and tax details you gave (PAN ${pan}), so they have been sent back. The copy of your PAN card has been deleted.
+
+Why: ${reason}
+
+Correct them and send them again, with a clear copy of your PAN card:
+${url}
+
+Qademy`,
+      html: layout(
+        'Please check your details',
+        [
+          `Hi ${escape(name)},`,
+          `We couldn't verify the identity and tax details you gave (PAN <b>${escape(pan)}</b>), so they have been sent back. The copy of your PAN card has been deleted.`,
+          `Why: ${escape(reason)}`,
+          'Correct them and send them again, with a clear copy of your PAN card.',
+        ],
+        { label: 'Check your details', url },
+      ),
+    };
+  },
   'account-closed': (d) => {
     const name = String(d.name ?? '').split(' ')[0] || 'there';
     const reason = String(d.reason ?? '');

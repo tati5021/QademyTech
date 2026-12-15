@@ -42,3 +42,10 @@ export const TEST_SUPPORT = {
   name: 'Test Support',
   password: 'Assist@2026',
 } as const;
+
+/** Local test finance admin: checks instructors' identity and tax details (/admin/verifications). Local development only. */
+export const TEST_FINANCE = {
+  email: 'finance@qademy.test',
+  name: 'Test Finance',
+  password: 'Ledger@2026',
+} as const;

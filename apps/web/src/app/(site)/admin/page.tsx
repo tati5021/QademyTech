@@ -1,22 +1,23 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/lib/session';
-import { getReviewQueue } from '@/lib/studio';
+import { getReviewQueue, getVerifications } from '@/lib/studio';
 
 export const metadata = { title: 'Admin' };
 
 export default async function AdminPage() {
   const user = await getSessionUser();
   if (!user) redirect('/login?next=/admin');
-  if (!user.canReview && !user.canManageUsers) {
+  if (!user.canReview && !user.canManageUsers && !user.canVerifyInstructors) {
     return (
       <section className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
         <h1 className="font-display text-h1">Admin</h1>
-        <p className="mt-2 text-body-lg text-text-secondary">This area is for Qademy admins, content moderators and support.</p>
+        <p className="mt-2 text-body-lg text-text-secondary">This area is for Qademy admins, content moderators, finance and support.</p>
       </section>
     );
   }
   const waiting = user.canReview ? await getReviewQueue('IN_REVIEW') : null;
+  const verifications = user.canVerifyInstructors ? await getVerifications('IN_REVIEW') : null;
   return (
     <section className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
       <h1 className="font-display text-h1">Admin</h1>
@@ -39,6 +40,18 @@ export default async function AdminPage() {
           <Link href="/admin/users" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
             <span className="font-display text-h4">Users</span>
             <span className="mt-1 block text-body-sm text-text-secondary">Find accounts; edit their details and roles; suspend, reactivate or delete them, one at a time or several at once.</span>
+          </Link>
+        )}
+        {user.canVerifyInstructors && (
+          <Link href="/admin/verifications" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+            <span className="font-display text-h4">Instructor verification</span>
+            <span className="mt-1 block text-body-sm text-text-secondary">
+              {verifications === null
+                ? 'Check instructors’ identity and tax details before their first payout.'
+                : verifications.waiting
+                  ? `${verifications.waiting} instructor${verifications.waiting === 1 ? '' : 's'} waiting.`
+                  : 'Nothing waiting.'}
+            </span>
           </Link>
         )}
         {user.canViewAudit && (

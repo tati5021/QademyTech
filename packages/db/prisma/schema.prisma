@@ -104,6 +104,21 @@ enum PayoutMethod {
   UPI
 }
 
+/// FR-ADM-009: where an instructor's identity and tax details stand.
+enum VerificationStatus {
+  IN_REVIEW
+  VERIFIED
+  REJECTED
+}
+
+/// What the PAN check found: the PAN is registered to this name, to another name, not registered, or not checked.
+enum PanCheckResult {
+  MATCH
+  MISMATCH
+  NOT_FOUND
+  UNCHECKED
+}
+
 enum PayoutStatus {
   PENDING
   ON_HOLD
@@ -157,6 +172,7 @@ model User {
   passwordResetTokens PasswordResetToken[]
   passwordHistory     PasswordHistory[]
   instructorProfile   InstructorProfile?
+  verification        InstructorVerification?
   coursesTaught       Course[]             @relation("CourseInstructor")
   courseDrafts        CourseDraft[]        @relation("DraftAuthor")
   draftsReviewed      CourseDraft[]        @relation("DraftReviewer")
@@ -238,7 +254,8 @@ model PasswordHistory {
 model InstructorProfile {
   id               String    @id @default(cuid())
   userId           String    @unique
-  verifiedAt       DateTime? // FR-ADM-009
+  /// FR-ADM-009: when a finance or super admin verified the instructor's identity and tax details (InstructorVerification).
+  verifiedAt       DateTime?
   payoutAccountRef String? // token from the payment provider, never raw bank data
   /// FR-INS-001: how payouts are made, and what the site shows for them (masked; never the full account number).
   payoutMethod     PayoutMethod?
@@ -254,6 +271,40 @@ model InstructorProfile {
   createdAt        DateTime  @default(now())
   user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   payouts          Payout[]
+}
+
+/// FR-ADM-009: an instructor's identity and tax details, checked by a finance or super admin before their first payout.
+/// The PAN is kept encrypted (it is needed for TDS on payouts) and shown masked; panHash finds the same PAN on two
+/// accounts without decrypting it. The PAN card's image or PDF is kept only until the decision, then deleted.
+model InstructorVerification {
+  id               String             @id @default(cuid())
+  userId           String             @unique
+  status           VerificationStatus @default(IN_REVIEW)
+  /// The name as on the PAN card.
+  legalName        String
+  panEncrypted     String
+  /// Shown everywhere: ABCDE••••F.
+  panMasked        String
+  panHash          String
+  gstin            String?
+  /// The automatic PAN check, made when the details are given.
+  panCheck         PanCheckResult     @default(UNCHECKED)
+  /// The name the PAN register holds, when the check found the PAN.
+  panCheckName     String?
+  panCheckProvider String?
+  panCheckedAt     DateTime?
+  /// The PAN card under UPLOADS_DIR/verification (never served publicly); null once a decision is made.
+  documentFile     String?
+  documentType     String?
+  submittedAt      DateTime
+  decidedAt        DateTime?
+  decidedById      String?
+  /// Why it was sent back, or the reviewer's note when approving despite a name mismatch or an unchecked PAN.
+  decisionNote     String?
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, submittedAt])
+  @@index([panHash])
 }
 
 // ---------- Catalog (FR-DSC) ----------

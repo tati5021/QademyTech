@@ -36,3 +36,10 @@ export async function requireAuditor(sessions: SessionService, req: HttpRequest)
   if (!user.canViewAudit) throw new ForbiddenException({ code: 'NOT_AUDITOR', message: 'Only super admins can see the audit log.' });
   return user;
 }
+
+/** A signed-in finance admin or super admin, who verifies instructors' identity and tax details (FR-ADM-009), or 401/403. */
+export async function requireVerifier(sessions: SessionService, req: HttpRequest): Promise<SessionUser> {
+  const user = await requireSignedIn(sessions, req);
+  if (!user.canVerifyInstructors) throw new ForbiddenException({ code: 'NOT_VERIFIER', message: 'Only finance admins and super admins can verify instructors.' });
+  return user;
+}

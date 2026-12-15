@@ -80,9 +80,14 @@ export default async function InstructorPage({ searchParams }: { searchParams: P
         <div>
           <h1 className="font-display text-h1">My courses</h1>
           <p className="mt-2 text-body-lg text-text-secondary">Build a course, preview it in the player, and submit it for review when it is ready.</p>
-          <Link href="/instructor/payout" className="mt-2 inline-block text-body-sm text-primary hover:underline">
-            Payout details
-          </Link>
+          <span className="mt-2 flex flex-wrap gap-x-4 text-body-sm">
+            <Link href="/instructor/payout" className="text-primary hover:underline">
+              Payout details
+            </Link>
+            <Link href="/instructor/verification" className="text-primary hover:underline">
+              Identity and tax details
+            </Link>
+          </span>
         </div>
         <div className="md:w-[28rem]">
           <NewCourseForm />
@@ -99,6 +104,17 @@ export default async function InstructorPage({ searchParams }: { searchParams: P
           {status?.profile?.payoutLabel ? 'The Instructor Terms have changed.' : 'Accept the Instructor Terms and add your payout details, so Qademy can pay you.'}{' '}
           <Link href="/instructor/payout" className="font-semibold underline">
             {status?.profile?.payoutLabel ? 'Read and accept them' : 'Add payout details'}
+          </Link>
+        </div>
+      )}
+
+      {!payoutMissing && status?.profile && status.profile.verification !== 'VERIFIED' && status.profile.verification !== 'IN_REVIEW' && (
+        <div role="status" className="mt-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-body-sm text-amber-900">
+          {status.profile.verification === 'REJECTED'
+            ? 'Your identity and tax details were sent back.'
+            : 'Before your first payout, Qademy checks your identity and tax details.'}{' '}
+          <Link href="/instructor/verification" className="font-semibold underline">
+            {status.profile.verification === 'REJECTED' ? 'See why, and send them again' : 'Give your PAN details'}
           </Link>
         </div>
       )}

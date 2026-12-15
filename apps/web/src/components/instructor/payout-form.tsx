@@ -172,7 +172,18 @@ export function PayoutPanel({ status }: { status: InstructorStatus }) {
         </div>
         <div>
           <dt className="text-caption uppercase tracking-wide text-text-secondary">Identity and tax check</dt>
-          <dd className="mt-1">{p.verifiedAt ? 'Done' : 'Not done yet: Qademy checks them before your first payout.'}</dd>
+          <dd className="mt-1">
+            {p.verifiedAt
+              ? 'Done'
+              : p.verification === 'IN_REVIEW'
+                ? 'Not done yet: your details are waiting to be checked.'
+                : p.verification === 'REJECTED'
+                  ? 'Not done yet: your details were sent back.'
+                  : 'Not done yet: Qademy checks them before your first payout.'}{' '}
+            <Link href="/instructor/verification" className="text-primary underline">
+              {p.verifiedAt ? 'See them' : p.verification === 'IN_REVIEW' ? 'See them' : 'Give your PAN details'}
+            </Link>
+          </dd>
         </div>
       </dl>
       {termsNeeded && <p className="mt-4 text-body-sm text-danger-600">The Instructor Terms have changed. Accept the new version when you next change your payout details.</p>}

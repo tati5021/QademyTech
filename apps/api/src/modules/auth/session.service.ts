@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { prisma, type AdminRole, type UserRole } from '@qademy/db';
-import { canManageUsers, canReview, canViewAudit, canTeach, initialsOf, SESSION_COOKIE, type SessionUser } from '@qademy/shared';
+import { canManageUsers, canReview, canVerifyInstructors, canViewAudit, canTeach, initialsOf, SESSION_COOKIE, type SessionUser } from '@qademy/shared';
 
 const SESSION_DAYS = 30;
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -57,6 +57,7 @@ export const toSessionUser = (u: { id: string; name: string; email: string; avat
   canReview: canReview(u.roles, u.adminRole),
   canManageUsers: canManageUsers(u.roles, u.adminRole),
   canViewAudit: canViewAudit(u.roles, u.adminRole),
+  canVerifyInstructors: canVerifyInstructors(u.roles, u.adminRole),
 });
 
 /**

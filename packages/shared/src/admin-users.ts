@@ -93,7 +93,15 @@ export interface AdminUserDetail extends AdminUserRow {
   coursesTaught: { slug: string; title: string; status: string }[];
   drafts: number;
   /** Instructor Terms and payout details (FR-INS-001), masked; null when never given. */
-  teaching: null | { termsVersion: string | null; termsAcceptedAt: string; payoutLabel: string | null; payoutUpdatedAt: string | null; verifiedAt: string | null };
+  teaching: null | {
+    termsVersion: string | null;
+    termsAcceptedAt: string;
+    payoutLabel: string | null;
+    payoutUpdatedAt: string | null;
+    verifiedAt: string | null;
+    /** FR-ADM-009: the identity and tax details, the PAN masked; null before they are given. */
+    verification: null | { status: 'IN_REVIEW' | 'VERIFIED' | 'REJECTED'; pan: string; submittedAt: string };
+  };
   /** Why the account is suspended (from its history), while it is. */
   suspendReason: string | null;
   history: AdminUserEvent[];

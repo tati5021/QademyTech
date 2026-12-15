@@ -1,12 +1,14 @@
 import { Prisma, prisma } from '@qademy/db';
 import type { InvoiceSnapshot } from '@qademy/shared';
 import { refreshCourseRatings } from '../community/ratings';
-import { removeMedia } from '../media/media-store';
+import { removeMedia, uploadsDir } from '../media/media-store';
+import { rm } from 'node:fs/promises';
+import { join } from 'node:path';
 
 /**
  * Remove an account's personal data (FR-ACC-008, and FR-ADM-001 when an admin deletes it): sessions, linked sign-ins,
  * password history and reset links, learning (enrolments, page progress, quiz attempts, certificates, notes), wishlist,
- * notifications, reviews and answers, reports, and the instructor profile; course drafts that were never published
+ * notifications, reviews and answers, reports, the instructor profile, and identity and tax details (FR-ADM-009, with any PAN card waiting for review); course drafts that were never published
  * when `drafts` is set. The record stays as an anonymous "Deleted user" (deletedAt), because orders must be kept for
  * tax and the audit log keeps who did what. Invoices keep their amounts and numbers but lose the buyer's name and email.
  * The caller checks that the account may be deleted (no courses it teaches, not staff) before calling this.
@@ -20,6 +22,7 @@ export async function eraseAccount(
   const reviewed = await prisma.review.findMany({ where: { userId: id }, select: { courseId: true } });
   const orders = await prisma.order.count({ where: { userId: id } });
   const invoiced = await prisma.order.findMany({ where: { userId: id, invoice: { not: Prisma.AnyNull } }, select: { id: true, invoice: true } });
+  const verification = await prisma.instructorVerification.findUnique({ where: { userId: id }, select: { documentFile: true } });
   const now = new Date();
   await prisma.$transaction([
     prisma.session.deleteMany({ where: { userId: id } }),
@@ -38,6 +41,7 @@ export async function eraseAccount(
     prisma.review.deleteMany({ where: { userId: id } }),
     prisma.report.deleteMany({ where: { reporterId: id } }),
     prisma.instructorProfile.deleteMany({ where: { userId: id } }),
+    prisma.instructorVerification.deleteMany({ where: { userId: id } }),
     // Drafts of published versions stay as the record of what was published (and by whom).
     ...(audit.drafts ? [prisma.courseDraft.deleteMany({ where: { authorId: id, status: { not: 'APPROVED' } } })] : []),
     ...invoiced.map((o) =>
@@ -78,5 +82,7 @@ export async function eraseAccount(
   // The courses they reviewed no longer count their ratings (FR-COM-002, FR-DSC-004).
   await refreshCourseRatings(reviewed.map((r) => r.courseId));
   await removeMedia(user.avatarUrl).catch(() => undefined);
+  if (verification?.documentFile && /^[a-f0-9]{24}\.(jpg|png|pdf)$/.test(verification.documentFile))
+    await rm(join(uploadsDir(), 'verification', verification.documentFile), { force: true }).catch(() => undefined);
   return { ordersKept: orders, coursesLeft: enrolled.length };
 }

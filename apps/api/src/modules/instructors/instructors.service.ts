@@ -32,7 +32,7 @@ export class InstructorsService {
   constructor(private readonly notifications: NotificationsService) {}
 
   async status(me: SessionUser): Promise<InstructorStatus> {
-    const u = await prisma.user.findUniqueOrThrow({ where: { id: me.id }, select: { roles: true, emailVerifiedAt: true, instructorProfile: true } });
+    const u = await prisma.user.findUniqueOrThrow({ where: { id: me.id }, select: { roles: true, emailVerifiedAt: true, instructorProfile: true, verification: { select: { status: true } } } });
     const instructor = u.roles.includes('INSTRUCTOR');
     const emailVerified = Boolean(u.emailVerifiedAt);
     const p = u.instructorProfile;
@@ -50,6 +50,7 @@ export class InstructorsService {
         payoutHolder: p.payoutHolder,
         payoutUpdatedAt: iso(p.payoutUpdatedAt),
         verifiedAt: iso(p.verifiedAt),
+        verification: u.verification?.status ?? null,
       },
     };
   }

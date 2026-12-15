@@ -135,6 +135,8 @@ export interface InstructorStatus {
     payoutHolder: string | null;
     payoutUpdatedAt: string | null;
     verifiedAt: string | null;
+    /** FR-ADM-009: where the identity and tax details stand; null before they are given. */
+    verification: 'IN_REVIEW' | 'VERIFIED' | 'REJECTED' | null;
   };
 }
 

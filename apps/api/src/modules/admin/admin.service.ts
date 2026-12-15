@@ -144,6 +144,7 @@ export class AdminService {
         accounts: { select: { provider: true } },
         coursesTaught: { orderBy: { title: 'asc' }, select: { slug: true, title: true, status: true } },
         instructorProfile: { select: { termsVersion: true, termsAcceptedAt: true, payoutLabel: true, payoutUpdatedAt: true, verifiedAt: true } },
+        verification: { select: { status: true, panMasked: true, submittedAt: true } },
         _count: { select: { enrollments: true, orders: true, courseDrafts: { where: { status: { not: 'APPROVED' } } } } },
       },
     });
@@ -189,6 +190,8 @@ export class AdminService {
         payoutLabel: u.instructorProfile.payoutLabel,
         payoutUpdatedAt: iso(u.instructorProfile.payoutUpdatedAt),
         verifiedAt: iso(u.instructorProfile.verifiedAt),
+        // FR-ADM-009: where the identity and tax details stand, with the PAN masked.
+        verification: u.verification && { status: u.verification.status, pan: u.verification.panMasked, submittedAt: u.verification.submittedAt.toISOString() },
       },
       suspendReason: status === 'suspended' ? (history.find((h) => h.action === 'user.suspend')?.reason ?? null) : null,
       history,
