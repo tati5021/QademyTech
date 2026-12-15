@@ -386,3 +386,144 @@ tc('UI-50', async () => {
     await j.close();
   }
 });
+
+tc('UI-51', async () => {
+  // A diagram whose labels hold HTML and script, with click actions that go to javascript:. Mermaid draws it in strict
+  // mode: the labels' words show, and nothing in it runs, in the builder's preview or in the course player.
+  const draft = await newDraft(
+    [
+      'A diagram someone tampered with:',
+      '',
+      '```mermaid',
+      'flowchart LR',
+      '  A["<img src=x onerror=window.__hit=1> Start"] --> B["<script>window.__hit=2</script> End"]',
+      '  click A "javascript:window.__hit=3"',
+      '  click B href "javascript:window.__hit=4"',
+      '```',
+    ].join('\n'),
+  );
+  const j = await journey('UI-51', { session: s.teacher });
+  try {
+    const { page: p } = j;
+    const dialogs = [];
+    p.on('dialog', (d) => {
+      dialogs.push(d.message());
+      d.dismiss().catch(() => {});
+    });
+    /** Nothing from the diagram ran or is set to run: no script, no on… attribute, no javascript: link. */
+    const inert = async (frame, figure, where) => {
+      assert.equal(await figure.getAttribute('data-drawn'), 'yes', `${where}: drawn`);
+      assert.match(await figure.locator('svg').textContent(), /Start[\s\S]*End/, `${where}: the labels' words show`);
+      const found = await figure.evaluate((f) => ({
+        scripts: f.querySelectorAll('svg script').length,
+        handlers: [...f.querySelectorAll('svg *')].flatMap((el) => [...el.attributes].filter((a) => /^on/i.test(a.name)).map((a) => `${el.tagName} ${a.name}`)),
+        links: [...f.querySelectorAll('svg a')].map((a) => a.getAttribute('href') ?? a.getAttribute('xlink:href') ?? '').filter((h) => /^\s*javascript:/i.test(h)),
+      }));
+      assert.deepEqual(found, { scripts: 0, handlers: [], links: [] }, where);
+      // Clicking the boxes does nothing either.
+      for (const label of ['Start', 'End']) await figure.locator('svg').getByText(label).first().click({ force: true }).catch(() => {});
+      await p.waitForTimeout(500);
+      assert.equal(await frame.evaluate(() => window.__hit ?? null), null, `${where}: no code from the diagram ran`);
+      assert.deepEqual(dialogs, [], `${where}: no dialog`);
+    };
+
+    await j.go(`/instructor/courses/${draft.id}`);
+    const preview = p.locator('#curriculum-body .lesson-html figure.diagram-mermaid').first();
+    await preview.locator('svg').waitFor({ timeout: 30_000 });
+    await inert(p.mainFrame(), preview, 'builder preview');
+    await j.step('The builder’s preview draws the tampered diagram with its words, and nothing in it runs, even when clicked');
+
+    await j.go(`/instructor/courses/${draft.id}/preview`);
+    const figure = p.frameLocator('iframe[title$=": preview"]').locator('figure.diagram-mermaid').first();
+    await figure.locator('svg').waitFor({ timeout: 30_000 });
+    const frame = p.frames().find((f) => f.url().includes('/course-preview/'));
+    assert.ok(frame, 'the player frame');
+    await inert(frame, figure, 'course player');
+    await j.step('The course player draws it the same way: no script, no handlers, no javascript: links');
+  } catch (err) {
+    await j.step(`FAILED here: ${String(err.message ?? err).split('\n')[0].slice(0, 80)}`).catch(() => {});
+    throw err;
+  } finally {
+    await j.close();
+  }
+});
+
+tc('UI-52', async () => {
+  // Word and PDF files that can't be read, and Word files over 25 MB, are refused with the reason; the text stays.
+  const draft = await newDraft();
+  const j = await journey('UI-52', { session: s.teacher });
+  try {
+    const { page: p } = j;
+    await j.go(`/instructor/courses/${draft.id}`);
+    const text = p.locator('#curriculum-body textarea').first();
+    await text.waitFor();
+    const picker = p.locator('#curriculum-body input[data-markdown-file]').first();
+    const MB = 1024 * 1024;
+    const refused = async (name, mimeType, buffer, reason) => {
+      await picker.setInputFiles({ name, mimeType, buffer });
+      await p.getByRole('alert').filter({ hasText: `${name} wasn’t inserted. ${reason}` }).waitFor({ timeout: 30_000 });
+      assert.equal(await text.inputValue(), INTRO, `${name}: the text is unchanged`);
+    };
+    const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    await refused('broken.docx', DOCX, Buffer.from('PK\u0003\u0004 not really a Word file'), 'The Word file could not be read. Check it opens in Word, and save it again as .docx.');
+    await refused('broken.pdf', 'application/pdf', Buffer.from('%PDF-1.4\nnot really a PDF\n%%EOF\n'), 'The PDF could not be read. Check it opens in a PDF reader.');
+    await j.step('A damaged Word file and a damaged PDF are refused, saying how to fix them');
+
+    // 25 MB is read (and found damaged); one byte more is too large to read at all.
+    await refused('exactly-25mb.docx', DOCX, Buffer.alloc(25 * MB), 'The Word file could not be read.');
+    await refused('too-large.docx', DOCX, Buffer.alloc(25 * MB + 1), 'The file is too large: Word and PDF files of up to 25 MB can be inserted.');
+    await refused('too-large.pdf', 'application/pdf', Buffer.alloc(25 * MB + 1), 'The file is too large: Word and PDF files of up to 25 MB can be inserted.');
+    await j.step('A file of 25 MB is read; Word and PDF files of more than 25 MB are refused as too large');
+  } catch (err) {
+    await j.step(`FAILED here: ${String(err.message ?? err).split('\n')[0].slice(0, 80)}`).catch(() => {});
+    throw err;
+  } finally {
+    await j.close();
+  }
+});
+
+tc('UI-53', async () => {
+  // With a long page and the Course details open, each box scrolls inside itself, and the page stays where it is.
+  const lines = Array.from({ length: 200 }, (_, i) => `Line ${i + 1} of a long page.`).join('\n\n');
+  const draft = await newDraft(lines);
+  const j = await journey('UI-53', { session: s.teacher });
+  try {
+    const { page: p } = j;
+    await j.go(`/instructor/courses/${draft.id}`);
+    const text = p.locator('#curriculum-body textarea').first();
+    await text.waitFor();
+    await p.locator('#details-title').click();
+    const details = p.locator('#details-body');
+    await details.waitFor();
+
+    /** The box is no taller than the window, holds more than it shows, and a wheel over it scrolls only the box. */
+    const scrollsAlone = async (box, where, maxShare) => {
+      await box.scrollIntoViewIfNeeded();
+      const size = await box.evaluate((el) => ({ overflow: getComputedStyle(el).overflowY, client: el.clientHeight, scroll: el.scrollHeight, window: innerHeight }));
+      assert.equal(size.overflow, 'auto', `${where}: has its own scroll bar`);
+      assert.ok(size.scroll > size.client, `${where}: holds more than it shows (${size.scroll} > ${size.client})`);
+      assert.ok(size.client <= size.window * maxShare + 1, `${where}: at most ${maxShare * 100}% of the window (${size.client} of ${size.window})`);
+      const pageBefore = await p.evaluate(() => scrollY);
+      await box.hover();
+      await p.mouse.wheel(0, 300);
+      await p.waitForFunction((el) => el.scrollTop > 0, await box.elementHandle());
+      assert.equal(await p.evaluate(() => scrollY), pageBefore, `${where}: the page did not move`);
+      // Scrolled to its end, more wheel does not carry on to the page (overscroll-contain).
+      await box.evaluate((el) => (el.scrollTop = el.scrollHeight));
+      const atEnd = await p.evaluate(() => scrollY);
+      await box.hover();
+      await p.mouse.wheel(0, 300);
+      await p.waitForTimeout(400);
+      assert.equal(await p.evaluate(() => scrollY), atEnd, `${where}: at its end, the page still did not move`);
+    };
+    await scrollsAlone(details, 'Course details', 1);
+    await j.step('The Course details box scrolls inside itself; the page stays put, even at the box’s end');
+    await scrollsAlone(text, 'page text box', 0.6);
+    await j.step('The page text box (200 lines) is at most 60% of the window and scrolls inside itself');
+  } catch (err) {
+    await j.step(`FAILED here: ${String(err.message ?? err).split('\n')[0].slice(0, 80)}`).catch(() => {});
+    throw err;
+  } finally {
+    await j.close();
+  }
+});

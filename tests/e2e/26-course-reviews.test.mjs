@@ -436,6 +436,34 @@ tc('API-REV-03', async () => {
 
 // ------------------------------------------------------------------------------------------------ browser
 
+tc('API-REV-04', async () => {
+  // A review full of markup and script is kept as the learner wrote it and shown as text: on the course page, in the
+  // instructor's notification and in their email.
+  const HOSTILE = '<script>alert("x")</script> <img src=x onerror=alert(1)> <a href="javascript:alert(2)">see</a> **bold**';
+  await prisma.review.deleteMany({ where: { course: { slug: SLUG } } });
+  await prisma.notification.deleteMany({ where: { type: 'review.new', title: { contains: TITLE } } });
+  await clearMail();
+  const saved = await call('c', 'PUT', `${REVIEWS}/mine`, { rating: 2, body: HOSTILE });
+  assert.equal(saved.status, 200, JSON.stringify(saved.body));
+  const listed = await call(null, 'GET', REVIEWS);
+  assert.equal(listed.body.reviews[0].body, HOSTILE, 'stored and returned as written, as text');
+
+  // The course page shows it as text: its words are there, its tags are not.
+  const shown = await page(`/courses/${SLUG}`);
+  assert.equal(shown.status, 200);
+  assert.ok(shown.html.includes('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;') || shown.html.includes('&lt;script&gt;alert("x")&lt;/script&gt;'), 'the script shows as text');
+  assert.doesNotMatch(shown.html, /<script>alert\("x"\)|<img src=x|href="javascript:/, 'no tag from the review');
+
+  // The instructor's notification and email carry it as text too.
+  const note = await prisma.notification.findFirst({ where: { type: 'review.new', title: { contains: TITLE } } });
+  assert.ok(note?.body?.includes(HOSTILE), 'the notification has the review as text');
+  const [mail] = await waitForMail(TEST_INSTRUCTOR.email, { subject: TITLE });
+  assert.ok(mail.text.includes(HOSTILE), 'the plain-text email has it as written');
+  assert.match(mail.html, /&lt;script&gt;alert\(&quot;x&quot;\)&lt;\/script&gt;|&lt;script&gt;alert\(&#34;x&#34;\)&lt;\/script&gt;/, 'the HTML email escapes it');
+  assert.doesNotMatch(mail.html, /<script>alert|<img src=x|href="javascript:/, 'no tag from the review in the HTML email');
+  await prisma.review.deleteMany({ where: { course: { slug: SLUG } } });
+});
+
 tc('UI-45', async () => {
   await prisma.review.deleteMany({ where: { course: { slug: SLUG } } });
   await call('b', 'PUT', `${REVIEWS}/mine`, { rating: 4, body: 'Short and useful.' });

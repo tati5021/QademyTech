@@ -12,7 +12,7 @@ import { join, resolve } from 'node:path';
 import { after, before } from 'node:test';
 import { TEST_INSTRUCTOR, TEST_MODERATOR } from '@qademy/db/dist/test-fixtures.js';
 import { tc } from '../scripts/tc.mjs';
-import { api, assertStackUp, cleanUp, createAccount, login, page, prisma, reseed } from './helpers.mjs';
+import { api, assertStackUp, cleanUp, createAccount, inbox, login, MAILPIT, page, prisma, reseed, waitForMail } from './helpers.mjs';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
 const PREVIEWS_DIR = process.env.COURSE_PREVIEWS_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'previews'));
@@ -236,6 +236,36 @@ tc('API-ADM-04', async () => {
   assert.equal((await call('mod', 'POST', `/admin/courses/${KEPT}/unpublish`, { reason: 'Too short' })).status, 400, 'a reason too short');
   assert.equal((await prisma.course.findUnique({ where: { slug: KEPT } })).status, 'PUBLISHED', 'still published');
   assert.equal((await call('mod', 'POST', `/admin/courses/${KEPT}/unpublish`, { reason: REASON })).status, 200);
+});
+
+tc('API-NPF-04', async () => {
+  // The instructor is emailed, as well as notified on Qademy, when their course is published and when it is
+  // unpublished; each email says why it came and can be stopped in one click (FR-NOT-002, FR-NOT-007).
+  const MAIL = 'tb-cs-mail';
+  const TITLE = 'TB CS Mail';
+  const mails = async () => (await inbox(TEST_INSTRUCTOR.email)).filter((m) => m.Subject.includes(TITLE));
+  const old = (await mails()).map((m) => m.ID);
+  if (old.length) await fetch(`${MAILPIT}/api/v1/messages`, { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ IDs: old }) });
+  await prisma.user.update({ where: { email: TEST_INSTRUCTOR.email }, data: { notificationPrefs: {} } }); // the defaults
+
+  await publish(MAIL, TITLE);
+  const [published] = await waitForMail(TEST_INSTRUCTOR.email, { subject: `“${TITLE}” is published` });
+  assert.match(published.text, /Learners can find it in the catalog now\./);
+  assert.match(published.text, new RegExp(`Open it on Qademy: \\S+/courses/${MAIL}`), 'links to the course page');
+  assert.match(published.text, /Stop getting "Your courses" emails: \S+\/unsubscribe\?token=/, 'with an unsubscribe link');
+  const headers = await (await fetch(`${MAILPIT}/api/v1/message/${published.id}/headers`)).json();
+  assert.match(String(headers['List-Unsubscribe']), /\/unsubscribe\/one-click\?token=/);
+  assert.equal(String(headers['List-Unsubscribe-Post']), 'List-Unsubscribe=One-Click');
+  assert.ok(await prisma.notification.findFirst({ where: { type: 'course.approved', title: `“${TITLE}” is published`, user: { email: TEST_INSTRUCTOR.email } } }), 'and notified on Qademy');
+
+  assert.equal((await call('mod', 'POST', `/admin/courses/${MAIL}/unpublish`, { reason: REASON })).status, 200);
+  const [unpublished] = await waitForMail(TEST_INSTRUCTOR.email, { subject: `“${TITLE}” was unpublished and sent back to you` });
+  assert.ok(unpublished.text.includes(REASON), 'with the reason');
+  assert.match(unpublished.text, /Check the course, make any changes, and submit it for review\./);
+  const draft = await openDraft(MAIL);
+  draftIds.push(draft.id);
+  assert.match(unpublished.text, new RegExp(`Open it on Qademy: \\S+/instructor/courses/${draft.id}`), 'links to the course in the builder');
+  assert.equal((await mails()).length, 2, 'one email each, nothing more');
 });
 
 // ------------------------------------------------------------------------------------------------ web pages

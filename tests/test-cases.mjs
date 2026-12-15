@@ -1348,6 +1348,12 @@ export const testCases = [
     expected: 'The title is #, the heading ##; the paragraph is one line with "system" whole; the bullets are "- " and the numbers "1. " and "2. "; the header and page numbers are gone. Runs on one line join with a space only at a gap, a two-line heading stays one heading, and pages with no text give nothing.',
   },
   {
+    id: 'UT-MDI-04', title: 'Harmful content in an inserted Markdown or Word file shows as text: no script, no code in an image, no javascript: or data: link, and a diagram can\'t break out of its figure', requirements: ['FR-INS-004'],
+    level: 'Unit', type: 'Security',
+    steps: 'Tidy and render a Markdown file holding a <script>, an <img onerror>, javascript: and data: links, a javascript: image, an <a href="javascript:…"> and a Mermaid diagram whose label has </div><script>; clean the page as the API stores it. Convert the Word file of UT-MDI-02 with its link going to javascript:alert(5).',
+    expected: 'A note says the HTML tags (<a>, <img>, <script>) show as plain text. The page has no script, no image, no on… attribute and no link except to https://: the script shows as text, the bad links keep only their words, and the diagram\'s code stays text inside one whole figure. From the Word file, "IBM Think" comes through as words with no link.',
+  },
+  {
     id: 'UT-SRC-01', title: 'The search index keeps each course\'s title, subtitle, category path, outcomes, syllabus (each line once), description and instructor, title first; the database search needs every word somewhere', requirements: ['FR-DSC-002'],
     level: 'Unit', type: 'Positive',
     steps: 'Build the search document for a course with repeated and empty syllabus lines, and for one with no category. Build the database search for "  csv   Files " and for fifteen words. Prepare the queries zzzz-no-match, object-oriented pyhton, c++ - files and a quoted one for Meilisearch.',
@@ -1651,6 +1657,12 @@ export const testCases = [
     expected: 'Opening the link changes nothing and shows "Your courses" for i•••@qademy.test. The one-click POST (200) turns off only course emails: the next one is on Qademy, not emailed. Undo turns them back on; the offers and news link turns off the sign-up opt-in. Every bad link gets 404 BAD_UNSUBSCRIBE_LINK.',
   },
   {
+    id: 'API-NPF-04', title: 'The instructor is emailed and notified when their course is published and when it is unpublished, each email with the reason, a link and a one-click unsubscribe', requirements: ['FR-NOT-002', 'FR-NOT-007'],
+    level: 'API', type: 'Positive',
+    steps: 'With the instructor\'s notification choices at their defaults, the moderator approves a new course (TB CS Mail), then unpublishes it with a reason. Read the instructor\'s emails, their headers and notifications.',
+    expected: '"“TB CS Mail” is published" arrives by email and on Qademy, saying learners can find it in the catalog, linking to the course page, with an unsubscribe link and the List-Unsubscribe and List-Unsubscribe-Post: List-Unsubscribe=One-Click headers. "“TB CS Mail” was unpublished and sent back to you" arrives with the reason, what to do next and a link to the course in the course builder. One email each, nothing more.',
+  },
+  {
     id: 'UI-44', title: 'A person chooses their notifications on the Account page, and unsubscribes from an email\'s link in one click, with undo', requirements: ['FR-NOT-007'],
     level: 'Browser', type: 'Positive',
     steps: 'In Chrome, as the instructor, open Account › Notifications; untick "Your courses" by email, reload, tick it again. Send a course back, then, logged out, open the unsubscribe link from its email; click Undo. Open a broken unsubscribe link.',
@@ -1675,6 +1687,12 @@ export const testCases = [
     expected: 'The instructor gets a notification "“TB RV Course” has a new 4-star review" with the stars, the reviewer\'s name and the text, linking to the course\'s reviews, and an email with the same, why it was sent, an unsubscribe link and one-click headers. A change tells nobody; the 1-star rating says "with no written review". With review emails off, the review is only on Qademy, and course emails stay on.',
   },
   {
+    id: 'API-REV-04', title: 'A review full of markup and script is kept as written and shown only as text: on the course page, in the notification and in the instructor\'s email', requirements: ['FR-COM-002', 'FR-NOT-002'],
+    level: 'API', type: 'Security',
+    steps: 'An enrolled learner reviews the course with 2 stars and the text <script>alert("x")</script> <img src=x onerror=alert(1)> <a href="javascript:alert(2)">see</a> **bold**. Read the reviews, the course page\'s HTML, the instructor\'s notification and their email (text and HTML).',
+    expected: 'The review is stored and returned exactly as written. The course page shows the script as text and has no script, image or javascript: link from it. The notification and the plain-text email carry it as written; the HTML email escapes it and has no tag from it.',
+  },
+  {
     id: 'UI-45', title: 'An enrolled learner rates and reviews a course on its page, changes the review and deletes it', requirements: ['FR-COM-002', 'FR-DSC-004'],
     level: 'Browser', type: 'Positive',
     steps: 'In Chrome, as an enrolled learner, open the course page\'s reviews (one review there already). Post without stars; choose 5 stars, write a review and post it. Edit it to 3 stars and save. Delete it and confirm.',
@@ -1697,6 +1715,12 @@ export const testCases = [
     level: 'API', type: 'Positive',
     steps: 'Run the database search the API falls back to for a description word in capitals, a syllabus page title, Python, pyhton, and a description word with a word that matches nothing. Build the search document of Python File Processing.',
     expected: 'The description word finds only its course and the page title finds its course; Python finds at least the Python courses; pyhton and the two words find nothing. The document has the course\'s id, its category path, syllabus lines (none repeated), description and instructor.',
+  },
+  {
+    id: 'API-SRC-04', title: 'Searches are plain text: pattern characters, quotes, injection attempts and markup never break or widen the search; over 100 characters is refused', requirements: ['FR-DSC-002'],
+    level: 'API', type: 'Security',
+    steps: 'Search for \\, %, _, python\\, C\\, 50%, python\' OR \'1\'=\'1, python" OR title = "x, \'; DROP TABLE "Course"; --, <script>alert(1)</script>, {"$ne":null}, 🐍 python and ../../etc/passwd. Search for C. Run the database search (used without Meilisearch) for python%, %, _ and \\. Search with 100 and 101 characters.',
+    expected: 'Every search answers 200 with published courses only. %, _ and \\ are not wildcards: not the C category, and with Meilisearch every course, as punctuation alone is no search; C still means the C category. The quoted condition finds nothing, OR does not widen the search, and no course is lost. The database search finds nothing for python% and, for %, _ and \\, only courses whose text has that character. 100 characters are searched; 101 get 400.',
   },
   {
     id: 'UI-46', title: 'A visitor searches from the header with a typo and still finds the courses', requirements: ['FR-DSC-002'],
@@ -1739,6 +1763,24 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'In Chrome, as the test instructor, open a draft whose page says "Intro paragraph.". With Insert file choose the Word file of UT-MDI-02, then (after Undo) the PDF of UT-MDI-03. Then choose notes.doc, and a PDF whose page has no text.',
     expected: 'The Word file goes in as the Markdown of UT-MDI-02 after the paragraph, the message says "from Word" with notes to check the result and that 1 picture was left out, and the preview shows its table. The PDF goes in as the Markdown of UT-MDI-03, with a note that its structure was guessed. The .doc is refused, saying to save it as .docx; the PDF with no text is refused as probably a scan. The text is unchanged by both.',
+  },
+  {
+    id: 'UI-51', title: 'A tampered Mermaid diagram (HTML and script in its labels, javascript: click actions) is drawn with its words, and nothing in it runs, in the builder and the player', requirements: ['FR-INS-004'],
+    level: 'Browser', type: 'Security',
+    steps: 'In Chrome, as the test instructor, open a draft whose page has a Mermaid diagram with the labels <img src=x onerror=…> Start and <script>…</script> End, and click actions to javascript: addresses. Look at the drawn diagram in the builder\'s preview and click both boxes; then open Preview and do the same in the course player.',
+    expected: 'In both places the diagram is drawn and shows Start and End; its picture has no script, no on… attribute and no javascript: link; clicking the boxes runs nothing and opens no dialog.',
+  },
+  {
+    id: 'UI-52', title: 'Insert file refuses a damaged Word file, a damaged PDF and Word or PDF files over 25 MB, saying why; a 25 MB file is read', requirements: ['FR-INS-004'],
+    level: 'Browser', type: 'Negative',
+    steps: 'In Chrome, as the test instructor, open a draft whose page says "Intro paragraph.". With Insert file choose broken.docx and broken.pdf (not real files of their kind), exactly-25mb.docx (25 MB) and too-large.docx and too-large.pdf (25 MB and 1 byte).',
+    expected: 'broken.docx: "The Word file could not be read. Check it opens in Word, and save it again as .docx."; broken.pdf: "The PDF could not be read. Check it opens in a PDF reader."; the 25 MB file is read and found damaged; the two larger files: "The file is too large: Word and PDF files of up to 25 MB can be inserted." The text is unchanged after each.',
+  },
+  {
+    id: 'UI-53', title: 'The Course details box and the page text box each scroll inside themselves: no taller than the window, and the page does not move', requirements: ['FR-INS-004', 'FR-INS-005'],
+    level: 'Browser', type: 'Boundary',
+    steps: 'In Chrome, as the test instructor, open a draft whose page has 200 lines, and open Course details. Over each box, turn the mouse wheel; scroll each box to its end and turn the wheel again.',
+    expected: 'Each box has its own scroll bar and holds more than it shows: Course details at most the window\'s height, the text box at most 60% of it. The wheel scrolls the box, not the page, even when the box is at its end.',
   },
 ];
 

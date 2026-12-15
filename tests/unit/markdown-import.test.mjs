@@ -143,3 +143,58 @@ tc('UT-MDI-03', async () => {
   // No text at all (a scanned PDF): nothing.
   assert.equal(pdfTextToMarkdown([[], []]), '');
 });
+
+tc('UT-MDI-04', async () => {
+  const { prepareMarkdownFile, renderLessonMarkdown, addLessonRules, TURNDOWN_OPTIONS, WORD_STYLE_MAP } = await import('@qademy/shared');
+  const { sanitizeLessonHtml } = await import('../../apps/api/dist/modules/courses/course-import.js');
+  const { default: mammoth } = await import('mammoth');
+  const { default: TurndownService } = await import('turndown');
+  const { makeDocx } = await import('../fixtures/documents.mjs');
+  /** What the page shows: the lesson HTML as the builder renders it and the API stores it. */
+  const shown = (markdown) => sanitizeLessonHtml(renderLessonMarkdown(markdown));
+  /** The page's real tags (escaped text is not a tag): no script or image, no on… attribute, links only to https://. */
+  const inert = (html, what) => {
+    for (const [tag, name, attrs] of html.matchAll(/<([a-z][\w-]*)\b([^>]*)>/gi)) {
+      assert.ok(!['script', 'img', 'iframe', 'object', 'embed'].includes(name.toLowerCase()), `${what}: ${tag}`);
+      assert.doesNotMatch(attrs, /\son\w+\s*=/i, `${what}: ${tag}`);
+      for (const [, href] of attrs.matchAll(/\b(?:href|src)="([^"]*)"/gi)) assert.match(href, /^https:\/\//, `${what}: ${tag}`);
+    }
+  };
+
+  // A Markdown file with script, an image that runs code, javascript: and data: links, and HTML in a diagram.
+  const file = [
+    '# Notes',
+    '',
+    '<script>alert(1)</script>',
+    '',
+    '<img src=x onerror=alert(1)>',
+    '',
+    '[click](javascript:alert(1)) and [data](data:text/html;base64,PHNjcmlwdD4=) and [ok](https://example.com)',
+    '',
+    '![p](javascript:alert(2))',
+    '',
+    '<a href="javascript:alert(3)">a</a>',
+    '',
+    '```mermaid',
+    'flowchart LR',
+    '  A["</div><script>alert(4)</script>"] --> B',
+    '```',
+    '',
+  ].join('\n');
+  const prepared = prepareMarkdownFile(file);
+  assert.ok(prepared.notes.includes('HTML tags (<a>, <img>, <script>) show as plain text on the page. Use the toolbar’s formatting instead.'), prepared.notes.join(' | '));
+  const html = shown(prepared.text);
+  inert(html, 'Markdown file');
+  assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/, 'the script shows as text');
+  assert.match(html, /<p>click and data and <a href="https:\/\/example\.com"[^>]*>ok<\/a><\/p>/, 'the bad links keep only their words');
+  // The diagram's code stays text inside its figure: the </div> can't close it early.
+  const figure = /<figure class="diagram diagram-mermaid"[^>]*><div class="diagram-src">([\s\S]*?)<\/div><\/figure>/.exec(html);
+  assert.ok(figure, 'one whole diagram figure');
+  assert.match(figure[1], /&lt;\/div&gt;&lt;script&gt;alert\(4\)&lt;\/script&gt;/);
+
+  // A Word file whose link goes to javascript: the link's words come through, not the link.
+  const { value } = await mammoth.convertToHtml({ buffer: await makeDocx({ link: 'javascript:alert(5)' }) }, { styleMap: WORD_STYLE_MAP });
+  const word = shown(prepareMarkdownFile(addLessonRules(new TurndownService(TURNDOWN_OPTIONS)).turndown(value)).text);
+  inert(word, 'Word file');
+  assert.match(word, /<p>IBM Think<\/p>/);
+});

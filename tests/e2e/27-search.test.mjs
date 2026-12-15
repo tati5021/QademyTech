@@ -198,6 +198,42 @@ tc('API-SRC-03', async () => {
   assert.equal(new Set(doc.syllabus).size, doc.syllabus.length, 'no repeated syllabus lines');
 });
 
+tc('API-SRC-04', async () => {
+  // Searches are plain text: pattern characters, quotes, injection attempts and markup never break the search or
+  // widen it, and a search longer than 100 characters is refused.
+  const all = published.map((c) => c.slug).sort();
+  const cCourses = published.filter((c) => c.category?.slug === 'c').map((c) => c.slug).sort();
+  for (const q of ['\\', '%', '_', 'python\\', 'C\\', '50%', "python' OR '1'='1", 'python" OR title = "x', "'; DROP TABLE \"Course\"; --", '<script>alert(1)</script>', '{"$ne":null}', '🐍 python', '../../etc/passwd']) {
+    const found = await slugs(q); // 200, or the helper fails
+    assert.ok(found.every((s) => all.includes(s)), `${q}: only published courses`);
+  }
+  // A pattern character is not a wildcard: "%" is not every course of the first category, nor "_" the one-letter "C".
+  for (const q of ['%', '_', '\\']) {
+    const found = (await slugs(q)).sort();
+    assert.notDeepEqual(found, cCourses, `${q} is not the C category`);
+    if (meiliUp) assert.deepEqual(found, all, `${q}: punctuation alone, like an empty search, lists every course`);
+  }
+  assert.deepEqual((await slugs('C')).sort(), cCourses, 'a category name still means that category');
+  assert.deepEqual(await slugs('python" OR title = "x'), [], 'a quoted condition is words to find, not a condition');
+  assert.ok((await slugs("python' OR '1'='1")).length < all.length, 'OR does not widen the search');
+  assert.equal(await prisma.course.count({ where: { status: 'PUBLISHED' } }), all.length, 'nothing was dropped');
+
+  // The database search, used without Meilisearch, also takes \ % and _ as themselves.
+  const { databaseSearchWhere } = await import('../../apps/api/dist/modules/catalog/course-search.js');
+  const find = async (q) =>
+    (await prisma.course.findMany({ where: { status: 'PUBLISHED', ...databaseSearchWhere(q) }, select: { slug: true } })).map((c) => c.slug);
+  const text = (c) => [c.title, c.subtitle, c.description, c.category?.slug, ...c.sections.flatMap((s) => [s.title, ...s.lectures.map((l) => l.title)])].join(' ');
+  assert.deepEqual(await find('python%'), [], '"python%" is not "python…"');
+  for (const ch of ['%', '_', '\\']) {
+    const expected = published.filter((c) => text(c).includes(ch)).map((c) => c.slug).sort();
+    assert.deepEqual((await find(ch)).sort(), expected, `${ch} finds only courses that contain it`);
+  }
+
+  // At most 100 characters.
+  assert.equal((await api('GET', `/catalog/courses?q=${'a'.repeat(100)}`)).status, 200, '100 characters');
+  assert.equal((await api('GET', `/catalog/courses?q=${'a'.repeat(101)}`)).status, 400, '101 characters');
+});
+
 // ------------------------------------------------------------------------------------------------ browser
 
 tc(
