@@ -23,6 +23,8 @@ export const suites = {
   'UT-UPL': 'Uploaded videos: addresses, qualities and the ffmpeg command (unit)',
   'UT-NOT': 'Notification choices: stored choices, defaults and topics (unit)',
   'UT-FLT': 'Catalog filters: price, rating and duration choices at their edges (unit)',
+  'UT-DGM': 'Diagrams written as code: how a Mermaid block is rendered for the player (unit)',
+  'UT-MDI': 'Inserting a file into a builder page: Markdown tidied, Word and PDF converted (unit)',
   'UT-SRC': 'Course search: the search index document and the database search (unit)',
   'UT-REV': 'Course reviews: the rating and text rules, and reviewers\' names (unit)',
   'UT-ADM': 'Who manages accounts, and the reason rule (unit)',
@@ -1322,6 +1324,30 @@ export const testCases = [
     expected: 'Free is exactly ₹0. 4.49 is not 4.5 & up but is 4.0 & up; an unrated course matches no rating. Each study time falls in exactly one duration (0–1 up to 59 minutes, 1–3 from 60, 6–17 from 360, 17+ from 1,020) and none matches nothing. The sorts are recommended, relevance, rating, newest, price-low, price-high and title. Lower-case codes (with an upper-case region) are accepted, the rest refused.',
   },
   {
+    id: 'UT-DGM-01', title: 'A Mermaid code block becomes a diagram figure, its code escaped, that the lesson HTML sanitizer keeps', requirements: ['FR-INS-004'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Render ```mermaid and ~~~Mermaid blocks whose code has <b>, & and quotes; one between paragraphs and one in a tip box; a Python and a PlantUML block; a whole page. Pass the figure through the lesson HTML sanitizer.',
+    expected: 'Each Mermaid block is <figure class="diagram diagram-mermaid" aria-label="Diagram"> with the code, escaped, in <div class="diagram-src"> and no <pre> (the player puts every <pre> in a code box). It sits between the paragraphs and inside the tip box. Python and PlantUML stay code blocks. The published page has the figure, and the sanitizer leaves it exactly as it is.',
+  },
+  {
+    id: 'UT-MDI-01', title: 'A Markdown file is tidied for a lesson page, with notes on what the player can\'t show', requirements: ['FR-INS-004'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Tidy a file with a byte-order mark, Windows line endings, front matter and extra blank lines; one with a --- rule; one with <sup>, <sub> and <u> in text and in code; one with Mermaid, PlantUML and Graphviz (dot) diagrams, a Python block, local and https:// images, <details> and `<div>`. Check the file names offered and the size limit.',
+    expected: 'The mark, line endings, front matter and extra blank lines go; a rule further down stays. <sup>2</sup>, <sub>2</sub> and <u>key</u> become ^2^, ~2~ and ++key++ (not in code) and render as before. Three notes: 2 diagrams (PlantUML and Graphviz; Mermaid is drawn, so it isn\'t noted) shown as code, 2 images with a file path, and the HTML tags <details> and <summary> (not <b> in code or <div> in `code`). .md, .markdown and .txt are offered, in any case, and nothing else; files up to 400,000 bytes are read.',
+  },
+  {
+    id: 'UT-MDI-02', title: 'A Word file is converted to lesson Markdown, keeping its headings, formatting, links, lists and tables, without its pictures', requirements: ['FR-INS-004'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Check which file names Insert file takes and its accept list. Convert a Word file made in the test (Heading 1; bold, italic, superscript, underline and strikethrough; a link; a bulleted and a numbered list; a 2×2 table with a | in a cell; a picture; Heading 2) with mammoth and Turndown, as the builder does.',
+    expected: '.md, .markdown, .txt, .docx and .pdf are taken in any case; .doc, .rtf and others are not. The Markdown is # and ## headings, **bold**, _italic_, ^2^, ++key++, ~~old~~, the link, "- " and "1. " lists, and a table with its first row as the heading row and the | escaped. The picture is counted and left out, and nothing raises a note.',
+  },
+  {
+    id: 'UT-MDI-03', title: 'A PDF\'s text is rebuilt as lesson Markdown from its layout: headings, paragraphs and lists guessed, page furniture left out', requirements: ['FR-INS-004'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Read a three-page PDF made in the test with pdf.js (a running header and page numbers on every page; a 24-point title, a two-line paragraph with a hyphen-broken word, a 16-point heading, two bulleted and two numbered lines, then a paragraph on each other page) and rebuild it. Also rebuild runs of text placed by hand, and pages with no text.',
+    expected: 'The title is #, the heading ##; the paragraph is one line with "system" whole; the bullets are "- " and the numbers "1. " and "2. "; the header and page numbers are gone. Runs on one line join with a space only at a gap, a two-line heading stays one heading, and pages with no text give nothing.',
+  },
+  {
     id: 'UT-SRC-01', title: 'The search index keeps each course\'s title, subtitle, category path, outcomes, syllabus (each line once), description and instructor, title first; the database search needs every word somewhere', requirements: ['FR-DSC-002'],
     level: 'Unit', type: 'Positive',
     steps: 'Build the search document for a course with repeated and empty syllabus lines, and for one with no category. Build the database search for "  csv   Files " and for fifteen words. Prepare the queries zzzz-no-match, object-oriented pyhton, c++ - files and a quoted one for Meilisearch.',
@@ -1695,6 +1721,24 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'In Chrome, open the catalog; choose 4.5 & up; then Any rating and 6–17 hours; sort by Price: low to high. Look at the Free price choice; click Clear filters.',
     expected: 'The filter panel has Rating, Duration, Level, Price and Language, each choice with its count. 4.5 & up shows one course. 6–17 hours shows only courses of that length, cheapest first. Free, with no courses of that length, is shown but is not a link. Clear filters shows every course, still sorted by price.',
+  },
+  {
+    id: 'UI-48', title: 'An instructor inserts a Markdown file into a page, with the Insert file button or by dropping it on the text box', requirements: ['FR-INS-004'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In Chrome, as the test instructor, open a draft whose page says "Intro paragraph.". Put the cursor at the end and choose hierarchical-agents.md (front matter, Windows line endings, a <sup>, a table, a Mermaid diagram, a local image and <details>) with Insert file; wait for the save; click Undo. Choose tiers.png, then a .md file of 100,000 characters. Put the cursor at the start and drop dropped.md on the text box; close the message.',
+    expected: 'The file goes in after the paragraph and a blank line, tidied (no front matter, ^1^ for the <sup>), and the preview shows its heading, superscript and table, and draws the Mermaid diagram as a picture (its code hidden). A message says it was inserted, with two notes: the image has a file path, and <details> and <summary> show as text. The page is saved with it. Undo takes it all out. The .png is refused as not a Markdown, text, Word or PDF file, and the large file because the page would have over 1,00,000 characters, its limit; the text is unchanged. The dropped file goes in before the paragraph. The message closes.',
+  },
+  {
+    id: 'UI-49', title: 'The course player draws a Mermaid diagram as a picture, shows one with a mistake as code with a note, and redraws in a dark theme', requirements: ['FR-INS-004'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In Chrome, as the test instructor, preview a draft whose page has a Mermaid flowchart (User input, Planner, Workers) and a Mermaid block with a mistake. Then switch the player to the Midnight theme.',
+    expected: 'The player draws the flowchart as a picture with the three labelled boxes, its code hidden and not in a code box. The broken block shows its code exactly as written, with "This diagram has a mistake (Parse error on line 2), so it is shown as code." In the Midnight theme the diagram is drawn again.',
+  },
+  {
+    id: 'UI-50', title: 'An instructor inserts a Word file and a PDF into a page; an old .doc file and a PDF with no text are refused', requirements: ['FR-INS-004'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In Chrome, as the test instructor, open a draft whose page says "Intro paragraph.". With Insert file choose the Word file of UT-MDI-02, then (after Undo) the PDF of UT-MDI-03. Then choose notes.doc, and a PDF whose page has no text.',
+    expected: 'The Word file goes in as the Markdown of UT-MDI-02 after the paragraph, the message says "from Word" with notes to check the result and that 1 picture was left out, and the preview shows its table. The PDF goes in as the Markdown of UT-MDI-03, with a note that its structure was guessed. The .doc is refused, saying to save it as .docx; the PDF with no text is refused as probably a scan. The text is unchanged by both.',
   },
 ];
 
