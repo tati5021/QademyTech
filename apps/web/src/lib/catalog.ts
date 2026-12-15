@@ -1,5 +1,5 @@
 /** Server-side reads of the public catalog API (FR-DSC-001, FR-DSC-004). */
-import type { CategoryNode, CourseDetail, CourseSummary } from '@qademy/shared';
+import type { CategoryNode, CourseDetail, CourseList } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -28,11 +28,18 @@ export interface CourseFilters {
   /** A topic link from the footer: whole-word search; nothing found means the topic is coming soon. */
   topic?: string;
   sort?: string;
+  /** FR-DSC-003: free or paid, the lowest rating, study time in hours, and the course language. */
+  price?: string;
+  rating?: string;
+  duration?: string;
+  language?: string;
 }
+
+const NO_FACETS: CourseList['facets'] = { level: [], price: [], rating: [], duration: [], language: [] };
 
 export async function getCourses(filters: CourseFilters) {
   const params = new URLSearchParams(Object.entries(filters).filter((e): e is [string, string] => !!e[1]));
-  return (await get<{ total: number; courses: CourseSummary[] }>(`/catalog/courses?${params}`)) ?? { total: 0, courses: [] };
+  return (await get<CourseList>(`/catalog/courses?${params}`)) ?? { total: 0, courses: [], facets: NO_FACETS };
 }
 
 export const getCourse = (slug: string) => get<CourseDetail>(`/catalog/courses/${encodeURIComponent(slug)}`);
@@ -73,5 +80,14 @@ export async function getCertificate(code: string): Promise<import('@qademy/shar
     return (await res.json()) as import('@qademy/shared').CertificateView;
   } catch {
     return null;
+  }
+}
+
+/** A course language's name in English, such as "English" for "en". */
+export function languageName(code: string): string {
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? code;
+  } catch {
+    return code;
   }
 }

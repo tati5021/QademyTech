@@ -37,6 +37,8 @@ export interface CourseSummary {
   category: { slug: string; name: string } | null;
   stats: CourseStats | null;
   updatedAt: string | null;
+  /** The language the course is taught in, as an ISO 639-1 code such as "en". */
+  language: string;
 }
 
 export interface LectureOutline {
@@ -61,7 +63,12 @@ export interface CourseDetail extends CourseSummary {
   description: string | null;
   outcomes: string[];
   requirements: string[];
-  instructorProfile: { name: string; headline: string | null; bio: string | null; avatarUrl: string | null };
+  instructorProfile: {
+    name: string;
+    headline: string | null;
+    bio: string | null;
+    avatarUrl: string | null;
+  };
   /** Breadcrumb from the top category down. */
   categoryPath: { slug: string; name: string }[];
   sections: SectionOutline[];
@@ -77,6 +84,79 @@ export const COURSE_LEVEL_LABEL: Record<CourseLevel, string> = {
   ALL_LEVELS: 'All levels',
 };
 
-/** Sort orders for the catalog list. */
-export const CATALOG_SORTS = ['recommended', 'newest', 'title'] as const;
+/**
+ * Sort orders for the catalog list (FR-DSC-003). "recommended" is the catalog's own order, and a search's best matches
+ * first; "relevance" is the same, the name a search results page uses.
+ */
+export const CATALOG_SORTS = [
+  'recommended',
+  'relevance',
+  'rating',
+  'newest',
+  'price-low',
+  'price-high',
+  'title',
+] as const;
 export type CatalogSort = (typeof CATALOG_SORTS)[number];
+
+// ------------------------------------------------------------------------------------------------ filters (FR-DSC-003)
+
+export const PRICE_FILTERS = [
+  { value: 'free', label: 'Free' },
+  { value: 'paid', label: 'Paid' },
+] as const;
+export type PriceFilter = (typeof PRICE_FILTERS)[number]['value'];
+
+/** The lowest average rating a course may have; a course with no ratings yet has none and is left out. */
+export const RATING_FILTERS = [
+  { value: '4.5', label: '4.5 & up', min: 4.5 },
+  { value: '4', label: '4.0 & up', min: 4 },
+  { value: '3.5', label: '3.5 & up', min: 3.5 },
+  { value: '3', label: '3.0 & up', min: 3 },
+] as const;
+export type RatingFilter = (typeof RATING_FILTERS)[number]['value'];
+
+/** Study time in hours: from (inclusive) and up to (exclusive; null for no limit). */
+export const DURATION_FILTERS = [
+  { value: '0-1', label: '0–1 hour', from: 0, to: 1 },
+  { value: '1-3', label: '1–3 hours', from: 1, to: 3 },
+  { value: '3-6', label: '3–6 hours', from: 3, to: 6 },
+  { value: '6-17', label: '6–17 hours', from: 6, to: 17 },
+  { value: '17+', label: '17+ hours', from: 17, to: null },
+] as const;
+export type DurationFilter = (typeof DURATION_FILTERS)[number]['value'];
+
+/** A course language code: "en", "hi", "pt-BR". */
+export const LANGUAGE_CODE = /^[a-z]{2,3}(-[A-Z]{2})?$/;
+
+export const matchesPrice = (priceMinor: number, f: PriceFilter) =>
+  f === 'free' ? priceMinor === 0 : priceMinor > 0;
+export const matchesRating = (ratingAvg: number, ratingCount: number, f: RatingFilter) =>
+  ratingCount > 0 && ratingAvg >= RATING_FILTERS.find((r) => r.value === f)!.min;
+/** A course with no study time worked out matches no duration. */
+export function matchesDuration(minutes: number | null | undefined, f: DurationFilter): boolean {
+  if (minutes == null) return false;
+  const d = DURATION_FILTERS.find((x) => x.value === f)!;
+  return minutes >= d.from * 60 && (d.to === null || minutes < d.to * 60);
+}
+
+/** One option of a filter, and how many courses it would give with the other filters as they are. */
+export interface FacetOption {
+  value: string;
+  count: number;
+}
+
+/** The catalog filters' options with their counts, for the filter panel. */
+export interface CatalogFacets {
+  level: FacetOption[];
+  price: FacetOption[];
+  rating: FacetOption[];
+  duration: FacetOption[];
+  language: FacetOption[];
+}
+
+export interface CourseList {
+  total: number;
+  courses: CourseSummary[];
+  facets: CatalogFacets;
+}

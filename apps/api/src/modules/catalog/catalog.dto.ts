@@ -1,5 +1,16 @@
 import { IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
-import { CATALOG_SORTS, CourseLevel, type CatalogSort } from '@qademy/shared';
+import {
+  CATALOG_SORTS,
+  CourseLevel,
+  DURATION_FILTERS,
+  LANGUAGE_CODE,
+  PRICE_FILTERS,
+  RATING_FILTERS,
+  type CatalogSort,
+  type DurationFilter,
+  type PriceFilter,
+  type RatingFilter,
+} from '@qademy/shared';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -12,6 +23,12 @@ export class CourseListQuery {
   /** A topic link ("Cloud engineer", "Java"): a category of that name, or whole words in a course's title. */
   @IsOptional() @IsString() @MaxLength(100) topic?: string;
   @IsOptional() @IsIn(CATALOG_SORTS) sort?: CatalogSort;
+  @IsOptional() @IsIn(PRICE_FILTERS.map((f) => f.value)) price?: PriceFilter;
+  /** The lowest average rating: 4.5, 4, 3.5 or 3. */
+  @IsOptional() @IsIn(RATING_FILTERS.map((f) => f.value)) rating?: RatingFilter;
+  /** Study time in hours: 0-1, 1-3, 3-6, 6-17 or 17+. */
+  @IsOptional() @IsIn(DURATION_FILTERS.map((f) => f.value)) duration?: DurationFilter;
+  @IsOptional() @Matches(LANGUAGE_CODE) @MaxLength(10) language?: string;
 }
 
 export const isCourseSlug = (s: string) => SLUG.test(s) && s.length <= 120;
