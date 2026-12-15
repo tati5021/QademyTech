@@ -1004,7 +1004,7 @@
   },
   "UI-24": {
     "id": "UI-24",
-    "ranAt": "2026-12-14T21:51:28.111Z",
+    "ranAt": "2026-12-14T23:50:51.331Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -1057,7 +1057,7 @@
   },
   "UI-25": {
     "id": "UI-25",
-    "ranAt": "2026-12-14T21:51:39.147Z",
+    "ranAt": "2026-12-14T23:30:27.939Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -1905,7 +1905,7 @@
   },
   "UI-40": {
     "id": "UI-40",
-    "ranAt": "2026-12-14T21:49:23.451Z",
+    "ranAt": "2026-12-14T23:51:03.376Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -1935,45 +1935,44 @@
       {
         "n": 5,
         "action": "Course player with the site dark: the player is dark too",
-        "path": "/learn/python-essentials-2?page=p2-welcome",
+        "path": "/learn/python-essentials-2",
         "screenshot": "screenshots/UI-40/05-course-player-with-the-site-dark-the-player-is-d.jpg"
       },
       {
         "n": 6,
         "action": "Choose Light in the player page's top bar: the player turns light at once",
-        "path": "/learn/python-essentials-2?page=p2-welcome",
+        "path": "/learn/python-essentials-2",
         "screenshot": "screenshots/UI-40/06-choose-light-in-the-player-page-s-top-bar-the-pl.jpg"
       },
       {
         "n": 7,
         "action": "The player's theme menu: System, Light and Dark, with Light checked",
-        "path": "/learn/python-essentials-2?page=p2-welcome",
+        "path": "/learn/python-essentials-2",
         "screenshot": "screenshots/UI-40/07-the-player-s-theme-menu-system-light-and-dark-wi.jpg"
       },
       {
         "n": 8,
         "action": "Choose Dark in the player's menu: the whole page turns dark and the top bar says Dark",
-        "path": "/learn/python-essentials-2?page=p2-welcome",
+        "path": "/learn/python-essentials-2",
         "screenshot": "screenshots/UI-40/08-choose-dark-in-the-player-s-menu-the-whole-page-.jpg"
       },
       {
         "n": 9,
         "action": "System in the player follows the device, now dark",
-        "path": "/learn/python-essentials-2?page=p2-welcome",
+        "path": "/learn/python-essentials-2",
         "screenshot": "screenshots/UI-40/09-system-in-the-player-follows-the-device-now-dark.jpg"
       }
     ],
     "paths": [
       "/",
-      "/learn/python-essentials-2",
-      "/learn/python-essentials-2?page=p2-welcome"
+      "/learn/python-essentials-2"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-41": {
     "id": "UI-41",
-    "ranAt": "2026-12-14T21:49:34.159Z",
+    "ranAt": "2026-12-14T23:51:13.677Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -2011,7 +2010,6 @@
       "/my-learning",
       "/my-learning#main",
       "/learn/python-essentials-2",
-      "/learn/python-essentials-2?page=p2-welcome",
       "/learn/python-essentials-2?page=p2-m1-intro"
     ],
     "failedRequests": [],
@@ -2019,7 +2017,7 @@
   },
   "UI-42": {
     "id": "UI-42",
-    "ranAt": "2026-12-14T21:49:40.404Z",
+    "ranAt": "2026-12-14T23:51:19.775Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -2054,26 +2052,7 @@
       "/cart",
       "/instructor",
       "/instructor/payout",
-      "/instructor/courses/cmxnt28v900032cqa2z8k0lji",
-      "/admin/review",
-      "/admin/courses",
-      "/admin",
-      "/",
-      "/courses/python-essentials-2",
-      "/learn/python-essentials-2",
-      "/",
-      "/courses",
-      "/courses/python-essentials-2",
-      "/login",
-      "/signup",
-      "/forgot-password",
-      "/my-learning",
-      "/account",
-      "/purchases",
-      "/cart",
-      "/instructor",
-      "/instructor/payout",
-      "/instructor/courses/cmxnt28v900032cqa2z8k0lji",
+      "/instructor/courses/cmxnxepju002bjsqayuf0p73e",
       "/admin/review",
       "/admin/courses",
       "/admin",
@@ -2093,7 +2072,27 @@
       "/cart",
       "/instructor",
       "/instructor/payout",
-      "/instructor/courses/cmxnt28v900032cqa2z8k0lji",
+      "/instructor/courses/cmxnxepju002bjsqayuf0p73e",
+      "/admin/review",
+      "/admin/courses",
+      "/admin",
+      "/",
+      "/courses/python-essentials-2",
+      "/learn/python-essentials-2",
+      "/learn/python-essentials-2?page=p2-welcome",
+      "/",
+      "/courses",
+      "/courses/python-essentials-2",
+      "/login",
+      "/signup",
+      "/forgot-password",
+      "/my-learning",
+      "/account",
+      "/purchases",
+      "/cart",
+      "/instructor",
+      "/instructor/payout",
+      "/instructor/courses/cmxnxepju002bjsqayuf0p73e",
       "/admin/review",
       "/admin/courses",
       "/admin",
@@ -2133,6 +2132,100 @@
     "failedRequests": [
       "404 GET /media/videos/f9f193e53cc2799e67914f8e/master.m3u8"
     ],
+    "consoleErrors": []
+  },
+  "UI-44": {
+    "id": "UI-44",
+    "ranAt": "2026-12-14T23:47:52.954Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Account › Notifications: the instructor sees \"Your courses\" on both channels, offers and news off, and what is always sent",
+        "path": "/account#notifications",
+        "screenshot": "screenshots/UI-44/01-account-notifications-the-instructor-sees-your-c.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Untick \"Your courses\" by email: it saves at once and says so",
+        "path": "/account#notifications",
+        "screenshot": "screenshots/UI-44/02-untick-your-courses-by-email-it-saves-at-once-an.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Tick it again: email is back on",
+        "path": "/account#notifications",
+        "screenshot": "screenshots/UI-44/03-tick-it-again-email-is-back-on.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Open the email's unsubscribe link without logging in: one click, and \"Your courses\" emails stop",
+        "path": "/unsubscribe?token=eyJ1IjoiY214bnc2YnpuMDAwNWtrcWEwOXUwcHh2byIsInQiOiJjb3Vyc2UtdXBkYXRlcyIsImV4cCI6MjExMjY1MjA3NjQxMn0.6RHTQuJ8aSTpmFpP1NWBhx04FAtbS0kQeGxV6_Toec8",
+        "screenshot": "screenshots/UI-44/04-open-the-email-s-unsubscribe-link-without-loggin.jpg"
+      },
+      {
+        "n": 5,
+        "action": "Undo: the emails are back on",
+        "path": "/unsubscribe?token=eyJ1IjoiY214bnc2YnpuMDAwNWtrcWEwOXUwcHh2byIsInQiOiJjb3Vyc2UtdXBkYXRlcyIsImV4cCI6MjExMjY1MjA3NjQxMn0.6RHTQuJ8aSTpmFpP1NWBhx04FAtbS0kQeGxV6_Toec8",
+        "screenshot": "screenshots/UI-44/05-undo-the-emails-are-back-on.jpg"
+      },
+      {
+        "n": 6,
+        "action": "A broken link says so and points to Account › Notifications",
+        "path": "/unsubscribe?token=broken",
+        "screenshot": "screenshots/UI-44/06-a-broken-link-says-so-and-points-to-account-noti.jpg"
+      }
+    ],
+    "paths": [
+      "/account#notifications",
+      "/unsubscribe?token=eyJ1IjoiY214bnc2YnpuMDAwNWtrcWEwOXUwcHh2byIsInQiOiJjb3Vyc2UtdXBkYXRlcyIsImV4cCI6MjExMjY1MjA3NjQxMn0.6RHTQuJ8aSTpmFpP1NWBhx04FAtbS0kQeGxV6_Toec8",
+      "/unsubscribe?token=broken"
+    ],
+    "failedRequests": [
+      "404 POST http://localhost:4000/api/notifications/unsubscribe"
+    ],
+    "consoleErrors": []
+  },
+  "UI-45": {
+    "id": "UI-45",
+    "ranAt": "2026-12-14T23:50:14.810Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "The course page: one review, and a form for this enrolled learner to rate the course",
+        "path": "/courses/tb-rv-course#reviews",
+        "screenshot": "screenshots/UI-45/01-the-course-page-one-review-and-a-form-for-this-e.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Posting without stars asks for them; choose 5 stars and write a review",
+        "path": "/courses/tb-rv-course#reviews",
+        "screenshot": "screenshots/UI-45/02-posting-without-stars-asks-for-them-choose-5-sta.jpg"
+      },
+      {
+        "n": 3,
+        "action": "Post it: it shows as yours, and the rating becomes 4.5 from 2 ratings",
+        "path": "/courses/tb-rv-course#reviews",
+        "screenshot": "screenshots/UI-45/03-post-it-it-shows-as-yours-and-the-rating-becomes.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Edit it to 3 stars: marked edited, and the rating follows",
+        "path": "/courses/tb-rv-course#reviews",
+        "screenshot": "screenshots/UI-45/04-edit-it-to-3-stars-marked-edited-and-the-rating-.jpg"
+      },
+      {
+        "n": 5,
+        "action": "Delete it (after confirming): the form is back and only the other review counts",
+        "path": "/courses/tb-rv-course#reviews",
+        "screenshot": "screenshots/UI-45/05-delete-it-after-confirming-the-form-is-back-and-.jpg"
+      }
+    ],
+    "paths": [
+      "/courses/tb-rv-course#reviews"
+    ],
+    "failedRequests": [],
     "consoleErrors": []
   }
 }
