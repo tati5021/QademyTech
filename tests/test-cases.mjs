@@ -1782,6 +1782,62 @@ export const testCases = [
     steps: 'In Chrome, as the test instructor, open a draft whose page has 200 lines, and open Course details. Over each box, turn the mouse wheel; scroll each box to its end and turn the wheel again.',
     expected: 'Each box has its own scroll bar and holds more than it shows: Course details at most the window\'s height, the text box at most 60% of it. The wheel scrolls the box, not the page, even when the box is at its end.',
   },
+
+  // ------------------------------------------------------------------ instructor verification (FR-ADM-009)
+  {
+    id: 'UT-VER-01', title: 'Good identity and tax details are tidied, the PAN is shown masked, and a GSTIN\'s check character is worked out', requirements: ['FR-ADM-009'],
+    level: 'Unit', type: 'Positive',
+    steps: 'verificationProblems on a name with extra spaces, a PAN typed in lower case with a space, no GSTIN, and then a real-format GSTIN for that PAN; maskPan; gstinCheckChar and isGstinValid on 27AAPFU0939F1ZV; documentTypeOf on the first bytes of a JPEG, a PNG and a PDF; canVerifyInstructors for each role.',
+    expected: 'The name\'s spaces are squeezed, the PAN is upper-cased without spaces and an empty GSTIN is null; the PAN shows as ABCPE••••F, never its digits, and a GSTIN as 27ABCPE••••F1Z and its last character; the check character of 27AAPFU0939F1Z is V and the GSTIN is valid; the three files are recognised by their bytes; finance admins, super admins and full admins may verify, content moderators, support, instructors and learners may not.',
+  },
+  {
+    id: 'UT-VER-02', title: 'Bad names, PANs, GSTINs and files are refused, each with a reason; a PAN not in the register can never be approved', requirements: ['FR-ADM-009'],
+    level: 'Unit', type: 'Negative',
+    steps: 'verificationProblems with nothing; a 1-character name, a 121-character name and one with only digits; seven malformed PANs (too short, digits first, a fourth letter that is not a holder type); a GSTIN of the wrong length, one with a wrong check character and one for another PAN. documentTypeOf on a GIF, an .exe and an empty file. approvalProblem for each PAN check result, with and without a note.',
+    expected: 'Each is refused with a sentence saying what to fix (nothing given lists the name and the PAN); the GIF, .exe and empty file are not accepted. A PAN not found can\'t be approved, even with a note; a name mismatch or an unchecked PAN needs a note of at least 10 characters; a match needs none.',
+  },
+  {
+    id: 'UT-VER-03', title: 'PANs are kept encrypted (AES-256-GCM): tampering is caught, production needs its own key, and the sandbox PAN check gives each outcome', requirements: ['FR-ADM-009', 'NFR-005'],
+    level: 'Unit', type: 'Security',
+    steps: 'encrypt a PAN twice and decrypt both; change one character of a value and decrypt it; decrypt with another key; lookupHash the PAN twice. With NODE_ENV=production and no DATA_ENCRYPTION_KEY, and with a short key, ask canEncrypt. checkPan with PANs whose digits are 1234, 9999, 0000 and 8888, and with PAN_CHECK_PROVIDER=off; ask for the provider in production.',
+    expected: 'The two values differ and neither contains the PAN; both decrypt to it; the changed value and the other key give null, not the PAN; the lookup hash is the same both times and is not the PAN. Production without a key, or with a short one, cannot encrypt. The sandbox answers MATCH with the name, MISMATCH with another name, NOT_FOUND, and UNCHECKED when it fails; off and production give UNCHECKED and no provider.',
+  },
+  {
+    id: 'API-VER-01', title: 'An instructor gives their PAN details and PAN card; a finance admin sees the full PAN and the card, approves, and the card is deleted', requirements: ['FR-ADM-009', 'FR-ADM-012', 'FR-NOT-001', 'NFR-005'],
+    level: 'API', type: 'Positive',
+    steps: 'A new instructor POSTs /instructor/verification (name, PAN, GSTIN and a PNG of the card) and reads it back; read the database row and the uploads folder; check the email. The finance admin lists /admin/verifications, opens the instructor\'s details and the card, then approves. Read the instructor\'s status, notifications, email, the uploads folder, the card again and the audit log; the instructor sends details again.',
+    expected: 'Waiting for review, the PAN shown as ABCPE••••F and the GSTIN masked the same way (it contains the PAN); the row holds the PAN only encrypted (no column has it in the clear) and the PAN check MATCH; the card is stored under a random name; an email says the details arrived. The list shows the instructor (one waiting); the details show the full PAN, and opening them is audit-logged; the card comes as image/png, not cached, with nosniff. After approval: Verified, verifiedAt set, the card file gone and its address 404, a notification and email saying they are verified, and audit entries for each step with only the masked PAN. Sending again gets 409.',
+  },
+  {
+    id: 'API-VER-02', title: 'Giving details is refused when signed out, for learners, with bad details or a bad file; only finance and super admins reach the review', requirements: ['FR-ADM-009'],
+    level: 'API', type: 'Negative',
+    steps: 'POST /instructor/verification signed out and as a learner; as an instructor with nothing, with a bad PAN and GSTIN, with no card, with a GIF and with a 6 MB file. GET /admin/verifications as a visitor, the learner, an instructor, the content moderator and support; as the finance admin and the super admin; open an account that gave no details, and approve and send back the account the finance admin is signed in as.',
+    expected: '401 signed out; 403 for the learner; 400 listing every problem, with nothing saved and no file left behind. The review is 401 for the visitor and 403 for the others; 200 for finance and the super admin. An account with no details is 404; nobody decides on their own details (403).',
+  },
+  {
+    id: 'API-VER-03', title: 'Sending back needs a reason and deletes the card; the instructor corrects and sends again; mismatches need a note, and a PAN not in the register is never approved', requirements: ['FR-ADM-009', 'FR-NOT-001'],
+    level: 'API', type: 'Positive',
+    steps: 'An instructor gives a PAN the register doesn\'t know (digits 0000). The finance admin tries to approve it, sends it back with a 5-character reason, then with a real one. The instructor reads the reason and sends a PAN registered to another name (9999); the finance admin approves without a note, then with one. A second instructor gives the same PAN; the list and details flag it. Approve the first instructor\'s again.',
+    expected: 'Approving the unknown PAN is 400; the short reason is 400; the real one sends it back: the card is deleted, the instructor sees the reason, and gets a notification and an email with it. Sent again, the status is waiting with a new card. Approving the mismatch is 400 without a note and verifies with one, keeping the note. The shared PAN is marked on both lists and names the other account. Deciding a second time is 409.',
+  },
+  {
+    id: 'API-VER-04', title: 'The PAN stays private: masked in the data download, Admin › Users and the audit log; deleting the account deletes the details and the card', requirements: ['FR-ADM-009', 'FR-ACC-008', 'FR-ADM-001', 'NFR-005'],
+    level: 'API', type: 'Security',
+    steps: 'An instructor gives details and downloads their data; support opens their account in Admin › Users; read every audit entry about them. The instructor deletes their account while the card waits for review; read the database and the uploads folder.',
+    expected: 'The data download has the name, the masked PAN, the GSTIN and the status, never the full PAN; support sees the status and the masked PAN; no audit entry contains the full PAN. After the account is deleted, its verification row and the waiting card are gone.',
+  },
+  {
+    id: 'UI-54', title: 'An instructor follows the prompt on My courses, gives their PAN details and PAN card, and sees them waiting with the PAN masked', requirements: ['FR-ADM-009'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As a new instructor, open My courses and follow Give your PAN details; submit the empty form; give a name, a PAN in lower case, a GSTIN with a wrong last character and the card; correct the GSTIN and send.',
+    expected: 'My courses asks for the details before the first payout. The empty form lists the name, the PAN and the card; the GSTIN is refused as not matching; once corrected the page says the details were sent and shows Waiting for review, the name, the PAN as ABCPE••••F and the GSTIN masked the same way. My courses no longer asks.',
+  },
+  {
+    id: 'UI-55', title: 'A finance admin opens Instructor verification from Admin, compares the details with the PAN card and approves them; the instructor sees Verified', requirements: ['FR-ADM-009'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As the test finance admin, open Admin and the Instructor verification card; open the instructor from UI-54; approve. Then as the instructor open Identity and tax details.',
+    expected: 'Admin shows only the Instructor verification card to finance, with the number waiting. The list shows the instructor with the masked PAN and "PAN registered to this name"; the details show the full PAN beside the picture of the card. After approval the page says Verified by Test Finance and that the card was deleted. The instructor sees Verified and no form.',
+  },
 ];
 
 for (const c of testCases) c.suite = c.id.replace(/-\d+$/, '');
