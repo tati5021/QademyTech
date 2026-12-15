@@ -107,8 +107,8 @@
       "text": "The course page shows title, subtitle, syllabus, learning outcomes, requirements, instructor bio, rating, enrollment count, price and last-updated date.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "The course page shows title, subtitle, syllabus, learning outcomes, requirements, instructor bio, price and last-updated date, and the rating as \"New, no ratings yet\". Ratings and enrolment counts stay at zero until reviews and enrolment are built; the enrolment count is shown once it is above zero."
+      "build": "implemented",
+      "buildNote": "The course page shows title, subtitle, syllabus, learning outcomes, requirements, instructor bio and photo, price, last-updated date, the number of learners enrolled (once there are any), and the rating: the average of the learners' reviews (FR-COM-002) with its stars and count, linking to the reviews, or \"New, no ratings yet\"."
     },
     {
       "id": "FR-DSC-005",
@@ -296,8 +296,8 @@
       "text": "Learners who are enrolled can rate a course (1 to 5 stars) and write a review.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Learners enrolled in a course rate it from 1 to 5 stars on its page (Reviews), with an optional written review of up to 2,000 characters; one each, which they can change (marked edited) or delete. Not the course's own instructor, and only published courses. Reviews show newest first, ten at a time, with the reviewer's first name and last initial and their photo, under the course rating and how many reviews give each number of stars; reviews hidden by an admin don't count (hiding them is FR-ADM-005, not built). Tested by UT-REV-01, API-REV-01 to 03 and UI-45, in e2e/26-course-reviews.test.mjs."
     },
     {
       "id": "FR-COM-003",
@@ -881,8 +881,8 @@
       "text": "Instructors get emails for course approval or rejection, new reviews and payouts sent.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Instructors are emailed and notified on Qademy when a reviewer publishes their course or sends it back with changes (with the reviewer's note); when an admin unpublishes, deletes or hands them a course; and when a learner reviews one of their courses (the stars, the reviewer's name and the review, linking to it; changes to a review are not sent). Each kind of email can be turned off (FR-NOT-007), \"Your courses\" and \"Reviews of your courses\" separately. Emails for payouts sent are not built, because payouts (FR-INS-019, FR-INS-020, FR-ADM-006) are not built yet. Tested by API-NPF-02 and API-REV-03."
     },
     {
       "id": "FR-NOT-003",
@@ -926,8 +926,8 @@
       "text": "Users can choose which notification types they get on each channel; marketing emails include a one-click unsubscribe link.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "People choose in Account › Notifications which optional notifications they get, by email and on Qademy (in-app), each saved as soon as it changes: \"Your courses\" for instructors, \"Courses waiting for review\" for reviewers, and \"Offers and news\" (email only; it is the sign-up opt-in) for everyone. The page lists what is always sent (sign-up codes and passwords, receipts, certificates, changes an admin makes to the account). Every optional email names why it was sent and carries a signed unsubscribe link that works without logging in: opening it unsubscribes from that one kind, with undo, and mail apps' Unsubscribe button works through the List-Unsubscribe and List-Unsubscribe-Post headers (RFC 8058). Tested by UT-NOT-01, API-NPF-01 to 03 and UI-44, in e2e/25-notification-prefs.test.mjs. Qademy sends no marketing emails yet (FR-NOT-005); when it does, they go through the same choices and links."
     },
     {
       "id": "FR-ADV-001",
