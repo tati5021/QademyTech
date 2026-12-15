@@ -1,6 +1,6 @@
 # Qademy roles and responsibilities
 
-Who uses qademy.tech, what each of them is responsible for, and what each can do. The list covers the people, the staff roles and the systems that act on the site. It is recorded as of 13 December 2026 (updated for FR-INS-001, applying to teach) and matches section 2.3 of the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.5).
+Who uses qademy.tech, what each of them is responsible for, and what each can do. The list covers the people, the staff roles and the systems that act on the site. It is recorded as of 15 December 2026 and matches section 2.3 of the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11).
 
 **Built** means the site does it today and the test bed checks it. **Planned** means the FRD asks for it but it is not built yet; the requirement ID says where. Build status for every requirement is in [Requirements.md](Requirements.md).
 
@@ -73,8 +73,9 @@ Notes:
 - **Responsible for:** nothing on the platform. A guest is someone deciding whether to learn here.
 - **Can do now:**
   - see the home page, the Explore menu and the categories;
-  - search the catalog, filter it by level and topic, and sort it;
-  - open course pages (outcomes, syllabus, requirements, instructor, price);
+  - search the catalog, which finds courses despite typos and searches descriptions and syllabus too;
+  - filter it by topic, level, price, rating, study time and language, and sort it by relevance, rating or price;
+  - open course pages (outcomes, syllabus, requirements, instructor, price, rating and reviews);
   - try a course's free preview pages;
   - check a certificate on its public verification page;
   - sign up or log in.
@@ -93,7 +94,8 @@ Notes:
     - log in, log out, and reset a forgotten password;
     - edit their profile (photo, name, headline, bio, interests);
     - download their data;
-    - delete their account.
+    - delete their account;
+    - choose which optional emails and Qademy notifications they get, and unsubscribe from marketing emails in one click.
   - **Buying:**
     - buy a course one at a time, by UPI, card, net banking or wallet through Razorpay;
     - get a receipt and a GST tax invoice by email;
@@ -102,12 +104,14 @@ Notes:
   - **Learning:**
     - enrol in free courses;
     - learn in the course player: reading pages, code pages that run in the browser, videos (speed, quality, captions, full screen) and quizzes;
+    - download the files attached to a page;
     - pick up where they left off from My learning;
+    - rate a course they are enrolled in (1 to 5 stars) and review it, and change or delete their review;
     - get a PDF certificate with a public verification link when they finish a course.
 - **Planned:**
   - **Account and buying:** two-factor sign-in (FR-ACC-006); preferences (FR-ACC-007); cart and several courses in one payment (FR-PAY-001); coupons (FR-PAY-005).
-  - **Learning:** downloadable resources (FR-LRN-005); assignments (FR-LRN-008); notes and bookmarks (FR-LRN-009); transcripts (FR-LRN-010).
-  - **Community:** Q&A, reviews and ratings, announcements, reporting content (FR-COM-001 to FR-COM-006); sharing a certificate to LinkedIn (FR-CRT-003).
+  - **Learning:** assignments (FR-LRN-008); notes and bookmarks (FR-LRN-009); transcripts (FR-LRN-010).
+  - **Community:** Q&A, announcements, study groups, badges and reporting content (FR-COM-001, FR-COM-003 to FR-COM-006); sharing a certificate to LinkedIn (FR-CRT-003).
   - **Dashboard:** learning goals and archiving courses (FR-DSH-004, FR-DSH-005).
   - **Later phases:** subscriptions and gifts (FR-PAY-008 to FR-PAY-010).
 
@@ -129,13 +133,16 @@ Notes:
   - **Building courses:**
     - create course drafts in the course builder: modules and pages (reading, code with a live editor, labs, quizzes with multiple choice and fill in the blank, lesson videos by link or uploaded);
     - upload a video of up to 4 GB to a reading page; Qademy converts it to 360p, 720p and 1080p and the builder shows its progress (FR-INS-003);
+    - insert a Markdown, Word (.docx) or PDF file into a page, converted to the page's formatting; diagrams written as Mermaid code show as pictures (FR-INS-004);
+    - attach files for learners to download (FR-LRN-005);
     - mark free preview pages;
     - fill in the course details and choose a price;
     - propose a new category or subcategory.
   - **Review:**
     - submit a course for review, withdraw it, or delete a draft;
     - see each course grouped by stage (being built, waiting for review, sent back, published);
-    - see the moderator's note when a course comes back.
+    - see the moderator's note when a course comes back;
+    - get an email and a Qademy notification when a course is published or sent back, and when a learner reviews one of their courses (FR-NOT-002).
   - **Published courses:**
     - change a published course: the change is a new version, reviewed before it goes live;
     - get back a course an admin unpublished, with the reason, to check and resubmit.
@@ -143,10 +150,10 @@ Notes:
   - A course needs at least one page before it can be submitted.
   - The Instructor role can't be taken away, and the account can't be deleted, while they teach a published course. Their courses are handed on first.
 - **Planned:**
-  - **Course content:** resources (FR-INS-004); captions (FR-INS-008); version history (FR-INS-009).
+  - **Course content:** captions (FR-INS-008); version history (FR-INS-009).
   - **Selling:** coupons and sales (FR-INS-011, FR-INS-012).
   - **Working with students:** Q&A, review replies, announcements and grading (FR-INS-013 to FR-INS-016).
-  - **Earnings:** analytics, earnings and monthly payouts (FR-INS-017 to FR-INS-020); emails about approvals, reviews and payouts (FR-NOT-002).
+  - **Earnings:** analytics, earnings and monthly payouts (FR-INS-017 to FR-INS-020), with an email when a payout is sent (FR-NOT-002).
 
 ### Content moderator
 
