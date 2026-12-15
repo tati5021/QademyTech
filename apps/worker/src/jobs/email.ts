@@ -389,6 +389,29 @@ Qademy`,
       ),
     };
   },
+  // An optional notification (FR-NOT-002, FR-NOT-007): the notification itself, then why it was sent and a link that
+  // turns this kind of email off, without logging in. The List-Unsubscribe headers come with the job.
+  notification: (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const title = String(d.title ?? 'A notification from Qademy');
+    const body = String(d.body ?? '');
+    const url = d.url ? String(d.url) : null;
+    const unsubscribeUrl = String(d.unsubscribeUrl);
+    const settingsUrl = String(d.settingsUrl);
+    const topic = String(d.topic ?? 'these');
+    const reason = String(d.reason ?? '');
+    const paragraphs = body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+    return {
+      subject: title,
+      text: `Hi ${name},\n\n${title}\n\n${paragraphs.join('\n\n')}${url ? `\n\nOpen it on Qademy: ${url}` : ''}\n\n--\n${reason}\nStop getting "${topic}" emails: ${unsubscribeUrl}\nChoose all your notifications: ${settingsUrl}\n\nQademy`,
+      html: layout(
+        title,
+        [`Hi ${escape(name)},`, ...paragraphs.map((p) => escape(p).replace(/\n/g, '<br>'))],
+        url ? { label: 'Open on Qademy', url } : undefined,
+        `${escape(reason)}<br><a href="${escape(unsubscribeUrl)}" style="color:#0d6b63">Unsubscribe from “${escape(topic)}” emails</a> · <a href="${escape(settingsUrl)}" style="color:#0d6b63">Choose your notifications</a>`,
+      ),
+    };
+  },
   'certificate-issued': (d) => {
     const name = String(d.name ?? '').split(' ')[0] || 'there';
     const course = String(d.courseTitle ?? 'your course');
@@ -439,6 +462,6 @@ export async function sendEmail(job: EmailJob): Promise<void> {
   if (!render) throw new Error(`Unknown email template "${job.template}"`);
   const { subject, text, html } = render(job.data);
   const attachments = job.attachments?.map((a) => ({ filename: a.filename, contentType: a.contentType, content: Buffer.from(a.contentBase64, 'base64') }));
-  await transport.sendMail({ from, to: job.to, subject, text, html, attachments });
+  await transport.sendMail({ from, to: job.to, subject, text, html, attachments, headers: job.headers });
   console.log(`Sent "${job.template}" email`);
 }

@@ -26,6 +26,8 @@ export interface EmailAttachment {
 
 export interface EmailJob {
   to: string;
+  /** Extra mail headers, such as List-Unsubscribe and List-Unsubscribe-Post on optional emails (FR-NOT-007). */
+  headers?: Record<string, string>;
   /** Files to attach, such as the invoice PDF (keep them small: they travel through the queue). */
   attachments?: EmailAttachment[];
   template: string;

@@ -1,18 +1,19 @@
 import { redirect } from 'next/navigation';
 import { OAUTH_PROVIDER_NAMES } from '@qademy/shared';
 import { DeleteAccountForm } from '@/components/account/delete-account-form';
+import { NotificationSettings } from '@/components/account/notification-settings';
 import { ProfileForm } from '@/components/account/profile-form';
-import { getAccountSummary } from '@/lib/account';
+import { getAccountSummary, getNotificationSettings } from '@/lib/account';
 import { getSessionUser } from '@/lib/session';
 
 export const metadata = { title: 'Account' };
 
 const longDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
-/** The signed-in person's account: profile (FR-ACC-005), sign-in details, a download of their data, and deleting the account (FR-ACC-008). */
+/** The signed-in person's account: profile (FR-ACC-005), sign-in details, notification choices (FR-NOT-007), a download of their data, and deleting the account (FR-ACC-008). */
 export default async function AccountPage() {
   if (!(await getSessionUser())) redirect('/login?next=/account');
-  const account = await getAccountSummary();
+  const [account, notifications] = await Promise.all([getAccountSummary(), getNotificationSettings()]);
   if (!account) redirect('/login?next=/account');
   const signIn = [account.hasPassword ? 'Email and password' : null, ...account.providers.map((p) => OAUTH_PROVIDER_NAMES[p])].filter(Boolean).join(', ');
 
@@ -20,7 +21,7 @@ export default async function AccountPage() {
     <section className="mx-auto flex max-w-page flex-col gap-10 px-4 py-8 md:px-6 md:py-12">
       <div>
         <h1 className="font-display text-h1">Account</h1>
-        <p className="mt-2 text-body-lg text-text-secondary">Your profile, how you sign in, your data, and closing your account.</p>
+        <p className="mt-2 text-body-lg text-text-secondary">Your profile, how you sign in, the notifications you get, your data, and closing your account.</p>
       </div>
 
       <div id="profile" className="flex scroll-mt-4 flex-col gap-3">
@@ -40,6 +41,16 @@ export default async function AccountPage() {
           <dd>{longDate(account.createdAt)}</dd>
         </dl>
       </div>
+
+      {notifications && (
+        <div id="notifications" className="flex scroll-mt-4 flex-col gap-3">
+          <h2 className="font-display text-h3">Notifications</h2>
+          <p className="max-w-2xl text-body text-text-secondary">
+            Choose what you hear about, and where. Each email you can turn off here also has an unsubscribe link at the bottom.
+          </p>
+          <NotificationSettings settings={notifications} />
+        </div>
+      )}
 
       <div className="flex flex-col gap-3">
         <h2 className="font-display text-h3">Download your data</h2>

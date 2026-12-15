@@ -15,3 +15,5 @@ export * from './account';
 export * from './invoice';
 export * from './admin-users';
 export * from './instructor';
+export * from './notifications';
+export * from './reviews';

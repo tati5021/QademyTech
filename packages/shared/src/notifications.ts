@@ -1,0 +1,153 @@
+/**
+ * Notification choices (FR-NOT-007): which notifications each person gets, on each channel.
+ *
+ * Notifications come in topics. Some are always sent, because the account can't be used safely or lawfully without
+ * them (sign-up codes, passwords, receipts, certificates, changes an admin makes to the account). The others are
+ * optional, on each channel they use: email, and "on Qademy" (in-app notifications, kept for the notification list of
+ * FR-NOT-003). Optional emails carry a one-click unsubscribe link and the List-Unsubscribe headers (RFC 8058), so a
+ * mail app's Unsubscribe button works without logging in.
+ *
+ * Marketing email (offers and news) is the sign-up opt-in, User.marketingOptIn; the other choices are kept in
+ * User.notificationPrefs, as changes from the defaults.
+ */
+
+export type NotificationChannel = 'email' | 'inApp';
+
+export const NOTIFICATION_CHANNELS: { key: NotificationChannel; label: string }[] = [
+  { key: 'email', label: 'Email' },
+  { key: 'inApp', label: 'On Qademy' },
+];
+
+export type NotificationTopicKey = 'course-updates' | 'course-reviews' | 'review-queue' | 'marketing';
+
+export interface NotificationTopic {
+  key: NotificationTopicKey;
+  label: string;
+  description: string;
+  /** Who is offered the choice: everyone, instructors, or course reviewers (admins and content moderators). */
+  audience: 'everyone' | 'teachers' | 'reviewers';
+  /** The channels it is sent on, each on or off unless the person changes it. */
+  defaults: Partial<Record<NotificationChannel, boolean>>;
+  /** Why someone gets these emails, for the footer of each one. */
+  reason: string;
+}
+
+export const NOTIFICATION_TOPICS: NotificationTopic[] = [
+  {
+    key: 'course-updates',
+    label: 'Your courses',
+    description:
+      'A reviewer publishes your course or sends it back with changes to make; an admin unpublishes, deletes or hands you a course.',
+    audience: 'teachers',
+    defaults: { email: true, inApp: true },
+    reason: 'You get this email because you teach on Qademy.',
+  },
+  {
+    key: 'course-reviews',
+    label: 'Reviews of your courses',
+    description: 'A learner rates or reviews one of your courses.',
+    audience: 'teachers',
+    defaults: { email: true, inApp: true },
+    reason: 'You get this email because you teach on Qademy and learners review your courses.',
+  },
+  {
+    key: 'review-queue',
+    label: 'Courses waiting for review',
+    description: 'An instructor submits a new course, or a change to a published one, for review.',
+    audience: 'reviewers',
+    defaults: { email: true, inApp: true },
+    reason: 'You get this email because you review courses on Qademy.',
+  },
+  {
+    key: 'marketing',
+    label: 'Offers and news',
+    description: 'New courses, sales and news from Qademy, now and then.',
+    audience: 'everyone',
+    defaults: { email: false },
+    reason: 'You get this email because you chose to hear about offers and news from Qademy.',
+  },
+];
+
+/** What is always sent, whatever the choices: shown so people know what to expect. */
+export const ALWAYS_SENT_NOTIFICATIONS = [
+  'Sign-up codes, password resets and notices that your password changed',
+  'Receipts and invoices for what you buy',
+  'Certificates you earn',
+  'Changes an admin makes to your account, such as suspending or reactivating it',
+];
+
+export const notificationTopic = (key: string): NotificationTopic | undefined =>
+  NOTIFICATION_TOPICS.find((t) => t.key === key);
+
+/** The choices kept for a person: only those that differ from the defaults need be there. */
+export type NotificationPrefs = Partial<
+  Record<NotificationTopicKey, Partial<Record<NotificationChannel, boolean>>>
+>;
+
+/** Read stored or sent choices, keeping only known topics, their channels and true or false. */
+export function parseNotificationPrefs(input: unknown): NotificationPrefs {
+  const out: NotificationPrefs = {};
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return out;
+  for (const t of NOTIFICATION_TOPICS) {
+    const given = (input as Record<string, unknown>)[t.key];
+    if (!given || typeof given !== 'object' || Array.isArray(given)) continue;
+    const kept: Partial<Record<NotificationChannel, boolean>> = {};
+    for (const ch of Object.keys(t.defaults) as NotificationChannel[]) {
+      const v = (given as Record<string, unknown>)[ch];
+      if (typeof v === 'boolean') kept[ch] = v;
+    }
+    if (Object.keys(kept).length) out[t.key] = kept;
+  }
+  return out;
+}
+
+/** Whether someone with these choices gets a topic on a channel. Marketing email follows the sign-up opt-in. */
+export function wantsNotification(
+  prefs: NotificationPrefs,
+  marketingOptIn: boolean,
+  topic: NotificationTopicKey,
+  channel: NotificationChannel,
+): boolean {
+  const t = notificationTopic(topic);
+  if (!t || !(channel in t.defaults)) return false;
+  if (topic === 'marketing' && channel === 'email') return marketingOptIn;
+  return prefs[topic]?.[channel] ?? t.defaults[channel]!;
+}
+
+/** The topic an in-app notification type (such as course.approved) belongs to. */
+export function topicOfNotificationType(type: string): NotificationTopicKey | null {
+  if (type === 'course.submitted') return 'review-queue';
+  if (type === 'review.new') return 'course-reviews';
+  if (type.startsWith('course.')) return 'course-updates';
+  return null;
+}
+
+/** One optional topic as the Account page shows it: each of its channels, on or off. */
+export interface NotificationSetting {
+  key: NotificationTopicKey;
+  label: string;
+  description: string;
+  channels: Partial<Record<NotificationChannel, boolean>>;
+}
+
+/** A person's notification settings: what is always sent, and the topics they choose. */
+export interface NotificationSettings {
+  always: string[];
+  topics: NotificationSetting[];
+}
+
+/** What an unsubscribe link is for, as the unsubscribe page shows it. */
+export interface UnsubscribeStatus {
+  topic: NotificationTopicKey;
+  label: string;
+  /** The address the emails go to, partly hidden (such as a•••@example.com). */
+  email: string;
+  subscribed: boolean;
+}
+
+/** An email address with most of its name hidden, for pages reached without logging in. */
+export function maskEmail(email: string): string {
+  const at = email.lastIndexOf('@');
+  if (at <= 0) return '•••';
+  return `${email[0]}•••${email.slice(at)}`;
+}

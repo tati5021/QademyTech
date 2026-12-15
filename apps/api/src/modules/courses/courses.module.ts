@@ -1,3 +1,4 @@
+import { NotificationsModule } from '../notifications/notifications.module';
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { LearningModule } from '../learning/learning.module';
@@ -9,7 +10,7 @@ import { StudioController } from './studio.controller';
 
 /** The course builder (FR-INS): drafts, preview, and publishing approved courses into the course folders. */
 @Module({
-  imports: [AuthModule, LearningModule],
+  imports: [AuthModule, LearningModule, NotificationsModule],
   controllers: [CoursesController, StudioController],
   providers: [CoursesService, DraftsService, ReviewService],
   exports: [CoursesService, DraftsService, ReviewService],

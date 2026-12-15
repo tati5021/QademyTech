@@ -3,6 +3,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ArrayMaxSize, IsArray, IsOptional, IsString, MaxLength } from 'class-validator';
 import { PROFILE_LIMITS, SESSION_COOKIE } from '@qademy/shared';
 import { cookieOptions, SessionService, type HttpRequest, type HttpResponse } from '../auth/session.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { UsersService } from './users.service';
 
 class DeleteAccountDto {
@@ -43,12 +44,13 @@ interface DownloadResponse {
   send(body: string): void;
 }
 
-/** The signed-in person's account: profile (FR-ACC-005), data download and deletion (FR-ACC-008). */
+/** The signed-in person's account: profile (FR-ACC-005), notification choices (FR-NOT-007), data download and deletion (FR-ACC-008). */
 @Controller('account')
 export class UsersController {
   constructor(
     private readonly users: UsersService,
     private readonly sessions: SessionService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   private async me(req: HttpRequest) {
@@ -78,6 +80,18 @@ export class UsersController {
   @Delete('photo')
   async removePhoto(@Req() req: HttpRequest) {
     return this.users.removePhoto(await this.me(req));
+  }
+
+  /** Which optional notifications the person gets, on each channel (FR-NOT-007). */
+  @Get('notifications')
+  async notificationSettings(@Req() req: HttpRequest) {
+    return this.notifications.settings(await this.me(req));
+  }
+
+  /** Change some of them: { topics: { "<topic>": { email?: boolean, inApp?: boolean } } }. */
+  @Patch('notifications')
+  async updateNotifications(@Body() body: unknown, @Req() req: HttpRequest) {
+    return this.notifications.update(await this.me(req), body);
   }
 
   /** A JSON file with everything Qademy keeps about the person. */

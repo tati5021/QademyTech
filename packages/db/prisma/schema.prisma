@@ -143,6 +143,9 @@ model User {
   /// ISO 3166-1 alpha-2 code chosen at sign-up.
   country         String?
   marketingOptIn  Boolean    @default(false)
+  /// Notification choices that differ from the defaults (FR-NOT-007): { "<topic>": { "email": false, "inApp": true } }.
+  /// Marketing email is marketingOptIn.
+  notificationPrefs Json     @default("{}")
   termsAcceptedAt DateTime?
   suspendedAt     DateTime?
   createdAt       DateTime   @default(now())
@@ -538,6 +541,7 @@ model QuizAttempt {
 
 // ---------- Community (FR-COM) ----------
 
+/// A learner's rating (1 to 5 stars) and optional review of a course they are enrolled in (FR-COM-002).
 model Review {
   id              String    @id @default(cuid())
   userId          String
@@ -547,10 +551,13 @@ model Review {
   instructorReply String?
   hiddenAt        DateTime?
   createdAt       DateTime  @default(now())
+  /// Set when the learner changes their review after writing it (FR-COM-002).
+  editedAt        DateTime?
   user            User      @relation(fields: [userId], references: [id])
   course          Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@unique([userId, courseId])
+  @@index([courseId, createdAt])
 }
 
 model Question {

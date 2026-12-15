@@ -1,5 +1,6 @@
 import { Prisma, prisma } from '@qademy/db';
 import type { InvoiceSnapshot } from '@qademy/shared';
+import { refreshCourseRatings } from '../community/ratings';
 import { removeMedia } from '../media/media-store';
 
 /**
@@ -16,6 +17,7 @@ export async function eraseAccount(
 ): Promise<{ ordersKept: number; coursesLeft: number }> {
   const id = user.id;
   const enrolled = await prisma.enrollment.findMany({ where: { userId: id }, select: { courseId: true } });
+  const reviewed = await prisma.review.findMany({ where: { userId: id }, select: { courseId: true } });
   const orders = await prisma.order.count({ where: { userId: id } });
   const invoiced = await prisma.order.findMany({ where: { userId: id, invoice: { not: Prisma.AnyNull } }, select: { id: true, invoice: true } });
   const now = new Date();
@@ -56,6 +58,7 @@ export async function eraseAccount(
         interests: [],
         country: null,
         marketingOptIn: false,
+        notificationPrefs: {},
         twoFactorSecret: null,
         emailVerifiedAt: null,
         suspendedAt: null,
@@ -72,6 +75,8 @@ export async function eraseAccount(
       },
     }),
   ]);
+  // The courses they reviewed no longer count their ratings (FR-COM-002, FR-DSC-004).
+  await refreshCourseRatings(reviewed.map((r) => r.courseId));
   await removeMedia(user.avatarUrl).catch(() => undefined);
   return { ordersKept: orders, coursesLeft: enrolled.length };
 }

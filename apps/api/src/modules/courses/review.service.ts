@@ -15,6 +15,7 @@ import {
   type SessionUser,
 } from '@qademy/shared';
 import { archiveDir, coursesDir, draftToPackage, inside, previewsDir, writePackage } from './course-folders';
+import { NotificationsService } from '../notifications/notifications.service';
 import { draftInclude, DraftsService } from './drafts.service';
 
 /** "Before you start" for a course that lists nothing itself (the same note the imported courses carry). */
@@ -34,7 +35,10 @@ const DEFAULT_REQUIREMENT = {
 export class ReviewService {
   private readonly logger = new Logger(ReviewService.name);
 
-  constructor(private readonly drafts: DraftsService) {}
+  constructor(
+    private readonly drafts: DraftsService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   async queue(status: 'IN_REVIEW' | 'DONE'): Promise<DraftSummary[]> {
     const rows = await prisma.courseDraft.findMany({
@@ -147,15 +151,14 @@ export class ReviewService {
       prisma.auditLog.create({
         data: { actorId: admin.id, action: 'course.assign', targetType: 'Course', targetId: course.id, before: { instructorId: course.instructorId }, after: { instructorId: teacher.id } },
       }),
-      prisma.notification.create({
-        data: {
-          userId: teacher.id,
-          type: 'course.assigned',
-          title: `You now teach “${course.title}”`,
-          body: 'Open it from My courses to change it in the course builder. Changes are reviewed before learners see them.',
-          link: '/instructor',
-        },
-      }),
+    ]);
+    await this.notifications.notify('course-updates', 'course.assigned', [
+      {
+        userId: teacher.id,
+        title: `You now teach “${course.title}”`,
+        body: 'Open it from My courses to change it in the course builder. Changes are reviewed before learners see them.',
+        link: '/instructor',
+      },
     ]);
     this.logger.log(`${admin.email} assigned ${slug} to ${teacher.name}`);
     return this.courses();
@@ -214,17 +217,16 @@ export class ReviewService {
           after: { status: 'UNPUBLISHED', reason: note, draftId: draft?.id ?? null },
         },
       }),
-      prisma.notification.create({
-        data: {
-          userId: course.instructorId,
-          type: 'course.unpublished',
-          title: draft ? `“${course.title}” was unpublished and sent back to you` : `“${course.title}” was unpublished`,
-          body: draft
-            ? `${note}\n\nCheck the course, make any changes, and submit it for review. Once it is approved it is back in the catalog. Learners already enrolled can still take it meanwhile.`
-            : `${note}\n\nThis course can't be opened in the course builder, so talk to the reviewer about it. Learners already enrolled can still take it meanwhile.`,
-          link: draft ? `/instructor/courses/${draft.id}` : '/instructor',
-        },
-      }),
+    ]);
+    await this.notifications.notify('course-updates', 'course.unpublished', [
+      {
+        userId: course.instructorId,
+        title: draft ? `“${course.title}” was unpublished and sent back to you` : `“${course.title}” was unpublished`,
+        body: draft
+          ? `${note}\n\nCheck the course, make any changes, and submit it for review. Once it is approved it is back in the catalog. Learners already enrolled can still take it meanwhile.`
+          : `${note}\n\nThis course can't be opened in the course builder, so talk to the reviewer about it. Learners already enrolled can still take it meanwhile.`,
+        link: draft ? `/instructor/courses/${draft.id}` : '/instructor',
+      },
     ]);
     this.logger.log(`${admin.email} unpublished ${slug}${draft ? ` and sent it back to its instructor (draft ${draft.id})` : ''}`);
     return this.courses();
@@ -278,9 +280,9 @@ export class ReviewService {
           after: { status },
         },
       }),
-      prisma.notification.create({
-        data: { userId: course.instructorId, type: `course.${status.toLowerCase()}`, title: note.title, body: note.body, link: status === 'PUBLISHED' ? `/courses/${course.slug}` : '/instructor' },
-      }),
+    ]);
+    await this.notifications.notify('course-updates', `course.${status.toLowerCase()}`, [
+      { userId: course.instructorId, title: note.title, body: note.body, link: status === 'PUBLISHED' ? `/courses/${course.slug}` : '/instructor' },
     ]);
     this.logger.log(`${admin.email} set ${course.slug} to ${status}`);
   }
@@ -326,15 +328,15 @@ export class ReviewService {
             after: { archivedTo: to },
           },
         }),
-        prisma.notification.create({
-          data: { userId: course.instructorId, type: 'course.deleted', title: `“${course.title}” was deleted`, body: 'A reviewer deleted this course. Ask them if you need it back.', link: '/instructor' },
-        }),
       ]);
     } catch (err) {
       if (from && to) renameSync(to, from);
       throw err;
     }
     for (const d of drafts) rmSync(inside(previewsDir(), d.id), { recursive: true, force: true });
+    await this.notifications.notify('course-updates', 'course.deleted', [
+      { userId: course.instructorId, title: `“${course.title}” was deleted`, body: 'A reviewer deleted this course. Ask them if you need it back.', link: '/instructor' },
+    ]);
     this.logger.log(`${admin.email} deleted ${slug}${to ? ` (folder archived to ${to})` : ''}`);
     return this.courses();
   }
@@ -375,9 +377,9 @@ export class ReviewService {
     await prisma.$transaction([
       prisma.courseDraft.update({ where: { id }, data: { status: 'REJECTED', reviewerId: reviewer.id, reviewedAt: new Date(), reviewNote: note.trim() } }),
       prisma.auditLog.create({ data: { actorId: reviewer.id, action: 'course.reject', targetType: 'CourseDraft', targetId: id, after: { note: note.trim() } } }),
-      prisma.notification.create({
-        data: { userId: row.authorId, type: 'course.rejected', title: `“${row.title}” needs changes`, body: note.trim().slice(0, 500), link: `/instructor/courses/${id}` },
-      }),
+    ]);
+    await this.notifications.notify('course-updates', 'course.rejected', [
+      { userId: row.authorId, title: `“${row.title}” needs changes`, body: note.trim().slice(0, 500), link: `/instructor/courses/${id}` },
     ]);
     return this.drafts.detail(await this.drafts.find(reviewer, id));
   }
@@ -467,15 +469,6 @@ export class ReviewService {
               after: { draftId: id, contentPath },
             },
           });
-          await tx.notification.create({
-            data: {
-              userId: row.authorId,
-              type: 'course.approved',
-              title: republished ? `“${row.title}” is published again` : `“${row.title}” is published`,
-              body: 'Learners can find it in the catalog now.',
-              link: `/courses/${slug}`,
-            },
-          });
         },
         { timeout: 120_000 },
       );
@@ -484,6 +477,14 @@ export class ReviewService {
       throw err;
     }
     written.commit();
+    await this.notifications.notify('course-updates', 'course.approved', [
+      {
+        userId: row.authorId,
+        title: republished ? `“${row.title}” is published again` : `“${row.title}” is published`,
+        body: 'Learners can find it in the catalog now.',
+        link: `/courses/${slug}`,
+      },
+    ]);
 
     // The course moved to another category: remove its old folder, or archive it if it was a hand-made package.
     if (existing?.contentPath && existing.contentPath !== contentPath) {
