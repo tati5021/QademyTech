@@ -24,7 +24,7 @@
     "infra:down": "docker compose -f infra/docker-compose.yml down"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "packageManager": "npm@11.20.0",
   "devDependencies": {
