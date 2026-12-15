@@ -1,16 +1,18 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { PAN_CHECK_LABEL, VERIFICATION_STATUS_LABEL } from '@qademy/shared';
+import { formatInZone, PAN_CHECK_LABEL, VERIFICATION_STATUS_LABEL } from '@qademy/shared';
 import { VerificationDecision } from '@/components/admin/verification-decision';
-import { getSessionUser } from '@/lib/session';
+import { getSessionUser, getTimeZone } from '@/lib/session';
 import { getVerification } from '@/lib/studio';
 
 export const metadata = { title: 'Check instructor details' };
 
-const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+/** In the person's time zone (FR-ACC-007). */
+const when = (iso: string, tz: string) => formatInZone(iso, 'longDateTime', tz);
 
 /** One instructor's identity and tax details, the PAN in full, beside their PAN card (FR-ADM-009). */
 export default async function VerificationDetailPage({ params }: { params: Promise<{ userId: string }> }) {
+  const tz = await getTimeZone();
   const user = await getSessionUser();
   const { userId } = await params;
   if (!user) redirect(`/login?next=/admin/verifications/${userId}`);
@@ -28,7 +30,7 @@ export default async function VerificationDetailPage({ params }: { params: Promi
       </Link>
       <h1 className="mt-2 font-display text-h1">{v.name}</h1>
       <p className="mt-1 text-body text-text-secondary">
-        {v.email} · {VERIFICATION_STATUS_LABEL[v.status]} · sent {when(v.submittedAt)}
+        {v.email} · {VERIFICATION_STATUS_LABEL[v.status]} · sent {when(v.submittedAt, tz)}
       </p>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
@@ -49,7 +51,7 @@ export default async function VerificationDetailPage({ params }: { params: Promi
                   Register name: <b>{v.panCheckName}</b>
                 </span>
               )}
-              {v.panCheckedAt && <span className="block text-caption text-text-secondary">Checked {when(v.panCheckedAt)}</span>}
+              {v.panCheckedAt && <span className="block text-caption text-text-secondary">Checked {when(v.panCheckedAt, tz)}</span>}
             </dd>
           </dl>
           {v.samePan.length > 0 && (
@@ -74,7 +76,7 @@ export default async function VerificationDetailPage({ params }: { params: Promi
             <div className="mt-6 rounded-lg border border-border bg-bg-subtle p-4 text-body-sm">
               <b>{v.status === 'VERIFIED' ? 'Verified' : 'Sent back'}</b>
               {v.decidedBy ? ` by ${v.decidedBy}` : ''}
-              {v.decidedAt ? ` on ${when(v.decidedAt)}` : ''}.{v.decisionNote && <span className="mt-1 block">{v.status === 'VERIFIED' ? 'Note' : 'Reason'}: {v.decisionNote}</span>}
+              {v.decidedAt ? ` on ${when(v.decidedAt, tz)}` : ''}.{v.decisionNote && <span className="mt-1 block">{v.status === 'VERIFIED' ? 'Note' : 'Reason'}: {v.decisionNote}</span>}
             </div>
           )}
         </div>

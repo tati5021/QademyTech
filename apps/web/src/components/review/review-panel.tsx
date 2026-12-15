@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { CODE_LANGUAGES, COURSE_LEVELS, allPages, pageCountProblem, previewLabel, slugify, type CategoryOption, type DraftDetail } from '@qademy/shared';
+import { useTimeZone } from '@/components/time-zone';
 import { Field, formatDate, input, primaryBtn, secondaryBtn, smallBtn, StatusBadge, dangerBtn } from '@/components/builder/ui';
 import { messageOf, studioRequest } from '@/lib/studio-client';
 import { TextArea, TextField } from '@/components/builder/clearable';
@@ -20,6 +21,7 @@ const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR',
  */
 export function ReviewPanel({ initial, categories: initialCategories, isOwn }: { initial: DraftDetail; categories: CategoryOption[]; isOwn: boolean }) {
   const [draft, setDraft] = useState(initial);
+  const timeZone = useTimeZone();
   const [categories, setCategories] = useState(initialCategories);
   // The subcategory the instructor proposed, if it doesn't exist yet: offered in the list and created on approval.
   const proposedIn = (all: CategoryOption[]) => {
@@ -151,7 +153,7 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
         <StatusBadge status={draft.status} isUpdate={draft.isUpdate} />
       </div>
       <p className="-mt-4 text-body-sm text-text-secondary">
-        By {draft.author.name} ({draft.author.email}) · submitted {formatDate(draft.submittedAt)}
+        By {draft.author.name} ({draft.author.email}) · submitted {formatDate(draft.submittedAt, timeZone)}
         {draft.isUpdate && draft.courseSlug && !draft.courseUnpublished && (
           <>
             {' '}
@@ -272,7 +274,7 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
               <h2 className="font-display text-h4">Decision</h2>
               {draft.reviewStartedAt && draft.reviewer && (
                 <p className="mt-1 text-caption text-text-secondary">
-                  Under review by {draft.reviewer.name} since {formatDate(draft.reviewStartedAt)}
+                  Under review by {draft.reviewer.name} since {formatDate(draft.reviewStartedAt, timeZone)}
                 </p>
               )}
               {isOwn ? (

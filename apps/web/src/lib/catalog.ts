@@ -33,6 +33,11 @@ export interface CourseFilters {
   rating?: string;
   duration?: string;
   language?: string;
+  /**
+   * FR-ACC-007: in a /courses link, "all" shows every language instead of the person's course languages; to the API,
+   * those languages ("en,hi").
+   */
+  languages?: string;
 }
 
 const NO_FACETS: CourseList['facets'] = { level: [], price: [], rating: [], duration: [], language: [] };

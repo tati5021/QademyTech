@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { ADMIN_BULK_MAX, ADMIN_USER_LIMITS, reasonProblem, type AdminBulkAction, type AdminBulkResult, type AdminUserRow } from '@qademy/shared';
+import { ADMIN_BULK_MAX, ADMIN_USER_LIMITS, formatInZone, reasonProblem, type AdminBulkAction, type AdminBulkResult, type AdminUserRow } from '@qademy/shared';
 import { dangerBtn, input, primaryBtn, secondaryBtn } from '@/components/builder/ui';
+import { useTimeZone } from '@/components/time-zone';
 import { messageOf, studioRequest } from '@/lib/studio-client';
 import { StatusPill } from './user-status';
 
-const dateOf = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
 const VERB: Record<AdminBulkAction, string> = { suspend: 'Suspend', reactivate: 'Reactivate', delete: 'Delete' };
 
 /**
@@ -18,6 +18,7 @@ const VERB: Record<AdminBulkAction, string> = { suspend: 'Suspend', reactivate: 
  */
 export function UsersTable({ users }: { users: AdminUserRow[] }) {
   const router = useRouter();
+  const timeZone = useTimeZone();
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [action, setAction] = useState<AdminBulkAction>('suspend');
   const [reason, setReason] = useState('');
@@ -170,7 +171,7 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
                 </td>
                 <td className="px-4 py-3 text-right tabular-nums">{u.enrollments}</td>
                 <td className="px-4 py-3 text-right tabular-nums">{u.orders}</td>
-                <td className="whitespace-nowrap px-4 py-3">{dateOf(u.createdAt)}</td>
+                <td className="whitespace-nowrap px-4 py-3">{formatInZone(u.createdAt, 'date', timeZone)}</td>
               </tr>
             ))}
           </tbody>

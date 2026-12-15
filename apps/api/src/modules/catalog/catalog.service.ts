@@ -92,6 +92,8 @@ export interface CourseQuery {
   rating?: RatingFilter;
   duration?: DurationFilter;
   language?: string;
+  /** Courses in any of these ("en,hi"): the person's course languages (FR-ACC-007). `language` wins over it. */
+  languages?: string;
 }
 
 /**
@@ -184,13 +186,15 @@ export class CatalogService {
       rows = rows.filter((r) => word.test(r.title));
     }
 
+    const preferred = query.languages ? query.languages.split(',') : [];
     // The filters, and their options' counts with every other filter applied.
     const passes: Record<FacetKey, (r: SummaryRow) => boolean> = {
       level: (r) => !query.level || r.level === query.level,
       price: (r) => !query.price || matchesPrice(r.priceMinor, query.price),
       rating: (r) => !query.rating || matchesRating(r.ratingAvg, r.ratingCount, query.rating),
       duration: (r) => !query.duration || matchesDuration(minutesOf(r), query.duration),
-      language: (r) => !query.language || r.language === query.language,
+      language: (r) =>
+        query.language ? r.language === query.language : !preferred.length || preferred.includes(r.language),
     };
     const keys = Object.keys(passes) as FacetKey[];
     const others = (skip: FacetKey) =>

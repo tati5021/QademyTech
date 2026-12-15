@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Patch, Post, Req, Res, UnauthorizedException, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Patch, Post, Put, Req, Res, UnauthorizedException, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ArrayMaxSize, IsArray, IsOptional, IsString, MaxLength } from 'class-validator';
 import { PROFILE_LIMITS, SESSION_COOKIE } from '@qademy/shared';
@@ -16,6 +16,21 @@ class DeleteAccountDto {
   @IsString()
   @MaxLength(320)
   confirmEmail?: string;
+}
+
+/** Shape only; the rules (a real time zone, language codes, at most 10) are in @qademy/shared preferenceProblems. */
+class PreferencesDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  timeZone?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @IsString({ each: true })
+  @MaxLength(12, { each: true })
+  courseLanguages?: string[];
 }
 
 /** Shape only; the profile rules themselves (lengths, cleaning) are in @qademy/shared profileErrors. */
@@ -92,6 +107,18 @@ export class UsersController {
   @Patch('notifications')
   async updateNotifications(@Body() body: unknown, @Req() req: HttpRequest) {
     return this.notifications.update(await this.me(req), body);
+  }
+
+  /** The time zone dates are shown in, and the languages the person learns in (FR-ACC-007). */
+  @Get('preferences')
+  async preferences(@Req() req: HttpRequest) {
+    return this.users.preferences(await this.me(req));
+  }
+
+  /** Change either or both: { timeZone?: "Asia/Kolkata", courseLanguages?: ["en", "hi"] }. */
+  @Put('preferences')
+  async updatePreferences(@Body() body: PreferencesDto, @Req() req: HttpRequest) {
+    return this.users.updatePreferences(await this.me(req), body);
   }
 
   /** A JSON file with everything Qademy keeps about the person. */

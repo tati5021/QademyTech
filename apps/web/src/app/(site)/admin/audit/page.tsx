@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { AUDIT_DATE } from '@qademy/shared';
+import { formatInZone, AUDIT_DATE } from '@qademy/shared';
 import { input, secondaryBtn } from '@/components/builder/ui';
-import { getSessionUser } from '@/lib/session';
+import { getSessionUser, getTimeZone } from '@/lib/session';
 import { getAudit } from '@/lib/studio';
 
 export const metadata = { title: 'Audit log' };
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Kolkata' });
+/** In the person's time zone (FR-ACC-007). */
+const when = (iso: string, tz: string) => formatInZone(iso, 'dateTimeSeconds', tz);
 const json = (v: unknown) => (v === null || v === undefined ? '—' : JSON.stringify(v, null, 2));
 
 /**
@@ -17,6 +17,7 @@ const json = (v: unknown) => (v === null || v === undefined ? '—' : JSON.strin
  * filtered entries download as CSV.
  */
 export default async function AuditPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const tz = await getTimeZone();
   const user = await getSessionUser();
   if (!user) redirect('/login?next=/admin/audit');
   if (!user.canViewAudit) redirect('/admin');
@@ -109,7 +110,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                 <li key={e.id}>
                   <details className="group">
                     <summary className="grid cursor-pointer list-none gap-1 px-4 py-3 hover:bg-bg-subtle sm:grid-cols-[11rem_1fr] sm:gap-4">
-                      <span className="text-caption tabular-nums text-text-secondary">{when(e.at)}</span>
+                      <span className="text-caption tabular-nums text-text-secondary">{when(e.at, tz)}</span>
                       <span className="text-body-sm">
                         <b>{e.label}</b> · {e.target.href ? (
                           <Link href={e.target.href} className="text-primary hover:underline">

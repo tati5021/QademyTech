@@ -1,5 +1,5 @@
 /** Small shared pieces of the course builder and course review screens. */
-import type { DraftStatus } from '@qademy/shared';
+import { formatInZone, type DraftStatus } from '@qademy/shared';
 
 export const input =
   'w-full rounded-md border border-border-strong bg-bg px-3 py-2 text-body-sm text-text placeholder:text-text-secondary hover:border-text-secondary focus:border-focus focus:outline-2 focus:outline-focus disabled:bg-bg-subtle disabled:text-text-secondary';
@@ -42,5 +42,5 @@ export function Field({ id, title, help, children }: { id: string; title: string
   );
 }
 
-export const formatDate = (iso: string | null) =>
-  iso ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso)) : '';
+/** "15 Dec 2026, 6:07 pm" in the given time zone (FR-ACC-007: the person's, from useTimeZone or getTimeZone). */
+export const formatDate = (iso: string | null, timeZone: string) => formatInZone(iso, 'dateTime', timeZone);

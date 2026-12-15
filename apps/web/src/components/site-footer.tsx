@@ -1,13 +1,16 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import logoReversed from '@qademy/brand/logos/qademy-logo-reversed.svg';
+import { languageList } from '@qademy/shared';
 import { businessBand, footerColumns, footerSkillGroups, partners } from '@/content/home';
+import { getCourseLanguages } from '@/lib/preferences';
 import { GlobeIcon } from './icons';
 import { ThemeSwitch } from './theme-switch';
 
 const footLink = 'text-body-sm text-gray-300 transition-colors hover:text-white hover:underline';
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const languages = await getCourseLanguages();
   return (
     <footer className="bg-bg-inverse text-white">
       {/* Business band: one line of copy plus partner logos (SAMPLE placeholders until real logos are approved). */}
@@ -84,12 +87,17 @@ export function SiteFooter() {
             <button type="button" className="text-body-sm text-gray-300 hover:text-white hover:underline">
               Cookie settings
             </button>
-            <button
-              type="button"
+            {/* The languages the person learns in (FR-ACC-007). */}
+            <Link
+              href="/course-languages"
               className="inline-flex h-10 items-center gap-2 rounded-md border border-gray-300 px-3 text-body-sm text-white hover:bg-gray-700"
             >
-              <GlobeIcon size={18} /> English
-            </button>
+              <GlobeIcon size={18} />
+              <span>
+                <span className="sr-only">Course languages: </span>
+                {languages.length ? languageList(languages) : 'All languages'}
+              </span>
+            </Link>
             <ThemeSwitch variant="footer" />
           </div>
         </div>

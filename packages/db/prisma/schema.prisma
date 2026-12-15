@@ -154,7 +154,10 @@ model User {
   adminRole       AdminRole?
   twoFactorSecret String?
   locale          String     @default("en")
+  /// FR-ACC-007: the IANA time zone dates and times are shown in, on the site and in emails.
   timeZone        String     @default("Asia/Kolkata")
+  /// FR-ACC-007: the languages the person learns in (ISO 639-1 codes); the catalog and search start filtered to them.
+  courseLanguages String[]   @default([])
   /// ISO 3166-1 alpha-2 code chosen at sign-up.
   country         String?
   marketingOptIn  Boolean    @default(false)

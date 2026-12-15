@@ -13,6 +13,8 @@ import {
 } from '@qademy/shared';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** One to ten course language codes, comma-separated: "en,hi". */
+const COURSE_LANGUAGE_LIST = /^[a-z]{2,3}(-[A-Z]{2})?(,[a-z]{2,3}(-[A-Z]{2})?){0,9}$/;
 
 /** Query string of GET /catalog/courses. Unknown values are rejected with 400. */
 export class CourseListQuery {
@@ -29,6 +31,11 @@ export class CourseListQuery {
   /** Study time in hours: 0-1, 1-3, 3-6, 6-17 or 17+. */
   @IsOptional() @IsIn(DURATION_FILTERS.map((f) => f.value)) duration?: DurationFilter;
   @IsOptional() @Matches(LANGUAGE_CODE) @MaxLength(10) language?: string;
+  /**
+   * The person's course languages (FR-ACC-007), comma-separated ("en,hi"): courses in any of them. A chosen
+   * `language` wins over this. Up to 10 codes.
+   */
+  @IsOptional() @Matches(COURSE_LANGUAGE_LIST) @MaxLength(120) languages?: string;
 }
 
 export const isCourseSlug = (s: string) => SLUG.test(s) && s.length <= 120;

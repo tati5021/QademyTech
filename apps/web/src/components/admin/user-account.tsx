@@ -2,13 +2,12 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import type { AdminUserDetail } from '@qademy/shared';
+import { formatInZone, type AdminUserDetail } from '@qademy/shared';
+import { useTimeZone } from '@/components/time-zone';
 import { UserActions } from './user-actions';
 import { UserEdit } from './user-edit';
 import { StatusPill } from './user-status';
 
-const when = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : 'Never';
 const money = (minor: number, currency: string) => new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(minor / 100);
 
 function Fact({ term, children }: { term: string; children: React.ReactNode }) {
@@ -23,6 +22,8 @@ function Fact({ term, children }: { term: string; children: React.ReactNode }) {
 /** One account in Admin › Users: details, learning and purchases, courses taught, actions and history. */
 export function UserAccount({ initial }: { initial: AdminUserDetail }) {
   const [u, setU] = useState(initial);
+  const timeZone = useTimeZone();
+  const when = (iso: string | null) => (iso ? formatInZone(iso, 'dateTime', timeZone) : 'Never');
   return (
     <>
       <div className="mt-2 flex flex-wrap items-center gap-3">

@@ -19,3 +19,4 @@ export * from './instructor';
 export * from './notifications';
 export * from './reviews';
 export * from './verification';
+export * from './preferences';

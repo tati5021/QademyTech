@@ -68,10 +68,10 @@ export default async function InstructorPage({ searchParams }: { searchParams: P
     { key: 'published', title: 'Published', count: published.length },
   ];
   const lists = {
-    building: <DraftRows drafts={building} empty="No course in progress. Give a new course a title above, or edit a published one." />,
-    'awaiting-moderator': <DraftRows drafts={inReview} empty="Nothing waiting for a moderator. Submitted courses appear here." />,
-    'waiting-for-me': <DraftRows drafts={waitingForMe} empty="Nothing sent back to you." />,
-    published: <PublishedRows courses={published} approvedAt={approvedAt} />,
+    building: <DraftRows timeZone={user.timeZone} drafts={building} empty="No course in progress. Give a new course a title above, or edit a published one." />,
+    'awaiting-moderator': <DraftRows timeZone={user.timeZone} drafts={inReview} empty="Nothing waiting for a moderator. Submitted courses appear here." />,
+    'waiting-for-me': <DraftRows timeZone={user.timeZone} drafts={waitingForMe} empty="Nothing sent back to you." />,
+    published: <PublishedRows timeZone={user.timeZone} courses={published} approvedAt={approvedAt} />,
   } as const;
 
   return (
@@ -146,7 +146,7 @@ const emptyBox = 'mt-3 rounded-lg border border-border bg-bg-subtle p-6 text-bod
 const categoryOf = (c: { name: string; parent: string | null } | null) => (c ? `${c.parent ? `${c.parent} › ` : ''}${c.name}` : null);
 
 /** Courses in the builder: being built, submitted, or sent back. */
-function DraftRows({ drafts, empty }: { drafts: DraftSummary[]; empty: string }) {
+function DraftRows({ drafts, empty, timeZone }: { drafts: DraftSummary[]; empty: string; timeZone: string }) {
   if (drafts.length === 0) return <p className={emptyBox}>{empty}</p>;
   return (
     <ul className={rowList}>
@@ -166,10 +166,10 @@ function DraftRows({ drafts, empty }: { drafts: DraftSummary[]; empty: string })
                 {categoryOf(d.category) && ` · ${categoryOf(d.category)}`}
                 {' · '}
                 {d.status === 'IN_REVIEW'
-                  ? `submitted ${formatDate(d.submittedAt)}${d.reviewStartedAt ? ' · a moderator is reviewing it' : ''}`
+                  ? `submitted ${formatDate(d.submittedAt, timeZone)}${d.reviewStartedAt ? ' · a moderator is reviewing it' : ''}`
                   : back
-                    ? `sent back ${formatDate(d.reviewedAt)}${d.status === 'DRAFT' ? ` · you changed it ${formatDate(d.updatedAt)}` : ''}`
-                    : `changed ${formatDate(d.updatedAt)}`}
+                    ? `sent back ${formatDate(d.reviewedAt, timeZone)}${d.status === 'DRAFT' ? ` · you changed it ${formatDate(d.updatedAt, timeZone)}` : ''}`
+                    : `changed ${formatDate(d.updatedAt, timeZone)}`}
               </p>
               {d.courseUnpublished && <p className="mt-1 text-caption font-semibold text-danger-600">Unpublished: out of the catalog until this change is approved.</p>}
               {back && d.reviewNote && <p className="mt-1 line-clamp-2 text-body-sm text-danger-600">“{d.reviewNote}”</p>}
@@ -192,7 +192,7 @@ function DraftRows({ drafts, empty }: { drafts: DraftSummary[]; empty: string })
 }
 
 /** Published courses this instructor teaches. */
-function PublishedRows({ courses, approvedAt }: { courses: TaughtCourse[]; approvedAt: Map<string, string | null> }) {
+function PublishedRows({ courses, approvedAt, timeZone }: { courses: TaughtCourse[]; approvedAt: Map<string, string | null>; timeZone: string }) {
   if (courses.length === 0) return <p className={emptyBox}>No published course yet. Approved courses appear here.</p>;
   return (
     <ul className={rowList}>
@@ -209,7 +209,7 @@ function PublishedRows({ courses, approvedAt }: { courses: TaughtCourse[]; appro
             </div>
             <p className="mt-1 text-caption text-text-secondary">
               {categoryOf(c.category) ?? 'No category'}
-              {approvedAt.get(c.slug) ? ` · published ${formatDate(approvedAt.get(c.slug)!)}` : ''}
+              {approvedAt.get(c.slug) ? ` · published ${formatDate(approvedAt.get(c.slug)!, timeZone)}` : ''}
               {!c.builtHere && ' · assigned to you, not changed in the builder yet'}
               {c.openDraft && ' · you have changes in progress'}
             </p>

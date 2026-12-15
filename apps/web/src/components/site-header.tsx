@@ -62,9 +62,14 @@ export async function SiteHeader() {
             </>
           )}
           <ThemeSwitch className="hidden sm:block" />
-          <button type="button" className={`${iconButton} ml-1 hidden border border-text md:grid`} aria-label="Choose a language">
+          <Link
+            href="/course-languages"
+            className={`${iconButton} ml-1 hidden border border-text md:grid`}
+            aria-label="Course languages"
+            title="Course languages"
+          >
             <GlobeIcon />
-          </button>
+          </Link>
         </div>
       </nav>
     </header>

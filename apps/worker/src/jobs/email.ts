@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import type { EmailJob } from '@qademy/shared';
+import { formatInZone, type EmailJob } from '@qademy/shared';
 
 /** Send a templated email (FR-NOT-001, FR-NOT-002, FR-NOT-004). Locally, SMTP is Mailpit (http://localhost:8025). */
 
@@ -114,7 +114,8 @@ Qademy`,
     const name = String(d.name ?? '').split(' ')[0] || 'there';
     const items = (Array.isArray(d.items) ? d.items : []) as { title: string; price: string }[];
     const invoice = String(d.invoiceNumber ?? '');
-    const paidOn = d.paidAt ? new Date(String(d.paidAt)).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    // In the buyer's time zone (FR-ACC-007); India time when the job doesn't say.
+    const paidOn = d.paidAt ? formatInZone(String(d.paidAt), 'longDate', d.timeZone ? String(d.timeZone) : null) : '';
     const total = String(d.total ?? '');
     const paidWith = d.paidWith ? String(d.paidWith) : '';
     const learnUrl = String(d.learnUrl);

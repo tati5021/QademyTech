@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { formatInZone } from '@qademy/shared';
 import { RefreshIcon } from '@/components/icons';
+import { useTimeZone } from '@/components/time-zone';
 
 /**
  * Fired before a refresh. A screen with work not yet saved (the course builder) adds a promise to `detail.wait`, and
@@ -10,8 +12,6 @@ import { RefreshIcon } from '@/components/icons';
 export const BEFORE_REFRESH = 'qademy:before-refresh';
 export type BeforeRefreshDetail = { wait: Promise<unknown>[] };
 
-const time = (d: Date) => new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', second: '2-digit' }).format(d);
-
 /**
  * Reload the whole screen from the server: the latest courses, reviews and statuses, as others change them. A full
  * reload (not a soft refresh), so screens that keep what they were first given in their own state show the latest too.
@@ -19,7 +19,8 @@ const time = (d: Date) => new Intl.DateTimeFormat('en-IN', { hour: 'numeric', mi
 export function RefreshButton({ className = '' }: { className?: string }) {
   const [busy, setBusy] = useState(false);
   const [loadedAt, setLoadedAt] = useState<string | null>(null);
-  useEffect(() => setLoadedAt(time(new Date())), []);
+  const timeZone = useTimeZone();
+  useEffect(() => setLoadedAt(formatInZone(new Date(), 'time', timeZone)), [timeZone]);
 
   const refresh = async () => {
     setBusy(true);

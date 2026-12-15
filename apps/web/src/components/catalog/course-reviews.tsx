@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
-import { REVIEW_LIMITS, type CourseReview, type CourseReviews as Reviews } from '@qademy/shared';
+import { formatInZone, REVIEW_LIMITS, type CourseReview, type CourseReviews as Reviews } from '@qademy/shared';
 import { Stars } from '@/components/home/course-card';
 import { ApiError, apiSend } from '@/lib/api';
 import { primaryButton } from '../auth/form-parts';
+import { useTimeZone } from '../time-zone';
 
 const secondaryButton =
   'inline-flex h-11 items-center rounded-md border border-border-strong px-5 text-button text-text hover:bg-bg-subtle disabled:cursor-wait disabled:opacity-60';
@@ -17,9 +18,6 @@ const errorText = (err: unknown) =>
     ? err.message
     : 'Something went wrong. Please try again.';
 const RATING_WORDS = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
-const longDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
-
 /**
  * The Reviews section of a course page (FR-COM-002, FR-DSC-004): the rating, how many reviews give each number of
  * stars, the learner's own review (to write, change or delete), and everyone else's, newest first.
@@ -174,6 +172,7 @@ function Summary({ data }: { data: Reviews }) {
 }
 
 function ReviewView({ review, own }: { review: CourseReview; own?: boolean }) {
+  const timeZone = useTimeZone();
   return (
     <article className="flex gap-3">
       {review.author.avatarUrl ? (
@@ -200,7 +199,7 @@ function ReviewView({ review, own }: { review: CourseReview; own?: boolean }) {
             <Stars rating={review.rating} />
           </span>
           <span>
-            {longDate(review.createdAt)}
+            {formatInZone(review.createdAt, 'longDate', timeZone)}
             {review.editedAt && ' · edited'}
           </span>
         </p>

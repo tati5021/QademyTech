@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { prisma, type AdminRole, type UserRole } from '@qademy/db';
-import { canManageUsers, canReview, canVerifyInstructors, canViewAudit, canTeach, initialsOf, SESSION_COOKIE, type SessionUser } from '@qademy/shared';
+import { canManageUsers, canReview, canVerifyInstructors, canViewAudit, canTeach, DEFAULT_TIME_ZONE, initialsOf, isTimeZone, SESSION_COOKIE, type SessionUser } from '@qademy/shared';
 
 const SESSION_DAYS = 30;
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -45,9 +45,18 @@ export function readCookie(req: HttpRequest, name: string): string | undefined {
 }
 
 /** The fields of a User that make up a SessionUser (select these wherever a SessionUser is built). */
-export const SESSION_USER_FIELDS = { id: true, name: true, email: true, avatarUrl: true, roles: true, adminRole: true } as const;
+export const SESSION_USER_FIELDS = { id: true, name: true, email: true, avatarUrl: true, roles: true, adminRole: true, timeZone: true, courseLanguages: true } as const;
 
-export const toSessionUser = (u: { id: string; name: string; email: string; avatarUrl: string | null; roles: UserRole[]; adminRole: AdminRole | null }): SessionUser => ({
+export const toSessionUser = (u: {
+  id: string;
+  name: string;
+  email: string;
+  avatarUrl: string | null;
+  roles: UserRole[];
+  adminRole: AdminRole | null;
+  timeZone: string;
+  courseLanguages: string[];
+}): SessionUser => ({
   id: u.id,
   name: u.name,
   email: u.email,
@@ -58,6 +67,8 @@ export const toSessionUser = (u: { id: string; name: string; email: string; avat
   canManageUsers: canManageUsers(u.roles, u.adminRole),
   canViewAudit: canViewAudit(u.roles, u.adminRole),
   canVerifyInstructors: canVerifyInstructors(u.roles, u.adminRole),
+  timeZone: isTimeZone(u.timeZone) ? u.timeZone : DEFAULT_TIME_ZONE,
+  courseLanguages: u.courseLanguages,
 });
 
 /**

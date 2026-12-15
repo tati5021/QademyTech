@@ -16,6 +16,7 @@ import {
   type SessionUser,
   maskGstin,
 } from '@qademy/shared';
+import { currentZoneName, parseCourseLanguages, preferenceProblems, type Preferences } from '@qademy/shared';
 import { removeMedia, saveMedia } from '../media/media-store';
 import { eraseAccount } from './erase-account';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -62,6 +63,27 @@ export class UsersService {
       profile: profileOf(user),
       interestSuggestions: (await prisma.category.findMany({ orderBy: { name: 'asc' }, select: { name: true } })).map((c) => c.name),
     };
+  }
+
+  /** The time zone dates are shown in, and the languages the person learns in (FR-ACC-007). */
+  async preferences(me: SessionUser): Promise<Preferences> {
+    const u = await this.load(me.id);
+    return { timeZone: u.timeZone, courseLanguages: u.courseLanguages };
+  }
+
+  /** Change the time zone, the course languages, or both; 400 listing every problem. An empty list shows every language. */
+  async updatePreferences(me: SessionUser, update: Partial<Preferences>): Promise<Preferences> {
+    await this.load(me.id);
+    const problems = preferenceProblems(update);
+    if (problems.length) throw new BadRequestException({ code: 'PREFERENCES_INVALID', message: problems[0], problems });
+    const u = await prisma.user.update({
+      where: { id: me.id },
+      data: {
+        ...(update.timeZone !== undefined ? { timeZone: currentZoneName(update.timeZone) } : {}),
+        ...(update.courseLanguages !== undefined ? { courseLanguages: parseCourseLanguages(update.courseLanguages)! } : {}),
+      },
+    });
+    return { timeZone: u.timeZone, courseLanguages: u.courseLanguages };
   }
 
   /** Save name, headline, bio and interests (FR-ACC-005). Empty headline or bio clears it. */
@@ -181,6 +203,7 @@ export class UsersService {
         country: user.country,
         locale: user.locale,
         timeZone: user.timeZone,
+        courseLanguages: user.courseLanguages,
         roles: user.roles,
         marketingEmails: user.marketingOptIn,
         notificationChoices: user.notificationPrefs,

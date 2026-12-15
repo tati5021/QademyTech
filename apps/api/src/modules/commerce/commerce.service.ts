@@ -296,7 +296,7 @@ export class CommerceService {
   private async sendReceipt(orderId: string) {
     const order = await prisma.order.findUniqueOrThrow({
       where: { id: orderId },
-      include: { user: { select: { name: true, email: true } }, items: { include: { course: { select: { slug: true, title: true } } } } },
+      include: { user: { select: { name: true, email: true, timeZone: true } }, items: { include: { course: { select: { slug: true, title: true } } } } },
     });
     const first = order.items[0]?.course;
     const invoice = await this.invoiceOf(orderId);
@@ -315,6 +315,8 @@ export class CommerceService {
         gst: invoice.kind === 'tax-invoice' ? money(invoice.totals.cgstMinor + invoice.totals.sgstMinor, order.currency) : null,
         gstRatePct: invoice.ratePct,
         paidAt: order.paidAt?.toISOString(),
+        // The email shows the date in the buyer's time zone (FR-ACC-007); the attached invoice stays in IST.
+        timeZone: order.user.timeZone,
         total: money(order.totalMinor, order.currency),
         paidWith: order.paymentDetail,
         items: order.items.map((i) => ({ title: i.course.title, price: money(i.priceMinor, order.currency) })),

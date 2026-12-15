@@ -1,16 +1,18 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { PAN_CHECK_LABEL, VERIFICATION_STATUS_LABEL, VERIFICATION_STATUSES, type VerificationStatus } from '@qademy/shared';
-import { getSessionUser } from '@/lib/session';
+import { formatInZone, PAN_CHECK_LABEL, VERIFICATION_STATUS_LABEL, VERIFICATION_STATUSES, type VerificationStatus } from '@qademy/shared';
+import { getSessionUser, getTimeZone } from '@/lib/session';
 import { getVerifications } from '@/lib/studio';
 
 export const metadata = { title: 'Instructor verification' };
 
-const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+/** In the person's time zone (FR-ACC-007). */
+const when = (iso: string, tz: string) => formatInZone(iso, 'dateTime', tz);
 const CHECK_CLASS = { MATCH: 'text-success-600', MISMATCH: 'text-amber-900', NOT_FOUND: 'text-danger-600', UNCHECKED: 'text-text-secondary' } as const;
 
 /** Admin › Instructor verification (FR-ADM-009): instructors' identity and tax details waiting for a finance admin. */
 export default async function VerificationsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  const tz = await getTimeZone();
   const user = await getSessionUser();
   if (!user) redirect('/login?next=/admin/verifications');
   if (!user.canVerifyInstructors) redirect('/admin');
@@ -77,7 +79,7 @@ export default async function VerificationsPage({ searchParams }: { searchParams
                     {v.panUsedElsewhere && <span className="ml-2 rounded-sm bg-danger-50 px-1.5 py-0.5 font-sans text-caption font-bold text-danger-600">Also on another account</span>}
                   </td>
                   <td className={`py-3 pr-4 ${CHECK_CLASS[v.panCheck]}`}>{PAN_CHECK_LABEL[v.panCheck]}</td>
-                  <td className="py-3 pr-4 text-text-secondary">{when((status === 'IN_REVIEW' ? v.submittedAt : v.decidedAt) ?? v.submittedAt)}</td>
+                  <td className="py-3 pr-4 text-text-secondary">{when((status === 'IN_REVIEW' ? v.submittedAt : v.decidedAt) ?? v.submittedAt, tz)}</td>
                 </tr>
               ))}
             </tbody>

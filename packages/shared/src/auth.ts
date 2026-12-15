@@ -34,6 +34,10 @@ export interface SessionUser {
   canViewAudit: boolean;
   /** Checks instructors' identity and tax details (/admin/verifications): finance and super admins (FR-ADM-009). */
   canVerifyInstructors: boolean;
+  /** FR-ACC-007: the time zone dates and times are shown in (IANA, such as "Asia/Kolkata"). */
+  timeZone: string;
+  /** FR-ACC-007: the languages the person learns in; the catalog and search start filtered to them. */
+  courseLanguages: string[];
 }
 
 /** "Ada Lovelace" -> "AL"; "ada@x.com" -> "A". */

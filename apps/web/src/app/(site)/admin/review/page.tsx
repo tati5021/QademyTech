@@ -35,21 +35,21 @@ export default async function ReviewQueuePage() {
           title: 'Review under progress',
           drafts: board.inProgress,
           empty: 'No course is being reviewed. Opening a course from “Awaiting review” moves it here.',
-          when: (d) => `${d.reviewer ? `${d.reviewer.name} · ` : ''}opened ${formatDate(d.reviewStartedAt ?? null)}`,
+          when: (d) => `${d.reviewer ? `${d.reviewer.name} · ` : ''}opened ${formatDate(d.reviewStartedAt ?? null, user.timeZone)}`,
         },
         {
           key: 'awaiting',
           title: 'Awaiting review',
           drafts: board.awaiting,
           empty: 'Nothing waiting. New submissions appear here.',
-          when: (d) => `submitted ${formatDate(d.submittedAt)}`,
+          when: (d) => `submitted ${formatDate(d.submittedAt, user.timeZone)}`,
         },
         {
           key: 'sent-back',
           title: 'Awaiting instructor’s response',
           drafts: board.sentBack,
           empty: 'No course has been sent back.',
-          when: (d) => (d.status === 'DRAFT' ? `sent back ${formatDate(d.reviewedAt)} · instructor is making changes` : `sent back ${formatDate(d.reviewedAt)}`),
+          when: (d) => (d.status === 'DRAFT' ? `sent back ${formatDate(d.reviewedAt, user.timeZone)} · instructor is making changes` : `sent back ${formatDate(d.reviewedAt, user.timeZone)}`),
           closed: (d) => d.status === 'DRAFT',
         },
         {
@@ -57,7 +57,7 @@ export default async function ReviewQueuePage() {
           title: 'Published courses',
           drafts: board.published,
           empty: 'No course has been published from the course builder yet.',
-          when: (d) => (d.courseUnpublished ? `unpublished · last approved ${formatDate(d.reviewedAt)}` : `published ${formatDate(d.reviewedAt)}`),
+          when: (d) => (d.courseUnpublished ? `unpublished · last approved ${formatDate(d.reviewedAt, user.timeZone)}` : `published ${formatDate(d.reviewedAt, user.timeZone)}`),
         },
       ]
     : [];

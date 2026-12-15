@@ -1,19 +1,31 @@
 import { redirect } from 'next/navigation';
-import { OAUTH_PROVIDER_NAMES } from '@qademy/shared';
+import { formatInZone, OAUTH_PROVIDER_NAMES } from '@qademy/shared';
 import { DeleteAccountForm } from '@/components/account/delete-account-form';
 import { NotificationSettings } from '@/components/account/notification-settings';
+import { CourseLanguagesSetting, TimeZoneSetting } from '@/components/account/preferences-form';
 import { ProfileForm } from '@/components/account/profile-form';
 import { getAccountSummary, getNotificationSettings } from '@/lib/account';
+import { getCourseLanguageChoices, getTimeZoneChoices } from '@/lib/preferences';
 import { getSessionUser } from '@/lib/session';
 
 export const metadata = { title: 'Account' };
 
-const longDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+/** In the person's time zone (FR-ACC-007). */
+const longDate = (iso: string, tz: string) => formatInZone(iso, 'longDate', tz);
 
-/** The signed-in person's account: profile (FR-ACC-005), sign-in details, notification choices (FR-NOT-007), a download of their data, and deleting the account (FR-ACC-008). */
+/**
+ * The signed-in person's account: profile (FR-ACC-005), sign-in details, notification choices (FR-NOT-007), time zone
+ * and course languages (FR-ACC-007), a download of their data, and deleting the account (FR-ACC-008).
+ */
 export default async function AccountPage() {
-  if (!(await getSessionUser())) redirect('/login?next=/account');
-  const [account, notifications] = await Promise.all([getAccountSummary(), getNotificationSettings()]);
+  const user = await getSessionUser();
+  if (!user) redirect('/login?next=/account');
+  const tz = user.timeZone;
+  const [account, notifications, languages] = await Promise.all([
+    getAccountSummary(),
+    getNotificationSettings(),
+    getCourseLanguageChoices(user.courseLanguages),
+  ]);
   if (!account) redirect('/login?next=/account');
   const signIn = [account.hasPassword ? 'Email and password' : null, ...account.providers.map((p) => OAUTH_PROVIDER_NAMES[p])].filter(Boolean).join(', ');
 
@@ -38,8 +50,19 @@ export default async function AccountPage() {
           <dt className="text-text-secondary">Sign in with</dt>
           <dd>{signIn}</dd>
           <dt className="text-text-secondary">Member since</dt>
-          <dd>{longDate(account.createdAt)}</dd>
+          <dd>{longDate(account.createdAt, tz)}</dd>
         </dl>
+      </div>
+
+      <div id="preferences" className="flex scroll-mt-4 flex-col gap-6">
+        <div>
+          <h2 className="font-display text-h3">Preferences</h2>
+          <p className="mt-1 max-w-2xl text-body text-text-secondary">
+            Your time zone, and the languages you learn in. What you’re notified about is under Notifications below.
+          </p>
+        </div>
+        <TimeZoneSetting initial={user.timeZone} zones={getTimeZoneChoices(user.timeZone)} />
+        <CourseLanguagesSetting initial={user.courseLanguages} offered={languages} signedIn />
       </div>
 
       {notifications && (

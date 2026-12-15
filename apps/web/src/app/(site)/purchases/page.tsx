@@ -1,14 +1,15 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import type { OrderSummary } from '@qademy/shared';
+import { formatInZone, type OrderSummary } from '@qademy/shared';
 import { getOrders } from '@/lib/learning';
-import { getSessionUser } from '@/lib/session';
+import { getSessionUser, getTimeZone } from '@/lib/session';
 
 export const metadata = { title: 'Purchases' };
 
 const money = (minor: number, currency: string) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, minimumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100);
-const date = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+/** In the person's time zone (FR-ACC-007). */
+const date = (iso: string, tz: string) => formatInZone(iso, 'date', tz);
 
 const STATUS: Record<OrderSummary['status'], { label: string; className: string }> = {
   PAID: { label: 'Paid', className: 'bg-success-50 text-success-600' },
@@ -20,6 +21,7 @@ const STATUS: Record<OrderSummary['status'], { label: string; className: string 
 
 /** The learner's orders: what they bought, when, for how much, the receipt number, and the invoice to download (FR-PAY-001, FR-DSH-003). */
 export default async function PurchasesPage() {
+  const tz = await getTimeZone();
   const user = await getSessionUser();
   if (!user) redirect('/login?next=/purchases');
   const orders = await getOrders();
@@ -58,7 +60,7 @@ export default async function PurchasesPage() {
             <tbody>
               {orders.map((o) => (
                 <tr key={o.id} className="border-t border-border">
-                  <td className="px-4 py-3 whitespace-nowrap">{date(o.paidAt ?? o.createdAt)}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">{date(o.paidAt ?? o.createdAt, tz)}</td>
                   <td className="px-4 py-3">
                     {o.items.map((i) => (
                       <Link key={i.slug} href={o.status === 'PAID' ? `/learn/${i.slug}` : `/courses/${i.slug}`} className="block font-semibold text-text hover:underline">

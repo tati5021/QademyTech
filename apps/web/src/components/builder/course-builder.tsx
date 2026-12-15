@@ -11,6 +11,7 @@ import { CurriculumTree } from './curriculum-tree';
 import { DetailsForm } from './details-form';
 import { PageEditor } from './page-editor';
 import { dangerBtn, formatDate, primaryBtn, secondaryBtn, smallBtn, StatusBadge } from './ui';
+import { useTimeZone } from '../time-zone';
 
 type SaveState = 'saved' | 'dirty' | 'saving' | 'error';
 
@@ -66,6 +67,7 @@ function findPage(content: DraftContent, id: string | null): DraftPage | null {
  */
 export function CourseBuilder({ initial, categories, initialPage }: { initial: DraftDetail; categories: CategoryOption[]; initialPage?: string | null }) {
   const router = useRouter();
+  const timeZone = useTimeZone();
   const [meta, setMeta] = useState(initial);
   const [details, setDetails] = useState<DraftDetails>(() => detailsOf(initial));
   const [content, setContent] = useState<DraftContent>(initial.content);
@@ -377,7 +379,7 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
           <div role="status" className="rounded-lg border border-danger-600/30 bg-danger-50 p-4">
             <p className="text-label text-danger-600">
               {meta.courseUnpublished ? 'A reviewer unpublished this course and sent it back to you' : 'The reviewer asked for changes'}
-              {meta.reviewedAt ? ` (${formatDate(meta.reviewedAt)})` : ''}
+              {meta.reviewedAt ? ` (${formatDate(meta.reviewedAt, timeZone)})` : ''}
             </p>
             <p className="mt-1 whitespace-pre-line text-body-sm text-text">{meta.reviewNote}</p>
             <p className="mt-2 text-caption text-text-secondary">
@@ -389,7 +391,7 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
         )}
         {meta.status === 'IN_REVIEW' && (
           <p role="status" className="rounded-lg border border-amber-400/50 bg-amber-50 p-4 text-body-sm">
-            <b>Submitted for review {formatDate(meta.submittedAt)}.</b> A moderator will publish it or send it back with notes. To change something now,
+            <b>Submitted for review {formatDate(meta.submittedAt, timeZone)}.</b> A moderator will publish it or send it back with notes. To change something now,
             withdraw it from review first.
           </p>
         )}

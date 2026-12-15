@@ -1,16 +1,18 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { VERIFICATION_STATUS_LABEL } from '@qademy/shared';
+import { formatInZone, VERIFICATION_STATUS_LABEL } from '@qademy/shared';
 import { VerificationForm } from '@/components/instructor/verification-form';
-import { getSessionUser } from '@/lib/session';
+import { getSessionUser, getTimeZone } from '@/lib/session';
 import { getInstructorStatus, getMyVerification } from '@/lib/studio';
 
 export const metadata = { title: 'Identity and tax details' };
 
-const when = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+/** In the person's time zone (FR-ACC-007). */
+const when = (iso: string, tz: string) => formatInZone(iso, 'longDate', tz);
 
 /** An instructor's identity and tax details (FR-ADM-009): checked by Qademy before their first payout. */
 export default async function VerificationPage({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
+  const tz = await getTimeZone();
   const user = await getSessionUser();
   if (!user) redirect('/login?next=/instructor/verification');
   const status = await getInstructorStatus();
@@ -48,8 +50,8 @@ export default async function VerificationPage({ searchParams }: { searchParams:
               <div className="flex flex-wrap items-center gap-3">
                 <span className={`rounded-sm px-2 py-0.5 text-caption font-bold ${badge}`}>{VERIFICATION_STATUS_LABEL[v.status]}</span>
                 <span className="text-body-sm text-text-secondary">
-                  Sent {when(v.submittedAt)}
-                  {v.decidedAt ? ` · ${v.status === 'VERIFIED' ? 'verified' : 'sent back'} ${when(v.decidedAt)}` : ''}
+                  Sent {when(v.submittedAt, tz)}
+                  {v.decidedAt ? ` · ${v.status === 'VERIFIED' ? 'verified' : 'sent back'} ${when(v.decidedAt, tz)}` : ''}
                 </span>
               </div>
               <dl className="mt-4 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-body-sm">

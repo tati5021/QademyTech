@@ -4,6 +4,7 @@ import {
   COURSE_LEVEL_LABEL,
   DURATION_FILTERS,
   PRICE_FILTERS,
+  languageList,
   RATING_FILTERS,
   type CategoryNode,
   type FacetOption,
@@ -17,6 +18,7 @@ import {
   languageName,
   type CourseFilters,
 } from '@/lib/catalog';
+import { getCourseLanguages } from '@/lib/preferences';
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
@@ -49,6 +51,8 @@ function readFilters(sp: Record<string, string | string[] | undefined>): CourseF
     rating: one(sp.rating),
     duration: one(sp.duration),
     language: one(sp.language),
+    // FR-ACC-007: "all" shows every language rather than the person's course languages.
+    languages: one(sp.languages) === 'all' ? 'all' : undefined,
   };
 }
 
@@ -92,10 +96,14 @@ export async function generateMetadata({
 
 export default async function CoursesPage({ searchParams }: { searchParams: Search }) {
   const filters = readFilters(await searchParams);
+  // FR-ACC-007: with no language chosen here, the list starts with the person's course languages.
+  const preferred = await getCourseLanguages();
+  const byPreference = !filters.language && filters.languages !== 'all' && preferred.length > 0;
+  const asked = { ...filters, languages: byPreference ? preferred.join(',') : undefined };
   let categories: CategoryNode[];
   let result: Awaited<ReturnType<typeof getCourses>>;
   try {
-    [categories, result] = await Promise.all([getCategories(), getCourses(filters)]);
+    [categories, result] = await Promise.all([getCategories(), getCourses(asked)]);
   } catch (err) {
     if (!(err instanceof CatalogUnavailable)) throw err;
     return (
@@ -276,9 +284,17 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
             ))}
           </FilterGroup>
           <FilterGroup title="Language">
+            {preferred.length > 0 && (
+              <FilterLink
+                href={hrefWith(filters, { language: undefined, languages: undefined })}
+                active={byPreference}
+              >
+                Your languages ({languageList(preferred)})
+              </FilterLink>
+            )}
             <FilterLink
-              href={hrefWith(filters, { language: undefined })}
-              active={!filters.language}
+              href={hrefWith(filters, { language: undefined, languages: preferred.length ? 'all' : undefined })}
+              active={!filters.language && !byPreference}
             >
               Any language
             </FilterLink>
@@ -328,6 +344,18 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
               ))}
             </nav>
           </div>
+          {byPreference && (
+            <p className="mt-3 text-body-sm text-text-secondary" data-testid="language-preference">
+              Showing courses in {languageList(preferred)}, your course languages.{' '}
+              <Link href={hrefWith(filters, { languages: 'all' })} className="font-semibold text-primary underline underline-offset-2">
+                Show all languages
+              </Link>
+              {' · '}
+              <Link href="/course-languages" className="font-semibold text-primary underline underline-offset-2">
+                Change
+              </Link>
+            </p>
+          )}
 
           {result.courses.length ? (
             <ul className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -337,6 +365,21 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
                 </li>
               ))}
             </ul>
+          ) : byPreference ? (
+            <div className="mt-10 rounded-lg border border-border bg-bg-subtle p-8 text-center">
+              <p className="font-display text-h4">
+                No courses in {languageList(preferred)} match {filters.q ? `“${filters.q}”` : filters.topic ? filters.topic : 'these filters'}
+              </p>
+              <p className="mt-2 text-body-sm text-text-secondary">
+                There may be some in other languages.
+              </p>
+              <Link
+                href={hrefWith(filters, { languages: 'all' })}
+                className="mt-4 inline-block font-semibold text-primary underline underline-offset-3"
+              >
+                Show all languages
+              </Link>
+            </div>
           ) : filters.topic ? (
             <div
               className="mt-10 rounded-lg border border-border bg-bg-subtle p-8 text-center"
