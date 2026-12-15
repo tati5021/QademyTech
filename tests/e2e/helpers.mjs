@@ -202,8 +202,8 @@ export async function cleanUp() {
 }
 
 /**
- * Delete the orders, enrolments, page progress and quiz attempts of the users matching `where`, and put the affected courses'
- * learner counts back to the real number of enrolments.
+ * Delete the orders, enrolments, page progress, quiz attempts and course reviews of the users matching `where`, and put
+ * the affected courses' learner counts and ratings back to what the remaining enrolments and reviews give.
  */
 export async function removeLearning(where) {
   const ids = (await prisma.user.findMany({ where, select: { id: true } })).map((u) => u.id);
@@ -215,6 +215,12 @@ export async function removeLearning(where) {
   await prisma.enrollment.deleteMany({ where: { userId: { in: ids } } });
   for (const id of courseIds) {
     await prisma.course.update({ where: { id }, data: { enrollmentCount: await prisma.enrollment.count({ where: { courseId: id } }) } });
+  }
+  const reviewed = [...new Set((await prisma.review.findMany({ where: { userId: { in: ids } }, select: { courseId: true } })).map((r) => r.courseId))];
+  await prisma.review.deleteMany({ where: { userId: { in: ids } } });
+  for (const id of reviewed) {
+    const agg = await prisma.review.aggregate({ where: { courseId: id, hiddenAt: null }, _avg: { rating: true }, _count: { _all: true } });
+    await prisma.course.update({ where: { id }, data: { ratingAvg: Math.round((agg._avg.rating ?? 0) * 100) / 100, ratingCount: agg._count._all } });
   }
 }
 
