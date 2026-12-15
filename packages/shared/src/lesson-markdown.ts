@@ -8,6 +8,7 @@
  *   ::: tip Title … :::     a callout box (tip, warn or note), as the player styles them
  *   ::: center … :::        aligned text (left, center, right, justify)
  *   ```output … ```         program output (the player's grey output block)
+ *   ```mermaid … ```        a diagram, drawn as a picture in the player and the builder's preview (see diagramHtml)
  *
  * Raw HTML in the text is shown as text, never run, and only http(s), mailto and in-page links are kept.
  */
@@ -16,6 +17,17 @@ import { CAPTION_LANG, isCaptionsAddress, videoFileKind, type DraftCaption } fro
 
 const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]);
+
+/** Code blocks in these languages are drawn as pictures. */
+export const DIAGRAM_LANGUAGES = ['mermaid'];
+
+/**
+ * A diagram written as code: <figure class="diagram diagram-mermaid"> holding the code in <div class="diagram-src">.
+ * The course player (js/diagrams.js in its templates) and the builder's preview draw it as a picture with Mermaid; until
+ * then, and wherever Mermaid can't load, the code shows as it is. Classes only, so lesson HTML pages keep them too.
+ */
+export const diagramHtml = (language: string, code: string) =>
+  `<figure class="diagram diagram-${language}" aria-label="Diagram"><div class="diagram-src">${escapeHtml(code.trimEnd())}</div></figure>\n`;
 
 const safeUrl = (href: string) => /^(https?:|mailto:|#)/i.test(href.trim());
 
@@ -71,6 +83,7 @@ const marked = new Marked({
     code({ text, lang }) {
       const language = (lang ?? '').trim().split(/\s+/)[0].toLowerCase();
       if (language === 'output') return `<pre class="out"><code>${escapeHtml(text)}</code></pre>\n`;
+      if (DIAGRAM_LANGUAGES.includes(language)) return diagramHtml(language, text);
       return `<pre><code${language ? ` class="language-${escapeHtml(language)}"` : ''}>${escapeHtml(text)}</code></pre>\n`;
     },
   },

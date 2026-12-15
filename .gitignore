@@ -3,6 +3,8 @@ node_modules/
 
 # Builds
 dist/
+# Browser libraries copied from node_modules (apps/web/scripts/copy-vendor.mjs)
+apps/web/public/vendor/
 .next/
 out/
 .turbo/

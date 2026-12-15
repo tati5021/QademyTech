@@ -1,13 +1,25 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { escapeStrayBrackets, renderPageHtml, type CodeLanguage } from '@qademy/shared';
+import {
+  escapeStrayBrackets,
+  INSERT_FILE_ACCEPT,
+  LIMITS,
+  prepareMarkdownFile,
+  renderLessonMarkdown,
+  renderPageHtml,
+  type CodeLanguage,
+} from '@qademy/shared';
 import { input, smallBtn } from './ui';
 import { TextArea } from './clearable';
+import { useDiagrams } from './use-diagrams';
+import { fileToMarkdown, NotInsertable } from './file-to-markdown';
 import { CODE_INDENT, handleTabKey, TEXT_INDENT } from './tab-indent';
 import { addColumn, addRow, newTable, removeColumn, removeRow, tableAt, type Edited, type TableAt } from './table-tools';
 
 type Edit = { before: string; after: string; placeholder: string; block?: boolean };
+/** What inserting a Markdown file did: how much went in and any notes about it, or why it didn't. */
+type FileReport = { name: string; chars?: number; from?: string; notes?: string[]; error?: string; reading?: boolean };
 
 /** Toolbar buttons: text put around the selection (or around a placeholder when nothing is selected). */
 const TOOLS: { label: string; title: string; edit: Edit; className?: string }[] = [
@@ -319,12 +331,19 @@ export function MarkdownEditor({
     return () => clearTimeout(timer);
   }, [isHtml, value, videoUrl, title]);
   const html = isHtml ? htmlPreview : markdownHtml;
+  /** The preview: diagrams written as code are drawn in it as pictures. */
+  const previewBox = useRef<HTMLDivElement>(null);
+  useDiagrams(previewBox, view === 'write' ? '' : html);
   /** Whether the cursor is in a table: the column and row buttons show only then. */
   const [inTable, setInTable] = useState(false);
   const [tableMenu, setTableMenu] = useState(false);
   const [size, setSize] = useState({ cols: 3, rows: 2 });
   /** The code box (see CodeInsert): open or not. */
   const [codeMenu, setCodeMenu] = useState(false);
+  /** Inserting a Markdown file: the file picker, what the last insert reported, and a file dragged over the text box. */
+  const filePicker = useRef<HTMLInputElement>(null);
+  const [fileReport, setFileReport] = useState<FileReport | null>(null);
+  const [dragging, setDragging] = useState(false);
   const checkTable = () => {
     const el = area.current;
     // The column and row tools work on Markdown tables only.
@@ -376,6 +395,65 @@ export function MarkdownEditor({
     el.style.height = `${el.scrollHeight + 2}px`;
     if (window.scrollY !== y) window.scrollTo({ top: y });
   }, [value, view]);
+
+  /**
+   * Insert a file's text at the cursor, replacing any selected text, as its own block (with a blank line before and
+   * after): a Markdown file as it is, a Word or PDF file converted to Markdown (see file-to-markdown.ts). An HTML page
+   * gets it turned into HTML. One step to undo.
+   */
+  const insertFile = async (file: File) => {
+    setFileReport({ name: file.name, reading: true });
+    let prepared: ReturnType<typeof prepareMarkdownFile>;
+    let from: string;
+    try {
+      const converted = await fileToMarkdown(file);
+      const tidied = prepareMarkdownFile(converted.markdown);
+      prepared = { text: tidied.text, notes: [...converted.notes, ...tidied.notes] };
+      from = converted.kind === 'word' ? 'from Word, ' : converted.kind === 'pdf' ? 'from PDF, ' : '';
+    } catch (err) {
+      setFileReport({ name: file.name, error: err instanceof NotInsertable ? err.message : 'The file could not be read.' });
+      return;
+    }
+    if (!prepared.text.trim()) {
+      setFileReport({ name: file.name, error: 'The file is empty.' });
+      return;
+    }
+    const insert = isHtml ? renderLessonMarkdown(prepared.text).trimEnd() + '\n' : prepared.text;
+    // In Preview there is no text box, so the file goes at the end of the page.
+    // The text as it is now: reading a large file takes a moment, and the instructor may have typed meanwhile.
+    const el = area.current;
+    const current = el ? el.value : value;
+    const s = el ? el.selectionStart : current.length;
+    const e = el ? el.selectionEnd : current.length;
+    const before = current.slice(0, s);
+    const after = current.slice(e);
+    const lead = !before || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
+    const trail = !after || after.startsWith('\n') ? '' : '\n';
+    const text = before + lead + insert + trail + after;
+    if (text.length > LIMITS.markdown) {
+      setFileReport({
+        name: file.name,
+        error: `It doesn’t fit: the page would have ${text.length.toLocaleString('en-IN')} characters, and a page holds at most ${LIMITS.markdown.toLocaleString('en-IN')}. Split it across several pages.`,
+      });
+      return;
+    }
+    const at = before.length + lead.length + insert.length;
+    commit({ text, select: [at, at] });
+    setFileReport({ name: file.name, chars: insert.length, from, notes: prepared.notes });
+  };
+
+  const onDragOver = (e: React.DragEvent) => {
+    if (disabled || !e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    setDragging(true);
+  };
+  const onDrop = (e: React.DragEvent) => {
+    setDragging(false);
+    if (disabled || !e.dataTransfer.files.length) return;
+    e.preventDefault();
+    void insertFile(e.dataTransfer.files[0]);
+  };
 
   const apply = (edit: Edit) => {
     const el = area.current;
@@ -515,6 +593,29 @@ export function MarkdownEditor({
               </span>
             )}
             {tools.slice(TABLE_AFTER).map(toolButton)}
+            <button
+              type="button"
+              title="Insert a Markdown, Word (.docx) or PDF file at the cursor. You can also drop the file onto the text box."
+              onClick={() => filePicker.current?.click()}
+              className={`${smallBtn} !h-7 !px-2 text-caption`}
+            >
+              Insert file
+            </button>
+            <input
+              ref={filePicker}
+              type="file"
+              data-markdown-file
+              accept={INSERT_FILE_ACCEPT}
+              hidden
+              aria-hidden="true"
+              tabIndex={-1}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                // Cleared, so the same file can be chosen again.
+                e.target.value = '';
+                if (file) void insertFile(file);
+              }}
+            />
           </>
         )}
         <div className="ml-auto flex rounded-md border border-border bg-bg p-0.5" role="group" aria-label="Editor layout">
@@ -531,7 +632,46 @@ export function MarkdownEditor({
           ))}
         </div>
       </div>
-      <div className={`grid ${view === 'split' ? 'md:grid-cols-2' : ''}`}>
+      {fileReport && (
+        <div
+          role={fileReport.error ? 'alert' : 'status'}
+          className={`flex items-start gap-2 border-b border-border px-3 py-2 text-body-sm ${fileReport.error ? 'bg-danger-50 text-danger-600' : fileReport.reading ? 'bg-bg-subtle' : fileReport.notes?.length ? 'bg-amber-50' : 'bg-success-50'}`}
+        >
+          <div className="min-w-0 flex-1">
+            {fileReport.reading ? (
+              <p>
+                Reading <b>{fileReport.name}</b>…
+              </p>
+            ) : fileReport.error ? (
+              <p>
+                <b>{fileReport.name}</b> wasn’t inserted. {fileReport.error}
+              </p>
+            ) : (
+              <p>
+                Inserted <b>{fileReport.name}</b> ({fileReport.from}
+                {(fileReport.chars ?? 0).toLocaleString('en-IN')} characters). Undo (Ctrl+Z) takes it out again.
+              </p>
+            )}
+            {!!fileReport.notes?.length && (
+              <ul className="mt-1 list-disc pl-5 text-text">
+                {fileReport.notes.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <button type="button" aria-label="Close this message" title="Close" onClick={() => setFileReport(null)} className={`${smallBtn} !h-6 !px-1.5 text-caption`}>
+            ×
+          </button>
+        </div>
+      )}
+      <div
+        className={`grid ${view === 'split' ? 'md:grid-cols-2' : ''} ${dragging ? 'outline-2 -outline-offset-2 outline-primary outline-dashed' : ''}`}
+        onDragOver={onDragOver}
+        // Leaving for one of the box's own parts (the preview, the clear button) isn't leaving the box.
+        onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setDragging(false)}
+        onDrop={onDrop}
+      >
         {view !== 'preview' && (
           <TextArea
             ref={area}
@@ -554,7 +694,7 @@ export function MarkdownEditor({
         {view !== 'write' && (
           <div className={`relative ${TEXT_BOX_MAX} min-h-64 min-w-0 overflow-auto overscroll-contain rounded-b-lg bg-bg p-4 ${view === 'split' ? 'border-t border-border md:border-t-0 md:border-l' : ''}`}>
             {html ? (
-              <div className="lesson-html" dangerouslySetInnerHTML={{ __html: html }} />
+              <div ref={previewBox} className="lesson-html" dangerouslySetInnerHTML={{ __html: html }} />
             ) : (
               <p className="text-body-sm text-text-secondary">The preview appears here as you write.</p>
             )}
