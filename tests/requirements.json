@@ -62,8 +62,8 @@
       "text": "Users can set notification, language and time zone preferences.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Account › Preferences (/account#preferences) sets the three preferences. Notifications: which optional notifications come on each channel, built as FR-NOT-007. Time zone: chosen from every IANA time zone, labelled with its offset (\"Asia/Kolkata (GMT+5:30)\"), with the device's own time zone offered when it differs; old names such as Asia/Calcutta are saved under their current ones. Every date and time Qademy shows (Account, Purchases, reviews, My courses, the course builder and review, Admin › Users, the audit log, Instructor verification, the Refresh button) and the purchase email use it; guests and new accounts see India time, and tax invoices and certificates always show India time (IST). Language: Qademy's pages are in English (translation is FR-ADV-008), so the preference is the languages someone learns in (up to 10). The catalog and search start filtered to them, saying so, with Show all languages and Any language to see every course; a language picked in the filter wins. The globe in the header and footer opens Course languages (/course-languages) for guests too, whose choice is kept in a cookie on the device; the footer names the chosen languages. The time zone and course languages are kept with the account, carried in the session, and included in the data download. Tested by UT-PREF-01 and 02, API-PREF-01 to 04, UI-56 and UI-57 (e2e/31-preferences.test.mjs); UI-42 checks the Course languages page for accessibility."
     },
     {
       "id": "FR-ACC-008",

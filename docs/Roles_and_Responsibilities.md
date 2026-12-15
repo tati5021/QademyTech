@@ -47,6 +47,8 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Enrol, buy a course, learn in the player, earn certificates | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See Purchases and download invoices | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Edit profile, download own data | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Choose the languages they learn in | ✅ (kept on the device) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Set own time zone for dates, times and emails | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Delete own account | — | ✅ | Only while teaching no course | — | — | — | — |
 | Apply to teach (Instructor Terms and payout details) | — | With a verified email | — | ✅ | ✅ | ✅ | ✅ |
 | See and change own payout details | — | — | ✅ | — | — | — | — |
@@ -79,6 +81,7 @@ Notes:
   - filter it by topic, level, price, rating, study time and language, and sort it by relevance, rating or price;
   - open course pages (outcomes, syllabus, requirements, instructor, price, rating and reviews);
   - try a course's free preview pages;
+  - choose the languages they learn in (from the globe in the header or footer), kept on their device: the catalog and search start with courses in those languages;
   - check a certificate on its public verification page;
   - sign up or log in.
 - **Planned:** wishlist (FR-DSC-006), recommendations (FR-DSC-008), local currency prices (FR-PAY-003).
@@ -97,7 +100,9 @@ Notes:
     - edit their profile (photo, name, headline, bio, interests);
     - download their data;
     - delete their account;
-    - choose which optional emails and Qademy notifications they get, and unsubscribe from marketing emails in one click.
+    - choose which optional emails and Qademy notifications they get, and unsubscribe from marketing emails in one click;
+    - set their time zone, which every date and time on Qademy and in its emails uses (tax invoices and certificates stay in India time), with their device's time zone offered;
+    - choose the languages they learn in, which the catalog and search start with.
   - **Buying:**
     - buy a course one at a time, by UPI, card, net banking or wallet through Razorpay;
     - get a receipt and a GST tax invoice by email;
@@ -111,7 +116,7 @@ Notes:
     - rate a course they are enrolled in (1 to 5 stars) and review it, and change or delete their review;
     - get a PDF certificate with a public verification link when they finish a course.
 - **Planned:**
-  - **Account and buying:** two-factor sign-in (FR-ACC-006); preferences (FR-ACC-007); cart and several courses in one payment (FR-PAY-001); coupons (FR-PAY-005).
+  - **Account and buying:** two-factor sign-in (FR-ACC-006); cart and several courses in one payment (FR-PAY-001); coupons (FR-PAY-005).
   - **Learning:** assignments (FR-LRN-008); notes and bookmarks (FR-LRN-009); transcripts (FR-LRN-010).
   - **Community:** Q&A, announcements, study groups, badges and reporting content (FR-COM-001, FR-COM-003 to FR-COM-006); sharing a certificate to LinkedIn (FR-CRT-003).
   - **Dashboard:** learning goals and archiving courses (FR-DSH-004, FR-DSH-005).
