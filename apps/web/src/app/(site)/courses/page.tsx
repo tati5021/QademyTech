@@ -1,26 +1,65 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { COURSE_LEVEL_LABEL, CourseLevel, type CategoryNode } from '@qademy/shared';
+import {
+  COURSE_LEVEL_LABEL,
+  DURATION_FILTERS,
+  PRICE_FILTERS,
+  RATING_FILTERS,
+  type CategoryNode,
+  type FacetOption,
+} from '@qademy/shared';
 import { CatalogCourseCard } from '@/components/catalog/catalog-course-card';
-import { CatalogUnavailable, getCategories, getCourses, type CourseFilters } from '@/lib/catalog';
+import { Stars } from '@/components/home/course-card';
+import {
+  CatalogUnavailable,
+  getCategories,
+  getCourses,
+  languageName,
+  type CourseFilters,
+} from '@/lib/catalog';
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
-const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
-const SORTS = [
-  { value: 'recommended', label: 'Recommended' },
+const one = (v: string | string[] | undefined) =>
+  (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
+/** The sorts offered; a search's first one is its best matches (FR-DSC-003). */
+const sortsFor = (searching: boolean) => [
+  searching
+    ? { value: 'relevance', label: 'Relevance' }
+    : { value: 'recommended', label: 'Recommended' },
+  { value: 'rating', label: 'Highest rated' },
   { value: 'newest', label: 'Newest' },
+  { value: 'price-low', label: 'Price: low to high' },
+  { value: 'price-high', label: 'Price: high to low' },
   { value: 'title', label: 'Title A–Z' },
 ];
+const DEFAULT_SORTS = ['recommended', 'relevance'];
+/** The filters a "Clear filters" link removes (not the topic or the search). */
+const NARROWING = ['level', 'price', 'rating', 'duration', 'language'] as const;
 
 function readFilters(sp: Record<string, string | string[] | undefined>): CourseFilters {
-  return { category: one(sp.category), sub: one(sp.sub), level: one(sp.level), q: one(sp.q), topic: one(sp.topic), sort: one(sp.sort) };
+  return {
+    category: one(sp.category),
+    sub: one(sp.sub),
+    level: one(sp.level),
+    q: one(sp.q),
+    topic: one(sp.topic),
+    sort: one(sp.sort),
+    price: one(sp.price),
+    rating: one(sp.rating),
+    duration: one(sp.duration),
+    language: one(sp.language),
+  };
 }
 
 /** A /courses link with some filters changed (undefined removes one). */
 function hrefWith(filters: CourseFilters, change: Partial<CourseFilters>) {
   const next = { ...filters, ...change };
-  const params = new URLSearchParams(Object.entries(next).filter((e): e is [string, string] => !!e[1] && !(e[0] === 'sort' && e[1] === 'recommended')));
+  const params = new URLSearchParams(
+    Object.entries(next).filter(
+      (e): e is [string, string] => !!e[1] && !(e[0] === 'sort' && DEFAULT_SORTS.includes(e[1])),
+    ),
+  );
   const qs = params.toString();
   return qs ? `/courses?${qs}` : '/courses';
 }
@@ -35,7 +74,11 @@ function locate(categories: CategoryNode[], f: CourseFilters) {
   return { top, sub };
 }
 
-export async function generateMetadata({ searchParams }: { searchParams: Search }): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Search;
+}): Promise<Metadata> {
   const f = readFilters(await searchParams);
   if (f.topic) return { title: `${f.topic} courses` };
   if (f.q) return { title: `Courses matching “${f.q}”` };
@@ -58,25 +101,47 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
     return (
       <section className="mx-auto max-w-page px-4 py-12 md:px-6">
         <h1 className="font-display text-h1">Courses</h1>
-        <p className="mt-3 text-body-lg text-text-secondary">We couldn’t load the course catalog just now. Please try again in a moment.</p>
+        <p className="mt-3 text-body-lg text-text-secondary">
+          We couldn’t load the course catalog just now. Please try again in a moment.
+        </p>
       </section>
     );
   }
   const { top, sub } = locate(categories, filters);
-  const heading = filters.topic ? `${filters.topic} courses` : filters.q ? `Results for “${filters.q}”` : (sub?.name ?? top?.name ?? 'All courses');
-  const sort = filters.sort ?? 'recommended';
-  const anyFilter = !!(filters.category || filters.sub || filters.level || filters.q || filters.topic);
+  const heading = filters.topic
+    ? `${filters.topic} courses`
+    : filters.q
+      ? `Results for “${filters.q}”`
+      : (sub?.name ?? top?.name ?? 'All courses');
+  const searching = !!filters.q;
+  const sorts = sortsFor(searching);
+  const sort =
+    filters.sort === 'recommended' || filters.sort === 'relevance' || !filters.sort
+      ? sorts[0].value
+      : filters.sort;
+  const narrowed = NARROWING.some((k) => filters[k]);
+  const anyFilter = !!(filters.category || filters.sub || filters.q || filters.topic || narrowed);
+  const { facets } = result;
+  const countOf = (list: FacetOption[], value: string) =>
+    list.find((o) => o.value === value)?.count ?? 0;
 
   return (
     <div className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-10">
       <nav aria-label="Breadcrumb" className="text-body-sm text-text-secondary">
         <ol className="flex flex-wrap items-center gap-1">
           <li>
-            <Link href="/courses" className="hover:text-primary hover:underline">Courses</Link>
+            <Link href="/courses" className="hover:text-primary hover:underline">
+              Courses
+            </Link>
           </li>
           {top && (
             <li className="before:mr-1 before:content-['/']">
-              <Link href={hrefWith({}, { category: top.slug })} className="hover:text-primary hover:underline">{top.name}</Link>
+              <Link
+                href={hrefWith({}, { category: top.slug })}
+                className="hover:text-primary hover:underline"
+              >
+                {top.name}
+              </Link>
             </li>
           )}
           {sub && <li className="before:mr-1 before:content-['/']">{sub.name}</li>}
@@ -86,8 +151,8 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
       <h1 className="mt-3 font-display text-h1">{sub ? `${sub.name} courses` : heading}</h1>
       {!filters.q && !filters.topic && (
         <p className="mt-2 max-w-3xl text-body-lg text-text-secondary">
-          Interactive courses that run in your browser: read a short lesson, change the code and run it, then try a hands-on lab
-          and check yourself with a quiz.
+          Interactive courses that run in your browser: read a short lesson, change the code and run
+          it, then try a hands-on lab and check yourself with a quiz.
         </p>
       )}
 
@@ -96,20 +161,42 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
           <section>
             <h2 className="text-overline uppercase text-text-secondary">Topic</h2>
             <ul className="mt-2 flex flex-col gap-1 text-body-sm">
-              <FilterLink href={hrefWith(filters, { category: undefined, sub: undefined, q: undefined, topic: undefined })} active={!filters.category && !filters.sub && !filters.q && !filters.topic}>
+              <FilterLink
+                href={hrefWith(filters, {
+                  category: undefined,
+                  sub: undefined,
+                  q: undefined,
+                  topic: undefined,
+                })}
+                active={!filters.category && !filters.sub && !filters.q && !filters.topic}
+              >
                 All courses
               </FilterLink>
               {categories.map((cat) => (
                 <li key={cat.slug}>
                   <ul className="flex flex-col gap-1">
-                    <FilterLink href={hrefWith(filters, { category: cat.slug, sub: undefined, q: undefined, topic: undefined })} active={filters.category === cat.slug && !filters.sub} count={cat.courseCount}>
+                    <FilterLink
+                      href={hrefWith(filters, {
+                        category: cat.slug,
+                        sub: undefined,
+                        q: undefined,
+                        topic: undefined,
+                      })}
+                      active={filters.category === cat.slug && !filters.sub}
+                      count={cat.courseCount}
+                    >
                       {cat.name}
                     </FilterLink>
                     {cat.children.map((s) => (
                       <FilterLink
                         key={s.slug}
                         indent
-                        href={hrefWith(filters, { category: cat.slug, sub: s.slug, q: undefined, topic: undefined })}
+                        href={hrefWith(filters, {
+                          category: cat.slug,
+                          sub: s.slug,
+                          q: undefined,
+                          topic: undefined,
+                        })}
                         active={filters.sub === s.slug}
                         count={s.courseCount}
                       >
@@ -121,17 +208,105 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
               ))}
             </ul>
           </section>
-          <section>
-            <h2 className="text-overline uppercase text-text-secondary">Level</h2>
-            <ul className="mt-2 flex flex-col gap-1 text-body-sm">
-              <FilterLink href={hrefWith(filters, { level: undefined })} active={!filters.level}>Any level</FilterLink>
-              {[CourseLevel.BEGINNER, CourseLevel.INTERMEDIATE, CourseLevel.ADVANCED].map((lv) => (
-                <FilterLink key={lv} href={hrefWith(filters, { level: lv })} active={filters.level === lv}>
-                  {COURSE_LEVEL_LABEL[lv]}
-                </FilterLink>
-              ))}
-            </ul>
-          </section>
+          <FilterGroup title="Rating">
+            <FilterLink href={hrefWith(filters, { rating: undefined })} active={!filters.rating}>
+              Any rating
+            </FilterLink>
+            {RATING_FILTERS.map((r) => (
+              <FilterLink
+                key={r.value}
+                href={hrefWith(filters, { rating: r.value })}
+                active={filters.rating === r.value}
+                count={countOf(facets.rating, r.value)}
+                label={`${r.label} stars`}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Stars rating={r.min} />
+                  {r.label}
+                </span>
+              </FilterLink>
+            ))}
+          </FilterGroup>
+          <FilterGroup title="Duration">
+            <FilterLink
+              href={hrefWith(filters, { duration: undefined })}
+              active={!filters.duration}
+            >
+              Any length
+            </FilterLink>
+            {DURATION_FILTERS.map((d) => (
+              <FilterLink
+                key={d.value}
+                href={hrefWith(filters, { duration: d.value })}
+                active={filters.duration === d.value}
+                count={countOf(facets.duration, d.value)}
+              >
+                {d.label}
+              </FilterLink>
+            ))}
+          </FilterGroup>
+          <FilterGroup title="Level">
+            <FilterLink href={hrefWith(filters, { level: undefined })} active={!filters.level}>
+              Any level
+            </FilterLink>
+            {facets.level.map((lv) => (
+              <FilterLink
+                key={lv.value}
+                href={hrefWith(filters, { level: lv.value })}
+                active={filters.level === lv.value}
+                count={lv.count}
+              >
+                {COURSE_LEVEL_LABEL[lv.value as keyof typeof COURSE_LEVEL_LABEL]}
+              </FilterLink>
+            ))}
+          </FilterGroup>
+          <FilterGroup title="Price">
+            <FilterLink href={hrefWith(filters, { price: undefined })} active={!filters.price}>
+              Any price
+            </FilterLink>
+            {PRICE_FILTERS.map((p) => (
+              <FilterLink
+                key={p.value}
+                href={hrefWith(filters, { price: p.value })}
+                active={filters.price === p.value}
+                count={countOf(facets.price, p.value)}
+              >
+                {p.label}
+              </FilterLink>
+            ))}
+          </FilterGroup>
+          <FilterGroup title="Language">
+            <FilterLink
+              href={hrefWith(filters, { language: undefined })}
+              active={!filters.language}
+            >
+              Any language
+            </FilterLink>
+            {facets.language.map((l) => (
+              <FilterLink
+                key={l.value}
+                href={hrefWith(filters, { language: l.value })}
+                active={filters.language === l.value}
+                count={l.count}
+              >
+                {languageName(l.value)}
+              </FilterLink>
+            ))}
+          </FilterGroup>
+          {narrowed && (
+            <Link
+              href={hrefWith(filters, {
+                level: undefined,
+                price: undefined,
+                rating: undefined,
+                duration: undefined,
+                language: undefined,
+              })}
+              className="w-fit font-semibold text-primary underline underline-offset-3"
+            >
+              Clear filters
+            </Link>
+          )}
         </aside>
 
         <section aria-labelledby="results">
@@ -139,9 +314,9 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
             <p id="results" className="text-body-sm text-text-secondary" aria-live="polite">
               {result.total.toLocaleString('en-IN')} {result.total === 1 ? 'course' : 'courses'}
             </p>
-            <nav aria-label="Sort by" className="flex items-center gap-1 text-body-sm">
+            <nav aria-label="Sort by" className="flex flex-wrap items-center gap-1 text-body-sm">
               <span className="mr-1 text-text-secondary">Sort by</span>
-              {SORTS.map((s) => (
+              {sorts.map((s) => (
                 <Link
                   key={s.value}
                   href={hrefWith(filters, { sort: s.value })}
@@ -163,20 +338,38 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
               ))}
             </ul>
           ) : filters.topic ? (
-            <div className="mt-10 rounded-lg border border-border bg-bg-subtle p-8 text-center" role="status">
-              <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-label text-amber-900">Coming soon</span>
+            <div
+              className="mt-10 rounded-lg border border-border bg-bg-subtle p-8 text-center"
+              role="status"
+            >
+              <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-label text-amber-900">
+                Coming soon
+              </span>
               <p className="mt-3 font-display text-h4">{filters.topic} courses are coming soon</p>
-              <p className="mt-2 text-body-sm text-text-secondary">We are preparing courses on {filters.topic}. Until then, explore the courses we already have.</p>
-              <Link href="/courses" className="mt-4 inline-block font-semibold text-primary underline underline-offset-3">
+              <p className="mt-2 text-body-sm text-text-secondary">
+                We are preparing courses on {filters.topic}. Until then, explore the courses we
+                already have.
+              </p>
+              <Link
+                href="/courses"
+                className="mt-4 inline-block font-semibold text-primary underline underline-offset-3"
+              >
                 See all courses
               </Link>
             </div>
           ) : (
             <div className="mt-10 rounded-lg border border-border bg-bg-subtle p-8 text-center">
-              <p className="font-display text-h4">No courses match {filters.q ? `“${filters.q}”` : 'these filters'}</p>
-              <p className="mt-2 text-body-sm text-text-secondary">Try a shorter search, or another topic or level.</p>
+              <p className="font-display text-h4">
+                No courses match {filters.q ? `“${filters.q}”` : 'these filters'}
+              </p>
+              <p className="mt-2 text-body-sm text-text-secondary">
+                Try a shorter search, another topic, or fewer filters.
+              </p>
               {anyFilter && (
-                <Link href="/courses" className="mt-4 inline-block font-semibold text-primary underline underline-offset-3">
+                <Link
+                  href="/courses"
+                  className="mt-4 inline-block font-semibold text-primary underline underline-offset-3"
+                >
                   See all courses
                 </Link>
               )}
@@ -188,18 +381,59 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
   );
 }
 
-function FilterLink({ href, active, count, indent, children }: { href: string; active: boolean; count?: number; indent?: boolean; children: React.ReactNode }) {
+function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h2 className="text-overline uppercase text-text-secondary">{title}</h2>
+      <ul className="mt-2 flex flex-col gap-1 text-body-sm">{children}</ul>
+    </section>
+  );
+}
+
+/**
+ * One filter choice. With a count of 0 (and not chosen) it is shown but not a link, so no choice leads to an empty list.
+ * `label` names it for screen readers when its content is not plain text (the stars of a rating).
+ */
+function FilterLink({
+  href,
+  active,
+  count,
+  indent,
+  label,
+  children,
+}: {
+  href: string;
+  active: boolean;
+  count?: number;
+  indent?: boolean;
+  label?: string;
+  children: React.ReactNode;
+}) {
+  const box = `flex items-center justify-between gap-2 rounded-sm px-2 py-1.5 ${indent ? 'ml-3' : ''}`;
+  const content = (
+    <>
+      <span aria-hidden={label ? true : undefined}>{children}</span>
+      {label && <span className="sr-only">{label}</span>}
+      {count !== undefined && <span className="text-caption text-text-secondary">{count}</span>}
+    </>
+  );
+  if (count === 0 && !active) {
+    return (
+      <li>
+        <span className={`${box} text-text-secondary opacity-70`} aria-disabled="true">
+          {content}
+        </span>
+      </li>
+    );
+  }
   return (
     <li>
       <Link
         href={href}
         aria-current={active ? 'page' : undefined}
-        className={`flex items-center justify-between rounded-sm px-2 py-1.5 ${indent ? 'ml-3' : ''} ${
-          active ? 'bg-primary-subtle font-semibold text-primary' : 'text-text hover:bg-bg-muted'
-        }`}
+        className={`${box} ${active ? 'bg-primary-subtle font-semibold text-primary' : 'text-text hover:bg-bg-muted'}`}
       >
-        <span>{children}</span>
-        {count !== undefined && <span className="text-caption text-text-secondary">{count}</span>}
+        {content}
       </Link>
     </li>
   );

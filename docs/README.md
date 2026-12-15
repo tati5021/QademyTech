@@ -19,7 +19,13 @@
 | Payments (FR-PAY) | `commerce` | `cart` |
 | Notifications (FR-NOT) | `notifications` | (header bell, later) |
 
-Background jobs (video transcoding, email, certificates, search indexing) run in `apps/worker`.
+Background jobs (video transcoding, email, certificates) run in `apps/worker`.
+
+Course search (FR-DSC-002) uses Meilisearch, which forgives typos ("pyhton" finds Python) and looks through each
+course's title, subtitle, category, outcomes, syllabus, description and instructor, best matches first. The API keeps
+the index in step with the published catalog, rebuilding it whenever a course is published, changed, unpublished or
+imported. If Meilisearch is down, search falls back to the database (title, subtitle, category, syllabus and description),
+without typo tolerance.
 
 ## Testing
 

@@ -8,7 +8,7 @@ import { LanguageThumb, levelBars } from '@/components/catalog/language-thumb';
 import { CheckIcon } from '@/components/icons';
 import { CourseActions } from '@/components/learning/course-actions';
 import { getCourseReviews, getCourseState, getPaymentsConfig } from '@/lib/learning';
-import { CatalogUnavailable, formatCoursePrice, formatDuration, formatHours, formatMonth, getCourse, plural } from '@/lib/catalog';
+import { CatalogUnavailable, formatCoursePrice, formatDuration, formatHours, formatMonth, getCourse, languageName, plural } from '@/lib/catalog';
 
 type Params = Promise<{ slug: string }>;
 
@@ -81,7 +81,8 @@ export default async function CoursePage({ params }: { params: Params }) {
               Created by <a href="#instructor" className="font-semibold text-teal-200 underline underline-offset-3">{course.instructorProfile.name}</a>
             </p>
             <p className="mt-1 text-body-sm text-gray-300">
-              {updated && <>Last updated {updated} · </>}English
+              {updated && <>Last updated {updated} · </>}
+              {languageName(course.language)}
             </p>
           </div>
 

@@ -23,7 +23,7 @@ qademy/
 ├── apps/
 │   ├── web/          Next.js site for learners, instructors and admins
 │   ├── api/          NestJS REST API, one module per FRD area
-│   └── worker/       Background jobs: transcoding, email, certificates, search index
+│   └── worker/       Background jobs: transcoding, email, certificates
 ├── packages/
 │   ├── brand/        Brand identity: tokens, fonts, logos, Tailwind theme (open brand-guide.html)
 │   ├── db/           Prisma schema and database client
