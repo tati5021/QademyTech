@@ -61,9 +61,10 @@ export function TextArea({ wrapperClassName = '', className = '', ref, ...props 
   };
   return (
     <div className={`relative ${wrapperClassName}`}>
-      <textarea ref={setRef} {...props} className={`${className} ${show ? '!pr-9' : ''}`} />
+      <textarea ref={setRef} {...props} className={`${className} ${show ? '!pr-12' : ''}`} />
+      {/* Kept clear of the text box's scroll bar, which runs down its right edge. */}
       {show && (
-        <button type="button" tabIndex={-1} aria-label="Clear" title="Clear" onClick={onClear} className={`${xButton} top-1.5 right-1.5 bg-bg/80`}>
+        <button type="button" tabIndex={-1} aria-label="Clear" title="Clear" onClick={onClear} className={`${xButton} top-1.5 right-5 bg-bg/80`}>
           ×
         </button>
       )}
