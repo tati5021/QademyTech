@@ -154,7 +154,9 @@ export class CatalogService {
     // not every title containing the letters.
     const named = q
       ? await prisma.category.findFirst({
-          where: { name: { equals: q, mode: 'insensitive' } },
+          // Prisma compares with ILIKE here, so \ % and _ are escaped: "%" is not every category, nor "_" every
+          // one-letter one, and a search ending in \ is not a broken pattern.
+          where: { name: { equals: q.replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' } },
           select: { slug: true },
         })
       : null;

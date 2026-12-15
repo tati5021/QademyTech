@@ -77,10 +77,15 @@ export function courseSearchDocument(row: SearchRow): CourseSearchDocument {
 
 /**
  * The database search used without Meilisearch: the words (all of them, in any order) in the title, subtitle,
- * description, a module or page title, or the category, ignoring case. No typo tolerance.
+ * description, a module or page title, or the category, ignoring case. No typo tolerance. Prisma compares with
+ * ILIKE, so \ % and _ in a word are escaped and match only themselves.
  */
 export function databaseSearchWhere(q: string): Prisma.CourseWhereInput {
-  const words = q.split(/\s+/).filter(Boolean).slice(0, 10);
+  const words = q
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 10)
+    .map((w) => w.replace(/[\\%_]/g, '\\$&'));
   return {
     AND: words.map((w) => ({
       OR: [
