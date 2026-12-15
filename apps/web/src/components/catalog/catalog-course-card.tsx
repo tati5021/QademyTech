@@ -6,7 +6,7 @@ import { LanguageThumb, levelBars } from './language-thumb';
 
 /** "New" until a course has ratings; we never show made-up ratings (FR-DSC-004). */
 export function RatingOrNew({ ratingAvg, ratingCount, inverse }: { ratingAvg: number; ratingCount: number; inverse?: boolean }) {
-  if (ratingCount > 0) return <Rating rating={ratingAvg} count={ratingCount} />;
+  if (ratingCount > 0) return <Rating rating={ratingAvg} count={ratingCount} inverse={inverse} />;
   return (
     <span className={`inline-flex items-center gap-2 text-body-sm ${inverse ? 'text-gray-200' : 'text-text-secondary'}`}>
       <span className="rounded-sm bg-teal-50 px-2 py-0.5 text-caption font-bold text-teal-800">New</span>

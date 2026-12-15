@@ -17,6 +17,8 @@ const nextConfig = {
       { source: '/auth/oauth/:path*', destination: `${API}/auth/oauth/:path*` },
       // Your data as a file (FR-ACC-008), downloaded from the site's own address with the session cookie.
       { source: '/account/download-data', destination: `${API}/account/export` },
+      // One-click unsubscribe from a mail app (FR-NOT-007, RFC 8058): its POST goes straight to the API.
+      { source: '/unsubscribe/one-click', destination: `${API}/notifications/unsubscribe/one-click` },
       // Uploaded files such as profile photos (FR-ACC-005).
       { source: '/media/:kind/:file', destination: `${API}/media/:kind/:file` },
       // The HLS streams of videos instructors upload (FR-INS-003): pages refer to /media/videos/<id>/master.m3u8.

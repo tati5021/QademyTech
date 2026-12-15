@@ -25,17 +25,18 @@ export function Stars({ rating, size = 14 }: { rating: number; size?: number }) 
   );
 }
 
-export function Rating({ rating, count }: { rating: number; count: number }) {
+/** The rating with its stars and count; `inverse` on a dark background, such as the course page's header. */
+export function Rating({ rating, count, inverse }: { rating: number; count: number; inverse?: boolean }) {
   return (
     <span
       className="inline-flex items-center gap-1 text-body-sm"
       aria-label={`Rated ${rating.toFixed(1)} out of 5 from ${count.toLocaleString('en-IN')} ratings`}
     >
-      <span className="font-bold text-amber-600" aria-hidden="true">
+      <span className={`font-bold ${inverse ? 'text-text-inverse' : 'text-amber-600'}`} aria-hidden="true">
         {rating.toFixed(1)}
       </span>
       <Stars rating={rating} />
-      <span className="text-caption text-text-secondary" aria-hidden="true">
+      <span className={`text-caption ${inverse ? 'text-gray-200' : 'text-text-secondary'}`} aria-hidden="true">
         ({count.toLocaleString('en-IN')})
       </span>
     </span>

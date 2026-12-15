@@ -1,6 +1,6 @@
 /** Server-side reads of the learning API for the signed-in learner (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type CourseLearningState, type MyCourse, type OrderSummary, type PaymentsConfig } from '@qademy/shared';
+import { SESSION_COOKIE, type CourseLearningState, type CourseReviews, type MyCourse, type OrderSummary, type PaymentsConfig } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -29,3 +29,6 @@ export const getPaymentsConfig = () => get<PaymentsConfig>('/payments/config');
 
 /** The signed-in learner's orders, newest first, or null when signed out or the API is down. */
 export const getOrders = () => get<OrderSummary[]>('/payments/orders');
+
+/** A course's rating and first page of reviews, with the signed-in learner's own review (FR-COM-002); null if unavailable. */
+export const getCourseReviews = (slug: string) => get<CourseReviews>(`/catalog/courses/${encodeURIComponent(slug)}/reviews`);

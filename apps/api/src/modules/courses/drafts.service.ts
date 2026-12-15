@@ -26,6 +26,7 @@ import {
 } from '@qademy/shared';
 import { saveResource } from '../media/media-store';
 import { uploadedVideoProblems } from '../media/videos.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { builtByBuilder, draftToPackage, inside, previewsDir, writePackage } from './course-folders';
 import { packageLanguage, packageToDraft } from './course-import';
 
@@ -48,6 +49,8 @@ const notFound = () => new NotFoundException({ code: 'DRAFT_NOT_FOUND', message:
  */
 @Injectable()
 export class DraftsService {
+  constructor(private readonly notifications: NotificationsService) {}
+
   // ------------------------------------------------------------------------------------------ reading
 
   summary(row: DraftRow): DraftSummary {
@@ -256,17 +259,16 @@ export class DraftsService {
       where: { roles: { has: 'ADMIN' }, deletedAt: null, OR: [{ adminRole: null }, { adminRole: { in: ['SUPER_ADMIN', 'CONTENT_MODERATOR'] } }] },
       select: { id: true },
     });
-    if (reviewers.length) {
-      await prisma.notification.createMany({
-        data: reviewers.map((r) => ({
-          userId: r.id,
-          type: 'course.submitted',
-          title: `“${row.title}” is waiting for review`,
-          body: `${user.name} submitted ${row.courseId ? 'changes to a published course' : 'a new course'}.`,
-          link: `/admin/review/${row.id}`,
-        })),
-      });
-    }
+    await this.notifications.notify(
+      'review-queue',
+      'course.submitted',
+      reviewers.map((r) => ({
+        userId: r.id,
+        title: `“${row.title}” is waiting for review`,
+        body: `${user.name} submitted ${row.courseId ? 'changes to a published course' : 'a new course'}.`,
+        link: `/admin/review/${row.id}`,
+      })),
+    );
     return this.detail(saved);
   }
 

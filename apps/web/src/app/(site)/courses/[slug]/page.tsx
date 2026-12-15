@@ -3,10 +3,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { COURSE_LEVEL_LABEL, type CourseDetail, type LectureOutline } from '@qademy/shared';
 import { CatalogCourseCard, RatingOrNew } from '@/components/catalog/catalog-course-card';
+import { CourseReviews } from '@/components/catalog/course-reviews';
 import { LanguageThumb, levelBars } from '@/components/catalog/language-thumb';
 import { CheckIcon } from '@/components/icons';
 import { CourseActions } from '@/components/learning/course-actions';
-import { getCourseState, getPaymentsConfig } from '@/lib/learning';
+import { getCourseReviews, getCourseState, getPaymentsConfig } from '@/lib/learning';
 import { CatalogUnavailable, formatCoursePrice, formatDuration, formatHours, formatMonth, getCourse, plural } from '@/lib/catalog';
 
 type Params = Promise<{ slug: string }>;
@@ -38,7 +39,7 @@ export default async function CoursePage({ params }: { params: Params }) {
     );
   }
 
-  const [state, payments] = await Promise.all([getCourseState(course.slug), getPaymentsConfig()]);
+  const [state, payments, reviews] = await Promise.all([getCourseState(course.slug), getPaymentsConfig(), getCourseReviews(course.slug)]);
   const previews = new Set(state?.enrolled ? [] : (state?.previewPageIds ?? []));
   const { stats } = course;
   const updated = formatMonth(course.updatedAt);
@@ -71,7 +72,9 @@ export default async function CoursePage({ params }: { params: Params }) {
             {course.subtitle && <p className="mt-3 max-w-3xl text-body-lg text-gray-200">{course.subtitle}</p>}
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-body-sm">
               <span className="rounded-sm bg-white/10 px-2 py-0.5 font-semibold">{COURSE_LEVEL_LABEL[course.level]}</span>
-              <RatingOrNew ratingAvg={course.ratingAvg} ratingCount={course.ratingCount} inverse />
+              <a href="#reviews" className="rounded-sm hover:underline">
+                <RatingOrNew ratingAvg={course.ratingAvg} ratingCount={course.ratingCount} inverse />
+              </a>
               {course.enrollmentCount > 0 && <span>{plural(course.enrollmentCount, 'learner')}</span>}
             </div>
             <p className="mt-3 text-body-sm text-gray-200">
@@ -190,6 +193,8 @@ export default async function CoursePage({ params }: { params: Params }) {
               </div>
             </div>
           </section>
+
+          {reviews && <CourseReviews slug={course.slug} initial={reviews} />}
         </div>
       </div>
 

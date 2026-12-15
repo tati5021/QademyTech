@@ -181,6 +181,7 @@ export class UsersService {
         timeZone: user.timeZone,
         roles: user.roles,
         marketingEmails: user.marketingOptIn,
+        notificationChoices: user.notificationPrefs,
         emailVerifiedAt: iso(user.emailVerifiedAt),
         termsAcceptedAt: iso(user.termsAcceptedAt),
         createdAt: iso(user.createdAt),
