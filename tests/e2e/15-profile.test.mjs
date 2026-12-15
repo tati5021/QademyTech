@@ -149,22 +149,27 @@ tc('API-PRF-02', async () => {
 });
 
 tc('API-PRF-03', async () => {
-  // An instructor's photo, headline and bio show on their course page; put back afterwards.
+  // An instructor's photo, headline and bio show on their course page; put back afterwards. The test instructor
+  // teaches an imported course for the test (there after every reseed), which goes back to its own instructor after.
   const email = 'instructor@qademy.test';
+  const SLUG = 'python-essentials-2';
   const before = await prisma.user.findFirst({ where: { email }, select: { id: true, name: true, headline: true, bio: true, avatarUrl: true, interests: true } });
+  const taughtBy = (await prisma.course.findUniqueOrThrow({ where: { slug: SLUG }, select: { instructorId: true } })).instructorId;
+  await prisma.course.update({ where: { slug: SLUG }, data: { instructorId: before.id } });
   const s = (await login(email, 'Teach@2026')).session.value;
   try {
     const photo = await upload(s, await photoJpeg());
     assert.equal(photo.status, 200);
     made.add(photo.body.avatarUrl);
     await api('PATCH', '/account/profile', { session: s, body: { name: before.name, headline: 'TB headline for the course page', bio: 'TB first line.\nTB second line.', interests: before.interests } });
-    const course = await page('/courses/understanding-json-a-beginner-s-guide');
+    const course = await page(`/courses/${SLUG}`);
     assert.equal(course.status, 200);
     assert.ok(course.main.includes(photo.body.avatarUrl), 'the photo');
     assert.ok(course.main.includes('TB headline for the course page'), 'the headline');
     assert.ok(course.main.includes('TB first line.\nTB second line.'), 'the bio, with its line break');
     await api('DELETE', '/account/photo', { session: s });
   } finally {
+    await prisma.course.update({ where: { slug: SLUG }, data: { instructorId: taughtBy } });
     await prisma.user.update({ where: { id: before.id }, data: { name: before.name, headline: before.headline, bio: before.bio, avatarUrl: before.avatarUrl, interests: before.interests } });
     await api('POST', '/auth/logout', { session: s });
   }

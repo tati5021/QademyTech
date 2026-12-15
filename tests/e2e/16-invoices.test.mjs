@@ -15,7 +15,8 @@ import { closeBrowser, journey, saveEvidence, settle } from './browser.mjs';
 import { api, assertStackUp, cleanUp, createAccount, inbox, prisma, removeLearning, waitForMail, WEB } from './helpers.mjs';
 
 const PAID = 'python-essentials-1';
-const OTHER = 'understanding-json-a-beginner-s-guide';
+// A second paid course from the imported catalog, there after every reseed (not one published in the builder).
+const OTHER = 'python-essentials-2';
 const expectedKind = isGstin((process.env.SELLER_GSTIN ?? '').trim().toUpperCase()) ? 'tax-invoice' : 'receipt';
 let sandbox = false;
 const deletedIds = new Set();
