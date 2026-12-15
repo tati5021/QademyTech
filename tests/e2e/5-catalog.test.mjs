@@ -83,23 +83,23 @@ tc('API-CAT-03', async () => {
 });
 
 tc('API-CAT-04', async () => {
+  // Search looks beyond titles (FR-DSC-002), but a match in the title or subtitle comes first.
   const oop = await api('GET', '/catalog/courses?q=oop');
-  assert.ok(oop.body.courses.some((c) => c.slug === 'advanced-oop-in-python'));
-  assert.ok(oop.body.courses.every((c) => /oop/i.test(`${c.title} ${c.subtitle}`)));
+  assert.equal(oop.body.courses[0]?.slug, 'advanced-oop-in-python');
 
   const c = await api('GET', '/catalog/courses?q=C');
   assert.deepEqual(sorted(c.body.courses.map((x) => x.slug)), slugsIn('c'), 'q=C means the C category');
 
   const beginner = await api('GET', '/catalog/courses?q=essentials&level=BEGINNER');
   assert.ok(beginner.body.total > 0);
-  for (const course of beginner.body.courses) {
-    assert.equal(course.level, 'BEGINNER');
-    assert.match(course.title, /essentials/i);
-  }
+  for (const course of beginner.body.courses) assert.equal(course.level, 'BEGINNER');
+  const titled = beginner.body.courses.findIndex((c) => !/essentials/i.test(c.title));
+  if (titled !== -1) assert.ok(beginner.body.courses.slice(titled).every((c) => !/essentials/i.test(c.title)), 'title matches first');
+  assert.match(beginner.body.courses[0].title, /essentials/i);
 
   const none = await api('GET', '/catalog/courses?q=zzzz-no-match');
   assert.equal(none.status, 200);
-  assert.deepEqual(none.body, { total: 0, courses: [] });
+  assert.deepEqual([none.body.total, none.body.courses], [0, []]);
 });
 
 tc('API-CAT-05', async () => {

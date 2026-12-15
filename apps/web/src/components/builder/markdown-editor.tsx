@@ -279,6 +279,9 @@ export function CodeInsert({
  * Lesson Markdown with a formatting toolbar and a live preview of what learners will see.
  * Images are linked from https:// addresses; uploading files is not part of the builder yet.
  */
+/** The tallest the text box (and the preview beside it) gets before it scrolls inside itself. */
+const TEXT_BOX_MAX = 'max-h-[60vh]';
+
 export function MarkdownEditor({
   id,
   value,
@@ -362,8 +365,8 @@ export function MarkdownEditor({
     commit({ text: before + lead + md + trail + after, select: [at + select[0], at + select[1]] });
   };
 
-  // The text box grows with the text instead of scrolling inside itself, so the page scrolls and the toolbar
-  // (pinned below the builder's bar) stays in view however long the page is.
+  // The text box grows with the text up to TEXT_BOX_MAX (60% of the window), then scrolls inside itself with its own
+  // scroll bar, so a long page doesn't push the rest of the builder out of reach. The toolbar stays pinned above it.
   useLayoutEffect(() => {
     const el = area.current;
     if (!el) return;
@@ -545,11 +548,11 @@ export function MarkdownEditor({
                 ? 'Write the page in HTML. The buttons above insert headings, lists, code, tables and tip boxes. Tab indents; Esc then Tab moves on.'
                 : 'Write the page here. Use the buttons above for headings, lists, code, tables and tip boxes. Tab indents; Esc then Tab moves on.'
             }
-            className={`${input} min-h-64 resize-none overflow-hidden rounded-none border-0 font-mono text-[13px] leading-6 focus:outline-none`}
+            className={`${input} ${TEXT_BOX_MAX} min-h-64 resize-none overflow-y-auto overscroll-contain rounded-none border-0 font-mono text-[13px] leading-6 focus:outline-none`}
           />
         )}
         {view !== 'write' && (
-          <div className={`relative min-h-64 min-w-0 overflow-x-auto rounded-b-lg bg-bg p-4 ${view === 'split' ? 'border-t border-border md:border-t-0 md:border-l' : ''}`}>
+          <div className={`relative ${TEXT_BOX_MAX} min-h-64 min-w-0 overflow-auto overscroll-contain rounded-b-lg bg-bg p-4 ${view === 'split' ? 'border-t border-border md:border-t-0 md:border-l' : ''}`}>
             {html ? (
               <div className="lesson-html" dangerouslySetInnerHTML={{ __html: html }} />
             ) : (

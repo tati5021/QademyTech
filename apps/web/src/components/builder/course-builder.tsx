@@ -448,6 +448,7 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
           summary={details.subtitle || 'Title, address, description, category, level, price and outcomes'}
           open={panels.details}
           onToggle={() => setPanels({ details: !panels.details })}
+          bodyClassName={SCROLL_BOX}
         >
           <DetailsForm details={details} change={changeDetails} categories={categories} disabled={!editable} slugLocked={!!meta.courseSlug} pageCount={allPages(content).length} />
         </Panel>
@@ -512,6 +513,11 @@ const TYPING_PAUSE_MS = 1000;
 const HISTORY_LIMIT = 200;
 
 type Panels = { details: boolean; curriculum: boolean; outline: boolean };
+/**
+ * The Course details box scrolls inside itself, at most the height of the window below the builder's bar (less room
+ * for the box's own heading), so the Curriculum below it is never far away.
+ */
+const SCROLL_BOX = 'max-h-[max(20rem,calc(100vh-var(--studio-top,8.5rem)-6rem))] overflow-y-auto overscroll-contain';
 const PANELS_KEY = 'qademy:builder-panels';
 const DEFAULT_PANELS: Panels = { details: false, curriculum: true, outline: true };
 
@@ -551,6 +557,7 @@ function Panel({
   open,
   onToggle,
   actions,
+  bodyClassName = '',
   children,
 }: {
   id: string;
@@ -559,6 +566,8 @@ function Panel({
   open: boolean;
   onToggle: () => void;
   actions?: React.ReactNode;
+  /** Extra classes for the body, such as SCROLL_BOX to give it its own scroll bar. */
+  bodyClassName?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -582,7 +591,7 @@ function Panel({
           </button>
         </div>
       </div>
-      <div id={`${id}-body`} hidden={!open} className="p-4 md:p-5">
+      <div id={`${id}-body`} hidden={!open} className={`p-4 md:p-5 ${bodyClassName}`}>
         {children}
       </div>
     </section>
