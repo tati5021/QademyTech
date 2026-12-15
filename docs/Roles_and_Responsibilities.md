@@ -27,10 +27,10 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | --- | --- | --- | --- | --- |
 | Guest | Anyone on the site who is not logged in | — | Find a course worth taking | Home, Explore, search, course pages, free preview pages, certificate verification |
 | Learner | Anyone with an account | Sign up (email, Google, LinkedIn or GitHub) | Keep their account accurate and secure; pay for what they take; learn honestly | My learning, the course player, Purchases, Account |
-| Instructor | A learner who builds and teaches courses | Applies at Teach on Qademy: accepts the Instructor Terms and gives payout details (FR-INS-001); or a super admin or support admin ticks Instructor | Build accurate, original, complete courses; submit them for review; fix what review sends back; keep published courses current; keep payout details correct | Teach on Qademy (`/instructor`), the course builder, Payout details |
+| Instructor | A learner who builds and teaches courses | Applies at Teach on Qademy: accepts the Instructor Terms and gives payout details (FR-INS-001); or a super admin or support admin ticks Instructor | Build accurate, original, complete courses; submit them for review; fix what review sends back; keep published courses current; keep payout details correct; give true identity and tax details | Teach on Qademy (`/instructor`), the course builder, Payout details, Identity and tax details |
 | Content moderator | Staff who look after course quality | Given by a super admin | Review every submitted course before it is published; keep the catalog's categories tidy; unpublish courses that break the rules | Admin › Course review, Admin › Courses and instructors |
 | Support admin | Staff who look after accounts | Given by a super admin | Help people with their accounts; suspend, reactivate or delete accounts with a reason; make people instructors | Admin › Users |
-| Finance admin | Staff who look after money | Given by a super admin | Payments, payouts and instructor verification (all planned) | No screens yet |
+| Finance admin | Staff who look after money | Given by a super admin | Check instructors’ identity and tax details before their first payout; payments and payouts (planned) | Admin › Instructor verification |
 | Super admin | Staff in charge of the platform | Given by another super admin (the first one is seeded) | Everything the other staff do, plus staff accounts, staff roles and the audit log | Every admin screen |
 | Business admin | A company buying seats for its employees | Phase 3 (FR-PAY-012); the role exists but has no screens | Buy seats, assign courses, track team progress | Planned team dashboard |
 | Subscriber, gift buyer, affiliate partner | Learners or partners in later phases | Phase 3 (FR-PAY-008 to FR-PAY-011) | — | Planned |
@@ -50,6 +50,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Delete own account | — | ✅ | Only while teaching no course | — | — | — | — |
 | Apply to teach (Instructor Terms and payout details) | — | With a verified email | — | ✅ | ✅ | ✅ | ✅ |
 | See and change own payout details | — | — | ✅ | — | — | — | — |
+| Give own identity and tax details (PAN, GSTIN, PAN card) | — | — | ✅ | — | — | — | — |
 | Build courses, submit them for review | — | — | ✅ | — | — | — | — |
 | Change a published course (as a new version, reviewed) | — | — | Own courses | — | — | — | — |
 | Review courses: approve, or send back with a reason | — | — | — | ✅ | — | — | ✅ |
@@ -60,6 +61,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Suspend, reactivate or delete an account (one or in bulk) | — | — | — | — | Learners and instructors | — | ✅ |
 | Edit an account's name and email; give or take away Instructor | — | — | — | — | Learners and instructors | — | ✅ |
 | Give or take away staff roles | — | — | — | — | — | — | ✅ |
+| Verify instructors: see the full PAN and the PAN card, approve or send back | — | — | — | — | — | ✅ | ✅ |
 | Browse and export the audit log | — | — | — | — | — | — | ✅ |
 
 Notes:
@@ -207,12 +209,18 @@ Notes:
 
 ### Finance admin
 
-- **Responsible for (planned):**
+- **Responsible for:**
+  - checking instructors' identity and tax details before their first payout (FR-ADM-009).
+- **Can do now:**
+  - open Admin › Instructor verification: the details waiting (oldest first), verified and sent back, each with the masked PAN, the PAN check's result and a flag when the same PAN is on another account;
+  - open one instructor's details: the full PAN and GSTIN beside their PAN card (opening them is audit-logged);
+  - approve them (with a note when the PAN is registered to another name or wasn't checked; never a PAN not in the register), or send them back with a reason the instructor is emailed;
+  - not decide on their own details.
+- **Cannot:** review courses, manage accounts or see the audit log.
+- **Planned:**
   - transactions and payouts: viewing all transactions, holding or releasing payouts (FR-ADM-006);
-  - checking instructors' identity and tax details before their first payout (FR-ADM-009);
   - revenue shares (FR-PAY-007);
   - coupons and sales campaigns (FR-ADM-007).
-- **Can do now:** everything a learner can. The finance screens are not built yet, so a finance admin can't review courses, manage accounts or see the audit log.
 
 ### Super admin
 
@@ -221,7 +229,7 @@ Notes:
   - who is staff and what each staff member may do;
   - looking into what happened through the audit log.
 - **Can do now:**
-  - everything content moderators and support admins can do;
+  - everything content moderators, support admins and finance admins can do;
   - act on staff accounts;
   - give or take away the staff roles (super admin, content moderator, finance, support), after a confirm step;
   - browse the whole audit log (Admin › Audit log): filter it by action, who did it, what it was done to and a date range; open an entry to see the reason and the values before and after; download the entries as CSV (up to 5000).

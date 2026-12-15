@@ -710,8 +710,8 @@
       "text": "Admins can verify instructors (identity and tax details) before their first payout.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "built",
+      "buildNote": "Instructors give their identity and tax details at /instructor/verification (linked from My courses and Payout details): the name on their PAN card, their PAN, a GSTIN if they have one (its check character and PAN are checked) and a photo or PDF of the PAN card (JPEG, PNG or PDF by its bytes, up to 5 MB). The PAN is checked at once against the PAN register (PAN_CHECK_PROVIDER; a local sandbox in development), then a finance admin or super admin opens Admin › Instructor verification, compares the full PAN and GSTIN with the card, and approves (a name mismatch or an unchecked PAN needs a note; a PAN not in the register can't be approved) or sends the details back with a reason. The decision sets verifiedAt for payouts, deletes the card, and is emailed and notified to the instructor; the same PAN on two accounts is flagged. Qademy keeps the PAN encrypted (AES-256-GCM, DATA_ENCRYPTION_KEY) and shows it masked (ABCPE••••F), as is the GSTIN, in the instructor's pages, Admin › Users, the data download and the audit log; each step and each opening of the details is audit-logged, and deleting the account deletes the details and any card. No real PAN verification provider is connected yet (F-25), and payouts themselves are not built (FR-INS-019, FR-ADM-006)."
     },
     {
       "id": "FR-ADM-010",

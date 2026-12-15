@@ -206,4 +206,14 @@ export const findings = [
       'review, as do tax (TDS) and the revenue share figures, before real instructors accept them. A reviewed version ' +
       'should be published with a new INSTRUCTOR_TERMS_VERSION, which asks instructors to accept it again.',
   },
+  {
+    id: 'F-25', severity: 'Medium', requirements: ['FR-ADM-009'],
+    title: 'PANs are checked only by the local sandbox: no PAN verification provider is connected',
+    detail:
+      'The automatic PAN check (apps/api/src/modules/instructors/pan-check.ts) has a sandbox that answers by the PAN\u2019s ' +
+      'four digits; in production it is off, so every PAN is marked "not checked" and the finance admin approves only with ' +
+      'a note saying how they checked it. Choose a PAN verification API (such as Razorpay, Cashfree or Signzy), add it to ' +
+      'checkPan with its keys, and try it with real PANs before launch. Set DATA_ENCRYPTION_KEY in production and keep it ' +
+      'with the database backups: without it the PANs kept so far can\u2019t be read.',
+  },
 ];
