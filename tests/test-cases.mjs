@@ -1582,9 +1582,9 @@ export const testCases = [
     expected: 'The first Tab shows "Skip to main content" at the top; Enter moves focus to the main content and the next Tab stays there. Down opens the menu on the checked item (System); arrows and End move and wrap; Escape closes it and focus returns to the button; Enter chooses Dark. The focus ring is light teal in the dark theme. Prev on the first page is aria-disabled and out of the Tab order; on the second page it works again.',
   },
   {
-    id: 'UI-42', title: 'No WCAG 2.1 A or AA problems (axe-core) on the main pages of every role in both themes, and no sideways scrolling at 320 px', requirements: ['FR-LRN-013', 'NFR-013'],
+    id: 'UI-42', title: 'No WCAG 2.1 A or AA problems (axe-core) on the main pages of every role in both themes, and no sideways scrolling at 320 px', requirements: ['FR-LRN-013', 'NFR-013', 'FR-ACC-007'],
     level: 'Browser', type: 'Positive',
-    steps: 'In the light and the dark theme, run axe-core (WCAG 2.0 and 2.1, A and AA) on 17 pages: the home, catalog, course, log-in, sign-up and forgot-password pages; the learner\'s My learning, account, purchases and cart; the instructor\'s dashboard, payout details and a draft in the builder; the moderator\'s review, courses, users and a user\'s account; with the theme, Explore and account menus and the checkout open; and inside the course player. Then open the 17 pages 320 px wide.',
+    steps: 'In the light and the dark theme, run axe-core (WCAG 2.0 and 2.1, A and AA) on 18 pages: the home, catalog, course, log-in, sign-up, forgot-password and course-languages pages; the learner\'s My learning, account, purchases and cart; the instructor\'s dashboard, payout details and a draft in the builder; the moderator\'s review, courses, users and a user\'s account; with the theme, Explore and account menus and the checkout open; and inside the course player. Then open the 18 pages 320 px wide.',
     expected: 'axe-core finds no problem anywhere, in either theme (contrast, names and labels, roles, landmarks and the rest). At 320 px no page scrolls sideways; wide tables scroll in their own box.',
   },
 
@@ -1837,6 +1837,54 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'As the test finance admin, open Admin and the Instructor verification card; open the instructor from UI-54; approve. Then as the instructor open Identity and tax details.',
     expected: 'Admin shows only the Instructor verification card to finance, with the number waiting. The list shows the instructor with the masked PAN and "PAN registered to this name"; the details show the full PAN beside the picture of the card. After approval the page says Verified by Test Finance and that the card was deleted. The instructor sees Verified and no form.',
+  },
+  {
+    id: 'UT-PREF-01', title: 'Time zones: only real ones count, under their current names; dates are shown in the person\'s time zone, India time by default', requirements: ['FR-ACC-007'],
+    level: 'Unit', type: 'Positive',
+    steps: 'isTimeZone with real zones (old names included), abbreviations, offsets and made-up zones; currentZoneName for Asia/Calcutta and Europe/Kiev; the chooser\'s list and its labels, in winter and summer; formatInZone for one moment in India, London, Los Angeles, Kiritimati and UTC in each style, with an unknown zone, no zone and no moment.',
+    expected: 'Real zones count, IST, +05:30 and Mars/Base do not; old names become Asia/Kolkata and Europe/Kyiv. The list starts with UTC, then A–Z under current names (Asia/Kolkata, not Asia/Calcutta), labelled like "Asia/Kolkata (GMT+5:30)", with summer time. 20:30 UTC on 15 December is 2:00 am on 16 December in India and 8:30 pm on the 15th in London; an unknown or missing zone gives India time; no moment gives nothing. Guests and tax documents use India time.',
+  },
+  {
+    id: 'UT-PREF-02', title: 'Course languages: language codes only, repeats dropped, at most 10; every problem is listed; languages are named in English with their own name', requirements: ['FR-ACC-007'],
+    level: 'Unit', type: 'Negative',
+    steps: 'parseCourseLanguages with a list with repeats and spaces, a cookie value, empty values, names instead of codes, wrong case, other types, 10 and 11 languages; preferenceProblems with nothing, good values and two bad ones; the chooser\'s languages; languageLabel and languageList.',
+    expected: 'Codes are trimmed with repeats dropped and their order kept; "en,pt-BR" is read; empty is every language; "English", "en_US", "EN" and 11 languages are refused. Two bad values give both problems. The chooser starts with English, Hindi and Bengali; Hindi is "Hindi (हिन्दी)"; lists read "English, Hindi and Tamil".',
+  },
+  {
+    id: 'API-PREF-01', title: 'A person sets their time zone and course languages; the session and the data download carry them', requirements: ['FR-ACC-007', 'FR-ACC-008'],
+    level: 'API', type: 'Positive',
+    steps: 'A new account reads GET /account/preferences, then PUTs Europe/London with Hindi, English and Hindi again; reads the database and /auth/me; PUTs only Asia/Calcutta, then only an empty language list; sets New York and Tamil and downloads its data.',
+    expected: 'New accounts have India time and every language. The saved values are Europe/London and Hindi, English (repeat dropped, order kept), in the database and the session. Changing one leaves the other; Asia/Calcutta is saved as Asia/Kolkata; an empty list means every language. The data download has America/New_York and Tamil.',
+  },
+  {
+    id: 'API-PREF-02', title: 'Preferences are refused signed out and with made-up time zones or language lists, listing every problem; nothing changes', requirements: ['FR-ACC-007'],
+    level: 'API', type: 'Negative',
+    steps: 'Signed out, GET and PUT /account/preferences. Signed in with Paris and French, PUT time zones IST, GMT, +05:30, Mars/Base, empty and one with SQL in it; language lists with names, wrong case and 11 languages; a string and a number instead of a list and a zone; a bad zone and a bad list together. Read the preferences again.',
+    expected: '401 signed out. Each bad value gets 400 saying to choose from the list; the two bad values together list two problems. The preferences are still Paris and French.',
+  },
+  {
+    id: 'API-PREF-03', title: 'The catalog and search start with the person\'s course languages; a language chosen in the filter wins, and the counts still show every language', requirements: ['FR-ACC-007', 'FR-DSC-002', 'FR-DSC-003'],
+    level: 'API', type: 'Positive',
+    steps: 'With one course marked Hindi, GET /catalog/courses with languages=hi, en, hi,en and ta; read the language counts; add language=en; search c++ and python with languages=hi; send badly formed lists.',
+    expected: 'hi gives only the Hindi course, en all the others, hi,en every course, ta none. The language counts still show English and Hindi. language=en wins over languages=hi. The c++ search finds the Hindi course; python finds none in Hindi. Badly formed lists get 400.',
+  },
+  {
+    id: 'API-PREF-04', title: 'The purchase email and Purchases show the date in the buyer\'s time zone; the tax invoice stays in India time', requirements: ['FR-ACC-007', 'FR-NOT-001', 'FR-DSH-003'],
+    level: 'API', type: 'Positive',
+    steps: 'A new account picks Kiritimati or Pago Pago, whichever is on another day than India now, and buys a course in the test checkout. Read the receipt email and the Purchases page.',
+    expected: 'The email gives the payment date in the buyer\'s time zone and not India\'s date; Purchases shows the same day; the invoice is issued as before.',
+  },
+  {
+    id: 'UI-56', title: 'In Account › Preferences a person uses their device\'s time zone, picks another, and chooses English and Hindi; dates and Courses follow', requirements: ['FR-ACC-007'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As a new account, in a browser set to London time, open Account; use the device\'s time zone; pick a zone where today is another day than India\'s and save; tick Hindi and English and save; open Courses.',
+    expected: 'Preferences shows Asia/Kolkata and offers Europe/London (GMT+0); using it saves it and the offer goes. After picking the other zone, Member since shows the day in that zone. The languages save in the listed order, English and Hindi; Courses says it is showing courses in English and Hindi, your course languages, with every course.',
+  },
+  {
+    id: 'UI-57', title: 'A guest picks Hindi from the globe; Courses and search show Hindi courses, with Show all languages and Any language to see every course', requirements: ['FR-ACC-007', 'FR-DSC-003'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As a guest, open the home page and the globe in the header; tick Hindi and Save and show courses; read the footer; search python; follow Show all languages; open Courses and pick Any language.',
+    expected: 'Course languages lists each language with its number of courses and says the choice is saved on this device. After saving, Courses shows only the Hindi course, the choice is in a cookie, and the footer says Hindi. The python search says no Hindi courses match and offers every language, which finds the English Python courses. Any language shows every course.',
   },
 ];
 

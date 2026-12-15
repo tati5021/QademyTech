@@ -281,7 +281,7 @@ tc('UI-42', () =>
   run('UI-42', {}, async (j) => {
     const { page: p } = j;
     const pages = [
-      [null, '/'], [null, '/courses'], [null, `/courses/${course.slug}`], [null, '/login'], [null, '/signup'], [null, '/forgot-password'],
+      [null, '/'], [null, '/courses'], [null, `/courses/${course.slug}`], [null, '/login'], [null, '/signup'], [null, '/forgot-password'], [null, '/course-languages'],
       ['learner', '/my-learning'], ['learner', '/account'], ['learner', '/purchases'], ['learner', '/cart'],
       ['teacher', '/instructor'], ['teacher', '/instructor/payout'], ['teacher', `/instructor/courses/${s.draft}`],
       ['mod', '/admin/review'], ['mod', '/admin/courses'], ['mod', '/admin/users'], ['mod', `/admin/users/${s.learnerUser.id}`],

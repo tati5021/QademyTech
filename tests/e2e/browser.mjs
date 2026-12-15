@@ -51,9 +51,10 @@ const pathOf = (url) => {
  * @param {string} id test case ID, e.g. UI-05
  * @param {{ viewport?: {width: number, height: number}, session?: string }} [options] session: sign in with this session token
  */
-export async function journey(id, { viewport = DESKTOP, session } = {}) {
+export async function journey(id, { viewport = DESKTOP, session, timezoneId = 'Asia/Kolkata' } = {}) {
   const b = await launch();
-  const context = await b.newContext({ viewport, deviceScaleFactor: 1, locale: 'en-IN', timezoneId: 'Asia/Kolkata' });
+  // The browser's time zone: India unless a case sets another (FR-ACC-007 suggests the device's).
+  const context = await b.newContext({ viewport, deviceScaleFactor: 1, locale: 'en-IN', timezoneId });
   if (session) await context.addCookies([{ name: SESSION_COOKIE, value: session, url: WEB }]);
   const page = await context.newPage();
   page.setDefaultTimeout(20_000);
