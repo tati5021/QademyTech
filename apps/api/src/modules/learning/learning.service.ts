@@ -1,7 +1,8 @@
-import { ForbiddenException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
-import { prisma } from '@qademy/db';
-import type { CourseLearningState, MyCourse, ProgressReply, SessionUser } from '@qademy/shared';
+import { BadRequestException, ForbiddenException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma, prisma, type Enrollment } from '@qademy/db';
+import { joinWatched, LECTURE_COMPLETE_THRESHOLD, watchedShare, type CourseLearningState, type MyCourse, type ProgressReply, type SessionUser, type WatchedVideo } from '@qademy/shared';
 import { CertificatesService } from '../certificates/certificates.service';
+import { PlayerService } from './player.service';
 
 const courseNotFound = () => new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no published course at this address.' });
 
@@ -11,14 +12,18 @@ const pageIdOf = (sourceKey: string | null, slug: string) => (sourceKey?.startsW
 /**
  * Enrolment, course progress and My learning.
  * Requirements: FR-DSC-005 (previews), FR-LRN-004 (completion ticks), FR-LRN-006 (articles), FR-LRN-007 (quiz scores),
- * FR-LRN-002 (the place in each video), FR-DSH-001 (enrolled courses with progress), FR-DSH-002 (Continue opens the last page).
+ * FR-LRN-002 (the place in each video), FR-LRN-003 (videos complete at 90% watched, or by hand), FR-DSH-001 (enrolled courses with progress), FR-DSH-002 (Continue opens the last page).
  *
- * A page counts as complete when the learner opens it; a quiz page when they score at least its pass mark.
+ * A page counts as complete when the learner opens it; a page with a video when they have watched 90% of it or mark it
+ * complete; a quiz page when they score at least its pass mark.
  * The course is complete when every page is.
  */
 @Injectable()
 export class LearningService {
-  constructor(private readonly certificates: CertificatesService) {}
+  constructor(
+    private readonly certificates: CertificatesService,
+    private readonly player: PlayerService,
+  ) {}
 
   /**
    * A course this person may open: a published one, or an unpublished one they are enrolled in (learners keep the
@@ -27,7 +32,7 @@ export class LearningService {
   private async openCourse(slug: string, user: SessionUser | null) {
     const course = await prisma.course.findFirst({
       where: { slug, status: { in: ['PUBLISHED', 'UNPUBLISHED'] } },
-      select: { id: true, slug: true, title: true, priceMinor: true, currency: true, status: true },
+      select: { id: true, slug: true, title: true, priceMinor: true, currency: true, status: true, contentPath: true },
     });
     if (!course) throw courseNotFound();
     if (course.status !== 'PUBLISHED' && !(user && (await this.enrollment(user.id, course.id)))) throw courseNotFound();
@@ -57,17 +62,20 @@ export class LearningService {
     let completedPageIds: string[] = [];
     const quizBest: Record<string, number> = {};
     const videoPositions: CourseLearningState['videoPositions'] = {};
+    const watched: CourseLearningState['watched'] = {};
+    const videos = this.player.videoPageIds(course.contentPath);
     let resume = lectures[0]?.pageId ?? null;
     if (enrollment) {
       const progress = await prisma.lectureProgress.findMany({
         where: { userId: user!.id, lecture: { section: { courseId: course.id } } },
-        select: { lectureId: true, completedAt: true, positionSeconds: true, updatedAt: true },
+        select: { lectureId: true, completedAt: true, positionSeconds: true, watched: true, updatedAt: true },
       });
       const doneIds = new Set(progress.filter((p) => p.completedAt).map((p) => p.lectureId));
       const progressOf = new Map(progress.map((p) => [p.lectureId, p]));
       for (const l of lectures) {
         const p = progressOf.get(l.id);
         if (p) videoPositions[l.pageId] = { seconds: p.positionSeconds, at: p.updatedAt.getTime() };
+        if (p?.watched && !p.completedAt) watched[l.pageId] = p.watched as unknown as WatchedVideo;
       }
       completedPageIds = lectures.filter((l) => doneIds.has(l.id)).map((l) => l.pageId);
       resume = lectures.find((l) => l.id === enrollment.lastLectureId)?.pageId ?? resume;
@@ -100,6 +108,8 @@ export class LearningService {
       completedPageIds,
       quizBest,
       videoPositions,
+      videoPageIds: lectures.filter((l) => videos.has(l.pageId)).map((l) => l.pageId),
+      watched,
       previewPageIds,
       completedAt: enrollment?.completedAt?.toISOString() ?? null,
     };
@@ -147,44 +157,64 @@ export class LearningService {
   }
 
   /**
-   * Keep where an enrolled learner is in a page's video, so it carries on there on any device (FR-LRN-002).
-   * It changes neither the page's completion nor the page the course resumes on: opening the page did that.
+   * Keep where an enrolled learner is in a page's video, so it carries on there on any device (FR-LRN-002), and add the
+   * parts they have played to those kept before. The page completes once 90% of its video has been played (FR-LRN-003).
+   * The page the course resumes on stays as it is: opening the page set that.
    */
-  async recordPosition(user: SessionUser, slug: string, pageId: string, seconds: number): Promise<void> {
-    const { lecture } = await this.enrolledPage(user, slug, pageId);
-    await prisma.lectureProgress.upsert({
-      where: { userId_lectureId: { userId: user.id, lectureId: lecture.id } },
-      update: { positionSeconds: seconds },
-      create: { userId: user.id, lectureId: lecture.id, positionSeconds: seconds },
+  async recordPosition(user: SessionUser, slug: string, pageId: string, seconds: number, watched?: WatchedVideo & { duration: number }): Promise<ProgressReply> {
+    const { course, enrollment, lecture } = await this.enrolledPage(user, slug, pageId);
+    const key = { userId_lectureId: { userId: user.id, lectureId: lecture.id } };
+    const { done, completes } = await prisma.$transaction(async (tx) => {
+      // The upsert locks the row until the end, so parts sent by two devices at once are both kept.
+      const row = await tx.lectureProgress.upsert({
+        where: key,
+        update: { positionSeconds: seconds },
+        create: { userId: user.id, lectureId: lecture.id, positionSeconds: seconds },
+      });
+      if (!watched || row.completedAt) return { done: !!row.completedAt, completes: false };
+      const before = row.watched as unknown as WatchedVideo | null;
+      const parts = joinWatched([...(before?.video === watched.video ? before.parts : []), ...watched.parts]);
+      await tx.lectureProgress.update({ where: key, data: { watched: { video: watched.video, parts } } });
+      const enough = watchedShare(parts, watched.duration) >= LECTURE_COMPLETE_THRESHOLD;
+      return { done: false, completes: enough && this.player.videoPageIds(course.contentPath).has(pageId) };
     });
+    if (completes) return this.updateCourse(user, course.id, enrollment, lecture.id, { completes });
+    return { progressPct: Math.round(enrollment.progressPct), pageCompleted: done, completedAt: enrollment.completedAt?.toISOString() ?? null };
   }
 
-  /** Record that an enrolled learner opened a page, or scored on a quiz page; returns the course progress. */
-  async recordProgress(user: SessionUser, slug: string, pageId: string, scorePct?: number): Promise<ProgressReply> {
+  /**
+   * Record that an enrolled learner opened a page, scored on a quiz page, or marked a page complete (FR-LRN-003);
+   * returns the course progress. A quiz page can't be marked complete: it has to be passed.
+   */
+  async recordProgress(user: SessionUser, slug: string, pageId: string, { scorePct, complete }: { scorePct?: number; complete?: boolean } = {}): Promise<ProgressReply> {
     const { course, enrollment, lecture } = await this.enrolledPage(user, slug, pageId);
-    let completes = !lecture.quiz; // lessons and labs complete when opened
+    if (lecture.quiz && complete) throw new BadRequestException({ code: 'QUIZ_NOT_PASSED', message: 'A quiz is complete once you pass it.' });
+    let completes = !lecture.quiz && (complete || !this.player.videoPageIds(course.contentPath).has(pageId));
     if (lecture.quiz && scorePct !== undefined) {
       await prisma.quizAttempt.create({ data: { quizId: lecture.quiz.id, userId: user.id, scorePct, answers: { source: 'player' } } });
       completes = scorePct >= lecture.quiz.passPct;
     }
-    const existing = await prisma.lectureProgress.findUnique({ where: { userId_lectureId: { userId: user.id, lectureId: lecture.id } } });
-    const completedAt = existing?.completedAt ?? (completes ? new Date() : null);
-    await prisma.lectureProgress.upsert({
-      where: { userId_lectureId: { userId: user.id, lectureId: lecture.id } },
-      update: { completedAt },
-      create: { userId: user.id, lectureId: lecture.id, completedAt },
-    });
+    return this.updateCourse(user, course.id, enrollment, lecture.id, { completes, opened: true });
+  }
 
-    const [total, done] = await Promise.all([
-      prisma.lecture.count({ where: { section: { courseId: course.id } } }),
-      prisma.lectureProgress.count({ where: { userId: user.id, completedAt: { not: null }, lecture: { section: { courseId: course.id } } } }),
+  /** Touch a page's progress, completing it when `completes`, and bring the enrolment up to date with it. */
+  private async updateCourse(user: SessionUser, courseId: string, enrollment: Enrollment, lectureId: string, { completes, opened }: { completes: boolean; opened?: boolean }): Promise<ProgressReply> {
+    const key = { userId_lectureId: { userId: user.id, lectureId } };
+    await prisma.lectureProgress.upsert({ where: key, update: { updatedAt: new Date() }, create: { userId: user.id, lectureId } });
+    // Only ever set here, and only once: the first completion keeps its date. The parts watched are not needed after it.
+    if (completes) await prisma.lectureProgress.updateMany({ where: { userId: user.id, lectureId, completedAt: null }, data: { completedAt: new Date(), watched: Prisma.DbNull } });
+
+    const [page, total, done] = await Promise.all([
+      prisma.lectureProgress.findUniqueOrThrow({ where: key, select: { completedAt: true } }),
+      prisma.lecture.count({ where: { section: { courseId } } }),
+      prisma.lectureProgress.count({ where: { userId: user.id, completedAt: { not: null }, lecture: { section: { courseId } } } }),
     ]);
     const progressPct = total ? Math.round((1000 * done) / total) / 10 : 0;
     const courseDoneAt = enrollment.completedAt ?? (total > 0 && done >= total ? new Date() : null);
-    await prisma.enrollment.update({ where: { id: enrollment.id }, data: { lastLectureId: lecture.id, progressPct, completedAt: courseDoneAt } });
+    await prisma.enrollment.update({ where: { id: enrollment.id }, data: { ...(opened ? { lastLectureId: lectureId } : {}), progressPct, completedAt: courseDoneAt } });
     // Completing the whole course for the first time earns its certificate, sent by email (FR-CRT-001).
     if (courseDoneAt && !enrollment.completedAt) await this.certificates.issue(enrollment.id, { email: true });
-    return { progressPct: Math.round(progressPct), pageCompleted: !!completedAt, completedAt: courseDoneAt?.toISOString() ?? null };
+    return { progressPct: Math.round(progressPct), pageCompleted: !!page.completedAt, completedAt: courseDoneAt?.toISOString() ?? null };
   }
 
   /** The learner's courses, most recently used first. */
@@ -199,7 +229,7 @@ export class LearningService {
         completedAt: true,
         lastLectureId: true,
         certificate: { select: { verifyCode: true } },
-        course: { select: { id: true, slug: true, title: true, subtitle: true, status: true, category: { select: { slug: true, name: true } } } },
+        course: { select: { id: true, slug: true, title: true, subtitle: true, status: true, contentPath: true, category: { select: { slug: true, name: true } } } },
       },
     });
     const list = await Promise.all(
@@ -208,11 +238,13 @@ export class LearningService {
         const lectures = await this.lectures(course.id, course.slug);
         const progress = await prisma.lectureProgress.findMany({
           where: { userId: user.id, lecture: { section: { courseId: course.id } } },
-          select: { completedAt: true, updatedAt: true },
+          select: { lectureId: true, completedAt: true, updatedAt: true },
         });
         const quizzesToPass = await prisma.lecture.count({
           where: { section: { courseId: course.id }, quiz: { isNot: null }, progress: { none: { userId: user.id, completedAt: { not: null } } } },
         });
+        const videos = this.player.videoPageIds(course.contentPath);
+        const completed = new Set(progress.filter((p) => p.completedAt).map((p) => p.lectureId));
         const resume = lectures.find((l) => l.id === e.lastLectureId) ?? lectures[0] ?? null;
         const lastActive = progress.reduce<Date | null>((d, p) => (!d || p.updatedAt > d ? p.updatedAt : d), null);
         return {
@@ -223,8 +255,9 @@ export class LearningService {
           category: course.category,
           progressPct: Math.round(e.progressPct),
           pagesTotal: lectures.length,
-          pagesCompleted: progress.filter((p) => p.completedAt).length,
+          pagesCompleted: completed.size,
           quizzesToPass,
+          videosToWatch: lectures.filter((l) => videos.has(l.pageId) && !completed.has(l.id)).length,
           resumePageId: resume?.pageId ?? null,
           resumePageTitle: resume?.title ?? null,
           enrolledAt: e.createdAt.toISOString(),

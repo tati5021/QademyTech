@@ -21,6 +21,10 @@ export interface CourseLearningState {
   quizBest: Record<string, number>;
   /** Seconds into each opened page's video (0: from the start), and when that was last heard of, in ms (FR-LRN-002). */
   videoPositions: Record<string, { seconds: number; at: number }>;
+  /** Pages with a video: they complete at 90% watched, or when the learner says so, not when opened (FR-LRN-003). */
+  videoPageIds: string[];
+  /** The parts watched so far of the video on each page that is not complete yet. */
+  watched: Record<string, WatchedVideo>;
   /** Pages anyone can open without enrolling (FR-DSC-005). */
   previewPageIds: string[];
   completedAt: string | null;
@@ -39,6 +43,8 @@ export interface MyCourse {
   pagesCompleted: number;
   /** Quiz and test pages not passed yet: the course completes (and earns its certificate) only when all are passed. */
   quizzesToPass: number;
+  /** Pages with a video that are not complete yet: not watched to 90%, nor marked complete (FR-LRN-003). */
+  videosToWatch: number;
   /** The page Continue opens, and its title. */
   resumePageId: string | null;
   resumePageTitle: string | null;
@@ -49,11 +55,43 @@ export interface MyCourse {
   certificateCode: string | null;
 }
 
-/** Reply to a progress report from the player. POST /api/learning/player/:slug/progress */
+/** Reply to a progress report from the player. POST /api/learning/player/:slug/progress and …/position */
 export interface ProgressReply {
   progressPct: number;
   pageCompleted: boolean;
   completedAt: string | null;
+}
+
+/** A part of a video that was played, from one second to another. */
+export type WatchedPart = [from: number, to: number];
+
+/** What a learner has watched of a page's video; `video` is its address, so a replaced video starts from nothing. */
+export interface WatchedVideo {
+  video: string;
+  parts: WatchedPart[];
+}
+
+/** Most separate parts kept for one video; the shortest are dropped beyond it. */
+export const WATCHED_PARTS_MAX = 500;
+
+/** The parts in order, with those that overlap or touch (within half a second) joined. */
+export function joinWatched(parts: WatchedPart[]): WatchedPart[] {
+  const out: WatchedPart[] = [];
+  for (const [from, to] of [...parts].filter(([a, b]) => b > a).sort((a, b) => a[0] - b[0])) {
+    const last = out[out.length - 1];
+    if (last && from <= last[1] + 0.5) last[1] = Math.max(last[1], to);
+    else out.push([from, to]);
+  }
+  if (out.length <= WATCHED_PARTS_MAX) return out;
+  const longest = new Set([...out].sort((a, b) => b[1] - b[0] - (a[1] - a[0])).slice(0, WATCHED_PARTS_MAX));
+  return out.filter((p) => longest.has(p));
+}
+
+/** How much of a video `duration` seconds long has been watched, 0 to 1. Watching a part twice counts once. */
+export function watchedShare(parts: WatchedPart[], duration: number): number {
+  if (!(duration > 0)) return 0;
+  const seconds = joinWatched(parts).reduce((n, [from, to]) => n + Math.max(0, Math.min(to, duration) - Math.max(from, 0)), 0);
+  return Math.min(1, seconds / duration);
 }
 
 /** Messages the course player (inside its iframe) sends to the /learn page around it. */

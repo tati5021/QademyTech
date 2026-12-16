@@ -57,6 +57,10 @@ export function videoFileKind(url: string): VideoKind | null {
 /** Whether a page's video address is usable: a YouTube or Vimeo link, or a video file or stream. */
 export const isVideoAddress = (url: string) => VIDEO_URL.test(url) || videoFileKind(url) !== null;
 
+/** Whether a lesson page's HTML shows a video the player can follow: Qademy's own player, YouTube or Vimeo. */
+export const hasLessonVideo = (html: string | undefined | null) =>
+  /<figure[^>]*\sclass="(?:[^"]*\s)?qv[\s"]|<iframe[^>]*\ssrc="https:\/\/(?:www\.youtube-nocookie\.com\/embed|player\.vimeo\.com\/video)\//.test(html ?? '');
+
 /** Whether `url` is a WebVTT captions file address. */
 export const isCaptionsAddress = (url: string) => isMediaAddress(url) && new URL(url).pathname.toLowerCase().endsWith('.vtt');
 

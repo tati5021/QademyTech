@@ -1,3 +1,5 @@
+import { LECTURE_COMPLETE_THRESHOLD, WATCHED_PARTS_MAX } from '@qademy/shared';
+
 /**
  * qademy-video.js: Qademy's video player (FR-LRN-001), loaded by the course player after js/player.js.
  *
@@ -15,6 +17,10 @@
  * this browser until the server has it, and sent when the connection is back. Guests and previews keep it in this
  * browser only. YouTube and Vimeo videos keep their own players; this script follows their time through the messages
  * those players send (no script of theirs is loaded) and starts them at the learner's place.
+ *
+ * Completion (FR-LRN-003): for an enrolled learner the parts of the video that really played (not those skipped over)
+ * are sent with the place, added up over visits and devices, and the server completes the page at 90%. A row under the
+ * video shows how much was watched and has Mark as complete, for completing the page by hand.
  *
  * HLS plays through hls.js (served next to this file as qademy-hls.js) wherever Media Source Extensions work, for the
  * quality menu; elsewhere (Safari on iPhone) the browser plays the stream itself.
@@ -43,26 +49,44 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
   const learner = S.enrolled && S.learner ? S.learner : null;
   const known = Object.assign({}, S.positions); // page id -> { seconds, at }, "at" by the server's clock
   const ahead = typeof S.now === "number" ? S.now - Date.now() : 0;
+  const progress = window.__qademyProgress || null; // completion, kept by qademy-site.js for enrolled learners
+  const ENOUGH = __THRESHOLD__;
+  /** Parts in order, with those that touch joined (the same rule as joinWatched in @qademy/shared). */
+  const join = (parts) => {
+    const out = [];
+    parts.slice().sort((a, b) => a[0] - b[0]).forEach((p) => {
+      const last = out[out.length - 1];
+      if (last && p[0] <= last[1] + 0.5) last[1] = Math.max(last[1], p[1]);
+      else out.push([p[0], p[1]]);
+    });
+    return out;
+  };
+  const watched = {}; // page id -> { video, duration, parts } watched so far
+  Object.keys(S.watched || {}).forEach((page) => { watched[page] = { video: S.watched[page].video, duration: 0, parts: join(S.watched[page].parts) }; });
+  const tenth = (x) => Math.round(x * 10) / 10;
+  const toSend = (w) => ({ video: w.video, duration: w.duration, parts: w.parts.map((p) => [tenth(p[0]), tenth(p[1])]).sort((a, b) => b[1] - b[0] - (a[1] - a[0])).slice(0, __PARTS_MAX__) });
+  const share = (w) => (w.duration > 0 ? Math.min(1, w.parts.reduce((n, p) => n + Math.max(0, Math.min(p[1], w.duration) - p[0]), 0) / w.duration) : 0);
   const UNSENT = "unsent:" + learner + ":" + S.slug + ":";
   const drop = (k) => { try { localStorage.removeItem("qademy:video:" + k); } catch (e) { /* storage blocked */ } };
-  const unsent = {}; // page id -> { seconds, at }: not on the server yet; also in localStorage, for the next visit
+  const unsent = {}; // page id -> { seconds, at, watched }: not on the server yet; also in localStorage, for the next visit
   const send = (page) => {
     const p = unsent[page];
     if (!p) return Promise.resolve();
     // keepalive: the request outlives the page when the learner leaves.
-    return fetch("position", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ pageId: page, seconds: p.seconds }) })
+    return fetch("position", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ pageId: page, seconds: p.seconds, watched: p.watched }) })
       .then((r) => {
         // Kept for another try when signed out or the server is in trouble; not when it says no for good.
         if (!r.ok && (r.status === 401 || r.status === 429 || r.status >= 500)) return;
         if (unsent[page] === p) { delete unsent[page]; drop(UNSENT + page); }
+        if (r.ok) return r.json().then((d) => { if (progress) progress.apply(page, d); });
       })
       .catch(() => { /* offline: sent with the next place, when back online, or at the next visit */ });
   };
   let queue = Promise.resolve();
-  const keep = (page, seconds, leaving) => {
+  const keep = (page, seconds, leaving, more) => {
     const last = known[page] ? known[page].seconds : 0;
-    if (seconds !== last) {
-      known[page] = unsent[page] = { seconds: seconds, at: Date.now() + ahead };
+    if (seconds !== last || more) {
+      known[page] = unsent[page] = { seconds: seconds, at: Date.now() + ahead, watched: more ? toSend(watched[page]) : (unsent[page] || {}).watched };
       store.set(UNSENT + page, unsent[page]);
     }
     if (leaving) send(page); // no time to wait for the ones before it
@@ -75,7 +99,12 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
       const start = "qademy:video:" + UNSENT;
       Object.keys(localStorage).filter((k) => k.startsWith(start)).forEach((k) => {
         const page = k.slice(start.length), p = store.get(UNSENT + page, null);
-        if (p && typeof p.seconds === "number" && (!known[page] || p.at > known[page].at)) known[page] = unsent[page] = p;
+        if (!p || typeof p.seconds !== "number") return drop(UNSENT + page);
+        // What was watched then always counts, even when the place is older than the server's.
+        const w = p.watched && progress && !progress.isDone(page) ? p.watched : null;
+        if (w) watched[page] = { video: w.video, duration: w.duration, parts: join((watched[page] && watched[page].video === w.video ? watched[page].parts : []).concat(w.parts)) };
+        if (!known[page] || p.at > known[page].at) known[page] = unsent[page] = p;
+        else if (w) unsent[page] = { seconds: known[page].seconds, at: known[page].at, watched: w };
         else drop(UNSENT + page);
       });
     } catch (e) { /* storage blocked */ }
@@ -85,7 +114,10 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
   const pageNow = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; } };
 
   let live = []; // the videos on the page now, to save their places when the learner leaves
-  /** Keeps the place in one video: "at" is where to start, tick() hears the time as it plays, save() keeps it now. */
+  /**
+   * Keeps the place in one video, and what was watched of it: "at" is where to start, tick() hears the time as it plays,
+   * still() says it stopped or jumped, save() keeps it now, row() puts the completion row under the video.
+   */
   function placeIn(node, src) {
     const page = pageNow(), local = "pos:" + src, remote = !!(learner && page);
     let at = store.get(local, 0);
@@ -96,6 +128,21 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
       at = known[page] ? known[page].seconds : 0;
     }
     let t = null, length = 0, saved = at;
+    const counts = remote && progress && progress.isVideo(page);
+    if (counts && !(watched[page] && watched[page].video === src)) watched[page] = { video: src, duration: 0, parts: [] };
+    const w = counts ? watched[page] : null;
+    let from = null, fromAt = 0, more = false, reached = false, show = () => {};
+    /** Count the time since the last tick as watched, unless the video jumped: at most 2x speed, with room for late ticks. */
+    const count = (now) => {
+      const step = from === null ? 0 : now - from;
+      if (step > 0 && step <= 5 && step <= ((Date.now() - fromAt) / 1000) * 3 + 1) {
+        w.parts = join(w.parts.concat([[from, now]]));
+        more = true;
+      }
+      from = now;
+      fromAt = Date.now();
+      show();
+    };
     const place = {
       node: node,
       at: at,
@@ -104,13 +151,21 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
         t = now;
         length = duration;
         const end = length - 2;
+        if (w && !progress.isDone(page)) {
+          w.duration = duration;
+          count(now);
+          if (more && !reached && share(w) >= ENOUGH) { reached = true; return place.save(); } // complete: tell the server now
+        }
         if (Math.abs(t - saved) >= (remote ? 10 : 5) || (t > end && saved <= end)) place.save();
       },
+      still() { from = null; },
+      length(duration) { if (w && isFinite(duration) && duration > 0) { w.duration = duration; show(); } },
+      row(under) { if (w) show = completionRow(page, w, under); },
       save(leaving) {
         if (t === null) return;
         saved = t;
         const seconds = t > length - 2 ? 0 : Math.floor(t); // finished: start again next time
-        if (remote) keep(page, seconds, leaving);
+        if (remote) { keep(page, seconds, leaving, more); more = false; }
         else store.set(local, seconds);
       },
     };
@@ -122,6 +177,43 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
   window.addEventListener("pagehide", leave);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") leave(); });
 
+  /** The row under a video: how much was watched and Mark as complete, or that the page is complete. Returns its update. */
+  function completionRow(page, w, under) {
+    style();
+    const row = el("div", { class: "qv-done" });
+    const text = el("span", { class: "qv-done-text" });
+    const status = el("span", { class: "qv-done-status", role: "status", tabindex: "-1" });
+    const button = el("button", { type: "button", class: "qv-done-btn" }, "Mark as complete");
+    [status, text, button].forEach((n) => row.appendChild(n));
+    under.after(row);
+    const show = () => {
+      const done = progress.isDone(page);
+      row.classList.toggle("is-done", done);
+      const says = done ? "" : "Watched " + Math.floor(share(w) * 100) + "%. The page completes at " + Math.round(ENOUGH * 100) + "%.";
+      if (text.textContent !== says) text.textContent = says;
+      if (done && status.textContent !== "\u2713 Completed") {
+        const focused = document.activeElement === button;
+        status.textContent = "\u2713 Completed";
+        button.hidden = true;
+        if (focused) status.focus();
+      }
+    };
+    button.addEventListener("click", () => {
+      if (button.getAttribute("aria-disabled")) return;
+      button.setAttribute("aria-disabled", "true");
+      status.textContent = "";
+      progress.complete(page).then((ok) => {
+        button.removeAttribute("aria-disabled");
+        if (ok) show();
+        else status.textContent = "Not saved. Check your connection and try again.";
+      });
+    });
+    progress.onChange(() => { if (row.isConnected) show(); });
+    show();
+    return show;
+  }
+
+  const style = () => { if (!document.getElementById("qv-style")) document.head.appendChild(el("style", { id: "qv-style" }, CSS)); };
   const el = (tag, attrs, text) => {
     const n = document.createElement(tag);
     for (const k in attrs || {}) n.setAttribute(k, attrs[k]);
@@ -155,6 +247,12 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
     ".qv video::-webkit-media-text-track-container{transition:transform .2s}",
     ".qv:not(.qv-idle) video::-webkit-media-text-track-container,.qv:not(.qv-playing) video::-webkit-media-text-track-container{transform:translateY(-76px)}",
     ".qv:fullscreen{border-radius:0;aspect-ratio:auto}",
+    // The completion row, under the video (FR-LRN-003).
+    ".qv-done{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 1.2em;font-size:.9em;color:var(--muted)}",
+    ".qv-done-status{font-weight:600;color:var(--bad)}.qv-done-status:empty{display:none}.qv-done.is-done .qv-done-status{color:var(--ok)}",
+    ".qv-done-btn{margin-left:auto;min-height:36px;padding:0 14px;border:1px solid var(--brand);border-radius:8px;background:transparent;color:var(--brand);font:inherit;font-weight:600;cursor:pointer}",
+    ".qv-done-btn[hidden]{display:none}.qv-done-btn:hover{background:var(--tint)}.qv-done-btn[aria-disabled]{opacity:.6;cursor:default}",
+    ".qv-done-btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}",
   ].join("\n");
 
   let hlsLoad = null;
@@ -175,7 +273,7 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
   function mount(fig) {
     if (fig.dataset.ready) return;
     fig.dataset.ready = "1";
-    if (!document.getElementById("qv-style")) document.head.appendChild(el("style", { id: "qv-style" }, CSS));
+    style();
     const video = fig.querySelector("video");
     if (!video) return;
     const kind = fig.dataset.kind, src = fig.dataset.src, title = fig.dataset.title || "Video";
@@ -240,12 +338,15 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
     // The place in this video, kept so the learner can carry on later.
     const place = placeIn(fig, src);
     let started = false; // nothing is kept before the video is at its starting place
-    const savePos = () => { if (started) { place.tick(video.currentTime, video.duration); place.save(); } };
+    const savePos = () => { if (started) { place.tick(video.currentTime, video.duration); place.still(); place.save(); } };
+    place.row(fig);
     video.addEventListener("loadedmetadata", () => {
       const at = place.at;
       if (at >= 2 && at < video.duration - 2) { video.currentTime = at; fig.dataset.resumed = String(at); }
       started = true;
+      place.length(video.duration);
     }, { once: true });
+    video.addEventListener("seeking", place.still); // what is skipped over was not watched
     video.addEventListener("timeupdate", () => { if (started) place.tick(video.currentTime, video.duration); });
     video.addEventListener("pause", savePos);
     video.addEventListener("ended", savePos);
@@ -413,7 +514,7 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
       ? ["timeupdate", "pause", "ended"].forEach((e) => post({ method: "addEventListener", value: e }))
       : post({ event: "listening", id: 1, channel: "widget" }));
     copy.addEventListener("load", hear);
-    let length = 0, played = false;
+    let length = 0, played = false, state = -1;
     const onMessage = (e) => {
       if (!copy.isConnected) return window.removeEventListener("message", onMessage);
       if (e.source !== copy.contentWindow || e.origin !== url.origin) return;
@@ -424,21 +525,25 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
         if (m.event === "ready") hear();
         else if (m.data && typeof m.data.seconds === "number") {
           place.tick(m.data.seconds, m.data.duration);
+          if (m.event === "pause" || m.event === "ended") place.still();
           if (m.event === "pause") place.save(); // the others are the time as it plays (playProgress) and the end
         }
         return;
       }
       const info = m.info;
       if (!info || typeof info !== "object") return;
-      if (typeof info.duration === "number" && info.duration > 0) length = info.duration;
+      if (typeof info.duration === "number" && info.duration > 0) { length = info.duration; place.length(length); }
+      if (typeof info.playerState === "number") state = info.playerState;
       if (info.playerState === 1) played = true; // before it plays, YouTube reports 0, not the starting place
       if (played && typeof info.currentTime === "number") place.tick(info.currentTime, length);
+      if (state !== 1) place.still(); // paused, loading or ended: a jump from here was not watched
       if (played && (info.playerState === 2 || info.playerState === 0)) place.save();
     };
     window.addEventListener("message", onMessage);
     // Leaving the page in the course removes the frame without a last message, so its place is saved then.
     new MutationObserver((_, o) => { if (!copy.isConnected) { o.disconnect(); window.removeEventListener("message", onMessage); place.save(); } }).observe(document.documentElement, { childList: true, subtree: true });
     frame.replaceWith(copy);
+    place.row(copy.closest('[style*="aspect-ratio"]') || copy);
   }
 
   const FIGURES = "figure.qv:not([data-ready])";
@@ -451,4 +556,6 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
   scan(document);
   new MutationObserver((records) => records.forEach((r) => r.addedNodes.forEach((n) => n.nodeType === 1 && (n.matches && n.matches(FIGURES) ? mount(n) : n.matches && n.matches(FRAMES) ? follow(n) : scan(n))))).observe(document.documentElement, { childList: true, subtree: true });
 })();
-`;
+`
+  .replace('__THRESHOLD__', String(LECTURE_COMPLETE_THRESHOLD))
+  .replace('__PARTS_MAX__', String(WATCHED_PARTS_MAX));

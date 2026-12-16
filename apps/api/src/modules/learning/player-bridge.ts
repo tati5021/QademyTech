@@ -12,6 +12,8 @@
  *    score is reported whenever the best score the player keeps for it ('qademy:best:<page id>') is better than the
  *    best score the server has (S.best). So scores from before the learner enrolled, or from before progress was kept
  *    on the server, are sent when the course opens, and a quiz passed in this browser always counts.
+ *  - Videos (FR-LRN-003): a page with a video (S.videos) is not complete when opened. qademy-video.js reports what was
+ *    watched and offers Mark as complete, through window.__qademyProgress.
  *  - The /learn page around the player hears about each page and the course progress through postMessage
  *    (same origin only).
  *  - Prev and Next that lead nowhere are marked disabled and leave the Tab order (FR-LRN-013).
@@ -165,9 +167,10 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
   quizIds.forEach((id) => { reported[id] = typeof best[id] === "number" ? best[id] : null; });
 
   // The player's ticks and progress bars, from the pages that are complete: the server's list, each page without a quiz
-  // as it opens, and each quiz once the server says it is passed. js/player.js keeps its own list, which can't be
+  // or a video as it opens, and the others once the server says they are passed or watched. js/player.js keeps its own list, which can't be
   // reached from here, so what it draws is corrected as soon as it draws it (before the browser shows it).
   const done = new Set(S.completed || []);
+  const videos = new Set(S.videos || []);
   const setText = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
   const bar = (name, title, list) => {
     const pct = list.length ? Math.round((100 * list.filter((p) => done.has(p.id)).length) / list.length) : 0;
@@ -189,24 +192,43 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
     new MutationObserver(() => {
       const now = document.querySelector(".toc-page.current[data-id]");
       const page = now && byId.get(now.dataset.id);
-      if (page && page.type !== "quiz") done.add(page.id);
+      if (page && page.type !== "quiz" && !videos.has(page.id)) done.add(page.id);
       drawProgress();
     }).observe(courseLabel, { childList: true });
   }
 
+  const watchers = [];
+  /** The server's answer about a page: its tick, the bars and the /learn page around the player follow it. */
+  const apply = (pageId, d) => {
+    if (d.pageCompleted) { done.add(pageId); drawProgress(); }
+    tell({ type: "qademy:progress", progressPct: d.progressPct, completedAt: d.completedAt });
+    watchers.forEach((fn) => fn());
+  };
   let queue = Promise.resolve();
+  /** Report to the server, one at a time; resolves to whether it was saved. */
   const send = (body) => {
-    if (!S.enrolled) return;
+    if (!S.enrolled) return Promise.resolve(false);
     queue = queue.then(() =>
       fetch("progress", { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify(body) })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
-          if (!d) return;
-          if (d.pageCompleted) { done.add(body.pageId); drawProgress(); }
-          tell({ type: "qademy:progress", progressPct: d.progressPct, completedAt: d.completedAt });
+          if (!d) return false;
+          apply(body.pageId, d);
+          return true;
         })
-        .catch(() => { /* offline: the next page view reports again */ }));
+        .catch(() => false /* offline: the next page view reports again */));
+    return queue;
   };
+  // For qademy-video.js (FR-LRN-003).
+  if (S.enrolled) {
+    window.__qademyProgress = {
+      isVideo: (id) => videos.has(id),
+      isDone: (id) => done.has(id),
+      complete: (id) => send({ pageId: id, complete: true }),
+      apply: apply,
+      onChange: (fn) => watchers.push(fn),
+    };
+  }
 
   let shown = null;
   const onPage = () => {

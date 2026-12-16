@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { contentScripts, contentVersion, loadCoursePackage, packageDir, packagePages, pageIdOf, prisma, type PackageCourse, type PackagePage } from '@qademy/db';
-import { extensionOf, formatBytes, RESOURCE_FILE, RESOURCE_TYPES, type CourseLearningState } from '@qademy/shared';
+import { extensionOf, formatBytes, hasLessonVideo, RESOURCE_FILE, RESOURCE_TYPES, type CourseLearningState } from '@qademy/shared';
 import { resourcePath } from '../media/media-store';
 import { BRAND_LINKS, brandFileFor } from './player-brand';
 import { PLAYER_BRIDGE } from './player-bridge';
@@ -48,6 +48,9 @@ export interface ContentAccess {
   learnerId?: string | null;
   /** Where the learner is in each page's video, so it carries on there on any device (FR-LRN-002). */
   videoPositions?: CourseLearningState['videoPositions'];
+  /** Pages with a video, and what the learner has watched of those not complete yet (FR-LRN-003). */
+  videoPageIds?: string[];
+  watched?: CourseLearningState['watched'];
   resumePageId: string | null;
 }
 
@@ -84,6 +87,14 @@ export class PlayerService {
     const course = loadCoursePackage(dir);
     this.cache.set(dir, { version, course });
     return course;
+  }
+
+  /** The ids of the pages that show a video (FR-LRN-003), read from the course's package; quiz pages never count. */
+  videoPageIds(contentPath: string | null): Set<string> {
+    const dir = contentPath ? packageDir(contentPath) : null;
+    if (!dir) return new Set();
+    const pages = packagePages(this.course(dir)).filter(({ page }) => !page.quiz && hasLessonVideo(page.html));
+    return new Set(pages.map(({ page, mi, si, pi }) => pageIdOf(page, mi, si, pi)));
   }
 
   /** index.html without the old gate, loading content.js and the bridge instead of the content files. */
@@ -136,6 +147,8 @@ export class PlayerService {
       learner: access.enrolled ? (access.learnerId ?? null) : null,
       resume: access.resumePageId,
       positions: access.videoPositions ?? {},
+      videos: access.videoPageIds ?? [],
+      watched: access.watched ?? {},
       now: Date.now(), // lets the video player date what it keeps by the server's clock
       courseUrl: `/courses/${slug}`,
     };

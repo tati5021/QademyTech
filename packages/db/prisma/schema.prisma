@@ -569,6 +569,8 @@ model LectureProgress {
   userId          String
   lectureId       String
   positionSeconds Int       @default(0)
+  /// The parts of the page's video played so far: { video, parts: [[from, to], …] } in seconds (WatchedVideo, FR-LRN-003).
+  watched         Json?
   completedAt     DateTime?
   updatedAt       DateTime  @updatedAt
   lecture         Lecture   @relation(fields: [lectureId], references: [id], onDelete: Cascade)

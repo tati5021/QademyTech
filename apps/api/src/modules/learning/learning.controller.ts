@@ -62,18 +62,21 @@ export class LearningController {
     return this.learning.enroll(await this.requireUser(req), body.slug);
   }
 
-  /** POST /api/learning/player/:slug/progress { pageId, scorePct? }: sent by the player for enrolled learners. */
+  /** POST /api/learning/player/:slug/progress { pageId, scorePct?, complete? }: sent by the player for enrolled learners. */
   @Post('player/:slug/progress')
   @HttpCode(HttpStatus.OK)
   async progress(@Param('slug') slug: string, @Body() body: ProgressDto, @Req() req: HttpRequest) {
-    return this.learning.recordProgress(await this.requireUser(req), this.slug(slug), body.pageId, body.scorePct);
+    return this.learning.recordProgress(await this.requireUser(req), this.slug(slug), body.pageId, { scorePct: body.scorePct, complete: body.complete });
   }
 
-  /** POST /api/learning/player/:slug/position { pageId, seconds }: where an enrolled learner is in a page's video (FR-LRN-002). */
+  /**
+   * POST /api/learning/player/:slug/position { pageId, seconds, watched? }: where an enrolled learner is in a page's
+   * video (FR-LRN-002) and the parts they have played; the page completes at 90% watched (FR-LRN-003).
+   */
   @Post('player/:slug/position')
-  @HttpCode(HttpStatus.NO_CONTENT)
+  @HttpCode(HttpStatus.OK)
   async position(@Param('slug') slug: string, @Body() body: PositionDto, @Req() req: HttpRequest) {
-    await this.learning.recordPosition(await this.requireUser(req), this.slug(slug), body.pageId, body.seconds);
+    return this.learning.recordPosition(await this.requireUser(req), this.slug(slug), body.pageId, body.seconds, body.watched);
   }
 
   /** GET /api/learning/player/:slug/<file>: the course player (index.html, content.js, qademy-site.js, css/, img/, js/). */
@@ -102,6 +105,8 @@ export class LearningController {
         quizBest: state.quizBest,
         learnerId: user?.id ?? null,
         videoPositions: state.videoPositions,
+        videoPageIds: state.videoPageIds,
+        watched: state.watched,
         resumePageId: state.resumePageId,
       }, inr.format(course.priceMinor / 100));
     } else out = this.player.staticFile(course.dir, file);

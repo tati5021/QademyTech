@@ -153,7 +153,7 @@ export class UsersService {
         prisma.lectureProgress.findMany({
           where: { userId: id },
           orderBy: { updatedAt: 'asc' },
-          select: { completedAt: true, positionSeconds: true, updatedAt: true, lecture: { select: { title: true, section: { select: { course: { select: { slug: true } } } } } } },
+          select: { completedAt: true, positionSeconds: true, watched: true, updatedAt: true, lecture: { select: { title: true, section: { select: { course: { select: { slug: true } } } } } } },
         }),
         prisma.quizAttempt.findMany({
           where: { userId: id },
@@ -229,7 +229,7 @@ export class UsersService {
           archivedAt: iso(e.archivedAt),
           certificate: e.certificate ? { code: e.certificate.verifyCode, issuedAt: iso(e.certificate.issuedAt), url: `${appUrl()}/certificates/${e.certificate.verifyCode}` } : null,
         })),
-        pages: progress.map((p) => ({ course: courseOf(p.lecture), page: p.lecture.title, completedAt: iso(p.completedAt), lastOpenedAt: iso(p.updatedAt) })),
+        pages: progress.map((p) => ({ course: courseOf(p.lecture), page: p.lecture.title, completedAt: iso(p.completedAt), lastOpenedAt: iso(p.updatedAt), videoAtSecond: p.positionSeconds, videoWatched: p.watched })),
         quizAttempts: attempts.map((a) => ({ course: courseOf(a.quiz.lecture), quiz: a.quiz.lecture.title, scorePct: a.scorePct, at: iso(a.createdAt) })),
         notes: notes.map((n) => ({ page: n.lecture.title, atSecond: n.timestampSeconds, note: n.body, createdAt: iso(n.createdAt) })),
       },

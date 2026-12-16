@@ -88,6 +88,13 @@ function EnrolledCourseCard({ course }: { course: MyCourse }) {
                   : `Pass the ${course.quizzesToPass} quizzes and tests still open to complete the course and get your certificate.`}
               </p>
             )}
+            {started && course.videosToWatch > 0 && (
+              <p className="text-caption text-text-secondary">
+                {course.videosToWatch === 1
+                  ? 'Watch the 1 video still open, or mark its page complete.'
+                  : `Watch the ${course.videosToWatch} videos still open, or mark their pages complete.`}
+              </p>
+            )}
           </>
         )}
         {started && course.resumePageTitle && !course.completedAt && (
