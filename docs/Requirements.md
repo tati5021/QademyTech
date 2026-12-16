@@ -1,6 +1,6 @@
 # Qademy requirements and implementation history
 
-The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11 (draft), 15 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 16 December 2026, up to commit 017ee99; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
+The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11 (draft), 15 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 16 December 2026, up to commit ecd4ff7; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
 
 ## Summary
 
@@ -15,7 +15,7 @@ Phase 1 (launch): 36 of 53 functional requirements built, 12 partly built, 5 not
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (137 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (141 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -156,6 +156,10 @@ Every commit on `main` from the first to the latest (137 commits, merges left ou
 | 135 | 2026-12-16 | `c58c6c5` | Documentation | FRD 1.11 and the requirements page: FR-LRN-002 is built | FR-LRN-002 |
 | 136 | 2026-12-16 | `082a3ed` | Tests | Test report: 311 of 311 pass, including the 3 FR-LRN-002 cases | FR-LRN-002 |
 | 137 | 2026-12-16 | `017ee99` | Tests | Test evidence from the 311-of-311 run, including UI-61 and UI-62 | FR-LRN-002 |
+| 138 | 2026-12-16 | `f379847` | Documentation | FRD 1.11 and the requirements page: history up to 017ee99, 137 commits | — |
+| 139 | 2026-12-16 | `510032e` | Tests | UI-61 and UI-62 keep the screenshots of every device they open | FR-LRN-002 |
+| 140 | 2026-12-16 | `07f5b2b` | Tests | Test report: 311 of 311 pass, with all the screenshots of UI-61 and UI-62 | FR-LRN-002 |
+| 141 | 2026-12-16 | `ecd4ff7` | Tests | Test evidence from the same 311-of-311 run, with all the screenshots of UI-61 and UI-62 | FR-LRN-002 |
 
 ## All requirements
 
