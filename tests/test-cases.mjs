@@ -1728,8 +1728,8 @@ export const testCases = [
   {
     id: 'UI-72', title: 'A reviewer sees which pages are free, and a guest opens them from the course page and the player', requirements: ['FR-INS-004', 'FR-DSC-005', 'FR-ADM-004'],
     level: 'Browser', type: 'Positive',
-    steps: 'Submit a paid course with pages 2 and 4 free, and open its review page. Approve it. Signed out, open the course page, press Preview the course, then open page 4 and page 3 in the player.',
-    expected: 'The reviewer sees "2 of 5 pages" with their titles. The course page says two pages can be read for free and marks them Preview. The player opens on page 2, page 4 can be read, and page 3 shows the locked notice.',
+    steps: 'Submit a paid course with pages 2 and 4 free, and open its review page. Approve it. Signed out, open the course page and look at its course content, press Preview the course, then open page 4 and page 3 in the player.',
+    expected: 'The reviewer sees "2 of 5 pages" with their titles. The course page says two pages can be read for free; only those two are marked Preview and link to the player. The player opens on page 2, page 4 can be read, and page 3 shows the locked notice.',
   },
   {
     id: 'UI-39', title: 'An instructor adds a file to a page in the builder; an enrolled learner sees it under Downloads in the player and downloads it', requirements: ['FR-LRN-005', 'FR-INS-004'],

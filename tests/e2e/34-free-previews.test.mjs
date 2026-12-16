@@ -241,6 +241,20 @@ tc('UI-72', async (t) => {
     await settle(p);
     await p.getByText('You can read 2 pages for free first.').waitFor();
     await j.step('A guest on the course page: two pages can be read for free');
+    // The syllabus: the free pages, and only those, are labelled Preview and link to their page in the player.
+    const further = p.locator('details', { has: p.getByText('Further', { exact: true }) });
+    if (!(await further.evaluate((d) => d.open))) await further.locator('summary').click();
+    const rows = [];
+    for (const n of [1, 2, 3, 4, 5]) {
+      const row = p.getByRole('listitem').filter({ has: p.getByText(`Topic ${n}`, { exact: true }) }).last();
+      await row.waitFor();
+      const link = row.getByRole('link', { name: `Topic ${n}`, exact: true });
+      rows.push([await row.getByText('Preview', { exact: true }).isVisible(), (await link.count()) ? await link.getAttribute('href') : null]);
+    }
+    const to = (n) => `/learn/tb-fre-guest?page=${ids[n - 1]}`;
+    assert.deepEqual(rows, [[false, null], [true, to(2)], [false, null], [true, to(4)], [false, null]]);
+    await further.scrollIntoViewIfNeeded();
+    await j.step('The course content: only Topic 2 and Topic 4 are labelled Preview, and link to the player');
     await p.getByRole('link', { name: 'Preview the course' }).click();
     await p.waitForURL('**/learn/tb-fre-guest**');
     let frame = await playerFrame(p);
