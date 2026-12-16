@@ -105,12 +105,12 @@ export interface InvoicePayment {
   paymentId: string | null;
   /** The gateway's order ID (Razorpay order_…). */
   gatewayOrderId: string | null;
-  /** Who processed it: "Razorpay", "Stripe", or "Qademy test checkout (no real payment)". */
+  /** Who processed it: "Razorpay" or "Qademy test checkout (no real payment)". */
   processedBy: string;
 }
 
 const METHOD_NAMES: Record<string, string> = { upi: 'UPI', card: 'Card', netbanking: 'Net banking', wallet: 'Wallet' };
-const GATEWAY_NAMES: Record<string, string> = { RAZORPAY: 'Razorpay', STRIPE: 'Stripe', SANDBOX: 'Qademy test checkout (no real payment)' };
+const GATEWAY_NAMES: Record<string, string> = { RAZORPAY: 'Razorpay', SANDBOX: 'Qademy test checkout (no real payment)' };
 
 export function invoicePayment(o: {
   status: string;
