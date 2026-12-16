@@ -662,11 +662,11 @@
     {
       "id": "FR-ADM-004",
       "section": "5. Admin requirements",
-      "text": "Admins review submitted courses against a quality checklist and approve or reject them with a reason. The review list groups courses by status: under review, awaiting review, awaiting the instructor, and published.",
+      "text": "Admins review submitted courses against a quality checklist and approve or reject them with a reason. A course is approved only when every point of the checklist that applies to it is OK; when it is sent back, the instructor is told what to change on each point. The review list groups courses by status: under review, awaiting review, awaiting the instructor, and published.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "Admins and content moderators preview a submitted course in the player and approve it into a subcategory or send it back with a reason. The review page groups the courses (under review, awaiting review, awaiting the instructor, published), and a course with no pages cannot be approved. No full quality checklist yet."
+      "build": "implemented",
+      "buildNote": "Admins and content moderators preview a submitted course in the player and go through a checklist of nine points: details, content, structure, writing, media, code and quizzes (only when the course has some), price, original work and safety. Approve works once every point is OK (API-ADM-14, UI-77); sending back needs a note or an explanation for each point that needs changes, which the instructor gets in the builder and as a notification (API-ADM-15, UI-78). Progress is saved as the reviewer works (API-ADM-16), and a course submitted again is checked anew, showing what was asked for last time (API-ADM-17). The result is kept with the course and in the audit log. Instructors see the same list in the builder. The review page groups the courses, and a course with no pages cannot be approved. A reviewer's own direct edit (FR-ADM-003) is published without the checklist."
     },
     {
       "id": "FR-ADM-005",

@@ -58,7 +58,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Give own identity and tax details (PAN, GSTIN, PAN card) | — | — | ✅ | — | — | — | — |
 | Build courses, submit them for review | — | — | ✅ | — | — | — | — |
 | Change a published course (as a new version, reviewed) | — | — | Own courses | — | — | — | — |
-| Review courses: approve, or send back with a reason | — | — | — | ✅ | — | — | ✅ |
+| Review courses against the quality checklist: approve, or send back with a reason | — | — | — | ✅ | — | — | ✅ |
 | Add categories and subcategories while approving | — | — | — | ✅ | — | — | ✅ |
 | Add, rename, move and reorder categories | — | — | — | ✅ | — | — | ✅ |
 | Assign a course to an instructor | — | — | — | ✅ | — | — | ✅ |
@@ -179,8 +179,9 @@ Notes:
   - **Review** (Admin › Course review):
     - see courses grouped as under review, awaiting review, awaiting the instructor and published;
     - open a submitted course in the player;
-    - approve it into a subcategory, adding a new category or subcategory if needed;
-    - or send it back with a reason.
+    - go through the quality checklist, which is kept as they work (FR-ADM-004);
+    - approve it into a subcategory once every point is OK, adding a new category or subcategory if needed;
+    - or send it back with what to change on each point.
   - **Courses** (Admin › Courses and instructors):
     - see every course with its instructor, status, learners and orders;
     - assign a course to another instructor;
@@ -192,7 +193,7 @@ Notes:
     - add, rename and reorder categories and subcategories;
     - move a subcategory under another category (FR-ADM-002).
 - **Cannot:** manage accounts, change roles, or see the audit log.
-- **Planned:** a quality checklist (FR-ADM-004), moderating reported reviews and Q&A (FR-ADM-005).
+- **Planned:** moderating reported reviews and Q&A (FR-ADM-005).
 
 ### Support admin
 

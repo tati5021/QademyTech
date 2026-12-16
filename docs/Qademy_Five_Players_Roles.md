@@ -96,7 +96,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - each course sitting in the right category;
   - taking down a course that breaks the rules, with the reason given to its instructor.
 - **Can do now:**
-  - **Course review** (`/admin/review`): see courses under review, awaiting review, awaiting the instructor and published; open a submitted course in the player; approve it into a subcategory, adding a category or subcategory if needed; or send it back with a reason.
+  - **Course review** (`/admin/review`): see courses under review, awaiting review, awaiting the instructor and published; open a submitted course in the player; go through the quality checklist; approve it into a subcategory, adding a category or subcategory if needed; or send it back with what to change.
   - **Courses and instructors** (`/admin/courses`): see every course with its instructor, status, learners and orders; assign a course to another instructor; unpublish a course with a reason (enrolled learners keep it); publish it again; delete an unpublished course nobody enrolled in or bought.
 - **Cannot:** manage accounts, change roles, or see the audit log.
 

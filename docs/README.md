@@ -38,12 +38,21 @@ without typo tolerance.
 
 Instructors build courses at `/instructor`. A draft is stored in the `CourseDraft` table, never in the course folders,
 and is submitted for review as a whole course. Admins and content moderators review it at `/admin/review`: they try
-it in the course player, choose (or create) its category and subcategory, and approve it or send it back with a note.
+it in the course player, go through the quality checklist, choose (or create) its category and subcategory, and approve
+it or send it back with what to change.
 
 Approving writes the course as a package to `COURSES_DIR/<category>/<subcategory>/<course>/`, with the player files
 for its code language from `COURSE_TEMPLATES_DIR/<language>/`, and creates or updates its catalog rows from that package.
 The player then serves it like any other course. Changing a published course starts a new draft; learners keep the
 approved version until the change is approved. Drafts are previewed from `COURSE_PREVIEWS_DIR` (see `.env.example`).
+
+**The quality checklist (FR-ADM-004).** The points and rules are in `packages/shared/src/review-checklist.ts`, used by the
+review page, the builder ("What reviewers check") and the API. Approving needs every point that applies to the course to be
+OK; sending back needs a note, or what to change on each point marked "Needs changes", and the instructor gets both as one
+reason. The state is kept in `CourseDraft.reviewChecklist`: it is saved while the reviewer works
+(`PUT /api/admin/review/drafts/:id/checklist`), and cleared when the course is submitted again, except for what was asked
+for last time. Decisions carry the `submittedAt` the reviewer saw, so a newer version is never approved unseen. What a
+computer can check (empty pages, quizzes without answers) stops the submission itself (`draftProblems`).
 
 **Moving things in the outline (FR-INS-002).** The rules are in `packages/shared/src/outline.ts` (where an item may go, why
 not, and what one arrow-key step does); `curriculum-tree.tsx` handles the dragging, with the browser's own drag and drop.
