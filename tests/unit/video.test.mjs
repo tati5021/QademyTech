@@ -124,3 +124,28 @@ tc('UT-VID-03', async () => {
   assert.equal(hasLessonVideo('<figure class="diagram"></figure><iframe src="https://example.com/"></iframe>'), false);
   assert.equal(hasLessonVideo(undefined), false);
 });
+
+tc('UT-VID-04', async () => {
+  const { minutesFor, packageStats, videoLengths } = await import('@qademy/db/dist/course-sync.js');
+  const { formatDuration, renderPageHtml, uploadedVideoUrl } = await import('@qademy/shared');
+  const A = 'a'.repeat(24), B = 'b'.repeat(24);
+  const page = (videoUrl, words = 180) => ({ title: 'P', html: renderPageHtml({ title: 'P', markdown: 'word '.repeat(words), videoUrl }) });
+  const videos = new Map([[A, 600]]);
+
+  assert.equal(minutesFor(page(undefined), videos), 1);
+  assert.equal(minutesFor(page(uploadedVideoUrl(A)), videos), 11, '1 minute of reading and 10 of video');
+  assert.equal(minutesFor(page(uploadedVideoUrl(A))), 1, 'a length that is not known adds nothing');
+  assert.equal(minutesFor(page(uploadedVideoUrl(B)), videos), 1);
+  assert.equal(minutesFor(page('https://vimeo.com/76979871'), videos), 1);
+  assert.equal(minutesFor({ ...page(uploadedVideoUrl(A)), lab: true }, videos), 23, 'a lab with a video');
+  assert.equal(minutesFor({ title: 'Q', quiz: { minutes: 20, questions: [] } }, videos), 20);
+
+  const pkg = { title: 'C', modules: [{ title: 'M', sections: [{ title: 'S', pages: [page(uploadedVideoUrl(A)), page(uploadedVideoUrl(B)), page(FILE)] }] }] };
+  assert.equal(packageStats(pkg, true, videos).minutes, 13);
+  let asked;
+  const db = { videoAsset: { findMany: async (q) => ((asked = q.where.id.in), [{ id: A, durationSeconds: 600 }]) } };
+  assert.deepEqual([...(await videoLengths(db, pkg))], [[A, 600]]);
+  assert.deepEqual(asked, [A, B], 'only uploaded videos are looked up');
+
+  assert.deepEqual([60, 3000, 3600, 5100].map(formatDuration), ['1 min', '50 min', '1 h', '1 h 25 min']);
+});

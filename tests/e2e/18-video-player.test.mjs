@@ -1,6 +1,7 @@
 /**
  * Qademy's video player (FR-LRN-001): suite API-VID, UI-27, UI-28, UI-60, and the place in each video (FR-LRN-002): API-VID-02, UI-61 and UI-62,
- * and completing a page at 90% watched or by hand (FR-LRN-003): API-VID-03, UI-63 and UI-64.
+ * and completing a page at 90% watched or by hand (FR-LRN-003): API-VID-03, UI-63 and UI-64;
+ * and the length of pages with a video (FR-LRN-004): API-VID-04.
  *
  * A course made here through the API has three pages: an HLS stream with 360p, 720p and 1080p and captions in
  * English and Hindi; a plain MP4 file; and a YouTube link, which keeps YouTube's own player. The videos are recorded
@@ -584,6 +585,39 @@ tc('API-VID-03', async (t) => {
   assert.deepEqual([last.pageCompleted, last.progressPct], [true, 100]);
   assert.ok(last.completedAt);
   assert.ok((await call('watcher', 'GET', '/learning/my-courses')).body.find((c) => c.slug === SLUG).certificateCode);
+});
+
+tc('API-VID-04', async (t) => {
+  if (!draftId) return t.skip('needs the course published by API-VID-01');
+  const timesOf = (js) => JSON.parse(/window\.QADEMY_SITE = (.*);/.exec(js)[1]).times;
+  // Videos on other sites have no known length, which the contents list says.
+  const t1 = timesOf((await get(playerUrl('content.js'), s.learner)).text);
+  assert.deepEqual(t1, { pages: Object.fromEntries(Object.values(pages).map((id) => [id, '1 min + video'])), modules: [{ time: '3 min + video', lessons: ['3 min + video'] }] });
+
+  // An uploaded video's length counts: in the draft's preview, and in the catalog once published.
+  const teacher = await prisma.user.findUniqueOrThrow({ where: { email: TEST_INSTRUCTOR.email } });
+  const draft = (await call('teacher', 'POST', '/studio/drafts', { title: 'TB Vid Length' })).body;
+  const videoId = [...Array(24)].map(() => Math.floor(Math.random() * 16).toString(16)).join('');
+  await prisma.videoAsset.create({ data: { id: videoId, ownerId: teacher.id, draftId: draft.id, originalName: 'long.mp4', sizeBytes: 10, receivedBytes: 10, status: 'READY', progress: 100, durationSeconds: 1500, renditions: [360], readyAt: new Date() } });
+  try {
+    const sub = await prisma.category.findFirstOrThrow({ where: { slug: 'tb-vid-videos' } });
+    const c = content(server.base, { videoUrl: `/media/videos/${videoId}/master.m3u8`, captions: [] });
+    const saved = await call('teacher', 'PUT', `/studio/drafts/${draft.id}`, { details: { ...details(sub.id), slug: 'tb-vid-length', title: 'TB Vid Length' }, content: c });
+    assert.equal(saved.status, 200, JSON.stringify(saved.body));
+    const preview = timesOf((await get(`${API}/studio/drafts/${draft.id}/preview/content.js`, s.teacher)).text);
+    assert.equal(preview.pages[pages.hls], '25 min');
+    assert.equal(preview.modules[0].time, '27 min + video');
+    for (const p of c.modules[0].lessons[0].pages) p.id = rid(); // page ids are the first course's
+    await call('teacher', 'PUT', `/studio/drafts/${draft.id}`, { details: { ...details(sub.id), slug: 'tb-vid-length', title: 'TB Vid Length' }, content: c });
+    const submitted = await call('teacher', 'POST', `/studio/drafts/${draft.id}/submit`);
+    assert.equal(submitted.status, 200, JSON.stringify(submitted.body));
+    assert.equal((await call('mod', 'POST', `/admin/review/drafts/${draft.id}/approve`, { categoryId: sub.id })).status, 200);
+    const course = (await api('GET', '/catalog/courses/tb-vid-length')).body;
+    assert.equal(course.sections[0].lectures[0].durationSeconds, 1500, 'the course page');
+    assert.equal(course.stats.minutes, 27, 'and the study time of the course');
+  } finally {
+    await prisma.videoAsset.delete({ where: { id: videoId } });
+  }
 });
 
 /** The completion row under the video, once it says what `want` matches. */

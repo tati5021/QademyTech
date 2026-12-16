@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before } from 'node:test';
-import { SESSION_COOKIE } from '@qademy/shared';
+import { formatDuration, SESSION_COOKIE } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
 import { WEB, api, assertStackUp, cleanUp, createAccount, makeFree, page, prisma } from './helpers.mjs';
 
@@ -205,6 +205,19 @@ tc('API-LRN-09', async () => {
   assert.ok(allPages(QADEMY).some((p) => p.code !== undefined), 'code is included');
   assert.equal(QADEMY_SITE.completed.length, 3); // two lessons and the passed quiz
   assert.equal(QADEMY_SITE.resume, pages[FREE].find((l) => l.type === 'QUIZ').pageId);
+});
+
+tc('API-LRN-13', async () => {
+  const { sections } = (await api('GET', `/catalog/courses/${FREE}`)).body;
+  for (const session of [learner.session, null]) {
+    const { QADEMY, QADEMY_SITE } = runContent((await viaWeb('GET', `/learn-player/${FREE}/content.js`, { session: session ?? undefined })).text);
+    const { times } = QADEMY_SITE;
+    assert.deepEqual(Object.keys(times.pages), allPages(QADEMY).map((p) => p.id), 'every page, locked ones too');
+    for (const l of sections.flatMap((s) => s.lectures)) assert.equal(times.pages[l.pageId], formatDuration(l.durationSeconds), l.pageId);
+    assert.deepEqual(times.modules.map((m) => m.time), sections.map((s) => formatDuration(s.durationSeconds)), 'module totals as on the course page');
+    assert.deepEqual(times.modules.map((m) => m.lessons.length), QADEMY.modules.map((m) => m.sections.length));
+    assert.ok(times.modules.every((m) => m.lessons.every((t) => /^(\d+ h)?( ?\d+ min)?$/.test(t) && t)));
+  }
 });
 
 tc('API-LRN-10', async () => {

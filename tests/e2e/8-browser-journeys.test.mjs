@@ -4,6 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { after, before } from 'node:test';
+import { formatDuration } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
 import { closeBrowser, journey, MOBILE, playerFrame, saveEvidence, settle } from './browser.mjs';
 import { api, assertStackUp, cleanUp, codeFrom, createAccount, makeFree, newPassword, prisma, resetTokenFrom, uniqueEmail, waitForMail } from './helpers.mjs';
@@ -389,6 +390,35 @@ tc('UI-10', () =>
     await j.step('The course page now shows progress and Continue learning');
   }),
 );
+
+tc('UI-65', () =>
+  run('UI-65', { session: learner.session }, async (j) => {
+    const { page } = j;
+    const { sections } = (await api('GET', `/catalog/courses/${FREE}`)).body;
+    await j.go(`/learn/${FREE}?page=${sections[0].lectures[0].pageId}`);
+    let frame = await playerFrame(page);
+    const current = frame.locator('.toc-page.current');
+    await current.locator('.toc-time').waitFor();
+    assert.equal(await current.locator('.tick').textContent(), '✓', 'the tick is there too');
+    const shown = await frame.locator('.toc-page').evaluateAll((els) => els.map((a) => [a.dataset.id, a.querySelector('.toc-time')?.textContent]));
+    assert.deepEqual(shown, sections.flatMap((s) => s.lectures.map((l) => [l.pageId, formatDuration(l.durationSeconds)])), 'every page has the time of the course page');
+    assert.deepEqual(await frame.locator('.toc-module > button .toc-time').allTextContents(), sections.map((s) => formatDuration(s.durationSeconds)));
+    assert.equal(await frame.locator('.toc-section > button .toc-time').count(), await frame.locator('.toc-section').count(), 'a total for every lesson');
+    const fits = () => frame.locator('.toc-time').evaluateAll((els) => els.filter((e) => e.offsetParent).every((e) => { const r = e.getBoundingClientRect(), side = document.getElementById('sidebar').getBoundingClientRect(); return r.width > 0 && r.right <= side.right && r.height < 24; }));
+    assert.equal(await fits(), true, 'times stay on one line inside the list');
+    await j.step('The contents list shows how long each page takes, with totals for the lesson and module, next to the ticks');
+
+    // A quiz page has its kind and its time side by side.
+    const quiz = sections.flatMap((s) => s.lectures).find((l) => l.type === 'QUIZ');
+    await j.go(`/learn/${FREE}?page=${quiz.pageId}`);
+    frame = await playerFrame(page);
+    const row = frame.locator('.toc-page.current');
+    await row.locator('.toc-time').waitFor();
+    assert.equal(await row.locator('.tag').count(), 1);
+    assert.equal(await fits(), true);
+    await row.scrollIntoViewIfNeeded();
+    await j.step('A quiz in the list: its kind and its time');
+  }));
 
 tc('UI-11', () =>
   run('UI-11', { session: learner.session }, async (j) => {

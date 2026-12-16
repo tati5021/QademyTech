@@ -659,6 +659,12 @@ export const testCases = [
     expected: 'No page is locked; QADEMY_SITE says enrolled and lists the completed pages and the page to resume at.',
   },
   {
+    id: 'API-LRN-13', title: "The player gets the time of every page, lesson and module, as on the course page", requirements: ['FR-LRN-004'],
+    level: 'API', type: 'Positive',
+    steps: 'GET content.js through /learn-player as an enrolled learner and as a guest, and compare its times with the course in the catalog.',
+    expected: 'Every page has its time, locked pages too; module totals match the course page; every lesson has a total.',
+  },
+  {
     id: 'API-LRN-10', title: 'Completing the last page completes the course', requirements: ['FR-LRN-004'],
     level: 'API', type: 'Positive',
     steps: 'Mark every page but one complete in the database, then POST progress for the last one.',
@@ -852,6 +858,12 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'Signed in, on /courses/c-essentials-1 (made free for the test) click Enrol for free; read four more pages; reload; open My learning and click Continue; reopen the course page.',
     expected: 'The player opens, progress rises above 0% and the page stays in the address after a reload; My learning says "Welcome back" and lists the course with its progress; Continue opens the last page read; the course page says Continue learning.',
+  },
+  {
+    id: 'UI-65', title: 'The contents list in the player shows how long each page, lesson and module takes, with the completion ticks', requirements: ['FR-LRN-004'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As an enrolled learner, open the first page of /learn/c-essentials-1, then a quiz page, and look at the contents list.',
+    expected: 'Every page shows the same time as on the course page, every lesson and module its total; the open page has its tick; the times stay on one line inside the list; a quiz shows its kind and its time.',
   },
   {
     id: 'UI-11', title: 'A learner takes a quiz in the player and the score is kept', requirements: ['FR-LRN-007'],
@@ -1318,6 +1330,12 @@ export const testCases = [
     expected: 'Parts come out in order and joined, at most 500 with the shortest dropped; a part watched twice counts once, skipped time does not count, and the share is never above 1; only pages that show a video are recognised.',
   },
   {
+    id: 'UT-VID-04', title: "A page's estimated time includes its uploaded video", requirements: ['FR-LRN-004', 'FR-DSC-004'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Work out the minutes of pages with no video, an uploaded video of 10 minutes, one of unknown length and a Vimeo link, a lab with a video and a timed quiz; add up a course; write 1, 50, 60 and 85 minutes as text.',
+    expected: 'The length of an uploaded video is added to the reading, code and lab time; videos of unknown length add nothing; a timed quiz takes its time limit; the course total follows; the texts are 1 min, 50 min, 1 h and 1 h 25 min.',
+  },
+  {
     id: 'UT-UPL-01', title: 'An uploaded video is kept as /media/videos/<24 hex>/master.m3u8, plays as HLS, and is made in 360p, 720p and 1080p without enlarging', requirements: ['FR-INS-003'],
     level: 'Unit', type: 'Positive',
     steps: 'Build the address of an uploaded video and read its id back; try look-alike addresses (another playlist, capitals, a longer id, a path, another host, another folder); render a page with it. Check the accepted file names, the 4 GB and 8 MB limits, and the qualities for sources 2160, 1080, 1079, 720, 480 and 240 pixels tall.',
@@ -1431,6 +1449,12 @@ export const testCases = [
     level: 'API', type: 'Positive',
     steps: 'As a new learner, open a page with a video; send watched parts: 0-50%, some of it again, up to 89%, then another video\'s address, then two parts at the same moment that make 90%; send only a place for the second page, then mark it complete; send bad parts, length, address and complete values; mark a page while not enrolled; watch the last page through.',
     expected: 'Opening does not complete the page but the course resumes there; parts add up and repeats count once; 89% is not enough; another video starts from nothing; both simultaneous parts are kept and complete the page; marking completes the second page and it stays complete; My learning counts one video still open; bad values 400, not enrolled 403; the last page completes the course and earns its certificate.',
+  },
+  {
+    id: 'API-VID-04', title: 'The time of a page counts an uploaded video, and says so when the length of a video is not known', requirements: ['FR-LRN-004', 'FR-DSC-004', 'FR-INS-003'],
+    level: 'API', type: 'Positive',
+    steps: "GET content.js for the course with a stream, an MP4 and a YouTube video; then save a draft with an uploaded video of 25 minutes, GET its preview's content.js, publish it and GET it from the catalog.",
+    expected: 'Pages with a video on another site say "1 min + video" and the totals "3 min + video"; the uploaded video counts in the preview (25 min), on the course page and in the course\'s study time.',
   },
   {
     id: 'UI-63', title: 'Watching a video to 90% completes its page; skipping to the end does not', requirements: ['FR-LRN-003', 'FR-LRN-004', 'FR-DSH-001'],
