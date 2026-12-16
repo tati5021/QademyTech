@@ -179,8 +179,8 @@
       "text": "A lecture is marked complete automatically at 90% watched, or manually by the learner.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "Text and lab pages are complete when opened, and quiz pages when the learner reaches the pass mark. A page with a video is also complete when opened: how much of the video was watched is not counted yet, so there is no 90%-watched rule. There is no button to mark a page complete by hand."
+      "build": "implemented",
+      "buildNote": "A page with a video completes when the learner has watched 90% of it, or presses Mark as complete under the video; opening it no longer completes it. Only what really played counts: skipped time does not, a part watched twice counts once, and watching adds up over visits and devices (LectureProgress.watched). The row under the video shows the share watched, and My learning says how many videos are still open. This covers uploaded and hosted videos and YouTube and Vimeo links. Text and lab pages have nothing to watch and are complete when opened; quiz pages complete at the pass mark and can't be marked by hand. Pages completed before this rule stay complete. Tested by UT-VID-03, API-VID-03, API-LRN-07, UI-63 and UI-64."
     },
     {
       "id": "FR-LRN-004",

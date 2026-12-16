@@ -157,10 +157,18 @@ without captions does not need them. Addresses of hosted videos are not signed (
 
 **The place in each video (FR-LRN-002).** For an enrolled learner it is kept on the server (`LectureProgress.positionSeconds`),
 so a video carries on where they stopped on any device. The player sends it to `POST /api/learning/player/<slug>/position`
-(`{ pageId, seconds }`) every 10 seconds of playing, on pause and on leaving; a place that can't be sent waits in the
+(`{ pageId, seconds, watched }`) every 10 seconds of playing, on pause and on leaving; a place that can't be sent waits in the
 browser and goes when the connection is back or at the next visit, unless another device has opened the page since. A video
 watched to the end starts again. YouTube and Vimeo videos are followed through the messages their embedded players post.
 Guests, and instructors previewing a draft, have their places kept in the browser only.
+
+**When a page is complete (FR-LRN-003).** Text and lab pages complete when opened, quiz pages at their pass mark. A page
+with a video completes once 90% of it has been watched (`LECTURE_COMPLETE_THRESHOLD`), or when the learner presses Mark as
+complete under it (`POST …/progress` with `{ pageId, complete: true }`). The player notes the parts that really play, not
+those skipped over, and sends them with the place (`watched: { video, duration, parts }`); the API joins them with the
+parts kept before (`LectureProgress.watched`), so watching adds up over visits and devices and a repeat counts once. A video
+replaced by the instructor starts from nothing. The API finds the pages with a video in the course package
+(`hasLessonVideo` in `@qademy/shared`), so courses need no new import. Pages completed before this rule stay complete.
 
 Instructors can also upload a video (FR-INS-003): the builder sends it in 8 MB pieces to `/api/studio/videos/:id/content`
 (`apps/api/src/modules/media/videos.service.ts`), and the worker converts it with ffmpeg (`FFMPEG_PATH`, or `ffmpeg` on

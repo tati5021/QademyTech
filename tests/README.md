@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 311 test cases: 58 unit tests in
-`unit/`, and 253 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 315 test cases: 59 unit tests in
+`unit/`, and 256 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -52,7 +52,7 @@ From the repository root:
 | `e2e/15-profile.test.mjs` | Profile editing: photo, name, headline, bio and interests (API-PRF, UI-25, FR-ACC-005) |
 | `e2e/16-invoices.test.mjs` | Invoices and receipts for purchases (API-INV, UI-26, FR-PAY-004, FR-DSH-003) |
 | `e2e/17-end-to-end.test.mjs` | End-to-end journeys across features and roles, through the site only (E2E-01 to E2E-03): instructor to moderator to learner; sign-up to account deletion; unpublishing |
-| `e2e/18-video-player.test.mjs` | Qademy's video player (API-VID-01, UI-27 to UI-29, UI-60, FR-LRN-001) and the place in each video, kept on any device (API-VID-02, UI-61, UI-62, FR-LRN-002) |
+| `e2e/18-video-player.test.mjs` | Qademy's video player (API-VID-01, UI-27 to UI-29, UI-60, FR-LRN-001), the place in each video, kept on any device (API-VID-02, UI-61, UI-62, FR-LRN-002), and completing a page at 90% watched or by hand (API-VID-03, UI-63, UI-64, FR-LRN-003) |
 | `e2e/19-user-admin.test.mjs` | User management in the admin console (API-USR, UI-30 to UI-33, FR-ADM-001) and the audit log (API-AUD-01, UI-34, FR-ADM-012) |
 | `e2e/20-instructor-apply.test.mjs` | Applying to teach: the Instructor Terms and payout details (API-TCH, UI-35, UI-36, FR-INS-001) |
 | `e2e/21-builder-outline.test.mjs` | The course builder's outline (UI-37, UI-38, FR-INS-024): modules and lessons open and close, one at a time or all at once, and locking a module hides its lessons, also through undo, redo and a reload |

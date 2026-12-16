@@ -172,13 +172,6 @@ export const findings = [
       'instructors should use a host that can sign addresses, or accept the risk for free or preview content.',
   },
   {
-    id: 'F-21', severity: 'Info', requirements: ['FR-LRN-003'],
-    title: 'Watching a video does not yet count towards completion',
-    detail:
-      'A page with a video is complete when opened, like any reading page. The player reports the place in the video to ' +
-      'the API (FR-LRN-002), but the 90%-watched rule of FR-LRN-003 also needs how much of it was watched.',
-  },
-  {
     id: 'F-22', severity: 'Medium', requirements: ['FR-INS-001'],
     title: 'Payout details have only been saved through the local sandbox, not RazorpayX',
     detail:
