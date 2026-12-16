@@ -84,7 +84,7 @@ export const findings = [
       '(Python Essentials 1 and 2, PCPP1 File Processing, PCPP1 GUI Programming in Python, Python for Testing 1 and 2); Advanced OOP in Python, ' +
       'PCPP1 Working with RESTful APIs and JavaScript Essentials 1 and 2 cost ₹1,250, and Best Practices and Standardization and Python for Data Analytics 101 cost ₹500; the ' +
       'other five (the C and C++ courses) are free. Checkout charges the listed price, with no tax added on top. Study times on the course page are ' +
-      'worked out by the importer (reading at 180 words a minute, plus time for code, labs and each quiz’s own time limit), ' +
+      'worked out by the importer (reading at 180 words a minute, plus the length of uploaded videos, time for code, labs and each quiz’s own time limit), ' +
       'not measured. The subtitles in the same file are drafts for review.',
   },
   {

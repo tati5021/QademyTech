@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 315 test cases: 59 unit tests in
-`unit/`, and 256 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 319 test cases: 60 unit tests in
+`unit/`, and 259 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -40,9 +40,9 @@ From the repository root:
 | `e2e/3-password-reset.test.mjs` | Forgotten passwords: the emailed link and the new password (API-PWR, FR-ACC-004) |
 | `e2e/4-web-pages.test.mjs` | The main web pages answer and show what they should (WEB-01 to WEB-08) |
 | `e2e/5-catalog.test.mjs` | The course catalog and course pages (API-CAT, WEB-09 to WEB-12, WEB-23) |
-| `e2e/6-learning.test.mjs` | Enrolment, progress and the course player (API-LRN, WEB-13 to WEB-16) |
+| `e2e/6-learning.test.mjs` | Enrolment, progress and the course player, with the time of each page (API-LRN, WEB-13 to WEB-16, FR-LRN-004) |
 | `e2e/7-payments.test.mjs` | Payments in the test checkout and the purchase history (API-PAY, WEB-17, WEB-18, FR-PAY-002) |
-| `e2e/8-browser-journeys.test.mjs` | Journeys through the web app in Chrome (suite UI): sign-up, log-in, reset, catalog, search, preview, enrolment, the player and quizzes, checkout, and a phone-sized screen |
+| `e2e/8-browser-journeys.test.mjs` | Journeys through the web app in Chrome (suite UI): sign-up, log-in, reset, catalog, search, preview, enrolment, the player and quizzes, the times in its contents list (UI-65), checkout, and a phone-sized screen |
 | `e2e/9-course-builder.test.mjs` | The course builder and review (suite API-INS, and WEB-19 to WEB-21): build, submit, send back, approve into a category folder, edit, move, and who may do each |
 | `e2e/10-quiz-authoring.test.mjs` | Quiz authoring and what learners get (API-INS-23/24, WEB-24, UI-16 to UI-21): question kinds, no time limit, code in any language, explanations with runnable examples, grouped course lists, the one-page rule at approval, live categories and the footer's Coming soon topics |
 | `e2e/11-course-status.test.mjs` | Unpublishing, publishing again and deleting courses (API-ADM, WEB-25, WEB-26, FR-ADM-013), and API-NPF-04 |
@@ -52,7 +52,7 @@ From the repository root:
 | `e2e/15-profile.test.mjs` | Profile editing: photo, name, headline, bio and interests (API-PRF, UI-25, FR-ACC-005) |
 | `e2e/16-invoices.test.mjs` | Invoices and receipts for purchases (API-INV, UI-26, FR-PAY-004, FR-DSH-003) |
 | `e2e/17-end-to-end.test.mjs` | End-to-end journeys across features and roles, through the site only (E2E-01 to E2E-03): instructor to moderator to learner; sign-up to account deletion; unpublishing |
-| `e2e/18-video-player.test.mjs` | Qademy's video player (API-VID-01, UI-27 to UI-29, UI-60, FR-LRN-001), the place in each video, kept on any device (API-VID-02, UI-61, UI-62, FR-LRN-002), and completing a page at 90% watched or by hand (API-VID-03, UI-63, UI-64, FR-LRN-003) |
+| `e2e/18-video-player.test.mjs` | Qademy's video player (API-VID-01, UI-27 to UI-29, UI-60, FR-LRN-001), the place in each video, kept on any device (API-VID-02, UI-61, UI-62, FR-LRN-002), and completing a page at 90% watched or by hand (API-VID-03, UI-63, UI-64, FR-LRN-003); the time of pages with a video (API-VID-04) |
 | `e2e/19-user-admin.test.mjs` | User management in the admin console (API-USR, UI-30 to UI-33, FR-ADM-001) and the audit log (API-AUD-01, UI-34, FR-ADM-012) |
 | `e2e/20-instructor-apply.test.mjs` | Applying to teach: the Instructor Terms and payout details (API-TCH, UI-35, UI-36, FR-INS-001) |
 | `e2e/21-builder-outline.test.mjs` | The course builder's outline (UI-37, UI-38, FR-INS-024): modules and lessons open and close, one at a time or all at once, and locking a module hides its lessons, also through undo, redo and a reload |

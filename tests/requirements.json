@@ -188,8 +188,8 @@
       "text": "The course sidebar shows sections, lectures, durations and completion ticks.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "The player sidebar lists modules, sections and pages with completion ticks taken from the server. It does not show durations; the course page syllabus does."
+      "build": "implemented",
+      "buildNote": "The contents list in the course player shows modules, lessons and pages with their completion ticks, taken from the server, and how long each page takes, with totals for each lesson and module. The times are the estimates of the course page: reading at 180 words a minute, plus the length of an uploaded video, time for code and labs, and a quiz's time limit. The length of a YouTube, Vimeo or hosted video is not known, so its page says \"+ video\" after the time. Guests see the times of locked pages too. Tested by UT-VID-04, API-LRN-13, API-VID-04 and UI-65."
     },
     {
       "id": "FR-LRN-005",

@@ -162,6 +162,11 @@ browser and goes when the connection is back or at the next visit, unless anothe
 watched to the end starts again. YouTube and Vimeo videos are followed through the messages their embedded players post.
 Guests, and instructors previewing a draft, have their places kept in the browser only.
 
+**How long a page takes (FR-LRN-004).** `minutesFor` in `packages/db/src/course-sync.ts` estimates it when a course is
+published or imported: reading at 180 words a minute, the length of an uploaded video, and time for code, labs and quizzes.
+The course page and the contents list of the player show the same time (`Lecture.durationSeconds`). The length of a video on
+another site is not known, so the player adds "+ video" to its page and to the totals over it.
+
 **When a page is complete (FR-LRN-003).** Text and lab pages complete when opened, quiz pages at their pass mark. A page
 with a video completes once 90% of it has been watched (`LECTURE_COMPLETE_THRESHOLD`), or when the learner presses Mark as
 complete under it (`POST …/progress` with `{ pageId, complete: true }`). The player notes the parts that really play, not
