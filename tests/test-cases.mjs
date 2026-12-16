@@ -1397,6 +1397,12 @@ export const testCases = [
   },
 
   {
+    id: 'UI-60', title: 'A guest watches the video on a free preview page; the videos on other pages are locked', requirements: ['FR-DSC-005', 'FR-LRN-001'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Signed out, open the free preview page of a published course whose pages have videos, and play its video; open the next page, which is not a free preview; read content.js.',
+    expected: "The stream plays in Qademy's player without an account; the next page shows the locked notice and no video; content.js carries only the free page's video address.",
+  },
+  {
     id: 'UI-29', title: 'An instructor adds a hosted video and its captions to a page in the course builder', requirements: ['FR-INS-004', 'FR-LRN-001'],
     level: 'Browser', type: 'Positive',
     steps: 'As the instructor, start a course; type a plain-http .mov address as the video; type an HLS stream address; add captions with a language code and file address but no name; add the name; change the video to a YouTube link.',

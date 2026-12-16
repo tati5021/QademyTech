@@ -116,8 +116,8 @@
       "text": "Guests can watch preview lectures marked as free by the instructor.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "Anyone, signed in or not, can open a course's free preview pages in the player (/learn/<slug>); the rest of the course is replaced by a locked notice before it leaves the server. Instructors choose in the course builder how many pages at the start are free (any number, or all); imported courses default to the first 5, set in the catalog file. There are no video lectures yet."
+      "build": "implemented",
+      "buildNote": "Anyone, signed in or not, can open a course's free preview pages in the player (/learn/<slug>); the rest of the course is replaced by a locked notice before it leaves the server. Instructors choose in the course builder how many pages at the start are free (any number, or all); imported courses default to the first 5, set in the catalog file. A video on a free preview page plays without an account, and the videos on the other pages are not sent."
     },
     {
       "id": "FR-DSC-006",

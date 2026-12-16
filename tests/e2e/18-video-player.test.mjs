@@ -1,5 +1,5 @@
 /**
- * Qademy's video player (FR-LRN-001): suite API-VID, and UI-27, UI-28.
+ * Qademy's video player (FR-LRN-001): suite API-VID, UI-27, UI-28 and UI-60.
  *
  * A course made here through the API has three pages: an HLS stream with 360p, 720p and 1080p and captions in
  * English and Hindi; a plain MP4 file; and a YouTube link, which keeps YouTube's own player. The videos are recorded
@@ -43,7 +43,7 @@ const details = (sub) => ({
   requirements: [],
   priceMinor: 0,
   codeLanguage: 'NONE',
-  previewPages: 0,
+  previewPages: 1, // guests can watch the stream (UI-60)
   categoryId: sub,
 });
 const content = (base, over = {}) => ({
@@ -364,6 +364,32 @@ tc('UI-28', async (t) => {
     assert.equal(await frame.locator('figure.qv').count(), 0);
     assert.match((await yt.getAttribute('allow')) ?? '', /fullscreen/);
     await j.step('A YouTube lesson keeps YouTube\'s own player (with its own speed, quality, captions and full screen)');
+  } catch (err) {
+    await j.step(`FAILED here: ${String(err.message ?? err).split('\n')[0].slice(0, 80)}`).catch(() => {});
+    throw err;
+  } finally {
+    await j.close();
+  }
+});
+
+tc('UI-60', async (t) => {
+  if (!draftId) return t.skip('needs the course published by API-VID-01');
+  const j = await journey('UI-60'); // signed out
+  try {
+    const { frame, fig } = await openPage(j, pages.hls);
+    await fig.locator('.qv-big').click();
+    const st = await until(fig, (x) => !x.paused && x.time > 1, 'the preview video plays');
+    assert.ok(st.height > 0, 'with a picture');
+    await fig.locator('.qv-play').click();
+    await until(fig, (x) => x.paused, 'paused');
+    await j.step('Signed out, open the free preview page: its video plays');
+
+    await frame.evaluate((id) => (location.hash = '#' + id), pages.mp4);
+    await frame.getByText('This page is part of the full course.').waitFor();
+    assert.equal(await frame.locator('figure.qv, video').count(), 0, 'no video on a page that is not free');
+    const js = (await get(playerUrl('content.js'))).text;
+    assert.ok(js.includes(files.master) && !js.includes(files.mp4) && !js.includes('dQw4w9WgXcQ'), 'only the free video is sent to a guest');
+    await j.step('The next video is not a free preview: the page is locked, and its video is not sent');
   } catch (err) {
     await j.step(`FAILED here: ${String(err.message ?? err).split('\n')[0].slice(0, 80)}`).catch(() => {});
     throw err;
