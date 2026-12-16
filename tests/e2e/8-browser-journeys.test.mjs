@@ -566,8 +566,9 @@ tc('UI-14', () =>
     await page.waitForURL('**/cart');
     await page.mouse.move(400, 700); // close the cart's hover card
     await settle(page);
-    assert.match(await text(page.locator('main')), /coming soon/i);
-    await j.step('Open the cart: buying several courses at once is "coming soon"; each course is bought from its page');
+    assert.match(await text(page.locator('main')), /Log in to use your cart/);
+    assert.equal(await page.locator('main').getByRole('link', { name: 'Log in' }).getAttribute('href'), '/login?next=%2Fcart');
+    await j.step('Open the cart as a guest: it asks to log in, and returns there afterwards');
     for (const path of ['/instructor', '/admin']) {
       await j.go(path);
       await page.waitForURL((url) => url.pathname === '/login' && url.searchParams.get('next') === path);

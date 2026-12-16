@@ -264,3 +264,33 @@ tc('UT-INV-04', async () => {
   const turned = [...r.matchAll(new RegExp(`(-?[\\d.]+) (-?[\\d.]+) -?[\\d.]+ -?[\\d.]+ -?[\\d.]+ -?[\\d.]+ Tm\\n<${SITE}> Tj`, 'g'))].filter((m) => Number(m[2]) !== 0);
   assert.equal(turned.length, marks.length, 'the receipt has as many copies');
 });
+
+tc('UT-INV-05', async () => {
+  const { issueInvoice } = await import('../../apps/api/dist/modules/commerce/invoice.js');
+  const { invoicePdf } = await import('../../apps/api/dist/modules/commerce/invoice-pdf.js');
+  const { invoicePayment } = await import('@qademy/shared');
+  const { PDFDocument } = await import('pdf-lib');
+  const base = orderPaidAt('2026-12-13T06:00:00Z');
+  const draw = async (n, seller) => {
+    const items = Array.from({ length: n }, (_, i) => ({ priceMinor: 10000 + i, course: { title: `Course number ${i + 1} with a title long enough to need a second line on the invoice` } }));
+    const order = { ...base, items, totalMinor: items.reduce((t, i) => t + i.priceMinor, 0) };
+    const inv = await withSeller(seller, () => issueInvoice(counterTx(), order));
+    const payment = invoicePayment({ ...order, status: 'PAID', gateway: 'RAZORPAY', gatewayOrderRef: 'order_A1', gatewayPaymentRef: 'pay_B2', paymentMethod: 'card' });
+    const bytes = Buffer.from(await invoicePdf(inv, payment));
+    return { inv, text: pdfText(bytes), pages: (await PDFDocument.load(bytes)).getPageCount() };
+  };
+  const TAX = { SELLER_GSTIN: '29AABCU9603R1ZM', SELLER_STATE_NAME: 'Karnataka', SELLER_ADDRESS: '12 MG Road|Bengaluru 560001' };
+  for (const seller of [TAX, {}]) {
+    assert.equal((await draw(1, seller)).pages, 1);
+    for (const n of [2, 3, 4, 5, 6, 8, 12, 20]) {
+      const { inv, text, pages } = await draw(n, seller);
+      for (let i = 1; i <= n; i++) assert.ok(text.includes(`Course number ${i} with`), `${n} courses: line ${i}`);
+      const total = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2 }).format(inv.totals.amountMinor / 100);
+      assert.ok(text.includes(total) && text.includes('pay_B2') && text.includes('computer-generated'), `${n} courses: total, payment and notes`);
+      if (pages > 1) for (let p = 1; p <= pages; p++) assert.ok(text.includes(`Page ${p} of ${pages}`), `${n} courses: page ${p}`);
+    }
+    const twenty = await draw(20, seller);
+    assert.ok(twenty.pages >= 2 && twenty.pages <= 3, `${twenty.pages} pages`);
+    assert.ok(twenty.text.includes(`${twenty.inv.number}, continued`));
+  }
+});

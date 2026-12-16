@@ -63,8 +63,19 @@ export async function api(method, path, { body, session, cookies = {} } = {}) {
   if (body !== undefined) headers['content-type'] = 'application/json';
   const jar = { ...(session ? { [SESSION_COOKIE]: session } : {}), ...cookies };
   if (Object.keys(jar).length) headers.cookie = Object.entries(jar).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('; ');
-  const t0 = performance.now();
-  const res = await fetch(API + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  let t0;
+  let res;
+  for (const until = Date.now() + 30_000; ; await sleep(500)) {
+    t0 = performance.now();
+    try {
+      res = await fetch(API + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+      break;
+    } catch (err) {
+      // On Windows the dev server's file watcher sometimes restarts the API though nothing changed. A refused connection
+      // never reached it, so the request is safe to send again. After a crash the API stays down, and this still fails.
+      if (err.cause?.code !== 'ECONNREFUSED' || Date.now() > until) throw err;
+    }
+  }
   const text = await res.text();
   const ms = performance.now() - t0;
   let json;

@@ -44,6 +44,7 @@ async function giveHistory(userId) {
   await prisma.quizAttempt.create({ data: { userId, quizId, scorePct: 90, answers: {} } });
   await prisma.note.create({ data: { userId, lectureId, timestampSeconds: 12, body: 'tb note: remember this' } });
   await prisma.wishlistItem.create({ data: { userId, courseId } });
+  await prisma.cartItem.create({ data: { userId, courseId, priceMinor: 100 } });
   await prisma.order.create({
     data: {
       userId,
@@ -89,6 +90,7 @@ tc('API-ACC-01', async () => {
   assert.equal(data.learning.quizAttempts[0].scorePct, 90);
   assert.equal(data.learning.notes[0].note, 'tb note: remember this');
   assert.equal(data.wishlist.length, 1);
+  assert.equal(data.cart.length, 1);
   assert.equal(data.purchases[0].total, 499);
   assert.equal(data.purchases[0].courses.length, 1);
   assert.ok(data.notifications && data.community && data.teaching, 'every section is present');
@@ -137,6 +139,7 @@ tc('API-ACC-02', async () => {
     quizAttempts: await prisma.quizAttempt.count({ where: { userId: id } }),
     notes: await prisma.note.count({ where: { userId: id } }),
     wishlist: await prisma.wishlistItem.count({ where: { userId: id } }),
+    cart: await prisma.cartItem.count({ where: { userId: id } }),
     passwordHistory: await prisma.passwordHistory.count({ where: { userId: id } }),
   })) {
     assert.equal(count, 0, name);

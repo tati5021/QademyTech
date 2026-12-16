@@ -66,7 +66,7 @@ tc('API-PAY-02', async (t) => {
   assert.equal(first.body.gateway, 'SANDBOX');
   assert.equal(first.body.amountMinor, PRICE);
   assert.equal(first.body.currency, 'INR');
-  assert.equal(first.body.course.slug, PAID);
+  assert.deepEqual(first.body.courses, [{ slug: PAID, title: 'Python Essentials 1', priceMinor: PRICE }]);
   assert.equal(first.body.prefill.email, buyer.email);
   const again = await checkout(PAID);
   assert.equal(again.body.orderId, first.body.orderId, 'the open order is reused');
@@ -101,7 +101,7 @@ tc('API-PAY-04', async (t) => {
   const res = await complete(paidOrder.orderId, 'paid');
   assert.equal(res.status, 200);
   assert.equal(res.body.status, 'PAID');
-  assert.equal(res.body.courseSlug, PAID);
+  assert.deepEqual(res.body.courses, [{ slug: PAID, title: 'Python Essentials 1' }]);
   assert.match(res.body.invoiceNumber, /^QAD-\d{8}-[A-Z0-9]{8}$/);
   paidOrder.invoiceNumber = res.body.invoiceNumber;
 
@@ -230,9 +230,10 @@ tc('WEB-17', async () => {
   const learner = await page(`/courses/${PAID}`, { session: other.session });
   const gateway = (await api('GET', '/payments/config')).body.gateway;
   if (gateway) {
-    assert.ok(guest.includes('Log in to buy for ₹750'));
+    assert.ok(guest.includes('Log in to buy for ₹750') && guest.includes('Add to cart'));
     assert.ok((await page(`/courses/${PAID}`)).html.includes(`href="/login?next=${encodeURIComponent(`/courses/${PAID}`)}"`));
     assert.match(learner.html, /<button type="button"(?![^>]* disabled="")[^>]*>Buy for (?:<!-- -->)?₹750<\/button>/, 'an enabled Buy button');
+    assert.match(learner.html, /<button type="button"[^>]*>Add to cart<\/button>/);
     assert.ok(textOf(learner.html).includes(gateway === 'SANDBOX' ? 'Test mode: no real payment is taken' : 'through Razorpay'));
   } else {
     assert.ok(textOf(learner.html).includes('Payments are not available right now'));

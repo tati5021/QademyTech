@@ -811,10 +811,34 @@ export const testCases = [
     expected: 'The five bad payments are refused with 400 and leave the order pending; each good one is PAID, with its method and "UPI (Google Pay)", "Debit card" or "Net banking (HDFC Bank)" on the order and in the purchase history.',
   },
   {
-    id: 'WEB-17', title: 'A paid course page offers Buy to learners and Log in to buy to guests', requirements: ['FR-PAY-001'],
+    id: 'API-PAY-10', title: 'Each learner has a cart of paid courses they don\'t have yet, up to 20', requirements: ['FR-PAY-001'],
+    level: 'API', type: 'Positive',
+    steps: 'Add two courses, one of them twice; remove one twice; read and change another learner\'s cart; use the cart without a session; add an unknown, unpublished, free and already bought course and a bad address; add 21 courses.',
+    expected: 'The cart lists the courses with current prices and the total; adding or removing twice changes nothing; learners only see and change their own cart; 401 without a session; the others are refused (404, 404, 400, 409, 400) with the reason; the 21st course is refused (409).',
+  },
+  {
+    id: 'API-PAY-11', title: 'One payment buys every course in the cart, with one receipt and one invoice', requirements: ['FR-PAY-001', 'FR-PAY-002', 'FR-PAY-004', 'FR-DSH-003'],
+    level: 'API', type: 'Positive',
+    steps: 'Check out a cart of three courses twice; fail the payment; check out again and pay; confirm the payment again; read the order, the purchase history, the receipt email and its PDF.',
+    expected: 'One order for the sum of the prices, reused while it is open; after the failed payment the cart is kept and nothing is enrolled; after paying, the learner is enrolled in all three and the cart is empty; the history, the single receipt email and the invoice list all three courses.',
+  },
+  {
+    id: 'API-PAY-12', title: 'A cart that changed since it was shown is not charged', requirements: ['FR-PAY-001'],
+    level: 'API', type: 'Negative',
+    steps: 'Check out with a course missing, a wrong total, and after a price change; unpublish one course and make another free; check out what is left; check out with nothing to buy; send malformed requests.',
+    expected: 'Each mismatch is refused (409) and no order is started; the cart shows the old and new price; unpublished and free courses stay listed but are not in the total or the order; nothing to buy and malformed requests are refused (400).',
+  },
+  {
+    id: 'API-PAY-13', title: 'A course leaves the cart however the learner gets it, and orders are never mixed up', requirements: ['FR-PAY-001', 'FR-DSH-001'],
+    level: 'API', type: 'Positive',
+    steps: 'With three courses in the cart, buy one from its own page and enrol in another that became free; check out two different courses of the same price; pay another learner\'s cart order.',
+    expected: 'Both courses leave the cart and the third stays; the two checkouts are separate orders for the right course; another learner\'s order is not found (404).',
+  },
+  {
+    id: 'WEB-17', title: 'A paid course page offers Buy and Add to cart to learners, and to guests after logging in', requirements: ['FR-PAY-001'],
     level: 'Web', type: 'Positive',
     steps: 'GET a paid course page without a session and as a signed-in learner.',
-    expected: 'Guest: "Log in to buy for \u20b9750" linking to log-in with ?next back to the course; learner: an enabled "Buy for \u20b9750" button; both say how payment works.',
+    expected: 'Guest: "Log in to buy for \u20b9750" linking to log-in with ?next back to the course; learner: an enabled "Buy for \u20b9750" button and Add to cart; both say how payment works.',
   },
   {
     id: 'WEB-18', title: 'Purchases lists a bought course with its receipt number, and needs a session', requirements: ['FR-PAY-001'],
@@ -908,10 +932,10 @@ export const testCases = [
     expected: 'Card types and at least three banks are offered; Cancel closes the checkout without buying; net banking pays and opens the course; Purchases shows "Net banking (HDFC Bank)".',
   },
   {
-    id: 'UI-14', title: 'The cart explains that buying several courses at once is coming, staff pages ask a guest to log in, and an unknown certificate is not found', requirements: ['FR-PAY-001', 'FR-CRT-002'],
+    id: 'UI-14', title: 'The cart and staff pages ask a guest to log in, and an unknown certificate is not found', requirements: ['FR-PAY-001', 'FR-CRT-002'],
     level: 'Browser', type: 'Positive',
     steps: 'Click the cart in the header; as a guest open /instructor and /admin; open /certificates/ZZZZ-ZZZZ-ZZZZ.',
-    expected: 'The cart says multi-course checkout is coming soon; /instructor and /admin send a guest to the log-in page and back afterwards; a certificate code that does not exist shows the not-found page.',
+    expected: 'The cart asks the guest to log in, and returns to it afterwards; /instructor and /admin send a guest to the log-in page and back afterwards; a certificate code that does not exist shows the not-found page.',
   },
   {
     id: 'UI-15', title: 'The main pages fit a 360 px phone screen without sideways scrolling', requirements: ['NFR-013'],
@@ -1401,6 +1425,12 @@ export const testCases = [
     expected: 'The two files are byte for byte the same and under 50 KB; one A4 portrait page titled "Tax invoice QA/26-27/00001", created and modified at the payment time; a 7.5% opacity setting; 40 to 100 copies of qademy.tech turned 35 degrees, at least 5 in each quarter of the page, all drawn after the footer so no box hides them, besides the level one in the header or footer; the receipt has as many copies.',
   },
   {
+    id: 'UT-INV-05', title: 'An invoice for many courses goes on over more pages', requirements: ['FR-PAY-004', 'FR-PAY-001'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Draw tax invoices and receipts with 1 to 20 courses with long titles, and read their text and page counts.',
+    expected: 'One course fits one page; every course, the total, the payment details and the notes are there for every count; longer ones have numbered pages headed with the invoice number.',
+  },
+  {
     id: 'API-INV-01', title: 'A paid order has its invoice issued at payment, emailed as a PDF and downloadable only by its buyer', requirements: ['FR-DSH-003', 'FR-PAY-004', 'NFR-003'],
     level: 'API', type: 'Positive',
     steps: 'Buy a course in the test checkout; read the order, Purchases and the receipt email; download the invoice through the site signed out, as another learner, for an unpaid order and as the buyer, twice.',
@@ -1838,6 +1868,18 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'As the instructor, open a course that was sent back for one point in the builder; open "What reviewers check".',
     expected: 'The reviewer\'s note and the point to change are shown; the list gives the points that apply to this course.',
+  },
+  {
+    id: 'UI-79', title: 'A learner puts courses in the cart and buys them in one payment', requirements: ['FR-PAY-001', 'FR-PAY-002', 'NFR-013'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Add three courses from their pages; open the cart from the header menu; check it for accessibility in both themes; remove one; check out, fail the payment, then pay; open a course and the purchases.',
+    expected: 'The header counts the courses and lists them with the total; removing one updates the total; the checkout names both courses; a failed payment keeps the cart; after paying, both courses can be started, the cart is empty and Purchases has one order for both. No WCAG problems.',
+  },
+  {
+    id: 'UI-80', title: 'A visitor\'s choice survives logging in, and changes are shown before paying (phone)', requirements: ['FR-PAY-001', 'NFR-013'],
+    level: 'Browser', type: 'Positive',
+    steps: 'On a phone, signed out, choose Add to cart and log in; change the price of another course in the cart while the page is open and buy; unpublish that course; remove everything.',
+    expected: 'The course is in the cart after logging in; the new price and total are shown and nothing is charged; the unpublished course is marked and left out of the total; the empty cart links to the courses.',
   },
   {
     id: 'UI-39', title: 'An instructor adds a file to a page in the builder; an enrolled learner sees it under Downloads in the player and downloads it', requirements: ['FR-LRN-005', 'FR-INS-004'],
