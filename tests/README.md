@@ -1,7 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 311 test cases: 58 unit tests in
+`unit/`, and 253 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -28,21 +29,51 @@ From the repository root:
 
 | File | Purpose |
 | --- | --- |
-| `requirements.json` | All 124 FRD requirements (108 functional, 16 non-functional), extracted from FRD 1.1, each with a build status: implemented, partial or not-started |
+| `requirements.json` | All 128 FRD requirements (112 functional, 16 non-functional), from FRD 1.11, each with a build status: implemented, partial or not-started |
 | `test-cases.mjs` | The test case catalog: ID, title, requirements, level, type, steps, expected result |
-| `unit/*.test.mjs` | Unit tests for shared code (password rules, hashing, helpers, lesson Markdown, course builder rules) |
+| `unit/*.test.mjs` | Unit tests for shared code (passwords and hashing, two-step sign-in, accounts and admin roles, course builder rules, lesson Markdown, diagrams and inserted files, videos, search and filters, payments and invoices, certificates, reviews, notification choices, preferences, instructor applications and verification) |
 | `e2e/*.test.mjs` | API and web tests, run in file-name order (they share the seeded test account) |
+| `e2e/1-signup.test.mjs` | Sign-up by email (API-SUP, FR-ACC-001, FR-ACC-003): the 6-digit code, the password rules and creating the account |
+| `e2e/2-login-session.test.mjs` | Log-in, lockout and sessions (API-LOG, FR-ACC-001) |
+| `e2e/3-password-reset.test.mjs` | Forgotten passwords: the emailed link and the new password (API-PWR, FR-ACC-004) |
+| `e2e/4-web-pages.test.mjs` | The main web pages answer and show what they should (WEB-01 to WEB-08) |
+| `e2e/5-catalog.test.mjs` | The course catalog and course pages (API-CAT, WEB-09 to WEB-12, WEB-23) |
+| `e2e/6-learning.test.mjs` | Enrolment, progress and the course player (API-LRN, WEB-13 to WEB-16) |
+| `e2e/7-payments.test.mjs` | Payments in the test checkout and the purchase history (API-PAY, WEB-17, WEB-18, FR-PAY-002) |
 | `e2e/8-browser-journeys.test.mjs` | Journeys through the web app in Chrome (suite UI): sign-up, log-in, reset, catalog, search, preview, enrolment, the player and quizzes, checkout, and a phone-sized screen |
 | `e2e/9-course-builder.test.mjs` | The course builder and review (suite API-INS, and WEB-19 to WEB-21): build, submit, send back, approve into a category folder, edit, move, and who may do each |
 | `e2e/10-quiz-authoring.test.mjs` | Quiz authoring and what learners get (API-INS-23/24, WEB-24, UI-16 to UI-21): question kinds, no time limit, code in any language, explanations with runnable examples, grouped course lists, the one-page rule at approval, live categories and the footer's Coming soon topics |
+| `e2e/11-course-status.test.mjs` | Unpublishing, publishing again and deleting courses (API-ADM, WEB-25, WEB-26, FR-ADM-013), and API-NPF-04 |
+| `e2e/12-certificates.test.mjs` | Certificates: public page, PDF and email; quiz scores kept in the browser complete a course too (API-CRT, WEB-27, UI-22, FR-CRT-001, FR-CRT-002) |
+| `e2e/13-social-login.test.mjs` | Sign-up and log-in with Google, LinkedIn or GitHub, through the local test sign-in page (API-OAU, UI-23, FR-ACC-002) |
+| `e2e/14-account.test.mjs` | Download your data and delete your account (API-ACC, UI-24, FR-ACC-008) |
+| `e2e/15-profile.test.mjs` | Profile editing: photo, name, headline, bio and interests (API-PRF, UI-25, FR-ACC-005) |
+| `e2e/16-invoices.test.mjs` | Invoices and receipts for purchases (API-INV, UI-26, FR-PAY-004, FR-DSH-003) |
+| `e2e/17-end-to-end.test.mjs` | End-to-end journeys across features and roles, through the site only (E2E-01 to E2E-03): instructor to moderator to learner; sign-up to account deletion; unpublishing |
+| `e2e/18-video-player.test.mjs` | Qademy's video player (API-VID-01, UI-27 to UI-29, UI-60, FR-LRN-001) and the place in each video, kept on any device (API-VID-02, UI-61, UI-62, FR-LRN-002) |
+| `e2e/19-user-admin.test.mjs` | User management in the admin console (API-USR, UI-30 to UI-33, FR-ADM-001) and the audit log (API-AUD-01, UI-34, FR-ADM-012) |
+| `e2e/20-instructor-apply.test.mjs` | Applying to teach: the Instructor Terms and payout details (API-TCH, UI-35, UI-36, FR-INS-001) |
 | `e2e/21-builder-outline.test.mjs` | The course builder's outline (UI-37, UI-38, FR-INS-024): modules and lessons open and close, one at a time or all at once, and locking a module hides its lessons, also through undo, redo and a reload |
 | `e2e/22-lecture-resources.test.mjs` | Lecture downloads (API-RES-01 to 03, UI-39, FR-LRN-005): instructors upload PDFs, code and slides to pages in the builder; enrolled learners download every page's files from the player, others only the free preview pages' |
 | `e2e/23-accessibility.test.mjs` | Dark mode, keyboard use and screen readers (UI-40 to UI-42, FR-LRN-013): the System / Light / Dark theme menu and the course player following it; the skip link, menus and the player by keyboard; axe-core finds no WCAG 2.1 A or AA problem on 17 pages of every role in both themes, with menus and the checkout open and inside the player; no sideways scrolling at 320 px |
+| `e2e/24-video-upload.test.mjs` | Video upload and transcoding to HLS (API-UPL, UI-43, FR-INS-003) |
+| `e2e/25-notification-prefs.test.mjs` | Notification choices and one-click unsubscribe (API-NPF-01 to 03, UI-44, FR-NOT-007) |
+| `e2e/26-course-reviews.test.mjs` | Course reviews, and the instructor's email for each (API-REV, UI-45, FR-COM-002, FR-NOT-002) |
+| `e2e/27-search.test.mjs` | Course search with typo tolerance, and without Meilisearch (API-SRC, UI-46, FR-DSC-002) |
+| `e2e/28-catalog-filters.test.mjs` | Catalog filters and sorts (API-FLT, UI-47, FR-DSC-003) |
+| `e2e/29-markdown-file.test.mjs` | Inserting Markdown, Word and PDF files into a page, and diagrams drawn from code (UI-48 to UI-53, FR-INS-004) |
+| `e2e/30-instructor-verification.test.mjs` | Instructor verification: PAN, GSTIN and the PAN card (API-VER, UI-54, UI-55, FR-ADM-009) |
+| `e2e/31-preferences.test.mjs` | Preferences: time zone and course languages (API-PREF, UI-56, UI-57, FR-ACC-007) |
+| `e2e/32-two-step.test.mjs` | Two-step sign-in and backup codes (API-TWO, UI-58, UI-59, FR-ACC-006) |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |
+| `e2e/a11y.mjs` | Runs axe-core on a page for the accessibility tests |
+| `fixtures/documents.mjs` | Makes the Word and PDF files the insert-file tests use |
 | `findings.mjs` | Reviewed observations that are not test failures (gaps against the FRD, risks) |
 | `scripts/run.mjs` | Runs the tests with Node's built-in test runner, records results by test case ID, writes the reports |
 | `scripts/report.mjs` | Requirement coverage and the Markdown reports |
+| `scripts/tc.mjs` | `tc('<id>', …)`: declares an automated case, with its title from the catalog |
+| `scripts/video-fixtures.mjs` | Records the test videos in Chrome and serves them like a CDN; `scripts/pdf-text.mjs` reads the text of PDFs |
 | `tools/build_word_report.py` | The Word report (standard library only; on Windows with Word it also fills in the contents page numbers) |
 
 A requirement's result is **Pass** when all its test cases pass and it is fully built, **Pass (partial)** when they pass
@@ -54,6 +85,20 @@ but only part of it is built, **Fail** when any of its cases fail, and **Not tes
 2. Automate it in the matching test file with `tc('API-LOG-11', async () => { … })`. The title comes from the catalog.
 3. When a requirement becomes built or partly built, update its `build` and `buildNote` in `requirements.json`.
 4. Run `npm run test:report` and commit the updated `docs/testing/`.
+
+A browser case that needs a second device opens another journey with `joins`, the first one
+(`journey('UI-61', { session, joins: first })`), so both keep their steps and screenshots together.
+
+## If a run fails
+
+- Run it against `npm run dev`, not a production build: production refuses the local `http://127.0.0.1` video addresses
+  that UI-29 and others use.
+- No sign-in code arrives within 15 seconds: the worker, which sends the emails, is not running.
+- "fetch failed" or "connection refused" on port 4000 in several cases next to each other: the API restarted during the
+  run. `npm run dev` restarts it when a built file changes, and on Windows reading a file can count: its last-access time
+  is updated about once an hour, and Node's watcher reports that as a change. The first run after an hour's break is the
+  likely one to be hit; run the tests again straight away. Don't build or edit code while they run.
+- Every `/learn` page answers 500 with "static paths worker exited": restart `npm run dev`.
 
 ## Test data
 
@@ -87,4 +132,12 @@ but only part of it is built, **Fail** when any of its cases fail, and **Not tes
   create is named `tb-qa…` (drafts, courses, categories, the folders under `COURSES_DIR`, draft previews) and is deleted
   afterwards. The player checks use the templates' `js/try-it.js` (in `COURSE_TEMPLATES_DIR`, or next to `COURSES_DIR`)
   and are skipped without them. UI-17 waits 10 seconds for the endless-loop example to be stopped.
+- Video player tests (`e2e/18-video-player.test.mjs`) record their videos in Chrome into the system's temp folder and publish
+  `tb-vid-player`, removed afterwards. UI-62 uses stand-ins for YouTube's and Vimeo's players, so it needs no internet.
+- Video upload tests (`e2e/24-video-upload.test.mjs`) need ffmpeg (`FFMPEG_PATH`, or on the PATH) for API-UPL-03, which is
+  skipped without it. Their drafts are named `tb-upl-…` and are removed afterwards, with their video files.
+- Search tests (`e2e/27-search.test.mjs`) need Meilisearch for the typo cases, which are skipped without it. Filter tests
+  (`e2e/28-catalog-filters.test.mjs`) and preference tests (`e2e/31-preferences.test.mjs`) change a few imported courses while
+  they run (ratings, a price, a language) and put them back.
+- Social log-in, payouts and the PAN check use local stand-ins in development, so nothing leaves the machine.
 - Instead of waiting out time limits (code expiry, the 60-second resend wait), tests move timestamps back in the database.
