@@ -15,7 +15,7 @@ Phase 1 (launch): 42 of 53 functional requirements built, 6 partly built, 5 not 
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (188 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (192 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -207,6 +207,10 @@ Every commit on `main` from the first to the latest (188 commits, merges left ou
 | 186 | 2026-12-16 | `bab7aa6` | Tests | Tests: free previews chosen page by page (UT-BLD-14, API-INS-28, UI-71, UI-72) | FR-INS-004 |
 | 187 | 2026-12-16 | `62a0584` | Documentation | Documents: FR-INS-004 is built; 48 built, 16 partly built, Phase 1 is 42 of 53 | FR-INS-004 |
 | 188 | 2026-12-16 | `e9372a8` | Tests | Test reports and screenshots: 334 of 334 pass, with FR-INS-004 built | FR-INS-004 |
+| 189 | 2026-12-16 | `39d4aa2` | Tests | Tests: UI-72 checks the Preview label and link of each free page on the course page | FR-INS-004 |
+| 190 | 2026-12-16 | `89e16ee` | Documentation | FRD 1.11: history up to e9372a8, 188 commits | — |
+| 191 | 2026-12-16 | `33d407b` | Documentation | Requirements page: history up to e9372a8, 188 commits | — |
+| 192 | 2026-12-16 | `b2d954f` | Tests | Test reports and screenshots: 334 of 334 pass, with the Preview label check in UI-72 | FR-INS-004 |
 
 ## All requirements
 
