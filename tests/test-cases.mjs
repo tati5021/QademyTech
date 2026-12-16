@@ -641,10 +641,10 @@ export const testCases = [
     expected: 'Each page is complete, the progress percentage equals completed pages over all pages, and the course resumes at the last page opened.',
   },
   {
-    id: 'API-LRN-07', title: 'A quiz page completes only with a passing score, and every score is kept', requirements: ['FR-LRN-007', 'FR-LRN-004'],
+    id: 'API-LRN-07', title: 'A quiz page completes only with a passing score, and every score is kept', requirements: ['FR-LRN-007', 'FR-LRN-003', 'FR-LRN-004'],
     level: 'API', type: 'Positive',
-    steps: 'POST progress for a quiz page with no score, with a score below its pass mark, then with a passing score.',
-    expected: 'Not complete after the first two, complete after the passing score; two quiz attempts are stored with their scores.',
+    steps: 'POST progress for a quiz page with no score, marking it complete by hand, with a score below its pass mark, then with a passing score.',
+    expected: 'Not complete when opened; marking it complete is refused (400); not complete after the low score, complete after the passing score; two quiz attempts are stored with their scores.',
   },
   {
     id: 'API-LRN-08', title: 'Progress cannot be recorded without enrolment, or for pages and scores that are not valid', requirements: ['FR-LRN-004'],
@@ -1312,6 +1312,12 @@ export const testCases = [
     expected: 'Half-filled captions are kept when saving; more than five files, captions that are not a list and a bad video address are refused; the submit checks name each problem (.vtt address, language code, repeated language, no hosted video) and pass complete captions.',
   },
   {
+    id: 'UT-VID-03', title: 'The watched share of a video counts each part once, and pages with a video are recognised', requirements: ['FR-LRN-003'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Join watched parts that overlap, touch, repeat or are empty, and more than 500 of them; work out the share watched with repeats, a skip to the end and a part past the end; check pages with a stream, a file, an uploaded video, YouTube and Vimeo, and pages with none, including video markup shown as code.',
+    expected: 'Parts come out in order and joined, at most 500 with the shortest dropped; a part watched twice counts once, skipped time does not count, and the share is never above 1; only pages that show a video are recognised.',
+  },
+  {
     id: 'UT-UPL-01', title: 'An uploaded video is kept as /media/videos/<24 hex>/master.m3u8, plays as HLS, and is made in 360p, 720p and 1080p without enlarging', requirements: ['FR-INS-003'],
     level: 'Unit', type: 'Positive',
     steps: 'Build the address of an uploaded video and read its id back; try look-alike addresses (another playlist, capitals, a longer id, a path, another host, another folder); render a page with it. Check the accepted file names, the 4 GB and 8 MB limits, and the qualities for sources 2160, 1080, 1079, 720, 480 and 240 pixels tall.',
@@ -1419,6 +1425,24 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: "With stand-ins for YouTube's and Vimeo's embedded players that post the same messages, play a YouTube lesson to 0:42, pause, and open it in a second browser; do the same with a Vimeo video at 0:37.",
     expected: "The place reaches the server; the second browser starts YouTube's player with start=42 and Vimeo's with #t=37s.",
+  },
+  {
+    id: 'API-VID-03', title: 'A page with a video completes at 90% watched or when the learner marks it, not when opened', requirements: ['FR-LRN-003', 'FR-CRT-001'],
+    level: 'API', type: 'Positive',
+    steps: 'As a new learner, open a page with a video; send watched parts: 0-50%, some of it again, up to 89%, then another video\'s address, then two parts at the same moment that make 90%; send only a place for the second page, then mark it complete; send bad parts, length, address and complete values; mark a page while not enrolled; watch the last page through.',
+    expected: 'Opening does not complete the page but the course resumes there; parts add up and repeats count once; 89% is not enough; another video starts from nothing; both simultaneous parts are kept and complete the page; marking completes the second page and it stays complete; My learning counts one video still open; bad values 400, not enrolled 403; the last page completes the course and earns its certificate.',
+  },
+  {
+    id: 'UI-63', title: 'Watching a video to 90% completes its page; skipping to the end does not', requirements: ['FR-LRN-003', 'FR-LRN-004', 'FR-DSH-001'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As a new learner, open the MP4 lesson; play a second and skip to the end; reload and play the video through; open My learning.',
+    expected: 'No tick when opened; the row under the video shows only what really played, also after the reload; at 90% it says Completed, the contents list has the tick and the course shows 33%; My learning says two videos are still open.',
+  },
+  {
+    id: 'UI-64', title: 'A learner marks a video page complete by hand, and a YouTube video completes its page when played', requirements: ['FR-LRN-003', 'NFR-012'],
+    level: 'Browser', type: 'Positive',
+    steps: "Press Mark as complete with the progress requests failing, then again from the keyboard with them working; with a stand-in for YouTube's player, jump to 1:35 of a YouTube lesson, then play 90% of it.",
+    expected: 'The first press says the page was not saved; the second completes it, with its tick, and keyboard focus stays on the row; the jump does not count; playing completes the page and the course.',
   },
   {
     id: 'UI-29', title: 'An instructor adds a hosted video and its captions to a page in the course builder', requirements: ['FR-INS-004', 'FR-LRN-001'],

@@ -98,3 +98,29 @@ tc('UT-VID-02', async () => {
   assert.ok(problems({ videoUrl: undefined, captions: [EN] }).some((p) => /captions need a hosted video file or stream/.test(p)));
   assert.deepEqual(problems({ captions: [{ ...EN, lang: 'ta-IN', label: 'தமிழ்' }] }), [], 'a regional language code is fine');
 });
+
+tc('UT-VID-03', async () => {
+  const { joinWatched, watchedShare, hasLessonVideo, renderPageHtml, WATCHED_PARTS_MAX, LECTURE_COMPLETE_THRESHOLD } = await import('@qademy/shared');
+  assert.equal(LECTURE_COMPLETE_THRESHOLD, 0.9);
+
+  assert.deepEqual(joinWatched([[20, 30], [0, 10], [5, 12], [12.4, 15], [40, 40]]), [[0, 15], [20, 30]], 'in order, joined, empty ones left out');
+  const given = [[0, 5], [4, 8]];
+  joinWatched(given);
+  assert.deepEqual(given, [[0, 5], [4, 8]], 'the parts given are not changed');
+  const many = joinWatched(Array.from({ length: WATCHED_PARTS_MAX + 50 }, (_, i) => [i * 10, i * 10 + (i < 50 ? 1 : 3)]));
+  assert.equal(many.length, WATCHED_PARTS_MAX);
+  assert.ok(many.every(([a, b]) => b - a === 3), 'the shortest are dropped');
+
+  assert.equal(watchedShare([[0, 50], [0, 50], [20, 50]], 100), 0.5, 'watching again counts once');
+  assert.equal(watchedShare([[0, 1], [95, 100]], 100), 0.06, 'skipping to the end is not watching');
+  assert.equal(watchedShare([[0, 500]], 100), 1, 'never more than the whole video');
+  assert.equal(watchedShare([[0, 10]], 0), 0);
+
+  const page = (videoUrl) => renderPageHtml({ markdown: 'Text', title: 'T', videoUrl });
+  for (const url of [STREAM, FILE, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://vimeo.com/76979871', '/media/videos/0123456789abcdef01234567/master.m3u8'])
+    assert.equal(hasLessonVideo(page(url)), true, url);
+  assert.equal(hasLessonVideo(page(undefined)), false);
+  assert.equal(hasLessonVideo(renderPageHtml({ markdown: '```html\n<figure class="qv"></figure>\n```', title: 'T' })), false, 'markup shown as code is not a video');
+  assert.equal(hasLessonVideo('<figure class="diagram"></figure><iframe src="https://example.com/"></iframe>'), false);
+  assert.equal(hasLessonVideo(undefined), false);
+});

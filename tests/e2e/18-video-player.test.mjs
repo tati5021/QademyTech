@@ -1,5 +1,6 @@
 /**
- * Qademy's video player (FR-LRN-001): suite API-VID, UI-27, UI-28, UI-60, and the place in each video (FR-LRN-002): API-VID-02, UI-61 and UI-62.
+ * Qademy's video player (FR-LRN-001): suite API-VID, UI-27, UI-28, UI-60, and the place in each video (FR-LRN-002): API-VID-02, UI-61 and UI-62,
+ * and completing a page at 90% watched or by hand (FR-LRN-003): API-VID-03, UI-63 and UI-64.
  *
  * A course made here through the API has three pages: an HLS stream with 360p, 720p and 1080p and captions in
  * English and Hindi; a plain MP4 file; and a YouTube link, which keeps YouTube's own player. The videos are recorded
@@ -389,7 +390,7 @@ tc('API-VID-02', async (t) => {
   if (!draftId) return t.skip('needs the course published by API-VID-01');
   for (const pageId of [pages.hls, pages.mp4]) assert.equal((await call('learner', 'POST', `/learning/player/${SLUG}/progress`, { pageId })).status, 200);
   const before = await stateOf('learner');
-  assert.equal((await position('learner', { pageId: pages.hls, seconds: 754 })).status, 204);
+  assert.equal((await position('learner', { pageId: pages.hls, seconds: 754 })).status, 200);
   const st = await stateOf('learner');
   assert.equal(st.videoPositions[pages.hls].seconds, 754);
   assert.equal(st.resumePageId, pages.mp4, 'the course still resumes on the page opened last');
@@ -397,7 +398,7 @@ tc('API-VID-02', async (t) => {
   const siteOf = async (session) => JSON.parse(/window\.QADEMY_SITE = (.*);/.exec((await get(playerUrl('content.js'), session)).text)[1]);
   assert.equal((await siteOf(s.learner)).positions[pages.hls].seconds, 754);
   assert.deepEqual((await siteOf()).positions, {}, 'a guest gets nobody\'s places');
-  assert.equal((await position('learner', { pageId: pages.hls, seconds: 0 })).status, 204);
+  assert.equal((await position('learner', { pageId: pages.hls, seconds: 0 })).status, 200);
   assert.equal((await stateOf('learner')).videoPositions[pages.hls].seconds, 0);
 
   for (const seconds of [-1, 1.5, 86_401, 'x']) assert.equal((await position('learner', { pageId: pages.hls, seconds })).status, 400, `${seconds} is refused`);
@@ -476,6 +477,7 @@ const FAKE_YOUTUBE = `<!doctype html><body style="background:#222;color:#fff">Yo
   let on = false; const send = (info) => on && parent.postMessage(JSON.stringify({ event: 'infoDelivery', info }), '*');
   addEventListener('message', (e) => { if (JSON.parse(e.data).event === 'listening') { on = true; send({ playerState: -1, currentTime: 0, duration: 100 }); } });
   window.playTo = (t) => { send({ playerState: 1 }); send({ currentTime: t }); send({ playerState: 2, currentTime: t }); };
+  window.playThrough = (from, to) => { send({ playerState: 1 }); for (let x = from; x <= to; x++) send({ currentTime: x }); };
 </script>`;
 const FAKE_VIMEO = `<!doctype html><body style="background:#222;color:#fff">Vimeo stand-in<script>
   const on = new Set(); const send = (event, data) => parent.postMessage(JSON.stringify({ event, data }), '*');
@@ -509,7 +511,7 @@ tc('UI-62', async (t) => {
   let j;
   try {
     for (const [name, vimeo, at, starts] of [['YouTube', false, 42, /[?&]start=42(&|$)/], ['Vimeo', true, 37, /#t=37s$/]]) {
-      assert.equal((await position('learner', { pageId: pages.youtube, seconds: 0 })).status, 204);
+      assert.equal((await position('learner', { pageId: pages.youtube, seconds: 0 })).status, 200);
       const one = await device(vimeo);
       j = one.d;
       assert.doesNotMatch(await one.embed.getAttribute('src'), /start=|#t=/, 'nothing to carry on from yet');
@@ -518,6 +520,9 @@ tc('UI-62', async (t) => {
       await one.inner.evaluate((x) => window.playTo(x), at + 0.4);
       await serverPlace(pages.youtube, (x) => x === at, `${name} stopped`);
       assert.ok(sent <= 2, `not sent for every second played (${sent})`);
+      const seen = (await stateOf('learner')).watched[pages.youtube];
+      if (vimeo) assert.deepEqual(seen, { video: 'https://player.vimeo.com/video/76979871', parts: [[1, 5]] }, 'Vimeo: what played counts, the jump to the end does not (FR-LRN-003)');
+      else assert.equal(seen, undefined, 'YouTube: a jump is not watching');
       const two = await device(vimeo);
       j = two.d;
       assert.match(await two.embed.getAttribute('src'), starts);
@@ -529,6 +534,153 @@ tc('UI-62', async (t) => {
     throw err;
   } finally {
     for (const d of open) await d.close();
+  }
+});
+
+tc('API-VID-03', async (t) => {
+  if (!draftId) return t.skip('needs the course published by API-VID-01');
+  const watcher = await createAccount('vidwatch');
+  s.watcher = watcher.session;
+  assert.equal((await call('watcher', 'POST', '/learning/enrollments', { slug: SLUG })).status, 200);
+  const open = (pageId, more = {}) => call('watcher', 'POST', `/learning/player/${SLUG}/progress`, { pageId, ...more });
+  const watch = (pageId, parts, over = {}) => position('watcher', { pageId, seconds: 10, watched: { video: 'a.mp4', duration: 100, parts, ...over } });
+  const done = async (pageId) => (await stateOf('watcher')).completedPageIds.includes(pageId);
+
+  // Opening a page with a video does not complete it.
+  const opened = await open(pages.hls);
+  assert.deepEqual([opened.status, opened.body.pageCompleted, opened.body.progressPct], [200, false, 0]);
+  const st = await stateOf('watcher');
+  assert.deepEqual(st.videoPageIds, [pages.hls, pages.mp4, pages.youtube]);
+  assert.equal(st.resumePageId, pages.hls, 'but it is where the course resumes');
+
+  // What is watched adds up, once; another video on the page starts from nothing.
+  assert.equal((await watch(pages.hls, [[0, 50]])).body.pageCompleted, false);
+  assert.equal((await watch(pages.hls, [[0, 50], [10, 60]])).body.pageCompleted, false, 'the same part twice counts once');
+  assert.deepEqual((await stateOf('watcher')).watched[pages.hls], { video: 'a.mp4', parts: [[0, 60]] });
+  assert.equal((await watch(pages.hls, [[60, 89]])).body.pageCompleted, false, '89% is not enough');
+  assert.equal((await watch(pages.hls, [[89, 95]], { video: 'b.mp4' })).body.pageCompleted, false, 'another video');
+  assert.deepEqual((await stateOf('watcher')).watched[pages.hls], { video: 'b.mp4', parts: [[89, 95]] });
+  // Two devices at once: both parts are kept, and together they are 90%.
+  await Promise.all([watch(pages.hls, [[0, 45]], { video: 'b.mp4' }), watch(pages.hls, [[45, 84]], { video: 'b.mp4' })]);
+  assert.equal(await done(pages.hls), true, '90% completes the page');
+  const after = await stateOf('watcher');
+  assert.equal(after.progressPct, 33);
+  assert.equal(after.watched[pages.hls], undefined, 'and the parts are not kept any longer');
+
+  // Marking complete by hand; a place alone changes nothing.
+  assert.equal((await position('watcher', { pageId: pages.mp4, seconds: 99 })).body.pageCompleted, false);
+  assert.equal((await open(pages.mp4, { complete: true })).body.pageCompleted, true);
+  assert.equal((await open(pages.mp4)).body.pageCompleted, true, 'it stays complete when opened again');
+  const mine = (await call('watcher', 'GET', '/learning/my-courses')).body.find((c) => c.slug === SLUG);
+  assert.deepEqual([mine.pagesCompleted, mine.videosToWatch, mine.completedAt], [2, 1, null]);
+
+  for (const bad of [{ parts: [[5, 1]] }, { parts: [[0, 'x']] }, { parts: [[-1, 5]] }, { parts: 'all' }, { parts: Array(501).fill([0, 1]) }, { duration: 0 }, { video: '' }])
+    assert.equal((await watch(pages.youtube, [[0, 100]], bad)).status, 400, JSON.stringify(bad).slice(0, 60));
+  assert.equal((await open(pages.youtube, { complete: 'yes' })).status, 400);
+  assert.equal((await call('mod', 'POST', `/learning/player/${SLUG}/progress`, { pageId: pages.youtube, complete: true })).status, 403);
+
+  // The last page, completed by watching, completes the course and earns the certificate.
+  const last = (await watch(pages.youtube, [[0, 100]])).body;
+  assert.deepEqual([last.pageCompleted, last.progressPct], [true, 100]);
+  assert.ok(last.completedAt);
+  assert.ok((await call('watcher', 'GET', '/learning/my-courses')).body.find((c) => c.slug === SLUG).certificateCode);
+});
+
+/** The completion row under the video, once it says what `want` matches. */
+const doneRow = async (frame, want) => {
+  await frame.locator('.qv-done', { hasText: want }).waitFor({ timeout: 15_000 });
+  return frame.locator('.qv-done');
+};
+
+tc('UI-63', async (t) => {
+  if (!draftId) return t.skip('needs the course published by API-VID-01');
+  const viewer = await createAccount('vidui');
+  s.viewer = viewer.session;
+  await call('viewer', 'POST', '/learning/enrollments', { slug: SLUG });
+  const j = await journey('UI-63', { session: viewer.session });
+  const tick = (frame, id) => frame.locator(`.toc-page[data-id="${id}"] .tick`).textContent();
+  try {
+    let { frame, fig } = await openPage(j, pages.mp4);
+    await doneRow(frame, /Watched 0%\. The page completes at 90%\./);
+    assert.equal(await tick(frame, pages.mp4), '', 'no tick for opening it');
+    assert.equal(await frame.locator('#course-label').textContent(), 'Course · 0%');
+    await j.step('Open a lesson with a video: no tick yet; the row under the video says how much was watched');
+
+    // Skipping to the end is not watching.
+    await until(fig, (x) => x.duration > 0, 'loaded');
+    await fig.locator('.qv-play').click();
+    await until(fig, (x) => x.time > 1, 'plays');
+    await fig.evaluate((f) => (f.querySelector('video').currentTime = f.querySelector('video').duration - 0.6));
+    await until(fig, (x) => x.paused, 'ended');
+    await new Promise((r) => setTimeout(r, 500));
+    const skipped = Number(/Watched (\d+)%/.exec(await frame.locator('.qv-done').textContent())[1]);
+    assert.ok(skipped > 10 && skipped < 70, `only what played counts (${skipped}%)`);
+    assert.equal(await tick(frame, pages.mp4), '');
+    await j.step('Play a second, then skip to the end: only what played counts, and the page is not complete');
+
+    // After a reload the share is still there; watching the rest completes the page.
+    ({ frame, fig } = await openPage(j, pages.mp4));
+    await until(fig, (x) => x.duration > 0, 'loaded again');
+    const kept = Number(/Watched (\d+)%/.exec(await (await doneRow(frame, /Watched [1-9]\d*%/)).textContent())[1]);
+    assert.ok(Math.abs(kept - skipped) <= 2, `kept on the server (${kept}%, was ${skipped}%)`);
+    await fig.locator('.qv-play').click();
+    await doneRow(frame, /✓ Completed/);
+    assert.equal(await tick(frame, pages.mp4), '✓');
+    assert.equal(await frame.locator('#course-label').textContent(), 'Course · 33%');
+    assert.equal(await frame.getByRole('button', { name: 'Mark as complete' }).count(), 0);
+    assert.equal((await stateOf('viewer')).progressPct, 33);
+    await j.step('Reload and watch the rest: at 90% the page is complete, with its tick and the course progress');
+
+    await j.go('/my-learning');
+    await j.page.getByText('Watch the 2 videos still open, or mark their pages complete.').waitFor();
+    await j.step('My learning says that two videos are still open');
+  } catch (err) {
+    await j.step(`FAILED here: ${String(err.message ?? err).split('\n')[0].slice(0, 80)}`).catch(() => {});
+    throw err;
+  } finally {
+    await j.close();
+  }
+});
+
+tc('UI-64', async (t) => {
+  if (!s.viewer) return t.skip('needs the learner of UI-63');
+  const j = await journey('UI-64', { session: s.viewer });
+  try {
+    await j.context.route('https://www.youtube-nocookie.com/**', (r) => r.fulfill({ contentType: 'text/html', body: FAKE_YOUTUBE }));
+    let { frame } = await openPage(j, pages.hls);
+    await doneRow(frame, /Watched 0%/);
+    const button = frame.getByRole('button', { name: 'Mark as complete' });
+    await j.context.route('**/progress', (r) => r.abort());
+    await button.click();
+    await doneRow(frame, /Not saved\. Check your connection and try again\./);
+    await j.step('Mark as complete with the connection lost: it says the page was not saved');
+    await j.context.unroute('**/progress');
+    await button.focus();
+    await j.page.keyboard.press('Enter');
+    await doneRow(frame, /✓ Completed/);
+    assert.equal(await frame.locator(`.toc-page[data-id="${pages.hls}"] .tick`).textContent(), '✓');
+    assert.equal(await frame.evaluate(() => document.activeElement.className), 'qv-done-status', 'focus is not lost with the button');
+    await j.step('Press it again with the keyboard: the page is complete without watching the video');
+
+    // YouTube: a jump does not count, playing does.
+    await j.go(`/learn/${SLUG}?page=${pages.youtube}`);
+    frame = await playerFrame(j.page);
+    const embed = frame.locator('iframe[data-place]');
+    await embed.waitFor();
+    const yt = await (await embed.elementHandle()).contentFrame();
+    await doneRow(frame, /Watched 0%/);
+    await yt.evaluate(() => window.playTo(95));
+    await new Promise((r) => setTimeout(r, 500));
+    await doneRow(frame, /Watched 0%/);
+    await yt.evaluate(() => window.playThrough(0, 91));
+    await doneRow(frame, /✓ Completed/);
+    assert.ok((await stateOf('viewer')).completedAt, 'the last page completes the course');
+    await j.step('A YouTube lesson: jumping to 1:35 does not count; playing 90% completes the page, and with it the course');
+  } catch (err) {
+    await j.step(`FAILED here: ${String(err.message ?? err).split('\n')[0].slice(0, 80)}`).catch(() => {});
+    throw err;
+  } finally {
+    await j.close();
   }
 });
 

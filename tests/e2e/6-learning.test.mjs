@@ -166,6 +166,8 @@ tc('API-LRN-07', async () => {
 
   const viewed = await progress(FREE, { pageId: quizPage.pageId });
   assert.equal(viewed.body.pageCompleted, false, 'opening a quiz does not complete it');
+  const byHand = await progress(FREE, { pageId: quizPage.pageId, complete: true });
+  assert.deepEqual([byHand.status, byHand.body.code], [400, 'QUIZ_NOT_PASSED'], 'a quiz cannot be marked complete by hand');
   const failed = await progress(FREE, { pageId: quizPage.pageId, scorePct: pass - 10 });
   assert.equal(failed.body.pageCompleted, false, 'a failing score does not complete it');
   const passed = await progress(FREE, { pageId: quizPage.pageId, scorePct: pass });
