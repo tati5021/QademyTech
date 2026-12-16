@@ -25,6 +25,9 @@ const detailsOf = (d: DraftDetail): DraftDetails => ({
   requirements: d.requirements,
   priceMinor: d.priceMinor,
   codeLanguage: d.codeLanguage,
+  language: d.language,
+  thumbnailUrl: d.thumbnailUrl,
+  promoVideoUrl: d.promoVideoUrl,
   previewPages: d.previewPages,
   categoryId: d.categoryId,
   newCategoryName: d.newCategoryName ?? null,
@@ -38,6 +41,7 @@ const cleanDetails = (d: DraftDetails): DraftDetails => ({
   title: d.title.trim(),
   subtitle: d.subtitle.trim(),
   description: d.description.trim(),
+  promoVideoUrl: d.promoVideoUrl?.trim(),
   outcomes: d.outcomes.map((s) => s.trim()).filter(Boolean),
   requirements: d.requirements.map((s) => s.trim()).filter(Boolean),
 });
@@ -447,12 +451,12 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
         <Panel
           id="details"
           title="Course details"
-          summary={details.subtitle || 'Title, address, description, category, level, price and outcomes'}
+          summary={details.subtitle || 'Title, address, description, thumbnail, promo video, category, level, language, price and outcomes'}
           open={panels.details}
           onToggle={() => setPanels({ details: !panels.details })}
           bodyClassName={SCROLL_BOX}
         >
-          <DetailsForm details={details} change={changeDetails} categories={categories} disabled={!editable} slugLocked={!!meta.courseSlug} pageCount={allPages(content).length} />
+          <DetailsForm draftId={meta.id} details={details} change={changeDetails} categories={categories} disabled={!editable} slugLocked={!!meta.courseSlug} pageCount={allPages(content).length} />
         </Panel>
 
         <Panel

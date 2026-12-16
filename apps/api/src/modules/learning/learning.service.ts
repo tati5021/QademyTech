@@ -230,7 +230,7 @@ export class LearningService {
         completedAt: true,
         lastLectureId: true,
         certificate: { select: { verifyCode: true } },
-        course: { select: { id: true, slug: true, title: true, subtitle: true, status: true, contentPath: true, category: { select: { slug: true, name: true } } } },
+        course: { select: { id: true, slug: true, title: true, subtitle: true, thumbnailUrl: true, status: true, contentPath: true, category: { select: { slug: true, name: true } } } },
       },
     });
     const list = await Promise.all(
@@ -253,6 +253,7 @@ export class LearningService {
           title: course.title,
           published: course.status === 'PUBLISHED',
           subtitle: course.subtitle,
+          thumbnailUrl: course.thumbnailUrl,
           category: course.category,
           progressPct: Math.round(e.progressPct),
           pagesTotal: lectures.length,

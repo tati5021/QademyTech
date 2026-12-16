@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { CODE_LANGUAGES, COURSE_LEVELS, PREVIEW_ALL, slugify, type CategoryOption, type DraftDetails } from '@qademy/shared';
+import { CODE_LANGUAGES, COURSE_LANGUAGE_OPTIONS, COURSE_LEVELS, languageList, PREVIEW_ALL, slugify, type CategoryOption, type DraftDetails } from '@qademy/shared';
 import { Field, iconBtn, input, smallBtn } from './ui';
 import { TextArea, TextField } from './clearable';
+import { PromoVideoField, ThumbnailField } from './media-fields';
 import { TrashIcon } from '../icons';
 
 /**
@@ -233,6 +234,7 @@ function CategoryField({
 
 /** Everything about the course apart from its pages: the catalog card, the course page, price and category. */
 export function DetailsForm({
+  draftId,
   details,
   change,
   categories,
@@ -240,6 +242,7 @@ export function DetailsForm({
   slugLocked,
   pageCount,
 }: {
+  draftId: string;
   details: DraftDetails;
   change: (fn: (d: DraftDetails) => void) => void;
   categories: CategoryOption[];
@@ -248,6 +251,7 @@ export function DetailsForm({
   /** Pages in the course now, for the free preview hint. */
   pageCount: number;
 }) {
+  const language = details.language ?? 'en';
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <Field id="d-title" title="Course title">
@@ -310,6 +314,21 @@ export function DetailsForm({
         />
       </Field>
 
+      <ThumbnailField
+        draftId={draftId}
+        value={details.thumbnailUrl ?? null}
+        subcategory={categories.flatMap((c) => c.children).find((s) => s.id === details.categoryId)?.slug}
+        disabled={disabled}
+        onChange={(url) => change((d) => void (d.thumbnailUrl = url))}
+      />
+      <PromoVideoField
+        draftId={draftId}
+        value={details.promoVideoUrl ?? ''}
+        title={details.title || 'Untitled course'}
+        disabled={disabled}
+        onChange={(url) => change((d) => void (d.promoVideoUrl = url))}
+      />
+
       <div className="grid gap-5 sm:grid-cols-2">
         <CategoryField details={details} change={change} categories={categories} disabled={disabled} />
         <Field id="d-level" title="Level">
@@ -323,6 +342,15 @@ export function DetailsForm({
             {COURSE_LEVELS.map((l) => (
               <option key={l.value} value={l.value}>
                 {l.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field id="d-taught" title="Course language" help="The language you teach in. Learners can filter the catalog by it.">
+          <select id="d-taught" className={input} value={language} disabled={disabled} onChange={(e) => change((d) => void (d.language = e.target.value))}>
+            {[...new Set<string>([...COURSE_LANGUAGE_OPTIONS, language])].map((code) => (
+              <option key={code} value={code}>
+                {languageList([code])}
               </option>
             ))}
           </select>

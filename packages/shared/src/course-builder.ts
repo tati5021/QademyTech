@@ -6,7 +6,7 @@
  * so a learner's progress stays attached when a course is edited and approved again.
  */
 import type { UserRole, AdminRole } from './roles';
-import { captionProblems, isVideoAddress, VIDEO_LIMITS, VIDEO_URL, videoFileKind, type DraftCaption } from './video';
+import { captionProblems, isVideoAddress, VIDEO_ADDRESS_HELP, VIDEO_LIMITS, VIDEO_URL, videoFileKind, type DraftCaption } from './video';
 import { cleanResourceName, extensionOf, RESOURCE_FILE, RESOURCE_LIMITS, type DraftResource } from './resources';
 
 export type CodeLanguage = 'NONE' | 'PYTHON' | 'C' | 'CPP' | 'JAVASCRIPT';
@@ -160,6 +160,12 @@ export interface DraftDetails {
   priceMinor: number;
   codeLanguage: CodeLanguage;
   previewPages: number;
+  /** The language the course is taught in, such as "en" (COURSE_LANGUAGE_OPTIONS). Left out of a save: unchanged. */
+  language?: string;
+  /** The uploaded course picture (COURSE_THUMBNAIL), or null for the drawn one. Left out of a save: unchanged. */
+  thumbnailUrl?: string | null;
+  /** The promo video: any address a page's video can have (isVideoAddress); kept as typed, checked when submitted. */
+  promoVideoUrl?: string;
   /** Suggested subcategory. */
   categoryId: string | null;
   /** When no subcategory fits: the name of a new one the instructor proposes (the reviewer creates it). */
@@ -285,6 +291,11 @@ export const LIMITS = {
   reviewNote: 2000,
   categoryName: 60,
 } as const;
+
+/** Course thumbnails (FR-INS-005): what is accepted, and the 16:9 size they are saved at. */
+export const THUMBNAIL = { bytes: 5 * 1024 * 1024, minWidth: 640, minHeight: 360, width: 1280, height: 720 } as const;
+/** The address of an uploaded thumbnail. */
+export const COURSE_THUMBNAIL = /^\/media\/courses\/[a-z0-9]{1,40}-[a-f0-9]{16}\.webp$/;
 
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Ids of modules, lessons and pages: random ones from newItemId, or the ids of an imported package ("c1-m1-intro"). */
@@ -528,6 +539,7 @@ export function draftProblems(details: DraftDetails, content: DraftContent): str
   if (!details.subtitle.trim()) out.push('Add a subtitle: one sentence shown on the course card.');
   if (details.description.trim().length < 50) out.push('Add a description of at least 50 characters for the course page.');
   if (!details.outcomes.some((o) => o.trim())) out.push('List at least one thing learners will be able to do.');
+  if (details.promoVideoUrl?.trim() && !isVideoAddress(details.promoVideoUrl.trim())) out.push(`Promo video: ${VIDEO_ADDRESS_HELP}`);
   const tooSmall = pageCountProblem(content);
   if (tooSmall) out.push(tooSmall);
   content.modules.forEach((m, mi) => {

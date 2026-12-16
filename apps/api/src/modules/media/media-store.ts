@@ -3,13 +3,13 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 /**
- * Files people upload (profile photos for now, FR-ACC-005), kept on disk under UPLOADS_DIR
+ * Pictures people upload (profile photos, FR-ACC-005, and course thumbnails, FR-INS-005), kept on disk under UPLOADS_DIR
  * (default: ./uploads next to where the API runs). Served at /api/media/<kind>/<file>.
  * Each upload gets a new random name, so a file never changes and can be cached for good.
  */
 export const uploadsDir = () => resolve(process.env.UPLOADS_DIR ?? join(process.cwd(), 'uploads'));
 
-export const MEDIA_KINDS = ['avatars'] as const;
+export const MEDIA_KINDS = ['avatars', 'courses'] as const;
 export type MediaKind = (typeof MEDIA_KINDS)[number];
 
 /** The only file names ever written: <owner id>-<16 hex>.webp. */

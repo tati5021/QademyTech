@@ -4,7 +4,9 @@ import { notFound } from 'next/navigation';
 import { COURSE_LEVEL_LABEL, type CourseDetail, type LectureOutline } from '@qademy/shared';
 import { CatalogCourseCard, RatingOrNew } from '@/components/catalog/catalog-course-card';
 import { CourseReviews } from '@/components/catalog/course-reviews';
-import { LanguageThumb, levelBars } from '@/components/catalog/language-thumb';
+import { CourseImage } from '@/components/catalog/course-image';
+import { levelBars } from '@/components/catalog/language-thumb';
+import { PromoVideo } from '@/components/catalog/promo-video';
 import { CheckIcon } from '@/components/icons';
 import { CourseActions } from '@/components/learning/course-actions';
 import { getCourseReviews, getCourseState, getPaymentsConfig } from '@/lib/learning';
@@ -44,6 +46,7 @@ export default async function CoursePage({ params }: { params: Params }) {
   const { stats } = course;
   const updated = formatMonth(course.updatedAt);
   const sub = course.categoryPath.at(-1);
+  const image = <CourseImage thumbnailUrl={course.thumbnailUrl} subcategory={sub?.slug} level={levelBars[course.level]} />;
 
   return (
     <>
@@ -93,7 +96,13 @@ export default async function CoursePage({ params }: { params: Params }) {
         {/* Purchase card: first on small screens; on large ones it sits in the right column, overlapping the band. */}
         <aside className="self-start overflow-hidden rounded-lg border border-border bg-bg text-text shadow-lg lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:-mt-56">
           <div className="aspect-video">
-            <LanguageThumb subcategory={sub?.slug} level={levelBars[course.level]} />
+            {course.promoVideoUrl ? (
+              <PromoVideo url={course.promoVideoUrl} title={course.title}>
+                {image}
+              </PromoVideo>
+            ) : (
+              image
+            )}
           </div>
           <div className="p-5">
             <p className="text-h2 font-bold">{formatCoursePrice(course.priceMinor, course.currency)}</p>

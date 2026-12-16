@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { CODE_LANGUAGES, COURSE_LEVELS, allPages, pageCountProblem, previewLabel, slugify, type CategoryOption, type DraftDetail } from '@qademy/shared';
+import { CODE_LANGUAGES, COURSE_LEVELS, allPages, isVideoAddress, languageList, pageCountProblem, previewLabel, slugify, type CategoryOption, type DraftDetail } from '@qademy/shared';
 import { useTimeZone } from '@/components/time-zone';
 import { Field, formatDate, input, primaryBtn, secondaryBtn, smallBtn, StatusBadge, dangerBtn } from '@/components/builder/ui';
 import { messageOf, studioRequest } from '@/lib/studio-client';
 import { TextArea, TextField } from '@/components/builder/clearable';
+import { CourseImage } from '@/components/catalog/course-image';
+import { VideoView } from '@/components/video/video-view';
 
 /** Choices in the category list that aren't subcategories (yet). */
 const PROPOSED = '__proposed__';
@@ -218,6 +220,8 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
               <dd>{draft.priceMinor ? inr.format(draft.priceMinor / 100) : 'Free'}</dd>
               <dt className="text-text-secondary">Level</dt>
               <dd>{COURSE_LEVELS.find((l) => l.value === draft.level)?.label}</dd>
+              <dt className="text-text-secondary">Language</dt>
+              <dd>{languageList([draft.language ?? 'en'])}</dd>
               <dt className="text-text-secondary">Code</dt>
               <dd>{CODE_LANGUAGES.find((l) => l.value === draft.codeLanguage)?.label}</dd>
               <dt className="text-text-secondary">Pages</dt>
@@ -227,6 +231,19 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
               <dt className="text-text-secondary">Free preview</dt>
               <dd>{previewLabel(draft.previewPages)}</dd>
             </dl>
+            <p className="mt-3 text-label">Thumbnail</p>
+            <div className="mt-1 aspect-video overflow-hidden rounded-md border border-border">
+              <CourseImage thumbnailUrl={draft.thumbnailUrl} subcategory={sub?.slug} />
+            </div>
+            {!draft.thumbnailUrl && <p className="mt-1 text-caption text-text-secondary">None uploaded: the course gets this drawn picture.</p>}
+            {draft.promoVideoUrl && isVideoAddress(draft.promoVideoUrl) && (
+              <>
+                <p className="mt-3 text-label">Promo video</p>
+                <div className="mt-1 overflow-hidden rounded-md">
+                  <VideoView url={draft.promoVideoUrl} title={`Promo video: ${draft.title}`} />
+                </div>
+              </>
+            )}
             <p className="mt-3 text-body-sm font-semibold">{draft.subtitle}</p>
             <p className="mt-1 text-body-sm whitespace-pre-line text-text-secondary">{draft.description}</p>
             {draft.outcomes.length > 0 && (

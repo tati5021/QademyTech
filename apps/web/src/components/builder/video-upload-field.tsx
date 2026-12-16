@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { formatBytes, isVideoUploadType, MAX_VIDEO_UPLOAD_BYTES, uploadedVideoId, VIDEO_ACCEPT, VIDEO_UPLOAD, type DraftPage, type UploadedVideo } from '@qademy/shared';
+import { formatBytes, isVideoUploadType, MAX_VIDEO_UPLOAD_BYTES, uploadedVideoId, VIDEO_ACCEPT, VIDEO_UPLOAD, type UploadedVideo } from '@qademy/shared';
 import { ApiError, apiPutBytes, apiSend } from '@/lib/api';
 import { hint, smallBtn } from './ui';
 
@@ -18,23 +18,31 @@ const clock = (s: number) => {
 };
 
 /**
- * Upload a video for a reading page (FR-INS-003). The file goes to the API in pieces (so files up to 4 GB upload
+ * Upload a video for a reading page (FR-INS-003), or the course's promo video (FR-INS-005). The file goes to the API in pieces (so files up to 4 GB upload
  * without trouble, and a dropped connection only resends one piece); the worker then transcodes it to HLS at 360p,
  * 720p and 1080p. Once uploaded, the page's video is the stream's address, and this shows how processing is going.
  * A course can be submitted only when its videos are ready.
  */
 export function VideoUploadField({
   draftId,
-  page,
+  url,
+  what = 'video',
   disabled,
-  change,
+  onChange,
+  whenReady,
 }: {
   draftId: string;
-  page: DraftPage;
+  /** The video's address now: an uploaded one is followed here, any other hides the upload button. */
+  url: string | undefined;
+  /** What the buttons call it. */
+  what?: string;
   disabled: boolean;
-  change: (fn: (p: DraftPage) => void) => void;
+  /** The uploaded video's address, or undefined when it is removed. */
+  onChange: (url: string | undefined) => void;
+  /** Shown under the status once the video can be played. */
+  whenReady?: React.ReactNode;
 }) {
-  const videoId = uploadedVideoId(page.videoUrl?.trim());
+  const videoId = uploadedVideoId(url?.trim());
   const picker = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | null>(null);
   const [sending, setSending] = useState<{ name: string; size: number; received: number } | null>(null);
@@ -112,7 +120,7 @@ export function VideoUploadField({
         setSending({ name: file.name, size: file.size, received: at });
       }
       setVideo(last);
-      change((p) => void (p.videoUrl = last.url));
+      onChange(last.url);
     } catch (err) {
       if ((err as Error).name === 'AbortError') {
         setError(null);
@@ -129,7 +137,7 @@ export function VideoUploadField({
 
   function removeVideo() {
     if (video?.status === 'FAILED') void apiSend('DELETE', `/studio/videos/${video.id}`).catch(() => {});
-    change((p) => void (p.videoUrl = undefined));
+    onChange(undefined);
     setVideo(null);
     setError(null);
   }
@@ -166,21 +174,21 @@ export function VideoUploadField({
           </span>
           {!disabled && (
             <button type="button" className={smallBtn} onClick={removeVideo}>
-              Remove video
+              Remove {what}
             </button>
           )}
           {video.status === 'PROCESSING' && <progress className="h-2 w-full accent-primary" max={100} value={video.progress} aria-label={`Processing ${video.name}`} />}
         </div>
       ) : (
         !disabled &&
-        !page.videoUrl && (
+        !url?.trim() && (
           <>
             <input
               ref={picker}
               type="file"
               accept={VIDEO_ACCEPT}
               className="sr-only"
-              aria-label="Choose a video file to upload"
+              aria-label={what === 'video' ? 'Choose a video file to upload' : `Choose a ${what} to upload`}
               tabIndex={-1}
               onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -189,12 +197,13 @@ export function VideoUploadField({
               }}
             />
             <button type="button" className={smallBtn} onClick={() => picker.current?.click()}>
-              Upload a video file
+              {what === 'video' ? 'Upload a video file' : `Upload a ${what}`}
             </button>
             <p className={hint}>MP4, MOV, WebM, MKV or AVI, up to {MAX_GB} GB. Qademy converts it to 360p, 720p and 1080p for smooth playback on any connection.</p>
           </>
         )
       )}
+      {!sending && video?.status === 'READY' && whenReady}
       {error && (
         <p role="alert" className="mt-2 text-caption text-danger-600">
           {error}

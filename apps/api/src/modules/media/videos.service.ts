@@ -58,11 +58,13 @@ export function toUploadedVideo(row: VideoAsset): UploadedVideo {
 }
 
 /**
- * Problems with a draft's uploaded videos, for its submission (FR-INS-006): each page's uploaded video must belong to
+ * Problems with a draft's uploaded videos, for its submission (FR-INS-006): the promo video and each page's uploaded video must belong to
  * the author and be transcoded. Worded like the builder's other checks (draftProblems).
  */
-export async function uploadedVideoProblems(authorId: string, content: DraftContent): Promise<string[]> {
+export async function uploadedVideoProblems(authorId: string, content: DraftContent, promoVideoUrl?: string | null): Promise<string[]> {
   const uses: { at: string; id: string }[] = [];
+  const promo = uploadedVideoId(promoVideoUrl);
+  if (promo) uses.push({ id: promo, at: 'Promo video' });
   content.modules.forEach((m, mi) =>
     m.lessons.forEach((l, li) =>
       l.pages.forEach((p, pi) => {

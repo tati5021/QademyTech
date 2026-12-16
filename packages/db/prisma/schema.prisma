@@ -381,8 +381,10 @@ model Course {
   level            CourseLevel  @default(ALL_LEVELS)
   outcomes         String[]
   requirements     String[]
+  /// The uploaded course picture, /media/courses/<file> (FR-INS-005); a drawn one is shown without it.
   thumbnailUrl     String?
-  promoVideoId     String?
+  /// The promo video's address: YouTube, Vimeo, a hosted file or stream, or an uploaded video.
+  promoVideoUrl    String?
   priceMinor       Int          @default(0) // 0 = free
   currency         String       @default("INR")
   status           CourseStatus @default(DRAFT)
@@ -437,6 +439,10 @@ model CourseDraft {
   priceMinor   Int          @default(0)
   currency     String       @default("INR")
   codeLanguage CodeLanguage @default(PYTHON)
+  /// The language the course is taught in, as an ISO 639-1 code (FR-INS-005).
+  language     String       @default("en")
+  thumbnailUrl  String?
+  promoVideoUrl String?
   /// How many pages at the start anyone can open without enrolling.
   previewPages Int          @default(5)
   /// Subcategory the instructor suggests; the moderator confirms or changes it when approving.

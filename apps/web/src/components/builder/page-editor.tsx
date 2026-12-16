@@ -7,7 +7,7 @@ import {
   isVideoAddress,
   questionType,
   VIDEO_LIMITS,
-  VIDEO_URL,
+  VIDEO_ADDRESS_HELP, VIDEO_URL,
   videoFileKind,
   uploadedVideoId,
   renderLessonMarkdown,
@@ -411,9 +411,9 @@ export function PageEditor({
                 />
               )}
               {page.videoUrl && !isVideoAddress(page.videoUrl.trim()) && (
-                <p className="mt-1 text-caption text-danger-600">Use a YouTube or Vimeo link, or an https address ending in .m3u8, .mp4 or .webm.</p>
+                <p className="mt-1 text-caption text-danger-600">{VIDEO_ADDRESS_HELP}</p>
               )}
-              <VideoUploadField draftId={draftId} page={page} disabled={disabled} change={change} />
+              <VideoUploadField draftId={draftId} url={page.videoUrl} disabled={disabled} onChange={(u) => change((p) => void (p.videoUrl = u))} />
             </Field>
           )}
           {page.kind === 'text' && page.videoUrl && videoFileKind(page.videoUrl.trim()) && !VIDEO_URL.test(page.videoUrl) && (

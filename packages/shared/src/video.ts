@@ -57,6 +57,9 @@ export function videoFileKind(url: string): VideoKind | null {
 /** Whether a page's video address is usable: a YouTube or Vimeo link, or a video file or stream. */
 export const isVideoAddress = (url: string) => VIDEO_URL.test(url) || videoFileKind(url) !== null;
 
+/** What to do when it is not (said by the builder and the submit checks). */
+export const VIDEO_ADDRESS_HELP = 'Use a YouTube or Vimeo link, or an https address ending in .m3u8, .mp4 or .webm.';
+
 /** Whether a lesson page's HTML shows a video the player can follow: Qademy's own player, YouTube or Vimeo. */
 export const hasLessonVideo = (html: string | undefined | null) =>
   /<figure[^>]*\sclass="(?:[^"]*\s)?qv[\s"]|<iframe[^>]*\ssrc="https:\/\/(?:www\.youtube-nocookie\.com\/embed|player\.vimeo\.com\/video)\//.test(html ?? '');

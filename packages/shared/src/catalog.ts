@@ -37,6 +37,8 @@ export interface CourseSummary {
   category: { slug: string; name: string } | null;
   stats: CourseStats | null;
   updatedAt: string | null;
+  /** The uploaded course picture (FR-INS-005); null shows the drawn one. */
+  thumbnailUrl: string | null;
   /** The language the course is taught in, as an ISO 639-1 code such as "en". */
   language: string;
 }
@@ -60,6 +62,8 @@ export interface SectionOutline {
 
 /** Everything the course page shows. */
 export interface CourseDetail extends CourseSummary {
+  /** The promo video anyone can watch on the course page (FR-INS-005), or null. */
+  promoVideoUrl: string | null;
   description: string | null;
   outcomes: string[];
   requirements: string[];

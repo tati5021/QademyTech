@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { MyCourse } from '@qademy/shared';
-import { LanguageThumb } from '@/components/catalog/language-thumb';
+import { CourseImage } from '@/components/catalog/course-image';
 import { ProgressBar } from '@/components/learning/course-actions';
 import { formatMonth } from '@/lib/catalog';
 import { getMyCourses } from '@/lib/learning';
@@ -53,7 +53,7 @@ function EnrolledCourseCard({ course }: { course: MyCourse }) {
   return (
     <article className="flex h-full flex-col gap-3 rounded-lg border border-border p-3">
       <Link href={href} className="aspect-video overflow-hidden rounded-md" tabIndex={-1} aria-hidden="true">
-        <LanguageThumb subcategory={course.category?.slug} />
+        <CourseImage thumbnailUrl={course.thumbnailUrl} subcategory={course.category?.slug} />
       </Link>
       <div className="flex flex-1 flex-col gap-2">
         <h2 className="font-display text-card-title">

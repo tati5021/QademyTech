@@ -1,10 +1,12 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import sharp from 'sharp';
 import { loadCoursePackage, packageDir, prisma, type CourseDraft, type Prisma } from '@qademy/db';
 import {
   allPages,
   cleanResourceName,
+  COURSE_LANGUAGE_OPTIONS,
   extensionOf,
   isResourceType,
   newItemId,
@@ -15,6 +17,7 @@ import {
   parseDraftContent,
   slugify,
   SLUG,
+  THUMBNAIL,
   type CategoryOption,
   type DraftContent,
   type DraftDetail,
@@ -24,7 +27,7 @@ import {
   type SessionUser,
   type TaughtCourse,
 } from '@qademy/shared';
-import { saveResource } from '../media/media-store';
+import { mediaPath, saveMedia, saveResource } from '../media/media-store';
 import { uploadedVideoProblems } from '../media/videos.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { builtByBuilder, draftToPackage, inside, previewsDir, writePackage } from './course-folders';
@@ -84,6 +87,9 @@ export class DraftsService {
       requirements: row.requirements,
       priceMinor: row.priceMinor,
       codeLanguage: row.codeLanguage,
+      language: row.language,
+      thumbnailUrl: row.thumbnailUrl,
+      promoVideoUrl: row.promoVideoUrl ?? '',
       previewPages: row.previewPages,
       categoryId: row.categoryId,
       newCategoryName: row.newCategoryName,
@@ -169,6 +175,34 @@ export class DraftsService {
     return { id: newItemId(), name, file, size: upload.size };
   }
 
+  /**
+   * Store a course picture (FR-INS-005) and return its address. Its contents must be a JPEG, PNG or WebP image, large
+   * enough to stay sharp on the course page. It is turned upright, cropped to 16:9 around its middle and saved as WebP,
+   * which drops its metadata (camera, place). Earlier pictures stay: the published course or an undo may still use them.
+   */
+  async addThumbnail(user: SessionUser, id: string, image: Buffer): Promise<string> {
+    const row = await this.findOwn(user, id);
+    if (row.status === 'IN_REVIEW') throw new ConflictException({ code: 'IN_REVIEW', message: 'This course is being reviewed. Withdraw it from review to change it.' });
+    if (row.status === 'APPROVED') throw new ConflictException({ code: 'APPROVED', message: 'This version is published. Start a new edit of the course to change it.' });
+    const options = { limitInputPixels: 50_000_000 };
+    const meta = await sharp(image, options).metadata().catch(() => null);
+    if (!meta || !['jpeg', 'png', 'webp'].includes(meta.format ?? '')) throw new BadRequestException({ code: 'THUMBNAIL_NOT_IMAGE', message: 'Choose a JPEG, PNG or WebP picture.' });
+    const { width, height } = meta.autoOrient;
+    if (width < THUMBNAIL.minWidth || height < THUMBNAIL.minHeight) {
+      throw new BadRequestException({
+        code: 'THUMBNAIL_TOO_SMALL',
+        message: `The picture is ${width} × ${height} pixels. Choose one of at least ${THUMBNAIL.minWidth} × ${THUMBNAIL.minHeight}; ${THUMBNAIL.width} × ${THUMBNAIL.height} is best.`,
+      });
+    }
+    let webp: Buffer;
+    try {
+      webp = await sharp(image, options).rotate().resize(THUMBNAIL.width, THUMBNAIL.height, { fit: 'cover' }).webp({ quality: 82 }).toBuffer();
+    } catch {
+      throw new BadRequestException({ code: 'THUMBNAIL_NOT_IMAGE', message: 'This picture can’t be read. Choose another JPEG, PNG or WebP picture.' });
+    }
+    return saveMedia('courses', row.id, webp);
+  }
+
   /** Whether a course or another new course's draft already uses this web address. */
   private async slugTaken(slug: string, exceptDraft?: string): Promise<boolean> {
     const [course, draft] = await Promise.all([
@@ -195,6 +229,12 @@ export class DraftsService {
     }
     if (details.categoryId && !(await prisma.category.findFirst({ where: { id: details.categoryId, parentId: { not: null } }, select: { id: true } }))) {
       throw new BadRequestException({ code: 'BAD_CATEGORY', message: 'Choose a subcategory, such as Programming languages › Python.' });
+    }
+    if (details.language && details.language !== row.language && !(COURSE_LANGUAGE_OPTIONS as readonly string[]).includes(details.language)) {
+      throw new BadRequestException({ code: 'BAD_LANGUAGE', message: 'Choose the course language from the list.' });
+    }
+    if (details.thumbnailUrl && details.thumbnailUrl !== row.thumbnailUrl && !existsSync(mediaPath('courses', basename(details.thumbnailUrl)))) {
+      throw new BadRequestException({ code: 'BAD_THUMBNAIL', message: 'The thumbnail was not found. Upload it again.' });
     }
     // A proposed new subcategory only counts when no existing one is chosen; it goes under a real top-level category.
     const newName = details.categoryId ? null : details.newCategoryName?.trim().replace(/\s+/g, ' ') || null;
@@ -226,6 +266,10 @@ export class DraftsService {
         requirements: details.requirements,
         priceMinor: details.priceMinor,
         codeLanguage: details.codeLanguage,
+        // Left out of the save: unchanged.
+        language: details.language ?? undefined,
+        thumbnailUrl: details.thumbnailUrl,
+        promoVideoUrl: details.promoVideoUrl == null ? undefined : details.promoVideoUrl.trim() || null,
         previewPages: details.previewPages,
         categoryId: details.categoryId,
         newCategoryName: newName,
@@ -245,7 +289,7 @@ export class DraftsService {
     if (row.status !== 'DRAFT' && row.status !== 'REJECTED') throw new ConflictException({ code: 'NOT_A_DRAFT', message: 'Only a draft can be submitted for review.' });
     const detail = this.detail(row);
     // Uploaded videos must be transcoded first (FR-INS-003).
-    const problems = [...draftProblems(detail, detail.content), ...(await uploadedVideoProblems(row.authorId, detail.content))];
+    const problems = [...draftProblems(detail, detail.content), ...(await uploadedVideoProblems(row.authorId, detail.content, row.promoVideoUrl))];
     if (problems.length) throw new BadRequestException({ code: 'NOT_READY', message: 'The course is not ready for review yet.', problems });
     if (!row.courseId && (await this.slugTaken(row.slug, row.id))) {
       throw new ConflictException({ code: 'SLUG_TAKEN', message: `Another course already uses the address /courses/${row.slug}. Choose another one.` });
@@ -341,6 +385,9 @@ export class DraftsService {
         requirements: true,
         priceMinor: true,
         currency: true,
+        language: true,
+        thumbnailUrl: true,
+        promoVideoUrl: true,
         categoryId: true,
         contentPath: true,
       },
@@ -371,7 +418,7 @@ export class DraftsService {
   private async importPublished(
     authorId: string,
     slug: string,
-    course: Pick<Prisma.CourseGetPayload<object>, 'id' | 'title' | 'subtitle' | 'description' | 'level' | 'outcomes' | 'requirements' | 'priceMinor' | 'currency' | 'categoryId' | 'contentPath'>,
+    course: Pick<Prisma.CourseGetPayload<object>, 'id' | 'title' | 'subtitle' | 'description' | 'level' | 'outcomes' | 'requirements' | 'priceMinor' | 'currency' | 'language' | 'thumbnailUrl' | 'promoVideoUrl' | 'categoryId' | 'contentPath'>,
   ): Promise<DraftRow> {
     const dir = course.contentPath ? packageDir(course.contentPath) : null;
     if (!dir) throw new ConflictException({ code: 'PACKAGE_MISSING', message: 'The files of this course are not on the server, so it cannot be opened in the builder.' });
@@ -405,6 +452,9 @@ export class DraftsService {
         requirements: course.requirements,
         priceMinor: course.priceMinor,
         currency: course.currency,
+        language: course.language,
+        thumbnailUrl: course.thumbnailUrl,
+        promoVideoUrl: course.promoVideoUrl,
         codeLanguage: packageLanguage(pkg),
         previewPages: lectures > 0 && previewPages >= lectures ? PREVIEW_ALL : previewPages,
         categoryId: course.categoryId,
@@ -473,6 +523,9 @@ function pick(d: CourseDraft) {
     priceMinor: d.priceMinor,
     currency: d.currency,
     codeLanguage: d.codeLanguage,
+    language: d.language,
+    thumbnailUrl: d.thumbnailUrl,
+    promoVideoUrl: d.promoVideoUrl,
     previewPages: d.previewPages,
     categoryId: d.categoryId,
     newCategoryName: d.newCategoryName,

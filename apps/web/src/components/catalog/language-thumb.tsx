@@ -1,5 +1,5 @@
 /**
- * Stand-in course image for the programming-language courses until real thumbnails are uploaded:
+ * The drawn course image, for courses without an uploaded thumbnail (course-image.tsx):
  * an editor window with the language's mark and a short code-like pattern, in brand colors.
  * Each subcategory has its own color so a list of courses is easy to scan.
  */

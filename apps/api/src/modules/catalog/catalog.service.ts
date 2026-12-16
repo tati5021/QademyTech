@@ -34,6 +34,7 @@ const summarySelect = {
   ratingCount: true,
   enrollmentCount: true,
   language: true,
+  thumbnailUrl: true,
   stats: true,
   contentUpdatedAt: true,
   updatedAt: true,
@@ -73,6 +74,7 @@ function toSummary(row: SummaryRow): CourseSummary {
     stats,
     updatedAt: (row.contentUpdatedAt ?? row.updatedAt).toISOString(),
     language: row.language,
+    thumbnailUrl: row.thumbnailUrl,
   };
 }
 
@@ -277,6 +279,7 @@ export class CatalogService {
       select: {
         ...summarySelect,
         description: true,
+        promoVideoUrl: true,
         outcomes: true,
         requirements: true,
         categoryId: true,
@@ -335,6 +338,7 @@ export class CatalogService {
         category: category && { slug: category.slug, name: category.name },
       }),
       description: row.description,
+      promoVideoUrl: row.promoVideoUrl,
       outcomes: row.outcomes,
       requirements: row.requirements,
       instructorProfile: row.instructor,

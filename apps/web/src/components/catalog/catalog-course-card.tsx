@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { COURSE_LEVEL_LABEL, type CourseSummary } from '@qademy/shared';
 import { Rating } from '@/components/home/course-card';
 import { formatCoursePrice, formatHours, plural } from '@/lib/catalog';
-import { LanguageThumb, levelBars } from './language-thumb';
+import { CourseImage } from './course-image';
+import { levelBars } from './language-thumb';
 
 /** "New" until a course has ratings; we never show made-up ratings (FR-DSC-004). */
 export function RatingOrNew({ ratingAvg, ratingCount, inverse }: { ratingAvg: number; ratingCount: number; inverse?: boolean }) {
@@ -24,7 +25,7 @@ export function CatalogCourseCard({ course }: { course: CourseSummary }) {
       className="group flex h-full flex-col gap-2 rounded-lg border border-border bg-bg p-3 text-text transition-shadow hover:shadow-md"
     >
       <div className="aspect-video overflow-hidden rounded-md">
-        <LanguageThumb subcategory={course.category?.slug} level={levelBars[course.level]} />
+        <CourseImage thumbnailUrl={course.thumbnailUrl} subcategory={course.category?.slug} level={levelBars[course.level]} />
       </div>
       <h3 className="mt-1 font-display text-card-title group-hover:underline group-hover:underline-offset-3">{course.title}</h3>
       {course.subtitle && <p className="line-clamp-2 text-body-sm text-text-secondary">{course.subtitle}</p>}

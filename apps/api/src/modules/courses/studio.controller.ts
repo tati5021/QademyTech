@@ -1,6 +1,6 @@
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Post, Put, Req, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { RESOURCE_LIMITS } from '@qademy/shared';
+import { RESOURCE_LIMITS, THUMBNAIL } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
 import { requireSignedIn, requireTeacher } from '../auth/staff';
 import { PlayerService, sendResource, type PlayerFile } from '../learning/player.service';
@@ -75,6 +75,19 @@ export class StudioController {
     const user = await requireTeacher(this.sessions, req);
     if (!file) throw new BadRequestException({ code: 'NO_FILE', message: 'Choose a file to upload.' });
     return this.drafts.addResource(user, id, file);
+  }
+
+  /**
+   * POST /api/studio/drafts/:id/thumbnail (multipart, one field "image"): store a course picture (FR-INS-005) and
+   * return its address; the builder puts it in the course details and saves the draft.
+   */
+  @Post('drafts/:id/thumbnail')
+  @HttpCode(HttpStatus.OK)
+  @UseInterceptors(FileInterceptor('image', { limits: { fileSize: THUMBNAIL.bytes, files: 1, fields: 0 } }))
+  async uploadThumbnail(@Param('id') id: string, @UploadedFile() file: UploadedResource | undefined, @Req() req: HttpRequest) {
+    const user = await requireTeacher(this.sessions, req);
+    if (!file?.size) throw new BadRequestException({ code: 'NO_FILE', message: 'Choose a picture to upload.' });
+    return { url: await this.drafts.addThumbnail(user, id, file.buffer) };
   }
 
   /** POST /api/studio/drafts/:id/submit: send the course for review (400 with `problems` when it isn't ready). */

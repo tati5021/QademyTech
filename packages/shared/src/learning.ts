@@ -39,6 +39,7 @@ export interface MyCourse {
   /** False when the course was taken out of the catalog: the learner keeps it, but it has no catalog page. */
   published: boolean;
   subtitle: string | null;
+  thumbnailUrl: string | null;
   category: { slug: string; name: string } | null;
   progressPct: number;
   pagesTotal: number;

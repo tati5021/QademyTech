@@ -1,0 +1,130 @@
+'use client';
+
+import { useRef, useState } from 'react';
+import { formatBytes, isVideoAddress, THUMBNAIL, uploadedVideoId, VIDEO_ADDRESS_HELP, VIDEO_LIMITS } from '@qademy/shared';
+import { apiSend } from '@/lib/api';
+import { CourseImage } from '../catalog/course-image';
+import { VideoView } from '../video/video-view';
+import { TextField } from './clearable';
+import { Field, hint, input, label, smallBtn } from './ui';
+import { VideoUploadField } from './video-upload-field';
+
+const MAX_MB = THUMBNAIL.bytes / 1024 ** 2;
+
+/** The course picture (FR-INS-005): uploaded as soon as it is chosen, then saved with the details. Optional. */
+export function ThumbnailField({ draftId, value, subcategory, disabled, onChange }: {
+  draftId: string;
+  value: string | null;
+  /** The chosen subcategory's slug, for the drawn picture shown without a thumbnail. */
+  subcategory?: string;
+  disabled: boolean;
+  onChange: (url: string | null) => void;
+}) {
+  const picker = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function upload(file: File) {
+    setError(null);
+    if (file.size > THUMBNAIL.bytes) return setError(`${file.name} is ${formatBytes(file.size)}; a thumbnail can be at most ${MAX_MB} MB.`);
+    setBusy(true);
+    try {
+      const body = new FormData();
+      body.append('image', file);
+      onChange((await apiSend<{ url: string }>('POST', `/studio/drafts/${encodeURIComponent(draftId)}/thumbnail`, body)).url);
+    } catch (err) {
+      setError(`${file.name}: ${(err as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div role="group" aria-labelledby="d-thumb">
+      <p id="d-thumb" className={label}>Thumbnail</p>
+      <div className="mt-1.5 flex flex-wrap items-start gap-4">
+        <div className="aspect-video w-60 shrink-0 overflow-hidden rounded-md border border-border" data-testid="thumbnail-preview">
+          <CourseImage thumbnailUrl={value} subcategory={subcategory} />
+        </div>
+        <div className="min-w-56 flex-1">
+          {!disabled && (
+            <div className="flex flex-wrap gap-2">
+              <input
+                ref={picker}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                aria-label="Choose a thumbnail to upload"
+                tabIndex={-1}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) void upload(file);
+                }}
+              />
+              <button type="button" className={smallBtn} disabled={busy} onClick={() => picker.current?.click()}>
+                {busy ? 'Uploading…' : value ? 'Change thumbnail' : 'Upload a thumbnail'}
+              </button>
+              {value && !busy && (
+                <button type="button" className={smallBtn} onClick={() => onChange(null)}>
+                  Remove thumbnail
+                </button>
+              )}
+            </div>
+          )}
+          <p className={hint}>
+            Optional: the picture on the course card and the course page. A JPEG, PNG or WebP of {THUMBNAIL.width} × {THUMBNAIL.height} pixels is best (at
+            least {THUMBNAIL.minWidth} × {THUMBNAIL.minHeight}, up to {MAX_MB} MB); other shapes are cropped to 16:9.
+            {!value && ' Without one, the course gets the drawn picture shown here.'}
+          </p>
+          {error && (
+            <p role="alert" className="mt-2 text-caption text-danger-600">
+              {error}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The promo video (FR-INS-005): an upload or an address, as for a page's video. Optional. */
+export function PromoVideoField({ draftId, value, title, disabled, onChange }: {
+  draftId: string;
+  value: string;
+  title: string;
+  disabled: boolean;
+  onChange: (url: string) => void;
+}) {
+  const url = value.trim();
+  const uploaded = !!uploadedVideoId(url);
+  const valid = isVideoAddress(url);
+  const player = valid && (
+    <div className="mt-2 max-w-md overflow-hidden rounded-md">
+      <VideoView url={url} title={`Promo video: ${title}`} />
+    </div>
+  );
+  return (
+    <Field
+      id="d-promo"
+      title="Promo video"
+      help="Optional: a short video that anyone can watch on the course page before enrolling. Upload a file, or give a YouTube or Vimeo address, or the https address of an .m3u8, .mp4 or .webm video you host."
+    >
+      {!uploaded && (
+        <TextField
+          id="d-promo"
+          className={input}
+          value={value}
+          maxLength={VIDEO_LIMITS.url}
+          disabled={disabled}
+          placeholder="https://www.youtube.com/watch?v=… or https://…/promo.mp4"
+          aria-invalid={!!url && !valid}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+      {url && !valid && <p className="mt-1 text-caption text-danger-600">{VIDEO_ADDRESS_HELP}</p>}
+      <VideoUploadField draftId={draftId} url={value} what="promo video" disabled={disabled} onChange={(u) => onChange(u ?? '')} whenReady={player} />
+      {!uploaded && player}
+    </Field>
+  );
+}

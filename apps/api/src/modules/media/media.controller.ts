@@ -7,7 +7,7 @@ interface FileResponse {
   sendFile(path: string): void;
 }
 
-/** Serves uploaded files (profile photos). Names are random and never reused, so they are cached for a year. */
+/** Serves uploaded files (profile photos and course thumbnails). Names are random and never reused, so they are cached for a year. */
 @Controller('media')
 export class MediaController {
   @Get(':kind/:file')
