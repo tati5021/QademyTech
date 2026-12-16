@@ -152,7 +152,8 @@ model User {
   interests       String[]
   roles           UserRole[] @default([LEARNER])
   adminRole       AdminRole?
-  twoFactorSecret String?
+  /// FR-ACC-006: when two-step sign-in (an emailed code after the password) was turned on; null when it is off.
+  twoStepEnabledAt DateTime?
   locale          String     @default("en")
   /// FR-ACC-007: the IANA time zone dates and times are shown in, on the site and in emails.
   timeZone        String     @default("Asia/Kolkata")
@@ -176,6 +177,8 @@ model User {
   passwordHistory     PasswordHistory[]
   instructorProfile   InstructorProfile?
   verification        InstructorVerification?
+  twoStepChallenges   TwoStepChallenge[]
+  backupCodes         TwoStepBackupCode[]
   coursesTaught       Course[]             @relation("CourseInstructor")
   courseDrafts        CourseDraft[]        @relation("DraftAuthor")
   draftsReviewed      CourseDraft[]        @relation("DraftReviewer")
@@ -212,6 +215,50 @@ model Session {
   expiresAt        DateTime
   createdAt        DateTime @default(now())
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// What a two-step code is for (FR-ACC-006).
+enum TwoStepPurpose {
+  /// The second step of signing in.
+  SIGN_IN
+  /// Confirming the email works before two-step sign-in is turned on.
+  TURN_ON
+  TURN_OFF
+  NEW_BACKUP_CODES
+}
+
+/// A 6-digit code emailed for two-step sign-in (FR-ACC-006), stored as an HMAC. Only the newest of a kind works; it
+/// expires after 10 minutes or 5 wrong tries, and is used once. A sign-in code is tied to the signed cookie that the
+/// password (or Google, LinkedIn or GitHub) step sets, through tokenHash.
+model TwoStepChallenge {
+  id         String         @id @default(cuid())
+  userId     String
+  purpose    TwoStepPurpose
+  codeHash   String
+  /// SHA-256 of the random token in the sign-in cookie (sign-in codes only).
+  tokenHash  String?        @unique
+  attempts   Int            @default(0)
+  sends      Int            @default(1)
+  sentAt     DateTime       @default(now())
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime       @default(now())
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose, createdAt])
+}
+
+/// A one-time backup code for two-step sign-in (FR-ACC-006), for when the email can't be reached: 10 are made when
+/// two-step sign-in is turned on, shown once and stored only as a SHA-256.
+model TwoStepBackupCode {
+  id        String    @id @default(cuid())
+  userId    String
+  codeHash  String    @unique
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 /// Sign-up email check: a 6-digit code (stored as an HMAC) and, once the right code is entered,

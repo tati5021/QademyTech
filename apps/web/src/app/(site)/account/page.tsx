@@ -4,9 +4,11 @@ import { DeleteAccountForm } from '@/components/account/delete-account-form';
 import { NotificationSettings } from '@/components/account/notification-settings';
 import { CourseLanguagesSetting, TimeZoneSetting } from '@/components/account/preferences-form';
 import { ProfileForm } from '@/components/account/profile-form';
+import { TwoStepSettings } from '@/components/account/two-step-settings';
 import { getAccountSummary, getNotificationSettings } from '@/lib/account';
 import { getCourseLanguageChoices, getTimeZoneChoices } from '@/lib/preferences';
 import { getSessionUser } from '@/lib/session';
+import { getTwoStepStatus } from '@/lib/two-step';
 
 export const metadata = { title: 'Account' };
 
@@ -21,10 +23,11 @@ export default async function AccountPage() {
   const user = await getSessionUser();
   if (!user) redirect('/login?next=/account');
   const tz = user.timeZone;
-  const [account, notifications, languages] = await Promise.all([
+  const [account, notifications, languages, twoStep] = await Promise.all([
     getAccountSummary(),
     getNotificationSettings(),
     getCourseLanguageChoices(user.courseLanguages),
+    getTwoStepStatus(),
   ]);
   if (!account) redirect('/login?next=/account');
   const signIn = [account.hasPassword ? 'Email and password' : null, ...account.providers.map((p) => OAUTH_PROVIDER_NAMES[p])].filter(Boolean).join(', ');
@@ -42,7 +45,7 @@ export default async function AccountPage() {
         <ProfileForm profile={account.profile} email={account.email} suggestions={account.interestSuggestions} />
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div id="signing-in" className="flex scroll-mt-4 flex-col gap-3">
         <h2 className="font-display text-h3">Signing in</h2>
         <dl className="grid max-w-xl grid-cols-[10rem_1fr] gap-x-4 gap-y-2 text-body">
           <dt className="text-text-secondary">Email</dt>
@@ -52,6 +55,7 @@ export default async function AccountPage() {
           <dt className="text-text-secondary">Member since</dt>
           <dd>{longDate(account.createdAt, tz)}</dd>
         </dl>
+        {twoStep && <TwoStepSettings initial={twoStep} required={twoStep.required} />}
       </div>
 
       <div id="preferences" className="flex scroll-mt-4 flex-col gap-6">

@@ -46,7 +46,9 @@ async function main() {
   ] as const) {
     const passwordHash = await hashPassword(who.password);
     const profile = 'bio' in who ? { headline: who.headline, bio: who.bio } : {};
-    const data = { name: who.name, ...profile, passwordHash, emailVerifiedAt: new Date(), roles: [...roles], adminRole };
+    // Staff must use two-step sign-in (FR-ACC-006): theirs is on, so their sign-in codes arrive in Mailpit.
+    const twoStep = adminRole ? { twoStepEnabledAt: new Date() } : { twoStepEnabledAt: null };
+    const data = { name: who.name, ...profile, passwordHash, emailVerifiedAt: new Date(), roles: [...roles], adminRole, ...twoStep };
     await prisma.user.upsert({ where: { email: who.email }, update: data, create: { email: who.email, ...data } });
     console.log(`Seeded ${who.email} (${roles.join(', ')}${adminRole ? `, ${adminRole}` : ''}).`);
   }

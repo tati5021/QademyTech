@@ -120,6 +120,13 @@ export class AdminController {
     return this.admin.suspend(await requireUserAdmin(this.sessions, req), id, body.reason);
   }
 
+  /** POST /api/admin/users/:id/two-step-off { reason }: FR-ACC-006, for someone who lost their email and backup codes. */
+  @Post('users/:id/two-step-off')
+  @HttpCode(HttpStatus.OK)
+  async turnOffTwoStep(@Param('id') id: string, @Body() body: ReasonDto, @Req() req: HttpRequest) {
+    return this.admin.turnOffTwoStep(await requireUserAdmin(this.sessions, req), id, body.reason);
+  }
+
   /** POST /api/admin/users/:id/reactivate */
   @Post('users/:id/reactivate')
   @HttpCode(HttpStatus.OK)

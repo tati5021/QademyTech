@@ -85,6 +85,8 @@ export interface AdminUserDetail extends AdminUserRow {
   /** "Password", "Google", ... */
   signIns: string[];
   lastSignInAt: string | null;
+  /** FR-ACC-006: two-step sign-in is on. */
+  twoStepOn: boolean;
   activeSessions: number;
   certificates: number;
   /** Paid orders, and what they came to (minor units, per currency). */
@@ -114,6 +116,8 @@ export interface AdminUserDetail extends AdminUserRow {
     edit: boolean;
     /** Give or take away an admin role: super admins only. */
     editRoles: boolean;
+    /** FR-ACC-006: support turns it off for someone locked out (staff accounts: super admins only). */
+    turnOffTwoStep: boolean;
     why: string | null;
     deleteBlocked: string | null;
   };
@@ -206,6 +210,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'account.delete': 'Account deleted by its owner',
   'instructor.apply': 'Became an instructor',
   'instructor.payout': 'Payout details changed',
+  'user.two-step-off': 'Two-step sign-in turned off by support',
 };
 export const auditActionLabel = (action: string) => AUDIT_ACTION_LABELS[action] ?? action;
 

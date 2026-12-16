@@ -20,3 +20,4 @@ export * from './notifications';
 export * from './reviews';
 export * from './verification';
 export * from './preferences';
+export * from './two-step';

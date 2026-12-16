@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { prisma, type AdminRole, type UserRole } from '@qademy/db';
-import { canManageUsers, canReview, canVerifyInstructors, canViewAudit, canTeach, DEFAULT_TIME_ZONE, initialsOf, isTimeZone, SESSION_COOKIE, type SessionUser } from '@qademy/shared';
+import { canManageUsers, canReview, canVerifyInstructors, canViewAudit, canTeach, DEFAULT_TIME_ZONE, initialsOf, isTimeZone, SESSION_COOKIE, twoStepRequired, type SessionUser } from '@qademy/shared';
 
 const SESSION_DAYS = 30;
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -45,7 +45,7 @@ export function readCookie(req: HttpRequest, name: string): string | undefined {
 }
 
 /** The fields of a User that make up a SessionUser (select these wherever a SessionUser is built). */
-export const SESSION_USER_FIELDS = { id: true, name: true, email: true, avatarUrl: true, roles: true, adminRole: true, timeZone: true, courseLanguages: true } as const;
+export const SESSION_USER_FIELDS = { id: true, name: true, email: true, avatarUrl: true, roles: true, adminRole: true, timeZone: true, courseLanguages: true, twoStepEnabledAt: true } as const;
 
 export const toSessionUser = (u: {
   id: string;
@@ -56,6 +56,7 @@ export const toSessionUser = (u: {
   adminRole: AdminRole | null;
   timeZone: string;
   courseLanguages: string[];
+  twoStepEnabledAt: Date | null;
 }): SessionUser => ({
   id: u.id,
   name: u.name,
@@ -69,6 +70,8 @@ export const toSessionUser = (u: {
   canVerifyInstructors: canVerifyInstructors(u.roles, u.adminRole),
   timeZone: isTimeZone(u.timeZone) ? u.timeZone : DEFAULT_TIME_ZONE,
   courseLanguages: u.courseLanguages,
+  twoStep: !!u.twoStepEnabledAt,
+  mustTurnOnTwoStep: !u.twoStepEnabledAt && twoStepRequired(u.roles, u.adminRole),
 });
 
 /**
@@ -106,6 +109,11 @@ export class SessionService {
       return null;
     }
     return toSessionUser(session.user);
+  }
+
+  /** The SessionUser for an account (after a sign-in finishes). */
+  async userOf(userId: string): Promise<SessionUser> {
+    return toSessionUser(await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: SESSION_USER_FIELDS }));
   }
 
   async end(req: HttpRequest, res: HttpResponse): Promise<void> {

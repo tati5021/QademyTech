@@ -5,7 +5,7 @@ import { ADMIN_USER_LIMITS, reasonProblem, type AdminUserDetail } from '@qademy/
 import { dangerBtn, hint, input, primaryBtn, secondaryBtn } from '@/components/builder/ui';
 import { messageOf, studioRequest } from '@/lib/studio-client';
 
-type Mode = null | 'suspend' | 'delete';
+type Mode = null | 'suspend' | 'delete' | 'two-step';
 
 /**
  * Suspend, reactivate or delete one account (FR-ADM-001). Suspending and deleting ask for a reason (the person is
@@ -50,6 +50,7 @@ export function UserActions({ user, onChange }: { user: AdminUserDetail; onChang
     setTried(true);
     if (problem) return;
     if (mode === 'suspend') void run('POST', '/suspend', { reason: reason.trim() }, `${user.name}’s account is suspended, and they have been emailed.`);
+    if (mode === 'two-step') void run('POST', '/two-step-off', { reason: reason.trim() }, `Two-step sign-in is off for ${user.name}, and they have been emailed.`);
     if (mode === 'delete') {
       if (confirm !== 'DELETE') return setError('Type DELETE in capitals to confirm.');
       void run('DELETE', '', { reason: reason.trim() }, 'The account is deleted, and an email went to its old address.');
@@ -82,6 +83,11 @@ export function UserActions({ user, onChange }: { user: AdminUserDetail; onChang
                 {busy ? 'Reactivating…' : 'Reactivate account'}
               </button>
             )}
+            {user.can.turnOffTwoStep && (
+              <button type="button" className={secondaryBtn} disabled={busy} onClick={() => open('two-step')}>
+                Turn off two-step sign-in
+              </button>
+            )}
             <button
               type="button"
               className={dangerBtn}
@@ -101,7 +107,9 @@ export function UserActions({ user, onChange }: { user: AdminUserDetail; onChang
           <p className="text-body-sm">
             {mode === 'suspend'
               ? `${user.name} will be signed out everywhere and can’t log in until the account is reactivated. Their courses, progress and purchases are kept.`
-              : `This removes ${user.name}’s profile, sign-ins, course progress, certificates, notes, reviews and unpublished drafts for good. Their orders are kept without their name, for tax. This can’t be undone.`}
+              : mode === 'two-step'
+                ? `Only for someone who can reach neither their email nor a backup code, once you have checked it’s really them. ${user.name} will log in with their password alone, and their backup codes stop working.`
+                : `This removes ${user.name}’s profile, sign-ins, course progress, certificates, notes, reviews and unpublished drafts for good. Their orders are kept without their name, for tax. This can’t be undone.`}
           </p>
           <label>
             <span className="block text-label text-text">Reason (sent to {user.name} by email)</span>
@@ -126,7 +134,7 @@ export function UserActions({ user, onChange }: { user: AdminUserDetail; onChang
           )}
           <div className="flex flex-wrap gap-3">
             <button type="submit" className={mode === 'delete' ? dangerBtn : primaryBtn} disabled={busy}>
-              {busy ? 'Working…' : mode === 'suspend' ? 'Suspend account' : 'Delete account for good'}
+              {busy ? 'Working…' : mode === 'suspend' ? 'Suspend account' : mode === 'two-step' ? 'Turn off two-step sign-in' : 'Delete account for good'}
             </button>
             <button type="button" className={secondaryBtn} disabled={busy} onClick={() => open(null)}>
               Cancel

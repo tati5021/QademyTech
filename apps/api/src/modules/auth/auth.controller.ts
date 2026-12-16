@@ -1,10 +1,11 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
-import { LoginDto, SignupCodeDto, SignupDto, VerifySignupCodeDto } from './auth.dto';
+import { LoginDto, SignupCodeDto, SignupDto, TwoStepCodeDto, VerifySignupCodeDto } from './auth.dto';
 import { AuthService } from './auth.service';
 import { CheckResetTokenDto, ForgotPasswordDto, ResetPasswordDto } from './password-reset.dto';
 import { PasswordResetService } from './password-reset.service';
 import { SessionService, toSessionUser, type HttpRequest, type HttpResponse } from './session.service';
 import { SignupService } from './signup.service';
+import { TwoStepService } from './two-step.service';
 
 @Controller('auth')
 export class AuthController {
@@ -13,6 +14,7 @@ export class AuthController {
     private readonly passwordReset: PasswordResetService,
     private readonly signup: SignupService,
     private readonly sessions: SessionService,
+    private readonly twoStep: TwoStepService,
   ) {}
 
   @Get('status')
@@ -32,8 +34,33 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async login(@Body() body: LoginDto, @Req() req: HttpRequest, @Res({ passthrough: true }) res: HttpResponse) {
     const user = await this.authService.login(body.email, body.password);
+    // FR-ACC-006: with two-step sign-in on, the password alone doesn't sign in; a code is emailed instead.
+    if (user.twoStepEnabledAt) return this.twoStep.startSignIn(user.id, null, res);
     await this.sessions.start(user.id, req, res);
     return { user: toSessionUser(user) };
+  }
+
+  // ------------------------------------------------------------ two-step sign-in (FR-ACC-006)
+
+  /** The sign-in waiting for its emailed code (from the cookie the password step set): the masked email. */
+  @Get('two-step')
+  pendingTwoStep(@Req() req: HttpRequest) {
+    return this.twoStep.pendingSignIn(req);
+  }
+
+  /** { code } or { backupCode }: finishes the sign-in and starts the session. */
+  @Post('two-step')
+  @HttpCode(HttpStatus.OK)
+  async finishTwoStep(@Body() body: TwoStepCodeDto, @Req() req: HttpRequest, @Res({ passthrough: true }) res: HttpResponse) {
+    const { userId, next } = await this.twoStep.finishSignIn(req, res, body);
+    await this.sessions.start(userId, req, res);
+    return { user: await this.sessions.userOf(userId), next };
+  }
+
+  @Post('two-step/resend')
+  @HttpCode(HttpStatus.OK)
+  resendTwoStep(@Req() req: HttpRequest) {
+    return this.twoStep.resendSignIn(req);
   }
 
   @Post('logout')

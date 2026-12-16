@@ -100,7 +100,8 @@ export class DraftsService {
     const row = await prisma.courseDraft.findUnique({ where: { id }, include: draftInclude });
     if (!row) throw notFound();
     const mine = row.authorId === user.id;
-    if (!mine && !(user.canReview && row.status !== 'DRAFT')) throw notFound();
+    // Staff without two-step sign-in (FR-ACC-006) don't see others' drafts until they turn it on.
+    if (!mine && !(user.canReview && !user.mustTurnOnTwoStep && row.status !== 'DRAFT')) throw notFound();
     return row;
   }
 

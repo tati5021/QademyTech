@@ -141,7 +141,7 @@ export class UsersService {
   /** Everything Qademy keeps about the person (FR-ACC-008). */
   async export(me: SessionUser) {
     const id = me.id;
-    const [user, sessions, enrollments, progress, attempts, orders, notes, wishlist, notifications, reviews, questions, answers, drafts, taught, profile, verification] =
+    const [user, sessions, enrollments, progress, attempts, orders, notes, wishlist, notifications, reviews, questions, answers, drafts, taught, profile, verification, backupCodes] =
       await Promise.all([
         this.load(id),
         prisma.session.findMany({ where: { userId: id }, orderBy: { createdAt: 'desc' }, select: { createdAt: true, expiresAt: true, userAgent: true, ipAddress: true } }),
@@ -186,11 +186,12 @@ export class UsersService {
         prisma.course.findMany({ where: { instructorId: id }, select: { title: true, slug: true, status: true, publishedAt: true } }),
         prisma.instructorProfile.findUnique({ where: { userId: id }, select: { termsVersion: true, termsAcceptedAt: true, payoutMethod: true, payoutLabel: true, payoutHolder: true, payoutUpdatedAt: true } }),
         prisma.instructorVerification.findUnique({ where: { userId: id }, select: { status: true, legalName: true, panMasked: true, gstin: true, panCheck: true, submittedAt: true, decidedAt: true, decisionNote: true } }),
+        prisma.twoStepBackupCode.count({ where: { userId: id, usedAt: null } }),
       ]);
     const courseOf = (l: { section: { course: { slug: string } } }) => l.section.course.slug;
     return {
       about:
-        'All the personal data Qademy keeps about you, as of exportedAt. Passwords are stored only as one-way hashes and are not included; neither are sign-in tokens.',
+        'All the personal data Qademy keeps about you, as of exportedAt. Passwords are stored only as one-way hashes and are not included; neither are sign-in tokens, sign-in codes or backup codes.',
       exportedAt: new Date().toISOString(),
       account: {
         id: user.id,
@@ -210,7 +211,12 @@ export class UsersService {
         emailVerifiedAt: iso(user.emailVerifiedAt),
         termsAcceptedAt: iso(user.termsAcceptedAt),
         createdAt: iso(user.createdAt),
-        signIn: { password: !!user.passwordHash, providers: user.accounts.map((a) => a.provider.toLowerCase()) },
+        signIn: {
+          password: !!user.passwordHash,
+          providers: user.accounts.map((a) => a.provider.toLowerCase()),
+          // FR-ACC-006: whether two-step sign-in is on, never the codes.
+          twoStep: { enabledAt: iso(user.twoStepEnabledAt), backupCodesLeft: user.twoStepEnabledAt ? backupCodes : 0 },
+        },
       },
       sessions: sessions.map((s) => ({ startedAt: iso(s.createdAt), expiresAt: iso(s.expiresAt), browser: s.userAgent, ipAddress: s.ipAddress })),
       learning: {

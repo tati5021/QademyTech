@@ -24,6 +24,7 @@ import {
 } from '@qademy/shared';
 import { NotificationsService } from '../notifications/notifications.service';
 import { eraseAccount } from '../users/erase-account';
+import { TwoStepService } from '../auth/two-step.service';
 
 const appUrl = () => (process.env.APP_URL ?? process.env.CORS_ORIGIN ?? 'http://localhost:3000').replace(/\/$/, '');
 const iso = (d: Date | null | undefined) => d?.toISOString() ?? null;
@@ -39,6 +40,7 @@ const EVENT_LABEL: Record<string, string> = {
   'account.delete': 'Deleted by its owner',
   'instructor.apply': 'Became an instructor',
   'instructor.payout': 'Changed payout details',
+  'user.two-step-off': 'Two-step sign-in turned off by support',
 };
 
 /** "Learner", "Instructor", "Super admin"...: the roles as people say them. */
@@ -91,7 +93,10 @@ const toRow = (u: RowUser): AdminUserRow => ({
 export class AdminService {
   private readonly logger = new Logger(AdminService.name);
 
-  constructor(private readonly notifications: NotificationsService) {}
+  constructor(
+    private readonly notifications: NotificationsService,
+    private readonly twoStep: TwoStepService,
+  ) {}
 
   /** Search by name, email or exact account id; newest first, a page at a time. */
   async users(query: { q?: string; status?: AdminUserFilter; role?: AdminUserRoleFilter; page?: number }): Promise<AdminUserList> {
@@ -140,6 +145,7 @@ export class AdminService {
         ...ROW_FIELDS,
         emailVerifiedAt: true,
         passwordHash: true,
+        twoStepEnabledAt: true,
         country: true,
         accounts: { select: { provider: true } },
         coursesTaught: { orderBy: { title: 'asc' }, select: { slug: true, title: true, status: true } },
@@ -178,6 +184,7 @@ export class AdminService {
       country: u.country,
       signIns: [...(u.passwordHash ? ['Password'] : []), ...u.accounts.map((a) => PROVIDER_LABEL[a.provider] ?? a.provider)],
       lastSignInAt: iso(lastSession?.createdAt),
+      twoStepOn: !!u.twoStepEnabledAt,
       activeSessions: sessions,
       certificates,
       paidOrders: paid.reduce((n, p) => n + p._count, 0),
@@ -201,6 +208,7 @@ export class AdminService {
         delete: !why && status !== 'deleted' && !deleteBlocked,
         edit: !why && status !== 'deleted',
         editRoles: !why && status !== 'deleted' && actor.superAdmin,
+        turnOffTwoStep: !why && status !== 'deleted' && !!u.twoStepEnabledAt,
         why,
         deleteBlocked: status === 'deleted' ? null : deleteBlocked,
       },
@@ -222,6 +230,24 @@ export class AdminService {
   /** Delete: the same erasure as deleting your own account, plus their unpublished drafts; then email the old address. */
   async remove(me: SessionUser, id: string, reason: string): Promise<AdminUserDetail> {
     await this.doRemove(me, await this.target(me, id), reason);
+    return this.user(me, id);
+  }
+
+  /**
+   * FR-ACC-006: turn off two-step sign-in for someone who can reach neither their email nor a backup code, once
+   * support has checked who they are. The reason goes into the audit log, and the person is emailed. Support admins
+   * may do it for learners and instructors; only a super admin for staff (who then must turn it on again).
+   */
+  async turnOffTwoStep(me: SessionUser, id: string, reason: string): Promise<AdminUserDetail> {
+    const u = await this.target(me, id);
+    const on = await prisma.user.findUniqueOrThrow({ where: { id }, select: { twoStepEnabledAt: true } });
+    if (!on.twoStepEnabledAt) throw new ConflictException({ code: AdminUserErrorCode.STATE, message: `Two-step sign-in is already off for ${u.name}.` });
+    const text = reason.trim();
+    await prisma.auditLog.create({
+      data: { actorId: me.id, action: 'user.two-step-off', targetType: 'user', targetId: u.id, before: { twoStepEnabledAt: on.twoStepEnabledAt.toISOString() }, after: { twoStepEnabledAt: null, reason: text } },
+    });
+    await this.twoStep.turnOffBySupport(u, text);
+    this.logger.log(`Two-step sign-in turned off for ${u.id} by ${me.id}`);
     return this.user(me, id);
   }
 

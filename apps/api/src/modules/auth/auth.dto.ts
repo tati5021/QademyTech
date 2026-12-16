@@ -1,4 +1,4 @@
-import { Equals, IsBoolean, IsEmail, IsString, Length, Matches, MaxLength } from 'class-validator';
+import { Equals, IsBoolean, IsEmail, IsOptional, IsString, Length, Matches, MaxLength } from 'class-validator';
 
 export class LoginDto {
   @IsEmail()
@@ -70,4 +70,17 @@ export class SocialSignupDto {
 
   @Equals(true, { message: 'Agree to the Terms of Use to create your account.' })
   termsAccepted!: boolean;
+}
+
+/** Two-step sign-in (FR-ACC-006): the emailed code, or a backup code. Shape only; TwoStepService reads them. */
+export class TwoStepCodeDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  code?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  backupCode?: string;
 }

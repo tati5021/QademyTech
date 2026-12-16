@@ -5,6 +5,7 @@ import { SocialSignupDto } from './auth.dto';
 import { authorizeUrl, availableProviders, exchangeCode, pkceChallenge, providerMode } from './oauth-providers';
 import { OAuthService, type PendingSignup } from './oauth.service';
 import { cookieOptions, readCookie, SessionService, toSessionUser, type HttpRequest, type HttpResponse } from './session.service';
+import { TwoStepService } from './two-step.service';
 import { readToken, signToken } from './signed-token';
 
 const STATE_COOKIE = 'qademy_oauth';
@@ -42,6 +43,7 @@ export class OAuthController {
   constructor(
     private readonly oauth: OAuthService,
     private readonly sessions: SessionService,
+    private readonly twoStep: TwoStepService,
   ) {}
 
   /** The providers offered on the log-in and sign-up pages. */
@@ -92,6 +94,11 @@ export class OAuthController {
     if ('error' in outcome) return res.redirect(302, this.errorUrl(origin, outcome.error, saved.next));
     if ('userId' in outcome) {
       res.clearCookie(SIGNUP_COOKIE, cookieOptions());
+      // FR-ACC-006: with two-step sign-in on, the provider alone doesn't sign in; a code is emailed instead.
+      if (await this.twoStep.needed(outcome.userId)) {
+        await this.twoStep.startSignIn(outcome.userId, saved.next ?? null, res);
+        return res.redirect(302, `${appUrl()}/login/two-step${saved.next ? `?next=${encodeURIComponent(saved.next)}` : ''}`);
+      }
       await this.sessions.start(outcome.userId, req, res);
       return res.redirect(302, `${appUrl()}${saved.next ?? '/my-learning'}`);
     }

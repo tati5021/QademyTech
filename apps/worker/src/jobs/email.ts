@@ -509,6 +509,67 @@ Qademy`,
       ),
     };
   },
+  /** FR-ACC-006: a code for two-step sign-in, or for changing it. */
+  'two-step-code': (d) => {
+    const code = String(d.code);
+    const minutes = Number(d.expiresInMinutes ?? 10);
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const what = String(d.purposeText ?? 'finish signing in');
+    const signIn = d.purpose === 'SIGN_IN';
+    const ignore = signIn
+      ? "If this wasn't you, someone knows your password: change it now. Without this code they can't get in."
+      : "If this wasn't you, change your password now. Nothing changes without this code.";
+    return {
+      subject: `${code} is your Qademy ${signIn ? 'sign-in' : 'security'} code`,
+      text: `Hi ${name},\n\nEnter this code to ${what}. It expires in ${minutes} minutes:\n\n${code}\n\nNever give this code to anyone, including Qademy staff.\n\n${ignore}\n\nQademy`,
+      html: layout(
+        signIn ? 'Your sign-in code' : 'Your security code',
+        [
+          `Hi ${escape(name)},`,
+          `Enter this code to ${escape(what)}.`,
+          `<span style="display:inline-block;font-size:32px;line-height:40px;font-weight:800;letter-spacing:8px;background:#e6f2f1;color:#0d6b63;padding:12px 20px;border-radius:8px">${escape(code)}</span>`,
+          `The code expires in ${minutes} minutes. Never give it to anyone, including Qademy staff.`,
+        ],
+        undefined,
+        ignore,
+      ),
+    };
+  },
+  /** FR-ACC-006: two-step sign-in was turned on or off, new backup codes were made, or a backup code was used. */
+  'two-step-changed': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const url = String(d.accountUrl);
+    const left = Number(d.backupCodesLeft ?? 0);
+    const reason = d.reason ? String(d.reason) : '';
+    const say: Record<string, { subject: string; lines: string[] }> = {
+      on: {
+        subject: 'Two-step sign-in is on for your Qademy account',
+        lines: ['Two-step sign-in is now on: each time you log in, we’ll email you a code to enter after your password.', 'You were signed out on your other devices. Keep your backup codes somewhere safe: each gets you in once if you can’t reach your email.'],
+      },
+      off: {
+        subject: 'Two-step sign-in is off for your Qademy account',
+        lines: ['Two-step sign-in was turned off: you’ll log in with your password alone. Your backup codes no longer work.'],
+      },
+      'off-by-support': {
+        subject: 'Qademy support turned off two-step sign-in',
+        lines: [`Qademy support turned off two-step sign-in for your account${reason ? `, because: ${reason}` : ''}. Your backup codes no longer work.`, 'You can turn it on again under Account › Signing in.'],
+      },
+      'backup-codes': {
+        subject: 'New backup codes for your Qademy account',
+        lines: ['New backup codes were made for two-step sign-in. Your old backup codes no longer work.'],
+      },
+      'backup-code-used': {
+        subject: 'A backup code was used to log in to Qademy',
+        lines: [`A backup code was just used to log in to your account. You have ${left} ${left === 1 ? 'backup code' : 'backup codes'} left.`, left <= 3 ? 'Make new ones under Account › Signing in.' : 'Each code works only once.'],
+      },
+    };
+    const s = say[String(d.change)] ?? say.on;
+    return {
+      subject: s.subject,
+      text: `Hi ${name},\n\n${s.lines.join('\n\n')}\n\nYour account: ${url}\n\nIf this wasn't you, change your password right away and contact support.\n\nQademy`,
+      html: layout(s.subject, [`Hi ${escape(name)},`, ...s.lines.map(escape)], { label: 'Open your account', url }, "If this wasn't you, change your password right away and contact support."),
+    };
+  },
   'password-changed': (d) => {
     const name = String(d.name ?? '').split(' ')[0] || 'there';
     const url = String(d.loginUrl);

@@ -42,6 +42,8 @@ export async function eraseAccount(
     prisma.report.deleteMany({ where: { reporterId: id } }),
     prisma.instructorProfile.deleteMany({ where: { userId: id } }),
     prisma.instructorVerification.deleteMany({ where: { userId: id } }),
+    prisma.twoStepChallenge.deleteMany({ where: { userId: id } }),
+    prisma.twoStepBackupCode.deleteMany({ where: { userId: id } }),
     // Drafts of published versions stay as the record of what was published (and by whom).
     ...(audit.drafts ? [prisma.courseDraft.deleteMany({ where: { authorId: id, status: { not: 'APPROVED' } } })] : []),
     ...invoiced.map((o) =>
@@ -63,7 +65,7 @@ export async function eraseAccount(
         country: null,
         marketingOptIn: false,
         notificationPrefs: {},
-        twoFactorSecret: null,
+        twoStepEnabledAt: null,
         emailVerifiedAt: null,
         suspendedAt: null,
         deletedAt: now,

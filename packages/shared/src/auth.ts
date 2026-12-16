@@ -38,6 +38,10 @@ export interface SessionUser {
   timeZone: string;
   /** FR-ACC-007: the languages the person learns in; the catalog and search start filtered to them. */
   courseLanguages: string[];
+  /** FR-ACC-006: two-step sign-in is on. */
+  twoStep: boolean;
+  /** FR-ACC-006: staff who haven't turned on two-step sign-in, which they need before the admin screens. */
+  mustTurnOnTwoStep: boolean;
 }
 
 /** "Ada Lovelace" -> "AL"; "ada@x.com" -> "A". */

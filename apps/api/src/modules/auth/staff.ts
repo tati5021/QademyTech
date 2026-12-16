@@ -1,11 +1,22 @@
 import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
-import type { SessionUser } from '@qademy/shared';
+import { TwoStepErrorCode, type SessionUser } from '@qademy/shared';
 import type { HttpRequest, SessionService } from './session.service';
 
 /** The signed-in user, or 401. */
 export async function requireSignedIn(sessions: SessionService, req: HttpRequest): Promise<SessionUser> {
   const user = await sessions.current(req);
   if (!user) throw new UnauthorizedException({ code: 'NOT_SIGNED_IN', message: 'Log in to continue.' });
+  return user;
+}
+
+/**
+ * FR-ACC-006: staff must turn on two-step sign-in before using the admin screens. Their own account settings, where
+ * they turn it on, stay open to them.
+ */
+function requireTwoStep(user: SessionUser): SessionUser {
+  if (user.mustTurnOnTwoStep) {
+    throw new ForbiddenException({ code: TwoStepErrorCode.REQUIRED, message: 'Turn on two-step sign-in (Account › Signing in) to use the admin screens.' });
+  }
   return user;
 }
 
@@ -20,26 +31,26 @@ export async function requireTeacher(sessions: SessionService, req: HttpRequest)
 export async function requireReviewer(sessions: SessionService, req: HttpRequest): Promise<SessionUser> {
   const user = await requireSignedIn(sessions, req);
   if (!user.canReview) throw new ForbiddenException({ code: 'NOT_REVIEWER', message: 'Only admins and content moderators can review courses.' });
-  return user;
+  return requireTwoStep(user);
 }
 
 /** A signed-in super admin or support admin, who manages accounts (FR-ADM-001), or 401/403. */
 export async function requireUserAdmin(sessions: SessionService, req: HttpRequest): Promise<SessionUser> {
   const user = await requireSignedIn(sessions, req);
   if (!user.canManageUsers) throw new ForbiddenException({ code: 'NOT_USER_ADMIN', message: 'Only super admins and support admins can manage accounts.' });
-  return user;
+  return requireTwoStep(user);
 }
 
 /** A signed-in super admin, who sees the whole audit log (FR-ADM-012), or 401/403. */
 export async function requireAuditor(sessions: SessionService, req: HttpRequest): Promise<SessionUser> {
   const user = await requireSignedIn(sessions, req);
   if (!user.canViewAudit) throw new ForbiddenException({ code: 'NOT_AUDITOR', message: 'Only super admins can see the audit log.' });
-  return user;
+  return requireTwoStep(user);
 }
 
 /** A signed-in finance admin or super admin, who verifies instructors' identity and tax details (FR-ADM-009), or 401/403. */
 export async function requireVerifier(sessions: SessionService, req: HttpRequest): Promise<SessionUser> {
   const user = await requireSignedIn(sessions, req);
   if (!user.canVerifyInstructors) throw new ForbiddenException({ code: 'NOT_VERIFIER', message: 'Only finance admins and super admins can verify instructors.' });
-  return user;
+  return requireTwoStep(user);
 }

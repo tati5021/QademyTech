@@ -46,6 +46,7 @@ export function UserAccount({ initial }: { initial: AdminUserDetail }) {
         <Fact term="Joined">{when(u.createdAt)}</Fact>
         <Fact term="Email">{u.status === 'deleted' ? '—' : u.emailVerified ? 'Verified' : 'Not verified'}</Fact>
         <Fact term="Signs in with">{u.signIns.join(', ') || '—'}</Fact>
+        <Fact term="Two-step sign-in">{u.twoStepOn ? 'On' : 'Off'}</Fact>
         <Fact term="Last log-in">{when(u.lastSignInAt)}</Fact>
         <Fact term="Signed in on">{`${u.activeSessions} device${u.activeSessions === 1 ? '' : 's'}`}</Fact>
         <Fact term="Country">{u.country ?? '—'}</Fact>

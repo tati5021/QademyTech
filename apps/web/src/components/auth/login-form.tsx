@@ -84,7 +84,13 @@ export function LoginForm({ providers, next }: { providers: OAuthProviderInfo[];
     setStatus(null);
     setBusy(true);
     try {
-      await apiPost('/auth/login', { email: identifier.trim(), password });
+      const res = await apiPost<{ twoStep?: boolean }>('/auth/login', { email: identifier.trim(), password });
+      // FR-ACC-006: with two-step sign-in on, the password alone doesn't sign in; the code page finishes it.
+      if (res.twoStep) {
+        const dest = destination();
+        window.location.assign(`/login/two-step${dest === '/my-learning' ? '' : `?next=${encodeURIComponent(dest)}`}`);
+        return;
+      }
       // Full navigation so the header and every server-rendered page pick up the new session.
       window.location.assign(destination());
     } catch (err) {
