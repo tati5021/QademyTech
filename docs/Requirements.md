@@ -1,6 +1,6 @@
 # Qademy requirements and implementation history
 
-The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11 (draft), 15 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 16 December 2026, up to commit ecd4ff7; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
+The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11 (draft), 15 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 16 December 2026, up to commit 48f7e69; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
 
 ## Summary
 
@@ -15,7 +15,7 @@ Phase 1 (launch): 37 of 53 functional requirements built, 11 partly built, 5 not
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (141 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (149 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -160,6 +160,14 @@ Every commit on `main` from the first to the latest (141 commits, merges left ou
 | 139 | 2026-12-16 | `510032e` | Tests | UI-61 and UI-62 keep the screenshots of every device they open | FR-LRN-002 |
 | 140 | 2026-12-16 | `07f5b2b` | Tests | Test report: 311 of 311 pass, with all the screenshots of UI-61 and UI-62 | FR-LRN-002 |
 | 141 | 2026-12-16 | `ecd4ff7` | Tests | Test evidence from the same 311-of-311 run, with all the screenshots of UI-61 and UI-62 | FR-LRN-002 |
+| 142 | 2026-12-16 | `cc72d4a` | Documentation | FRD 1.11 and the requirements page: history up to ecd4ff7, 141 commits | — |
+| 143 | 2026-12-16 | `ba711f7` | Maintenance | Invoices: the unused Stripe gateway name is gone; checkout uses Razorpay only | FR-PAY-002 |
+| 144 | 2026-12-16 | `fbf4969` | Maintenance | .env.example: the unused Stripe settings are gone | FR-PAY-002 |
+| 145 | 2026-12-16 | `9a5904e` | Documentation | FR-PAY-002 is built: Stripe is withdrawn, checkout uses Razorpay only | FR-PAY-002 |
+| 146 | 2026-12-16 | `4d1b01b` | Documentation | Finding F-23 (payouts within India only) no longer names Stripe | FR-INS-001, FR-INS-020 |
+| 147 | 2026-12-16 | `f45e659` | Documentation | Requirements page: FR-PAY-002 is built without Stripe; 43 built, 21 partly built | FR-PAY-002 |
+| 148 | 2026-12-16 | `e6a3282` | Documentation | FRD 1.11: Stripe is withdrawn from FR-PAY-002, which is built; Phase 1 is 37 of 53 | FR-PAY-002 |
+| 149 | 2026-12-16 | `48f7e69` | Documentation | Developer manual: payments through Razorpay only, without the Stripe settings | FR-PAY-002 |
 
 ## All requirements
 
