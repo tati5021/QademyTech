@@ -196,6 +196,18 @@ export const testCases = [
     steps: 'parseDraftContent a question whose explanation has 10,000 and 10,001 characters; save a question with a Rust code block; render code blocks marked rust, go, kotlin, csharp, scala, c++, f# and my-lang; save a typed blank inside a Go code block.',
     expected: '10,000 characters are kept and 10,001 are refused; the question is saved as written; each block keeps its language as language-<name> and shows the code as text (escaped); the blank stays ___ in the code and the question is a typed blank.',
   },
+  {
+    id: 'UT-BLD-11', title: 'Modules, lessons and pages move to any place in the outline, also into another lesson or module', requirements: ['FR-INS-002'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Move pages within a lesson and to a lesson of another module, lessons between modules and a module to the top; move an item to where it is, to places that do not exist, and one step at a time.',
+    expected: 'Each item lands at the place given and takes its contents along; moving to the same place or to one that does not exist changes nothing; steps go through the lesson, then into the next lesson and module, and stop at the ends of the course.',
+  },
+  {
+    id: 'UT-BLD-12', title: 'Locked items keep their place in the outline, take nothing in, and a full lesson takes no more pages', requirements: ['FR-INS-002', 'FR-INS-024'],
+    level: 'Unit', type: 'Negative',
+    steps: 'With a locked module, then a locked lesson, try to move them, move something out of or into them, and move other items so that they would shift; move a page into a lesson of 60 pages.',
+    expected: 'Each move is refused with the reason and changes nothing. Moves that leave the locked items where they are still work, as does moving inside a full lesson.',
+  },
   // ------------------------------------------------------------------ shared helpers
   {
     id: 'UT-LES-01', title: 'Lesson text is shown safely: raw HTML is escaped and only safe links are kept', requirements: ['FR-INS-004', 'NFR-004'],
@@ -1076,6 +1088,12 @@ export const testCases = [
     steps: 'Make a hand-made course package whose quiz has no minutes, a picked blank and a typed blank (accepted answers with spaces, matchCase); assign it to the instructor and open it in the builder.',
     expected: 'The quiz has no time limit (0 minutes); the picked blank is a "pick a choice" blank; the typed blank is a "type the answer" blank with its accepted answers, letter case rule and explanation.',
   },
+  {
+    id: 'API-INS-25', title: 'A published course that is rearranged reaches learners in its new order, and they keep their completed pages', requirements: ['FR-INS-002', 'FR-INS-009', 'FR-LRN-006'],
+    level: 'API', type: 'Positive',
+    steps: 'Publish a course of two modules; a learner enrols and completes a page. Start a change, move that page to the other module and that module to the top, submit it and approve it.',
+    expected: 'The catalog shows the modules and pages in the new order; the moved page is the same lecture as before, and it is still completed for the learner.',
+  },
   // ------------------------------------------------------------------ instructor and review pages (apps/web)
   {
     id: 'WEB-19', title: 'The instructor dashboard lists an instructor\'s courses and explains teaching to other learners', requirements: ['FR-INS-006', 'FR-ADM-011', 'FR-INS-001'],
@@ -1630,7 +1648,7 @@ export const testCases = [
     expected: 'The page shows the masked bank account and that the identity and tax check is not done; after saving it shows "Saved" and the UPI ID masked. The admin-made instructor sees "Add payout details", which opens the form with the Instructor Terms.',
   },
   {
-    id: 'UI-37', title: 'An instructor opens and closes the modules and lessons of the course outline, one at a time or all at once', requirements: ['FR-INS-024'],
+    id: 'UI-37', title: 'An instructor opens and closes the modules and lessons of the course outline, one at a time or all at once', requirements: ['FR-INS-002', 'FR-INS-024'],
     level: 'Browser', type: 'Positive',
     steps: 'As the instructor open a course with two modules (Module One: lessons of 1 and 2 pages; Module Two: one lesson) in the builder. Close lesson 1.2, then Module One, and open Module One again; close Module Two and open it from its summary line; use Collapse all, then Expand all; close lesson 1.1, then select a page of lesson 1.1 by adding a page to it after Expand all.',
     expected: 'Every module and lesson starts open, with Expand all disabled. A closed lesson shows "2 pages" in place of its pages, and a closed module "2 lessons · 3 pages"; each toggle says whether it is open (aria-expanded). Lesson 1.2 stays closed when its module is closed and opened again. Clicking a summary opens it. Collapse all closes every module and lesson and is then disabled; Expand all opens them all. Adding a page selects it and its lesson opens.',
@@ -1640,6 +1658,24 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: "As the instructor, in the same course: lock Module One with its padlock; open it with + and look at lesson 1.1's title; unlock it; undo, then redo; lock it again, save and reload the builder. Lock lesson 2.1 on its own.",
     expected: 'Locking Module One closes it and its summary reads "Locked · 2 lessons · 3 pages"; + opens it read-only (the lesson titles are disabled); unlocking opens it; undo locks and closes it again, redo unlocks and opens it. After saving, the draft has Module One locked, and after the reload it starts closed while Module Two is open. A lesson locked on its own stays open, with its title disabled.',
+  },
+  {
+    id: 'UI-66', title: 'An instructor drags pages, lessons and modules to a new place in the outline', requirements: ['FR-INS-002'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In the builder, drag a page above another, then to a lesson of another module; undo twice; hold a lesson over a closed module and drop it there; drag a module to the top; drop a page outside the outline; reload.',
+    expected: 'A line shows where the item will land. Each drop is saved and is one undo step; the closed module opens under the pointer; a lesson takes its pages along; dropped outside, nothing moves; the order is the same after a reload.',
+  },
+  {
+    id: 'UI-67', title: 'The arrow keys move outline items from their handles, and locked modules stay where they are', requirements: ['FR-INS-002', 'FR-INS-024', 'NFR-011'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Focus the handle of a page and press the down arrow twice. Lock the last module, drag a lesson over it, and press the down arrow on the handle of the module above.',
+    expected: 'The page moves past its neighbour and then into the next module; its handle keeps the keyboard and the move is announced. Nothing moves into or past the locked module, and a note says why.',
+  },
+  {
+    id: 'UI-68', title: 'An instructor adds, renames, moves and deletes modules, lessons and pages with the buttons of the outline', requirements: ['FR-INS-002'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In the builder, add a module, a page and a lesson, name them and rename the first module; move a module, a lesson and a page with the up and down buttons; delete a page, a lesson and a module; reload.',
+    expected: 'A new module comes with a lesson and a page. Every name, every new place and every deletion is saved, and the outline is the same after the reload.',
   },
   {
     id: 'UI-39', title: 'An instructor adds a file to a page in the builder; an enrolled learner sees it under Downloads in the player and downloads it', requirements: ['FR-LRN-005', 'FR-INS-004'],

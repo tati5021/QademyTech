@@ -4,7 +4,7 @@
  * and who may build and review courses.
  */
 import assert from 'node:assert/strict';
-import { allPages, canReview, canTeach, draftProblems, emptyContent, ITEM_ID, LIMITS, MIN_PAGES, pageCountProblem, parseDraftContent, questionType, renderLessonMarkdown, SLUG, slugify } from '@qademy/shared';
+import { allPages, canReview, canTeach, draftProblems, emptyContent, ITEM_ID, LIMITS, MIN_PAGES, moveInOutline, outlineMoveProblem, outlineNumber, outlineStep, pageCountProblem, parseDraftContent, questionType, renderLessonMarkdown, SLUG, slugify } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
 
 let n = 0;
@@ -228,4 +228,75 @@ tc('UT-BLD-10', () => {
   const bq = blank.modules[0].lessons[0].pages[0].quiz.questions[0];
   assert.equal(questionType(bq), 'blank-typed');
   assert.match(bq.q, /fmt\.___\("hi"\)/);
+});
+
+/** Two modules: One (lesson A with a1, a2, a3; lesson B with b1) and Two (lesson C with c1), ids as named. */
+const outline = () => {
+  const p = (i) => ({ id: i, title: i, kind: 'text', markdown: '' });
+  return {
+    modules: [
+      { id: 'One', title: 'One', lessons: [{ id: 'A', title: 'A', pages: [p('a1'), p('a2'), p('a3')] }, { id: 'B', title: 'B', pages: [p('b1')] }] },
+      { id: 'Two', title: 'Two', lessons: [{ id: 'C', title: 'C', pages: [p('c1')] }] },
+    ],
+  };
+};
+/** "One[A(a1 a2 a3) B(b1)] Two[C(c1)]" */
+const shape = (c) => c.modules.map((m) => `${m.id}[${m.lessons.map((l) => `${l.id}(${l.pages.map((x) => x.id).join(' ')})`).join(' ')}]`).join(' ');
+const moved = (kind, itemId, parentId, index, c = outline()) => (moveInOutline(c, kind, itemId, { parentId, index }) ? shape(c) : null);
+
+tc('UT-BLD-11', () => {
+  assert.equal(moved('page', 'a1', 'A', 3), 'One[A(a2 a3 a1) B(b1)] Two[C(c1)]', 'down, to the end');
+  assert.equal(moved('page', 'a3', 'A', 0), 'One[A(a3 a1 a2) B(b1)] Two[C(c1)]', 'up, to the start');
+  assert.equal(moved('page', 'a1', 'A', 2), 'One[A(a2 a1 a3) B(b1)] Two[C(c1)]');
+  assert.equal(moved('page', 'a2', 'C', 0), 'One[A(a1 a3) B(b1)] Two[C(a2 c1)]', 'to a lesson of another module');
+  assert.equal(moved('lesson', 'A', 'Two', 1), 'One[B(b1)] Two[C(c1) A(a1 a2 a3)]', 'a lesson takes its pages along');
+  assert.equal(moved('lesson', 'C', 'One', 1), 'One[A(a1 a2 a3) C(c1) B(b1)] Two[]', 'a module can be left empty');
+  assert.equal(moved('module', 'Two', null, 0), 'Two[C(c1)] One[A(a1 a2 a3) B(b1)]');
+  // Both gaps next to an item are where it already is: nothing to do, and no problem either.
+  for (const i of [1, 2]) {
+    assert.equal(moved('page', 'a2', 'A', i), null);
+    assert.equal(outlineMoveProblem(outline(), 'page', 'a2', { parentId: 'A', index: i }), null);
+  }
+  for (const [kind, itemId, parentId, index] of [['page', 'zz', 'A', 0], ['page', 'a1', 'One', 0], ['lesson', 'A', null, 0], ['page', 'a1', 'A', 4], ['page', 'a1', 'A', -1]])
+    assert.equal(moved(kind, itemId, parentId, index), null, `${kind} ${itemId} to ${parentId} ${index}`);
+
+  // One step at a time, as the arrow keys do: through the lesson, then into the next one, over the module's border.
+  const c = outline();
+  const path = [];
+  for (let t; (t = outlineStep(c, 'page', 'a3', 1)); ) {
+    assert.ok(moveInOutline(c, 'page', 'a3', t));
+    path.push(outlineNumber(c, 'a3'));
+  }
+  assert.deepEqual(path, ['1.2.1', '1.2.2', '2.1.1', '2.1.2']);
+  while (moveInOutline(c, 'page', 'a3', outlineStep(c, 'page', 'a3', -1) ?? { parentId: null, index: 0 }));
+  assert.equal(shape(c), 'One[A(a3 a1 a2) B(b1)] Two[C(c1)]');
+  assert.equal(outlineStep(c, 'module', 'One', -1), null);
+});
+
+tc('UT-BLD-12', () => {
+  const with_ = (fn) => { const c = outline(); fn(c.modules); return c; };
+  const refused = (c, kind, itemId, parentId, index, why) => {
+    const before = shape(c);
+    assert.match(outlineMoveProblem(c, kind, itemId, { parentId, index }) ?? 'allowed', why);
+    assert.equal(moveInOutline(c, kind, itemId, { parentId, index }), false);
+    assert.equal(shape(c), before, 'nothing changed');
+  };
+  const lockedTwo = with_((m) => (m[1].locked = true));
+  refused(lockedTwo, 'module', 'Two', null, 0, /“Two” is locked/);
+  refused(lockedTwo, 'module', 'One', null, 2, /“Two” is locked in place/);
+  refused(lockedTwo, 'lesson', 'C', 'One', 0, /“Two” is locked. Unlock it to move its lessons/);
+  refused(lockedTwo, 'lesson', 'A', 'Two', 1, /“Two” is locked, so nothing can be moved into it/);
+  refused(lockedTwo, 'page', 'a1', 'C', 0, /“C” is locked, so nothing can be moved into it/);
+
+  const lockedB = with_((m) => (m[0].lessons[1].locked = true));
+  refused(lockedB, 'lesson', 'B', 'Two', 0, /“B” is locked/);
+  refused(lockedB, 'lesson', 'A', 'One', 2, /“B” is locked in place/);
+  refused(lockedB, 'lesson', 'A', 'Two', 0, /“B” is locked in place/);
+  refused(lockedB, 'lesson', 'C', 'One', 1, /“B” is locked in place/);
+  refused(lockedB, 'page', 'b1', 'A', 0, /“B” is locked/);
+  assert.equal(moved('lesson', 'C', 'One', 2, lockedB), 'One[A(a1 a2 a3) B(b1) C(c1)] Two[]', 'after a locked lesson is fine');
+
+  const full = with_((m) => (m[0].lessons[1].pages = Array.from({ length: LIMITS.pagesPerLesson }, (_, i) => ({ id: `f${i}`, title: 'f', kind: 'text', markdown: '' }))));
+  refused(full, 'page', 'a1', 'B', 0, /“B” is full: a lesson has at most 60 pages/);
+  assert.equal(moveInOutline(full, 'page', 'f0', { parentId: 'B', index: 60 }), true, 'moving inside a full lesson is fine');
 });
