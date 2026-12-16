@@ -431,8 +431,8 @@
       "text": "The course builder lets instructors add, rename, delete and drag-and-drop reorder sections and lectures.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "Course builder: add, rename, delete and reorder modules, lessons and pages (with up/down buttons, not drag and drop)."
+      "build": "implemented",
+      "buildNote": "The course builder adds, renames, deletes and reorders modules, lessons and pages. Each has a handle to drag it by: a lesson can go to any module and a page to any lesson, a line shows where it will land, and a closed module or lesson opens when the item is held over it. The up and down arrow keys on a handle do the same moves, and the up/down buttons still work. Locked modules and lessons keep their place and take nothing in; a note says why. Each move is one undo step. Tested by UT-BLD-11, UT-BLD-12, API-INS-25 and UI-66 to UI-68."
     },
     {
       "id": "FR-INS-003",

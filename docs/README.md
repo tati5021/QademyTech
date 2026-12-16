@@ -45,6 +45,11 @@ for its code language from `COURSE_TEMPLATES_DIR/<language>/`, and creates or up
 The player then serves it like any other course. Changing a published course starts a new draft; learners keep the
 approved version until the change is approved. Drafts are previewed from `COURSE_PREVIEWS_DIR` (see `.env.example`).
 
+**Moving things in the outline (FR-INS-002).** The rules are in `packages/shared/src/outline.ts` (where an item may go, why
+not, and what one arrow-key step does); `curriculum-tree.tsx` handles the dragging, with the browser's own drag and drop.
+A move that would give a locked module or lesson another number is refused. Locks are kept by the builder only: the API
+saves the outline it is sent.
+
 ### Unpublishing and deleting courses
 
 At `/admin/courses`, admins and content moderators can:

@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 319 test cases: 60 unit tests in
-`unit/`, and 259 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 325 test cases: 62 unit tests in
+`unit/`, and 263 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -55,7 +55,7 @@ From the repository root:
 | `e2e/18-video-player.test.mjs` | Qademy's video player (API-VID-01, UI-27 to UI-29, UI-60, FR-LRN-001), the place in each video, kept on any device (API-VID-02, UI-61, UI-62, FR-LRN-002), and completing a page at 90% watched or by hand (API-VID-03, UI-63, UI-64, FR-LRN-003); the time of pages with a video (API-VID-04) |
 | `e2e/19-user-admin.test.mjs` | User management in the admin console (API-USR, UI-30 to UI-33, FR-ADM-001) and the audit log (API-AUD-01, UI-34, FR-ADM-012) |
 | `e2e/20-instructor-apply.test.mjs` | Applying to teach: the Instructor Terms and payout details (API-TCH, UI-35, UI-36, FR-INS-001) |
-| `e2e/21-builder-outline.test.mjs` | The course builder's outline (UI-37, UI-38, FR-INS-024): modules and lessons open and close, one at a time or all at once, and locking a module hides its lessons, also through undo, redo and a reload |
+| `e2e/21-builder-outline.test.mjs` | The course builder's outline (UI-37, UI-38, FR-INS-024): modules and lessons open and close, one at a time or all at once, and locking a module hides its lessons, also through undo, redo and a reload. Moving modules, lessons and pages by drag and drop and with the arrow keys, adding, renaming and deleting them, and the new order of a published course (UI-66 to UI-68, API-INS-25, FR-INS-002) |
 | `e2e/22-lecture-resources.test.mjs` | Lecture downloads (API-RES-01 to 03, UI-39, FR-LRN-005): instructors upload PDFs, code and slides to pages in the builder; enrolled learners download every page's files from the player, others only the free preview pages' |
 | `e2e/23-accessibility.test.mjs` | Dark mode, keyboard use and screen readers (UI-40 to UI-42, FR-LRN-013): the System / Light / Dark theme menu and the course player following it; the skip link, menus and the player by keyboard; axe-core finds no WCAG 2.1 A or AA problem on 17 pages of every role in both themes, with menus and the checkout open and inside the player; no sideways scrolling at 320 px |
 | `e2e/24-video-upload.test.mjs` | Video upload and transcoding to HLS (API-UPL, UI-43, FR-INS-003) |
@@ -122,8 +122,8 @@ A browser case that needs a second device opens another journey with `joins`, th
 - Course builder tests (`e2e/9-course-builder.test.mjs`) use the seeded test instructor and moderator. Everything they
   create is named `tb-…` (drafts, course, categories) and is deleted afterwards, with the folders published into
   `COURSES_DIR` and the draft previews. API-INS-13 gives the moderator the instructor role for the test and takes it back.
-- Outline tests (`e2e/21-builder-outline.test.mjs`) use the seeded test instructor. Their drafts are named `tb-ol-…` and are
-  deleted afterwards, with their previews.
+- Outline tests (`e2e/21-builder-outline.test.mjs`) use the seeded test instructor and moderator. Their drafts are named
+  `tb-ol-…` and are deleted afterwards, with their previews, and so are the course, category and learner of API-INS-25.
 - Download tests (`e2e/22-lecture-resources.test.mjs`) use the seeded test instructor, moderator and learner. They publish
   a course `tb-res-course` into `tb-res-…` categories and remove it afterwards, with its folders, the learner's enrolment
   in it and the files they uploaded (from `UPLOADS_DIR/resources`, by default `apps/api/uploads/resources`).
