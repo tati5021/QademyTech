@@ -26,7 +26,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Action | Learner | Instructor | Content moderator | Support admin | Super admin |
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Browse, search and open course pages, try free previews | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Enrol, buy a course, learn in the player, earn certificates | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Enrol, buy courses (one, or a cart in one payment), learn in the player, earn certificates | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See Purchases and download invoices | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Edit profile, download own data | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Delete own account | ✅ | Only while teaching no course | — | — | — |
@@ -59,7 +59,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - log in, log out and reset a forgotten password;
   - edit their profile, download their data and delete their account;
   - browse and search the catalog, open course pages and try free preview pages;
-  - enrol in free courses, or buy a course through Razorpay (UPI, card, net banking or wallet), and get a receipt and GST invoice;
+  - enrol in free courses, or buy one or several courses in one payment through Razorpay (UPI, card, net banking or wallet), and get a receipt and GST invoice;
   - learn in the course player: reading pages, code pages that run in the browser, videos and quizzes;
   - pick up where they left off from My learning;
   - get a PDF certificate with a public verification link when they finish a course;

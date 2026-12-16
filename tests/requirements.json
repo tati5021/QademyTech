@@ -761,11 +761,11 @@
     {
       "id": "FR-PAY-001",
       "section": "6. Payments and monetization",
-      "text": "Learners can add courses to a cart and check out one or more courses in a single payment.",
+      "text": "Learners can add courses to a cart and check out one or more courses in a single payment. The cart keeps up to 20 paid courses per learner and always sells at the current price: if a price or the cart has changed since the learner saw it, they are shown the new cart before anything is charged.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "Learners can buy one course at a time from its course page (Buy for ₹…), and see their orders under Purchases. The order model holds several courses, but there is no cart yet."
+      "build": "implemented",
+      "buildNote": "Add to cart on a course page puts the course in the learner's cart (/cart), counted in the header (API-PAY-10, UI-79); a visitor logs in first and finds it there (UI-80). Buying the cart is one order and one payment, with one receipt and one invoice listing every course, and enrols the learner in all of them (API-PAY-11); long invoices go on over more pages (UT-INV-05). A cart that changed meanwhile is shown again before paying, and courses that became free or were unpublished are marked and left out of the total (API-PAY-12). A course leaves the cart when the learner gets it in any way (API-PAY-13). A single course can still be bought straight from its page, and orders are listed under Purchases."
     },
     {
       "id": "FR-PAY-002",

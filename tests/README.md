@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 354 test cases: 66 unit tests in
-`unit/`, and 288 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 361 test cases: 67 unit tests in
+`unit/`, and 294 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -72,6 +72,7 @@ From the repository root:
 | `e2e/35-direct-edit.test.mjs` | Editing a course directly, without its instructor: publishing with a note, who may, taking over, next to the instructor's change, uploaded videos (API-ADM-06 to 09, UI-73, UI-74, FR-ADM-003) |
 | `e2e/36-categories.test.mjs` | Adding, renaming, moving and ordering categories, and what the catalog, search and the Explore menu then show (API-ADM-10 to 13, UI-75, UI-76, FR-ADM-002) |
 | `e2e/37-review-checklist.test.mjs` | The quality checklist: approving, sending back point by point, saved progress and a second round (API-ADM-14 to 17, UI-77, UI-78, FR-ADM-004) |
+| `e2e/38-cart.test.mjs` | The cart: adding and removing courses, one payment for all, and prices or courses that change meanwhile (API-PAY-10 to 13, UI-79, UI-80, FR-PAY-001) |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |
 | `e2e/a11y.mjs` | Runs axe-core on a page for the accessibility tests |

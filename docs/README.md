@@ -34,6 +34,21 @@ without typo tolerance.
 - **Test cases with steps and results:** `testing/Test_Cases.md`
 - **Requirements mapped to their test cases and back:** `testing/Requirement_Traceability.md`
 
+## The cart
+
+A learner's cart (FR-PAY-001) is kept in `CartItem`, one row per paid course, at most `CART_LIMIT` (20). The code is in
+`apps/api/src/modules/commerce/cart.service.ts` and, for the page, `apps/web/src/components/learning/cart-view.tsx`.
+
+- `GET /api/cart`, `POST /api/cart { slug }`, `DELETE /api/cart/:slug` and `POST /api/cart/checkout { slugs, totalMinor }`.
+- Courses are sold at their current price. The checkout sends the courses and total the learner saw; when they no longer
+  match, the API answers `CART_CHANGED`, starts no order, and the page shows the cart as it is now.
+- Courses that became free or were unpublished stay listed, marked, and are left out of the total.
+- The checkout makes one order for all the courses; payment, enrolment, receipt and invoice then work as for one course
+  (`CommerceService.start` and `fulfil`). An open order for the same courses and prices is reused.
+- A course leaves the cart when it is bought or enrolled in. If a learner pays twice for one (two windows at once), the API
+  logs a warning with the order's id, so the second payment can be refunded in Razorpay.
+- A visitor's Add to cart goes through log-in to `/cart?add=<course>`, which adds it.
+
 ## Course builder and course review
 
 Instructors build courses at `/instructor`. A draft is stored in the `CourseDraft` table, never in the course folders,

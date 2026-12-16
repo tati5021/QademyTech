@@ -44,7 +44,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Browse, search and open course pages | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Open a course's free preview pages | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Check a certificate on its public page | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Enrol, buy a course, learn in the player, earn certificates | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Enrol, buy courses (one, or a cart in one payment), learn in the player, earn certificates | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See Purchases and download invoices | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Edit profile, download own data | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Choose the languages they learn in | ✅ (kept on the device) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -111,7 +111,7 @@ Notes:
     - choose the languages they learn in, which the catalog and search start with;
     - turn on two-step sign-in, so a 6-digit code emailed to them is needed after the password (or Google, LinkedIn or GitHub), with 10 one-time backup codes for when they can't reach their email; and turn it off again.
   - **Buying:**
-    - buy a course one at a time, by UPI, card, net banking or wallet through Razorpay;
+    - put paid courses in a cart and buy them in one payment, or buy one straight from its page, by UPI, card, net banking or wallet through Razorpay;
     - get a receipt and a GST tax invoice by email;
     - download invoices from Purchases.
   - **Teaching:** apply to teach (Instructor Terms and payout details) once their email address is verified.
@@ -123,7 +123,7 @@ Notes:
     - rate a course they are enrolled in (1 to 5 stars) and review it, and change or delete their review;
     - get a PDF certificate with a public verification link when they finish a course.
 - **Planned:**
-  - **Account and buying:** cart and several courses in one payment (FR-PAY-001); coupons (FR-PAY-005).
+  - **Account and buying:** coupons (FR-PAY-005).
   - **Learning:** assignments (FR-LRN-008); notes and bookmarks (FR-LRN-009); transcripts (FR-LRN-010).
   - **Community:** Q&A, announcements, study groups, badges and reporting content (FR-COM-001, FR-COM-003 to FR-COM-006); sharing a certificate to LinkedIn (FR-CRT-003).
   - **Dashboard:** learning goals and archiving courses (FR-DSH-004, FR-DSH-005).
