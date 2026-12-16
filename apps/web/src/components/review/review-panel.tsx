@@ -156,7 +156,7 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
         <StatusBadge status={draft.status} isUpdate={draft.isUpdate} />
       </div>
       <p className="-mt-4 text-body-sm text-text-secondary">
-        By {draft.author.name} ({draft.author.email}) · submitted {formatDate(draft.submittedAt, timeZone)}
+        By {draft.author.name} ({draft.author.email}) {draft.submittedAt ? `· submitted ${formatDate(draft.submittedAt, timeZone)}` : `· edited directly by a reviewer, published ${formatDate(draft.reviewedAt, timeZone)}`}
         {draft.isUpdate && draft.courseSlug && !draft.courseUnpublished && (
           <>
             {' '}
@@ -186,6 +186,12 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
           </p>
           {draft.reviewNote && <p className="mt-1 text-text-secondary">Reason it was sent back: “{draft.reviewNote}”</p>}
         </div>
+      )}
+      {pending && draft.courseChangedAt && (
+        <p role="status" className="rounded-lg border border-amber-400/50 bg-amber-50 p-4 text-body-sm">
+          <b>The published course changed on {formatDate(draft.courseChangedAt, timeZone)}, after {draft.author.name} started this change.</b> Approving
+          it replaces that version, so check that nothing is lost, or send it back.
+        </p>
       )}
       {draft.status === 'REJECTED' && (
         <p role="status" className="rounded-lg border border-danger-600/30 bg-danger-50 p-4 text-body-sm">

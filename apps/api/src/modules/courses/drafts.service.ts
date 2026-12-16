@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import { loadCoursePackage, packageDir, prisma, type CourseDraft, type Prisma } from '@qademy/db';
 import {
   allPages,
+  CATEGORY_NEEDED,
   cleanResourceName,
   COURSE_LANGUAGE_OPTIONS,
   extensionOf,
@@ -27,6 +28,7 @@ import {
   type SessionUser,
   type TaughtCourse,
 } from '@qademy/shared';
+import { isStaffEdit, mayChangeDraft } from '../auth/staff';
 import { mediaPath, saveMedia, saveResource } from '../media/media-store';
 import { uploadedVideoProblems } from '../media/videos.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -36,7 +38,17 @@ import { packageLanguage, packageToDraft } from './course-import';
 export const draftInclude = {
   author: { select: { name: true, email: true } },
   category: { select: { name: true, parent: { select: { name: true } } } },
-  course: { select: { slug: true, status: true, contentPath: true, instructorId: true } },
+  course: {
+    select: {
+      slug: true,
+      status: true,
+      contentPath: true,
+      instructorId: true,
+      instructor: { select: { name: true } },
+      // When the published version was last replaced, to warn about a change started before that.
+      drafts: { where: { status: 'APPROVED' }, orderBy: { reviewedAt: 'desc' }, take: 1, select: { reviewedAt: true } },
+    },
+  },
   reviewer: { select: { name: true } },
 } satisfies Prisma.CourseDraftInclude;
 type DraftRow = Prisma.CourseDraftGetPayload<{ include: typeof draftInclude }>;
@@ -65,6 +77,7 @@ export class DraftsService {
       courseSlug: row.course?.slug ?? null,
       courseUnpublished: row.course?.status === 'UNPUBLISHED',
       isUpdate: !!row.courseId && row.status !== 'APPROVED',
+      staffEdit: isStaffEdit(row),
       pageCount: allPages(row.content as unknown as DraftContent).length,
       category: row.category ? { name: row.category.name, parent: row.category.parent?.name ?? null } : null,
       author: row.author,
@@ -78,6 +91,7 @@ export class DraftsService {
   }
 
   detail(row: DraftRow): DraftDetail {
+    const replacedAt = row.course?.drafts[0]?.reviewedAt;
     return {
       ...this.summary(row),
       subtitle: row.subtitle ?? '',
@@ -97,24 +111,30 @@ export class DraftsService {
       newCategoryParentName: row.newCategoryParentName,
       content: row.content as unknown as DraftContent,
       contentPath: row.course?.contentPath ?? null,
+      instructorName: row.course?.instructor.name ?? null,
+      courseChangedAt: row.status !== 'APPROVED' && replacedAt && replacedAt > row.createdAt ? replacedAt.toISOString() : null,
       editable: row.status === 'DRAFT' || row.status === 'REJECTED',
     };
   }
 
-  /** The draft, if this user may see it: its author, or a reviewer once it has been submitted. */
+  /**
+   * The draft, if this user may see it: its author, or a reviewer once it has been submitted. A reviewer's direct edit
+   * closes to its author when they are no longer a reviewer.
+   */
   async find(user: SessionUser, id: string): Promise<DraftRow> {
     const row = await prisma.courseDraft.findUnique({ where: { id }, include: draftInclude });
     if (!row) throw notFound();
-    const mine = row.authorId === user.id;
+    const mine = row.authorId === user.id && (row.status === 'APPROVED' || !isStaffEdit(row) || mayChangeDraft(user, row));
     // Staff without two-step sign-in (FR-ACC-006) don't see others' drafts until they turn it on.
     if (!mine && !(user.canReview && !user.mustTurnOnTwoStep && row.status !== 'DRAFT')) throw notFound();
     return row;
   }
 
   private async findOwn(user: SessionUser, id: string): Promise<DraftRow> {
-    const row = await this.find(user, id);
-    if (row.authorId !== user.id) throw notFound();
-    return row;
+    const row = await prisma.courseDraft.findUnique({ where: { id }, include: draftInclude });
+    if (row && mayChangeDraft(user, row)) return row;
+    if (!user.canTeach) throw new ForbiddenException({ code: 'NOT_INSTRUCTOR', message: 'Only instructors can build courses.' });
+    throw notFound();
   }
 
   async mine(user: SessionUser): Promise<DraftSummary[]> {
@@ -284,12 +304,29 @@ export class DraftsService {
     return this.detail(saved);
   }
 
+  /** What keeps a draft from being submitted or published: its details, its pages, and uploaded videos not ready yet (FR-INS-003). */
+  private async problems(row: DraftRow): Promise<string[]> {
+    const detail = this.detail(row);
+    return [...draftProblems(detail, detail.content), ...(await uploadedVideoProblems(row, detail.content, row.promoVideoUrl))];
+  }
+
+  /** A reviewer's direct edit, checked and ready to publish (FR-ADM-003); ReviewService publishes it. */
+  async staffEditToPublish(user: SessionUser, id: string): Promise<{ categoryId: string }> {
+    const row = await this.findOwn(user, id);
+    if (!isStaffEdit(row)) throw new ConflictException({ code: 'OWN_COURSE', message: 'You teach this course: submit the change, and another reviewer approves it.' });
+    if (row.status !== 'DRAFT') throw new ConflictException({ code: 'NOT_A_DRAFT', message: 'This edit has already been published.' });
+    const problems = await this.problems(row);
+    // A proposed category is created on the review page, which a direct edit doesn't go through.
+    if (!row.categoryId) problems.push(CATEGORY_NEEDED);
+    if (problems.length || !row.categoryId) throw new BadRequestException({ code: 'NOT_READY', message: 'The course is not ready to publish yet.', problems });
+    return { categoryId: row.categoryId };
+  }
+
   async submit(user: SessionUser, id: string): Promise<DraftDetail> {
     const row = await this.findOwn(user, id);
+    if (isStaffEdit(row)) throw new ConflictException({ code: 'STAFF_EDIT', message: 'You are editing this course directly: publish it instead of submitting it for review.' });
     if (row.status !== 'DRAFT' && row.status !== 'REJECTED') throw new ConflictException({ code: 'NOT_A_DRAFT', message: 'Only a draft can be submitted for review.' });
-    const detail = this.detail(row);
-    // Uploaded videos must be transcoded first (FR-INS-003).
-    const problems = [...draftProblems(detail, detail.content), ...(await uploadedVideoProblems(row.authorId, detail.content, row.promoVideoUrl))];
+    const problems = await this.problems(row);
     if (problems.length) throw new BadRequestException({ code: 'NOT_READY', message: 'The course is not ready for review yet.', problems });
     if (!row.courseId && (await this.slugTaken(row.slug, row.id))) {
       throw new ConflictException({ code: 'SLUG_TAKEN', message: `Another course already uses the address /courses/${row.slug}. Choose another one.` });
@@ -343,7 +380,7 @@ export class DraftsService {
         title: true,
         status: true,
         category: { select: { name: true, parent: { select: { name: true } } } },
-        drafts: { where: { status: { not: 'APPROVED' } }, select: { id: true, status: true, authorId: true }, take: 1 },
+        drafts: { where: { status: { not: 'APPROVED' }, authorId: user.id }, select: { id: true, status: true }, take: 1 },
         _count: { select: { drafts: { where: { status: 'APPROVED' } } } },
       },
     });
@@ -352,7 +389,7 @@ export class DraftsService {
       title: c.title,
       status: c.status,
       category: c.category ? { name: c.category.name, parent: c.category.parent?.name ?? null } : null,
-      openDraft: c.drafts[0] && c.drafts[0].authorId === user.id ? { id: c.drafts[0].id, status: c.drafts[0].status } : null,
+      openDraft: c.drafts[0] ? { id: c.drafts[0].id, status: c.drafts[0].status } : null,
       builtHere: c._count.drafts > 0,
     }));
   }
@@ -360,23 +397,52 @@ export class DraftsService {
   /**
    * Start changing a published course: a new draft with the approved version's content, or, for a course that was
    * imported from a lesson package, with the package itself (packageToDraft). Returns the open draft if there already
-   * is one. Only the course's instructor can do this; admins assign imported courses to instructors.
+   * is one. Only the course's instructor can do this; reviewers use editAsStaff.
    */
   async editPublished(user: SessionUser, slug: string): Promise<DraftDetail> {
     return this.detail(await this.openChange(user.id, slug));
   }
 
   /**
+   * A reviewer edits a course directly, without its instructor (FR-ADM-003): a change of their own from the published
+   * version, which they publish themselves. It stays apart from any change the instructor has open. A course has one
+   * such edit at a time: another reviewer's is taken over only when asked (takeOver). Nobody edits a course they teach
+   * this way, since that would skip its review.
+   */
+  async editAsStaff(user: SessionUser, slug: string, takeOver: boolean): Promise<DraftDetail> {
+    const course = SLUG.test(slug) ? await prisma.course.findUnique({ where: { slug }, select: { id: true, instructorId: true } }) : null;
+    if (!course) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no such course.' });
+    if (course.instructorId === user.id) {
+      throw new ForbiddenException({ code: 'OWN_COURSE', message: 'You teach this course: change it from My courses, and another reviewer approves it.' });
+    }
+    const open = await prisma.courseDraft.findFirst({
+      where: { courseId: course.id, status: { not: 'APPROVED' }, authorId: { not: course.instructorId } },
+      include: draftInclude,
+    });
+    if (!open) return this.detail(await this.newChange(user.id, slug));
+    if (open.authorId === user.id) return this.detail(open);
+    if (!takeOver) throw new ConflictException({ code: 'EDIT_IN_PROGRESS', message: `${open.author.name} is already editing this course.` });
+    return this.detail(await prisma.courseDraft.update({ where: { id: open.id }, data: { authorId: user.id }, include: draftInclude }));
+  }
+
+  /**
    * The open change to a course its instructor (authorId) teaches: the draft in progress, or a new one from the
-   * approved version. Also used when a reviewer unpublishes a course and sends it back to its instructor.
+   * approved version. Also used when a reviewer unpublishes a course and sends it back to its instructor. A reviewer's
+   * direct edit (editAsStaff) is not the instructor's change.
    */
   async openChange(authorId: string, slug: string): Promise<DraftRow> {
-    if (!SLUG.test(slug)) throw notFound();
+    const course = SLUG.test(slug) ? await prisma.course.findUnique({ where: { slug }, select: { id: true, instructorId: true } }) : null;
+    if (!course || course.instructorId !== authorId) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'You have no published course at this address.' });
+    const open = await prisma.courseDraft.findFirst({ where: { courseId: course.id, authorId, status: { not: 'APPROVED' } }, include: draftInclude });
+    return open ?? this.newChange(authorId, slug);
+  }
+
+  /** A new draft of a published course, from its newest approved version or the package it was imported from. */
+  private async newChange(authorId: string, slug: string): Promise<DraftRow> {
     const course = await prisma.course.findUnique({
       where: { slug },
       select: {
         id: true,
-        instructorId: true,
         title: true,
         subtitle: true,
         description: true,
@@ -392,14 +458,7 @@ export class DraftsService {
         contentPath: true,
       },
     });
-    if (!course || course.instructorId !== authorId) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'You have no published course at this address.' });
-    const open = await prisma.courseDraft.findFirst({ where: { courseId: course.id, status: { not: 'APPROVED' } }, include: draftInclude });
-    if (open) {
-      if (open.authorId !== authorId) {
-        throw new ConflictException({ code: 'EDIT_IN_PROGRESS', message: `${open.author.name} is already changing this course. Ask an admin to sort it out first.` });
-      }
-      return open;
-    }
+    if (!course) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no such course.' });
     const approved = await prisma.courseDraft.findFirst({ where: { courseId: course.id, status: 'APPROVED' }, orderBy: { reviewedAt: 'desc' } });
     if (!approved) return this.importPublished(authorId, slug, course);
     return prisma.courseDraft.create({

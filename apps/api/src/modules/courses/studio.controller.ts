@@ -2,7 +2,7 @@ import { BadRequestException, Body, Controller, Delete, Get, HttpCode, HttpStatu
 import { FileInterceptor } from '@nestjs/platform-express';
 import { RESOURCE_LIMITS, THUMBNAIL } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
-import { requireSignedIn, requireTeacher } from '../auth/staff';
+import { requireBuilder, requireSignedIn, requireTeacher } from '../auth/staff';
 import { PlayerService, sendResource, type PlayerFile } from '../learning/player.service';
 import { CreateDraftDto, SaveDraftDto } from './courses.dto';
 import { DraftsService } from './drafts.service';
@@ -61,7 +61,7 @@ export class StudioController {
   /** PUT /api/studio/drafts/:id { details, content }: save the whole draft. */
   @Put('drafts/:id')
   async save(@Param('id') id: string, @Body() body: SaveDraftDto, @Req() req: HttpRequest) {
-    return this.drafts.save(await requireTeacher(this.sessions, req), id, body.details, body.content);
+    return this.drafts.save(await requireBuilder(this.sessions, req), id, body.details, body.content);
   }
 
   /**
@@ -72,7 +72,7 @@ export class StudioController {
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: RESOURCE_LIMITS.bytes, files: 1, fields: 0 } }))
   async uploadResource(@Param('id') id: string, @UploadedFile() file: UploadedResource | undefined, @Req() req: HttpRequest) {
-    const user = await requireTeacher(this.sessions, req);
+    const user = await requireBuilder(this.sessions, req);
     if (!file) throw new BadRequestException({ code: 'NO_FILE', message: 'Choose a file to upload.' });
     return this.drafts.addResource(user, id, file);
   }
@@ -85,7 +85,7 @@ export class StudioController {
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(FileInterceptor('image', { limits: { fileSize: THUMBNAIL.bytes, files: 1, fields: 0 } }))
   async uploadThumbnail(@Param('id') id: string, @UploadedFile() file: UploadedResource | undefined, @Req() req: HttpRequest) {
-    const user = await requireTeacher(this.sessions, req);
+    const user = await requireBuilder(this.sessions, req);
     if (!file?.size) throw new BadRequestException({ code: 'NO_FILE', message: 'Choose a picture to upload.' });
     return { url: await this.drafts.addThumbnail(user, id, file.buffer) };
   }
@@ -94,7 +94,7 @@ export class StudioController {
   @Post('drafts/:id/submit')
   @HttpCode(HttpStatus.OK)
   async submit(@Param('id') id: string, @Req() req: HttpRequest) {
-    return this.drafts.submit(await requireTeacher(this.sessions, req), id);
+    return this.drafts.submit(await requireBuilder(this.sessions, req), id);
   }
 
   /** POST /api/studio/drafts/:id/withdraw: take it out of review to change it. */
@@ -107,7 +107,7 @@ export class StudioController {
   /** DELETE /api/studio/drafts/:id: throw away a draft. */
   @Delete('drafts/:id')
   async remove(@Param('id') id: string, @Req() req: HttpRequest) {
-    await this.drafts.remove(await requireTeacher(this.sessions, req), id);
+    await this.drafts.remove(await requireBuilder(this.sessions, req), id);
     return { ok: true };
   }
 

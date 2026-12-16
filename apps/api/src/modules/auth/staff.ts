@@ -27,6 +27,26 @@ export async function requireTeacher(sessions: SessionService, req: HttpRequest)
   return user;
 }
 
+/**
+ * Someone who may have a course open in the course builder: an instructor, or a reviewer editing a course directly
+ * (FR-ADM-003). Which drafts they may change is decided per draft (mayChangeDraft).
+ */
+export async function requireBuilder(sessions: SessionService, req: HttpRequest): Promise<SessionUser> {
+  const user = await requireSignedIn(sessions, req);
+  if (user.canTeach) return user;
+  if (!user.canReview) throw new ForbiddenException({ code: 'NOT_INSTRUCTOR', message: 'Only instructors can build courses.' });
+  return requireTwoStep(user);
+}
+
+/** A draft that changes a course its author doesn't teach: a reviewer's direct edit (FR-ADM-003). */
+export const isStaffEdit = (draft: { authorId: string; course: { instructorId: string } | null }) => !!draft.course && draft.course.instructorId !== draft.authorId;
+
+/** Its author may change a draft while they still teach, or, for a reviewer's direct edit, while they are still a reviewer. */
+export function mayChangeDraft(user: SessionUser, draft: { authorId: string; course: { instructorId: string } | null }): boolean {
+  if (draft.authorId !== user.id) return false;
+  return isStaffEdit(draft) ? user.canReview && !user.mustTurnOnTwoStep : user.canTeach;
+}
+
 /** A signed-in admin or content moderator, or 401/403. */
 export async function requireReviewer(sessions: SessionService, req: HttpRequest): Promise<SessionUser> {
   const user = await requireSignedIn(sessions, req);

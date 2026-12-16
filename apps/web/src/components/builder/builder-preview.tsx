@@ -39,7 +39,7 @@ export function BuilderPreview({ id, title, status, isUpdate, page }: { id: stri
         <span aria-hidden="true" className="hidden h-6 w-px bg-border sm:block" />
         <span className="min-w-0 truncate font-display text-card-title">{title}</span>
         <span className="ml-auto flex shrink-0 items-center gap-2">
-          <span className="hidden rounded-sm bg-amber-100 px-2 py-0.5 text-caption font-bold text-amber-900 sm:inline" title="Every page is open and nothing is recorded. Learners don't see this version until it is approved.">
+          <span className="hidden rounded-sm bg-amber-100 px-2 py-0.5 text-caption font-bold text-amber-900 sm:inline" title="Every page is open and nothing is recorded. Learners don't see this version until it is published.">
             Preview
           </span>
           <StatusBadge status={status} isUpdate={isUpdate} />

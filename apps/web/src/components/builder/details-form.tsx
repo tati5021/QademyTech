@@ -87,18 +87,21 @@ const TOP = '__top__';
 
 /**
  * The suggested category. When none fits, the instructor adds their own item to the list ("+ Add a new category…").
- * It belongs to this course until a reviewer approves the course: approving creates it for everyone.
+ * It belongs to this course until a reviewer approves the course: approving creates it for everyone. A reviewer editing
+ * a course directly (asStaff) chooses from the list, since nobody reviews that edit.
  */
 function CategoryField({
   details,
   change,
   categories,
   disabled,
+  asStaff,
 }: {
   details: DraftDetails;
   change: (fn: (d: DraftDetails) => void) => void;
   categories: CategoryOption[];
   disabled: boolean;
+  asStaff: boolean;
 }) {
   const [adding, setAdding] = useState<{ name: string; parentId: string; parentName: string } | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -157,15 +160,17 @@ function CategoryField({
   return (
     <Field
       id="d-cat"
-      title="Category (suggestion)"
+      title={asStaff ? 'Category' : 'Category (suggestion)'}
       help={
-        added
+        asStaff
+          ? 'The course is filed in this category’s folder when you publish it.'
+          : added
           ? `“${addedTop ? `${addedTop} › ${added}` : added}” is your new category. The reviewer sees it and adds it to the catalog when they approve the course.`
           : 'The reviewer confirms it and files the course in that category’s folder. If the right one isn’t in the list, add it.'
       }
     >
       <select id="d-cat" className={input} value={details.categoryId ?? (added ? NEW : '')} disabled={disabled} onChange={(e) => choose(e.target.value)}>
-        <option value="">No suggestion: let the reviewer choose</option>
+        <option value="">{asStaff ? 'Choose a category' : 'No suggestion: let the reviewer choose'}</option>
         {categories.map((c) => (
           <optgroup key={c.id} label={c.name}>
             {c.children.map((s) => (
@@ -182,7 +187,7 @@ function CategoryField({
           </optgroup>
         )}
         {added && !addedTop && !addedParent && <option value={NEW}>{added} (new)</option>}
-        <option value={ADD}>+ Add a new category…</option>
+        {!asStaff && <option value={ADD}>+ Add a new category…</option>}
       </select>
       {note && <p className="mt-1 text-caption text-text-secondary">{note}</p>}
       {adding && !disabled && (
@@ -255,6 +260,7 @@ export function DetailsForm({
   change,
   categories,
   disabled,
+  asStaff,
   slugLocked,
   content,
   changePreviews,
@@ -264,6 +270,8 @@ export function DetailsForm({
   change: (fn: (d: DraftDetails) => void) => void;
   categories: CategoryOption[];
   disabled: boolean;
+  /** A reviewer editing the course directly (FR-ADM-003). */
+  asStaff: boolean;
   slugLocked: boolean;
   /** The curriculum, for the free previews. */
   content: DraftContent;
@@ -348,7 +356,7 @@ export function DetailsForm({
       />
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <CategoryField details={details} change={change} categories={categories} disabled={disabled} />
+        <CategoryField details={details} change={change} categories={categories} disabled={disabled} asStaff={asStaff} />
         <Field id="d-level" title="Level">
           <select
             id="d-level"

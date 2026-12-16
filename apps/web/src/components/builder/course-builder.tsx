@@ -3,14 +3,15 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { allPages, draftProblems, freePageIds, setFreePage, type CategoryOption, type DraftContent, type DraftDetail, type DraftDetails, type DraftPage } from '@qademy/shared';
+import { allPages, CATEGORY_NEEDED, draftProblems, freePageIds, setFreePage, type CategoryOption, type DraftContent, type DraftDetail, type DraftDetails, type DraftPage } from '@qademy/shared';
 import { BEFORE_REFRESH, type BeforeRefreshDetail } from '@/components/refresh-button';
 import { messageOf, problemsOf, studioRequest } from '@/lib/studio-client';
 import { LockIcon, UnlockIcon } from '../icons';
 import { CurriculumTree } from './curriculum-tree';
+import { TextArea } from './clearable';
 import { DetailsForm } from './details-form';
 import { PageEditor } from './page-editor';
-import { dangerBtn, formatDate, primaryBtn, secondaryBtn, smallBtn, StatusBadge } from './ui';
+import { dangerBtn, formatDate, input, primaryBtn, secondaryBtn, smallBtn, StatusBadge } from './ui';
 import { useTimeZone } from '../time-zone';
 
 type SaveState = 'saved' | 'dirty' | 'saving' | 'error';
@@ -67,9 +68,10 @@ function findPage(content: DraftContent, id: string | null): DraftPage | null {
 /**
  * The course builder: the course's details, and the curriculum (the outline on the left, the selected page on the
  * right), each in a section that can be hidden; the outline can be hidden too, to give the page the full width. Changes are saved a moment after you stop typing. When the course is ready, Submit for review sends the whole
- * course to the moderators; it can't be changed while it is being reviewed.
+ * course to the moderators; it can't be changed while it is being reviewed. A reviewer editing a course directly
+ * (asStaff, FR-ADM-003) publishes it instead, with a note to its instructor.
  */
-export function CourseBuilder({ initial, categories, initialPage }: { initial: DraftDetail; categories: CategoryOption[]; initialPage?: string | null }) {
+export function CourseBuilder({ initial, categories, asStaff = false, initialPage }: { initial: DraftDetail; categories: CategoryOption[]; asStaff?: boolean; initialPage?: string | null }) {
   const router = useRouter();
   const timeZone = useTimeZone();
   const [meta, setMeta] = useState(initial);
@@ -86,6 +88,9 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
   const [serverProblems, setServerProblems] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [showChecklist, setShowChecklist] = useState(false);
+  // A reviewer's note to the instructor, asked for once the course is ready to publish; null while not asked.
+  const [publishNote, setPublishNote] = useState<string | null>(null);
+  const home = asStaff ? '/admin/courses' : '/instructor';
 
   const editable = meta.editable;
 
@@ -272,7 +277,10 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
     return () => window.removeEventListener('beforeunload', onLeave);
   }, [save]);
 
-  const problems = useMemo(() => draftProblems(cleanDetails(details), content), [details, content]);
+  const problems = useMemo(
+    () => [...draftProblems(cleanDetails(details), content), ...(asStaff && !details.categoryId ? [CATEGORY_NEEDED] : [])],
+    [details, content, asStaff],
+  );
   const page = findPage(content, selected);
   const lock = lockOf(content, selected);
   const changePage = useCallback(
@@ -314,10 +322,23 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
       return;
     }
     setError(null);
+    if (asStaff && publishNote === null) {
+      setPublishNote('');
+      return;
+    }
+    if (asStaff && publishNote!.trim().length < 10) {
+      setError(`Tell ${meta.instructorName} what you changed (at least 10 characters).`);
+      return;
+    }
     if (save !== 'saved' && !(await flush())) return;
     setBusy(true);
     try {
-      setMeta(await studioRequest<DraftDetail>('POST', `/studio/drafts/${meta.id}/submit`));
+      setMeta(
+        asStaff
+          ? await studioRequest<DraftDetail>('POST', `/admin/drafts/${meta.id}/publish`, { note: publishNote!.trim() })
+          : await studioRequest<DraftDetail>('POST', `/studio/drafts/${meta.id}/submit`),
+      );
+      setPublishNote(null);
       setError(null);
     } catch (err) {
       setError(messageOf(err));
@@ -346,7 +367,7 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
     setBusy(true);
     try {
       await studioRequest('DELETE', `/studio/drafts/${meta.id}`);
-      window.location.assign('/instructor');
+      window.location.assign(home);
     } catch (err) {
       setError(messageOf(err));
       setBusy(false);
@@ -360,8 +381,8 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
       {/* Bar: course, status, save state and the main actions. */}
       <div ref={bar} className="sticky top-16 z-30 border-b border-border bg-bg md:top-18">
         <div className="mx-auto flex max-w-page flex-wrap items-center gap-3 px-4 py-3 md:px-6">
-          <Link href="/instructor" className="text-body-sm text-text-secondary hover:text-primary">
-            ← My courses
+          <Link href={home} className="text-body-sm text-text-secondary hover:text-primary">
+            {asStaff ? '← Courses' : '← My courses'}
           </Link>
           <h1 className="min-w-0 flex-1 truncate font-display text-h4">{details.title || 'Untitled course'}</h1>
           <StatusBadge status={meta.status} isUpdate={meta.isUpdate} />
@@ -389,7 +410,7 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
             </button>
           ) : editable ? (
             <button type="button" className={primaryBtn} onClick={submit} disabled={busy || save === 'saving'}>
-              {busy ? 'Submitting…' : 'Submit for review'}
+              {asStaff ? (busy && publishNote !== null ? 'Publishing…' : 'Publish') : busy ? 'Submitting…' : 'Submit for review'}
             </button>
           ) : null}
         </div>
@@ -428,10 +449,49 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
                 </Link>
               </>
             )}
-            . To change the course, start a new edit from <Link className="text-primary underline" href="/instructor">My courses</Link>.
+            . To change the course, start a new edit from <Link className="text-primary underline" href={home}>{asStaff ? 'Courses and instructors' : 'My courses'}</Link>.
           </p>
         )}
-        {meta.isUpdate && editable && !meta.courseUnpublished && (
+        {asStaff && editable && (
+          <p className="rounded-lg border border-info-600/30 bg-info-50 p-3 text-body-sm">
+            You are editing {meta.instructorName}’s course directly.{' '}
+            {meta.courseUnpublished ? 'It is unpublished: publishing your changes puts it back in the catalog.' : 'Learners keep seeing the published version until you publish this one.'}{' '}
+            {meta.instructorName} stays its instructor.
+          </p>
+        )}
+        {editable && meta.courseChangedAt && (
+          <p role="status" className="rounded-lg border border-amber-400/50 bg-amber-50 p-3 text-body-sm">
+            <b>The published course changed on {formatDate(meta.courseChangedAt, timeZone)}, after you started this change.</b> Publishing this one replaces that
+            version. Make the same changes here, or delete this change and start again from the published course.
+          </p>
+        )}
+        {asStaff && editable && publishNote !== null && (
+          <form
+            className="rounded-lg border border-primary bg-bg p-4"
+            aria-label="Publish your changes"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void submit();
+            }}
+          >
+            <label htmlFor="publish-note" className="text-label">
+              What did you change? {meta.instructorName} gets this note, and it is kept in the audit log.
+            </label>
+            <TextArea id="publish-note" autoFocus className={`${input} mt-2 scroll-mt-56`} rows={3} maxLength={2000} value={publishNote} onChange={(e) => {
+                setPublishNote(e.target.value);
+                setError(null);
+              }} />
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="submit" className={primaryBtn} disabled={busy || save === 'saving'}>
+                {busy ? 'Publishing…' : 'Publish now'}
+              </button>
+              <button type="button" className={secondaryBtn} onClick={() => setPublishNote(null)} disabled={busy}>
+                Not yet
+              </button>
+            </div>
+          </form>
+        )}
+        {!asStaff && meta.isUpdate && editable && !meta.courseUnpublished && (
           <p className="rounded-lg border border-info-600/30 bg-info-50 p-3 text-body-sm">
             You are changing a published course. Learners keep seeing the published version until this one is approved.
           </p>
@@ -452,7 +512,7 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
         {editable && (
           <details ref={checklist} open={showChecklist} onToggle={(e) => setShowChecklist((e.target as HTMLDetailsElement).open)} className={`rounded-lg border bg-bg-subtle ${problems.length && showChecklist ? 'border-amber-400 ring-2 ring-amber-400/40' : 'border-border'}`}>
             <summary className="cursor-pointer px-4 py-2.5 text-body-sm font-semibold">
-              {problems.length ? `Before you submit: ${problems.length} thing${problems.length === 1 ? '' : 's'} to finish` : 'Ready to submit for review ✓'}
+              {problems.length ? `Before you ${asStaff ? 'publish' : 'submit'}: ${problems.length} thing${problems.length === 1 ? '' : 's'} to finish` : asStaff ? 'Ready to publish ✓' : 'Ready to submit for review ✓'}
             </summary>
             {problems.length > 0 && (
               <ul className="list-disc px-4 pb-3 pl-9 text-body-sm text-text-secondary">
@@ -473,7 +533,7 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
           onToggle={() => setPanels({ details: !panels.details })}
           bodyClassName={SCROLL_BOX}
         >
-          <DetailsForm draftId={meta.id} details={details} change={changeDetails} categories={categories} disabled={!editable} slugLocked={!!meta.courseSlug} content={content} changePreviews={changePreviews} />
+          <DetailsForm draftId={meta.id} details={details} change={changeDetails} categories={categories} disabled={!editable} asStaff={asStaff} slugLocked={!!meta.courseSlug} content={content} changePreviews={changePreviews} />
         </Panel>
 
         <Panel

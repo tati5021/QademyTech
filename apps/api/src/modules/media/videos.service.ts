@@ -19,6 +19,7 @@ import {
 } from '@qademy/shared';
 import { Queue } from 'bullmq';
 import IORedis from 'ioredis';
+import { mayChangeDraft } from '../auth/staff';
 import { uploadsDir } from './media-store';
 
 /**
@@ -58,10 +59,11 @@ export function toUploadedVideo(row: VideoAsset): UploadedVideo {
 }
 
 /**
- * Problems with a draft's uploaded videos, for its submission (FR-INS-006): the promo video and each page's uploaded video must belong to
- * the author and be transcoded. Worded like the builder's other checks (draftProblems).
+ * Problems with a draft's uploaded videos, for its submission (FR-INS-006): the promo video and each page's uploaded video must be
+ * transcoded, and belong to the author or to this course (uploaded to this draft or another version of the course, by
+ * an earlier instructor or a reviewer editing it directly). Worded like the builder's other checks (draftProblems).
  */
-export async function uploadedVideoProblems(authorId: string, content: DraftContent, promoVideoUrl?: string | null): Promise<string[]> {
+export async function uploadedVideoProblems(draft: { id: string; authorId: string; courseId: string | null }, content: DraftContent, promoVideoUrl?: string | null): Promise<string[]> {
   const uses: { at: string; id: string }[] = [];
   const promo = uploadedVideoId(promoVideoUrl);
   if (promo) uses.push({ id: promo, at: 'Promo video' });
@@ -76,9 +78,15 @@ export async function uploadedVideoProblems(authorId: string, content: DraftCont
   if (!uses.length) return [];
   const rows = await prisma.videoAsset.findMany({ where: { id: { in: uses.map((u) => u.id) } } });
   const byId = new Map(rows.map((r) => [r.id, r]));
+  const others = rows.filter((r) => r.ownerId !== draft.authorId && r.draftId).map((r) => r.draftId!);
+  const ofCourse = new Set(
+    others.length
+      ? (await prisma.courseDraft.findMany({ where: { id: { in: others }, OR: [{ id: draft.id }, ...(draft.courseId ? [{ courseId: draft.courseId }] : [])] }, select: { id: true } })).map((d) => d.id)
+      : [],
+  );
   return uses.flatMap(({ id, at }) => {
     const row = byId.get(id);
-    if (!row || row.ownerId !== authorId) return [`${at}: the uploaded video was not found. Upload it again.`];
+    if (!row || (row.ownerId !== draft.authorId && !(row.draftId && ofCourse.has(row.draftId)))) return [`${at}: the uploaded video was not found. Upload it again.`];
     if (row.status === 'UPLOADING') return [`${at}: the video has not finished uploading. Upload it again.`];
     if (row.status === 'PROCESSING') return [`${at}: the video is still being processed (${row.progress}%). Submit the course when it is ready.`];
     if (row.status === 'FAILED') return [`${at}: the video could not be processed${row.error ? ` (${row.error})` : ''}. Upload another file.`];
@@ -107,8 +115,8 @@ export class VideosService implements OnModuleDestroy {
 
   /** Start uploading a video to a draft the instructor may change. Returns the video, with nothing received yet. */
   async start(user: SessionUser, draftId: string, rawName: unknown, rawSize: unknown): Promise<UploadedVideo & { chunkBytes: number }> {
-    const draft = await prisma.courseDraft.findUnique({ where: { id: draftId }, select: { authorId: true, status: true } });
-    if (!draft || draft.authorId !== user.id) throw new NotFoundException({ code: 'DRAFT_NOT_FOUND', message: 'There is no such course draft.' });
+    const draft = await prisma.courseDraft.findUnique({ where: { id: draftId }, select: { authorId: true, status: true, course: { select: { instructorId: true } } } });
+    if (!draft || !mayChangeDraft(user, draft)) throw new NotFoundException({ code: 'DRAFT_NOT_FOUND', message: 'There is no such course draft.' });
     if (draft.status === 'IN_REVIEW') throw new ConflictException({ code: 'IN_REVIEW', message: 'This course is being reviewed. Withdraw it from review to change it.' });
     if (draft.status === 'APPROVED') throw new ConflictException({ code: 'APPROVED', message: 'This version is published. Start a new edit of the course to change it.' });
     const name = typeof rawName === 'string' ? rawName.replace(/[\u0000-\u001f\u007f/\\]/g, '').trim().slice(-VIDEO_UPLOAD.name) : '';
@@ -138,8 +146,21 @@ export class VideosService implements OnModuleDestroy {
     return row;
   }
 
+  /** Where a video is: for its owner, and for whoever is changing the course it was uploaded to. */
   async get(user: SessionUser, id: string): Promise<UploadedVideo> {
-    return toUploadedVideo(await this.own(user, id));
+    const row = VIDEO_ID.test(id) ? await prisma.videoAsset.findUnique({ where: { id } }) : null;
+    if (!row) throw notFound();
+    if (row.ownerId !== user.id) {
+      const from = row.draftId ? await prisma.courseDraft.findUnique({ where: { id: row.draftId }, select: { id: true, courseId: true } }) : null;
+      const changing = from
+        ? await prisma.courseDraft.findMany({
+            where: { authorId: user.id, status: { not: 'APPROVED' }, OR: [{ id: from.id }, ...(from.courseId ? [{ courseId: from.courseId }] : [])] },
+            select: { authorId: true, course: { select: { instructorId: true } } },
+          })
+        : [];
+      if (!changing.some((d) => mayChangeDraft(user, d))) throw notFound();
+    }
+    return toUploadedVideo(row);
   }
 
   /**

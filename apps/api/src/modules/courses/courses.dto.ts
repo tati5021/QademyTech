@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsIn, IsInt, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested } from 'class-validator';
 import { COURSE_THUMBNAIL, LANGUAGE_CODE, LIMITS, PREVIEW_ALL, SLUG, type CodeLanguage, type CourseLevelValue, type DraftDetails, VIDEO_LIMITS } from '@qademy/shared';
 
 /** POST /api/studio/drafts */
@@ -50,6 +50,16 @@ export class RejectDto {
 /** POST /api/admin/courses/:slug/unpublish: why, for the instructor who gets the course back to check. */
 export class UnpublishDto {
   @IsString() @MinLength(10, { message: 'Tell the instructor why the course is unpublished and what to check (at least 10 characters).' }) @MaxLength(LIMITS.reviewNote) reason!: string;
+}
+
+/** POST /api/admin/courses/:slug/edit: edit a course directly; takeOver continues an edit another reviewer has open. */
+export class StaffEditDto {
+  @IsOptional() @IsBoolean() takeOver?: boolean;
+}
+
+/** POST /api/admin/drafts/:id/publish: what was changed, for the course's instructor. */
+export class PublishEditDto {
+  @IsString() @MinLength(10, { message: 'Tell the instructor what you changed (at least 10 characters).' }) @MaxLength(LIMITS.reviewNote) note!: string;
 }
 
 /** PUT /api/admin/courses/:slug/instructor */

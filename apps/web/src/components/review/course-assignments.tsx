@@ -1,22 +1,23 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import type { AdminCourseRow, InstructorOption } from '@qademy/shared';
+import type { AdminCourseRow, DraftDetail, InstructorOption } from '@qademy/shared';
 import { input } from '@/components/builder/ui';
 import { messageOf, studioRequest } from '@/lib/studio-client';
 
-const STATUS: Record<string, string> = { DRAFT: 'being changed', REJECTED: 'sent back', IN_REVIEW: 'waiting for review' };
+const STATUS: Record<string, string> = { DRAFT: 'in progress', REJECTED: 'sent back', IN_REVIEW: 'waiting for review' };
 
-type Action = 'unpublish' | 'publish' | 'delete';
+type Action = 'edit' | 'unpublish' | 'publish' | 'delete';
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const smallBtn = 'inline-flex h-8 items-center rounded-md border px-3 text-caption font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50';
 
 /**
- * A course's status and what a reviewer can do with it: unpublish a published course; publish an unpublished one
+ * A course's status and what a reviewer can do with it: edit it directly (unless they teach it); unpublish a published course; publish an unpublished one
  * again, or delete it when nobody ever enrolled in it or bought it (otherwise it stays, so learners keep it).
  */
-function CourseStatus({ course: c, busy, onAct }: { course: AdminCourseRow; busy: boolean; onAct: (a: Action) => void }) {
+function CourseStatus({ course: c, own, busy, onAct }: { course: AdminCourseRow; own: boolean; busy: boolean; onAct: (a: Action) => void }) {
   const published = c.status === 'PUBLISHED';
   const deletable = !published && c.learners === 0 && c.purchases === 0;
   return (
@@ -28,6 +29,11 @@ function CourseStatus({ course: c, busy, onAct }: { course: AdminCourseRow; busy
         {plural(c.learners, 'learner')} · {plural(c.purchases, 'order')}
       </span>
       <span className="flex flex-wrap gap-2">
+        {!own && (
+          <button type="button" className={`${smallBtn} border-border-strong text-text hover:border-primary hover:text-primary`} disabled={busy} onClick={() => onAct('edit')}>
+            {c.staffEdit?.mine ? 'Continue editing' : 'Edit'}
+          </button>
+        )}
         {published && (
           <button type="button" className={`${smallBtn} border-border-strong text-text hover:border-primary hover:text-primary`} disabled={busy} onClick={() => onAct('unpublish')}>
             Unpublish
@@ -55,7 +61,8 @@ function CourseStatus({ course: c, busy, onAct }: { course: AdminCourseRow; busy
 }
 
 /** The course list with an instructor picker on each row; a change is saved at once (with a confirmation). */
-export function CourseAssignments({ initialCourses, instructors }: { initialCourses: AdminCourseRow[]; instructors: InstructorOption[] }) {
+export function CourseAssignments({ userId, initialCourses, instructors }: { userId: string; initialCourses: AdminCourseRow[]; instructors: InstructorOption[] }) {
+  const router = useRouter();
   const [courses, setCourses] = useState(initialCourses);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ slug: string; text: string; error?: boolean } | null>(null);
@@ -83,11 +90,32 @@ export function CourseAssignments({ initialCourses, instructors }: { initialCour
     }
   };
 
+  /** Open the course in the builder for a direct edit, after saying whose work it touches. */
+  const edit = async (course: AdminCourseRow) => {
+    const other = course.staffEdit && !course.staffEdit.mine ? course.staffEdit.author : null;
+    const ask = other
+      ? `${other} is already editing “${course.title}”. Take over their edit, with the changes they have made so far? They can no longer change it.`
+      : course.openDraft && !course.staffEdit
+        ? `${course.openDraft.author} has a change to “${course.title}” open. Your edit starts from the published version, without their change. They are told when you publish, so they don’t undo yours.\n\nEdit the course?`
+        : null;
+    if (ask && !window.confirm(ask)) return;
+    setBusy(course.slug);
+    setNotice(null);
+    try {
+      const draft = await studioRequest<DraftDetail>('POST', `/admin/courses/${encodeURIComponent(course.slug)}/edit`, { takeOver: !!other });
+      router.push(`/instructor/courses/${draft.id}`);
+    } catch (err) {
+      setNotice({ slug: course.slug, text: messageOf(err), error: true });
+      setBusy(null);
+    }
+  };
+
   /**
    * Unpublish (with the reason the instructor gets the course back with), publish again or delete, after saying what
    * happens to learners and the instructor.
    */
   const act = async (course: AdminCourseRow, action: Action) => {
+    if (action === 'edit') return edit(course);
     const learners = plural(course.learners, 'learner');
     let body: { reason: string } | undefined;
     if (action === 'unpublish') {
@@ -172,6 +200,9 @@ export function CourseAssignments({ initialCourses, instructors }: { initialCour
                         Change {STATUS[c.openDraft.status] ?? 'in progress'} by {c.openDraft.author}
                       </p>
                     ))}
+                  {c.staffEdit && (
+                    <p className="mt-0.5 text-caption text-amber-700">{c.staffEdit.mine ? 'You are editing it: not published yet' : `Being edited by ${c.staffEdit.author}`}</p>
+                  )}
                 </td>
                 <td className="px-4 py-3 text-text-secondary">{c.category ? `${c.category.parent ? `${c.category.parent} › ` : ''}${c.category.name}` : '—'}</td>
                 <td className="px-4 py-3">
@@ -196,7 +227,7 @@ export function CourseAssignments({ initialCourses, instructors }: { initialCour
                   {busy === c.slug && <p className="mt-1 text-caption text-text-secondary">Saving…</p>}
                 </td>
                 <td className="px-4 py-3">
-                  <CourseStatus course={c} busy={busy !== null} onAct={(a) => act(c, a)} />
+                  <CourseStatus course={c} own={c.instructor.id === userId} busy={busy !== null} onAct={(a) => act(c, a)} />
                   {notice?.slug === c.slug && (
                     <p role={notice.error ? 'alert' : 'status'} className={`mt-1 text-caption ${notice.error ? 'text-danger-600' : 'text-success-600'}`}>
                       {notice.text}

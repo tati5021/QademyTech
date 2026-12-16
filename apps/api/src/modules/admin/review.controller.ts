@@ -1,7 +1,8 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { SessionService, type HttpRequest } from '../auth/session.service';
 import { requireReviewer } from '../auth/staff';
-import { ApproveDto, AssignInstructorDto, CreateCategoryDto, RejectDto, UnpublishDto } from '../courses/courses.dto';
+import { ApproveDto, AssignInstructorDto, CreateCategoryDto, PublishEditDto, RejectDto, StaffEditDto, UnpublishDto } from '../courses/courses.dto';
+import { DraftsService } from '../courses/drafts.service';
 import { ReviewService } from '../courses/review.service';
 
 /** Course review (FR-ADM): admins and content moderators approve or reject submitted courses. */
@@ -9,6 +10,7 @@ import { ReviewService } from '../courses/review.service';
 export class ReviewController {
   constructor(
     private readonly review: ReviewService,
+    private readonly drafts: DraftsService,
     private readonly sessions: SessionService,
   ) {}
 
@@ -50,8 +52,7 @@ export class ReviewController {
   /** GET /api/admin/courses: every course with its instructor. */
   @Get('courses')
   async courses(@Req() req: HttpRequest) {
-    await requireReviewer(this.sessions, req);
-    return this.review.courses();
+    return this.review.courses((await requireReviewer(this.sessions, req)).id);
   }
 
   /** GET /api/admin/instructors: accounts courses can be assigned to. */
@@ -65,6 +66,23 @@ export class ReviewController {
   @Put('courses/:slug/instructor')
   async assign(@Param('slug') slug: string, @Body() body: AssignInstructorDto, @Req() req: HttpRequest) {
     return this.review.assign(await requireReviewer(this.sessions, req), slug, body.instructorId);
+  }
+
+  /**
+   * POST /api/admin/courses/:slug/edit { takeOver? }: edit the course directly, without its instructor (FR-ADM-003).
+   * Returns the draft to open in the course builder, whose routes save it (/api/studio/drafts/:id).
+   */
+  @Post('courses/:slug/edit')
+  @HttpCode(HttpStatus.OK)
+  async edit(@Param('slug') slug: string, @Body() body: StaffEditDto, @Req() req: HttpRequest) {
+    return this.drafts.editAsStaff(await requireReviewer(this.sessions, req), slug, body.takeOver === true);
+  }
+
+  /** POST /api/admin/drafts/:id/publish { note }: publish a direct edit; the course's instructor gets the note. */
+  @Post('drafts/:id/publish')
+  @HttpCode(HttpStatus.OK)
+  async publishEdit(@Param('id') id: string, @Body() body: PublishEditDto, @Req() req: HttpRequest) {
+    return this.review.publishEdit(await requireReviewer(this.sessions, req), id, body.note);
   }
 
   /**

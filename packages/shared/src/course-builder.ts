@@ -188,6 +188,8 @@ export interface DraftSummary {
   courseSlug: string | null;
   /** True when this draft changes a course that is already published. */
   isUpdate: boolean;
+  /** A reviewer's direct edit of a course they don't teach, which they publish themselves (FR-ADM-003). */
+  staffEdit: boolean;
   /** The course was unpublished and sent back to its instructor: out of the catalog until this change is approved. */
   courseUnpublished: boolean;
   pageCount: number;
@@ -219,6 +221,10 @@ export interface DraftDetail extends DraftSummary, DraftDetails {
   content: DraftContent;
   /** Where the approved course sits, e.g. "programming-languages/python/my-course"; null until approved. */
   contentPath: string | null;
+  /** Who teaches the course this draft changes; null for a new course. */
+  instructorName: string | null;
+  /** When the published course was replaced after this draft was started: publishing the draft would undo that change. */
+  courseChangedAt: string | null;
   /** True when the author may change it (it is a draft or was sent back). */
   editable: boolean;
 }
@@ -242,8 +248,10 @@ export interface AdminCourseRow {
   status: string;
   category: { name: string; parent: string | null } | null;
   instructor: { id: string; name: string; email: string };
-  /** A change being made in the builder (by whom, and where it is). */
+  /** The instructor's change being made in the builder (by whom, and where it is). */
   openDraft: { id: string; author: string; status: DraftStatus } | null;
+  /** A reviewer's direct edit that isn't published yet; `mine` when it is the viewer's. */
+  staffEdit: { id: string; author: string; mine: boolean } | null;
   /** Learners enrolled (free or paid) and orders placed (any outcome): a course with either can't be deleted. */
   learners: number;
   purchases: number;
@@ -257,6 +265,9 @@ export interface InstructorOption {
 }
 
 // ------------------------------------------------------------------------------------------------ who may do what
+
+/** A reviewer's direct edit (FR-ADM-003) is published without the review page, where a missing category is chosen or created. */
+export const CATEGORY_NEEDED = 'Choose one of the existing categories for the course.';
 
 /** Instructors build courses. */
 export const canTeach = (roles: readonly UserRole[]) => roles.includes('INSTRUCTOR');

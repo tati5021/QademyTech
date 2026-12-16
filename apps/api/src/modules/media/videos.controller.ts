@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Post, Put, Query, Req, Res } from '@nestjs/common';
 import { VIDEO_ID } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
-import { requireTeacher } from '../auth/staff';
+import { requireBuilder } from '../auth/staff';
 import { HLS_FILE, videoHlsDir, VideosService } from './videos.service';
 
 interface FileResponse {
@@ -31,24 +31,24 @@ export class VideosController {
 
   @Post('studio/drafts/:id/videos')
   async start(@Param('id') id: string, @Body() body: { name?: unknown; size?: unknown }, @Req() req: HttpRequest) {
-    return this.videos.start(await requireTeacher(this.sessions, req), id, body?.name, body?.size);
+    return this.videos.start(await requireBuilder(this.sessions, req), id, body?.name, body?.size);
   }
 
   @Put('studio/videos/:id/content')
   @HttpCode(HttpStatus.OK)
   async receive(@Param('id') id: string, @Query('offset') offset: unknown, @Req() req: StreamRequest) {
-    return this.videos.receive(await requireTeacher(this.sessions, req), id, offset, req);
+    return this.videos.receive(await requireBuilder(this.sessions, req), id, offset, req);
   }
 
   @Get('studio/videos/:id')
   async get(@Param('id') id: string, @Req() req: HttpRequest) {
-    return this.videos.get(await requireTeacher(this.sessions, req), id);
+    return this.videos.get(await requireBuilder(this.sessions, req), id);
   }
 
   @Delete('studio/videos/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param('id') id: string, @Req() req: HttpRequest) {
-    await this.videos.remove(await requireTeacher(this.sessions, req), id);
+    await this.videos.remove(await requireBuilder(this.sessions, req), id);
   }
 
   /**

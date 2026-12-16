@@ -198,6 +198,7 @@ export interface AdminBulkResult {
 export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'course.approve': 'Course approved and published',
   'course.approve-update': 'Course change approved',
+  'course.edit': 'Course edited and published by a reviewer',
   'course.reject': 'Course sent back',
   'course.assign': 'Course given to an instructor',
   'course.unpublish': 'Course unpublished',
