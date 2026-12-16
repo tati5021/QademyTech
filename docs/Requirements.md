@@ -1,6 +1,6 @@
 # Qademy requirements and implementation history
 
-The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11 (draft), 15 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 15 December 2026, up to commit 6eb9719; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
+The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11 (draft), 15 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 16 December 2026, up to commit b7e4abb; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
 
 ## Summary
 
@@ -15,7 +15,7 @@ Phase 1 (launch): 34 of 53 functional requirements built, 14 partly built, 5 not
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (102 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (114 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -121,6 +121,18 @@ Every commit on `main` from the first to the latest (102 commits, merges left ou
 | 100 | 2026-12-15 | `a54a494` | Tests | Test report: 290 of 290 pass, including the 9 FR-ADM-009 cases | FR-ADM-009 |
 | 101 | 2026-12-15 | `e744943` | Tests | Test evidence from the 290-of-290 run, including UI-54 and UI-55 | FR-ADM-009 |
 | 102 | 2026-12-15 | `6eb9719` | Tests | Word test report: 290 of 290 pass | — |
+| 103 | 2026-12-15 | `0d175ca` | Feature | Preferences: people set their time zone, used for every date and time on the site and in the purchase email (tax invoices and certificates stay in India time), and the languages they learn in, which the catalog and search start with; guests choose course languages from the globe in the header or footer | FR-ACC-007 |
+| 104 | 2026-12-15 | `340d7d8` | Tests | Tests for preferences: UT-PREF-01 and 02, API-PREF-01 to 04, UI-56 and UI-57 | FR-ACC-007 |
+| 105 | 2026-12-15 | `452c942` | Documentation | Requirements page: FR-ACC-007 is built; history up to 6eb9719; the guest’s and learner’s preferences | FR-ACC-007 |
+| 106 | 2026-12-15 | `119d833` | Documentation | FRD 1.11: preferences are built, with their functional details in a new section 3.7; history up to 6eb9719 | FR-ACC-007 |
+| 107 | 2026-12-15 | `83b563a` | Tests | Test evidence from the 298-of-298 run, including UI-56 and UI-57 | FR-ACC-007 |
+| 108 | 2026-12-15 | `c1e97d8` | Documentation | FRD 1.11 and the requirements page name FR-ACC-007’s commit, 0d175ca | FR-ACC-007 |
+| 109 | 2026-12-16 | `4f2fe96` | Feature | Two-step sign-in: a 6-digit code by email after the password, or Google, LinkedIn or GitHub, with 10 one-time backup codes; staff must use it before the admin screens open to them, and support can turn it off for someone locked out, with a reason that is logged and emailed | FR-ACC-006, FR-ACC-002, FR-ADM-001, FR-ADM-012 |
+| 110 | 2026-12-16 | `123ecee` | Tests | Tests for two-step sign-in: UT-TWO-01, API-TWO-01 to 06, UI-58 and UI-59 | FR-ACC-006 |
+| 111 | 2026-12-16 | `a5b621d` | Documentation | Requirements page: FR-ACC-006 is built; who can turn two-step sign-in on and off | FR-ACC-006 |
+| 112 | 2026-12-16 | `60fc7b5` | Documentation | FRD 1.11: two-step sign-in is built, with its functional details in a new section 3.8 | FR-ACC-006 |
+| 113 | 2026-12-16 | `726e3f3` | Tests | Test report: 307 of 307 pass, including the 9 FR-ACC-006 cases | FR-ACC-006 |
+| 114 | 2026-12-16 | `b7e4abb` | Tests | Test evidence from the 307-of-307 run, including UI-58 and UI-59 | FR-ACC-006 |
 
 ## All requirements
 
