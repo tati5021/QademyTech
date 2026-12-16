@@ -214,6 +214,12 @@ export const testCases = [
     steps: 'draftProblems with no promo video, YouTube, Vimeo, MP4, stream and uploaded addresses, then with other addresses; match thumbnail addresses, real and made up.',
     expected: 'No promo video is fine; every video address is accepted; anything else is named as a problem to fix before submitting. Only /media/courses/<file>.webp is a thumbnail address.',
   },
+  {
+    id: 'UT-BLD-14', title: 'Free previews are the first pages, plus or minus the pages chosen one by one', requirements: ['FR-INS-004', 'FR-DSC-005'],
+    level: 'Unit', type: 'Positive',
+    steps: 'For a course of four pages with the first two free, mark the last page free and the first one not; change the number; move the marked page; undo the choices; save pages with other values.',
+    expected: 'Pages 2 and 4 are free. A choice stays with its page when the number changes or the page moves, and disappears when it says the same as the number. Only true and false are saved.',
+  },
   // ------------------------------------------------------------------ shared helpers
   {
     id: 'UT-LES-01', title: 'Lesson text is shown safely: raw HTML is escaped and only safe links are kept', requirements: ['FR-INS-004', 'NFR-004'],
@@ -1112,6 +1118,12 @@ export const testCases = [
     steps: 'Submit a draft with a wrong promo address, then with an uploaded video still processing. Save a thumbnail, a YouTube promo video and Hindi, save again without them, publish; read the course, the catalog by language and My learning. Start a change, take them off, and publish that.',
     expected: 'The first two submissions are refused, naming the promo video. The published course, its catalog card and My learning have the picture; it is found under Hindi, not English. The change starts from the same values, and learners see them gone only once it is approved.',
   },
+  {
+    id: 'API-INS-28', title: 'Free previews chosen page by page are published, open to guests with their downloads, and kept in a later edit', requirements: ['FR-INS-004', 'FR-DSC-005', 'FR-LRN-005'],
+    level: 'API', type: 'Positive',
+    steps: 'Publish a paid course of five pages, the first two free, with page 1 taken out and page 4 added. As a guest read its state, its course page data, the player\'s content and the downloads of pages 4 and 5. Start a change, move page 4 and make page 2 paid, and publish it. Publish a version with no free pages.',
+    expected: 'Pages 2 and 4 are free, and no other. A guest starts on page 2; the text of the other pages is not sent, and only the download of page 4 is given. The change starts with the same choices, page 4 stays free where it was moved, and nothing changes for guests until it is approved. With no free pages everything is locked.',
+  },
   // ------------------------------------------------------------------ instructor and review pages (apps/web)
   {
     id: 'WEB-19', title: 'The instructor dashboard lists an instructor\'s courses and explains teaching to other learners', requirements: ['FR-INS-006', 'FR-ADM-011', 'FR-INS-001'],
@@ -1706,6 +1718,18 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'As the moderator open the submitted course of UI-69 and approve it. Signed out, find it in the catalog, open it, click the picture, press Esc, open it again and click ×. Repeat with a YouTube promo video.',
     expected: 'The review page shows the picture, the video and Hindi. The catalog card and the course page show the picture. The promo video opens in a dialog and plays without signing in, and stops when the dialog closes; nothing is loaded from the video\'s site before it is opened.',
+  },
+  {
+    id: 'UI-71', title: 'An instructor marks pages as free previews one by one in the course builder', requirements: ['FR-INS-004'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In a course with one free page, open page 3 and tick Free preview; untick it on page 1; undo and redo; look at Course details; lock the lesson; press Clear these choices; tick All pages.',
+    expected: 'The outline marks the free pages "Free". Each tick is one undo step and is saved. Course details says how many pages were chosen and how many are free. The box can\'t be changed in a locked lesson. Clear goes back to the first page, and All pages makes every page free.',
+  },
+  {
+    id: 'UI-72', title: 'A reviewer sees which pages are free, and a guest opens them from the course page and the player', requirements: ['FR-INS-004', 'FR-DSC-005', 'FR-ADM-004'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Submit a paid course with pages 2 and 4 free, and open its review page. Approve it. Signed out, open the course page, press Preview the course, then open page 4 and page 3 in the player.',
+    expected: 'The reviewer sees "2 of 5 pages" with their titles. The course page says two pages can be read for free and marks them Preview. The player opens on page 2, page 4 can be read, and page 3 shows the locked notice.',
   },
   {
     id: 'UI-39', title: 'An instructor adds a file to a page in the builder; an enrolled learner sees it under Downloads in the player and downloads it', requirements: ['FR-LRN-005', 'FR-INS-004'],

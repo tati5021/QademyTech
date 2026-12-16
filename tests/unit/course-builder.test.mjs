@@ -4,7 +4,7 @@
  * and who may build and review courses.
  */
 import assert from 'node:assert/strict';
-import { allPages, canReview, canTeach, COURSE_THUMBNAIL, draftProblems, emptyContent, ITEM_ID, LIMITS, MIN_PAGES, moveInOutline, outlineMoveProblem, outlineNumber, outlineStep, pageCountProblem, parseDraftContent, questionType, renderLessonMarkdown, SLUG, slugify } from '@qademy/shared';
+import { allPages, canReview, canTeach, COURSE_THUMBNAIL, draftProblems, freePageIds, previewSummary, setFreePage, emptyContent, ITEM_ID, LIMITS, MIN_PAGES, moveInOutline, outlineMoveProblem, outlineNumber, outlineStep, pageCountProblem, parseDraftContent, questionType, renderLessonMarkdown, SLUG, slugify } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
 
 let n = 0;
@@ -311,4 +311,38 @@ tc('UT-BLD-13', () => {
   for (const fine of [`/media/courses/cmx1-${'a'.repeat(16)}.webp`]) assert.match(fine, COURSE_THUMBNAIL);
   for (const bad of [`/media/avatars/cmx1-${'a'.repeat(16)}.webp`, `/media/courses/../cmx1-${'a'.repeat(16)}.webp`, `https://example.com/media/courses/cmx1-${'a'.repeat(16)}.webp`, `/media/courses/cmx1-${'a'.repeat(16)}.svg`])
     assert.doesNotMatch(bad, COURSE_THUMBNAIL);
+});
+
+tc('UT-BLD-14', () => {
+  const page = (id, extra = {}) => ({ id, title: id, kind: 'text', markdown: 'x', ...extra });
+  const c = { modules: [{ id: 'm1', title: 'M1', lessons: [{ id: 'l1', title: 'L1', pages: [page('p1'), page('p2')] }] }, { id: 'm2', title: 'M2', lessons: [{ id: 'l2', title: 'L2', pages: [page('p3'), page('p4')] }] }] };
+  const all = () => c.modules.flatMap((m) => m.lessons[0].pages);
+  assert.deepEqual(freePageIds(c, 2), ['p1', 'p2']);
+  assert.equal(previewSummary(c, 2), 'first 2 pages');
+
+  // One page added, and one of the first taken out; each choice stays when the number changes.
+  setFreePage(c, 'p4', true, 2);
+  setFreePage(c, 'p1', false, 2);
+  setFreePage(c, 'nosuch', true, 2);
+  assert.deepEqual(freePageIds(c, 2), ['p2', 'p4']);
+  assert.equal(previewSummary(c, 2), '2 of 4 pages');
+  assert.deepEqual(freePageIds(c, 0), ['p4']);
+  assert.deepEqual(freePageIds(c, 10_000), ['p2', 'p3', 'p4']);
+  // It goes with the page when the page moves.
+  c.modules[0].lessons[0].pages.unshift(c.modules[1].lessons[0].pages.pop());
+  assert.deepEqual(freePageIds(c, 0), ['p4']);
+  c.modules[1].lessons[0].pages.push(c.modules[0].lessons[0].pages.shift());
+
+  // Back to what the number says: no mark is kept.
+  setFreePage(c, 'p4', false, 2);
+  setFreePage(c, 'p1', true, 2);
+  assert.ok(all().every((p) => !('preview' in p)));
+  for (const p of all()) setFreePage(c, p.id, false, 2);
+  assert.equal(previewSummary(c, 2), 'none');
+  for (const p of all()) setFreePage(c, p.id, true, 0);
+  assert.equal(previewSummary(c, 0), 'all pages');
+
+  // Saving keeps true and false, and nothing else.
+  const kept = parseDraftContent({ modules: [{ id: 'm1', title: 'M', lessons: [{ id: 'l1', title: 'L', pages: [page('a', { preview: true }), page('b', { preview: false }), page('c', { preview: 'yes' }), page('d')] }] }] });
+  assert.deepEqual(kept.modules[0].lessons[0].pages.map((p) => p.preview), [true, false, undefined, undefined]);
 });
