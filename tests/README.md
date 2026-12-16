@@ -18,6 +18,8 @@ From the repository root:
 
 - `docs/testing/Test_Report.md`: summary, results by suite, requirement coverage, findings, untested requirements
 - `docs/testing/Test_Cases.md`: every test case with steps, expected result and latest result
+- `docs/testing/Requirement_Traceability.md`: all the FRD requirements mapped to their test cases and back, by section, with
+  what is built, partly built and not tested
 - `docs/testing/Course_Builder_Traceability.md`: the course builder and review requirements (FR-INS, FR-ADM) mapped
   to their test cases and back, with a coverage grid
 - `docs/testing/Qademy_Test_Report.docx`: the same report in Word, styled like the Developer Manual
