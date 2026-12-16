@@ -1,12 +1,12 @@
 {
   "run": {
     "scope": "all",
-    "started": "2026-12-15T13:35:16.243Z",
-    "finished": "2026-12-15T13:47:01.570Z",
-    "durationMs": 705327,
+    "started": "2026-12-16T00:40:59.239Z",
+    "finished": "2026-12-16T00:56:40.883Z",
+    "durationMs": 941644,
     "node": "v26.13.1",
     "platform": "Windows_NT 10.0.26300 (x64)",
-    "commit": "73133d1",
+    "commit": "c1e97d8",
     "branch": "main",
     "uncommittedChanges": true,
     "targets": {
@@ -15,18 +15,18 @@
       "mailpit": "http://localhost:8025"
     },
     "counts": {
-      "total": 290,
-      "pass": 290,
+      "total": 307,
+      "pass": 307,
       "fail": 0,
       "skip": 0
     },
     "requirementCounts": {
       "total": 128,
-      "tested": 63,
-      "pass": 38,
+      "tested": 65,
+      "pass": 40,
       "partial": 25,
       "fail": 0,
-      "notBuilt": 66
+      "notBuilt": 64
     }
   },
   "requirementsSource": {
@@ -227,7 +227,7 @@
       "result": {
         "id": "UT-HSH-01",
         "status": "pass",
-        "durationMs": 41,
+        "durationMs": 49,
         "file": "unit/password-hash.test.mjs"
       }
     },
@@ -245,7 +245,7 @@
       "result": {
         "id": "UT-HSH-02",
         "status": "pass",
-        "durationMs": 114,
+        "durationMs": 179,
         "file": "unit/password-hash.test.mjs"
       }
     },
@@ -264,7 +264,7 @@
       "result": {
         "id": "UT-HSH-03",
         "status": "pass",
-        "durationMs": 186,
+        "durationMs": 237,
         "file": "unit/password-hash.test.mjs"
       }
     },
@@ -282,7 +282,7 @@
       "result": {
         "id": "UT-HSH-04",
         "status": "pass",
-        "durationMs": 80,
+        "durationMs": 90,
         "file": "unit/password-hash.test.mjs"
       }
     },
@@ -300,7 +300,7 @@
       "result": {
         "id": "UT-BLD-01",
         "status": "pass",
-        "durationMs": 1,
+        "durationMs": 2,
         "file": "unit/course-builder.test.mjs"
       }
     },
@@ -318,7 +318,7 @@
       "result": {
         "id": "UT-BLD-02",
         "status": "pass",
-        "durationMs": 1,
+        "durationMs": 2,
         "file": "unit/course-builder.test.mjs"
       }
     },
@@ -379,7 +379,7 @@
       "result": {
         "id": "UT-BLD-05",
         "status": "pass",
-        "durationMs": 2,
+        "durationMs": 4,
         "file": "unit/course-builder.test.mjs"
       }
     },
@@ -458,7 +458,7 @@
       "result": {
         "id": "UT-BLD-09",
         "status": "pass",
-        "durationMs": 0,
+        "durationMs": 1,
         "file": "unit/course-builder.test.mjs"
       }
     },
@@ -477,7 +477,7 @@
       "result": {
         "id": "UT-BLD-10",
         "status": "pass",
-        "durationMs": 29,
+        "durationMs": 47,
         "file": "unit/course-builder.test.mjs"
       }
     },
@@ -496,7 +496,7 @@
       "result": {
         "id": "UT-LES-01",
         "status": "pass",
-        "durationMs": 32,
+        "durationMs": 37,
         "file": "unit/lesson-markdown.test.mjs"
       }
     },
@@ -514,7 +514,7 @@
       "result": {
         "id": "UT-LES-02",
         "status": "pass",
-        "durationMs": 4,
+        "durationMs": 6,
         "file": "unit/lesson-markdown.test.mjs"
       }
     },
@@ -533,7 +533,7 @@
       "result": {
         "id": "UT-LES-03",
         "status": "pass",
-        "durationMs": 1,
+        "durationMs": 3,
         "file": "unit/lesson-markdown.test.mjs"
       }
     },
@@ -591,7 +591,7 @@
       "result": {
         "id": "API-SUP-01",
         "status": "pass",
-        "durationMs": 2684,
+        "durationMs": 677,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -610,7 +610,7 @@
       "result": {
         "id": "API-SUP-02",
         "status": "pass",
-        "durationMs": 379,
+        "durationMs": 387,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -629,7 +629,7 @@
       "result": {
         "id": "API-SUP-03",
         "status": "pass",
-        "durationMs": 28,
+        "durationMs": 41,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -648,7 +648,7 @@
       "result": {
         "id": "API-SUP-04",
         "status": "pass",
-        "durationMs": 61,
+        "durationMs": 120,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -666,7 +666,7 @@
       "result": {
         "id": "API-SUP-05",
         "status": "pass",
-        "durationMs": 7,
+        "durationMs": 9,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -684,7 +684,7 @@
       "result": {
         "id": "API-SUP-06",
         "status": "pass",
-        "durationMs": 358,
+        "durationMs": 380,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -703,7 +703,7 @@
       "result": {
         "id": "API-SUP-07",
         "status": "pass",
-        "durationMs": 388,
+        "durationMs": 416,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -721,7 +721,7 @@
       "result": {
         "id": "API-SUP-08",
         "status": "pass",
-        "durationMs": 366,
+        "durationMs": 370,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -739,7 +739,7 @@
       "result": {
         "id": "API-SUP-09",
         "status": "pass",
-        "durationMs": 747,
+        "durationMs": 780,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -757,7 +757,7 @@
       "result": {
         "id": "API-SUP-10",
         "status": "pass",
-        "durationMs": 367,
+        "durationMs": 393,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -775,7 +775,7 @@
       "result": {
         "id": "API-SUP-11",
         "status": "pass",
-        "durationMs": 373,
+        "durationMs": 408,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -794,7 +794,7 @@
       "result": {
         "id": "API-SUP-12",
         "status": "pass",
-        "durationMs": 372,
+        "durationMs": 396,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -813,7 +813,7 @@
       "result": {
         "id": "API-SUP-13",
         "status": "pass",
-        "durationMs": 7,
+        "durationMs": 8,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -831,7 +831,7 @@
       "result": {
         "id": "API-SUP-14",
         "status": "pass",
-        "durationMs": 364,
+        "durationMs": 404,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -852,7 +852,7 @@
       "result": {
         "id": "API-SUP-15",
         "status": "pass",
-        "durationMs": 444,
+        "durationMs": 473,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -871,7 +871,7 @@
       "result": {
         "id": "API-SUP-17",
         "status": "pass",
-        "durationMs": 694,
+        "durationMs": 699,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -890,7 +890,7 @@
       "result": {
         "id": "API-SUP-16",
         "status": "pass",
-        "durationMs": 8,
+        "durationMs": 12,
         "file": "e2e/1-signup.test.mjs"
       }
     },
@@ -908,7 +908,7 @@
       "result": {
         "id": "API-LOG-01",
         "status": "pass",
-        "durationMs": 3944,
+        "durationMs": 4279,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -926,7 +926,7 @@
       "result": {
         "id": "API-LOG-02",
         "status": "pass",
-        "durationMs": 46,
+        "durationMs": 84,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -945,7 +945,7 @@
       "result": {
         "id": "API-LOG-03",
         "status": "pass",
-        "durationMs": 163,
+        "durationMs": 252,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -963,7 +963,7 @@
       "result": {
         "id": "API-LOG-04",
         "status": "pass",
-        "durationMs": 360,
+        "durationMs": 525,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -981,7 +981,7 @@
       "result": {
         "id": "API-LOG-05",
         "status": "pass",
-        "durationMs": 200,
+        "durationMs": 323,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -999,7 +999,7 @@
       "result": {
         "id": "API-LOG-06",
         "status": "pass",
-        "durationMs": 4,
+        "durationMs": 5,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -1036,7 +1036,7 @@
       "result": {
         "id": "API-LOG-08",
         "status": "pass",
-        "durationMs": 178,
+        "durationMs": 246,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -1054,7 +1054,7 @@
       "result": {
         "id": "API-LOG-09",
         "status": "pass",
-        "durationMs": 72,
+        "durationMs": 104,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -1073,7 +1073,7 @@
       "result": {
         "id": "API-LOG-10",
         "status": "pass",
-        "durationMs": 79,
+        "durationMs": 73,
         "file": "e2e/2-login-session.test.mjs"
       }
     },
@@ -1092,7 +1092,7 @@
       "result": {
         "id": "API-PWR-01",
         "status": "pass",
-        "durationMs": 8477,
+        "durationMs": 8778,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1111,7 +1111,7 @@
       "result": {
         "id": "API-PWR-02",
         "status": "pass",
-        "durationMs": 506,
+        "durationMs": 587,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1130,7 +1130,7 @@
       "result": {
         "id": "API-PWR-03",
         "status": "pass",
-        "durationMs": 3015,
+        "durationMs": 3033,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1148,7 +1148,7 @@
       "result": {
         "id": "API-PWR-04",
         "status": "pass",
-        "durationMs": 11,
+        "durationMs": 16,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1166,7 +1166,7 @@
       "result": {
         "id": "API-PWR-05",
         "status": "pass",
-        "durationMs": 10,
+        "durationMs": 13,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1184,7 +1184,7 @@
       "result": {
         "id": "API-PWR-06",
         "status": "pass",
-        "durationMs": 8,
+        "durationMs": 10,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1202,7 +1202,7 @@
       "result": {
         "id": "API-PWR-07",
         "status": "pass",
-        "durationMs": 312,
+        "durationMs": 426,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1220,7 +1220,7 @@
       "result": {
         "id": "API-PWR-08",
         "status": "pass",
-        "durationMs": 49,
+        "durationMs": 47,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1239,7 +1239,7 @@
       "result": {
         "id": "API-PWR-09",
         "status": "pass",
-        "durationMs": 358,
+        "durationMs": 388,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1259,7 +1259,7 @@
       "result": {
         "id": "API-PWR-10",
         "status": "pass",
-        "durationMs": 641,
+        "durationMs": 723,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1278,7 +1278,7 @@
       "result": {
         "id": "API-PWR-11",
         "status": "pass",
-        "durationMs": 11,
+        "durationMs": 18,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1296,7 +1296,7 @@
       "result": {
         "id": "API-PWR-12",
         "status": "pass",
-        "durationMs": 93,
+        "durationMs": 174,
         "file": "e2e/3-password-reset.test.mjs"
       }
     },
@@ -1315,7 +1315,7 @@
       "result": {
         "id": "WEB-01",
         "status": "pass",
-        "durationMs": 802,
+        "durationMs": 1084,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1333,7 +1333,7 @@
       "result": {
         "id": "WEB-02",
         "status": "pass",
-        "durationMs": 234,
+        "durationMs": 256,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1353,7 +1353,7 @@
       "result": {
         "id": "WEB-03",
         "status": "pass",
-        "durationMs": 161,
+        "durationMs": 168,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1372,7 +1372,7 @@
       "result": {
         "id": "WEB-04",
         "status": "pass",
-        "durationMs": 48,
+        "durationMs": 41,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1390,7 +1390,7 @@
       "result": {
         "id": "WEB-05",
         "status": "pass",
-        "durationMs": 64,
+        "durationMs": 124,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1408,7 +1408,7 @@
       "result": {
         "id": "WEB-06",
         "status": "pass",
-        "durationMs": 239,
+        "durationMs": 378,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1426,7 +1426,7 @@
       "result": {
         "id": "WEB-07",
         "status": "pass",
-        "durationMs": 119,
+        "durationMs": 98,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1444,7 +1444,7 @@
       "result": {
         "id": "WEB-08",
         "status": "pass",
-        "durationMs": 242,
+        "durationMs": 304,
         "file": "e2e/4-web-pages.test.mjs"
       }
     },
@@ -1462,7 +1462,7 @@
       "result": {
         "id": "API-CAT-01",
         "status": "pass",
-        "durationMs": 259,
+        "durationMs": 352,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1480,7 +1480,7 @@
       "result": {
         "id": "API-CAT-02",
         "status": "pass",
-        "durationMs": 38,
+        "durationMs": 44,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1499,7 +1499,7 @@
       "result": {
         "id": "API-CAT-03",
         "status": "pass",
-        "durationMs": 56,
+        "durationMs": 53,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1518,7 +1518,7 @@
       "result": {
         "id": "API-CAT-04",
         "status": "pass",
-        "durationMs": 297,
+        "durationMs": 324,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1536,7 +1536,7 @@
       "result": {
         "id": "API-CAT-05",
         "status": "pass",
-        "durationMs": 13,
+        "durationMs": 17,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1554,7 +1554,7 @@
       "result": {
         "id": "API-CAT-06",
         "status": "pass",
-        "durationMs": 121,
+        "durationMs": 190,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1572,7 +1572,7 @@
       "result": {
         "id": "API-CAT-07",
         "status": "pass",
-        "durationMs": 4,
+        "durationMs": 9,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1590,7 +1590,7 @@
       "result": {
         "id": "API-CAT-08",
         "status": "pass",
-        "durationMs": 414,
+        "durationMs": 328,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1608,7 +1608,7 @@
       "result": {
         "id": "WEB-09",
         "status": "pass",
-        "durationMs": 363,
+        "durationMs": 589,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1626,7 +1626,7 @@
       "result": {
         "id": "WEB-10",
         "status": "pass",
-        "durationMs": 184,
+        "durationMs": 306,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1644,7 +1644,7 @@
       "result": {
         "id": "WEB-11",
         "status": "pass",
-        "durationMs": 60,
+        "durationMs": 105,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1662,7 +1662,7 @@
       "result": {
         "id": "WEB-12",
         "status": "pass",
-        "durationMs": 226,
+        "durationMs": 405,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1681,7 +1681,7 @@
       "result": {
         "id": "WEB-23",
         "status": "pass",
-        "durationMs": 355,
+        "durationMs": 591,
         "file": "e2e/5-catalog.test.mjs"
       }
     },
@@ -1700,7 +1700,7 @@
       "result": {
         "id": "WEB-24",
         "status": "pass",
-        "durationMs": 589,
+        "durationMs": 771,
         "file": "e2e/10-quiz-authoring.test.mjs"
       }
     },
@@ -1718,7 +1718,7 @@
       "result": {
         "id": "API-LRN-01",
         "status": "pass",
-        "durationMs": 710,
+        "durationMs": 858,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1736,7 +1736,7 @@
       "result": {
         "id": "API-LRN-02",
         "status": "pass",
-        "durationMs": 24,
+        "durationMs": 29,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1755,7 +1755,7 @@
       "result": {
         "id": "API-LRN-03",
         "status": "pass",
-        "durationMs": 47,
+        "durationMs": 51,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1773,7 +1773,7 @@
       "result": {
         "id": "API-LRN-04",
         "status": "pass",
-        "durationMs": 64,
+        "durationMs": 80,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1792,7 +1792,7 @@
       "result": {
         "id": "API-LRN-05",
         "status": "pass",
-        "durationMs": 25,
+        "durationMs": 27,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1811,7 +1811,7 @@
       "result": {
         "id": "API-LRN-06",
         "status": "pass",
-        "durationMs": 62,
+        "durationMs": 68,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1830,7 +1830,7 @@
       "result": {
         "id": "API-LRN-07",
         "status": "pass",
-        "durationMs": 90,
+        "durationMs": 106,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1848,7 +1848,7 @@
       "result": {
         "id": "API-LRN-08",
         "status": "pass",
-        "durationMs": 50,
+        "durationMs": 63,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1867,7 +1867,7 @@
       "result": {
         "id": "API-LRN-09",
         "status": "pass",
-        "durationMs": 33,
+        "durationMs": 52,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1885,7 +1885,7 @@
       "result": {
         "id": "API-LRN-10",
         "status": "pass",
-        "durationMs": 85,
+        "durationMs": 116,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1904,7 +1904,7 @@
       "result": {
         "id": "API-LRN-11",
         "status": "pass",
-        "durationMs": 15,
+        "durationMs": 24,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1922,7 +1922,7 @@
       "result": {
         "id": "API-LRN-12",
         "status": "pass",
-        "durationMs": 47,
+        "durationMs": 56,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1940,7 +1940,7 @@
       "result": {
         "id": "WEB-13",
         "status": "pass",
-        "durationMs": 380,
+        "durationMs": 588,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1959,7 +1959,7 @@
       "result": {
         "id": "WEB-14",
         "status": "pass",
-        "durationMs": 283,
+        "durationMs": 415,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1977,7 +1977,7 @@
       "result": {
         "id": "WEB-15",
         "status": "pass",
-        "durationMs": 147,
+        "durationMs": 325,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -1996,7 +1996,7 @@
       "result": {
         "id": "WEB-16",
         "status": "pass",
-        "durationMs": 118,
+        "durationMs": 157,
         "file": "e2e/6-learning.test.mjs"
       }
     },
@@ -2014,7 +2014,7 @@
       "result": {
         "id": "UT-PAY-01",
         "status": "pass",
-        "durationMs": 1,
+        "durationMs": 3,
         "file": "unit/payments.test.mjs"
       }
     },
@@ -2070,7 +2070,7 @@
       "result": {
         "id": "UT-CRT-01",
         "status": "pass",
-        "durationMs": 833,
+        "durationMs": 1020,
         "file": "unit/certificates.test.mjs"
       }
     },
@@ -2088,7 +2088,7 @@
       "result": {
         "id": "API-PAY-01",
         "status": "pass",
-        "durationMs": 1100,
+        "durationMs": 1324,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2107,7 +2107,7 @@
       "result": {
         "id": "API-PAY-02",
         "status": "pass",
-        "durationMs": 41,
+        "durationMs": 65,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2125,7 +2125,7 @@
       "result": {
         "id": "API-PAY-03",
         "status": "pass",
-        "durationMs": 31,
+        "durationMs": 41,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2145,7 +2145,7 @@
       "result": {
         "id": "API-PAY-04",
         "status": "pass",
-        "durationMs": 439,
+        "durationMs": 171,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2163,7 +2163,7 @@
       "result": {
         "id": "API-PAY-05",
         "status": "pass",
-        "durationMs": 1560,
+        "durationMs": 1581,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2181,7 +2181,7 @@
       "result": {
         "id": "API-PAY-06",
         "status": "pass",
-        "durationMs": 52,
+        "durationMs": 70,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2199,7 +2199,7 @@
       "result": {
         "id": "API-PAY-07",
         "status": "pass",
-        "durationMs": 13,
+        "durationMs": 21,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2217,7 +2217,7 @@
       "result": {
         "id": "API-PAY-08",
         "status": "pass",
-        "durationMs": 7,
+        "durationMs": 12,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2236,7 +2236,7 @@
       "result": {
         "id": "API-PAY-09",
         "status": "pass",
-        "durationMs": 166,
+        "durationMs": 304,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2254,7 +2254,7 @@
       "result": {
         "id": "WEB-17",
         "status": "pass",
-        "durationMs": 692,
+        "durationMs": 1270,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2272,7 +2272,7 @@
       "result": {
         "id": "WEB-18",
         "status": "pass",
-        "durationMs": 117,
+        "durationMs": 313,
         "file": "e2e/7-payments.test.mjs"
       }
     },
@@ -2291,12 +2291,12 @@
       "result": {
         "id": "UI-01",
         "status": "pass",
-        "durationMs": 4830,
+        "durationMs": 5573,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-01",
-        "ranAt": "2026-12-15T13:36:04.504Z",
+        "ranAt": "2026-12-16T00:41:53.202Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2354,12 +2354,12 @@
       "result": {
         "id": "UI-02",
         "status": "pass",
-        "durationMs": 3548,
+        "durationMs": 4121,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-02",
-        "ranAt": "2026-12-15T13:36:08.431Z",
+        "ranAt": "2026-12-16T00:41:57.641Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2411,12 +2411,12 @@
       "result": {
         "id": "UI-03",
         "status": "pass",
-        "durationMs": 3996,
+        "durationMs": 4682,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-03",
-        "ranAt": "2026-12-15T13:36:11.977Z",
+        "ranAt": "2026-12-16T00:42:01.757Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2465,12 +2465,12 @@
       "result": {
         "id": "UI-04",
         "status": "pass",
-        "durationMs": 4687,
+        "durationMs": 5363,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-04",
-        "ranAt": "2026-12-15T13:36:15.970Z",
+        "ranAt": "2026-12-16T00:42:06.447Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2516,12 +2516,12 @@
       "result": {
         "id": "UI-05",
         "status": "pass",
-        "durationMs": 6627,
+        "durationMs": 7446,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-05",
-        "ranAt": "2026-12-15T13:36:20.668Z",
+        "ranAt": "2026-12-16T00:42:11.810Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2569,12 +2569,12 @@
       "result": {
         "id": "UI-06",
         "status": "pass",
-        "durationMs": 6807,
+        "durationMs": 7741,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-06",
-        "ranAt": "2026-12-15T13:36:27.286Z",
+        "ranAt": "2026-12-16T00:42:19.274Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2656,12 +2656,12 @@
       "result": {
         "id": "UI-07",
         "status": "pass",
-        "durationMs": 7062,
+        "durationMs": 8050,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-07",
-        "ranAt": "2026-12-15T13:36:34.089Z",
+        "ranAt": "2026-12-16T00:42:26.993Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2733,12 +2733,12 @@
       "result": {
         "id": "UI-08",
         "status": "pass",
-        "durationMs": 6103,
+        "durationMs": 7005,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-08",
-        "ranAt": "2026-12-15T13:36:41.157Z",
+        "ranAt": "2026-12-16T00:42:35.047Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2756,19 +2756,19 @@
           {
             "n": 3,
             "action": "Open the link from the email: choose a new password",
-            "path": "/reset-password?token=oT_V9fppdFWBQPeApLgXBiLauwR20Vsu6DlV1R0pq_s",
+            "path": "/reset-password?token=PGQX4zIcPF0L6D5l6eW5c-g6q4H6sH_8P0R93Rw9eLo",
             "screenshot": "screenshots/UI-08/03-open-the-link-from-the-email-choose-a-new-passwo.jpg"
           },
           {
             "n": 4,
             "action": "Try the current password again: refused, it was used recently",
-            "path": "/reset-password?token=oT_V9fppdFWBQPeApLgXBiLauwR20Vsu6DlV1R0pq_s",
+            "path": "/reset-password?token=PGQX4zIcPF0L6D5l6eW5c-g6q4H6sH_8P0R93Rw9eLo",
             "screenshot": "screenshots/UI-08/04-try-the-current-password-again-refused-it-was-us.jpg"
           },
           {
             "n": 5,
             "action": "Save a new password: changed, and signed out everywhere",
-            "path": "/reset-password?token=oT_V9fppdFWBQPeApLgXBiLauwR20Vsu6DlV1R0pq_s",
+            "path": "/reset-password?token=PGQX4zIcPF0L6D5l6eW5c-g6q4H6sH_8P0R93Rw9eLo",
             "screenshot": "screenshots/UI-08/05-save-a-new-password-changed-and-signed-out-every.jpg"
           },
           {
@@ -2781,7 +2781,7 @@
         "paths": [
           "/login",
           "/forgot-password",
-          "/reset-password?token=oT_V9fppdFWBQPeApLgXBiLauwR20Vsu6DlV1R0pq_s",
+          "/reset-password?token=PGQX4zIcPF0L6D5l6eW5c-g6q4H6sH_8P0R93Rw9eLo",
           "/login",
           "/my-learning"
         ],
@@ -2806,12 +2806,12 @@
       "result": {
         "id": "UI-09",
         "status": "pass",
-        "durationMs": 5793,
+        "durationMs": 8030,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-09",
-        "ranAt": "2026-12-15T13:36:47.258Z",
+        "ranAt": "2026-12-16T00:42:42.068Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2865,12 +2865,12 @@
       "result": {
         "id": "UI-10",
         "status": "pass",
-        "durationMs": 18401,
+        "durationMs": 22153,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-10",
-        "ranAt": "2026-12-15T13:36:53.053Z",
+        "ranAt": "2026-12-16T00:42:50.198Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2946,12 +2946,12 @@
       "result": {
         "id": "UI-11",
         "status": "pass",
-        "durationMs": 12309,
+        "durationMs": 12074,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-11",
-        "ranAt": "2026-12-15T13:37:11.453Z",
+        "ranAt": "2026-12-16T00:43:12.229Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -2974,15 +2974,15 @@
           },
           {
             "n": 4,
-            "action": "Submit: \"Not passed yet – 2 of 10 correct\", with Review answers and Try again",
+            "action": "Submit: \"Not passed yet – 1 of 10 correct\", with Review answers and Try again",
             "path": "/learn/c-essentials-1?page=c1-m1-quiz",
-            "screenshot": "screenshots/UI-11/04-submit-not-passed-yet-2-of-10-correct-with-revie.jpg"
+            "screenshot": "screenshots/UI-11/04-submit-not-passed-yet-1-of-10-correct-with-revie.jpg"
           },
           {
             "n": 5,
-            "action": "Open the quiz again: the best score is kept (20%)",
+            "action": "Open the quiz again: the best score is kept (10%)",
             "path": "/learn/c-essentials-1?page=c1-m1-quiz",
-            "screenshot": "screenshots/UI-11/05-open-the-quiz-again-the-best-score-is-kept-20.jpg"
+            "screenshot": "screenshots/UI-11/05-open-the-quiz-again-the-best-score-is-kept-10.jpg"
           }
         ],
         "paths": [
@@ -3007,12 +3007,12 @@
       "result": {
         "id": "UI-12",
         "status": "pass",
-        "durationMs": 11598,
+        "durationMs": 12933,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-12",
-        "ranAt": "2026-12-15T13:37:23.810Z",
+        "ranAt": "2026-12-16T00:43:24.322Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -3092,12 +3092,12 @@
       "result": {
         "id": "UI-13",
         "status": "pass",
-        "durationMs": 8751,
+        "durationMs": 7328,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-13",
-        "ranAt": "2026-12-15T13:37:35.967Z",
+        "ranAt": "2026-12-16T00:43:37.719Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -3156,12 +3156,12 @@
       "result": {
         "id": "UI-14",
         "status": "pass",
-        "durationMs": 7407,
+        "durationMs": 8214,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-14",
-        "ranAt": "2026-12-15T13:37:44.287Z",
+        "ranAt": "2026-12-16T00:43:44.575Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -3218,12 +3218,12 @@
       "result": {
         "id": "UI-15",
         "status": "pass",
-        "durationMs": 9972,
+        "durationMs": 10509,
         "file": "e2e/8-browser-journeys.test.mjs"
       },
       "evidence": {
         "id": "UI-15",
-        "ranAt": "2026-12-15T13:37:51.668Z",
+        "ranAt": "2026-12-16T00:43:52.931Z",
         "viewport": "360 x 760",
         "steps": [
           {
@@ -3282,41 +3282,41 @@
       "result": {
         "id": "UI-16",
         "status": "pass",
-        "durationMs": 5355,
+        "durationMs": 7008,
         "file": "e2e/10-quiz-authoring.test.mjs"
       },
       "evidence": {
         "id": "UI-16",
-        "ranAt": "2026-12-15T13:38:24.148Z",
+        "ranAt": "2026-12-16T00:44:23.854Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "Open the quiz page in the builder",
-            "path": "/instructor/courses/cmxoqyp0e0074fsqaiimvtjcl",
+            "path": "/instructor/courses/cmxper64d00kgkkqac7xrc453",
             "screenshot": "screenshots/UI-16/01-open-the-quiz-page-in-the-builder.jpg"
           },
           {
             "n": 2,
             "action": "No limit; a typed blank; Code ▾ › Other… \"Rust\" with ___ in the code",
-            "path": "/instructor/courses/cmxoqyp0e0074fsqaiimvtjcl",
+            "path": "/instructor/courses/cmxper64d00kgkkqac7xrc453",
             "screenshot": "screenshots/UI-16/02-no-limit-a-typed-blank-code-other-rust-with-in-t.jpg"
           },
           {
             "n": 3,
             "action": "Inserted: the preview shows the Rust code with its blank; accepted answer \"add\", letter case must match",
-            "path": "/instructor/courses/cmxoqyp0e0074fsqaiimvtjcl",
+            "path": "/instructor/courses/cmxper64d00kgkkqac7xrc453",
             "screenshot": "screenshots/UI-16/03-inserted-the-preview-shows-the-rust-code-with-it.jpg"
           },
           {
             "n": 4,
             "action": "The explanation opens into the lesson editor; a Rust example is added and shown in its preview",
-            "path": "/instructor/courses/cmxoqyp0e0074fsqaiimvtjcl",
+            "path": "/instructor/courses/cmxper64d00kgkkqac7xrc453",
             "screenshot": "screenshots/UI-16/04-the-explanation-opens-into-the-lesson-editor-a-r.jpg"
           }
         ],
         "paths": [
-          "/instructor/courses/cmxoqyp0e0074fsqaiimvtjcl"
+          "/instructor/courses/cmxper64d00kgkkqac7xrc453"
         ],
         "failedRequests": [],
         "consoleErrors": []
@@ -3338,88 +3338,88 @@
       "result": {
         "id": "UI-17",
         "status": "pass",
-        "durationMs": 16284,
+        "durationMs": 18675,
         "file": "e2e/10-quiz-authoring.test.mjs"
       },
       "evidence": {
         "id": "UI-17",
-        "ranAt": "2026-12-15T13:38:29.234Z",
+        "ranAt": "2026-12-16T00:44:30.487Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "Lesson: check a JSON part, run the JavaScript example, and the C example says where C runs",
-            "path": "/instructor/courses/cmxoqysxo0075fsqalsc46854/preview",
+            "path": "/instructor/courses/cmxperb8w00khkkqa1qiky57e/preview",
             "screenshot": "screenshots/UI-17/01-lesson-check-a-json-part-run-the-javascript-exam.jpg"
           },
           {
             "n": 2,
             "action": "Start the quiz: \"No time limit\"; question 1 has two right answers",
-            "path": "/instructor/courses/cmxoqysxo0075fsqalsc46854/preview?page=j53sylvrd6qq",
+            "path": "/instructor/courses/cmxperb8w00khkkqa1qiky57e/preview?page=ubeltxftw9qq",
             "screenshot": "screenshots/UI-17/02-start-the-quiz-no-time-limit-question-1-has-two-.jpg"
           },
           {
             "n": 3,
             "action": "Question 2: picking \"print\" fills the blank",
-            "path": "/instructor/courses/cmxoqysxo0075fsqalsc46854/preview?page=j53sylvrd6qq",
+            "path": "/instructor/courses/cmxperb8w00khkkqa1qiky57e/preview?page=ubeltxftw9qq",
             "screenshot": "screenshots/UI-17/03-question-2-picking-print-fills-the-blank.jpg"
           },
           {
             "n": 4,
             "action": "Question 3: the typed answer \"Input\" fills the blank in the code",
-            "path": "/instructor/courses/cmxoqysxo0075fsqalsc46854/preview?page=j53sylvrd6qq",
+            "path": "/instructor/courses/cmxperb8w00khkkqa1qiky57e/preview?page=ubeltxftw9qq",
             "screenshot": "screenshots/UI-17/04-question-3-the-typed-answer-input-fills-the-blan.jpg"
           },
           {
             "n": 5,
             "action": "Question 4: Rust code shown in the question",
-            "path": "/instructor/courses/cmxoqysxo0075fsqalsc46854/preview?page=j53sylvrd6qq",
+            "path": "/instructor/courses/cmxperb8w00khkkqa1qiky57e/preview?page=ubeltxftw9qq",
             "screenshot": "screenshots/UI-17/05-question-4-rust-code-shown-in-the-question.jpg"
           },
           {
             "n": 6,
             "action": "Submit: 3 of 4 correct (\"Input\" is wrong when letter case must match)",
-            "path": "/instructor/courses/cmxoqysxo0075fsqalsc46854/preview?page=j53sylvrd6qq",
+            "path": "/instructor/courses/cmxperb8w00khkkqa1qiky57e/preview?page=ubeltxftw9qq",
             "screenshot": "screenshots/UI-17/06-submit-3-of-4-correct-input-is-wrong-when-letter.jpg"
           },
           {
             "n": 7,
             "action": "Review question 1: the explanation's example runs and prints [2, 4]",
-            "path": "/instructor/courses/cmxoqysxo0075fsqalsc46854/preview?page=j53sylvrd6qq",
+            "path": "/instructor/courses/cmxperb8w00khkkqa1qiky57e/preview?page=ubeltxftw9qq",
             "screenshot": "screenshots/UI-17/07-review-question-1-the-explanation-s-example-runs.jpg"
           },
           {
             "n": 8,
             "action": "Review question 2: the broken JSON is located (line 1, column 38)",
-            "path": "/instructor/courses/cmxoqysxo0075fsqalsc46854/preview?page=j53sylvrd6qq",
+            "path": "/instructor/courses/cmxperb8w00khkkqa1qiky57e/preview?page=ubeltxftw9qq",
             "screenshot": "screenshots/UI-17/08-review-question-2-the-broken-json-is-located-lin.jpg"
           },
           {
             "n": 9,
             "action": "Fixed, it is valid; \"Use this data in JavaScript\" runs a program on it",
-            "path": "/instructor/courses/cmxoqysxo0075fsqalsc46854/preview?page=j53sylvrd6qq",
+            "path": "/instructor/courses/cmxperb8w00khkkqa1qiky57e/preview?page=ubeltxftw9qq",
             "screenshot": "screenshots/UI-17/09-fixed-it-is-valid-use-this-data-in-javascript-ru.jpg"
           },
           {
             "n": 10,
             "action": "Review question 3: the right answer is shown, and Try it yourself in Python is offered",
-            "path": "/instructor/courses/cmxoqysxo0075fsqalsc46854/preview?page=j53sylvrd6qq",
+            "path": "/instructor/courses/cmxperb8w00khkkqa1qiky57e/preview?page=ubeltxftw9qq",
             "screenshot": "screenshots/UI-17/10-review-question-3-the-right-answer-is-shown-and-.jpg"
           },
           {
             "n": 11,
             "action": "Review question 4: a program that never ends is stopped after 10 seconds",
-            "path": "/instructor/courses/cmxoqysxo0075fsqalsc46854/preview?page=j53sylvrd6qq",
+            "path": "/instructor/courses/cmxperb8w00khkkqa1qiky57e/preview?page=ubeltxftw9qq",
             "screenshot": "screenshots/UI-17/11-review-question-4-a-program-that-never-ends-is-s.jpg"
           }
         ],
         "paths": [
-          "/instructor/courses/cmxoqysxo0075fsqalsc46854/preview",
-          "/instructor/courses/cmxoqysxo0075fsqalsc46854/preview?page=j53sylvrd6qq"
+          "/instructor/courses/cmxperb8w00khkkqa1qiky57e/preview",
+          "/instructor/courses/cmxperb8w00khkkqa1qiky57e/preview?page=ubeltxftw9qq"
         ],
         "failedRequests": [
-          "404 GET /course-preview/cmxoqysxo0075fsqalsc46854/js/cinterp.js",
-          "404 GET /course-preview/cmxoqysxo0075fsqalsc46854/js/cppinterp.js"
+          "404 GET /course-preview/cmxperb8w00khkkqa1qiky57e/js/cinterp.js",
+          "404 GET /course-preview/cmxperb8w00khkkqa1qiky57e/js/cppinterp.js"
         ],
         "consoleErrors": []
       }
@@ -3438,35 +3438,35 @@
       "result": {
         "id": "UI-18",
         "status": "pass",
-        "durationMs": 3068,
+        "durationMs": 4240,
         "file": "e2e/10-quiz-authoring.test.mjs"
       },
       "evidence": {
         "id": "UI-18",
-        "ranAt": "2026-12-15T13:38:45.527Z",
+        "ranAt": "2026-12-16T00:44:49.156Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "The C example waits for input: type 7",
-            "path": "/instructor/courses/cmxoqz5iy0076fsqaaeiedzcb/preview",
+            "path": "/instructor/courses/cmxperpoq00kikkqaargtm2j5/preview",
             "screenshot": "screenshots/UI-18/01-the-c-example-waits-for-input-type-7.jpg"
           },
           {
             "n": 2,
             "action": "Run: \"7 squared is 49\"",
-            "path": "/instructor/courses/cmxoqz5iy0076fsqaaeiedzcb/preview",
+            "path": "/instructor/courses/cmxperpoq00kikkqaargtm2j5/preview",
             "screenshot": "screenshots/UI-18/02-run-7-squared-is-49.jpg"
           },
           {
             "n": 3,
             "action": "Broken code: a compile error with its line and column",
-            "path": "/instructor/courses/cmxoqz5iy0076fsqaaeiedzcb/preview",
+            "path": "/instructor/courses/cmxperpoq00kikkqaargtm2j5/preview",
             "screenshot": "screenshots/UI-18/03-broken-code-a-compile-error-with-its-line-and-co.jpg"
           }
         ],
         "paths": [
-          "/instructor/courses/cmxoqz5iy0076fsqaaeiedzcb/preview"
+          "/instructor/courses/cmxperpoq00kikkqaargtm2j5/preview"
         ],
         "failedRequests": [],
         "consoleErrors": []
@@ -3488,12 +3488,12 @@
       "result": {
         "id": "UI-19",
         "status": "pass",
-        "durationMs": 4296,
+        "durationMs": 6046,
         "file": "e2e/10-quiz-authoring.test.mjs"
       },
       "evidence": {
         "id": "UI-19",
-        "ranAt": "2026-12-15T13:38:48.606Z",
+        "ranAt": "2026-12-16T00:44:53.389Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -3517,13 +3517,13 @@
           {
             "n": 4,
             "action": "A course with no pages: the reason is shown and Approve and publish is disabled",
-            "path": "/admin/review/cmxoqz7vs0077fsqam0fxewr6",
+            "path": "/admin/review/cmxpersx000kjkkqab3zmirvm",
             "screenshot": "screenshots/UI-19/04-a-course-with-no-pages-the-reason-is-shown-and-a.jpg"
           }
         ],
         "paths": [
           "/admin/review",
-          "/admin/review/cmxoqz7vs0077fsqam0fxewr6"
+          "/admin/review/cmxpersx000kjkkqab3zmirvm"
         ],
         "failedRequests": [],
         "consoleErrors": []
@@ -3543,12 +3543,12 @@
       "result": {
         "id": "UI-20",
         "status": "pass",
-        "durationMs": 2726,
+        "durationMs": 3693,
         "file": "e2e/10-quiz-authoring.test.mjs"
       },
       "evidence": {
         "id": "UI-20",
-        "ranAt": "2026-12-15T13:38:52.949Z",
+        "ranAt": "2026-12-16T00:44:59.416Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -3592,12 +3592,12 @@
       "result": {
         "id": "UI-21",
         "status": "pass",
-        "durationMs": 4111,
+        "durationMs": 6029,
         "file": "e2e/10-quiz-authoring.test.mjs"
       },
       "evidence": {
         "id": "UI-21",
-        "ranAt": "2026-12-15T13:38:55.646Z",
+        "ranAt": "2026-12-16T00:45:03.124Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -3638,7 +3638,7 @@
       "result": {
         "id": "API-INS-01",
         "status": "pass",
-        "durationMs": 5417,
+        "durationMs": 4582,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3660,7 +3660,7 @@
       "result": {
         "id": "API-INS-02",
         "status": "pass",
-        "durationMs": 195,
+        "durationMs": 110,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3678,7 +3678,7 @@
       "result": {
         "id": "API-INS-03",
         "status": "pass",
-        "durationMs": 296,
+        "durationMs": 168,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3696,7 +3696,7 @@
       "result": {
         "id": "API-INS-04",
         "status": "pass",
-        "durationMs": 197,
+        "durationMs": 64,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3716,7 +3716,7 @@
       "result": {
         "id": "API-INS-05",
         "status": "pass",
-        "durationMs": 263,
+        "durationMs": 164,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3736,7 +3736,7 @@
       "result": {
         "id": "API-INS-06",
         "status": "pass",
-        "durationMs": 240,
+        "durationMs": 131,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3754,7 +3754,7 @@
       "result": {
         "id": "API-INS-07",
         "status": "pass",
-        "durationMs": 330,
+        "durationMs": 205,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3773,7 +3773,7 @@
       "result": {
         "id": "API-INS-08",
         "status": "pass",
-        "durationMs": 154,
+        "durationMs": 66,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3792,7 +3792,7 @@
       "result": {
         "id": "API-INS-09",
         "status": "pass",
-        "durationMs": 95,
+        "durationMs": 47,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3810,7 +3810,7 @@
       "result": {
         "id": "API-INS-10",
         "status": "pass",
-        "durationMs": 213,
+        "durationMs": 128,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3829,7 +3829,7 @@
       "result": {
         "id": "API-INS-11",
         "status": "pass",
-        "durationMs": 11,
+        "durationMs": 7,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3848,7 +3848,7 @@
       "result": {
         "id": "API-INS-12",
         "status": "pass",
-        "durationMs": 168,
+        "durationMs": 90,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3867,7 +3867,7 @@
       "result": {
         "id": "API-INS-13",
         "status": "pass",
-        "durationMs": 203,
+        "durationMs": 122,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3885,7 +3885,7 @@
       "result": {
         "id": "API-INS-14",
         "status": "pass",
-        "durationMs": 82,
+        "durationMs": 39,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3905,7 +3905,7 @@
       "result": {
         "id": "API-INS-15",
         "status": "pass",
-        "durationMs": 137,
+        "durationMs": 85,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3927,7 +3927,7 @@
       "result": {
         "id": "API-INS-16",
         "status": "pass",
-        "durationMs": 288,
+        "durationMs": 168,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3946,7 +3946,7 @@
       "result": {
         "id": "API-INS-17",
         "status": "pass",
-        "durationMs": 68,
+        "durationMs": 54,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3966,7 +3966,7 @@
       "result": {
         "id": "API-INS-18",
         "status": "pass",
-        "durationMs": 357,
+        "durationMs": 326,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -3984,7 +3984,7 @@
       "result": {
         "id": "API-INS-19",
         "status": "pass",
-        "durationMs": 234,
+        "durationMs": 245,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -4004,7 +4004,7 @@
       "result": {
         "id": "API-INS-20",
         "status": "pass",
-        "durationMs": 264,
+        "durationMs": 260,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -4023,7 +4023,7 @@
       "result": {
         "id": "API-INS-21",
         "status": "pass",
-        "durationMs": 727,
+        "durationMs": 728,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -4042,7 +4042,7 @@
       "result": {
         "id": "API-INS-22",
         "status": "pass",
-        "durationMs": 428,
+        "durationMs": 312,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -4062,7 +4062,7 @@
       "result": {
         "id": "API-INS-23",
         "status": "pass",
-        "durationMs": 5619,
+        "durationMs": 6289,
         "file": "e2e/10-quiz-authoring.test.mjs"
       }
     },
@@ -4081,7 +4081,7 @@
       "result": {
         "id": "API-INS-24",
         "status": "pass",
-        "durationMs": 200,
+        "durationMs": 178,
         "file": "e2e/10-quiz-authoring.test.mjs"
       }
     },
@@ -4101,7 +4101,7 @@
       "result": {
         "id": "WEB-19",
         "status": "pass",
-        "durationMs": 537,
+        "durationMs": 420,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -4120,7 +4120,7 @@
       "result": {
         "id": "WEB-20",
         "status": "pass",
-        "durationMs": 930,
+        "durationMs": 535,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -4139,7 +4139,7 @@
       "result": {
         "id": "WEB-21",
         "status": "pass",
-        "durationMs": 749,
+        "durationMs": 660,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -4158,7 +4158,7 @@
       "result": {
         "id": "WEB-22",
         "status": "pass",
-        "durationMs": 978,
+        "durationMs": 1341,
         "file": "e2e/9-course-builder.test.mjs"
       }
     },
@@ -4181,7 +4181,7 @@
       "result": {
         "id": "API-ADM-01",
         "status": "pass",
-        "durationMs": 5852,
+        "durationMs": 8109,
         "file": "e2e/11-course-status.test.mjs"
       }
     },
@@ -4201,7 +4201,7 @@
       "result": {
         "id": "API-ADM-02",
         "status": "pass",
-        "durationMs": 2356,
+        "durationMs": 2447,
         "file": "e2e/11-course-status.test.mjs"
       }
     },
@@ -4221,7 +4221,7 @@
       "result": {
         "id": "API-ADM-03",
         "status": "pass",
-        "durationMs": 316,
+        "durationMs": 457,
         "file": "e2e/11-course-status.test.mjs"
       }
     },
@@ -4241,7 +4241,7 @@
       "result": {
         "id": "API-ADM-04",
         "status": "pass",
-        "durationMs": 121,
+        "durationMs": 216,
         "file": "e2e/11-course-status.test.mjs"
       }
     },
@@ -4262,7 +4262,7 @@
       "result": {
         "id": "API-ADM-05",
         "status": "pass",
-        "durationMs": 379,
+        "durationMs": 995,
         "file": "e2e/11-course-status.test.mjs"
       }
     },
@@ -4284,7 +4284,7 @@
       "result": {
         "id": "WEB-25",
         "status": "pass",
-        "durationMs": 709,
+        "durationMs": 2653,
         "file": "e2e/11-course-status.test.mjs"
       }
     },
@@ -4304,7 +4304,7 @@
       "result": {
         "id": "WEB-26",
         "status": "pass",
-        "durationMs": 762,
+        "durationMs": 2862,
         "file": "e2e/11-course-status.test.mjs"
       }
     },
@@ -4324,7 +4324,7 @@
       "result": {
         "id": "API-CRT-01",
         "status": "pass",
-        "durationMs": 1961,
+        "durationMs": 3196,
         "file": "e2e/12-certificates.test.mjs"
       }
     },
@@ -4343,7 +4343,7 @@
       "result": {
         "id": "API-CRT-02",
         "status": "pass",
-        "durationMs": 68,
+        "durationMs": 74,
         "file": "e2e/12-certificates.test.mjs"
       }
     },
@@ -4362,7 +4362,7 @@
       "result": {
         "id": "API-CRT-03",
         "status": "pass",
-        "durationMs": 3180,
+        "durationMs": 3242,
         "file": "e2e/12-certificates.test.mjs"
       }
     },
@@ -4382,7 +4382,7 @@
       "result": {
         "id": "WEB-27",
         "status": "pass",
-        "durationMs": 547,
+        "durationMs": 1685,
         "file": "e2e/12-certificates.test.mjs"
       }
     },
@@ -4402,7 +4402,7 @@
       "result": {
         "id": "UI-22",
         "status": "pass",
-        "durationMs": 10798,
+        "durationMs": 12472,
         "file": "e2e/12-certificates.test.mjs"
       }
     },
@@ -4420,7 +4420,7 @@
       "result": {
         "id": "API-OAU-01",
         "status": "pass",
-        "durationMs": 176,
+        "durationMs": 221,
         "file": "e2e/13-social-login.test.mjs"
       }
     },
@@ -4440,7 +4440,7 @@
       "result": {
         "id": "API-OAU-02",
         "status": "pass",
-        "durationMs": 662,
+        "durationMs": 608,
         "file": "e2e/13-social-login.test.mjs"
       }
     },
@@ -4459,7 +4459,7 @@
       "result": {
         "id": "API-OAU-03",
         "status": "pass",
-        "durationMs": 648,
+        "durationMs": 616,
         "file": "e2e/13-social-login.test.mjs"
       }
     },
@@ -4478,7 +4478,7 @@
       "result": {
         "id": "API-OAU-04",
         "status": "pass",
-        "durationMs": 528,
+        "durationMs": 523,
         "file": "e2e/13-social-login.test.mjs"
       }
     },
@@ -4497,12 +4497,12 @@
       "result": {
         "id": "UI-23",
         "status": "pass",
-        "durationMs": 8244,
+        "durationMs": 8285,
         "file": "e2e/13-social-login.test.mjs"
       },
       "evidence": {
         "id": "UI-23",
-        "ranAt": "2026-12-15T13:39:33.002Z",
+        "ranAt": "2026-12-16T00:45:53.834Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -4514,7 +4514,7 @@
           {
             "n": 2,
             "action": "Choose LinkedIn: the test sign-in page stands in for LinkedIn (no keys in development)",
-            "path": "/auth/oauth/test/authorize?provider=linkedin&state=n8W7K2_B0CB7wc1WawlzXBdvlU60i_Sh&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
+            "path": "/auth/oauth/test/authorize?provider=linkedin&state=P7B5hm7tbk2jEXaRbVwOQ3A-GsgjgqOJ&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
             "screenshot": "screenshots/UI-23/02-choose-linkedin-the-test-sign-in-page-stands-in-.jpg"
           },
           {
@@ -4538,11 +4538,11 @@
         ],
         "paths": [
           "/signup",
-          "/auth/oauth/test/authorize?provider=linkedin&state=n8W7K2_B0CB7wc1WawlzXBdvlU60i_Sh&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
+          "/auth/oauth/test/authorize?provider=linkedin&state=P7B5hm7tbk2jEXaRbVwOQ3A-GsgjgqOJ&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
           "/signup/social",
           "/my-learning",
           "/login?oauth_error=CANCELLED",
-          "/auth/oauth/test/authorize?provider=linkedin&state=_wM4-R4-SrmYTfWhvPkb6llrF9ONug3z&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
+          "/auth/oauth/test/authorize?provider=linkedin&state=SDYtBWuPOOntF421lfTLfhRFj4m2EIbB&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
           "/my-learning"
         ],
         "failedRequests": [],
@@ -4564,7 +4564,7 @@
       "result": {
         "id": "API-ACC-01",
         "status": "pass",
-        "durationMs": 937,
+        "durationMs": 960,
         "file": "e2e/14-account.test.mjs"
       }
     },
@@ -4584,7 +4584,7 @@
       "result": {
         "id": "API-ACC-02",
         "status": "pass",
-        "durationMs": 938,
+        "durationMs": 988,
         "file": "e2e/14-account.test.mjs"
       }
     },
@@ -4603,7 +4603,7 @@
       "result": {
         "id": "API-ACC-03",
         "status": "pass",
-        "durationMs": 774,
+        "durationMs": 1179,
         "file": "e2e/14-account.test.mjs"
       }
     },
@@ -4621,12 +4621,12 @@
       "result": {
         "id": "UI-24",
         "status": "pass",
-        "durationMs": 7734,
+        "durationMs": 10152,
         "file": "e2e/14-account.test.mjs"
       },
       "evidence": {
         "id": "UI-24",
-        "ranAt": "2026-12-15T13:39:45.407Z",
+        "ranAt": "2026-12-16T00:46:06.953Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -4637,9 +4637,9 @@
           },
           {
             "n": 2,
-            "action": "Download my data: qademy-data-2026-12-15.json with the account, 1 course, its certificate and the purchase",
+            "action": "Download my data: qademy-data-2026-12-16.json with the account, 1 course, its certificate and the purchase",
             "path": "/account",
-            "screenshot": "screenshots/UI-24/02-download-my-data-qademy-data-2026-12-15-json-wit.jpg"
+            "screenshot": "screenshots/UI-24/02-download-my-data-qademy-data-2026-12-16-json-wit.jpg"
           },
           {
             "n": 3,
@@ -4692,7 +4692,7 @@
       "result": {
         "id": "API-PRF-01",
         "status": "pass",
-        "durationMs": 941,
+        "durationMs": 1423,
         "file": "e2e/15-profile.test.mjs"
       }
     },
@@ -4711,7 +4711,7 @@
       "result": {
         "id": "API-PRF-02",
         "status": "pass",
-        "durationMs": 756,
+        "durationMs": 1029,
         "file": "e2e/15-profile.test.mjs"
       }
     },
@@ -4730,7 +4730,7 @@
       "result": {
         "id": "API-PRF-03",
         "status": "pass",
-        "durationMs": 547,
+        "durationMs": 1332,
         "file": "e2e/15-profile.test.mjs"
       }
     },
@@ -4748,12 +4748,12 @@
       "result": {
         "id": "UI-25",
         "status": "pass",
-        "durationMs": 7511,
+        "durationMs": 11968,
         "file": "e2e/15-profile.test.mjs"
       },
       "evidence": {
         "id": "UI-25",
-        "ranAt": "2026-12-15T13:39:56.517Z",
+        "ranAt": "2026-12-16T00:46:22.695Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -4820,7 +4820,7 @@
       "result": {
         "id": "UT-INV-01",
         "status": "pass",
-        "durationMs": 25,
+        "durationMs": 37,
         "file": "unit/invoices.test.mjs"
       }
     },
@@ -4839,7 +4839,7 @@
       "result": {
         "id": "UT-INV-02",
         "status": "pass",
-        "durationMs": 192,
+        "durationMs": 299,
         "file": "unit/invoices.test.mjs"
       }
     },
@@ -4857,7 +4857,7 @@
       "result": {
         "id": "UT-INV-03",
         "status": "pass",
-        "durationMs": 20,
+        "durationMs": 37,
         "file": "unit/invoices.test.mjs"
       }
     },
@@ -4876,7 +4876,7 @@
       "result": {
         "id": "UT-INV-04",
         "status": "pass",
-        "durationMs": 38,
+        "durationMs": 53,
         "file": "unit/invoices.test.mjs"
       }
     },
@@ -4896,7 +4896,7 @@
       "result": {
         "id": "API-INV-01",
         "status": "pass",
-        "durationMs": 10773,
+        "durationMs": 2220,
         "file": "e2e/16-invoices.test.mjs"
       }
     },
@@ -4915,7 +4915,7 @@
       "result": {
         "id": "API-INV-02",
         "status": "pass",
-        "durationMs": 770,
+        "durationMs": 1059,
         "file": "e2e/16-invoices.test.mjs"
       }
     },
@@ -4934,7 +4934,7 @@
       "result": {
         "id": "API-INV-03",
         "status": "pass",
-        "durationMs": 111,
+        "durationMs": 179,
         "file": "e2e/16-invoices.test.mjs"
       }
     },
@@ -4953,7 +4953,7 @@
       "result": {
         "id": "API-INV-04",
         "status": "pass",
-        "durationMs": 1014,
+        "durationMs": 1259,
         "file": "e2e/16-invoices.test.mjs"
       }
     },
@@ -4971,12 +4971,12 @@
       "result": {
         "id": "UI-26",
         "status": "pass",
-        "durationMs": 3679,
+        "durationMs": 4761,
         "file": "e2e/16-invoices.test.mjs"
       },
       "evidence": {
         "id": "UI-26",
-        "ranAt": "2026-12-15T13:40:18.129Z",
+        "ranAt": "2026-12-16T00:46:41.203Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -4987,9 +4987,9 @@
           },
           {
             "n": 2,
-            "action": "Download it: Qademy-receipt-QAD-20261215-H9KR1Q42.pdf",
+            "action": "Download it: Qademy-receipt-QAD-20261216-DJHM0BSC.pdf",
             "path": "/purchases",
-            "screenshot": "screenshots/UI-26/02-download-it-qademy-receipt-qad-20261215-h9kr1q42.jpg"
+            "screenshot": "screenshots/UI-26/02-download-it-qademy-receipt-qad-20261216-djhm0bsc.jpg"
           }
         ],
         "paths": [
@@ -5015,7 +5015,7 @@
       "result": {
         "id": "UT-VID-01",
         "status": "pass",
-        "durationMs": 49,
+        "durationMs": 70,
         "file": "unit/video.test.mjs"
       }
     },
@@ -5035,7 +5035,7 @@
       "result": {
         "id": "UT-VID-02",
         "status": "pass",
-        "durationMs": 3,
+        "durationMs": 5,
         "file": "unit/video.test.mjs"
       }
     },
@@ -5053,7 +5053,7 @@
       "result": {
         "id": "UT-UPL-01",
         "status": "pass",
-        "durationMs": 48,
+        "durationMs": 59,
         "file": "unit/video-upload.test.mjs"
       }
     },
@@ -5072,7 +5072,7 @@
       "result": {
         "id": "UT-UPL-02",
         "status": "pass",
-        "durationMs": 65,
+        "durationMs": 91,
         "file": "unit/video-upload.test.mjs"
       }
     },
@@ -5090,7 +5090,7 @@
       "result": {
         "id": "UT-FLT-01",
         "status": "pass",
-        "durationMs": 43,
+        "durationMs": 27,
         "file": "unit/catalog-filters.test.mjs"
       }
     },
@@ -5108,7 +5108,7 @@
       "result": {
         "id": "UT-DGM-01",
         "status": "pass",
-        "durationMs": 180,
+        "durationMs": 280,
         "file": "unit/diagrams.test.mjs"
       }
     },
@@ -5126,7 +5126,7 @@
       "result": {
         "id": "UT-MDI-01",
         "status": "pass",
-        "durationMs": 47,
+        "durationMs": 64,
         "file": "unit/markdown-import.test.mjs"
       }
     },
@@ -5144,7 +5144,7 @@
       "result": {
         "id": "UT-MDI-02",
         "status": "pass",
-        "durationMs": 174,
+        "durationMs": 248,
         "file": "unit/markdown-import.test.mjs"
       }
     },
@@ -5162,7 +5162,7 @@
       "result": {
         "id": "UT-MDI-03",
         "status": "pass",
-        "durationMs": 151,
+        "durationMs": 208,
         "file": "unit/markdown-import.test.mjs"
       }
     },
@@ -5180,7 +5180,7 @@
       "result": {
         "id": "UT-MDI-04",
         "status": "pass",
-        "durationMs": 186,
+        "durationMs": 262,
         "file": "unit/markdown-import.test.mjs"
       }
     },
@@ -5198,7 +5198,7 @@
       "result": {
         "id": "UT-SRC-01",
         "status": "pass",
-        "durationMs": 334,
+        "durationMs": 464,
         "file": "unit/course-search.test.mjs"
       }
     },
@@ -5216,7 +5216,7 @@
       "result": {
         "id": "UT-REV-01",
         "status": "pass",
-        "durationMs": 33,
+        "durationMs": 42,
         "file": "unit/reviews.test.mjs"
       }
     },
@@ -5234,7 +5234,7 @@
       "result": {
         "id": "UT-NOT-01",
         "status": "pass",
-        "durationMs": 22,
+        "durationMs": 29,
         "file": "unit/notification-prefs.test.mjs"
       }
     },
@@ -5255,7 +5255,7 @@
       "result": {
         "id": "API-VID-01",
         "status": "pass",
-        "durationMs": 1326,
+        "durationMs": 2284,
         "file": "e2e/18-video-player.test.mjs"
       }
     },
@@ -5274,59 +5274,59 @@
       "result": {
         "id": "UI-27",
         "status": "pass",
-        "durationMs": 7298,
+        "durationMs": 9099,
         "file": "e2e/18-video-player.test.mjs"
       },
       "evidence": {
         "id": "UI-27",
-        "ranAt": "2026-12-15T13:41:22.306Z",
+        "ranAt": "2026-12-16T00:48:03.604Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "Open a lesson with an HLS video: Qademy's player with speed, quality (Auto, 1080p, 720p, 360p), captions and full screen",
-            "path": "/learn/tb-vid-player?page=qd16ae1qi6kv",
+            "path": "/learn/tb-vid-player?page=je47491lodsv",
             "screenshot": "screenshots/UI-27/01-open-a-lesson-with-an-hls-video-qademy-s-player-.jpg"
           },
           {
             "n": 2,
             "action": "Click play: the video plays, and the bar hides while the mouse rests",
-            "path": "/learn/tb-vid-player?page=qd16ae1qi6kv",
+            "path": "/learn/tb-vid-player?page=je47491lodsv",
             "screenshot": "screenshots/UI-27/02-click-play-the-video-plays-and-the-bar-hides-whi.jpg"
           },
           {
             "n": 3,
             "action": "Choose 1080p: the stream switches to the 1080p picture",
-            "path": "/learn/tb-vid-player?page=qd16ae1qi6kv",
+            "path": "/learn/tb-vid-player?page=je47491lodsv",
             "screenshot": "screenshots/UI-27/03-choose-1080p-the-stream-switches-to-the-1080p-pi.jpg"
           },
           {
             "n": 4,
             "action": "Speed: 2x from the menu, 1.75x with <, then 0.5x",
-            "path": "/learn/tb-vid-player?page=qd16ae1qi6kv",
+            "path": "/learn/tb-vid-player?page=je47491lodsv",
             "screenshot": "screenshots/UI-27/04-speed-2x-from-the-menu-1-75x-with-then-0-5x.jpg"
           },
           {
             "n": 5,
             "action": "Captions in English: \"Hello from the Qademy captions\" over the picture",
-            "path": "/learn/tb-vid-player?page=qd16ae1qi6kv",
+            "path": "/learn/tb-vid-player?page=je47491lodsv",
             "screenshot": "screenshots/UI-27/05-captions-in-english-hello-from-the-qademy-captio.jpg"
           },
           {
             "n": 6,
             "action": "Keyboard: 0, →, ←, 5 seek; M mutes; ↓ lowers the volume; Space plays and pauses; C toggles captions",
-            "path": "/learn/tb-vid-player?page=qd16ae1qi6kv",
+            "path": "/learn/tb-vid-player?page=je47491lodsv",
             "screenshot": "screenshots/UI-27/06-keyboard-0-5-seek-m-mutes-lowers-the-volume-spac.jpg"
           },
           {
             "n": 7,
             "action": "Full screen: the player fills the screen with its controls",
-            "path": "/learn/tb-vid-player?page=qd16ae1qi6kv",
+            "path": "/learn/tb-vid-player?page=je47491lodsv",
             "screenshot": "screenshots/UI-27/07-full-screen-the-player-fills-the-screen-with-its.jpg"
           }
         ],
         "paths": [
-          "/learn/tb-vid-player?page=qd16ae1qi6kv"
+          "/learn/tb-vid-player?page=je47491lodsv"
         ],
         "failedRequests": [],
         "consoleErrors": []
@@ -5347,36 +5347,36 @@
       "result": {
         "id": "UI-28",
         "status": "pass",
-        "durationMs": 10756,
+        "durationMs": 13102,
         "file": "e2e/18-video-player.test.mjs"
       },
       "evidence": {
         "id": "UI-28",
-        "ranAt": "2026-12-15T13:41:29.309Z",
+        "ranAt": "2026-12-16T00:48:12.148Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "A lesson with an MP4 file: it plays in the same player, with no quality or captions menu; stop at 0:03",
-            "path": "/learn/tb-vid-player?page=8ham8lox5mkv",
+            "path": "/learn/tb-vid-player?page=3hivcyzvszev",
             "screenshot": "screenshots/UI-28/01-a-lesson-with-an-mp4-file-it-plays-in-the-same-p.jpg"
           },
           {
             "n": 2,
             "action": "Reload the page: the video is back at 0:03, where the learner stopped",
-            "path": "/learn/tb-vid-player?page=8ham8lox5mkv",
+            "path": "/learn/tb-vid-player?page=3hivcyzvszev",
             "screenshot": "screenshots/UI-28/02-reload-the-page-the-video-is-back-at-0-03-where-.jpg"
           },
           {
             "n": 3,
             "action": "A YouTube lesson keeps YouTube's own player (with its own speed, quality, captions and full screen)",
-            "path": "/learn/tb-vid-player?page=5p58f7zye3lv",
+            "path": "/learn/tb-vid-player?page=nclxz9om18kv",
             "screenshot": "screenshots/UI-28/03-a-youtube-lesson-keeps-youtube-s-own-player-with.jpg"
           }
         ],
         "paths": [
-          "/learn/tb-vid-player?page=8ham8lox5mkv",
-          "/learn/tb-vid-player?page=5p58f7zye3lv"
+          "/learn/tb-vid-player?page=3hivcyzvszev",
+          "/learn/tb-vid-player?page=nclxz9om18kv"
         ],
         "failedRequests": [],
         "consoleErrors": []
@@ -5397,42 +5397,42 @@
       "result": {
         "id": "UI-29",
         "status": "pass",
-        "durationMs": 7018,
+        "durationMs": 8529,
         "file": "e2e/18-video-player.test.mjs"
       },
       "evidence": {
         "id": "UI-29",
-        "ranAt": "2026-12-15T13:41:40.093Z",
+        "ranAt": "2026-12-16T00:48:25.294Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "Builder: a video address that is not https or not a video file is flagged",
-            "path": "/instructor/courses/cmxor2xc7002lusqa9x8umafh",
+            "path": "/instructor/courses/cmxpewe0v00sskkqam251ajog",
             "screenshot": "screenshots/UI-29/01-builder-a-video-address-that-is-not-https-or-not.jpg"
           },
           {
             "n": 2,
             "action": "An HLS stream: the Captions section appears; a half-filled row says what is missing",
-            "path": "/instructor/courses/cmxor2xc7002lusqa9x8umafh",
+            "path": "/instructor/courses/cmxpewe0v00sskkqam251ajog",
             "screenshot": "screenshots/UI-29/02-an-hls-stream-the-captions-section-appears-a-hal.jpg"
           },
           {
             "n": 3,
             "action": "Fill in the language name: saved with the video and its English captions",
-            "path": "/instructor/courses/cmxor2xc7002lusqa9x8umafh",
+            "path": "/instructor/courses/cmxpewe0v00sskkqam251ajog",
             "screenshot": "screenshots/UI-29/03-fill-in-the-language-name-saved-with-the-video-a.jpg"
           },
           {
             "n": 4,
             "action": "Change it to a YouTube link: the Captions section goes (YouTube has its own)",
-            "path": "/instructor/courses/cmxor2xc7002lusqa9x8umafh",
+            "path": "/instructor/courses/cmxpewe0v00sskkqam251ajog",
             "screenshot": "screenshots/UI-29/04-change-it-to-a-youtube-link-the-captions-section.jpg"
           }
         ],
         "paths": [
           "/instructor",
-          "/instructor/courses/cmxor2xc7002lusqa9x8umafh"
+          "/instructor/courses/cmxpewe0v00sskkqam251ajog"
         ],
         "failedRequests": [],
         "consoleErrors": []
@@ -5490,7 +5490,7 @@
       "result": {
         "id": "API-USR-01",
         "status": "pass",
-        "durationMs": 1313,
+        "durationMs": 3391,
         "file": "e2e/19-user-admin.test.mjs"
       }
     },
@@ -5510,7 +5510,7 @@
       "result": {
         "id": "API-USR-02",
         "status": "pass",
-        "durationMs": 2710,
+        "durationMs": 3170,
         "file": "e2e/19-user-admin.test.mjs"
       }
     },
@@ -5529,7 +5529,7 @@
       "result": {
         "id": "API-USR-03",
         "status": "pass",
-        "durationMs": 1249,
+        "durationMs": 1524,
         "file": "e2e/19-user-admin.test.mjs"
       }
     },
@@ -5549,7 +5549,7 @@
       "result": {
         "id": "API-USR-04",
         "status": "pass",
-        "durationMs": 1630,
+        "durationMs": 2016,
         "file": "e2e/19-user-admin.test.mjs"
       }
     },
@@ -5567,12 +5567,12 @@
       "result": {
         "id": "UI-30",
         "status": "pass",
-        "durationMs": 8158,
+        "durationMs": 11220,
         "file": "e2e/19-user-admin.test.mjs"
       },
       "evidence": {
         "id": "UI-30",
-        "ranAt": "2026-12-15T13:41:55.859Z",
+        "ranAt": "2026-12-16T00:48:46.718Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -5584,58 +5584,58 @@
           {
             "n": 2,
             "action": "Search by email: one account found",
-            "path": "/admin/users?q=tb-usr-ui-mxor32as-6cfd%40qademy.test&status=current&role=any",
+            "path": "/admin/users?q=tb-usr-ui-mxpewk1w-048b%40qademy.test&status=current&role=any",
             "screenshot": "screenshots/UI-30/02-search-by-email-one-account-found.jpg"
           },
           {
             "n": 3,
             "action": "The account: its details, sign-ins and actions",
-            "path": "/admin/users/cmxor37zr003nusqa86i7jg8l",
+            "path": "/admin/users/cmxpews9t00txkkqatcvdv7nv",
             "screenshot": "screenshots/UI-30/03-the-account-its-details-sign-ins-and-actions.jpg"
           },
           {
             "n": 4,
             "action": "A reason under 10 characters is flagged",
-            "path": "/admin/users/cmxor37zr003nusqa86i7jg8l",
+            "path": "/admin/users/cmxpews9t00txkkqatcvdv7nv",
             "screenshot": "screenshots/UI-30/04-a-reason-under-10-characters-is-flagged.jpg"
           },
           {
             "n": 5,
             "action": "Suspended: the banner gives the reason, and the history the admin",
-            "path": "/admin/users/cmxor37zr003nusqa86i7jg8l",
+            "path": "/admin/users/cmxpews9t00txkkqatcvdv7nv",
             "screenshot": "screenshots/UI-30/05-suspended-the-banner-gives-the-reason-and-the-hi.jpg"
           },
           {
             "n": 6,
             "action": "Reactivate: the account is Active again",
-            "path": "/admin/users/cmxor37zr003nusqa86i7jg8l",
+            "path": "/admin/users/cmxpews9t00txkkqatcvdv7nv",
             "screenshot": "screenshots/UI-30/06-reactivate-the-account-is-active-again.jpg"
           },
           {
             "n": 7,
             "action": "Delete: it asks for DELETE first",
-            "path": "/admin/users/cmxor37zr003nusqa86i7jg8l",
+            "path": "/admin/users/cmxpews9t00txkkqatcvdv7nv",
             "screenshot": "screenshots/UI-30/07-delete-it-asks-for-delete-first.jpg"
           },
           {
             "n": 8,
             "action": "Deleted: an anonymous \"Deleted user\" with its history",
-            "path": "/admin/users/cmxor37zr003nusqa86i7jg8l",
+            "path": "/admin/users/cmxpews9t00txkkqatcvdv7nv",
             "screenshot": "screenshots/UI-30/08-deleted-an-anonymous-deleted-user-with-its-histo.jpg"
           },
           {
             "n": 9,
             "action": "The Deleted filter lists it",
-            "path": "/admin/users?status=deleted&q=cmxor37zr003nusqa86i7jg8l",
+            "path": "/admin/users?status=deleted&q=cmxpews9t00txkkqatcvdv7nv",
             "screenshot": "screenshots/UI-30/09-the-deleted-filter-lists-it.jpg"
           }
         ],
         "paths": [
           "/admin",
           "/admin/users",
-          "/admin/users?q=tb-usr-ui-mxor32as-6cfd%40qademy.test&status=current&role=any",
-          "/admin/users/cmxor37zr003nusqa86i7jg8l",
-          "/admin/users?status=deleted&q=cmxor37zr003nusqa86i7jg8l"
+          "/admin/users?q=tb-usr-ui-mxpewk1w-048b%40qademy.test&status=current&role=any",
+          "/admin/users/cmxpews9t00txkkqatcvdv7nv",
+          "/admin/users?status=deleted&q=cmxpews9t00txkkqatcvdv7nv"
         ],
         "failedRequests": [],
         "consoleErrors": []
@@ -5657,12 +5657,12 @@
       "result": {
         "id": "UI-31",
         "status": "pass",
-        "durationMs": 3932,
+        "durationMs": 5274,
         "file": "e2e/19-user-admin.test.mjs"
       },
       "evidence": {
         "id": "UI-31",
-        "ranAt": "2026-12-15T13:42:03.759Z",
+        "ranAt": "2026-12-16T00:48:57.398Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -5704,7 +5704,7 @@
       "result": {
         "id": "UT-ADM-03",
         "status": "pass",
-        "durationMs": 0,
+        "durationMs": 1,
         "file": "unit/admin-users.test.mjs"
       }
     },
@@ -5724,7 +5724,7 @@
       "result": {
         "id": "API-USR-05",
         "status": "pass",
-        "durationMs": 1843,
+        "durationMs": 2287,
         "file": "e2e/19-user-admin.test.mjs"
       }
     },
@@ -5742,7 +5742,7 @@
       "result": {
         "id": "API-USR-06",
         "status": "pass",
-        "durationMs": 2476,
+        "durationMs": 2849,
         "file": "e2e/19-user-admin.test.mjs"
       }
     },
@@ -5761,7 +5761,7 @@
       "result": {
         "id": "API-AUD-01",
         "status": "pass",
-        "durationMs": 1224,
+        "durationMs": 1435,
         "file": "e2e/19-user-admin.test.mjs"
       }
     },
@@ -5780,35 +5780,35 @@
       "result": {
         "id": "UI-32",
         "status": "pass",
-        "durationMs": 4576,
+        "durationMs": 6013,
         "file": "e2e/19-user-admin.test.mjs"
       },
       "evidence": {
         "id": "UI-32",
-        "ranAt": "2026-12-15T13:42:13.183Z",
+        "ranAt": "2026-12-16T00:49:09.191Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "Support opens the edit form: name, email, verified and instructor, but no admin role",
-            "path": "/admin/users/cmxor3lls005eusqaoy4pdfw3",
+            "path": "/admin/users/cmxpexa2o00vokkqagqw7wo9q",
             "screenshot": "screenshots/UI-32/01-support-opens-the-edit-form-name-email-verified-.jpg"
           },
           {
             "n": 2,
             "action": "Rename and make an instructor: saved, with the note in the history",
-            "path": "/admin/users/cmxor3lls005eusqaoy4pdfw3",
+            "path": "/admin/users/cmxpexa2o00vokkqagqw7wo9q",
             "screenshot": "screenshots/UI-32/02-rename-and-make-an-instructor-saved-with-the-not.jpg"
           },
           {
             "n": 3,
             "action": "A super admin makes them a content moderator (after confirming)",
-            "path": "/admin/users/cmxor3lls005eusqaoy4pdfw3",
+            "path": "/admin/users/cmxpexa2o00vokkqagqw7wo9q",
             "screenshot": "screenshots/UI-32/03-a-super-admin-makes-them-a-content-moderator-aft.jpg"
           }
         ],
         "paths": [
-          "/admin/users/cmxor3lls005eusqaoy4pdfw3"
+          "/admin/users/cmxpexa2o00vokkqagqw7wo9q"
         ],
         "failedRequests": [],
         "consoleErrors": []
@@ -5828,35 +5828,35 @@
       "result": {
         "id": "UI-33",
         "status": "pass",
-        "durationMs": 4893,
+        "durationMs": 6397,
         "file": "e2e/19-user-admin.test.mjs"
       },
       "evidence": {
         "id": "UI-33",
-        "ranAt": "2026-12-15T13:42:18.764Z",
+        "ranAt": "2026-12-16T00:49:16.281Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "Tick every account on the page: the bulk action bar appears",
-            "path": "/admin/users?q=Bulka7ba2e",
+            "path": "/admin/users?q=Bulk68e98a",
             "screenshot": "screenshots/UI-33/01-tick-every-account-on-the-page-the-bulk-action-b.jpg"
           },
           {
             "n": 2,
             "action": "Suspend them with a reason: two are suspended, the staff account is skipped and says why",
-            "path": "/admin/users?q=Bulka7ba2e",
+            "path": "/admin/users?q=Bulk68e98a",
             "screenshot": "screenshots/UI-33/02-suspend-them-with-a-reason-two-are-suspended-the.jpg"
           },
           {
             "n": 3,
             "action": "Delete two after typing DELETE: they leave the list",
-            "path": "/admin/users?q=Bulka7ba2e",
+            "path": "/admin/users?q=Bulk68e98a",
             "screenshot": "screenshots/UI-33/03-delete-two-after-typing-delete-they-leave-the-li.jpg"
           }
         ],
         "paths": [
-          "/admin/users?q=Bulka7ba2e"
+          "/admin/users?q=Bulk68e98a"
         ],
         "failedRequests": [],
         "consoleErrors": []
@@ -5877,12 +5877,12 @@
       "result": {
         "id": "UI-34",
         "status": "pass",
-        "durationMs": 6021,
+        "durationMs": 8325,
         "file": "e2e/19-user-admin.test.mjs"
       },
       "evidence": {
         "id": "UI-34",
-        "ranAt": "2026-12-15T13:42:22.688Z",
+        "ranAt": "2026-12-16T00:49:21.658Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -5894,20 +5894,20 @@
           {
             "n": 2,
             "action": "Filter by action and account: one entry",
-            "path": "/admin/audit?action=user.suspend&actor=&target=cmxor3sx40060usqab1ad4orz&from=&to=",
+            "path": "/admin/audit?action=user.suspend&actor=&target=cmxpexjo700wakkqatjdxwjob&from=&to=",
             "screenshot": "screenshots/UI-34/02-filter-by-action-and-account-one-entry.jpg"
           },
           {
             "n": 3,
             "action": "Open it: who, the reason, and the values before and after",
-            "path": "/admin/audit?action=user.suspend&actor=&target=cmxor3sx40060usqab1ad4orz&from=&to=",
+            "path": "/admin/audit?action=user.suspend&actor=&target=cmxpexjo700wakkqatjdxwjob&from=&to=",
             "screenshot": "screenshots/UI-34/03-open-it-who-the-reason-and-the-values-before-and.jpg"
           },
           {
             "n": 4,
-            "action": "Download CSV: qademy-audit-log-2026-12-15.csv",
-            "path": "/admin/audit?action=user.suspend&actor=&target=cmxor3sx40060usqab1ad4orz&from=&to=",
-            "screenshot": "screenshots/UI-34/04-download-csv-qademy-audit-log-2026-12-15-csv.jpg"
+            "action": "Download CSV: qademy-audit-log-2026-12-16.csv",
+            "path": "/admin/audit?action=user.suspend&actor=&target=cmxpexjo700wakkqatjdxwjob&from=&to=",
+            "screenshot": "screenshots/UI-34/04-download-csv-qademy-audit-log-2026-12-16-csv.jpg"
           },
           {
             "n": 5,
@@ -5919,7 +5919,7 @@
         "paths": [
           "/admin",
           "/admin/audit",
-          "/admin/audit?action=user.suspend&actor=&target=cmxor3sx40060usqab1ad4orz&from=&to=",
+          "/admin/audit?action=user.suspend&actor=&target=cmxpexjo700wakkqatjdxwjob&from=&to=",
           "/admin"
         ],
         "failedRequests": [],
@@ -5940,7 +5940,7 @@
       "result": {
         "id": "UT-TCH-01",
         "status": "pass",
-        "durationMs": 20,
+        "durationMs": 35,
         "file": "unit/instructor.test.mjs"
       }
     },
@@ -5978,7 +5978,7 @@
       "result": {
         "id": "API-TCH-01",
         "status": "pass",
-        "durationMs": 948,
+        "durationMs": 2000,
         "file": "e2e/20-instructor-apply.test.mjs"
       }
     },
@@ -5996,7 +5996,7 @@
       "result": {
         "id": "API-TCH-02",
         "status": "pass",
-        "durationMs": 553,
+        "durationMs": 713,
         "file": "e2e/20-instructor-apply.test.mjs"
       }
     },
@@ -6018,7 +6018,7 @@
       "result": {
         "id": "API-TCH-03",
         "status": "pass",
-        "durationMs": 1436,
+        "durationMs": 1718,
         "file": "e2e/20-instructor-apply.test.mjs"
       }
     },
@@ -6037,7 +6037,7 @@
       "result": {
         "id": "API-RES-01",
         "status": "pass",
-        "durationMs": 5465,
+        "durationMs": 6965,
         "file": "e2e/22-lecture-resources.test.mjs"
       }
     },
@@ -6056,7 +6056,7 @@
       "result": {
         "id": "API-RES-02",
         "status": "pass",
-        "durationMs": 60,
+        "durationMs": 113,
         "file": "e2e/22-lecture-resources.test.mjs"
       }
     },
@@ -6075,7 +6075,7 @@
       "result": {
         "id": "API-RES-03",
         "status": "pass",
-        "durationMs": 424,
+        "durationMs": 557,
         "file": "e2e/22-lecture-resources.test.mjs"
       }
     },
@@ -6093,12 +6093,12 @@
       "result": {
         "id": "UI-35",
         "status": "pass",
-        "durationMs": 4721,
+        "durationMs": 7337,
         "file": "e2e/20-instructor-apply.test.mjs"
       },
       "evidence": {
         "id": "UI-35",
-        "ranAt": "2026-12-15T13:42:32.880Z",
+        "ranAt": "2026-12-16T00:49:36.571Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -6155,12 +6155,12 @@
       "result": {
         "id": "UI-36",
         "status": "pass",
-        "durationMs": 4925,
+        "durationMs": 6841,
         "file": "e2e/20-instructor-apply.test.mjs"
       },
       "evidence": {
         "id": "UI-36",
-        "ranAt": "2026-12-15T13:42:36.858Z",
+        "ranAt": "2026-12-16T00:49:42.821Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -6218,65 +6218,65 @@
       "result": {
         "id": "UI-37",
         "status": "pass",
-        "durationMs": 5489,
+        "durationMs": 8122,
         "file": "e2e/21-builder-outline.test.mjs"
       },
       "evidence": {
         "id": "UI-37",
-        "ranAt": "2026-12-15T13:42:43.358Z",
+        "ranAt": "2026-12-16T00:49:52.830Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "The outline: two modules and three lessons, all open",
-            "path": "/instructor/courses/cmxor490r0072usqa2xgyd7aw",
+            "path": "/instructor/courses/cmxpey7z000xdkkqa6g2sm4mk",
             "screenshot": "screenshots/UI-37/01-the-outline-two-modules-and-three-lessons-all-op.jpg"
           },
           {
             "n": 2,
             "action": "Close lesson 1.2: \"2 pages\" in place of its pages",
-            "path": "/instructor/courses/cmxor490r0072usqa2xgyd7aw",
+            "path": "/instructor/courses/cmxpey7z000xdkkqa6g2sm4mk",
             "screenshot": "screenshots/UI-37/02-close-lesson-1-2-2-pages-in-place-of-its-pages.jpg"
           },
           {
             "n": 3,
             "action": "Close Module One: \"2 lessons · 3 pages\"",
-            "path": "/instructor/courses/cmxor490r0072usqa2xgyd7aw",
+            "path": "/instructor/courses/cmxpey7z000xdkkqa6g2sm4mk",
             "screenshot": "screenshots/UI-37/03-close-module-one-2-lessons-3-pages.jpg"
           },
           {
             "n": 4,
             "action": "Open Module One again: lesson 1.2 is still closed",
-            "path": "/instructor/courses/cmxor490r0072usqa2xgyd7aw",
+            "path": "/instructor/courses/cmxpey7z000xdkkqa6g2sm4mk",
             "screenshot": "screenshots/UI-37/04-open-module-one-again-lesson-1-2-is-still-closed.jpg"
           },
           {
             "n": 5,
             "action": "Collapse all: every module and lesson closed",
-            "path": "/instructor/courses/cmxor490r0072usqa2xgyd7aw",
+            "path": "/instructor/courses/cmxpey7z000xdkkqa6g2sm4mk",
             "screenshot": "screenshots/UI-37/05-collapse-all-every-module-and-lesson-closed.jpg"
           },
           {
             "n": 6,
             "action": "Expand all: every module and lesson open",
-            "path": "/instructor/courses/cmxor490r0072usqa2xgyd7aw",
+            "path": "/instructor/courses/cmxpey7z000xdkkqa6g2sm4mk",
             "screenshot": "screenshots/UI-37/06-expand-all-every-module-and-lesson-open.jpg"
           },
           {
             "n": 7,
             "action": "Delete Page B2 and close lesson 1.2",
-            "path": "/instructor/courses/cmxor490r0072usqa2xgyd7aw",
+            "path": "/instructor/courses/cmxpey7z000xdkkqa6g2sm4mk",
             "screenshot": "screenshots/UI-37/07-delete-page-b2-and-close-lesson-1-2.jpg"
           },
           {
             "n": 8,
             "action": "Undo: Page B2 is back and selected, and lesson 1.2 opens",
-            "path": "/instructor/courses/cmxor490r0072usqa2xgyd7aw",
+            "path": "/instructor/courses/cmxpey7z000xdkkqa6g2sm4mk",
             "screenshot": "screenshots/UI-37/08-undo-page-b2-is-back-and-selected-and-lesson-1-2.jpg"
           }
         ],
         "paths": [
-          "/instructor/courses/cmxor490r0072usqa2xgyd7aw"
+          "/instructor/courses/cmxpey7z000xdkkqa6g2sm4mk"
         ],
         "failedRequests": [],
         "consoleErrors": []
@@ -6296,47 +6296,47 @@
       "result": {
         "id": "UI-38",
         "status": "pass",
-        "durationMs": 6709,
+        "durationMs": 8798,
         "file": "e2e/21-builder-outline.test.mjs"
       },
       "evidence": {
         "id": "UI-38",
-        "ranAt": "2026-12-15T13:42:48.286Z",
+        "ranAt": "2026-12-16T00:49:59.563Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "Lock Module One: closed, \"Locked · 2 lessons · 3 pages\"",
-            "path": "/instructor/courses/cmxor4ctp0073usqan6ybzj9e",
+            "path": "/instructor/courses/cmxpeyd6500xekkqa1y4y0tu1",
             "screenshot": "screenshots/UI-38/01-lock-module-one-closed-locked-2-lessons-3-pages.jpg"
           },
           {
             "n": 2,
             "action": "Open it with +: its lessons can be read, not changed",
-            "path": "/instructor/courses/cmxor4ctp0073usqan6ybzj9e",
+            "path": "/instructor/courses/cmxpeyd6500xekkqa1y4y0tu1",
             "screenshot": "screenshots/UI-38/02-open-it-with-its-lessons-can-be-read-not-changed.jpg"
           },
           {
             "n": 3,
             "action": "Unlock, undo (locked and closed), redo (unlocked and open)",
-            "path": "/instructor/courses/cmxor4ctp0073usqan6ybzj9e",
+            "path": "/instructor/courses/cmxpeyd6500xekkqa1y4y0tu1",
             "screenshot": "screenshots/UI-38/03-unlock-undo-locked-and-closed-redo-unlocked-and-.jpg"
           },
           {
             "n": 4,
             "action": "Save and reload: locked Module One starts closed",
-            "path": "/instructor/courses/cmxor4ctp0073usqan6ybzj9e",
+            "path": "/instructor/courses/cmxpeyd6500xekkqa1y4y0tu1",
             "screenshot": "screenshots/UI-38/04-save-and-reload-locked-module-one-starts-closed.jpg"
           },
           {
             "n": 5,
             "action": "Lock lesson 2.1 on its own: it stays open, its title disabled",
-            "path": "/instructor/courses/cmxor4ctp0073usqan6ybzj9e",
+            "path": "/instructor/courses/cmxpeyd6500xekkqa1y4y0tu1",
             "screenshot": "screenshots/UI-38/05-lock-lesson-2-1-on-its-own-it-stays-open-its-tit.jpg"
           }
         ],
         "paths": [
-          "/instructor/courses/cmxor4ctp0073usqan6ybzj9e"
+          "/instructor/courses/cmxpeyd6500xekkqa1y4y0tu1"
         ],
         "failedRequests": [],
         "consoleErrors": []
@@ -6357,42 +6357,42 @@
       "result": {
         "id": "UI-39",
         "status": "pass",
-        "durationMs": 7237,
+        "durationMs": 9675,
         "file": "e2e/22-lecture-resources.test.mjs"
       },
       "evidence": {
         "id": "UI-39",
-        "ranAt": "2026-12-15T13:43:02.172Z",
+        "ranAt": "2026-12-16T00:50:18.024Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "Builder: the page has a Downloads section with \"+ Add a file\"",
-            "path": "/instructor/courses/cmxor4n5e000ju0qa0hvgvcwp",
+            "path": "/instructor/courses/cmxpeyqrt00y0kkqas6fr0sax",
             "screenshot": "screenshots/UI-39/01-builder-the-page-has-a-downloads-section-with-ad.jpg"
           },
           {
             "n": 2,
             "action": "Choose tool.exe: refused, with the kinds of file that can be added",
-            "path": "/instructor/courses/cmxor4n5e000ju0qa0hvgvcwp",
+            "path": "/instructor/courses/cmxpeyqrt00y0kkqas6fr0sax",
             "screenshot": "screenshots/UI-39/02-choose-tool-exe-refused-with-the-kinds-of-file-t.jpg"
           },
           {
             "n": 3,
             "action": "Upload \"Lesson notes.pdf\", rename it and save: the draft has it",
-            "path": "/instructor/courses/cmxor4n5e000ju0qa0hvgvcwp",
+            "path": "/instructor/courses/cmxpeyqrt00y0kkqas6fr0sax",
             "screenshot": "screenshots/UI-39/03-upload-lesson-notes-pdf-rename-it-and-save-the-d.jpg"
           },
           {
             "n": 4,
             "action": "Learner: the code page lists greet.py under Downloads; clicking it downloads the file",
-            "path": "/learn/tb-res-course?page=wi6pav97bv9r",
+            "path": "/learn/tb-res-course?page=xtzfkhi8bvrr",
             "screenshot": "screenshots/UI-39/04-learner-the-code-page-lists-greet-py-under-downl.jpg"
           }
         ],
         "paths": [
-          "/instructor/courses/cmxor4n5e000ju0qa0hvgvcwp",
-          "/learn/tb-res-course?page=wi6pav97bv9r"
+          "/instructor/courses/cmxpeyqrt00y0kkqas6fr0sax",
+          "/learn/tb-res-course?page=xtzfkhi8bvrr"
         ],
         "failedRequests": [],
         "consoleErrors": []
@@ -6412,12 +6412,12 @@
       "result": {
         "id": "UI-40",
         "status": "pass",
-        "durationMs": 14810,
+        "durationMs": 21183,
         "file": "e2e/23-accessibility.test.mjs"
       },
       "evidence": {
         "id": "UI-40",
-        "ranAt": "2026-12-15T13:43:14.510Z",
+        "ranAt": "2026-12-16T00:50:35.737Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -6497,12 +6497,12 @@
       "result": {
         "id": "UI-41",
         "status": "pass",
-        "durationMs": 6288,
+        "durationMs": 7780,
         "file": "e2e/23-accessibility.test.mjs"
       },
       "evidence": {
         "id": "UI-41",
-        "ranAt": "2026-12-15T13:43:24.804Z",
+        "ranAt": "2026-12-16T00:50:49.934Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -6540,6 +6540,7 @@
           "/my-learning",
           "/my-learning#main",
           "/learn/python-best-practices-and-standardization",
+          "/learn/python-best-practices-and-standardization?page=bp-m1-intro",
           "/learn/python-best-practices-and-standardization?page=bp-m1-what-is-pep"
         ],
         "failedRequests": [],
@@ -6551,22 +6552,23 @@
       "title": "No WCAG 2.1 A or AA problems (axe-core) on the main pages of every role in both themes, and no sideways scrolling at 320 px",
       "requirements": [
         "FR-LRN-013",
-        "NFR-013"
+        "NFR-013",
+        "FR-ACC-007"
       ],
       "level": "Browser",
       "type": "Positive",
-      "steps": "In the light and the dark theme, run axe-core (WCAG 2.0 and 2.1, A and AA) on 17 pages: the home, catalog, course, log-in, sign-up and forgot-password pages; the learner's My learning, account, purchases and cart; the instructor's dashboard, payout details and a draft in the builder; the moderator's review, courses, users and a user's account; with the theme, Explore and account menus and the checkout open; and inside the course player. Then open the 17 pages 320 px wide.",
+      "steps": "In the light and the dark theme, run axe-core (WCAG 2.0 and 2.1, A and AA) on 18 pages: the home, catalog, course, log-in, sign-up, forgot-password and course-languages pages; the learner's My learning, account, purchases and cart; the instructor's dashboard, payout details and a draft in the builder; the moderator's review, courses, users and a user's account; with the theme, Explore and account menus and the checkout open; and inside the course player. Then open the 18 pages 320 px wide.",
       "expected": "axe-core finds no problem anywhere, in either theme (contrast, names and labels, roles, landmarks and the rest). At 320 px no page scrolls sideways; wide tables scroll in their own box.",
       "suite": "UI",
       "result": {
         "id": "UI-42",
         "status": "pass",
-        "durationMs": 80246,
+        "durationMs": 124267,
         "file": "e2e/23-accessibility.test.mjs"
       },
       "evidence": {
         "id": "UI-42",
-        "ranAt": "2026-12-15T13:43:31.096Z",
+        "ranAt": "2026-12-16T00:50:57.695Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -6578,7 +6580,7 @@
           {
             "n": 2,
             "action": "Dark theme: the course player, with no WCAG problems",
-            "path": "/learn/python-best-practices-and-standardization?page=bp-m1-intro",
+            "path": "/learn/python-best-practices-and-standardization",
             "screenshot": "screenshots/UI-42/02-dark-theme-the-course-player-with-no-wcag-proble.jpg"
           },
           {
@@ -6595,53 +6597,54 @@
           "/login",
           "/signup",
           "/forgot-password",
+          "/course-languages",
           "/my-learning",
           "/account",
           "/purchases",
           "/cart",
           "/instructor",
           "/instructor/payout",
-          "/instructor/courses/cmxor4wnt000ou0qah2n82ga6",
+          "/instructor/courses/cmxpez4e900y7kkqaxc0dogq2",
           "/admin/review",
           "/admin/courses",
           "/admin",
           "/",
           "/courses/python-best-practices-and-standardization",
           "/learn/python-best-practices-and-standardization",
-          "/learn/python-best-practices-and-standardization?page=bp-m1-intro",
           "/",
           "/courses",
           "/courses/python-best-practices-and-standardization",
           "/login",
           "/signup",
           "/forgot-password",
+          "/course-languages",
           "/my-learning",
           "/account",
           "/purchases",
           "/cart",
           "/instructor",
           "/instructor/payout",
-          "/instructor/courses/cmxor4wnt000ou0qah2n82ga6",
+          "/instructor/courses/cmxpez4e900y7kkqaxc0dogq2",
           "/admin/review",
           "/admin/courses",
           "/admin",
           "/",
           "/courses/python-best-practices-and-standardization",
           "/learn/python-best-practices-and-standardization",
-          "/learn/python-best-practices-and-standardization?page=bp-m1-intro",
           "/",
           "/courses",
           "/courses/python-best-practices-and-standardization",
           "/login",
           "/signup",
           "/forgot-password",
+          "/course-languages",
           "/my-learning",
           "/account",
           "/purchases",
           "/cart",
           "/instructor",
           "/instructor/payout",
-          "/instructor/courses/cmxor4wnt000ou0qah2n82ga6",
+          "/instructor/courses/cmxpez4e900y7kkqaxc0dogq2",
           "/admin/review",
           "/admin/courses",
           "/admin",
@@ -6682,12 +6685,12 @@
       "result": {
         "id": "E2E-01",
         "status": "pass",
-        "durationMs": 24056,
+        "durationMs": 32899,
         "file": "e2e/17-end-to-end.test.mjs"
       },
       "evidence": {
         "id": "E2E-01",
-        "ranAt": "2026-12-15T13:40:22.920Z",
+        "ranAt": "2026-12-16T00:46:48.308Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -6699,43 +6702,43 @@
           {
             "n": 2,
             "action": "Fill in the details (₹49, one outcome) and write the lesson: ready to submit",
-            "path": "/instructor/courses/cmxor1bt80013usqa5h1gvdwn",
+            "path": "/instructor/courses/cmxpeudxj00r6kkqak029qvuz",
             "screenshot": "screenshots/E2E-01/02-fill-in-the-details-49-one-outcome-and-write-the.jpg"
           },
           {
             "n": 3,
             "action": "Submit for review: the builder says it is with the moderators",
-            "path": "/instructor/courses/cmxor1bt80013usqa5h1gvdwn",
+            "path": "/instructor/courses/cmxpeudxj00r6kkqak029qvuz",
             "screenshot": "screenshots/E2E-01/03-submit-for-review-the-builder-says-it-is-with-th.jpg"
           },
           {
             "n": 4,
             "action": "Moderator: log in, open the course from Course review and file it in Tb E2E Testing",
-            "path": "/admin/review/cmxor1bt80013usqa5h1gvdwn",
+            "path": "/admin/review/cmxpeudxj00r6kkqak029qvuz",
             "screenshot": "screenshots/E2E-01/04-moderator-log-in-open-the-course-from-course-rev.jpg"
           },
           {
             "n": 5,
             "action": "Approve and publish: the course is live",
-            "path": "/admin/review/cmxor1bt80013usqa5h1gvdwn",
+            "path": "/admin/review/cmxpeudxj00r6kkqak029qvuz",
             "screenshot": "screenshots/E2E-01/05-approve-and-publish-the-course-is-live.jpg"
           },
           {
             "n": 6,
             "action": "Learner: log in, search for the course and open its page",
-            "path": "/courses/tb-e2e-testing-basics-85fidi",
+            "path": "/courses/tb-e2e-testing-basics-0qun0s",
             "screenshot": "screenshots/E2E-01/06-learner-log-in-search-for-the-course-and-open-it.jpg"
           },
           {
             "n": 7,
             "action": "Buy for ₹49: the test checkout, paying by UPI with Google Pay",
-            "path": "/courses/tb-e2e-testing-basics-85fidi",
+            "path": "/courses/tb-e2e-testing-basics-0qun0s",
             "screenshot": "screenshots/E2E-01/07-buy-for-49-the-test-checkout-paying-by-upi-with-.jpg"
           },
           {
             "n": 8,
             "action": "Pay: the course opens in the player at its lesson",
-            "path": "/learn/tb-e2e-testing-basics-85fidi?page=17lwdnvyxb1s",
+            "path": "/learn/tb-e2e-testing-basics-0qun0s?page=p7v05ba4vgr1",
             "screenshot": "screenshots/E2E-01/08-pay-the-course-opens-in-the-player-at-its-lesson.jpg"
           },
           {
@@ -6746,13 +6749,13 @@
           },
           {
             "n": 10,
-            "action": "The public certificate page: 4NR0-YPFQ-FQ0H",
-            "path": "/certificates/4NR0-YPFQ-FQ0H",
-            "screenshot": "screenshots/E2E-01/10-the-public-certificate-page-4nr0-ypfq-fq0h.jpg"
+            "action": "The public certificate page: Z2YE-SH8Z-XDHZ",
+            "path": "/certificates/Z2YE-SH8Z-XDHZ",
+            "screenshot": "screenshots/E2E-01/10-the-public-certificate-page-z2ye-sh8z-xdhz.jpg"
           },
           {
             "n": 11,
-            "action": "Purchases: the order paid by UPI (Google Pay); Qademy-receipt-QAD-20261215-HYH2VT1H.pdf downloaded",
+            "action": "Purchases: the order paid by UPI (Google Pay); Qademy-receipt-QAD-20261216-0IMC4CNM.pdf downloaded",
             "path": "/purchases",
             "screenshot": "screenshots/E2E-01/11-purchases-the-order-paid-by-upi-google-pay-qadem.jpg"
           }
@@ -6761,20 +6764,21 @@
           "/login",
           "/my-learning",
           "/instructor",
-          "/instructor/courses/cmxor1bt80013usqa5h1gvdwn",
+          "/instructor/courses/cmxpeudxj00r6kkqak029qvuz",
           "/login",
+          "/login/two-step",
           "/my-learning",
           "/admin/review",
-          "/admin/review/cmxor1bt80013usqa5h1gvdwn",
+          "/admin/review/cmxpeudxj00r6kkqak029qvuz",
           "/login",
           "/my-learning",
           "/",
           "/courses?q=TB+E2E+Testing+Basics",
-          "/courses/tb-e2e-testing-basics-85fidi",
-          "/learn/tb-e2e-testing-basics-85fidi",
-          "/learn/tb-e2e-testing-basics-85fidi?page=17lwdnvyxb1s",
+          "/courses/tb-e2e-testing-basics-0qun0s",
+          "/learn/tb-e2e-testing-basics-0qun0s",
+          "/learn/tb-e2e-testing-basics-0qun0s?page=p7v05ba4vgr1",
           "/my-learning",
-          "/certificates/4NR0-YPFQ-FQ0H",
+          "/certificates/Z2YE-SH8Z-XDHZ",
           "/purchases"
         ],
         "failedRequests": [],
@@ -6803,12 +6807,12 @@
       "result": {
         "id": "E2E-02",
         "status": "pass",
-        "durationMs": 16135,
+        "durationMs": 17291,
         "file": "e2e/17-end-to-end.test.mjs"
       },
       "evidence": {
         "id": "E2E-02",
-        "ranAt": "2026-12-15T13:40:45.871Z",
+        "ranAt": "2026-12-16T00:47:19.286Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -6831,15 +6835,15 @@
           },
           {
             "n": 4,
-            "action": "Purchases: download the receipt, Qademy-receipt-QAD-20261215-XWW5F8UG.pdf",
+            "action": "Purchases: download the receipt, Qademy-receipt-QAD-20261216-TTZAXNUE.pdf",
             "path": "/purchases",
             "screenshot": "screenshots/E2E-02/04-purchases-download-the-receipt-qademy-receipt-qa.jpg"
           },
           {
             "n": 5,
-            "action": "Download my data: qademy-data-2026-12-15.json, with the profile and the purchase",
+            "action": "Download my data: qademy-data-2026-12-16.json, with the profile and the purchase",
             "path": "/account",
-            "screenshot": "screenshots/E2E-02/05-download-my-data-qademy-data-2026-12-15-json-wit.jpg"
+            "screenshot": "screenshots/E2E-02/05-download-my-data-qademy-data-2026-12-16-json-wit.jpg"
           },
           {
             "n": 6,
@@ -6890,12 +6894,12 @@
       "result": {
         "id": "E2E-03",
         "status": "pass",
-        "durationMs": 17649,
+        "durationMs": 23109,
         "file": "e2e/17-end-to-end.test.mjs"
       },
       "evidence": {
         "id": "E2E-03",
-        "ranAt": "2026-12-15T13:41:02.004Z",
+        "ranAt": "2026-12-16T00:47:36.581Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -6913,39 +6917,40 @@
           {
             "n": 3,
             "action": "Visitor: search no longer finds it and its page is not found",
-            "path": "/courses/tb-e2e-testing-basics-85fidi",
+            "path": "/courses/tb-e2e-testing-basics-0qun0s",
             "screenshot": "screenshots/E2E-03/03-visitor-search-no-longer-finds-it-and-its-page-i.jpg"
           },
           {
             "n": 4,
             "action": "Learner: the course is still in My learning and opens in the player",
-            "path": "/learn/tb-e2e-testing-basics-85fidi?page=17lwdnvyxb1s",
+            "path": "/learn/tb-e2e-testing-basics-0qun0s?page=p7v05ba4vgr1",
             "screenshot": "screenshots/E2E-03/04-learner-the-course-is-still-in-my-learning-and-o.jpg"
           },
           {
             "n": 5,
             "action": "Instructor: the course is back in the builder with the moderator's reason",
-            "path": "/instructor/courses/cmxor25yy001susqa7yoczmms",
+            "path": "/instructor/courses/cmxpevf3800rxkkqadl4np26b",
             "screenshot": "screenshots/E2E-03/05-instructor-the-course-is-back-in-the-builder-wit.jpg"
           }
         ],
         "paths": [
           "/login",
+          "/login/two-step",
           "/my-learning",
           "/admin/courses",
           "/courses?q=TB%20E2E%20Testing%20Basics",
-          "/courses/tb-e2e-testing-basics-85fidi",
+          "/courses/tb-e2e-testing-basics-0qun0s",
           "/login",
           "/my-learning",
-          "/learn/tb-e2e-testing-basics-85fidi",
-          "/learn/tb-e2e-testing-basics-85fidi?page=17lwdnvyxb1s",
+          "/learn/tb-e2e-testing-basics-0qun0s",
+          "/learn/tb-e2e-testing-basics-0qun0s?page=p7v05ba4vgr1",
           "/login",
           "/my-learning",
           "/instructor",
-          "/instructor/courses/cmxor25yy001susqa7yoczmms"
+          "/instructor/courses/cmxpevf3800rxkkqadl4np26b"
         ],
         "failedRequests": [
-          "404 GET /courses/tb-e2e-testing-basics-85fidi"
+          "404 GET /courses/tb-e2e-testing-basics-0qun0s"
         ],
         "consoleErrors": [
           "Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozilla.org/en-US/docs/Web/HTML/Element/template)."
@@ -6966,7 +6971,7 @@
       "result": {
         "id": "API-UPL-01",
         "status": "pass",
-        "durationMs": 4286,
+        "durationMs": 4912,
         "file": "e2e/24-video-upload.test.mjs"
       }
     },
@@ -6984,7 +6989,7 @@
       "result": {
         "id": "API-UPL-02",
         "status": "pass",
-        "durationMs": 130,
+        "durationMs": 129,
         "file": "e2e/24-video-upload.test.mjs"
       }
     },
@@ -7004,7 +7009,7 @@
       "result": {
         "id": "API-UPL-03",
         "status": "pass",
-        "durationMs": 2632,
+        "durationMs": 2475,
         "file": "e2e/24-video-upload.test.mjs"
       }
     },
@@ -7023,7 +7028,7 @@
       "result": {
         "id": "API-UPL-04",
         "status": "pass",
-        "durationMs": 722,
+        "durationMs": 720,
         "file": "e2e/24-video-upload.test.mjs"
       }
     },
@@ -7041,39 +7046,39 @@
       "result": {
         "id": "UI-43",
         "status": "pass",
-        "durationMs": 9605,
+        "durationMs": 9384,
         "file": "e2e/24-video-upload.test.mjs"
       },
       "evidence": {
         "id": "UI-43",
-        "ranAt": "2026-12-15T13:45:00.359Z",
+        "ranAt": "2026-12-16T00:53:11.875Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "A reading page offers \"Upload a video file\" under its video address",
-            "path": "/instructor/courses/cmxor77s7000xu0qa5oa8boyf",
+            "path": "/instructor/courses/cmxpf2ilg00yjkkqab28qr5e5",
             "screenshot": "screenshots/UI-43/01-a-reading-page-offers-upload-a-video-file-under-.jpg"
           },
           {
             "n": 2,
             "action": "Choose a 9 MB file: it uploads in two pieces, the page keeps its address, and the failure says why",
-            "path": "/instructor/courses/cmxor77s7000xu0qa5oa8boyf",
+            "path": "/instructor/courses/cmxpf2ilg00yjkkqab28qr5e5",
             "screenshot": "screenshots/UI-43/02-choose-a-9-mb-file-it-uploads-in-two-pieces-the-.jpg"
           },
           {
             "n": 3,
             "action": "Remove video: the address field and the upload button come back, and the failed video is gone",
-            "path": "/instructor/courses/cmxor77s7000xu0qa5oa8boyf",
+            "path": "/instructor/courses/cmxpf2ilg00yjkkqab28qr5e5",
             "screenshot": "screenshots/UI-43/03-remove-video-the-address-field-and-the-upload-bu.jpg"
           }
         ],
         "paths": [
           "/instructor",
-          "/instructor/courses/cmxor77s7000xu0qa5oa8boyf"
+          "/instructor/courses/cmxpf2ilg00yjkkqab28qr5e5"
         ],
         "failedRequests": [
-          "404 GET /media/videos/4a44d7721fe059455b2dd3f1/master.m3u8"
+          "404 GET /media/videos/8e8e4b39b5fd09b4194c73a2/master.m3u8"
         ],
         "consoleErrors": []
       }
@@ -7092,7 +7097,7 @@
       "result": {
         "id": "API-NPF-01",
         "status": "pass",
-        "durationMs": 4249,
+        "durationMs": 5046,
         "file": "e2e/25-notification-prefs.test.mjs"
       }
     },
@@ -7111,7 +7116,7 @@
       "result": {
         "id": "API-NPF-02",
         "status": "pass",
-        "durationMs": 7280,
+        "durationMs": 7236,
         "file": "e2e/25-notification-prefs.test.mjs"
       }
     },
@@ -7129,7 +7134,7 @@
       "result": {
         "id": "API-NPF-03",
         "status": "pass",
-        "durationMs": 4293,
+        "durationMs": 4187,
         "file": "e2e/25-notification-prefs.test.mjs"
       }
     },
@@ -7148,7 +7153,7 @@
       "result": {
         "id": "API-NPF-04",
         "status": "pass",
-        "durationMs": 958,
+        "durationMs": 1047,
         "file": "e2e/11-course-status.test.mjs"
       }
     },
@@ -7166,12 +7171,12 @@
       "result": {
         "id": "UI-44",
         "status": "pass",
-        "durationMs": 7106,
+        "durationMs": 7617,
         "file": "e2e/25-notification-prefs.test.mjs"
       },
       "evidence": {
         "id": "UI-44",
-        "ranAt": "2026-12-15T13:45:26.701Z",
+        "ranAt": "2026-12-16T00:53:38.521Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -7195,13 +7200,13 @@
           {
             "n": 4,
             "action": "Open the email's unsubscribe link without logging in: one click, and \"Your courses\" emails stop",
-            "path": "/unsubscribe?token=eyJ1IjoiY214bnc2YnpuMDAwNWtrcWEwOXUwcHh2byIsInQiOiJjb3Vyc2UtdXBkYXRlcyIsImV4cCI6MjExMjcwMjMzMDIwNH0.DnyPvNFXO856hkqXxTZVZZVJBrkAjho_eikWrsgw6Z0",
+            "path": "/unsubscribe?token=eyJ1IjoiY214bnc2YnpuMDAwNWtrcWEwOXUwcHh2byIsInQiOiJjb3Vyc2UtdXBkYXRlcyIsImV4cCI6MjExMjc0MjQyMjQ3M30.SWRjekm8n9TOfq0aIDEhJUqx-Qp-Yq38Wd_vrYNiPHs",
             "screenshot": "screenshots/UI-44/04-open-the-email-s-unsubscribe-link-without-loggin.jpg"
           },
           {
             "n": 5,
             "action": "Undo: the emails are back on",
-            "path": "/unsubscribe?token=eyJ1IjoiY214bnc2YnpuMDAwNWtrcWEwOXUwcHh2byIsInQiOiJjb3Vyc2UtdXBkYXRlcyIsImV4cCI6MjExMjcwMjMzMDIwNH0.DnyPvNFXO856hkqXxTZVZZVJBrkAjho_eikWrsgw6Z0",
+            "path": "/unsubscribe?token=eyJ1IjoiY214bnc2YnpuMDAwNWtrcWEwOXUwcHh2byIsInQiOiJjb3Vyc2UtdXBkYXRlcyIsImV4cCI6MjExMjc0MjQyMjQ3M30.SWRjekm8n9TOfq0aIDEhJUqx-Qp-Yq38Wd_vrYNiPHs",
             "screenshot": "screenshots/UI-44/05-undo-the-emails-are-back-on.jpg"
           },
           {
@@ -7213,7 +7218,7 @@
         ],
         "paths": [
           "/account#notifications",
-          "/unsubscribe?token=eyJ1IjoiY214bnc2YnpuMDAwNWtrcWEwOXUwcHh2byIsInQiOiJjb3Vyc2UtdXBkYXRlcyIsImV4cCI6MjExMjcwMjMzMDIwNH0.DnyPvNFXO856hkqXxTZVZZVJBrkAjho_eikWrsgw6Z0",
+          "/unsubscribe?token=eyJ1IjoiY214bnc2YnpuMDAwNWtrcWEwOXUwcHh2byIsInQiOiJjb3Vyc2UtdXBkYXRlcyIsImV4cCI6MjExMjc0MjQyMjQ3M30.SWRjekm8n9TOfq0aIDEhJUqx-Qp-Yq38Wd_vrYNiPHs",
           "/unsubscribe?token=broken"
         ],
         "failedRequests": [
@@ -7237,7 +7242,7 @@
       "result": {
         "id": "API-REV-01",
         "status": "pass",
-        "durationMs": 6856,
+        "durationMs": 7080,
         "file": "e2e/26-course-reviews.test.mjs"
       }
     },
@@ -7256,7 +7261,7 @@
       "result": {
         "id": "API-REV-02",
         "status": "pass",
-        "durationMs": 5902,
+        "durationMs": 5994,
         "file": "e2e/26-course-reviews.test.mjs"
       }
     },
@@ -7276,7 +7281,7 @@
       "result": {
         "id": "API-REV-03",
         "status": "pass",
-        "durationMs": 3609,
+        "durationMs": 3616,
         "file": "e2e/26-course-reviews.test.mjs"
       }
     },
@@ -7295,7 +7300,7 @@
       "result": {
         "id": "API-REV-04",
         "status": "pass",
-        "durationMs": 293,
+        "durationMs": 342,
         "file": "e2e/26-course-reviews.test.mjs"
       }
     },
@@ -7314,12 +7319,12 @@
       "result": {
         "id": "UI-45",
         "status": "pass",
-        "durationMs": 4028,
+        "durationMs": 4155,
         "file": "e2e/26-course-reviews.test.mjs"
       },
       "evidence": {
         "id": "UI-45",
-        "ranAt": "2026-12-15T13:45:51.474Z",
+        "ranAt": "2026-12-16T00:54:04.134Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -7374,7 +7379,7 @@
       "result": {
         "id": "API-SRC-01",
         "status": "pass",
-        "durationMs": 133,
+        "durationMs": 398,
         "file": "e2e/27-search.test.mjs"
       }
     },
@@ -7393,7 +7398,7 @@
       "result": {
         "id": "API-SRC-02",
         "status": "pass",
-        "durationMs": 848,
+        "durationMs": 835,
         "file": "e2e/27-search.test.mjs"
       }
     },
@@ -7411,7 +7416,7 @@
       "result": {
         "id": "API-SRC-03",
         "status": "pass",
-        "durationMs": 543,
+        "durationMs": 548,
         "file": "e2e/27-search.test.mjs"
       }
     },
@@ -7429,7 +7434,7 @@
       "result": {
         "id": "API-SRC-04",
         "status": "pass",
-        "durationMs": 297,
+        "durationMs": 250,
         "file": "e2e/27-search.test.mjs"
       }
     },
@@ -7447,12 +7452,12 @@
       "result": {
         "id": "UI-46",
         "status": "pass",
-        "durationMs": 4782,
+        "durationMs": 4825,
         "file": "e2e/27-search.test.mjs"
       },
       "evidence": {
         "id": "UI-46",
-        "ranAt": "2026-12-15T13:45:58.546Z",
+        "ranAt": "2026-12-16T00:54:11.559Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -7497,7 +7502,7 @@
       "result": {
         "id": "API-FLT-01",
         "status": "pass",
-        "durationMs": 743,
+        "durationMs": 766,
         "file": "e2e/28-catalog-filters.test.mjs"
       }
     },
@@ -7516,7 +7521,7 @@
       "result": {
         "id": "API-FLT-02",
         "status": "pass",
-        "durationMs": 96,
+        "durationMs": 101,
         "file": "e2e/28-catalog-filters.test.mjs"
       }
     },
@@ -7534,12 +7539,12 @@
       "result": {
         "id": "UI-47",
         "status": "pass",
-        "durationMs": 4726,
+        "durationMs": 4561,
         "file": "e2e/28-catalog-filters.test.mjs"
       },
       "evidence": {
         "id": "UI-47",
-        "ranAt": "2026-12-15T13:46:04.994Z",
+        "ranAt": "2026-12-16T00:54:18.124Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -7593,47 +7598,47 @@
       "result": {
         "id": "UI-48",
         "status": "pass",
-        "durationMs": 5385,
+        "durationMs": 5208,
         "file": "e2e/29-markdown-file.test.mjs"
       },
       "evidence": {
         "id": "UI-48",
-        "ranAt": "2026-12-15T13:46:11.346Z",
+        "ranAt": "2026-12-16T00:54:24.055Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "The page text box, with Insert file on its toolbar",
-            "path": "/instructor/courses/cmxor8p3l005eu0qabah9jd53",
+            "path": "/instructor/courses/cmxpf40wa0133kkqa08otmqvv",
             "screenshot": "screenshots/UI-48/01-the-page-text-box-with-insert-file-on-its-toolba.jpg"
           },
           {
             "n": 2,
             "action": "Insert a .md file: its text goes in at the cursor and its Mermaid diagram is drawn, with notes on the image and the HTML tags",
-            "path": "/instructor/courses/cmxor8p3l005eu0qabah9jd53",
+            "path": "/instructor/courses/cmxpf40wa0133kkqa08otmqvv",
             "screenshot": "screenshots/UI-48/02-insert-a-md-file-its-text-goes-in-at-the-cursor-.jpg"
           },
           {
             "n": 3,
             "action": "Undo: the page is back to its one paragraph",
-            "path": "/instructor/courses/cmxor8p3l005eu0qabah9jd53",
+            "path": "/instructor/courses/cmxpf40wa0133kkqa08otmqvv",
             "screenshot": "screenshots/UI-48/03-undo-the-page-is-back-to-its-one-paragraph.jpg"
           },
           {
             "n": 4,
             "action": "A .png file and one too large for the page are refused, and say why",
-            "path": "/instructor/courses/cmxor8p3l005eu0qabah9jd53",
+            "path": "/instructor/courses/cmxpf40wa0133kkqa08otmqvv",
             "screenshot": "screenshots/UI-48/04-a-png-file-and-one-too-large-for-the-page-are-re.jpg"
           },
           {
             "n": 5,
             "action": "Drop a .md file on the text box: it goes in at the cursor",
-            "path": "/instructor/courses/cmxor8p3l005eu0qabah9jd53",
+            "path": "/instructor/courses/cmxpf40wa0133kkqa08otmqvv",
             "screenshot": "screenshots/UI-48/05-drop-a-md-file-on-the-text-box-it-goes-in-at-the.jpg"
           }
         ],
         "paths": [
-          "/instructor/courses/cmxor8p3l005eu0qabah9jd53"
+          "/instructor/courses/cmxpf40wa0133kkqa08otmqvv"
         ],
         "failedRequests": [],
         "consoleErrors": []
@@ -7653,30 +7658,30 @@
       "result": {
         "id": "UI-49",
         "status": "pass",
-        "durationMs": 3134,
+        "durationMs": 2873,
         "file": "e2e/29-markdown-file.test.mjs"
       },
       "evidence": {
         "id": "UI-49",
-        "ranAt": "2026-12-15T13:46:16.002Z",
+        "ranAt": "2026-12-16T00:54:28.542Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "The course player draws the Mermaid diagram as a picture; the one with a mistake shows its code and says so",
-            "path": "/instructor/courses/cmxor8sy7005fu0qa7pec3ojo/preview?page=ur80mz7wbrgo",
+            "path": "/instructor/courses/cmxpf44ju0134kkqa90chfnlm/preview?page=tpp709xf3f9o",
             "screenshot": "screenshots/UI-49/01-the-course-player-draws-the-mermaid-diagram-as-a.jpg"
           },
           {
             "n": 2,
             "action": "In the Midnight theme the diagram is drawn again, in dark colours",
-            "path": "/instructor/courses/cmxor8sy7005fu0qa7pec3ojo/preview?page=ur80mz7wbrgo",
+            "path": "/instructor/courses/cmxpf44ju0134kkqa90chfnlm/preview?page=tpp709xf3f9o",
             "screenshot": "screenshots/UI-49/02-in-the-midnight-theme-the-diagram-is-drawn-again.jpg"
           }
         ],
         "paths": [
-          "/instructor/courses/cmxor8sy7005fu0qa7pec3ojo/preview",
-          "/instructor/courses/cmxor8sy7005fu0qa7pec3ojo/preview?page=ur80mz7wbrgo"
+          "/instructor/courses/cmxpf44ju0134kkqa90chfnlm/preview",
+          "/instructor/courses/cmxpf44ju0134kkqa90chfnlm/preview?page=tpp709xf3f9o"
         ],
         "failedRequests": [],
         "consoleErrors": []
@@ -7696,35 +7701,35 @@
       "result": {
         "id": "UI-50",
         "status": "pass",
-        "durationMs": 3523,
+        "durationMs": 5208,
         "file": "e2e/29-markdown-file.test.mjs"
       },
       "evidence": {
         "id": "UI-50",
-        "ranAt": "2026-12-15T13:46:19.138Z",
+        "ranAt": "2026-12-16T00:54:31.477Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "Insert a Word file: converted to the page’s formatting, with its table, and a note that its picture was left out",
-            "path": "/instructor/courses/cmxor8vdf005gu0qa6c01c8wk",
+            "path": "/instructor/courses/cmxpf46rq0135kkqadc08arqz",
             "screenshot": "screenshots/UI-50/01-insert-a-word-file-converted-to-the-page-s-forma.jpg"
           },
           {
             "n": 2,
             "action": "Insert a PDF: its text, headings and lists rebuilt from the layout, without the running header and page numbers",
-            "path": "/instructor/courses/cmxor8vdf005gu0qa6c01c8wk",
+            "path": "/instructor/courses/cmxpf46rq0135kkqadc08arqz",
             "screenshot": "screenshots/UI-50/02-insert-a-pdf-its-text-headings-and-lists-rebuilt.jpg"
           },
           {
             "n": 3,
             "action": "An old .doc file and a PDF with no text are refused, and say why",
-            "path": "/instructor/courses/cmxor8vdf005gu0qa6c01c8wk",
+            "path": "/instructor/courses/cmxpf46rq0135kkqadc08arqz",
             "screenshot": "screenshots/UI-50/03-an-old-doc-file-and-a-pdf-with-no-text-are-refus.jpg"
           }
         ],
         "paths": [
-          "/instructor/courses/cmxor8vdf005gu0qa6c01c8wk"
+          "/instructor/courses/cmxpf46rq0135kkqadc08arqz"
         ],
         "failedRequests": [],
         "consoleErrors": []
@@ -7744,37 +7749,37 @@
       "result": {
         "id": "UI-51",
         "status": "pass",
-        "durationMs": 6508,
+        "durationMs": 8713,
         "file": "e2e/29-markdown-file.test.mjs"
       },
       "evidence": {
         "id": "UI-51",
-        "ranAt": "2026-12-15T13:46:22.648Z",
+        "ranAt": "2026-12-16T00:54:36.738Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "The builder’s preview draws the tampered diagram with its words, and nothing in it runs, even when clicked",
-            "path": "/instructor/courses/cmxor8y34005hu0qa0lzmgmtt",
+            "path": "/instructor/courses/cmxpf4asn0136kkqamkytz9sk",
             "screenshot": "screenshots/UI-51/01-the-builder-s-preview-draws-the-tampered-diagram.jpg"
           },
           {
             "n": 2,
             "action": "The course player draws it the same way: no script, no handlers, no javascript: links",
-            "path": "/instructor/courses/cmxor8y34005hu0qa0lzmgmtt/preview?page=sm42ee0gqomo",
+            "path": "/instructor/courses/cmxpf4asn0136kkqamkytz9sk/preview?page=tb2h229v1hoo",
             "screenshot": "screenshots/UI-51/02-the-course-player-draws-it-the-same-way-no-scrip.jpg"
           }
         ],
         "paths": [
-          "/instructor/courses/cmxor8y34005hu0qa0lzmgmtt",
-          "/instructor/courses/cmxor8y34005hu0qa0lzmgmtt/preview",
-          "/instructor/courses/cmxor8y34005hu0qa0lzmgmtt/preview?page=sm42ee0gqomo"
+          "/instructor/courses/cmxpf4asn0136kkqamkytz9sk",
+          "/instructor/courses/cmxpf4asn0136kkqamkytz9sk/preview",
+          "/instructor/courses/cmxpf4asn0136kkqamkytz9sk/preview?page=tb2h229v1hoo"
         ],
         "failedRequests": [
           "404 GET /instructor/courses/x",
           "404 GET /instructor/courses/x",
-          "404 GET /course-preview/cmxor8y34005hu0qa0lzmgmtt/x",
-          "404 GET /course-preview/cmxor8y34005hu0qa0lzmgmtt/x"
+          "404 GET /course-preview/cmxpf4asn0136kkqamkytz9sk/x",
+          "404 GET /course-preview/cmxpf4asn0136kkqamkytz9sk/x"
         ],
         "consoleErrors": []
       }
@@ -7793,29 +7798,29 @@
       "result": {
         "id": "UI-52",
         "status": "pass",
-        "durationMs": 11681,
+        "durationMs": 25714,
         "file": "e2e/29-markdown-file.test.mjs"
       },
       "evidence": {
         "id": "UI-52",
-        "ranAt": "2026-12-15T13:46:29.163Z",
+        "ranAt": "2026-12-16T00:54:45.455Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "A damaged Word file and a damaged PDF are refused, saying how to fix them",
-            "path": "/instructor/courses/cmxor9340005iu0qaf56dmcwb",
+            "path": "/instructor/courses/cmxpf4hij0137kkqaua04lnxq",
             "screenshot": "screenshots/UI-52/01-a-damaged-word-file-and-a-damaged-pdf-are-refuse.jpg"
           },
           {
             "n": 2,
             "action": "A file of 25 MB is read; Word and PDF files of more than 25 MB are refused as too large",
-            "path": "/instructor/courses/cmxor9340005iu0qaf56dmcwb",
+            "path": "/instructor/courses/cmxpf4hij0137kkqaua04lnxq",
             "screenshot": "screenshots/UI-52/02-a-file-of-25-mb-is-read-word-and-pdf-files-of-mo.jpg"
           }
         ],
         "paths": [
-          "/instructor/courses/cmxor9340005iu0qaf56dmcwb"
+          "/instructor/courses/cmxpf4hij0137kkqaua04lnxq"
         ],
         "failedRequests": [],
         "consoleErrors": []
@@ -7836,29 +7841,29 @@
       "result": {
         "id": "UI-53",
         "status": "pass",
-        "durationMs": 3511,
+        "durationMs": 4768,
         "file": "e2e/29-markdown-file.test.mjs"
       },
       "evidence": {
         "id": "UI-53",
-        "ranAt": "2026-12-15T13:46:40.868Z",
+        "ranAt": "2026-12-16T00:55:11.259Z",
         "viewport": "1366 x 860",
         "steps": [
           {
             "n": 1,
             "action": "The Course details box scrolls inside itself; the page stays put, even at the box’s end",
-            "path": "/instructor/courses/cmxor9c56005ju0qaxciedhqz",
+            "path": "/instructor/courses/cmxpf51e50138kkqapsp2com9",
             "screenshot": "screenshots/UI-53/01-the-course-details-box-scrolls-inside-itself-the.jpg"
           },
           {
             "n": 2,
             "action": "The page text box (200 lines) is at most 60% of the window and scrolls inside itself",
-            "path": "/instructor/courses/cmxor9c56005ju0qaxciedhqz",
+            "path": "/instructor/courses/cmxpf51e50138kkqapsp2com9",
             "screenshot": "screenshots/UI-53/02-the-page-text-box-200-lines-is-at-most-60-of-the.jpg"
           }
         ],
         "paths": [
-          "/instructor/courses/cmxor9c56005ju0qaxciedhqz"
+          "/instructor/courses/cmxpf51e50138kkqapsp2com9"
         ],
         "failedRequests": [],
         "consoleErrors": []
@@ -7878,7 +7883,7 @@
       "result": {
         "id": "UT-VER-01",
         "status": "pass",
-        "durationMs": 24,
+        "durationMs": 29,
         "file": "unit/verification.test.mjs"
       }
     },
@@ -7896,7 +7901,7 @@
       "result": {
         "id": "UT-VER-02",
         "status": "pass",
-        "durationMs": 0,
+        "durationMs": 1,
         "file": "unit/verification.test.mjs"
       }
     },
@@ -7915,7 +7920,7 @@
       "result": {
         "id": "UT-VER-03",
         "status": "pass",
-        "durationMs": 268,
+        "durationMs": 353,
         "file": "unit/verification.test.mjs"
       }
     },
@@ -7936,7 +7941,7 @@
       "result": {
         "id": "API-VER-01",
         "status": "pass",
-        "durationMs": 1695,
+        "durationMs": 3823,
         "file": "e2e/30-instructor-verification.test.mjs"
       }
     },
@@ -7954,7 +7959,7 @@
       "result": {
         "id": "API-VER-02",
         "status": "pass",
-        "durationMs": 1175,
+        "durationMs": 1397,
         "file": "e2e/30-instructor-verification.test.mjs"
       }
     },
@@ -7973,7 +7978,7 @@
       "result": {
         "id": "API-VER-03",
         "status": "pass",
-        "durationMs": 1610,
+        "durationMs": 1820,
         "file": "e2e/30-instructor-verification.test.mjs"
       }
     },
@@ -7994,7 +7999,7 @@
       "result": {
         "id": "API-VER-04",
         "status": "pass",
-        "durationMs": 727,
+        "durationMs": 903,
         "file": "e2e/30-instructor-verification.test.mjs"
       }
     },
@@ -8012,12 +8017,12 @@
       "result": {
         "id": "UI-54",
         "status": "pass",
-        "durationMs": 5819,
+        "durationMs": 8125,
         "file": "e2e/30-instructor-verification.test.mjs"
       },
       "evidence": {
         "id": "UI-54",
-        "ranAt": "2026-12-15T13:46:51.259Z",
+        "ranAt": "2026-12-16T00:55:26.421Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -8075,12 +8080,12 @@
       "result": {
         "id": "UI-55",
         "status": "pass",
-        "durationMs": 4950,
+        "durationMs": 6632,
         "file": "e2e/30-instructor-verification.test.mjs"
       },
       "evidence": {
         "id": "UI-55",
-        "ranAt": "2026-12-15T13:46:56.297Z",
+        "ranAt": "2026-12-16T00:55:33.465Z",
         "viewport": "1366 x 860",
         "steps": [
           {
@@ -8098,13 +8103,13 @@
           {
             "n": 3,
             "action": "The details: the full PAN beside the PAN card",
-            "path": "/admin/verifications/cmxor9jwz007au0qahyx8r5un",
+            "path": "/admin/verifications/cmxpf5cpc0153kkqay6cjf74z",
             "screenshot": "screenshots/UI-55/03-the-details-the-full-pan-beside-the-pan-card.jpg"
           },
           {
             "n": 4,
             "action": "Approved: verified, and the card deleted",
-            "path": "/admin/verifications/cmxor9jwz007au0qahyx8r5un",
+            "path": "/admin/verifications/cmxpf5cpc0153kkqay6cjf74z",
             "screenshot": "screenshots/UI-55/04-approved-verified-and-the-card-deleted.jpg"
           },
           {
@@ -8117,10 +8122,527 @@
         "paths": [
           "/admin",
           "/admin/verifications",
-          "/admin/verifications/cmxor9jwz007au0qahyx8r5un",
+          "/admin/verifications/cmxpf5cpc0153kkqay6cjf74z",
           "/instructor/verification"
         ],
         "failedRequests": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "id": "UT-PREF-01",
+      "title": "Time zones: only real ones count, under their current names; dates are shown in the person's time zone, India time by default",
+      "requirements": [
+        "FR-ACC-007"
+      ],
+      "level": "Unit",
+      "type": "Positive",
+      "steps": "isTimeZone with real zones (old names included), abbreviations, offsets and made-up zones; currentZoneName for Asia/Calcutta and Europe/Kiev; the chooser's list and its labels, in winter and summer; formatInZone for one moment in India, London, Los Angeles, Kiritimati and UTC in each style, with an unknown zone, no zone and no moment.",
+      "expected": "Real zones count, IST, +05:30 and Mars/Base do not; old names become Asia/Kolkata and Europe/Kyiv. The list starts with UTC, then A–Z under current names (Asia/Kolkata, not Asia/Calcutta), labelled like \"Asia/Kolkata (GMT+5:30)\", with summer time. 20:30 UTC on 15 December is 2:00 am on 16 December in India and 8:30 pm on the 15th in London; an unknown or missing zone gives India time; no moment gives nothing. Guests and tax documents use India time.",
+      "suite": "UT-PREF",
+      "result": {
+        "id": "UT-PREF-01",
+        "status": "pass",
+        "durationMs": 92,
+        "file": "unit/preferences.test.mjs"
+      }
+    },
+    {
+      "id": "UT-PREF-02",
+      "title": "Course languages: language codes only, repeats dropped, at most 10; every problem is listed; languages are named in English with their own name",
+      "requirements": [
+        "FR-ACC-007"
+      ],
+      "level": "Unit",
+      "type": "Negative",
+      "steps": "parseCourseLanguages with a list with repeats and spaces, a cookie value, empty values, names instead of codes, wrong case, other types, 10 and 11 languages; preferenceProblems with nothing, good values and two bad ones; the chooser's languages; languageLabel and languageList.",
+      "expected": "Codes are trimmed with repeats dropped and their order kept; \"en,pt-BR\" is read; empty is every language; \"English\", \"en_US\", \"EN\" and 11 languages are refused. Two bad values give both problems. The chooser starts with English, Hindi and Bengali; Hindi is \"Hindi (हिन्दी)\"; lists read \"English, Hindi and Tamil\".",
+      "suite": "UT-PREF",
+      "result": {
+        "id": "UT-PREF-02",
+        "status": "pass",
+        "durationMs": 3,
+        "file": "unit/preferences.test.mjs"
+      }
+    },
+    {
+      "id": "API-PREF-01",
+      "title": "A person sets their time zone and course languages; the session and the data download carry them",
+      "requirements": [
+        "FR-ACC-007",
+        "FR-ACC-008"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "A new account reads GET /account/preferences, then PUTs Europe/London with Hindi, English and Hindi again; reads the database and /auth/me; PUTs only Asia/Calcutta, then only an empty language list; sets New York and Tamil and downloads its data.",
+      "expected": "New accounts have India time and every language. The saved values are Europe/London and Hindi, English (repeat dropped, order kept), in the database and the session. Changing one leaves the other; Asia/Calcutta is saved as Asia/Kolkata; an empty list means every language. The data download has America/New_York and Tamil.",
+      "suite": "API-PREF",
+      "result": {
+        "id": "API-PREF-01",
+        "status": "pass",
+        "durationMs": 1430,
+        "file": "e2e/31-preferences.test.mjs"
+      }
+    },
+    {
+      "id": "API-PREF-02",
+      "title": "Preferences are refused signed out and with made-up time zones or language lists, listing every problem; nothing changes",
+      "requirements": [
+        "FR-ACC-007"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "Signed out, GET and PUT /account/preferences. Signed in with Paris and French, PUT time zones IST, GMT, +05:30, Mars/Base, empty and one with SQL in it; language lists with names, wrong case and 11 languages; a string and a number instead of a list and a zone; a bad zone and a bad list together. Read the preferences again.",
+      "expected": "401 signed out. Each bad value gets 400 saying to choose from the list; the two bad values together list two problems. The preferences are still Paris and French.",
+      "suite": "API-PREF",
+      "result": {
+        "id": "API-PREF-02",
+        "status": "pass",
+        "durationMs": 722,
+        "file": "e2e/31-preferences.test.mjs"
+      }
+    },
+    {
+      "id": "API-PREF-03",
+      "title": "The catalog and search start with the person's course languages; a language chosen in the filter wins, and the counts still show every language",
+      "requirements": [
+        "FR-ACC-007",
+        "FR-DSC-002",
+        "FR-DSC-003"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "With one course marked Hindi, GET /catalog/courses with languages=hi, en, hi,en and ta; read the language counts; add language=en; search c++ and python with languages=hi; send badly formed lists.",
+      "expected": "hi gives only the Hindi course, en all the others, hi,en every course, ta none. The language counts still show English and Hindi. language=en wins over languages=hi. The c++ search finds the Hindi course; python finds none in Hindi. Badly formed lists get 400.",
+      "suite": "API-PREF",
+      "result": {
+        "id": "API-PREF-03",
+        "status": "pass",
+        "durationMs": 80,
+        "file": "e2e/31-preferences.test.mjs"
+      }
+    },
+    {
+      "id": "API-PREF-04",
+      "title": "The purchase email and Purchases show the date in the buyer's time zone; the tax invoice stays in India time",
+      "requirements": [
+        "FR-ACC-007",
+        "FR-NOT-001",
+        "FR-DSH-003"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "A new account picks Kiritimati or Pago Pago, whichever is on another day than India now, and buys a course in the test checkout. Read the receipt email and the Purchases page.",
+      "expected": "The email gives the payment date in the buyer's time zone and not India's date; Purchases shows the same day; the invoice is issued as before.",
+      "suite": "API-PREF",
+      "result": {
+        "id": "API-PREF-04",
+        "status": "pass",
+        "durationMs": 1448,
+        "file": "e2e/31-preferences.test.mjs"
+      }
+    },
+    {
+      "id": "UI-56",
+      "title": "In Account › Preferences a person uses their device's time zone, picks another, and chooses English and Hindi; dates and Courses follow",
+      "requirements": [
+        "FR-ACC-007"
+      ],
+      "level": "Browser",
+      "type": "Positive",
+      "steps": "As a new account, in a browser set to London time, open Account; use the device's time zone; pick a zone where today is another day than India's and save; tick Hindi and English and save; open Courses.",
+      "expected": "Preferences shows Asia/Kolkata and offers Europe/London (GMT+0); using it saves it and the offer goes. After picking the other zone, Member since shows the day in that zone. The languages save in the listed order, English and Hindi; Courses says it is showing courses in English and Hindi, your course languages, with every course.",
+      "suite": "UI",
+      "result": {
+        "id": "UI-56",
+        "status": "pass",
+        "durationMs": 9496,
+        "file": "e2e/31-preferences.test.mjs"
+      },
+      "evidence": {
+        "id": "UI-56",
+        "ranAt": "2026-12-16T00:55:46.521Z",
+        "viewport": "1366 x 860",
+        "steps": [
+          {
+            "n": 1,
+            "action": "Preferences shows India time and offers the device’s time zone",
+            "path": "/account",
+            "screenshot": "screenshots/UI-56/01-preferences-shows-india-time-and-offers-the-devi.jpg"
+          },
+          {
+            "n": 2,
+            "action": "Using the device’s time zone saves it",
+            "path": "/account",
+            "screenshot": "screenshots/UI-56/02-using-the-device-s-time-zone-saves-it.jpg"
+          },
+          {
+            "n": 3,
+            "action": "Member since now shows the day in the chosen time zone",
+            "path": "/account",
+            "screenshot": "screenshots/UI-56/03-member-since-now-shows-the-day-in-the-chosen-tim.jpg"
+          },
+          {
+            "n": 4,
+            "action": "Choosing English and Hindi as course languages",
+            "path": "/account",
+            "screenshot": "screenshots/UI-56/04-choosing-english-and-hindi-as-course-languages.jpg"
+          },
+          {
+            "n": 5,
+            "action": "Courses starts with English and Hindi courses",
+            "path": "/courses",
+            "screenshot": "screenshots/UI-56/05-courses-starts-with-english-and-hindi-courses.jpg"
+          }
+        ],
+        "paths": [
+          "/account",
+          "/courses"
+        ],
+        "failedRequests": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "id": "UI-57",
+      "title": "A guest picks Hindi from the globe; Courses and search show Hindi courses, with Show all languages and Any language to see every course",
+      "requirements": [
+        "FR-ACC-007",
+        "FR-DSC-003"
+      ],
+      "level": "Browser",
+      "type": "Positive",
+      "steps": "As a guest, open the home page and the globe in the header; tick Hindi and Save and show courses; read the footer; search python; follow Show all languages; open Courses and pick Any language.",
+      "expected": "Course languages lists each language with its number of courses and says the choice is saved on this device. After saving, Courses shows only the Hindi course, the choice is in a cookie, and the footer says Hindi. The python search says no Hindi courses match and offers every language, which finds the English Python courses. Any language shows every course.",
+      "suite": "UI",
+      "result": {
+        "id": "UI-57",
+        "status": "pass",
+        "durationMs": 7466,
+        "file": "e2e/31-preferences.test.mjs"
+      },
+      "evidence": {
+        "id": "UI-57",
+        "ranAt": "2026-12-16T00:55:54.917Z",
+        "viewport": "1366 x 860",
+        "steps": [
+          {
+            "n": 1,
+            "action": "The globe opens Course languages, with how many courses each has",
+            "path": "/course-languages",
+            "screenshot": "screenshots/UI-57/01-the-globe-opens-course-languages-with-how-many-c.jpg"
+          },
+          {
+            "n": 2,
+            "action": "Courses shows only Hindi courses, and the footer says Hindi",
+            "path": "/courses",
+            "screenshot": "screenshots/UI-57/02-courses-shows-only-hindi-courses-and-the-footer-.jpg"
+          },
+          {
+            "n": 3,
+            "action": "A search with nothing in Hindi offers every language",
+            "path": "/courses?q=python",
+            "screenshot": "screenshots/UI-57/03-a-search-with-nothing-in-hindi-offers-every-lang.jpg"
+          },
+          {
+            "n": 4,
+            "action": "Show all languages finds the English Python courses",
+            "path": "/courses?q=python&languages=all",
+            "screenshot": "screenshots/UI-57/04-show-all-languages-finds-the-english-python-cour.jpg"
+          },
+          {
+            "n": 5,
+            "action": "Any language shows every course",
+            "path": "/courses?languages=all",
+            "screenshot": "screenshots/UI-57/05-any-language-shows-every-course.jpg"
+          }
+        ],
+        "paths": [
+          "/",
+          "/course-languages",
+          "/courses",
+          "/courses?q=python",
+          "/courses?q=python&languages=all",
+          "/courses",
+          "/courses?languages=all"
+        ],
+        "failedRequests": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "id": "UT-TWO-01",
+      "title": "Two-step sign-in: codes are read as people type them, backup codes avoid look-alike characters, and staff must use it",
+      "requirements": [
+        "FR-ACC-006"
+      ],
+      "level": "Unit",
+      "type": "Negative",
+      "steps": "readTwoStepCode with six digits, spaces, a dash, a leading zero, five and seven digits, letters, other digits and other types; readBackupCode in either case, with and without the dash, too short and too long and with 0, 1 and l; formatBackupCode; twoStepRequired for each role; the limits.",
+      "expected": "Six digits are read with spaces and a dash removed and the leading zero kept; anything else is refused. Backup codes are 10 characters without 0, 1, i, l or o, read in any case and shown as xxxxx-xxxxx. Staff (any admin) must use it; learners, instructors and business admins need not. Codes are 6 digits for 10 minutes, 5 tries, a new one after 60 seconds, 10 backup codes.",
+      "suite": "UT-TWO",
+      "result": {
+        "id": "UT-TWO-01",
+        "status": "pass",
+        "durationMs": 31,
+        "file": "unit/two-step.test.mjs"
+      }
+    },
+    {
+      "id": "API-TWO-01",
+      "title": "A person turns on two-step sign-in with an emailed code and gets 10 backup codes once; after that, the password alone gives no session and the emailed code does",
+      "requirements": [
+        "FR-ACC-006"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "A new account signed in on two devices reads its settings, asks for a code to turn it on, sends a wrong code and then the right one, and the right one again. Read the database, both sessions and the email. Log in with the password, read the pending sign-in, the sign-in email and the cookie, send the code with spaces, then again. Download the data.",
+      "expected": "It starts off, with the address masked. The wrong code is refused with 4 tries left; the right one turns it on and returns 10 different codes like k7q2m-x9pab, stored only as hashes; the code works once. The other device is signed out, this one is not, and an email says it is on. The password step answers with the masked email and a 10-minute code, sets an httpOnly, SameSite=Lax cookie and no session; the email gives the code in its subject and warns that someone may know the password. The code starts the session and clears the cookie, and works once. The data download says it is on with 10 backup codes left, and holds no codes or hashes.",
+      "suite": "API-TWO",
+      "result": {
+        "id": "API-TWO-01",
+        "status": "pass",
+        "durationMs": 1931,
+        "file": "e2e/32-two-step.test.mjs"
+      }
+    },
+    {
+      "id": "API-TWO-02",
+      "title": "Sign-in codes: wrong, expired, resent, replaced and five wrong tries are refused, and a suspended account stops at the code",
+      "requirements": [
+        "FR-ACC-006"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "With two-step sign-in on: read and finish without a sign-in and with a forged cookie; send a 5-digit code and none; resend at once and after a minute, then use the first code; send five wrong codes and then the right one; start two sign-ins and use the first; let a code expire; read the stored codes; suspend the account during a sign-in.",
+      "expected": "Without a genuine sign-in it has expired (401); badly formed codes get 400. Resending within a minute gets 429 with the seconds to wait; after it, a new code is sent and only it works. Five wrong codes end the sign-in (429, log in again), so even the right code no longer works. A newer sign-in ends the older; one sign-in's code doesn't finish another; an expired code is refused. Codes are kept as HMACs. A suspended account's sign-in is refused at the code.",
+      "suite": "API-TWO",
+      "result": {
+        "id": "API-TWO-02",
+        "status": "pass",
+        "durationMs": 3132,
+        "file": "e2e/32-two-step.test.mjs"
+      }
+    },
+    {
+      "id": "API-TWO-03",
+      "title": "Backup codes log in once each, new ones replace the old, and turning two-step sign-in off needs an emailed code",
+      "requirements": [
+        "FR-ACC-006"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "Log in with a backup code typed in capitals with a space; read the email; use it again, a made-up one and another account's; make new backup codes with an emailed code; use an old and a new one; turn it off without and with a code; log in; ask for codes for SIGN_IN and to turn it off again; read settings signed out.",
+      "expected": "The backup code logs in once; an email says 9 are left, as do the settings. Used, made-up and other accounts' codes are refused. New codes come with an email, and the old ones stop working. Turning off without a code sent for it is refused; with one it is off, an email says so, backup codes are deleted and the password alone logs in. SIGN_IN is not a purpose here (400); turning off again is refused as not on; signed out gets 401.",
+      "suite": "API-TWO",
+      "result": {
+        "id": "API-TWO-03",
+        "status": "pass",
+        "durationMs": 5130,
+        "file": "e2e/32-two-step.test.mjs"
+      }
+    },
+    {
+      "id": "API-TWO-04",
+      "title": "Staff must use two-step sign-in: they can't turn it off, and without it every admin screen is refused until they turn it on",
+      "requirements": [
+        "FR-ACC-006",
+        "FR-ADM-001"
+      ],
+      "level": "API",
+      "type": "Negative",
+      "steps": "Log in as the seeded moderator, read its settings and ask for a code to turn it off. Make a new account a super admin without two-step sign-in; read /auth/me, Users, the audit log, Verifications and the review queue, and its settings; turn it on and read them again. Read /auth/me as a learner.",
+      "expected": "The moderator's password alone gives no session; the code does. Their settings say it is required, and turning off is refused (403 TWO_STEP_CANT_TURN_OFF). The new staff member must turn it on: each admin screen gives 403 TWO_STEP_REQUIRED while their settings stay open; once on, the admin screens open. Learners are not asked to.",
+      "suite": "API-TWO",
+      "result": {
+        "id": "API-TWO-04",
+        "status": "pass",
+        "durationMs": 2014,
+        "file": "e2e/32-two-step.test.mjs"
+      }
+    },
+    {
+      "id": "API-TWO-05",
+      "title": "Support turns off two-step sign-in for someone locked out, with a reason kept in the audit log and emailed; staff only by a super admin",
+      "requirements": [
+        "FR-ACC-006",
+        "FR-ADM-001",
+        "FR-ADM-012"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "As support, open a learner with two-step sign-in on while a sign-in waits for its code; turn it off with a short reason and then a proper one; read the history, the audit log, the email, the backup codes and the waiting sign-in; log in; turn it off again. Make another account a finance admin with it on: support and then a super admin turn it off; that person logs in. Support tries their own account; signed out and a learner try.",
+      "expected": "The view shows it on and offers the action. A reason under 10 characters is refused. Then it is off: the history and audit log say Two-step sign-in turned off by support with the reason, the person is emailed the reason, backup codes are gone, the waiting sign-in has expired and the password alone logs in; again gets 409. Support is refused for staff (USER_STAFF); a super admin may, and the staff member must then turn it on again. Their own account is refused (USER_SELF); signed out 401, a learner 403.",
+      "suite": "API-TWO",
+      "result": {
+        "id": "API-TWO-05",
+        "status": "pass",
+        "durationMs": 4354,
+        "file": "e2e/32-two-step.test.mjs"
+      }
+    },
+    {
+      "id": "API-TWO-06",
+      "title": "Signing in with Google when two-step sign-in is on goes to the code page, and the code finishes it where the person was going",
+      "requirements": [
+        "FR-ACC-006",
+        "FR-ACC-002"
+      ],
+      "level": "API",
+      "type": "Positive",
+      "steps": "For an account with two-step sign-in on, sign in with Google (the local test provider) on the way to Courses; read where the callback sends the browser and its cookies; send the emailed code.",
+      "expected": "The callback sends the browser to /login/two-step?next=/courses with the two-step cookie and no session. The code starts the session and says to go to /courses.",
+      "suite": "API-TWO",
+      "result": {
+        "id": "API-TWO-06",
+        "status": "pass",
+        "durationMs": 1295,
+        "file": "e2e/32-two-step.test.mjs"
+      }
+    },
+    {
+      "id": "UI-58",
+      "title": "In Account a person turns on two-step sign-in, downloads the backup codes, and logs in with the code page using a backup code",
+      "requirements": [
+        "FR-ACC-006"
+      ],
+      "level": "Browser",
+      "type": "Positive",
+      "steps": "As a new account, open Account; Turn on two-step sign-in; enter a wrong code, then the emailed one; download the codes. Log out and log in with the password; on the code page, choose Use a backup code and enter the first one. Open Account.",
+      "expected": "Signing in shows two-step sign-in Off. A wrong code says it isn't right; the right one shows 10 backup codes, saying this is the only time they are shown, and downloads qademy-backup-codes.txt. After the password comes Check your email with a countdown to send a new code; the backup code logs in to My learning, and Account shows 9 backup codes left.",
+      "suite": "UI",
+      "result": {
+        "id": "UI-58",
+        "status": "pass",
+        "durationMs": 9486,
+        "file": "e2e/32-two-step.test.mjs"
+      },
+      "evidence": {
+        "id": "UI-58",
+        "ranAt": "2026-12-16T00:56:21.877Z",
+        "viewport": "1366 x 860",
+        "steps": [
+          {
+            "n": 1,
+            "action": "Account › Signing in: two-step sign-in is off",
+            "path": "/account",
+            "screenshot": "screenshots/UI-58/01-account-signing-in-two-step-sign-in-is-off.jpg"
+          },
+          {
+            "n": 2,
+            "action": "A wrong code is refused",
+            "path": "/account",
+            "screenshot": "screenshots/UI-58/02-a-wrong-code-is-refused.jpg"
+          },
+          {
+            "n": 3,
+            "action": "Turned on: 10 backup codes, shown once, to download",
+            "path": "/account",
+            "screenshot": "screenshots/UI-58/03-turned-on-10-backup-codes-shown-once-to-download.jpg"
+          },
+          {
+            "n": 4,
+            "action": "After the password: the code page",
+            "path": "/login/two-step",
+            "screenshot": "screenshots/UI-58/04-after-the-password-the-code-page.jpg"
+          },
+          {
+            "n": 5,
+            "action": "A backup code logs in",
+            "path": "/my-learning",
+            "screenshot": "screenshots/UI-58/05-a-backup-code-logs-in.jpg"
+          },
+          {
+            "n": 6,
+            "action": "9 backup codes left",
+            "path": "/account",
+            "screenshot": "screenshots/UI-58/06-9-backup-codes-left.jpg"
+          }
+        ],
+        "paths": [
+          "/account",
+          "/login",
+          "/login/two-step",
+          "/my-learning",
+          "/account"
+        ],
+        "failedRequests": [
+          "401 POST http://localhost:4000/api/account/two-step/on"
+        ],
+        "consoleErrors": []
+      }
+    },
+    {
+      "id": "UI-59",
+      "title": "A new staff member is sent from the admin screens to turn on two-step sign-in, can't turn it off, and logs in with the emailed code back to where they were going",
+      "requirements": [
+        "FR-ACC-006",
+        "FR-ADM-001"
+      ],
+      "level": "Browser",
+      "type": "Positive",
+      "steps": "As a new support admin without two-step sign-in, open Users; turn it on with the emailed code; open Users. Log out; open the code page; log in on the way to Users; enter a wrong code and then the emailed one.",
+      "expected": "Users sends them to Account, which says staff must turn it on first. Once on, it says staff accounts must keep it on, with no Turn off, and Users opens. The code page without a sign-in says it has expired with Log in again. After the password the code page refuses the wrong code and the right one goes to Users.",
+      "suite": "UI",
+      "result": {
+        "id": "UI-59",
+        "status": "pass",
+        "durationMs": 10098,
+        "file": "e2e/32-two-step.test.mjs"
+      },
+      "evidence": {
+        "id": "UI-59",
+        "ranAt": "2026-12-16T00:56:31.075Z",
+        "viewport": "1366 x 860",
+        "steps": [
+          {
+            "n": 1,
+            "action": "Staff without two-step sign-in: sent to turn it on",
+            "path": "/account?two-step=required#two-step",
+            "screenshot": "screenshots/UI-59/01-staff-without-two-step-sign-in-sent-to-turn-it-o.jpg"
+          },
+          {
+            "n": 2,
+            "action": "On, with no Turn off for staff",
+            "path": "/account?two-step=required#two-step",
+            "screenshot": "screenshots/UI-59/02-on-with-no-turn-off-for-staff.jpg"
+          },
+          {
+            "n": 3,
+            "action": "The admin screens open",
+            "path": "/admin/users",
+            "screenshot": "screenshots/UI-59/03-the-admin-screens-open.jpg"
+          },
+          {
+            "n": 4,
+            "action": "The code page without a sign-in: log in again",
+            "path": "/login/two-step",
+            "screenshot": "screenshots/UI-59/04-the-code-page-without-a-sign-in-log-in-again.jpg"
+          },
+          {
+            "n": 5,
+            "action": "A wrong code is refused",
+            "path": "/login/two-step?next=%2Fadmin%2Fusers",
+            "screenshot": "screenshots/UI-59/05-a-wrong-code-is-refused.jpg"
+          },
+          {
+            "n": 6,
+            "action": "Logged in, back at Users",
+            "path": "/admin/users",
+            "screenshot": "screenshots/UI-59/06-logged-in-back-at-users.jpg"
+          }
+        ],
+        "paths": [
+          "/account?two-step=required#two-step",
+          "/admin/users",
+          "/login/two-step",
+          "/login?next=/admin/users",
+          "/login/two-step?next=%2Fadmin%2Fusers",
+          "/admin/users"
+        ],
+        "failedRequests": [
+          "401 POST http://localhost:4000/api/auth/two-step"
+        ],
         "consoleErrors": []
       }
     }
@@ -8178,8 +8700,8 @@
       "text": "Users can turn on two-factor authentication.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Built as two-step sign-in with a code by email (no authenticator app). In Account › Signing in (/account#two-step) a person turns it on with a 6-digit code emailed to them, which proves the address works; they then get 10 one-time backup codes (like k7q2m-x9pab, without look-alike characters), shown once to download or copy and kept only as SHA-256 hashes. Turning it on signs out their other devices. With it on, the right password, or Google, LinkedIn or GitHub, no longer signs in: a 6-digit code is emailed (in the subject, valid 10 minutes, 5 wrong tries, a new one after 60 seconds, at most 5 per sign-in) and a signed, httpOnly cookie carries the sign-in for 15 minutes to the code page (/login/two-step), where the code or a backup code finishes it and returns them where they were going. Codes are kept as HMACs and work once; a newer sign-in ends the older. Making new backup codes and turning it off also need an emailed code; each change, and each backup code used, is emailed. Staff (content moderators, support, finance and super admins) must use it: they can't turn it off, and until it is on every admin screen and API refuses them (403 TWO_STEP_REQUIRED) and the web app sends them to turn it on; the seeded staff accounts have it on. For someone who can reach neither their email nor a backup code, Admin › Users has Turn off two-step sign-in, with a reason of at least 10 characters, kept in the audit log (user.two-step-off) and emailed to them; support admins may do it for learners and instructors, only a super admin for staff. The data download says whether it is on and how many backup codes are left, never the codes. Tested by UT-TWO-01, API-TWO-01 to 06, UI-58 and UI-59 (e2e/32-two-step.test.mjs); the test log-in helper finishes the code step for staff."
     },
     {
       "id": "FR-ACC-007",
@@ -8187,8 +8709,8 @@
       "text": "Users can set notification, language and time zone preferences.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Account › Preferences (/account#preferences) sets the three preferences. Notifications: which optional notifications come on each channel, built as FR-NOT-007. Time zone: chosen from every IANA time zone, labelled with its offset (\"Asia/Kolkata (GMT+5:30)\"), with the device's own time zone offered when it differs; old names such as Asia/Calcutta are saved under their current ones. Every date and time Qademy shows (Account, Purchases, reviews, My courses, the course builder and review, Admin › Users, the audit log, Instructor verification, the Refresh button) and the purchase email use it; guests and new accounts see India time, and tax invoices and certificates always show India time (IST). Language: Qademy's pages are in English (translation is FR-ADV-008), so the preference is the languages someone learns in (up to 10). The catalog and search start filtered to them, saying so, with Show all languages and Any language to see every course; a language picked in the filter wins. The globe in the header and footer opens Course languages (/course-languages) for guests too, whose choice is kept in a cookie on the device; the footer names the chosen languages. The time zone and course languages are kept with the account, carried in the session, and included in the data download. Tested by UT-PREF-01 and 02, API-PREF-01 to 04, UI-56 and UI-57 (e2e/31-preferences.test.mjs); UI-42 checks the Course languages page for accessibility."
     },
     {
       "id": "FR-ACC-008",
@@ -9545,7 +10067,8 @@
         "API-OAU-03",
         "API-OAU-04",
         "UI-23",
-        "API-ACC-03"
+        "API-ACC-03",
+        "API-TWO-06"
       ],
       "failed": []
     },
@@ -9615,14 +10138,34 @@
     },
     {
       "id": "FR-ACC-006",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass",
+      "cases": [
+        "UT-TWO-01",
+        "API-TWO-01",
+        "API-TWO-02",
+        "API-TWO-03",
+        "API-TWO-04",
+        "API-TWO-05",
+        "API-TWO-06",
+        "UI-58",
+        "UI-59"
+      ],
       "failed": []
     },
     {
       "id": "FR-ACC-007",
-      "result": "Not tested",
-      "cases": [],
+      "result": "Pass",
+      "cases": [
+        "UI-42",
+        "UT-PREF-01",
+        "UT-PREF-02",
+        "API-PREF-01",
+        "API-PREF-02",
+        "API-PREF-03",
+        "API-PREF-04",
+        "UI-56",
+        "UI-57"
+      ],
       "failed": []
     },
     {
@@ -9636,7 +10179,8 @@
         "API-INV-02",
         "API-TCH-03",
         "E2E-02",
-        "API-VER-04"
+        "API-VER-04",
+        "API-PREF-01"
       ],
       "failed": []
     },
@@ -9671,7 +10215,8 @@
         "API-SRC-03",
         "API-SRC-04",
         "UI-46",
-        "API-FLT-02"
+        "API-FLT-02",
+        "API-PREF-03"
       ],
       "failed": []
     },
@@ -9686,7 +10231,9 @@
         "API-SRC-02",
         "API-FLT-01",
         "API-FLT-02",
-        "UI-47"
+        "UI-47",
+        "API-PREF-03",
+        "UI-57"
       ],
       "failed": []
     },
@@ -10009,7 +10556,8 @@
         "API-INV-04",
         "UI-26",
         "E2E-01",
-        "E2E-02"
+        "E2E-02",
+        "API-PREF-04"
       ],
       "failed": []
     },
@@ -10309,7 +10857,10 @@
         "UI-32",
         "UI-33",
         "API-TCH-03",
-        "API-VER-04"
+        "API-VER-04",
+        "API-TWO-04",
+        "API-TWO-05",
+        "UI-59"
       ],
       "failed": []
     },
@@ -10453,7 +11004,8 @@
         "UI-34",
         "API-TCH-01",
         "API-TCH-03",
-        "API-VER-01"
+        "API-VER-01",
+        "API-TWO-05"
       ],
       "failed": []
     },
@@ -10606,7 +11158,8 @@
         "E2E-01",
         "E2E-02",
         "API-VER-01",
-        "API-VER-03"
+        "API-VER-03",
+        "API-PREF-04"
       ],
       "failed": []
     },
