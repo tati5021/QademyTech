@@ -193,8 +193,7 @@ export const findings = [
     title: 'Only Indian bank accounts and UPI IDs can be given for payouts',
     detail:
       'RazorpayX pays out within India only, so instructors outside India cannot finish the application. Payouts abroad ' +
-      '(for example through Stripe Connect, which the FRD names for international cards) would need another payout ' +
-      'method and provider.',
+      'would need another payout method and provider.',
   },
   {
     id: 'F-24', severity: 'Medium', requirements: ['FR-INS-001'],
