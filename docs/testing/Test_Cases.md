@@ -610,6 +610,78 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Latest result | Pass (0 ms) |
 | Automated in | tests/unit/instructor.test.mjs |
 
+## UT-VER: Instructor verification: identity and tax details, and the PAN check (unit)
+
+### UT-VER-01 Good identity and tax details are tidied, the PAN is shown masked, and a GSTIN's check character is worked out
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ADM-009 |
+| Level / type | Unit / Positive |
+| Steps | verificationProblems on a name with extra spaces, a PAN typed in lower case with a space, no GSTIN, and then a real-format GSTIN for that PAN; maskPan; gstinCheckChar and isGstinValid on 27AAPFU0939F1ZV; documentTypeOf on the first bytes of a JPEG, a PNG and a PDF; canVerifyInstructors for each role. |
+| Expected | The name's spaces are squeezed, the PAN is upper-cased without spaces and an empty GSTIN is null; the PAN shows as ABCPE••••F, never its digits, and a GSTIN as 27ABCPE••••F1Z and its last character; the check character of 27AAPFU0939F1Z is V and the GSTIN is valid; the three files are recognised by their bytes; finance admins, super admins and full admins may verify, content moderators, support, instructors and learners may not. |
+| Latest result | Pass (29 ms) |
+| Automated in | tests/unit/verification.test.mjs |
+
+### UT-VER-02 Bad names, PANs, GSTINs and files are refused, each with a reason; a PAN not in the register can never be approved
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ADM-009 |
+| Level / type | Unit / Negative |
+| Steps | verificationProblems with nothing; a 1-character name, a 121-character name and one with only digits; seven malformed PANs (too short, digits first, a fourth letter that is not a holder type); a GSTIN of the wrong length, one with a wrong check character and one for another PAN. documentTypeOf on a GIF, an .exe and an empty file. approvalProblem for each PAN check result, with and without a note. |
+| Expected | Each is refused with a sentence saying what to fix (nothing given lists the name and the PAN); the GIF, .exe and empty file are not accepted. A PAN not found can't be approved, even with a note; a name mismatch or an unchecked PAN needs a note of at least 10 characters; a match needs none. |
+| Latest result | Pass (1 ms) |
+| Automated in | tests/unit/verification.test.mjs |
+
+### UT-VER-03 PANs are kept encrypted (AES-256-GCM): tampering is caught, production needs its own key, and the sandbox PAN check gives each outcome
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ADM-009, NFR-005 |
+| Level / type | Unit / Security |
+| Steps | encrypt a PAN twice and decrypt both; change one character of a value and decrypt it; decrypt with another key; lookupHash the PAN twice. With NODE_ENV=production and no DATA_ENCRYPTION_KEY, and with a short key, ask canEncrypt. checkPan with PANs whose digits are 1234, 9999, 0000 and 8888, and with PAN_CHECK_PROVIDER=off; ask for the provider in production. |
+| Expected | The two values differ and neither contains the PAN; both decrypt to it; the changed value and the other key give null, not the PAN; the lookup hash is the same both times and is not the PAN. Production without a key, or with a short one, cannot encrypt. The sandbox answers MATCH with the name, MISMATCH with another name, NOT_FOUND, and UNCHECKED when it fails; off and production give UNCHECKED and no provider. |
+| Latest result | Pass (353 ms) |
+| Automated in | tests/unit/verification.test.mjs |
+
+## UT-PREF: Preferences: time zones and course languages (unit)
+
+### UT-PREF-01 Time zones: only real ones count, under their current names; dates are shown in the person's time zone, India time by default
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ACC-007 |
+| Level / type | Unit / Positive |
+| Steps | isTimeZone with real zones (old names included), abbreviations, offsets and made-up zones; currentZoneName for Asia/Calcutta and Europe/Kiev; the chooser's list and its labels, in winter and summer; formatInZone for one moment in India, London, Los Angeles, Kiritimati and UTC in each style, with an unknown zone, no zone and no moment. |
+| Expected | Real zones count, IST, +05:30 and Mars/Base do not; old names become Asia/Kolkata and Europe/Kyiv. The list starts with UTC, then A–Z under current names (Asia/Kolkata, not Asia/Calcutta), labelled like "Asia/Kolkata (GMT+5:30)", with summer time. 20:30 UTC on 15 December is 2:00 am on 16 December in India and 8:30 pm on the 15th in London; an unknown or missing zone gives India time; no moment gives nothing. Guests and tax documents use India time. |
+| Latest result | Pass (92 ms) |
+| Automated in | tests/unit/preferences.test.mjs |
+
+### UT-PREF-02 Course languages: language codes only, repeats dropped, at most 10; every problem is listed; languages are named in English with their own name
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ACC-007 |
+| Level / type | Unit / Negative |
+| Steps | parseCourseLanguages with a list with repeats and spaces, a cookie value, empty values, names instead of codes, wrong case, other types, 10 and 11 languages; preferenceProblems with nothing, good values and two bad ones; the chooser's languages; languageLabel and languageList. |
+| Expected | Codes are trimmed with repeats dropped and their order kept; "en,pt-BR" is read; empty is every language; "English", "en_US", "EN" and 11 languages are refused. Two bad values give both problems. The chooser starts with English, Hindi and Bengali; Hindi is "Hindi (हिन्दी)"; lists read "English, Hindi and Tamil". |
+| Latest result | Pass (3 ms) |
+| Automated in | tests/unit/preferences.test.mjs |
+
+## UT-TWO: Two-step sign-in: codes, backup codes and who must use it (unit)
+
+### UT-TWO-01 Two-step sign-in: codes are read as people type them, backup codes avoid look-alike characters, and staff must use it
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ACC-006 |
+| Level / type | Unit / Negative |
+| Steps | readTwoStepCode with six digits, spaces, a dash, a leading zero, five and seven digits, letters, other digits and other types; readBackupCode in either case, with and without the dash, too short and too long and with 0, 1 and l; formatBackupCode; twoStepRequired for each role; the limits. |
+| Expected | Six digits are read with spaces and a dash removed and the leading zero kept; anything else is refused. Backup codes are 10 characters without 0, 1, i, l or o, read in any case and shown as xxxxx-xxxxx. Staff (any admin) must use it; learners, instructors and business admins need not. Codes are 6 digits for 10 minutes, 5 tries, a new one after 60 seconds, 10 backup codes. |
+| Latest result | Pass (31 ms) |
+| Automated in | tests/unit/two-step.test.mjs |
+
 ## API-SUP: Sign-up and email verification (API)
 
 ### API-SUP-01 A new email gets a 6-digit code by email through the job queue
@@ -2261,6 +2333,166 @@ The test bed in `tests/`: every test case, the FRD requirements it verifies, its
 | Expected | Every search answers 200 with published courses only. %, _ and \ are not wildcards: not the C category, and with Meilisearch every course, as punctuation alone is no search; C still means the C category. The quoted condition finds nothing, OR does not widen the search, and no course is lost. The database search finds nothing for python% and, for %, _ and \, only courses whose text has that character. 100 characters are searched; 101 get 400. |
 | Latest result | Pass (250 ms) |
 | Automated in | tests/e2e/27-search.test.mjs |
+
+## API-VER: Instructor verification: giving, checking and deciding identity and tax details (API)
+
+### API-VER-01 An instructor gives their PAN details and PAN card; a finance admin sees the full PAN and the card, approves, and the card is deleted
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ADM-009, FR-ADM-012, FR-NOT-001, NFR-005 |
+| Level / type | API / Positive |
+| Steps | A new instructor POSTs /instructor/verification (name, PAN, GSTIN and a PNG of the card) and reads it back; read the database row and the uploads folder; check the email. The finance admin lists /admin/verifications, opens the instructor's details and the card, then approves. Read the instructor's status, notifications, email, the uploads folder, the card again and the audit log; the instructor sends details again. |
+| Expected | Waiting for review, the PAN shown as ABCPE••••F and the GSTIN masked the same way (it contains the PAN); the row holds the PAN only encrypted (no column has it in the clear) and the PAN check MATCH; the card is stored under a random name; an email says the details arrived. The list shows the instructor (one waiting); the details show the full PAN, and opening them is audit-logged; the card comes as image/png, not cached, with nosniff. After approval: Verified, verifiedAt set, the card file gone and its address 404, a notification and email saying they are verified, and audit entries for each step with only the masked PAN. Sending again gets 409. |
+| Latest result | Pass (3823 ms) |
+| Automated in | tests/e2e/30-instructor-verification.test.mjs |
+
+### API-VER-02 Giving details is refused when signed out, for learners, with bad details or a bad file; only finance and super admins reach the review
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ADM-009 |
+| Level / type | API / Negative |
+| Steps | POST /instructor/verification signed out and as a learner; as an instructor with nothing, with a bad PAN and GSTIN, with no card, with a GIF and with a 6 MB file. GET /admin/verifications as a visitor, the learner, an instructor, the content moderator and support; as the finance admin and the super admin; open an account that gave no details, and approve and send back the account the finance admin is signed in as. |
+| Expected | 401 signed out; 403 for the learner; 400 listing every problem, with nothing saved and no file left behind. The review is 401 for the visitor and 403 for the others; 200 for finance and the super admin. An account with no details is 404; nobody decides on their own details (403). |
+| Latest result | Pass (1397 ms) |
+| Automated in | tests/e2e/30-instructor-verification.test.mjs |
+
+### API-VER-03 Sending back needs a reason and deletes the card; the instructor corrects and sends again; mismatches need a note, and a PAN not in the register is never approved
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ADM-009, FR-NOT-001 |
+| Level / type | API / Positive |
+| Steps | An instructor gives a PAN the register doesn't know (digits 0000). The finance admin tries to approve it, sends it back with a 5-character reason, then with a real one. The instructor reads the reason and sends a PAN registered to another name (9999); the finance admin approves without a note, then with one. A second instructor gives the same PAN; the list and details flag it. Approve the first instructor's again. |
+| Expected | Approving the unknown PAN is 400; the short reason is 400; the real one sends it back: the card is deleted, the instructor sees the reason, and gets a notification and an email with it. Sent again, the status is waiting with a new card. Approving the mismatch is 400 without a note and verifies with one, keeping the note. The shared PAN is marked on both lists and names the other account. Deciding a second time is 409. |
+| Latest result | Pass (1820 ms) |
+| Automated in | tests/e2e/30-instructor-verification.test.mjs |
+
+### API-VER-04 The PAN stays private: masked in the data download, Admin › Users and the audit log; deleting the account deletes the details and the card
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ADM-009, FR-ACC-008, FR-ADM-001, NFR-005 |
+| Level / type | API / Security |
+| Steps | An instructor gives details and downloads their data; support opens their account in Admin › Users; read every audit entry about them. The instructor deletes their account while the card waits for review; read the database and the uploads folder. |
+| Expected | The data download has the name, the masked PAN, the GSTIN and the status, never the full PAN; support sees the status and the masked PAN; no audit entry contains the full PAN. After the account is deleted, its verification row and the waiting card are gone. |
+| Latest result | Pass (903 ms) |
+| Automated in | tests/e2e/30-instructor-verification.test.mjs |
+
+## API-PREF: Preferences: time zone and course languages (API)
+
+### API-PREF-01 A person sets their time zone and course languages; the session and the data download carry them
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ACC-007, FR-ACC-008 |
+| Level / type | API / Positive |
+| Steps | A new account reads GET /account/preferences, then PUTs Europe/London with Hindi, English and Hindi again; reads the database and /auth/me; PUTs only Asia/Calcutta, then only an empty language list; sets New York and Tamil and downloads its data. |
+| Expected | New accounts have India time and every language. The saved values are Europe/London and Hindi, English (repeat dropped, order kept), in the database and the session. Changing one leaves the other; Asia/Calcutta is saved as Asia/Kolkata; an empty list means every language. The data download has America/New_York and Tamil. |
+| Latest result | Pass (1430 ms) |
+| Automated in | tests/e2e/31-preferences.test.mjs |
+
+### API-PREF-02 Preferences are refused signed out and with made-up time zones or language lists, listing every problem; nothing changes
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ACC-007 |
+| Level / type | API / Negative |
+| Steps | Signed out, GET and PUT /account/preferences. Signed in with Paris and French, PUT time zones IST, GMT, +05:30, Mars/Base, empty and one with SQL in it; language lists with names, wrong case and 11 languages; a string and a number instead of a list and a zone; a bad zone and a bad list together. Read the preferences again. |
+| Expected | 401 signed out. Each bad value gets 400 saying to choose from the list; the two bad values together list two problems. The preferences are still Paris and French. |
+| Latest result | Pass (722 ms) |
+| Automated in | tests/e2e/31-preferences.test.mjs |
+
+### API-PREF-03 The catalog and search start with the person's course languages; a language chosen in the filter wins, and the counts still show every language
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ACC-007, FR-DSC-002, FR-DSC-003 |
+| Level / type | API / Positive |
+| Steps | With one course marked Hindi, GET /catalog/courses with languages=hi, en, hi,en and ta; read the language counts; add language=en; search c++ and python with languages=hi; send badly formed lists. |
+| Expected | hi gives only the Hindi course, en all the others, hi,en every course, ta none. The language counts still show English and Hindi. language=en wins over languages=hi. The c++ search finds the Hindi course; python finds none in Hindi. Badly formed lists get 400. |
+| Latest result | Pass (80 ms) |
+| Automated in | tests/e2e/31-preferences.test.mjs |
+
+### API-PREF-04 The purchase email and Purchases show the date in the buyer's time zone; the tax invoice stays in India time
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ACC-007, FR-NOT-001, FR-DSH-003 |
+| Level / type | API / Positive |
+| Steps | A new account picks Kiritimati or Pago Pago, whichever is on another day than India now, and buys a course in the test checkout. Read the receipt email and the Purchases page. |
+| Expected | The email gives the payment date in the buyer's time zone and not India's date; Purchases shows the same day; the invoice is issued as before. |
+| Latest result | Pass (1448 ms) |
+| Automated in | tests/e2e/31-preferences.test.mjs |
+
+## API-TWO: Two-step sign-in: emailed codes, backup codes, staff and support (API)
+
+### API-TWO-01 A person turns on two-step sign-in with an emailed code and gets 10 backup codes once; after that, the password alone gives no session and the emailed code does
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ACC-006 |
+| Level / type | API / Positive |
+| Steps | A new account signed in on two devices reads its settings, asks for a code to turn it on, sends a wrong code and then the right one, and the right one again. Read the database, both sessions and the email. Log in with the password, read the pending sign-in, the sign-in email and the cookie, send the code with spaces, then again. Download the data. |
+| Expected | It starts off, with the address masked. The wrong code is refused with 4 tries left; the right one turns it on and returns 10 different codes like k7q2m-x9pab, stored only as hashes; the code works once. The other device is signed out, this one is not, and an email says it is on. The password step answers with the masked email and a 10-minute code, sets an httpOnly, SameSite=Lax cookie and no session; the email gives the code in its subject and warns that someone may know the password. The code starts the session and clears the cookie, and works once. The data download says it is on with 10 backup codes left, and holds no codes or hashes. |
+| Latest result | Pass (1931 ms) |
+| Automated in | tests/e2e/32-two-step.test.mjs |
+
+### API-TWO-02 Sign-in codes: wrong, expired, resent, replaced and five wrong tries are refused, and a suspended account stops at the code
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ACC-006 |
+| Level / type | API / Negative |
+| Steps | With two-step sign-in on: read and finish without a sign-in and with a forged cookie; send a 5-digit code and none; resend at once and after a minute, then use the first code; send five wrong codes and then the right one; start two sign-ins and use the first; let a code expire; read the stored codes; suspend the account during a sign-in. |
+| Expected | Without a genuine sign-in it has expired (401); badly formed codes get 400. Resending within a minute gets 429 with the seconds to wait; after it, a new code is sent and only it works. Five wrong codes end the sign-in (429, log in again), so even the right code no longer works. A newer sign-in ends the older; one sign-in's code doesn't finish another; an expired code is refused. Codes are kept as HMACs. A suspended account's sign-in is refused at the code. |
+| Latest result | Pass (3132 ms) |
+| Automated in | tests/e2e/32-two-step.test.mjs |
+
+### API-TWO-03 Backup codes log in once each, new ones replace the old, and turning two-step sign-in off needs an emailed code
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ACC-006 |
+| Level / type | API / Positive |
+| Steps | Log in with a backup code typed in capitals with a space; read the email; use it again, a made-up one and another account's; make new backup codes with an emailed code; use an old and a new one; turn it off without and with a code; log in; ask for codes for SIGN_IN and to turn it off again; read settings signed out. |
+| Expected | The backup code logs in once; an email says 9 are left, as do the settings. Used, made-up and other accounts' codes are refused. New codes come with an email, and the old ones stop working. Turning off without a code sent for it is refused; with one it is off, an email says so, backup codes are deleted and the password alone logs in. SIGN_IN is not a purpose here (400); turning off again is refused as not on; signed out gets 401. |
+| Latest result | Pass (5130 ms) |
+| Automated in | tests/e2e/32-two-step.test.mjs |
+
+### API-TWO-04 Staff must use two-step sign-in: they can't turn it off, and without it every admin screen is refused until they turn it on
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ACC-006, FR-ADM-001 |
+| Level / type | API / Negative |
+| Steps | Log in as the seeded moderator, read its settings and ask for a code to turn it off. Make a new account a super admin without two-step sign-in; read /auth/me, Users, the audit log, Verifications and the review queue, and its settings; turn it on and read them again. Read /auth/me as a learner. |
+| Expected | The moderator's password alone gives no session; the code does. Their settings say it is required, and turning off is refused (403 TWO_STEP_CANT_TURN_OFF). The new staff member must turn it on: each admin screen gives 403 TWO_STEP_REQUIRED while their settings stay open; once on, the admin screens open. Learners are not asked to. |
+| Latest result | Pass (2014 ms) |
+| Automated in | tests/e2e/32-two-step.test.mjs |
+
+### API-TWO-05 Support turns off two-step sign-in for someone locked out, with a reason kept in the audit log and emailed; staff only by a super admin
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ACC-006, FR-ADM-001, FR-ADM-012 |
+| Level / type | API / Positive |
+| Steps | As support, open a learner with two-step sign-in on while a sign-in waits for its code; turn it off with a short reason and then a proper one; read the history, the audit log, the email, the backup codes and the waiting sign-in; log in; turn it off again. Make another account a finance admin with it on: support and then a super admin turn it off; that person logs in. Support tries their own account; signed out and a learner try. |
+| Expected | The view shows it on and offers the action. A reason under 10 characters is refused. Then it is off: the history and audit log say Two-step sign-in turned off by support with the reason, the person is emailed the reason, backup codes are gone, the waiting sign-in has expired and the password alone logs in; again gets 409. Support is refused for staff (USER_STAFF); a super admin may, and the staff member must then turn it on again. Their own account is refused (USER_SELF); signed out 401, a learner 403. |
+| Latest result | Pass (4354 ms) |
+| Automated in | tests/e2e/32-two-step.test.mjs |
+
+### API-TWO-06 Signing in with Google when two-step sign-in is on goes to the code page, and the code finishes it where the person was going
+
+| Field | Value |
+| --- | --- |
+| Requirements | FR-ACC-006, FR-ACC-002 |
+| Level / type | API / Positive |
+| Steps | For an account with two-step sign-in on, sign in with Google (the local test provider) on the way to Courses; read where the callback sends the browser and its cookies; send the emailed code. |
+| Expected | The callback sends the browser to /login/two-step?next=/courses with the two-step cookie and no session. The code starts the session and says to go to /courses. |
+| Latest result | Pass (1295 ms) |
+| Automated in | tests/e2e/32-two-step.test.mjs |
 
 ## E2E: End-to-end journeys across features and roles (browser)
 
