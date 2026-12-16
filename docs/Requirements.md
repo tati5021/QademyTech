@@ -15,7 +15,7 @@ Phase 1 (launch): 46 of 53 functional requirements built, 2 partly built, 5 not 
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (212 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (216 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -231,6 +231,10 @@ Every commit on `main` from the first to the latest (212 commits, merges left ou
 | 210 | 2026-12-16 | `6431af8` | Tests | Test reports and screenshots: 354 of 354 pass, with FR-ADM-004 built | FR-ADM-004 |
 | 211 | 2026-12-17 | `4b033da` | Documentation | FRD 1.11: history up to 6431af8, 210 commits | — |
 | 212 | 2026-12-17 | `2981582` | Documentation | Requirements page: history up to 6431af8, 210 commits | — |
+| 213 | 2026-12-17 | `d936d07` | Feature | Learners put several courses in a cart and buy them in one payment | FR-PAY-001 |
+| 214 | 2026-12-17 | `ab4e0ac` | Tests | Tests: the cart (API-PAY-10 to 13, UI-79, UI-80, UT-INV-05) | FR-PAY-001 |
+| 215 | 2026-12-17 | `dec2b58` | Documentation | Documents: FR-PAY-001 is built; 52 built, 12 partly built, Phase 1 is 46 of 53 | FR-PAY-001 |
+| 216 | 2026-12-17 | `ca59ab1` | Tests | Test reports and screenshots: 361 of 361 pass, with FR-PAY-001 built | FR-PAY-001 |
 
 ## All requirements
 
@@ -403,7 +407,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
-| FR-PAY-001 | Learners can add courses to a cart and check out one or more courses in a single payment. The cart keeps up to 20 paid courses per learner and always sells at the current price: if a price or the cart has changed since the learner saw it, they are shown the new cart before anything is charged. | Must | P1 | Built | Add to cart on a course page puts the course in the learner's cart (/cart), counted in the header (API-PAY-10, UI-79); a visitor logs in first and finds it there (UI-80). Buying the cart is one order and one payment, with one receipt and one invoice listing every course, and enrols the learner in all of them (API-PAY-11); long invoices go on over more pages (UT-INV-05). A cart that changed meanwhile is shown again before paying, and courses that became free or were unpublished are marked and left out of the total (API-PAY-12). A course leaves the cart when the learner gets it in any way (API-PAY-13). A single course can still be bought straight from its page, and orders are listed under Purchases. | `be9eee0`, `3c1e3fc` |
+| FR-PAY-001 | Learners can add courses to a cart and check out one or more courses in a single payment. The cart keeps up to 20 paid courses per learner and always sells at the current price: if a price or the cart has changed since the learner saw it, they are shown the new cart before anything is charged. | Must | P1 | Built | Add to cart on a course page puts the course in the learner's cart (/cart), counted in the header (API-PAY-10, UI-79); a visitor logs in first and finds it there (UI-80). Buying the cart is one order and one payment, with one receipt and one invoice listing every course, and enrols the learner in all of them (API-PAY-11); long invoices go on over more pages (UT-INV-05). A cart that changed meanwhile is shown again before paying, and courses that became free or were unpublished are marked and left out of the total (API-PAY-12). A course leaves the cart when the learner gets it in any way (API-PAY-13). A single course can still be bought straight from its page, and orders are listed under Purchases. | `be9eee0`, `3c1e3fc`, `d936d07` |
 | FR-PAY-002 | Checkout supports UPI, cards and net banking through Razorpay. | Must | P1 | Built | Checkout uses Razorpay when its keys are set: UPI (Google Pay, PhonePe, Paytm, BHIM and other UPI apps), credit and debit cards, net banking and wallets. The payment is accepted only with a valid Razorpay signature, from the browser or the webhook, and the order records how it was paid. Without keys, development uses a test checkout that offers the same methods. | `be9eee0`, `04011fc`, `3c1e3fc` |
 | FR-PAY-003 | Prices show in the learner's local currency where supported. | Should | P2 | Not started | — | — |
 | FR-PAY-004 | The system creates a tax invoice (including GST for India) for each purchase and emails it. | Must | P1 | Built | Each paid order is issued a GST tax invoice when it is paid (prices include GST; CGST and SGST in the seller's state; numbered QA/<year>/<serial> per financial year), stored as issued and emailed as a PDF with the receipt. Without the seller's GSTIN set, orders get receipts with no GST. See finding F-16 for the place of supply. | `be9eee0`, `04011fc`, `08593ac`, `fbba83e`, `3c1e3fc` |
