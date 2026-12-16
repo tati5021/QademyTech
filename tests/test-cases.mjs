@@ -1161,7 +1161,7 @@ export const testCases = [
     id: 'UI-22', title: 'Quiz scores kept in the browser count: opening the course sends them, completes it and issues the certificate', requirements: ['FR-CRT-001', 'FR-LRN-007', 'FR-DSH-001'],
     level: 'Browser', type: 'Positive',
     steps: 'Enrol a learner in Python Essentials 1 with every lesson done and its quizzes passed only in the browser; open My learning, then the course, then the course again; open it as another learner in the same browser.',
-    expected: 'My learning says how many quizzes and tests are left; opening the course sends each saved score once, completes the course, issues the certificate and emails it; the other learner gets none of those scores.',
+    expected: 'My learning says how many quizzes and tests are left; opening the course sends each saved score once, completes the course, issues the certificate and emails it; the other learner gets none of those scores. The player’s own progress bar says 100% and every page is ticked at once, without a reload; opening a quiz without passing it ticks nothing.',
   },
   {
     id: 'API-OAU-01', title: 'Google, LinkedIn and GitHub are offered, and starting a sign-in ties it to the browser', requirements: ['FR-ACC-002'],

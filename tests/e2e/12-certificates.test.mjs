@@ -14,7 +14,7 @@ import { after, before } from 'node:test';
 import { TEST_INSTRUCTOR, TEST_MODERATOR } from '@qademy/db/dist/test-fixtures.js';
 import { CERTIFICATE_CODE } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
-import { closeBrowser, journey, saveEvidence } from './browser.mjs';
+import { closeBrowser, journey, playerFrame, saveEvidence } from './browser.mjs';
 import { API, api, assertStackUp, cleanUp, createAccount, inbox, login, page, prisma, waitForMail, WEB } from './helpers.mjs';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
@@ -250,7 +250,11 @@ tc('UI-22', async () => {
     assert.ok(done.completedAt, 'the course is complete');
     assert.match(done.certificate?.verifyCode ?? '', CERTIFICATE_CODE, 'with a certificate');
     await waitForMail(me.email, { subject: 'Your certificate for Python Essentials 1' });
-    await j.step('Opening the course sends the quiz scores kept in this browser');
+    // The player's own bar and ticks follow at once, without a reload, and agree with the bar above it.
+    const player = await playerFrame(p);
+    assert.equal(await player.locator('#course-label').innerText().then((x) => x.toLowerCase()), 'course · 100%');
+    assert.equal(await player.locator('.toc-page .tick', { hasText: '✓' }).count(), lectures.length, 'every page is ticked');
+    await j.step('Opening the course sends the quiz scores kept in this browser: the course is complete, and its bar says 100%');
 
     await j.go('/my-learning');
     await p.getByRole('link', { name: 'View certificate' }).waitFor();
@@ -266,6 +270,13 @@ tc('UI-22', async () => {
     await signInAs(other.session);
     await openCourse();
     assert.equal(await prisma.quizAttempt.count({ where: { userId: other.user.id } }), 0);
+    // Opening a quiz without passing it does not tick it or move the bar.
+    const theirs = await playerFrame(p);
+    await theirs.evaluate((id) => (location.hash = '#' + id), quizPages[0]);
+    await theirs.locator(`.toc-page.current[data-id="${quizPages[0]}"]`).waitFor({ state: 'attached' });
+    await p.waitForTimeout(1000);
+    assert.equal(await theirs.locator('.toc-page .tick', { hasText: '✓' }).count(), 1, 'only the page they read is ticked');
+    assert.equal(await theirs.locator('#course-bar').evaluate((e) => e.style.width), `${Math.round(100 / lectures.length)}%`);
     assert.equal((await prisma.enrollment.findUnique({ where: { userId_courseId: { userId: other.user.id, courseId: course.id } } })).completedAt, null);
     await j.go('/my-learning');
     assert.equal(await p.getByRole('link', { name: 'View certificate' }).count(), 0, 'no certificate for them');

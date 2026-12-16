@@ -4,6 +4,9 @@
  *
  *  - Ticks: this course's entries in the player's 'qademy:visited' list are replaced by the pages the server has
  *    recorded as complete, so the contents list shows the same progress on every device.
+ *  - Progress bars: the player counts every page it has opened since it loaded, quizzes not passed included, and never
+ *    hears of a quiz passed on the server. For an enrolled learner, its ticks and its module and course percentages are
+ *    redrawn from the pages that are complete, so they agree with the bar of the /learn page around it.
  *  - Resume: with no #page in the address, the player opens the page the learner was last on.
  *  - Progress: for an enrolled learner, each page opened is reported to POST progress (next to this file), and a quiz
  *    score is reported whenever the best score the player keeps for it ('qademy:best:<page id>') is better than the
@@ -161,13 +164,47 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
   const reported = {};
   quizIds.forEach((id) => { reported[id] = typeof best[id] === "number" ? best[id] : null; });
 
+  // The player's ticks and progress bars, from the pages that are complete: the server's list, each page without a quiz
+  // as it opens, and each quiz once the server says it is passed. js/player.js keeps its own list, which can't be
+  // reached from here, so what it draws is corrected as soon as it draws it (before the browser shows it).
+  const done = new Set(S.completed || []);
+  const setText = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
+  const bar = (name, title, list) => {
+    const pct = list.length ? Math.round((100 * list.filter((p) => done.has(p.id)).length) / list.length) : 0;
+    setText(document.getElementById(name + "-label"), title + " \u00b7 " + pct + "%");
+    const fill = document.getElementById(name + "-bar");
+    if (fill) fill.style.width = pct + "%";
+  };
+  const drawProgress = () => {
+    const now = document.querySelector(".toc-page.current[data-id]");
+    if (!S.enrolled || !now) return;
+    document.querySelectorAll(".toc-page[data-id]").forEach((a) => setText(a.querySelector(".tick"), done.has(a.dataset.id) ? "\u2713" : ""));
+    const m = Q.modules.find((x) => x.sections.some((s) => s.pages.some((p) => p.id === now.dataset.id)));
+    if (m) bar("mod", m.short || m.title, m.sections.flatMap((s) => s.pages));
+    bar("course", "Course", pages);
+  };
+  const courseLabel = document.getElementById("course-label");
+  if (S.enrolled && courseLabel) {
+    // The player writes this label last, each time it shows a page.
+    new MutationObserver(() => {
+      const now = document.querySelector(".toc-page.current[data-id]");
+      const page = now && byId.get(now.dataset.id);
+      if (page && page.type !== "quiz") done.add(page.id);
+      drawProgress();
+    }).observe(courseLabel, { childList: true });
+  }
+
   let queue = Promise.resolve();
   const send = (body) => {
     if (!S.enrolled) return;
     queue = queue.then(() =>
       fetch("progress", { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify(body) })
         .then((r) => (r.ok ? r.json() : null))
-        .then((d) => { if (d) tell({ type: "qademy:progress", progressPct: d.progressPct, completedAt: d.completedAt }); })
+        .then((d) => {
+          if (!d) return;
+          if (d.pageCompleted) { done.add(body.pageId); drawProgress(); }
+          tell({ type: "qademy:progress", progressPct: d.progressPct, completedAt: d.completedAt });
+        })
         .catch(() => { /* offline: the next page view reports again */ }));
   };
 
