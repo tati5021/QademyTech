@@ -49,9 +49,10 @@ const pathOf = (url) => {
 /**
  * Start a journey for a test case: a fresh browser context and page, with evidence kept as it goes.
  * @param {string} id test case ID, e.g. UI-05
- * @param {{ viewport?: {width: number, height: number}, session?: string }} [options] session: sign in with this session token
+ * @param {{ viewport?: {width: number, height: number}, session?: string, joins?: object }} [options] session: sign in with this session token;
+ *   joins: another journey of the same case, for a second device: its steps and screenshots go with that journey's
  */
-export async function journey(id, { viewport = DESKTOP, session, timezoneId = 'Asia/Kolkata' } = {}) {
+export async function journey(id, { viewport = DESKTOP, session, timezoneId = 'Asia/Kolkata', joins } = {}) {
   const b = await launch();
   // The browser's time zone: India unless a case sets another (FR-ACC-007 suggests the device's).
   const context = await b.newContext({ viewport, deviceScaleFactor: 1, locale: 'en-IN', timezoneId });
@@ -60,9 +61,9 @@ export async function journey(id, { viewport = DESKTOP, session, timezoneId = 'A
   page.setDefaultTimeout(20_000);
   page.on('dialog', (d) => d.accept()); // the quiz asks before submitting with unanswered questions
 
-  rmSync(join(SHOTS_DIR, id), { recursive: true, force: true });
+  if (!joins) rmSync(join(SHOTS_DIR, id), { recursive: true, force: true });
   mkdirSync(join(SHOTS_DIR, id), { recursive: true });
-  const evidence = { id, ranAt: new Date().toISOString(), viewport: `${viewport.width} x ${viewport.height}`, steps: [], paths: [], failedRequests: [], consoleErrors: [] };
+  const evidence = joins?.evidence ?? { id, ranAt: new Date().toISOString(), viewport: `${viewport.width} x ${viewport.height}`, steps: [], paths: [], failedRequests: [], consoleErrors: [] };
   recorded[id] = evidence;
 
   // Every address the main frame visits, in order (repeats in a row collapsed).

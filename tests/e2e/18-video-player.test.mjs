@@ -410,8 +410,7 @@ tc('UI-61', async (t) => {
   if (!draftId) return t.skip('needs the course published by API-VID-01');
   const open = [];
   const device = async () => {
-    const d = await journey('UI-61', { session: learner.session }); // each journey has a browser context of its own
-    if (open.length) d.evidence.steps = open[0].evidence.steps; // one list of steps for all of them
+    const d = await journey('UI-61', { session: learner.session, joins: open[0] }); // each journey has a browser context of its own
     open.push(d);
     return d;
   };
@@ -491,8 +490,7 @@ tc('UI-62', async (t) => {
   if (!draftId) return t.skip('needs the course published by API-VID-01');
   const open = [];
   const device = async (vimeo) => {
-    const d = await journey('UI-62', { session: learner.session });
-    if (open.length) d.evidence.steps = open[0].evidence.steps;
+    const d = await journey('UI-62', { session: learner.session, joins: open[0] });
     open.push(d);
     await d.context.route('https://www.youtube-nocookie.com/**', (r) => r.fulfill({ contentType: 'text/html', body: FAKE_YOUTUBE }));
     await d.context.route('https://player.vimeo.com/**', (r) => r.fulfill({ contentType: 'text/html', body: FAKE_VIMEO }));
