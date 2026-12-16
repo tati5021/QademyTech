@@ -208,6 +208,12 @@ export const testCases = [
     steps: 'With a locked module, then a locked lesson, try to move them, move something out of or into them, and move other items so that they would shift; move a page into a lesson of 60 pages.',
     expected: 'Each move is refused with the reason and changes nothing. Moves that leave the locked items where they are still work, as does moving inside a full lesson.',
   },
+  {
+    id: 'UT-BLD-13', title: 'A promo video needs a video address, and a thumbnail is only ever a picture uploaded to Qademy', requirements: ['FR-INS-005', 'NFR-004'],
+    level: 'Unit', type: 'Negative',
+    steps: 'draftProblems with no promo video, YouTube, Vimeo, MP4, stream and uploaded addresses, then with other addresses; match thumbnail addresses, real and made up.',
+    expected: 'No promo video is fine; every video address is accepted; anything else is named as a problem to fix before submitting. Only /media/courses/<file>.webp is a thumbnail address.',
+  },
   // ------------------------------------------------------------------ shared helpers
   {
     id: 'UT-LES-01', title: 'Lesson text is shown safely: raw HTML is escaped and only safe links are kept', requirements: ['FR-INS-004', 'NFR-004'],
@@ -1094,6 +1100,18 @@ export const testCases = [
     steps: 'Publish a course of two modules; a learner enrols and completes a page. Start a change, move that page to the other module and that module to the top, submit it and approve it.',
     expected: 'The catalog shows the modules and pages in the new order; the moved page is the same lecture as before, and it is still completed for the learner.',
   },
+  {
+    id: 'API-INS-26', title: 'A thumbnail is cropped to 1280 × 720 WebP without its metadata; other files, small pictures and other people are refused', requirements: ['FR-INS-005', 'NFR-004'],
+    level: 'API', type: 'Negative',
+    steps: 'POST a JPEG, a tall PNG and a 640 × 360 WebP to /studio/drafts/:id/thumbnail and open them; then an SVG, text, a GIF, half a JPEG, a 639-pixel-wide picture, nothing, and more than 5 MB; as a guest, a learner, for an unknown draft and for one in review. Save a draft with a thumbnail from elsewhere.',
+    expected: 'The three pictures are served to anyone as 1280 × 720 WebP with no metadata. The others are refused with the reason (400, 413), and so are the guest (401), the learner (403), the unknown draft (404) and the one in review (409). A thumbnail that was not uploaded to Qademy is not saved.',
+  },
+  {
+    id: 'API-INS-27', title: 'The thumbnail, promo video and course language go from the draft to the published course, and changes only once approved', requirements: ['FR-INS-005', 'FR-INS-009', 'FR-DSC-003', 'FR-DSC-004'],
+    level: 'API', type: 'Positive',
+    steps: 'Submit a draft with a wrong promo address, then with an uploaded video still processing. Save a thumbnail, a YouTube promo video and Hindi, save again without them, publish; read the course, the catalog by language and My learning. Start a change, take them off, and publish that.',
+    expected: 'The first two submissions are refused, naming the promo video. The published course, its catalog card and My learning have the picture; it is found under Hindi, not English. The change starts from the same values, and learners see them gone only once it is approved.',
+  },
   // ------------------------------------------------------------------ instructor and review pages (apps/web)
   {
     id: 'WEB-19', title: 'The instructor dashboard lists an instructor\'s courses and explains teaching to other learners', requirements: ['FR-INS-006', 'FR-ADM-011', 'FR-INS-001'],
@@ -1676,6 +1694,18 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'In the builder, add a module, a page and a lesson, name them and rename the first module; move a module, a lesson and a page with the up and down buttons; delete a page, a lesson and a module; reload.',
     expected: 'A new module comes with a lesson and a page. Every name, every new place and every deletion is saved, and the outline is the same after the reload.',
+  },
+  {
+    id: 'UI-69', title: 'An instructor adds a thumbnail, a promo video and the course language in the course details', requirements: ['FR-INS-005'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In the builder\'s Course details, choose a 300 × 200 picture, then one of 1600 × 1200; type a wrong promo video address, then a stream\'s; choose Hindi; save; remove the thumbnail and undo.',
+    expected: 'The drawn picture shows until there is a thumbnail. The small picture is refused with the size it needs; the other is shown cropped to 16:9. The wrong address is explained and the stream plays there. All three are saved, and removing the thumbnail is one undo step.',
+  },
+  {
+    id: 'UI-70', title: 'A reviewer and visitors see the thumbnail, and a visitor watches the promo video on the course page', requirements: ['FR-INS-005', 'FR-DSC-004', 'FR-ADM-004'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As the moderator open the submitted course of UI-69 and approve it. Signed out, find it in the catalog, open it, click the picture, press Esc, open it again and click ×. Repeat with a YouTube promo video.',
+    expected: 'The review page shows the picture, the video and Hindi. The catalog card and the course page show the picture. The promo video opens in a dialog and plays without signing in, and stops when the dialog closes; nothing is loaded from the video\'s site before it is opened.',
   },
   {
     id: 'UI-39', title: 'An instructor adds a file to a page in the builder; an enrolled learner sees it under Downloads in the player and downloads it', requirements: ['FR-LRN-005', 'FR-INS-004'],

@@ -4,7 +4,7 @@
  * and who may build and review courses.
  */
 import assert from 'node:assert/strict';
-import { allPages, canReview, canTeach, draftProblems, emptyContent, ITEM_ID, LIMITS, MIN_PAGES, moveInOutline, outlineMoveProblem, outlineNumber, outlineStep, pageCountProblem, parseDraftContent, questionType, renderLessonMarkdown, SLUG, slugify } from '@qademy/shared';
+import { allPages, canReview, canTeach, COURSE_THUMBNAIL, draftProblems, emptyContent, ITEM_ID, LIMITS, MIN_PAGES, moveInOutline, outlineMoveProblem, outlineNumber, outlineStep, pageCountProblem, parseDraftContent, questionType, renderLessonMarkdown, SLUG, slugify } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
 
 let n = 0;
@@ -299,4 +299,16 @@ tc('UT-BLD-12', () => {
   const full = with_((m) => (m[0].lessons[1].pages = Array.from({ length: LIMITS.pagesPerLesson }, (_, i) => ({ id: `f${i}`, title: 'f', kind: 'text', markdown: '' }))));
   refused(full, 'page', 'a1', 'B', 0, /“B” is full: a lesson has at most 60 pages/);
   assert.equal(moveInOutline(full, 'page', 'f0', { parentId: 'B', index: 60 }), true, 'moving inside a full lesson is fine');
+});
+
+tc('UT-BLD-13', () => {
+  const promo = (promoVideoUrl) => draftProblems(details({ promoVideoUrl }), fullCourse()).filter((x) => x.startsWith('Promo video'));
+  for (const fine of [undefined, '', '  ', 'https://youtu.be/dQw4w9WgXcQ', 'https://vimeo.com/76979871', ' https://cdn.example.com/promo.mp4 ', 'https://cdn.example.com/a/master.m3u8', `/media/videos/${'a'.repeat(24)}/master.m3u8`])
+    assert.deepEqual(promo(fine), [], String(fine));
+  for (const bad of ['promo', 'https://example.com/promo', 'http://cdn.example.com/promo.mp4', 'javascript:alert(1)//a.mp4', '/media/videos/../x/master.m3u8'])
+    assert.equal(promo(bad).length, 1, bad);
+
+  for (const fine of [`/media/courses/cmx1-${'a'.repeat(16)}.webp`]) assert.match(fine, COURSE_THUMBNAIL);
+  for (const bad of [`/media/avatars/cmx1-${'a'.repeat(16)}.webp`, `/media/courses/../cmx1-${'a'.repeat(16)}.webp`, `https://example.com/media/courses/cmx1-${'a'.repeat(16)}.webp`, `/media/courses/cmx1-${'a'.repeat(16)}.svg`])
+    assert.doesNotMatch(bad, COURSE_THUMBNAIL);
 });
