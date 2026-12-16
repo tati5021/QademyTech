@@ -1182,6 +1182,30 @@ export const testCases = [
     expected: 'Edit course opens the sent-back change; the moderator is notified and finds it in Awaiting review marked Unpublished · resubmitted, linked from Admin › Courses, with a review screen that says approving publishes it again; once approved the course is published again with the new title (catalog page 200), the enrolled learner keeps their progress, and the instructor is told it is published again.',
   },
   {
+    id: 'API-ADM-06', title: 'A reviewer edits a course directly and publishes it, and the course stays with its instructor', requirements: ['FR-ADM-003', 'FR-ADM-012', 'FR-ADM-013'],
+    level: 'API', type: 'Positive',
+    steps: 'As the moderator, edit a published course a learner is enrolled in; change its title and text, preview it, try to submit it, publish it with too short a note and without a category, then with a note; read the course, Admin › Courses, the audit log and the instructor\'s notifications; as the instructor, edit the course.',
+    expected: 'Edit opens a draft of the published version, and the same one again; learners keep the published version until it is published, and the instructor doesn\'t see the draft. It can\'t be submitted (409), and is refused without a note of at least 10 characters or a category (400). Published, the course has the new title and text, the same instructor and learners; the edit is logged with its note, the instructor is told what changed, and their next change starts from the new version.',
+  },
+  {
+    id: 'API-ADM-07', title: 'Only reviewers edit a course directly, one at a time, and never a course they teach', requirements: ['FR-ADM-003', 'FR-ADM-011'],
+    level: 'API', type: 'Security',
+    steps: 'Edit a course and publish the edit as a guest, a learner and the instructor; as another admin, edit a course the moderator is editing, then take it over; give the course to the admin who is editing it; discard the edit; edit a course the admin teaches; take the moderator\'s role away while they have an edit open.',
+    expected: 'Guests get 401, learners and instructors 403, and an unknown course is 404. A second reviewer is told who is editing (409) and can take the edit over with its changes; the first can no longer save or publish it. The course can\'t be given to someone who is editing it directly (409). A discarded edit leaves the course as it was. A reviewer who teaches the course must submit the change for review (403, 409). Someone who is no longer a reviewer can\'t open, save or publish their edit.',
+  },
+  {
+    id: 'API-ADM-08', title: 'A direct edit works next to the instructor\'s own change, and puts an unpublished course back in the catalog', requirements: ['FR-ADM-003', 'FR-INS-009'],
+    level: 'API', type: 'Positive',
+    steps: 'Start a change as the instructor and edit the same course as the moderator; publish the edit; read the instructor\'s change and notification. Unpublish the course, edit and publish it as the moderator; edit it again and unpublish it while the edit is open.',
+    expected: 'The edit starts from the published version, without the instructor\'s change; both are listed. Publishing it keeps the instructor\'s change and marks it as started before the published version, and the notification says so. Publishing an edit of an unpublished course publishes the course again and removes the untouched change it was sent back with. Unpublishing while an edit is open still sends the course back to its instructor, and keeps the edit.',
+  },
+  {
+    id: 'API-ADM-09', title: 'Uploaded videos stay usable when a reviewer and the instructor take turns editing a course', requirements: ['FR-ADM-003', 'FR-INS-003'],
+    level: 'API', type: 'Positive',
+    steps: 'Publish a course with a video the instructor uploaded; as the moderator, edit it, read that video, start an upload and add a video of their own, and publish; as the instructor, change the course and submit it; use the moderator\'s video in another course.',
+    expected: 'The moderator can read the instructor\'s video only while editing the course, upload videos to the edit, and publish with both. The instructor\'s next change keeps the moderator\'s video and can be submitted. In a course the video doesn\'t belong to, it is refused (400).',
+  },
+  {
     id: 'WEB-25', title: 'An unpublished course opens only for learners enrolled in it, and waits for its instructor in the course builder', requirements: ['FR-ADM-003', 'FR-INS-006', 'FR-DSH-001', 'FR-ADM-013', 'FR-INS-022'],
     level: 'Web', type: 'Security',
     steps: 'Open /learn/<course> as the enrolled learner, another learner and a guest; open its course page; open My learning as the learner, /admin/courses as the moderator, and /instructor and the sent-back course in the builder as the instructor.',
@@ -1730,6 +1754,18 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'Submit a paid course with pages 2 and 4 free, and open its review page. Approve it. Signed out, open the course page and look at its course content, press Preview the course, then open page 4 and page 3 in the player.',
     expected: 'The reviewer sees "2 of 5 pages" with their titles. The course page says two pages can be read for free; only those two are marked Preview and link to the player. The player opens on page 2, page 4 can be read, and page 3 shows the locked notice.',
+  },
+  {
+    id: 'UI-73', title: 'A moderator edits a course from Courses and instructors and publishes it', requirements: ['FR-ADM-003'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As the moderator, open Courses and instructors, press Edit on a course, change its title in the course builder, preview it, publish it without a note and then with one, and go back to the list.',
+    expected: 'The builder says whose course it is and offers Publish instead of Submit for review, with no way to propose a new category; the preview opens and returns; publishing asks what was changed; the list shows the new title and the same instructor.',
+  },
+  {
+    id: 'UI-74', title: 'An edit in progress is shown and can be taken over, and older changes are warned about', requirements: ['FR-ADM-003', 'FR-ADM-004'],
+    level: 'Browser', type: 'Positive',
+    steps: 'With an instructor\'s change and a moderator\'s edit of the same course open, open Courses and instructors as a super admin, press Edit and accept taking it over; publish it; open the instructor\'s change as the instructor, submit it, and open it as the reviewer.',
+    expected: 'The list shows who is editing and that the instructor has a change open; the edit opens with the moderator\'s changes; the instructor and the reviewer are both warned that the published course changed after the change was started.',
   },
   {
     id: 'UI-39', title: 'An instructor adds a file to a page in the builder; an enrolled learner sees it under Downloads in the player and downloads it', requirements: ['FR-LRN-005', 'FR-INS-004'],
