@@ -455,11 +455,11 @@
     {
       "id": "FR-INS-005",
       "section": "4.1 Course creation",
-      "text": "Instructors can fill in course details: title, subtitle, description, category, level, language, outcomes, requirements, thumbnail and promo video.",
+      "text": "Instructors can fill in course details: title, subtitle, description, category, level, language, outcomes, requirements, thumbnail and promo video. The language is the one the course is taught in. The thumbnail is a JPEG, PNG or WebP picture of up to 5 MB, cropped to 16:9 and shown on the course card and the course page; a course without one shows a drawn picture. The promo video is an uploaded video, a YouTube or Vimeo link or a hosted video, which anyone can watch on the course page. The thumbnail and the promo video are optional.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "Title, web address, subtitle, description, category (or a new one proposed by the instructor), level, code language, outcomes (at least one) and requirements. No promo video or thumbnail yet."
+      "build": "implemented",
+      "buildNote": "Title, web address, subtitle, description, category (or a new one proposed by the instructor), level, course language, code language, outcomes (at least one) and requirements. A thumbnail (JPEG, PNG or WebP up to 5 MB, cropped to 16:9) shows on the course card, the course page and My learning; without one the course gets a drawn picture. A promo video (an upload, a YouTube or Vimeo link, or a hosted video) plays on the course page for anyone. Thumbnail and promo video are optional."
     },
     {
       "id": "FR-INS-006",

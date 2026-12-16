@@ -186,6 +186,15 @@ the PATH) to HLS at 360p, 720p and 1080p, never above the source's height (`apps
 Pages refer to the stream as `/media/videos/<id>/master.m3u8`; files are under `UPLOADS_DIR/videos/<id>/hls/`. Stream
 addresses are random but not signed either (NFR-002).
 
+**Thumbnail, promo video and course language (FR-INS-005).** All three are in the builder's Course details, and are
+published with the course when it is approved. `POST /api/studio/drafts/:id/thumbnail` (multipart, field `image`) takes a
+JPEG, PNG or WebP of up to 5 MB and at least 640 × 360 pixels, and keeps it as a 1280 × 720 WebP without its metadata at
+`/media/courses/<draft id>-<random>.webp` (`UPLOADS_DIR/courses`). Replaced pictures are not deleted, because the
+published course, an older version or Undo may still use them. A course without one shows the drawn picture
+(`apps/web/src/components/catalog/course-image.tsx`). The promo video takes the same addresses as a page's video and
+plays on the course page for anyone; nothing loads from YouTube or Vimeo until a visitor presses play. Importing a course
+again keeps its thumbnail and promo video. The migration is `20261216150000_course_media`.
+
 The tests make their own videos without ffmpeg: Chrome records 360p, 720p and 1080p clips that become an HLS stream
 (`tests/scripts/video-fixtures.mjs`), served from 127.0.0.1 while `tests/e2e/18-video-player.test.mjs` runs.
 
