@@ -291,10 +291,8 @@ def build_body(d):
 
     # 2 Summary
     body.append(h1('2. Summary'))
-    body.append(p(f'**{verdict}.** {c["pass"]} of {c["total"]} test cases passed. They cover {rc["tested"]} of the {rc["total"]} FRD requirements: '
-                  f'{rc["pass"]} fully built and passing, and {rc["partial"]} partly built with the built part passing'
-                  + (f', and {rc["fail"]} failing' if rc['fail'] else '') +
-                  f'. The other {rc["notBuilt"]} requirements are not built yet, so they have no tests (section 6). '
+    body.append(p(f'**{verdict}.** {c["pass"]} of {c["total"]} test cases passed. {r["coverageText"]["tested"]} '
+                  f'{r["coverageText"]["untested"]} Section 6 lists them. '
                   f'{len(d["findings"])} findings are listed in section 5; none is a test failure.'))
     journeys = [x for x in cases if x['level'] == 'Browser']
     if journeys:
@@ -323,7 +321,7 @@ def build_body(d):
     # 3 Traceability
     body.append(h1('3. Requirement traceability'))
     body.append(p('Every requirement that has test cases, with how much of it is built and the overall result. "Pass (partial)" means '
-                  'the built part passes but the requirement is not finished. Section 7 has the full list of cases.'))
+                  'the tests pass but the requirement is not finished. Section 7 has the full list of cases.'))
     rows = []
     for cov in d['coverage']:
         if not cov['cases']:
@@ -359,7 +357,7 @@ def build_body(d):
     # 6 Not tested
     body.append(h1('6. Requirements not tested yet'))
     untested = [req_by_id[cov['id']] for cov in d['coverage'] if not cov['cases']]
-    body.append(p(f'{len(untested)} requirements have no test cases because the features are not built yet. Test cases will be added as each is built.'))
+    body.append(p(f'{r["coverageText"]["untested"]} Test cases will be added as each is built.'))
     sections = []
     for q in untested:
         if q['section'] not in sections:

@@ -8,9 +8,10 @@ const BUILD_LABEL = { implemented: 'Built', partial: 'Partly built', 'not-starte
 /**
  * Adds data.coverage: one entry per FRD requirement with its linked test cases and an overall result.
  *   Pass            every linked case passed and the requirement is fully built
- *   Pass (partial)  every linked case passed, but only part of the requirement is built
+ *   Pass (partial)  every linked case passed, but the requirement is not finished (partly built, or not built yet and
+ *                   only related parts are tested)
  *   Fail            at least one linked case failed
- *   Not tested      no test cases yet (the reason is the build status)
+ *   Not tested      no test cases yet
  */
 export function addCoverage(data) {
   const casesByReq = new Map();
@@ -22,15 +23,44 @@ export function addCoverage(data) {
     return { id: r.id, result, cases: cases.map((c) => c.id), failed: failed.map((c) => c.id) };
   });
   const tested = data.coverage.filter((c) => c.cases.length);
+  // Having tests and being built are separate: some requirements that are not built have tests of related parts, and
+  // some partly built ones have no tests yet.
+  const build = new Map(data.requirements.map((r) => [r.id, r.build]));
+  const ids = (hasTests, b) => data.coverage.filter((c) => c.cases.length > 0 === hasTests && build.get(c.id) === b).map((c) => c.id);
+  const byBuild = (hasTests) => ({ built: ids(hasTests, 'implemented'), partlyBuilt: ids(hasTests, 'partial'), notBuilt: ids(hasTests, 'not-started') });
   data.run.requirementCounts = {
     total: data.requirements.length,
     tested: tested.length,
-    pass: tested.filter((c) => c.result === 'Pass').length,
-    partial: tested.filter((c) => c.result === 'Pass (partial)').length,
+    untested: data.requirements.length - tested.length,
     fail: tested.filter((c) => c.result === 'Fail').length,
     notBuilt: data.requirements.filter((r) => r.build === 'not-started').length,
+    withTests: byBuild(true),
+    withoutTests: byBuild(false),
   };
+  data.run.coverageText = { tested: testedText(data.run.requirementCounts), untested: untestedText(data.run.requirementCounts) };
   return data;
+}
+
+const andList = (parts) => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`);
+
+/** "They cover 65 of the 128 requirements in the FRD: 40 built, 22 partly built and 3 not built yet (…)". */
+function testedText(rc) {
+  const { built, partlyBuilt, notBuilt } = rc.withTests;
+  const parts = [
+    built.length && `${built.length} built`,
+    partlyBuilt.length && `${partlyBuilt.length} partly built`,
+    notBuilt.length && `${notBuilt.length} not built yet, where the tests check only related parts (${notBuilt.join(', ')})`,
+  ].filter(Boolean);
+  return `They cover ${rc.tested} of the ${rc.total} requirements in the FRD: ${andList(parts)}.` + (rc.fail ? ` ${rc.fail} of them have failing tests.` : '');
+}
+
+/** "The other 63 requirements have no tests yet: 61 are not built and 2 are partly built (…)". */
+function untestedText(rc) {
+  if (!rc.untested) return 'Every requirement has tests.';
+  const { built, partlyBuilt, notBuilt } = rc.withoutTests;
+  const are = (list, what, named) => list.length && `${list.length} ${list.length === 1 ? 'is' : 'are'} ${what}${named ? ` (${list.join(', ')})` : ''}`;
+  const parts = [are(notBuilt, 'not built'), are(partlyBuilt, 'partly built', true), are(built, 'built', true)].filter(Boolean);
+  return `The other ${rc.untested} requirements have no tests yet: ${andList(parts)}.`;
 }
 
 const cell = (s) => String(s ?? '').replaceAll('|', '\\|').replaceAll('\n', ' ');
@@ -137,7 +167,6 @@ function builderTraceability(data) {
 function testReport(data) {
   const { run, testCases, coverage, requirements, findings, suites } = data;
   const reqById = new Map(requirements.map((r) => [r.id, r]));
-  const rc = run.requirementCounts;
   const verdict = run.counts.fail ? `**${run.counts.fail} test case(s) failed.**` : '**All test cases passed.**';
   const out = [];
   out.push('# Qademy test report', '');
@@ -151,10 +180,7 @@ function testReport(data) {
   out.push(
     `${verdict} ${run.counts.pass} of ${run.counts.total} test cases passed` +
       (run.counts.skip ? `, ${run.counts.skip} skipped` : '') +
-      `. They cover ${rc.tested} of the ${rc.total} requirements in the FRD: ` +
-      `${rc.pass} fully built and passing, ${rc.partial} partly built with the built part passing` +
-      (rc.fail ? `, ${rc.fail} failing` : '') +
-      `. ${rc.notBuilt} requirements are not built yet, so they have no tests.`,
+      `. ${run.coverageText.tested} ${run.coverageText.untested}`,
     '',
   );
   out.push(
@@ -195,7 +221,7 @@ function testReport(data) {
   for (const e of data.fileErrors) out.push(`### ${e.file || e.name}`, '', '```', e.error, '```', '');
 
   out.push('## 4. Requirement coverage', '');
-  out.push('Requirements with at least one test case. "Pass (partial)" means the built part passes but the requirement is not finished.', '');
+  out.push('Requirements with at least one test case. "Pass (partial)" means the tests pass but the requirement is not finished.', '');
   out.push(
     table(
       ['Requirement', 'Text', 'Build', 'Test cases', 'Result'],
@@ -217,7 +243,7 @@ function testReport(data) {
   const untested = coverage.filter((c) => !c.cases.length).map((c) => reqById.get(c.id));
   const byPhase = {};
   for (const r of untested) byPhase[r.phase ?? 'NFR'] = (byPhase[r.phase ?? 'NFR'] ?? 0) + 1;
-  out.push(`${untested.length} requirements have no test cases because they are not built yet: ` + Object.entries(byPhase).map(([p, n]) => `${n} in ${p === 'NFR' ? 'the non-functional list' : `Phase ${p.slice(1)}`}`).join(', ') + '.', '');
+  out.push(`${run.coverageText.untested} By phase: ` + Object.entries(byPhase).map(([p, n]) => `${n} in ${p === 'NFR' ? 'the non-functional list' : `Phase ${p.slice(1)}`}`).join(', ') + '.', '');
   const sections = [...new Set(untested.map((r) => r.section))];
   out.push(table(['Section', 'Requirements'], sections.map((s) => [s, untested.filter((r) => r.section === s).map((r) => (r.phase ? `${r.id} (${r.phase})` : r.id)).join(', ')])), '');
 
