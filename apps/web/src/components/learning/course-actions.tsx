@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { CheckoutGateway, CourseLearningState } from '@qademy/shared';
+import { AddToCart } from './add-to-cart';
 import { BuyButton } from './buy-button';
 import { EnrolButton } from './enrol-button';
 
@@ -21,19 +22,22 @@ export function ProgressBar({ pct, label = true }: { pct: number; label?: boolea
 
 /**
  * The course page's call to action, by enrolment state:
- * enrolled → Continue; free → Enrol (or Log in to enrol); paid → Buy (or Log in to buy). Everyone can preview.
+ * enrolled → Continue; free → Enrol (or Log in to enrol); paid → Buy or Add to cart (or log in first). Everyone can preview.
  */
 export function CourseActions({
   slug,
   state,
   priceLabel,
   gateway,
+  inCart,
 }: {
   slug: string;
   state: CourseLearningState | null;
   priceLabel: string;
   /** The site's checkout; null when payments are off. */
   gateway: CheckoutGateway | null;
+  /** The learner has put it in their cart. */
+  inCart: boolean;
 }) {
   const previews = state?.previewPageIds.length ?? 0;
   const preview = previews > 0 && (
@@ -94,6 +98,14 @@ export function CourseActions({
           Log in to buy for {priceLabel}
         </Link>
       )}
+      {gateway &&
+        (state?.signedIn ? (
+          <AddToCart slug={slug} inCart={inCart} className={secondary} />
+        ) : (
+          <Link href={`/login?next=${encodeURIComponent(`/cart?add=${slug}`)}`} className={secondary}>
+            Add to cart
+          </Link>
+        ))}
       {preview}
       <p id="buy-note" className="text-caption text-text-secondary">
         {!gateway

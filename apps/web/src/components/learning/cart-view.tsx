@@ -1,0 +1,242 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import type { Cart, CheckoutGateway, CheckoutReply, PaymentResult } from '@qademy/shared';
+import { CourseImage } from '@/components/catalog/course-image';
+import { ApiError, apiPost, apiSend } from '@/lib/api';
+import { money, useCheckout } from './checkout';
+
+const plural = (n: number) => `${n} ${n === 1 ? 'course' : 'courses'}`;
+const button = 'inline-flex h-11 items-center rounded-md px-6 text-button transition-colors';
+
+/**
+ * The learner's cart (FR-PAY-001): remove courses, then pay for all of them at once. `add` is a course chosen before
+ * logging in, put in the cart on arrival.
+ */
+export function CartView({ initial, gateway, add }: { initial: Cart; gateway: CheckoutGateway | null; add: string | null }) {
+  const router = useRouter();
+  const [cart, setCart] = useState(initial);
+  const [removing, setRemoving] = useState<string | null>(null);
+  const [status, setStatus] = useState('');
+  const [error, setError] = useState('');
+  const [bought, setBought] = useState<PaymentResult | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  // The page was refreshed from the server (after a change, or coming back to it): show that cart.
+  const [seen, setSeen] = useState(initial);
+  if (seen !== initial) {
+    setSeen(initial);
+    setCart(initial);
+  }
+
+  const toLogin = () => router.push('/login?next=/cart');
+  const show = (next: Cart) => {
+    setCart(next);
+    router.refresh(); // the header counts the courses too
+  };
+
+  const arrived = useRef(false);
+  useEffect(() => {
+    if (!add || arrived.current) return;
+    arrived.current = true;
+    apiPost<Cart>('/cart', { slug: add })
+      .then((next) => {
+        setCart(next);
+        setStatus(`Added “${next.items.find((i) => i.slug === add)?.title ?? 'the course'}” to your cart.`);
+      })
+      .catch((err) => setError(err instanceof Error ? err.message : 'The course could not be added.'))
+      .finally(() => {
+        // Without ?add, so reloading doesn't put back a course removed since.
+        router.replace('/cart', { scroll: false });
+        router.refresh();
+      });
+  }, [add, router]);
+
+  const checkout = useCheckout({
+    onPaid: (result) => {
+      setBought(result);
+      router.refresh();
+      heading.current?.focus();
+      window.scrollTo({ top: 0 });
+    },
+    onError: (err) => {
+      if (!(err instanceof ApiError)) return false;
+      if (err.status === 401) {
+        toLogin();
+        return true;
+      }
+      if (['CART_CHANGED', 'CART_EMPTY', 'ALREADY_ENROLLED', 'COURSE_NOT_FOUND', 'FREE_COURSE'].includes(err.body.code ?? '')) {
+        apiSend<Cart>('GET', '/cart').then(show, () => undefined);
+      }
+      return false; // and say why
+    },
+  });
+
+  async function remove(slug: string, title: string) {
+    setRemoving(slug);
+    setError('');
+    setStatus('');
+    checkout.setError('');
+    try {
+      show(await apiSend<Cart>('DELETE', `/cart/${slug}`));
+      setStatus(`Removed “${title}” from your cart.`);
+      heading.current?.focus(); // the button that had the focus is gone
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) return toLogin();
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+    } finally {
+      setRemoving(null);
+    }
+  }
+
+  const title = (text: string) => (
+    <h1 ref={heading} tabIndex={-1} className="font-display text-h1 outline-none">
+      {text}
+    </h1>
+  );
+
+  if (bought) {
+    return (
+      <>
+        {title('Thank you for your purchase')}
+        <p role="status" className="mt-2 text-body-lg text-text-secondary">
+          You are enrolled in {bought.courses.length === 1 ? 'your course' : `all ${bought.courses.length} courses`}. Your receipt is on its way by email.
+        </p>
+        <ul className="mt-6 divide-y divide-border rounded-lg border border-border">
+          {bought.courses.map((c) => (
+            <li key={c.slug} className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <span className="font-semibold">{c.title}</span>
+              <Link href={`/learn/${c.slug}`} aria-label={`Start learning: ${c.title}`} className="font-semibold text-primary underline underline-offset-3 hover:text-primary-hover">
+                Start learning
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/my-learning" className={`${button} bg-primary text-on-primary hover:bg-primary-hover`}>
+            My learning
+          </Link>
+          <Link href="/purchases" className={`${button} border border-border-strong text-text hover:bg-bg-muted`}>
+            See your purchases
+          </Link>
+        </div>
+      </>
+    );
+  }
+
+  const buy = cart.items.filter((i) => i.state === 'buy');
+  const message = (
+    <>
+      <p role="status" className={status ? 'mt-3 text-body-sm text-success-600' : 'sr-only'}>
+        {status}
+      </p>
+      {error && (
+        <p role="alert" className="mt-3 text-body-sm text-danger-600">
+          {error}
+        </p>
+      )}
+    </>
+  );
+
+  if (!cart.items.length) {
+    return (
+      <>
+        {title('Cart')}
+        {message}
+        <div className="mt-8 rounded-xl border border-border bg-bg-subtle p-8 text-center">
+          <p className="font-display text-h4">Your cart is empty</p>
+          <p className="mt-2 text-body text-text-secondary">Add courses from their pages, then buy them all in one payment.</p>
+          <Link href="/courses" className={`${button} mt-5 bg-primary text-on-primary hover:bg-primary-hover`}>
+            Browse courses
+          </Link>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {title('Cart')}
+      <p className="mt-2 text-body-lg text-text-secondary">{plural(cart.count)} in your cart</p>
+      {message}
+      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1fr_340px]">
+        <ul aria-label="Courses in your cart" className="divide-y divide-border border-y border-border">
+          {cart.items.map((i) => (
+            <li key={i.slug} className="flex gap-4 py-4">
+              <div className="aspect-video w-28 shrink-0 self-start overflow-hidden rounded-md border border-border sm:w-40">
+                <CourseImage thumbnailUrl={i.thumbnailUrl} subcategory={i.subcategory ?? undefined} />
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:justify-between sm:gap-4">
+                <div className="min-w-0">
+                  <h2 className="text-body font-semibold">
+                    {i.state === 'unavailable' ? (
+                      i.title
+                    ) : (
+                      <Link href={`/courses/${i.slug}`} className="hover:underline">
+                        {i.title}
+                      </Link>
+                    )}
+                  </h2>
+                  <p className="text-body-sm text-text-secondary">By {i.instructor}</p>
+                  {i.state === 'unavailable' && <p className="mt-1 text-body-sm text-danger-600">No longer available. It is not part of your total.</p>}
+                  {i.state === 'free' && <p className="mt-1 text-body-sm text-success-600">This course is free now: open it to enrol, without paying.</p>}
+                  {i.previousPriceMinor !== null && (
+                    <p className="mt-1 text-body-sm text-text-secondary">
+                      The price has {i.priceMinor < i.previousPriceMinor ? 'gone down' : 'gone up'} from {money(i.previousPriceMinor, i.currency)} since you added it.
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => remove(i.slug, i.title)}
+                    disabled={removing !== null || checkout.busy}
+                    aria-label={`Remove ${i.title}`}
+                    className="mt-1 min-h-6 text-body-sm font-semibold text-primary underline underline-offset-3 hover:text-primary-hover disabled:opacity-60"
+                  >
+                    {removing === i.slug ? 'Removing…' : 'Remove'}
+                  </button>
+                </div>
+                <p className="shrink-0 font-semibold">{i.state === 'buy' ? money(i.priceMinor, i.currency) : i.state === 'free' ? 'Free' : '—'}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <section aria-labelledby="summary" className="rounded-lg border border-border p-5 shadow-lg lg:sticky lg:top-24">
+          <h2 id="summary" className="text-label text-text-secondary">
+            Total{buy.length !== cart.count ? ` for ${plural(buy.length)}` : ''}
+          </h2>
+          <p className="mt-1 text-h2 font-bold">{money(cart.totalMinor, cart.currency)}</p>
+          <p className="text-caption text-text-secondary">Including GST</p>
+          <button
+            type="button"
+            onClick={() => {
+              setStatus('');
+              void checkout.pay(() => apiPost<CheckoutReply>('/cart/checkout', { slugs: buy.map((i) => i.slug), totalMinor: cart.totalMinor }));
+            }}
+            disabled={!gateway || !buy.length || checkout.busy || removing !== null}
+            aria-busy={checkout.busy}
+            aria-describedby="pay-note"
+            className="mt-4 w-full rounded-md bg-primary px-4 py-3 text-button text-on-primary transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {checkout.busy ? 'Opening checkout…' : `Buy ${plural(buy.length)}`}
+          </button>
+          {checkout.error && (
+            <p role="alert" className="mt-2 text-body-sm text-danger-600">
+              {checkout.error}
+            </p>
+          )}
+          <p id="pay-note" className="mt-3 text-caption text-text-secondary">
+            {!gateway
+              ? 'Payments are not available right now. Please try again later.'
+              : gateway === 'SANDBOX'
+                ? 'Test mode: no real payment is taken.'
+                : 'One secure payment through Razorpay: UPI (Google Pay, PhonePe, Paytm, BHIM), credit or debit card, or net banking.'}
+          </p>
+        </section>
+      </div>
+      {checkout.dialog}
+    </>
+  );
+}

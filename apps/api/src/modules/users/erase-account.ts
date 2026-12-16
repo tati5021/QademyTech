@@ -7,7 +7,7 @@ import { join } from 'node:path';
 
 /**
  * Remove an account's personal data (FR-ACC-008, and FR-ADM-001 when an admin deletes it): sessions, linked sign-ins,
- * password history and reset links, learning (enrolments, page progress, quiz attempts, certificates, notes), wishlist,
+ * password history and reset links, learning (enrolments, page progress, quiz attempts, certificates, notes), wishlist, cart,
  * notifications, reviews and answers, reports, the instructor profile, and identity and tax details (FR-ADM-009, with any PAN card waiting for review); course drafts that were never published
  * when `drafts` is set. The record stays as an anonymous "Deleted user" (deletedAt), because orders must be kept for
  * tax and the audit log keeps who did what. Invoices keep their amounts and numbers but lose the buyer's name and email.
@@ -32,6 +32,7 @@ export async function eraseAccount(
     prisma.emailVerification.deleteMany({ where: { email: user.email.toLowerCase() } }),
     prisma.note.deleteMany({ where: { userId: id } }),
     prisma.wishlistItem.deleteMany({ where: { userId: id } }),
+    prisma.cartItem.deleteMany({ where: { userId: id } }),
     prisma.notification.deleteMany({ where: { userId: id } }),
     prisma.quizAttempt.deleteMany({ where: { userId: id } }),
     prisma.lectureProgress.deleteMany({ where: { userId: id } }),

@@ -1,14 +1,27 @@
-import { IsIn, IsString, Matches, ValidateIf } from 'class-validator';
-import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS } from '@qademy/shared';
+import { ArrayMaxSize, ArrayUnique, IsArray, IsIn, IsInt, IsString, Matches, Min, ValidateIf } from 'class-validator';
+import { CARD_TYPES, CART_LIMIT, NETBANKING_BANKS, UPI_APPS } from '@qademy/shared';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ID = /^[A-Za-z0-9_]{1,64}$/;
 
-/** POST /api/payments/checkout */
+/** POST /api/payments/checkout and POST /api/cart */
 export class CheckoutDto {
   @IsString()
   @Matches(SLUG, { message: 'slug is not a course address' })
   slug!: string;
+}
+
+/** POST /api/cart/checkout: the courses and total the learner saw. */
+export class CartCheckoutDto {
+  @IsArray()
+  @ArrayMaxSize(CART_LIMIT * 2)
+  @ArrayUnique()
+  @Matches(SLUG, { each: true, message: 'slugs has something that is not a course address' })
+  slugs!: string[];
+
+  @IsInt()
+  @Min(0)
+  totalMinor!: number;
 }
 
 /** POST /api/payments/verify: Razorpay Checkout's reply, passed on by the browser. */

@@ -189,6 +189,7 @@ model User {
   answers             Answer[]
   notes               Note[]
   wishlist            WishlistItem[]
+  cart                CartItem[]
   notifications       Notification[]
   quizAttempts        QuizAttempt[]
   reports             Report[]
@@ -412,6 +413,7 @@ model Course {
   orderItems    OrderItem[]
   coupons       Coupon[]
   wishlistedBy  WishlistItem[]
+  inCarts       CartItem[]
   announcements Announcement[]
   drafts        CourseDraft[]
 
@@ -612,6 +614,18 @@ model WishlistItem {
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([userId, courseId])
+}
+
+/// A paid course in a learner's cart (FR-PAY-001). It is sold at its current price; priceMinor is the price when added.
+model CartItem {
+  userId     String
+  courseId   String
+  priceMinor Int
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@id([userId, courseId])
 }

@@ -117,7 +117,7 @@ export class LearningService {
     };
   }
 
-  /** Enrol in a free course (paid courses need payment, which is not built yet). Enrolling again changes nothing. */
+  /** Enrol in a free course (paid courses are bought: CommerceService). Enrolling again changes nothing. */
   async enroll(user: SessionUser, slug: string): Promise<CourseLearningState> {
     const course = await this.openCourse(slug, user); // an unpublished course only for those already enrolled
     if (course.status !== 'PUBLISHED') return this.restore(user, slug, course.id);
@@ -132,6 +132,7 @@ export class LearningService {
       await prisma.$transaction([
         prisma.enrollment.create({ data: { userId: user.id, courseId: course.id } }),
         prisma.course.update({ where: { id: course.id }, data: { enrollmentCount: { increment: 1 } } }),
+        prisma.cartItem.deleteMany({ where: { userId: user.id, courseId: course.id } }), // it was paid when they added it
       ]);
     } else if (existing.archivedAt) {
       await prisma.enrollment.update({ where: { id: existing.id }, data: { archivedAt: null } });

@@ -31,7 +31,7 @@ const iso = (d: Date | null | undefined) => d?.toISOString() ?? null;
  *
  * Delete: after the person confirms (password, or their email if they have no password), their personal data is
  * removed: sessions, linked sign-ins, password history and reset links, learning (enrolments, page progress, quiz
- * attempts, certificates, notes), wishlist, notifications, reviews and answers, reports, and their instructor profile.
+ * attempts, certificates, notes), wishlist, cart, notifications, reviews and answers, reports, and their instructor profile.
  * The account record stays as an anonymous "Deleted user" (with deletedAt), because orders must be kept for tax
  * records and the audit log keeps who did what; it can no longer sign in, and the email is free to sign up again.
  * Questions they asked stay, anonymised, because other people's answers belong to them.
@@ -141,7 +141,7 @@ export class UsersService {
   /** Everything Qademy keeps about the person (FR-ACC-008). */
   async export(me: SessionUser) {
     const id = me.id;
-    const [user, sessions, enrollments, progress, attempts, orders, notes, wishlist, notifications, reviews, questions, answers, drafts, taught, profile, verification, backupCodes] =
+    const [user, sessions, enrollments, progress, attempts, orders, notes, wishlist, cart, notifications, reviews, questions, answers, drafts, taught, profile, verification, backupCodes] =
       await Promise.all([
         this.load(id),
         prisma.session.findMany({ where: { userId: id }, orderBy: { createdAt: 'desc' }, select: { createdAt: true, expiresAt: true, userAgent: true, ipAddress: true } }),
@@ -178,6 +178,7 @@ export class UsersService {
         }),
         prisma.note.findMany({ where: { userId: id }, select: { body: true, timestampSeconds: true, createdAt: true, lecture: { select: { title: true } } } }),
         prisma.wishlistItem.findMany({ where: { userId: id }, select: { createdAt: true, course: { select: { slug: true, title: true } } } }),
+        prisma.cartItem.findMany({ where: { userId: id }, orderBy: { createdAt: 'asc' }, select: { createdAt: true, course: { select: { slug: true, title: true } } } }),
         prisma.notification.findMany({ where: { userId: id }, orderBy: { createdAt: 'asc' }, select: { type: true, title: true, body: true, link: true, readAt: true, createdAt: true } }),
         prisma.review.findMany({ where: { userId: id }, select: { rating: true, body: true, createdAt: true, course: { select: { slug: true } } } }),
         prisma.question.findMany({ where: { userId: id }, select: { title: true, body: true, createdAt: true } }),
@@ -246,6 +247,7 @@ export class UsersService {
         courses: o.items.map((i) => ({ course: i.course.slug, title: i.course.title, price: i.priceMinor / 100 })),
       })),
       wishlist: wishlist.map((w) => ({ course: w.course.slug, title: w.course.title, addedAt: iso(w.createdAt) })),
+      cart: cart.map((c) => ({ course: c.course.slug, title: c.course.title, addedAt: iso(c.createdAt) })),
       notifications: notifications.map((n) => ({ type: n.type, title: n.title, body: n.body, link: n.link, readAt: iso(n.readAt), createdAt: iso(n.createdAt) })),
       community: {
         reviews: reviews.map((r) => ({ course: r.course.slug, rating: r.rating, review: r.body, createdAt: iso(r.createdAt) })),

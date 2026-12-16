@@ -9,7 +9,7 @@ import { levelBars } from '@/components/catalog/language-thumb';
 import { PromoVideo } from '@/components/catalog/promo-video';
 import { CheckIcon } from '@/components/icons';
 import { CourseActions } from '@/components/learning/course-actions';
-import { getCourseReviews, getCourseState, getPaymentsConfig } from '@/lib/learning';
+import { getCart, getCourseReviews, getCourseState, getPaymentsConfig } from '@/lib/learning';
 import { CatalogUnavailable, formatCoursePrice, formatDuration, formatHours, formatMonth, getCourse, languageName, plural } from '@/lib/catalog';
 
 type Params = Promise<{ slug: string }>;
@@ -41,7 +41,7 @@ export default async function CoursePage({ params }: { params: Params }) {
     );
   }
 
-  const [state, payments, reviews] = await Promise.all([getCourseState(course.slug), getPaymentsConfig(), getCourseReviews(course.slug)]);
+  const [state, payments, reviews, cart] = await Promise.all([getCourseState(course.slug), getPaymentsConfig(), getCourseReviews(course.slug), getCart()]);
   const previews = new Set(state?.enrolled ? [] : (state?.previewPageIds ?? []));
   const { stats } = course;
   const updated = formatMonth(course.updatedAt);
@@ -107,7 +107,7 @@ export default async function CoursePage({ params }: { params: Params }) {
           <div className="p-5">
             <p className="text-h2 font-bold">{formatCoursePrice(course.priceMinor, course.currency)}</p>
             <div className="mt-4">
-              <CourseActions slug={course.slug} state={state} priceLabel={formatCoursePrice(course.priceMinor, course.currency)} gateway={payments?.gateway ?? null} />
+              <CourseActions slug={course.slug} state={state} priceLabel={formatCoursePrice(course.priceMinor, course.currency)} gateway={payments?.gateway ?? null} inCart={!!cart?.items.some((i) => i.slug === course.slug)} />
             </div>
             {stats && (
               <>

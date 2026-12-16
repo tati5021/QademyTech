@@ -83,7 +83,7 @@ export default async function AccountPage() {
         <h2 className="font-display text-h3">Download your data</h2>
         <p className="max-w-2xl text-body text-text-secondary">
           A file (JSON) with everything Qademy keeps about you: your details, the devices you are signed in on, your courses, progress, quiz scores and
-          certificates, your purchases, notes, wishlist and notifications, and, if you teach, your courses and drafts.
+          certificates, your purchases, notes, wishlist, cart and notifications, and, if you teach, your courses and drafts.
         </p>
         <a
           href="/account/download-data"

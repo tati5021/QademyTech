@@ -1,6 +1,7 @@
 /** Server-side reads of the learning API for the signed-in learner (the session cookie is passed along). */
+import { cache } from 'react';
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type CourseLearningState, type CourseReviews, type MyCourse, type OrderSummary, type PaymentsConfig } from '@qademy/shared';
+import { SESSION_COOKIE, type Cart, type CourseLearningState, type CourseReviews, type MyCourse, type OrderSummary, type PaymentsConfig } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -26,6 +27,9 @@ export const getMyCourses = () => get<MyCourse[]>('/learning/my-courses');
 
 /** Which checkout the site uses (Razorpay, the local sandbox, or none); null when the API is down. */
 export const getPaymentsConfig = () => get<PaymentsConfig>('/payments/config');
+
+/** The signed-in learner's cart (the header and the page share one read), or null when signed out or the API is down. */
+export const getCart = cache(async () => ((await cookies()).get(SESSION_COOKIE) ? get<Cart>('/cart') : null));
 
 /** The signed-in learner's orders, newest first, or null when signed out or the API is down. */
 export const getOrders = () => get<OrderSummary[]>('/payments/orders');

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { CategoryNode, SessionUser } from '@qademy/shared';
+import type { Cart, CategoryNode, SessionUser } from '@qademy/shared';
 import { businessMenu, exploreCategories as staticCategories, exploreGoals, teachCard, withLiveCategories, type MenuNode } from '@/content/navigation';
 import { apiPost } from '@/lib/api';
 import { headerIconItem, headerItem } from './header-styles';
@@ -249,21 +249,52 @@ export function TeachMenu() {
   );
 }
 
-export function CartMenu() {
+const inr = (minor: number, currency: string) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency, minimumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100);
+
+/** The cart (FR-PAY-001): how many courses are in it, and on hover the latest ones with the total. */
+export function CartMenu({ cart }: { cart: Cart | null }) {
+  const count = cart?.count ?? 0;
   const { open, close, rootProps } = useHoverMenu();
   const id = useId();
   return (
     <div className="relative" {...rootProps}>
-      <Link href="/cart" data-menu-trigger data-open={open} aria-expanded={open} aria-controls={id} className={headerIconItem} aria-label="Cart">
+      <Link href="/cart" data-menu-trigger data-open={open} aria-expanded={open} aria-controls={id} className={`${headerIconItem} relative`} aria-label={count ? `Cart, ${count} ${count === 1 ? 'course' : 'courses'}` : 'Cart'}>
         <CartIcon />
+        {count > 0 && (
+          <span aria-hidden="true" className="absolute top-0 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-caption font-bold text-on-primary">
+            {count}
+          </span>
+        )}
       </Link>
       <Panel open={open} id={id} align="right">
-        <div className="w-72 p-5 text-center">
-          <p className="text-body text-text-secondary">Your cart is empty.</p>
-          <Link href="/courses" onClick={close} className="mt-2 inline-block text-label text-primary hover:text-primary-hover hover:underline">
-            Keep shopping
-          </Link>
-        </div>
+        {cart && count > 0 ? (
+          <div className="w-80 p-5">
+            <ul className="flex flex-col gap-3">
+              {[...cart.items].reverse().slice(0, 3).map((i) => (
+                <li key={i.slug} className="flex justify-between gap-3 text-body-sm">
+                  <span className="min-w-0 font-semibold">{i.title}</span>
+                  <span className="shrink-0">{i.state === 'buy' ? inr(i.priceMinor, i.currency) : i.state === 'free' ? 'Free' : 'Unavailable'}</span>
+                </li>
+              ))}
+            </ul>
+            {count > 3 && <p className="mt-3 text-body-sm text-text-secondary">and {count - 3} more</p>}
+            <p className="mt-4 flex justify-between border-t border-border pt-3 text-label">
+              <span>Total</span>
+              <span>{inr(cart.totalMinor, cart.currency)}</span>
+            </p>
+            <Link href="/cart" onClick={close} className="mt-4 flex h-11 items-center justify-center rounded-md bg-primary text-button text-on-primary transition-colors hover:bg-primary-hover">
+              Go to cart
+            </Link>
+          </div>
+        ) : (
+          <div className="w-72 p-5 text-center">
+            <p className="text-body text-text-secondary">Your cart is empty.</p>
+            <Link href="/courses" onClick={close} className="mt-2 inline-block text-label text-primary hover:text-primary-hover hover:underline">
+              Keep shopping
+            </Link>
+          </div>
+        )}
       </Panel>
     </div>
   );

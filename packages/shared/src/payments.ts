@@ -8,13 +8,42 @@ export interface PaymentsConfig {
   gateway: CheckoutGateway | null;
 }
 
-/** POST /api/payments/checkout { slug }: an order waiting for payment, and what the browser needs to collect it. */
+/** How many courses a cart holds. */
+export const CART_LIMIT = 20;
+
+/** A course in the cart. Only `buy` ones are paid for: a course can become free or be unpublished while it waits there. */
+export interface CartItem {
+  slug: string;
+  title: string;
+  instructor: string;
+  level: string;
+  subcategory: string | null;
+  thumbnailUrl: string | null;
+  state: 'buy' | 'free' | 'unavailable';
+  /** The price now. */
+  priceMinor: number;
+  currency: string;
+  /** The price when it was added, if it has changed since. */
+  previousPriceMinor: number | null;
+}
+
+/** GET /api/cart, and the reply to every change of it. */
+export interface Cart {
+  items: CartItem[];
+  count: number;
+  /** For the courses that can be bought. */
+  totalMinor: number;
+  currency: string;
+}
+
+/** POST /api/payments/checkout { slug } or /api/cart/checkout: an order waiting for payment, and what the browser needs to collect it. */
 export interface CheckoutReply {
   orderId: string;
   gateway: CheckoutGateway;
   amountMinor: number;
   currency: string;
-  course: { slug: string; title: string };
+  /** What is being bought: one course, or the courses of a cart. */
+  courses: { slug: string; title: string; priceMinor: number }[];
   /** For Razorpay Checkout (checkout.razorpay.com): the public key id and the Razorpay order to pay. */
   razorpay?: { keyId: string; orderId: string };
   prefill: { name: string; email: string };
@@ -22,11 +51,11 @@ export interface CheckoutReply {
 
 export type OrderState = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED' | 'PARTIALLY_REFUNDED';
 
-/** The result of confirming a payment: when PAID, the learner is enrolled in the course. */
+/** The result of confirming a payment: when PAID, the learner is enrolled in the courses. */
 export interface PaymentResult {
   orderId: string;
   status: OrderState;
-  courseSlug: string;
+  courses: { slug: string; title: string }[];
   invoiceNumber: string | null;
 }
 

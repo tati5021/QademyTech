@@ -57,7 +57,8 @@ function drawMark(page: PDFPage, x: number, y: number, size: number) {
   page.drawLine({ start: { x: x + 33 * k, y: y + size - 33 * k }, end: { x: x + 47.5 * k, y: y + size - 47.5 * k }, thickness: 7.5 * k, color: AMBER, lineCap: LineCapStyle.Round });
 }
 
-/** A tax invoice or receipt for one paid order, A4 portrait, with how it was paid when `payment` is given. */
+/** A tax invoice or receipt for one paid order, A4 portrait, with how it was paid when `payment` is given. Many courses go on over
+ * more pages. */
 export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment): Promise<Uint8Array> {
   const tax = inv.kind === 'tax-invoice';
   const title = tax ? 'Tax invoice' : 'Receipt';
@@ -68,7 +69,7 @@ export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment)
   // Dated when issued, not when drawn, so the same invoice always gives the same file.
   doc.setCreationDate(new Date(inv.issuedAt));
   doc.setModificationDate(new Date(inv.issuedAt));
-  const page: PDFPage = doc.addPage([595.28, 841.89]);
+  let page: PDFPage = doc.addPage([595.28, 841.89]);
   const W = page.getWidth();
   const H = page.getHeight();
   const regular = await doc.embedFont(StandardFonts.Helvetica);
@@ -164,13 +165,27 @@ export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment)
       ]
     : [{ head: 'Amount', at: right - 10, get: (l: Line) => amount(l.amountMinor) }];
   const descWidth = (tax ? 252 : right - 140) - (left + 28);
-  roundedRect(page, left, y - 8, right - left, 26, 6, { color: TEAL });
-  text('#', left + 10, y, { font: bold, size: 9, color: WHITE });
-  text('Description', left + 28, y, { font: bold, size: 9, color: WHITE });
-  for (const c of cols) textRight(c.head, c.at, y, { font: bold, size: 9, color: WHITE });
-  y -= 28;
+  const lineHead = () => {
+    roundedRect(page, left, y - 8, right - left, 26, 6, { color: TEAL });
+    text('#', left + 10, y, { font: bold, size: 9, color: WHITE });
+    text('Description', left + 28, y, { font: bold, size: 9, color: WHITE });
+    for (const c of cols) textRight(c.head, c.at, y, { font: bold, size: 9, color: WHITE });
+    y -= 28;
+  };
+  /** Start another page when the next `height` points would run into the footer. */
+  const ensure = (height: number): boolean => {
+    if (y - height >= 80) return false;
+    page = doc.addPage([W, H]);
+    page.drawRectangle({ x: 0, y: H - 6, width: W, height: 6, color: TEAL });
+    page.drawRectangle({ x: 0, y: H - 6, width: 120, height: 6, color: AMBER });
+    text(`${title} ${inv.number}, continued`, left, H - 40, { font: bold, size: 10, color: TEAL_DARK });
+    y = H - 76;
+    return true;
+  };
+  lineHead();
   inv.lines.forEach((l, i) => {
     const desc = wrap(`Online course: ${l.description}`, regular, 9.5, descWidth);
+    if (ensure((Math.max(1, desc.length) - 1) * 12 + 9)) lineHead();
     text(String(i + 1), left + 10, y, { size: 9.5, color: MUTED });
     desc.forEach((d, j) => text(d, left + 28, y - j * 12, { size: 9.5 }));
     for (const c of cols) textRight(c.get(l), c.at, y, { size: 9.5 });
@@ -179,8 +194,9 @@ export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment)
     y = bottom - 17;
   });
 
-  // Totals, on the right; the total paid in a tinted box.
+  // Totals, on the right; the total paid in a tinted box, with the amount in words.
   y -= 8;
+  ensure((tax ? 56 : 0) + 58);
   const totalsLeft = 330;
   const sub = (label: string, value: string) => {
     text(label, totalsLeft + 12, y, { size: 9.5, color: MUTED });
@@ -219,8 +235,9 @@ export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment)
       ['Gateway order ID', payment.gatewayOrderId ?? '-'],
       ['Processed by', payment.processedBy],
     ];
-    y -= 14;
     const half = Math.ceil(rows.length / 2);
+    ensure(14 + 14 + half * 27);
+    y -= 14;
     const colX = [left + 18, left + (right - left) / 2 + 8];
     const boxHeight = 30 + half * 27;
     const boxBottom = y - boxHeight + 16;
@@ -255,37 +272,43 @@ export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment)
         'This is a computer-generated invoice and needs no signature.',
       ]
     : ['Prices include all taxes. This receipt confirms your payment; it is not a tax invoice.', 'This is a computer-generated receipt and needs no signature.'];
+  ensure((notes.length - 1) * 12);
   for (const n of notes) {
     text(n, left, y, { size: 8.5, color: MUTED });
     y -= 12;
   }
 
-  // Footer: a thank-you, the site, and the accent bar again.
-  page.drawLine({ start: { x: left, y: 74 }, end: { x: right, y: 74 }, thickness: 0.75, color: LINE });
-  textCentre('Thank you for learning with Qademy!', 54, { font: bold, size: 11, color: TEAL });
-  textCentre(SITE, 38, { size: 9, color: MUTED });
-  page.drawRectangle({ x: 0, y: 0, width: W, height: 6, color: TEAL });
-  page.drawRectangle({ x: W - 120, y: 0, width: 120, height: 6, color: AMBER });
+  // On every page: the footer (a thank-you, the site, and the accent bar again) and the watermark.
+  const pages = doc.getPages();
+  for (const [n, p] of pages.entries()) {
+    page = p;
+    if (pages.length > 1) textRight(`Page ${n + 1} of ${pages.length}`, right, 54, { size: 9, color: MUTED });
+    page.drawLine({ start: { x: left, y: 74 }, end: { x: right, y: 74 }, thickness: 0.75, color: LINE });
+    textCentre('Thank you for learning with Qademy!', 54, { font: bold, size: 11, color: TEAL });
+    textCentre(SITE, 38, { size: 9, color: MUTED });
+    page.drawRectangle({ x: 0, y: 0, width: W, height: 6, color: TEAL });
+    page.drawRectangle({ x: W - 120, y: 0, width: 120, height: 6, color: AMBER });
 
-  // Watermark, drawn last so the boxes do not hide it, and faint enough to read through: the site's address repeated
-  // across the whole page in staggered diagonal rows.
-  {
-    const size = 20;
-    const rad = (35 * Math.PI) / 180;
-    const [cos, sin] = [Math.cos(rad), Math.sin(rad)];
-    const step = bold.widthOfTextAtSize(SITE, size) + 56; // along a row
-    const rowGap = 74; // between rows
-    const reach = Math.hypot(W, H);
-    for (let j = -Math.ceil(reach / rowGap); j <= Math.ceil(reach / rowGap); j++) {
-      const shift = (j % 2) * (step / 2); // every other row starts half a step along, like bricks
-      for (let i = -Math.ceil(reach / step); i <= Math.ceil(reach / step); i++) {
-        // Rows run along the 35-degree slant; step across them at a right angle. Start from the page centre.
-        const along = i * step + shift;
-        const across = j * rowGap;
-        const x = W / 2 + along * cos - across * sin;
-        const y = H / 2 + along * sin + across * cos;
-        if (x < -step || x > W + 20 || y < -step || y > H + 20) continue;
-        page.drawText(SITE, { x, y, size, font: bold, color: TEAL, opacity: 0.075, rotate: degrees(35) });
+    // Watermark, drawn last so the boxes do not hide it, and faint enough to read through: the site's address repeated
+    // across the whole page in staggered diagonal rows.
+    {
+      const size = 20;
+      const rad = (35 * Math.PI) / 180;
+      const [cos, sin] = [Math.cos(rad), Math.sin(rad)];
+      const step = bold.widthOfTextAtSize(SITE, size) + 56; // along a row
+      const rowGap = 74; // between rows
+      const reach = Math.hypot(W, H);
+      for (let j = -Math.ceil(reach / rowGap); j <= Math.ceil(reach / rowGap); j++) {
+        const shift = (j % 2) * (step / 2); // every other row starts half a step along, like bricks
+        for (let i = -Math.ceil(reach / step); i <= Math.ceil(reach / step); i++) {
+          // Rows run along the 35-degree slant; step across them at a right angle. Start from the page centre.
+          const along = i * step + shift;
+          const across = j * rowGap;
+          const x = W / 2 + along * cos - across * sin;
+          const y = H / 2 + along * sin + across * cos;
+          if (x < -step || x > W + 20 || y < -step || y > H + 20) continue;
+          page.drawText(SITE, { x, y, size, font: bold, color: TEAL, opacity: 0.075, rotate: degrees(35) });
+        }
       }
     }
   }

@@ -4,6 +4,7 @@ import logo from '@qademy/brand/logos/qademy-logo.svg';
 import logoReversed from '@qademy/brand/logos/qademy-logo-reversed.svg';
 import { getSessionUser } from '@/lib/session';
 import { getCategories } from '@/lib/catalog';
+import { getCart } from '@/lib/learning';
 import { AccountMenu, BusinessMenu, CartMenu, ExploreMenu, TeachMenu } from './header-menus';
 import { headerIconItem as iconButton, headerItem } from './header-styles';
 import { GlobeIcon, SearchIcon } from './icons';
@@ -13,7 +14,7 @@ const button = 'h-10 items-center rounded-md px-4 text-button transition-colors'
 
 export async function SiteHeader() {
   // The live categories go into the Explore menu; without the API the menu keeps its built-in entries.
-  const [user, categories] = await Promise.all([getSessionUser(), getCategories().catch(() => [])]);
+  const [user, categories, cart] = await Promise.all([getSessionUser(), getCategories().catch(() => []), getCart()]);
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg">
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-page items-center gap-3 px-4 md:h-18 md:gap-3 md:px-6">
@@ -48,7 +49,7 @@ export async function SiteHeader() {
           <Link href="/courses" className={`${iconButton} md:hidden`} aria-label="Search courses">
             <SearchIcon />
           </Link>
-          <CartMenu />
+          <CartMenu cart={cart} />
           {user ? (
             <AccountMenu user={user} />
           ) : (
