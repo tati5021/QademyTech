@@ -170,8 +170,8 @@
       "text": "The player resumes each lecture from the last watched position.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "The player reopens the last page the learner viewed, on any device (Enrollment.lastLectureId), and a hosted video carries on where the learner stopped it. The place in a video is kept in the browser only, so it does not follow the learner to another device."
+      "build": "implemented",
+      "buildNote": "The player reopens the last page the learner viewed, and the video on each page carries on where the learner stopped it, on any device. For enrolled learners the place is kept on the server (LectureProgress.positionSeconds): sent every 10 seconds of playing, on pause and on leaving, and kept in the browser until it can be sent when the connection is lost. This covers uploaded and hosted videos and YouTube and Vimeo links. A video watched to the end starts again. Guests' places are kept in their browser only. Tested by API-VID-02, UI-28, UI-61 and UI-62."
     },
     {
       "id": "FR-LRN-003",

@@ -147,12 +147,19 @@ A reading page can show a video above its text (FR-LRN-001). The instructor give
 Hosted videos play in Qademy's own player: `apps/api/src/modules/learning/player-video.ts`, served into every course
 player (and the builder's preview) as `qademy-video.js`, next to `qademy-hls.js` (hls.js, Apache-2.0). It gives play and
 pause, seeking, speed 0.5x to 2x, quality (Auto or a fixed height, for HLS), captions, volume and full screen, all from
-the keyboard too (Space or K, arrows, J and L, 0 to 9, M, F, C, < and >). The speed, the captions language and the
-place in each video are remembered in the browser. The page markup comes from `videoFileHtml` in `@qademy/shared`
+the keyboard too (Space or K, arrows, J and L, 0 to 9, M, F, C, < and >). The speed and the captions language
+are remembered in the browser. The page markup comes from `videoFileHtml` in `@qademy/shared`
 (`video.ts` has the address and captions rules).
 
 Streams and captions on another site must send CORS headers (`Access-Control-Allow-Origin`); a plain `.mp4` or `.webm`
 without captions does not need them. Addresses of hosted videos are not signed (finding F-20).
+
+**The place in each video (FR-LRN-002).** For an enrolled learner it is kept on the server (`LectureProgress.positionSeconds`),
+so a video carries on where they stopped on any device. The player sends it to `POST /api/learning/player/<slug>/position`
+(`{ pageId, seconds }`) every 10 seconds of playing, on pause and on leaving; a place that can't be sent waits in the
+browser and goes when the connection is back or at the next visit, unless another device has opened the page since. A video
+watched to the end starts again. YouTube and Vimeo videos are followed through the messages their embedded players post.
+Guests, and instructors previewing a draft, have their places kept in the browser only.
 
 Instructors can also upload a video (FR-INS-003): the builder sends it in 8 MB pieces to `/api/studio/videos/:id/content`
 (`apps/api/src/modules/media/videos.service.ts`), and the worker converts it with ffmpeg (`FFMPEG_PATH`, or `ffmpeg` on
