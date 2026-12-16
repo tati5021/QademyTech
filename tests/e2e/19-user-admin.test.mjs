@@ -127,7 +127,7 @@ tc('API-USR-02', async () => {
   assert.equal(done.body.status, 'suspended');
   assert.equal(done.body.suspendReason, REASON, 'kept without the spaces around it');
   assert.equal(done.body.activeSessions, 0);
-  assert.deepEqual(done.body.can, { suspend: false, reactivate: true, delete: true, edit: true, editRoles: false, why: null, deleteBlocked: null });
+  assert.deepEqual(done.body.can, { suspend: false, reactivate: true, delete: true, edit: true, editRoles: false, turnOffTwoStep: false, why: null, deleteBlocked: null });
   assert.equal(done.body.history[0].label, 'Suspended');
   assert.equal(done.body.history[0].by, TEST_SUPPORT.name);
   assert.equal(done.body.history[0].reason, REASON);
@@ -284,7 +284,7 @@ tc('API-USR-04', async () => {
   assert.equal(gone.body.enrollments, 0);
   assert.equal(gone.body.certificates, 0);
   assert.equal(gone.body.drafts, 0);
-  assert.deepEqual(gone.body.can, { suspend: false, reactivate: false, delete: false, edit: false, editRoles: false, why: null, deleteBlocked: null });
+  assert.deepEqual(gone.body.can, { suspend: false, reactivate: false, delete: false, edit: false, editRoles: false, turnOffTwoStep: false, why: null, deleteBlocked: null });
   assert.equal(gone.body.history[0].label, 'Deleted by an admin');
   assert.equal(gone.body.history[0].reason, REASON);
   assert.equal(await prisma.lectureProgress.count({ where: { userId: id } }), 0);
@@ -468,6 +468,12 @@ tc('API-USR-05', async () => {
   const me = (await api('GET', '/auth/me', { session })).body.user;
   assert.equal(me.canManageUsers, true, 'their open session gets the new role');
   assert.equal(me.canViewAudit, false);
+  // FR-ACC-006: new staff must turn on two-step sign-in before the admin screens open to them.
+  assert.equal(me.mustTurnOnTwoStep, true);
+  const refused = await api('GET', '/admin/users', { session });
+  assert.equal(refused.status, 403);
+  assert.equal(refused.body.code, 'TWO_STEP_REQUIRED');
+  await prisma.user.update({ where: { id }, data: { twoStepEnabledAt: new Date() } });
   assert.equal((await api('GET', '/admin/users', { session })).status, 200);
   assert.equal((await edit('support', { name: 'Not Allowed' })).body.code, 'USER_STAFF', 'support cannot change a staff account');
   const selfEdit = await api('PATCH', `/admin/users/${id}`, { session, body: { name: 'Myself' } });

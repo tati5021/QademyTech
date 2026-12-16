@@ -344,4 +344,6 @@ tc('UI-42', () =>
     await j.go('/purchases');
     await j.step('320 px wide: the purchases table scrolls in its own box; the page does not scroll sideways');
   }),
+  // 18 pages in two themes and at 320 px take 80 to 100 seconds alone, more in a full run: more than the runner's 2 minutes.
+  { timeout: 300_000 },
 );

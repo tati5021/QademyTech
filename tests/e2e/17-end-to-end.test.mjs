@@ -21,7 +21,7 @@ import { TEST_INSTRUCTOR, TEST_MODERATOR } from '@qademy/db/dist/test-fixtures.j
 import { pdfText } from '../scripts/pdf-text.mjs';
 import { tc } from '../scripts/tc.mjs';
 import { closeBrowser, journey, playerFrame, saveEvidence, settle } from './browser.mjs';
-import { api, assertStackUp, cleanUp, codeFrom, createAccount, inbox, newPassword, prisma, removeLearning, uniqueEmail, waitForMail } from './helpers.mjs';
+import { api, assertStackUp, cleanUp, codeFrom, createAccount, forgetSignInCodes, inbox, newPassword, prisma, removeLearning, uniqueEmail, waitForMail } from './helpers.mjs';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
 const PREVIEWS_DIR = process.env.COURSE_PREVIEWS_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'previews'));
@@ -98,12 +98,20 @@ const mainText = (page) => page.locator('main').innerText();
 async function logIn(j, email, password) {
   const { page } = j;
   await j.context.clearCookies();
+  await forgetSignInCodes(email);
   await j.go('/login');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: /^Log in/ }).click();
-  await page.waitForURL((url) => !url.pathname.startsWith('/login'));
+  // Staff have two-step sign-in on (FR-ACC-006): enter the emailed code.
+  await page.waitForURL((url) => url.pathname === '/login/two-step' || !url.pathname.startsWith('/login'));
+  if (new URL(page.url()).pathname === '/login/two-step') {
+    const [mail] = await waitForMail(email, { subject: 'sign-in code' });
+    await page.getByLabel('Sign-in code').fill(codeFrom(mail));
+    await page.getByRole('button', { name: 'Log in', exact: true }).click();
+    await page.waitForURL((url) => !url.pathname.startsWith('/login'));
+  }
   await settle(page);
 }
 

@@ -52,12 +52,14 @@ function parseSessionCookie(setCookies) {
  * Call the API. Returns status, parsed body, the session cookie if one was set, and the time taken.
  * @param {string} method
  * @param {string} path  e.g. /auth/login
- * @param {{ body?: unknown, session?: string }} [options] session: a session token to send as the cookie
+ * @param {{ body?: unknown, session?: string, cookies?: Record<string, string> }} [options] session: a session token to
+ *   send as the cookie; cookies: other cookies to send (such as the two-step sign-in cookie)
  */
-export async function api(method, path, { body, session } = {}) {
+export async function api(method, path, { body, session, cookies = {} } = {}) {
   const headers = {};
   if (body !== undefined) headers['content-type'] = 'application/json';
-  if (session) headers.cookie = `${SESSION_COOKIE}=${encodeURIComponent(session)}`;
+  const jar = { ...(session ? { [SESSION_COOKIE]: session } : {}), ...cookies };
+  if (Object.keys(jar).length) headers.cookie = Object.entries(jar).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('; ');
   const t0 = performance.now();
   const res = await fetch(API + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   const text = await res.text();
@@ -158,8 +160,49 @@ export async function createAccount(tag = 'acct') {
   return { email, password: details.password, session: res.session.value, user: res.body.user };
 }
 
+/**
+ * Log in through the API. With two-step sign-in on (FR-ACC-006; the seeded staff accounts have it), the code is read
+ * from Mailpit and sent, so callers get a session either way; `loginStep` stops after the password.
+ */
 export async function login(email, password) {
+  await forgetSignInCodes(email);
+  const res = await loginStep(email, password);
+  if (res.status !== 200 || !res.body?.twoStep) return res;
+  // An email from an earlier, abandoned sign-in can still arrive late: try the newest code, and again if a newer comes.
+  const cookies = { [TWO_STEP_COOKIE]: twoStepCookieOf(res) };
+  const tried = new Set();
+  const until = Date.now() + 20_000;
+  let last;
+  while (Date.now() < until) {
+    const [mail] = await waitForMail(email, { subject: 'sign-in code' });
+    const code = codeFrom(mail);
+    if (!tried.has(code)) {
+      tried.add(code);
+      last = await api('POST', '/auth/two-step', { body: { code }, cookies });
+      if (last.status === 200) return last;
+    }
+    await sleep(300);
+  }
+  throw new Error(`two-step sign-in for ${email} failed: ${JSON.stringify(last?.body)}`);
+}
+
+/** The password step alone: with two-step sign-in on, the answer is { twoStep, email } and the two-step cookie. */
+export async function loginStep(email, password) {
   return api('POST', '/auth/login', { body: { email, password } });
+}
+
+export const TWO_STEP_COOKIE = 'qademy_two_step';
+/** The two-step sign-in cookie a response set, or undefined. */
+export const twoStepCookieOf = (res) => {
+  const raw = res.setCookies.find((c) => c.startsWith(`${TWO_STEP_COOKIE}=`) && !/^[^=]+=;/.test(c));
+  return raw ? decodeURIComponent(raw.slice(TWO_STEP_COOKIE.length + 1).split(';')[0]) : undefined;
+};
+
+/** Delete the sign-in and security code emails sent to an address, so the next one is the only one. */
+export async function forgetSignInCodes(email) {
+  for (const subject of ['sign-in code', 'security code']) {
+    await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}" subject:"${subject}"`)}`, { method: 'DELETE' }).catch(() => undefined);
+  }
 }
 
 // ------------------------------------------------------------------------------------------- set-up and clean-up

@@ -1886,6 +1886,60 @@ export const testCases = [
     steps: 'As a guest, open the home page and the globe in the header; tick Hindi and Save and show courses; read the footer; search python; follow Show all languages; open Courses and pick Any language.',
     expected: 'Course languages lists each language with its number of courses and says the choice is saved on this device. After saving, Courses shows only the Hindi course, the choice is in a cookie, and the footer says Hindi. The python search says no Hindi courses match and offers every language, which finds the English Python courses. Any language shows every course.',
   },
+  {
+    id: 'UT-TWO-01', title: 'Two-step sign-in: codes are read as people type them, backup codes avoid look-alike characters, and staff must use it', requirements: ['FR-ACC-006'],
+    level: 'Unit', type: 'Negative',
+    steps: 'readTwoStepCode with six digits, spaces, a dash, a leading zero, five and seven digits, letters, other digits and other types; readBackupCode in either case, with and without the dash, too short and too long and with 0, 1 and l; formatBackupCode; twoStepRequired for each role; the limits.',
+    expected: 'Six digits are read with spaces and a dash removed and the leading zero kept; anything else is refused. Backup codes are 10 characters without 0, 1, i, l or o, read in any case and shown as xxxxx-xxxxx. Staff (any admin) must use it; learners, instructors and business admins need not. Codes are 6 digits for 10 minutes, 5 tries, a new one after 60 seconds, 10 backup codes.',
+  },
+  {
+    id: 'API-TWO-01', title: 'A person turns on two-step sign-in with an emailed code and gets 10 backup codes once; after that, the password alone gives no session and the emailed code does', requirements: ['FR-ACC-006'],
+    level: 'API', type: 'Positive',
+    steps: 'A new account signed in on two devices reads its settings, asks for a code to turn it on, sends a wrong code and then the right one, and the right one again. Read the database, both sessions and the email. Log in with the password, read the pending sign-in, the sign-in email and the cookie, send the code with spaces, then again. Download the data.',
+    expected: 'It starts off, with the address masked. The wrong code is refused with 4 tries left; the right one turns it on and returns 10 different codes like k7q2m-x9pab, stored only as hashes; the code works once. The other device is signed out, this one is not, and an email says it is on. The password step answers with the masked email and a 10-minute code, sets an httpOnly, SameSite=Lax cookie and no session; the email gives the code in its subject and warns that someone may know the password. The code starts the session and clears the cookie, and works once. The data download says it is on with 10 backup codes left, and holds no codes or hashes.',
+  },
+  {
+    id: 'API-TWO-02', title: 'Sign-in codes: wrong, expired, resent, replaced and five wrong tries are refused, and a suspended account stops at the code', requirements: ['FR-ACC-006'],
+    level: 'API', type: 'Negative',
+    steps: 'With two-step sign-in on: read and finish without a sign-in and with a forged cookie; send a 5-digit code and none; resend at once and after a minute, then use the first code; send five wrong codes and then the right one; start two sign-ins and use the first; let a code expire; read the stored codes; suspend the account during a sign-in.',
+    expected: 'Without a genuine sign-in it has expired (401); badly formed codes get 400. Resending within a minute gets 429 with the seconds to wait; after it, a new code is sent and only it works. Five wrong codes end the sign-in (429, log in again), so even the right code no longer works. A newer sign-in ends the older; one sign-in\'s code doesn\'t finish another; an expired code is refused. Codes are kept as HMACs. A suspended account\'s sign-in is refused at the code.',
+  },
+  {
+    id: 'API-TWO-03', title: 'Backup codes log in once each, new ones replace the old, and turning two-step sign-in off needs an emailed code', requirements: ['FR-ACC-006'],
+    level: 'API', type: 'Positive',
+    steps: 'Log in with a backup code typed in capitals with a space; read the email; use it again, a made-up one and another account\'s; make new backup codes with an emailed code; use an old and a new one; turn it off without and with a code; log in; ask for codes for SIGN_IN and to turn it off again; read settings signed out.',
+    expected: 'The backup code logs in once; an email says 9 are left, as do the settings. Used, made-up and other accounts\' codes are refused. New codes come with an email, and the old ones stop working. Turning off without a code sent for it is refused; with one it is off, an email says so, backup codes are deleted and the password alone logs in. SIGN_IN is not a purpose here (400); turning off again is refused as not on; signed out gets 401.',
+  },
+  {
+    id: 'API-TWO-04', title: 'Staff must use two-step sign-in: they can\'t turn it off, and without it every admin screen is refused until they turn it on', requirements: ['FR-ACC-006', 'FR-ADM-001'],
+    level: 'API', type: 'Negative',
+    steps: 'Log in as the seeded moderator, read its settings and ask for a code to turn it off. Make a new account a super admin without two-step sign-in; read /auth/me, Users, the audit log, Verifications and the review queue, and its settings; turn it on and read them again. Read /auth/me as a learner.',
+    expected: 'The moderator\'s password alone gives no session; the code does. Their settings say it is required, and turning off is refused (403 TWO_STEP_CANT_TURN_OFF). The new staff member must turn it on: each admin screen gives 403 TWO_STEP_REQUIRED while their settings stay open; once on, the admin screens open. Learners are not asked to.',
+  },
+  {
+    id: 'API-TWO-05', title: 'Support turns off two-step sign-in for someone locked out, with a reason kept in the audit log and emailed; staff only by a super admin', requirements: ['FR-ACC-006', 'FR-ADM-001', 'FR-ADM-012'],
+    level: 'API', type: 'Positive',
+    steps: 'As support, open a learner with two-step sign-in on while a sign-in waits for its code; turn it off with a short reason and then a proper one; read the history, the audit log, the email, the backup codes and the waiting sign-in; log in; turn it off again. Make another account a finance admin with it on: support and then a super admin turn it off; that person logs in. Support tries their own account; signed out and a learner try.',
+    expected: 'The view shows it on and offers the action. A reason under 10 characters is refused. Then it is off: the history and audit log say Two-step sign-in turned off by support with the reason, the person is emailed the reason, backup codes are gone, the waiting sign-in has expired and the password alone logs in; again gets 409. Support is refused for staff (USER_STAFF); a super admin may, and the staff member must then turn it on again. Their own account is refused (USER_SELF); signed out 401, a learner 403.',
+  },
+  {
+    id: 'API-TWO-06', title: 'Signing in with Google when two-step sign-in is on goes to the code page, and the code finishes it where the person was going', requirements: ['FR-ACC-006', 'FR-ACC-002'],
+    level: 'API', type: 'Positive',
+    steps: 'For an account with two-step sign-in on, sign in with Google (the local test provider) on the way to Courses; read where the callback sends the browser and its cookies; send the emailed code.',
+    expected: 'The callback sends the browser to /login/two-step?next=/courses with the two-step cookie and no session. The code starts the session and says to go to /courses.',
+  },
+  {
+    id: 'UI-58', title: 'In Account a person turns on two-step sign-in, downloads the backup codes, and logs in with the code page using a backup code', requirements: ['FR-ACC-006'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As a new account, open Account; Turn on two-step sign-in; enter a wrong code, then the emailed one; download the codes. Log out and log in with the password; on the code page, choose Use a backup code and enter the first one. Open Account.',
+    expected: 'Signing in shows two-step sign-in Off. A wrong code says it isn\'t right; the right one shows 10 backup codes, saying this is the only time they are shown, and downloads qademy-backup-codes.txt. After the password comes Check your email with a countdown to send a new code; the backup code logs in to My learning, and Account shows 9 backup codes left.',
+  },
+  {
+    id: 'UI-59', title: 'A new staff member is sent from the admin screens to turn on two-step sign-in, can\'t turn it off, and logs in with the emailed code back to where they were going', requirements: ['FR-ACC-006', 'FR-ADM-001'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As a new support admin without two-step sign-in, open Users; turn it on with the emailed code; open Users. Log out; open the code page; log in on the way to Users; enter a wrong code and then the emailed one.',
+    expected: 'Users sends them to Account, which says staff must turn it on first. Once on, it says staff accounts must keep it on, with no Turn off, and Users opens. The code page without a sign-in says it has expired with Log in again. After the password the code page refuses the wrong code and the right one goes to Users.',
+  },
 ];
 
 for (const c of testCases) c.suite = c.id.replace(/-\d+$/, '');
