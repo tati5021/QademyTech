@@ -72,3 +72,15 @@ export class CreateCategoryDto {
   @IsString() @MinLength(2) @MaxLength(LIMITS.categoryName) name!: string;
   @IsOptional() @IsString() @MaxLength(40) parentId?: string;
 }
+
+/** PATCH /api/admin/categories/:id: a new name, or the category to move a subcategory under. */
+export class UpdateCategoryDto {
+  @IsOptional() @IsString() @MinLength(2) @MaxLength(LIMITS.categoryName) name?: string;
+  @IsOptional() @IsString() @MaxLength(40) parentId?: string;
+}
+
+/** PUT /api/admin/categories/order: every category at the top level (parentId null) or under one category, in order. */
+export class CategoryOrderDto {
+  @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(40) parentId!: string | null;
+  @IsArray() @ArrayMaxSize(500) @IsString({ each: true }) @MaxLength(40, { each: true }) ids!: string[];
+}

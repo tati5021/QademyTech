@@ -14,6 +14,8 @@ const slug = (s: string) =>
   s
     .toLowerCase()
     .replace(/&/g, 'and')
+    .replace(/\+\+/g, 'pp')
+    .replace(/#/g, 'sharp')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
 
@@ -98,34 +100,45 @@ interface LiveCategory {
 }
 
 /**
- * The Explore menu with the real categories merged in, so a category or subcategory added when a course is approved
- * shows up straight away. A live category whose name matches a menu entry (e.g. "Web development" under IT & Software)
- * lists its subcategories first, linking to their courses; one that matches nothing is added as its own entry.
+ * The Explore menu with the real categories merged in, so a category added, renamed or reordered by an admin
+ * (FR-ADM-002) shows up straight away. A live category that matches a menu entry by name or address (e.g. "Web
+ * development" under IT & Software) takes its place, with its own name and its subcategories first, linking to their
+ * courses; one that matches nothing is added as its own entry. On every level the real categories come first, in the
+ * admins' order, and the built-in entries after them.
  */
 export function withLiveCategories(menu: MenuNode[], live: LiveCategory[]): MenuNode[] {
   const tree = structuredClone(menu);
-  const subsOf = (c: LiveCategory): MenuNode[] => c.children.map((s) => ({ label: s.name, href: `/courses?category=${c.slug}&sub=${s.slug}` }));
-  const merge = (node: MenuNode, c: LiveCategory) => {
-    node.href = `/courses?category=${c.slug}`;
-    const real = subsOf(c);
-    const names = new Set(real.map((r) => r.label.toLowerCase()));
-    node.children = [...real, ...(node.children ?? []).filter((t) => !names.has(t.label.toLowerCase()))];
+  const matches = (c: { slug: string; name: string }) => (n: MenuNode) => [slug(c.name), c.slug].includes(slug(n.label));
+  // Where each entry with real courses goes among them.
+  const place = new Map<MenuNode, number>();
+  const realFirst = (nodes: MenuNode[]) => nodes.sort((a, b) => (place.get(a) ?? Infinity) - (place.get(b) ?? Infinity) || 0);
+  /** Put a category's subcategories into an entry: each in place of the entry it matches, or as a new one. */
+  const addSubs = (node: MenuNode, c: LiveCategory) => {
+    const nodes = (node.children ??= []);
+    c.children.forEach((s, i) => {
+      let same = nodes.find((n) => !place.has(n) && matches(s)(n));
+      if (!same) nodes.push((same = { label: s.name, href: '' }));
+      Object.assign(same, { label: s.name, href: `/courses?category=${c.slug}&sub=${s.slug}` });
+      place.set(same, i);
+    });
+    realFirst(nodes);
   };
-  for (const c of live) {
-    if (!c.children.length) continue;
-    const key = slug(c.name);
-    const top = tree.find((t) => slug(t.label) === key || slug(t.label) === c.slug);
+  live.forEach((c, i) => {
+    if (!c.children.length) return;
+    let top = tree.find(matches(c));
+    let node = top;
     // The menu's third level is "popular topics": a live category matching a second-level entry puts its subcategories there.
-    const second = top ? null : tree.flatMap((t) => t.children ?? []).find((n) => slug(n.label) === key || slug(n.label) === c.slug);
-    if (second) merge(second, c);
-    else if (top) {
-      // A top-level match: each live subcategory becomes (or links) a second-level entry.
-      for (const s of subsOf(c)) {
-        const same = top.children?.find((n) => n.label.toLowerCase() === s.label.toLowerCase());
-        if (same) same.href = s.href;
-        else (top.children ??= []).unshift(s);
-      }
-    } else tree.push({ label: c.name, href: `/courses?category=${c.slug}`, children: subsOf(c) });
-  }
-  return tree;
+    if (!node) {
+      top = tree.find((t) => t.children?.some(matches(c)));
+      node = top?.children?.find(matches(c));
+    }
+    if (!node) tree.push((node = top = { label: c.name, href: '' }));
+    Object.assign(node, { label: c.name, href: `/courses?category=${c.slug}` });
+    addSubs(node, c);
+    place.set(node, i);
+    // An entry that holds a real category goes where the first of them is.
+    if (top && !place.has(top)) place.set(top, i);
+  });
+  for (const t of tree) if (t.children) realFirst(t.children);
+  return realFirst(tree);
 }

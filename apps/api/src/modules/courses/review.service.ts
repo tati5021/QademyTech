@@ -5,9 +5,7 @@ import { loadCoursePackage, packageDir, packageStats, prisma, syncCurriculum, vi
 import {
   freePageIds,
   pageCountProblem,
-  slugify,
   type AdminCourseRow,
-  type CategoryOption,
   type DraftContent,
   type DraftDetail,
   type DraftSummary,
@@ -365,27 +363,6 @@ export class ReviewService {
     ]);
     this.logger.log(`${admin.email} deleted ${slug}${to ? ` (folder archived to ${to})` : ''}`);
     return this.courses(admin.id);
-  }
-
-  // ------------------------------------------------------------------------------------------ categories
-
-  /** A new category, or a subcategory of a top-level one (two levels only). Its slug is also its folder name. */
-  async createCategory(name: string, parentId?: string): Promise<CategoryOption[]> {
-    const clean = name.trim().replace(/\s+/g, ' ');
-    const slug = slugify(clean);
-    if (!slug) throw new BadRequestException({ code: 'BAD_NAME', message: 'Give the category a name with letters or digits.' });
-    if (parentId) {
-      const parent = await prisma.category.findUnique({ where: { id: parentId }, select: { parentId: true } });
-      if (!parent) throw new NotFoundException({ code: 'CATEGORY_NOT_FOUND', message: 'There is no such category.' });
-      if (parent.parentId) throw new BadRequestException({ code: 'TOO_DEEP', message: 'Categories have two levels: a subcategory cannot have its own subcategories.' });
-    }
-    // Category slugs are unique across both levels (they are also used in catalog filters).
-    if (await prisma.category.findUnique({ where: { slug }, select: { id: true } })) {
-      throw new ConflictException({ code: 'CATEGORY_EXISTS', message: `There is already a category called “${clean}” (${slug}).` });
-    }
-    const position = await prisma.category.count({ where: { parentId: parentId ?? null } });
-    await prisma.category.create({ data: { name: clean, slug, parentId: parentId ?? null, position } });
-    return this.drafts.categories();
   }
 
   // ------------------------------------------------------------------------------------------ decisions

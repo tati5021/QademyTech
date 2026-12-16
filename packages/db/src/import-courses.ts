@@ -145,17 +145,18 @@ async function main() {
     for (const pre of p.entry.prerequisites ?? []) if (!titleOf.has(pre) && !managed.has(pre)) throw new Error(`${p.path}: prerequisite "${pre}" is not in the catalog file`);
   }
 
-  // Categories: one top-level category with a subcategory per language.
+  // Categories: one top-level category with a subcategory per language. Ones already there keep the name, place and
+  // order an admin gave them (Admin › Categories).
   const top = await prisma.category.upsert({
     where: { slug: catalog.category.slug },
-    update: { name: catalog.category.name },
+    update: {},
     create: { name: catalog.category.name, slug: catalog.category.slug },
   });
   const subIds = new Map<string, string>();
   for (const [position, sub] of catalog.subcategories.entries()) {
     const row = await prisma.category.upsert({
       where: { slug: sub.slug },
-      update: { name: sub.name, parentId: top.id, position },
+      update: {},
       create: { name: sub.name, slug: sub.slug, parentId: top.id, position },
     });
     subIds.set(sub.slug, row.id);

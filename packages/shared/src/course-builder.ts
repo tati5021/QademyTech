@@ -150,6 +150,18 @@ export interface CategoryOption {
   children: { id: string; name: string; slug: string }[];
 }
 
+/** A category on Admin › Categories (FR-ADM-002), with the courses directly in it: all of them, and the published ones. */
+export interface AdminCategoryRow {
+  id: string;
+  name: string;
+  slug: string;
+  courses: number;
+  published: number;
+}
+export interface AdminCategory extends AdminCategoryRow {
+  children: AdminCategoryRow[];
+}
+
 /** Everything the builder edits apart from the curriculum. */
 export interface DraftDetails {
   slug: string;
@@ -221,6 +233,8 @@ export interface DraftDetail extends DraftSummary, DraftDetails {
   content: DraftContent;
   /** Where the approved course sits, e.g. "programming-languages/python/my-course"; null until approved. */
   contentPath: string | null;
+  /** The subcategory the published course is in; it keeps its folder while it stays there, also after the category is renamed or moved. */
+  courseCategoryId: string | null;
   /** Who teaches the course this draft changes; null for a new course. */
   instructorName: string | null;
   /** When the published course was replaced after this draft was started: publishing the draft would undo that change. */
@@ -356,6 +370,7 @@ export function slugify(text: string): string {
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/\+\+/g, 'pp')
+    .replace(/#/g, 'sharp')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, LIMITS.slug)

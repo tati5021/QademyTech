@@ -58,7 +58,7 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
   }, [initial.id, initial.status, initial.reviewStartedAt, isOwn]);
   const sub = categories.flatMap((c) => c.children.map((s) => ({ ...s, parent: c }))).find((s) => s.id === categoryId);
   // A published course that stays in its subcategory keeps its folder (even one named before the builder existed).
-  const stays = sub && draft.contentPath?.startsWith(`${sub.parent.slug}/${sub.slug}/`);
+  const stays = sub && !!draft.contentPath && draft.courseCategoryId === sub.id;
   const folder = sub
     ? stays
       ? draft.contentPath

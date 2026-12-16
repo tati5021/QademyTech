@@ -204,6 +204,9 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'course.unpublish': 'Course unpublished',
   'course.republish': 'Course published again',
   'course.delete': 'Course deleted',
+  'category.create': 'Category added',
+  'category.update': 'Category renamed or moved',
+  'category.reorder': 'Categories put in another order',
   'user.suspend': 'Account suspended',
   'user.reactivate': 'Account reactivated',
   'user.update': 'Account edited',
@@ -220,7 +223,7 @@ export const AUDIT_PAGE_SIZE = 50;
 export const AUDIT_EXPORT_MAX = 5000;
 
 export interface AuditQuery {
-  /** An action ("user.suspend"), or a group: "course" or "user" (accounts). */
+  /** An action ("user.suspend"), or a group: "course", "category" or "user" (accounts). */
   action?: string;
   /** Part of the name or email of who did it. */
   actor?: string;

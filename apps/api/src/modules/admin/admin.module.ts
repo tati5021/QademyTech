@@ -5,11 +5,12 @@ import { NotificationsModule } from '../notifications/notifications.module';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
 import { AuditService } from './audit.service';
+import { CategoriesController } from './categories.controller';
 import { ReviewController } from './review.controller';
 
 @Module({
   imports: [AuthModule, CoursesModule, NotificationsModule],
-  controllers: [AdminController, ReviewController],
+  controllers: [AdminController, CategoriesController, ReviewController],
   providers: [AdminService, AuditService],
   exports: [AdminService],
 })

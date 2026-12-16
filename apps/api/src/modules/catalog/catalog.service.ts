@@ -231,14 +231,19 @@ export class CatalogService {
       const rank = new Map(ranked.map((id, i) => [id, i]));
       rows.sort((a, b) => (rank.get(a.id) ?? 1e9) - (rank.get(b.id) ?? 1e9));
     } else {
-      // Subcategories in their menu order, then each one's learning path in order.
+      // Categories in their menu order (FR-ADM-002), each with its subcategories in order, then each one's learning
+      // path in order.
+      const all = await prisma.category.findMany({
+        orderBy: [{ position: 'asc' }, { name: 'asc' }],
+        select: { id: true, slug: true, parentId: true },
+      });
       const order = new Map(
-        (await prisma.category.findMany({ select: { slug: true, position: true } })).map((c) => [
-          c.slug,
-          c.position,
-        ]),
+        all
+          .filter((c) => !c.parentId)
+          .flatMap((top) => [top, ...all.filter((c) => c.parentId === top.id)])
+          .map((c, i) => [c.slug, i]),
       );
-      const rank = (r: SummaryRow) => order.get(r.category?.slug ?? '') ?? 999;
+      const rank = (r: SummaryRow) => order.get(r.category?.slug ?? '') ?? 1e6;
       // A search answered by the database: courses with the words in their title or subtitle first.
       const words = q && !named && !query.topic ? q.toLowerCase().split(/\s+/).filter(Boolean) : [];
       const inTitle = (r: SummaryRow) =>

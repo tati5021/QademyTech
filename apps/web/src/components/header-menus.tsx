@@ -349,6 +349,11 @@ export function AccountMenu({ user }: { user: SessionUser }) {
                 Courses and instructors
               </Link>
             )}
+            {user.canReview && (
+              <Link href="/admin/categories" onClick={close} className={item}>
+                Categories
+              </Link>
+            )}
             {user.canManageUsers && (
               <Link href="/admin/users" onClick={close} className={item}>
                 Users

@@ -34,6 +34,10 @@ export default async function AdminPage() {
           <span className="font-display text-h4">Courses and instructors</span>
           <span className="mt-1 block text-body-sm text-text-secondary">Choose who teaches each course and can change it in the course builder.</span>
         </Link>
+        <Link href="/admin/categories" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+          <span className="font-display text-h4">Categories</span>
+          <span className="mt-1 block text-body-sm text-text-secondary">Add, rename and move categories and subcategories, and choose their order.</span>
+        </Link>
         </>
         )}
         {user.canManageUsers && (
@@ -61,7 +65,7 @@ export default async function AdminPage() {
           </Link>
         )}
       </div>
-      <p className="mt-8 text-body-sm text-text-secondary">Still to build: the rest of the admin console (FR-ADM), such as categories, payouts and reports.</p>
+      <p className="mt-8 text-body-sm text-text-secondary">Still to build: the rest of the admin console (FR-ADM), such as payouts and reports.</p>
     </section>
   );
 }

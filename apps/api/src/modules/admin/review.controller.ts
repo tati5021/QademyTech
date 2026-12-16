@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { SessionService, type HttpRequest } from '../auth/session.service';
 import { requireReviewer } from '../auth/staff';
-import { ApproveDto, AssignInstructorDto, CreateCategoryDto, PublishEditDto, RejectDto, StaffEditDto, UnpublishDto } from '../courses/courses.dto';
+import { ApproveDto, AssignInstructorDto, PublishEditDto, RejectDto, StaffEditDto, UnpublishDto } from '../courses/courses.dto';
 import { DraftsService } from '../courses/drafts.service';
 import { ReviewService } from '../courses/review.service';
 
@@ -106,12 +106,5 @@ export class ReviewController {
   @Delete('courses/:slug')
   async remove(@Param('slug') slug: string, @Req() req: HttpRequest) {
     return this.review.remove(await requireReviewer(this.sessions, req), slug);
-  }
-
-  /** POST /api/admin/categories { name, parentId? }: add a category or subcategory; returns them all. */
-  @Post('categories')
-  async createCategory(@Body() body: CreateCategoryDto, @Req() req: HttpRequest) {
-    await requireReviewer(this.sessions, req);
-    return this.review.createCategory(body.name, body.parentId);
   }
 }

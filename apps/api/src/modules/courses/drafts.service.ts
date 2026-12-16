@@ -43,6 +43,7 @@ export const draftInclude = {
       slug: true,
       status: true,
       contentPath: true,
+      categoryId: true,
       instructorId: true,
       instructor: { select: { name: true } },
       // When the published version was last replaced, to warn about a change started before that.
@@ -111,6 +112,7 @@ export class DraftsService {
       newCategoryParentName: row.newCategoryParentName,
       content: row.content as unknown as DraftContent,
       contentPath: row.course?.contentPath ?? null,
+      courseCategoryId: row.course?.categoryId ?? null,
       instructorName: row.course?.instructor.name ?? null,
       courseChangedAt: row.status !== 'APPROVED' && replacedAt && replacedAt > row.createdAt ? replacedAt.toISOString() : null,
       editable: row.status === 'DRAFT' || row.status === 'REJECTED',

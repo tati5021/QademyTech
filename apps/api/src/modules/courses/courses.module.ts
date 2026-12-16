@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { LearningModule } from '../learning/learning.module';
 import { CoursesController } from './courses.controller';
+import { CategoriesService } from './categories.service';
 import { CoursesService } from './courses.service';
 import { DraftsService } from './drafts.service';
 import { ReviewService } from './review.service';
@@ -12,7 +13,7 @@ import { StudioController } from './studio.controller';
 @Module({
   imports: [AuthModule, LearningModule, NotificationsModule],
   controllers: [CoursesController, StudioController],
-  providers: [CoursesService, DraftsService, ReviewService],
-  exports: [CoursesService, DraftsService, ReviewService],
+  providers: [CategoriesService, CoursesService, DraftsService, ReviewService],
+  exports: [CategoriesService, CoursesService, DraftsService, ReviewService],
 })
 export class CoursesModule {}

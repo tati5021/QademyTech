@@ -42,7 +42,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       </Link>
       <h1 className="mt-2 font-display text-h1">Audit log</h1>
       <p className="mt-2 max-w-3xl text-body-lg text-text-secondary">
-        Every action admins and moderators take on courses and accounts, and accounts their owners deleted: who, what, when, the reason given, and
+        Every action admins and moderators take on courses, categories and accounts, and accounts their owners deleted: who, what, when, the reason given, and
         the values before and after. Open an entry to see them. Times are India time.
       </p>
 
@@ -52,6 +52,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           <select name="action" defaultValue={filters.action} className={`${input} mt-1`}>
             <option value="">Every action</option>
             <option value="course">All course actions</option>
+            <option value="category">All category actions</option>
             <option value="user">All account actions</option>
             {log?.actions.map((a) => (
               <option key={a.action} value={a.action}>

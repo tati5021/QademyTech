@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import { prisma, type Prisma } from '@qademy/db';
 
@@ -176,14 +177,18 @@ export class CourseSearch implements OnApplicationBootstrap {
     }
   }
 
-  /** Changes whenever a published course is added, changed or removed. */
+  /** Changes whenever a published course is added, changed or removed, or a category is renamed or moved. */
   private async fingerprint(): Promise<string> {
-    const agg = await prisma.course.aggregate({
-      where: { status: 'PUBLISHED' },
-      _count: { _all: true },
-      _max: { updatedAt: true },
-    });
-    return `${agg._count._all}:${agg._max.updatedAt?.getTime() ?? 0}`;
+    const [agg, categories] = await Promise.all([
+      prisma.course.aggregate({
+        where: { status: 'PUBLISHED' },
+        _count: { _all: true },
+        _max: { updatedAt: true },
+      }),
+      prisma.category.findMany({ where: { OR: [{ courses: { some: { status: 'PUBLISHED' } } }, { children: { some: {} } }] }, orderBy: { id: 'asc' }, select: { id: true, name: true, parentId: true } }),
+    ]);
+    const names = createHash('sha1').update(JSON.stringify(categories)).digest('hex').slice(0, 12);
+    return `${agg._count._all}:${agg._max.updatedAt?.getTime() ?? 0}:${names}`;
   }
 
   /** Make the index match the published catalog: add or replace every course, then remove the ones gone. */

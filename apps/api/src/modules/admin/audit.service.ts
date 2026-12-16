@@ -27,7 +27,7 @@ const cell = (v: unknown) => {
 };
 
 /**
- * The audit log (FR-ADM-012): every admin action on courses and accounts, newest first, with who did it, what it was
+ * The audit log (FR-ADM-012): every admin action on courses, categories and accounts, newest first, with who did it, what it was
  * done to, the reason given and the values before and after. Filters: action (or a group), who did it, the target's
  * id, and a date range. Super admins only.
  */
@@ -36,7 +36,8 @@ export class AuditService {
   private where(q: AuditQuery): Prisma.AuditLogWhereInput {
     const and: Prisma.AuditLogWhereInput[] = [];
     const action = (q.action ?? '').trim();
-    if (action === 'course' || action === 'user') and.push(action === 'user' ? { OR: [{ action: { startsWith: 'user.' } }, { action: { startsWith: 'account.' } }, { action: { startsWith: 'instructor.' } }] } : { action: { startsWith: 'course.' } });
+    if (action === 'category') and.push({ action: { startsWith: 'category.' } });
+    else if (action === 'course' || action === 'user') and.push(action === 'user' ? { OR: [{ action: { startsWith: 'user.' } }, { action: { startsWith: 'account.' } }, { action: { startsWith: 'instructor.' } }] } : { action: { startsWith: 'course.' } });
     else if (action) and.push({ action });
     const actor = (q.actor ?? '').trim().slice(0, 100);
     if (actor) and.push({ actor: { OR: [{ name: { contains: actor, mode: 'insensitive' } }, { email: { contains: actor, mode: 'insensitive' } }, { id: actor }] } });
@@ -90,14 +91,16 @@ export class AuditService {
   /** Name each target: accounts by name, courses by title, drafts by title; with a link where there is a page. */
   private async entries(rows: Row[]): Promise<AuditEntry[]> {
     const ids = (type: string) => [...new Set(rows.filter((r) => r.targetType === type).map((r) => r.targetId))];
-    const [users, courses, drafts] = await Promise.all([
+    const [users, courses, drafts, categories] = await Promise.all([
       prisma.user.findMany({ where: { id: { in: ids('user') } }, select: { id: true, name: true, email: true } }),
       prisma.course.findMany({ where: { id: { in: ids('Course') } }, select: { id: true, title: true, slug: true, status: true } }),
       prisma.courseDraft.findMany({ where: { id: { in: ids('CourseDraft') } }, select: { id: true, title: true } }),
+      prisma.category.findMany({ where: { id: { in: ids('Category') } }, select: { id: true, name: true } }),
     ]);
     const user = new Map(users.map((u) => [u.id, u]));
     const course = new Map(courses.map((c) => [c.id, c]));
     const draft = new Map(drafts.map((d) => [d.id, d]));
+    const category = new Map(categories.map((c) => [c.id, c.name]));
     return rows.map((r) => {
       let label = r.targetId;
       let href: string | null = null;
@@ -114,6 +117,9 @@ export class AuditService {
         const d = draft.get(r.targetId);
         label = d ? d.title : 'A draft no longer here';
         href = d ? `/admin/review/${r.targetId}` : null;
+      } else if (r.targetType === 'Category') {
+        label = r.targetId === 'top' ? 'Top-level categories' : (category.get(r.targetId) ?? 'A category no longer here');
+        href = '/admin/categories';
       }
       return {
         id: r.id,
