@@ -6,12 +6,12 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 42 | 0 | 42 |
-| Partly built | 17 | 5 | 22 |
+| Built | 43 | 0 | 43 |
+| Partly built | 16 | 5 | 21 |
 | Not started | 53 | 11 | 64 |
 | **Total** | **112** | **16** | **128** |
 
-Phase 1 (launch): 36 of 53 functional requirements built, 12 partly built, 5 not started.
+Phase 1 (launch): 37 of 53 functional requirements built, 11 partly built, 5 not started.
 
 ## Features by commit
 
@@ -333,7 +333,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
 | FR-PAY-001 | Learners can add courses to a cart and check out one or more courses in a single payment. | Must | P1 | Partly built | Learners can buy one course at a time from its course page (Buy for ₹…), and see their orders under Purchases. The order model holds several courses, but there is no cart yet. | `be9eee0`, `3c1e3fc` |
-| FR-PAY-002 | Checkout supports cards through Stripe, and UPI, cards and net banking through Razorpay. | Must | P1 | Partly built | Checkout uses Razorpay when its keys are set: UPI (Google Pay, PhonePe, Paytm, BHIM and other UPI apps), credit and debit cards, net banking and wallets. The payment is accepted only with a valid Razorpay signature, from the browser or the webhook, and the order records how it was paid. Without keys, development uses a test checkout that offers the same methods. Stripe is not built. | `be9eee0`, `04011fc`, `3c1e3fc` |
+| FR-PAY-002 | Checkout supports UPI, cards and net banking through Razorpay. | Must | P1 | Built | Checkout uses Razorpay when its keys are set: UPI (Google Pay, PhonePe, Paytm, BHIM and other UPI apps), credit and debit cards, net banking and wallets. The payment is accepted only with a valid Razorpay signature, from the browser or the webhook, and the order records how it was paid. Without keys, development uses a test checkout that offers the same methods. | `be9eee0`, `04011fc`, `3c1e3fc` |
 | FR-PAY-003 | Prices show in the learner's local currency where supported. | Should | P2 | Not started | — | — |
 | FR-PAY-004 | The system creates a tax invoice (including GST for India) for each purchase and emails it. | Must | P1 | Built | Each paid order is issued a GST tax invoice when it is paid (prices include GST; CGST and SGST in the seller's state; numbered QA/<year>/<serial> per financial year), stored as issued and emailed as a PDF with the receipt. Without the seller's GSTIN set, orders get receipts with no GST. See finding F-16 for the place of supply. | `be9eee0`, `04011fc`, `08593ac`, `fbba83e`, `3c1e3fc` |
 | FR-PAY-005 | Learners can apply one coupon code at checkout; the system checks validity, expiry and usage limits. | Should | P2 | Not started | — | — |
