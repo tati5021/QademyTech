@@ -172,12 +172,11 @@ export const findings = [
       'instructors should use a host that can sign addresses, or accept the risk for free or preview content.',
   },
   {
-    id: 'F-21', severity: 'Info', requirements: ['FR-LRN-002', 'FR-LRN-003'],
-    title: 'The place in a video is kept in the browser, and watching a video does not yet count towards completion',
+    id: 'F-21', severity: 'Info', requirements: ['FR-LRN-003'],
+    title: 'Watching a video does not yet count towards completion',
     detail:
-      'The video player remembers where the learner stopped each video in localStorage, so the video carries on there in ' +
-      'the same browser but not on another device. A page with a video is complete when opened, like any reading page; ' +
-      'the 90%-watched rule of FR-LRN-003 would need the player to report how much was watched to the API.',
+      'A page with a video is complete when opened, like any reading page. The player reports the place in the video to ' +
+      'the API (FR-LRN-002), but the 90%-watched rule of FR-LRN-003 also needs how much of it was watched.',
   },
   {
     id: 'F-22', severity: 'Medium', requirements: ['FR-INS-001'],

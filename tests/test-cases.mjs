@@ -1403,6 +1403,24 @@ export const testCases = [
     expected: "The stream plays in Qademy's player without an account; the next page shows the locked notice and no video; content.js carries only the free page's video address.",
   },
   {
+    id: 'API-VID-02', title: 'The place in a video is kept per learner on the server, without touching completion or the page the course resumes on', requirements: ['FR-LRN-002'],
+    level: 'API', type: 'Positive',
+    steps: 'As an enrolled learner, open two pages and send a place for the first; read the course state and content.js; send 0; send a negative, a fractional and a too large place, and an unknown page; send one signed out and one as a learner who is not enrolled.',
+    expected: 'The place is in the state and in content.js for that learner only; the resume page and progress stay as they were; 0 is kept; bad places 400, unknown page 404, signed out 401, not enrolled 403.',
+  },
+  {
+    id: 'UI-61', title: 'A video carries on where the learner stopped it on another device, also after a lost connection, and starts again once finished', requirements: ['FR-LRN-002'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Stop the MP4 lesson at 0:03 in one browser; open the course in a second browser signed in as the same learner; stop at 0:02 there with the position requests failing, then reload with them working; play to the end and open the lesson in a third browser.',
+    expected: 'The second browser opens the same lesson with its video at 0:03; the place that could not be sent is sent at the next visit and is where the video starts; after the end the video starts from the beginning.',
+  },
+  {
+    id: 'UI-62', title: 'YouTube and Vimeo lessons carry on where the learner stopped', requirements: ['FR-LRN-002'],
+    level: 'Browser', type: 'Positive',
+    steps: "With stand-ins for YouTube's and Vimeo's embedded players that post the same messages, play a YouTube lesson to 0:42, pause, and open it in a second browser; do the same with a Vimeo video at 0:37.",
+    expected: "The place reaches the server; the second browser starts YouTube's player with start=42 and Vimeo's with #t=37s.",
+  },
+  {
     id: 'UI-29', title: 'An instructor adds a hosted video and its captions to a page in the course builder', requirements: ['FR-INS-004', 'FR-LRN-001'],
     level: 'Browser', type: 'Positive',
     steps: 'As the instructor, start a course; type a plain-http .mov address as the video; type an HLS stream address; add captions with a language code and file address but no name; add the name; change the video to a YouTube link.',

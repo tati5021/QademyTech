@@ -1,5 +1,5 @@
 /**
- * Qademy's video player (FR-LRN-001): suite API-VID, UI-27, UI-28 and UI-60.
+ * Qademy's video player (FR-LRN-001): suite API-VID, UI-27, UI-28, UI-60, and the place in each video (FR-LRN-002): API-VID-02, UI-61 and UI-62.
  *
  * A course made here through the API has three pages: an HLS stream with 360p, 720p and 1080p and captions in
  * English and Hindi; a plain MP4 file; and a YouTube link, which keeps YouTube's own player. The videos are recorded
@@ -369,6 +369,168 @@ tc('UI-28', async (t) => {
     throw err;
   } finally {
     await j.close();
+  }
+});
+
+const position = (who, body) => call(who, 'POST', `/learning/player/${SLUG}/position`, body);
+const stateOf = async (who) => (await call(who, 'GET', `/learning/courses/${SLUG}/state`)).body;
+/** Wait until the server has this place for the learner. */
+async function serverPlace(pageId, check, what) {
+  let last;
+  for (let i = 0; i < 50; i++) {
+    last = (await stateOf('learner')).videoPositions[pageId]?.seconds;
+    if (check(last)) return last;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  throw new Error(`${what}: the server has ${last}`);
+}
+
+tc('API-VID-02', async (t) => {
+  if (!draftId) return t.skip('needs the course published by API-VID-01');
+  for (const pageId of [pages.hls, pages.mp4]) assert.equal((await call('learner', 'POST', `/learning/player/${SLUG}/progress`, { pageId })).status, 200);
+  const before = await stateOf('learner');
+  assert.equal((await position('learner', { pageId: pages.hls, seconds: 754 })).status, 204);
+  const st = await stateOf('learner');
+  assert.equal(st.videoPositions[pages.hls].seconds, 754);
+  assert.equal(st.resumePageId, pages.mp4, 'the course still resumes on the page opened last');
+  assert.deepEqual([st.progressPct, st.completedPageIds], [before.progressPct, before.completedPageIds]);
+  const siteOf = async (session) => JSON.parse(/window\.QADEMY_SITE = (.*);/.exec((await get(playerUrl('content.js'), session)).text)[1]);
+  assert.equal((await siteOf(s.learner)).positions[pages.hls].seconds, 754);
+  assert.deepEqual((await siteOf()).positions, {}, 'a guest gets nobody\'s places');
+  assert.equal((await position('learner', { pageId: pages.hls, seconds: 0 })).status, 204);
+  assert.equal((await stateOf('learner')).videoPositions[pages.hls].seconds, 0);
+
+  for (const seconds of [-1, 1.5, 86_401, 'x']) assert.equal((await position('learner', { pageId: pages.hls, seconds })).status, 400, `${seconds} is refused`);
+  assert.equal((await position('learner', { pageId: 'no-such-page', seconds: 5 })).status, 404);
+  assert.equal((await position('nobody', { pageId: pages.hls, seconds: 5 })).status, 401);
+  assert.equal((await position('mod', { pageId: pages.hls, seconds: 5 })).status, 403);
+});
+
+tc('UI-61', async (t) => {
+  if (!draftId) return t.skip('needs the course published by API-VID-01');
+  const open = [];
+  const device = async () => {
+    const d = await journey('UI-61', { session: learner.session }); // each journey has a browser context of its own
+    if (open.length) d.evidence.steps = open[0].evidence.steps; // one list of steps for all of them
+    open.push(d);
+    return d;
+  };
+  const seekTo = (fig, at) => fig.evaluate((f, x) => (f.querySelector('video').currentTime = x), at);
+  let j;
+  try {
+    // The first device: stop at 0:03.
+    const first = await device();
+    j = first;
+    let { fig } = await openPage(j, pages.mp4);
+    await until(fig, (x) => x.duration > 0, 'loaded');
+    await fig.locator('.qv-play').click();
+    await until(fig, (x) => !x.paused, 'plays');
+    await seekTo(fig, 3);
+    await fig.locator('.qv-play').click();
+    const stopped = await serverPlace(pages.mp4, (x) => x >= 3, 'stopped at 0:03');
+
+    // The second: no page in the address, nothing kept in its browser.
+    const second = await device();
+    await second.go(`/learn/${SLUG}`);
+    const frame = await playerFrame(second.page);
+    fig = frame.locator('figure.qv[data-player="qademy"]');
+    await until(fig, (x) => x.time >= stopped, 'carries on on the second device');
+    assert.equal(await fig.getAttribute('data-resumed'), String(stopped));
+    await second.step('On a second device, open the course: the same lesson, with its video where the learner stopped it');
+
+    // The connection fails: the place waits in the browser and is sent at the next visit.
+    await second.context.route('**/position', (r) => r.abort());
+    await seekTo(fig, 2);
+    await fig.locator('.qv-play').click();
+    await until(fig, (x) => !x.paused, 'plays again');
+    await seekTo(fig, 2);
+    await fig.locator('.qv-play').click();
+    const offline = Math.floor((await until(fig, (x) => x.paused, 'paused')).time);
+    await new Promise((r) => setTimeout(r, 500));
+    assert.equal((await stateOf('learner')).videoPositions[pages.mp4].seconds, stopped, 'not sent');
+    await second.context.unroute('**/position');
+    j = second;
+    ({ fig } = await openPage(second, pages.mp4));
+    assert.equal(await serverPlace(pages.mp4, (x) => x === offline, 'sent at the next visit'), offline);
+    assert.equal(await fig.getAttribute('data-resumed'), String(offline));
+    await second.step('After a lost connection, reload: the place kept in the browser is sent, and the video starts there');
+
+    // Watched to the end: it starts again, on a third device too.
+    await fig.locator('.qv-play').click();
+    await serverPlace(pages.mp4, (x) => x === 0, 'finished');
+    const third = await device();
+    j = third;
+    ({ fig } = await openPage(third, pages.mp4));
+    const again = await until(fig, (x) => x.duration > 0, 'loaded');
+    assert.ok(again.time < 0.5, `starts again (${again.time})`);
+    await third.step('Once watched to the end, the video starts from the beginning');
+  } catch (err) {
+    await j?.step(`FAILED here: ${String(err.message ?? err).split('\n')[0].slice(0, 80)}`).catch(() => {});
+    throw err;
+  } finally {
+    for (const d of open) await d.close();
+  }
+});
+
+/** Stand-ins for the embedded players of YouTube and Vimeo: they answer, and post their time, as the real ones do. */
+const FAKE_YOUTUBE = `<!doctype html><body style="background:#222;color:#fff">YouTube stand-in<script>
+  let on = false; const send = (info) => on && parent.postMessage(JSON.stringify({ event: 'infoDelivery', info }), '*');
+  addEventListener('message', (e) => { if (JSON.parse(e.data).event === 'listening') { on = true; send({ playerState: -1, currentTime: 0, duration: 100 }); } });
+  window.playTo = (t) => { send({ playerState: 1 }); send({ currentTime: t }); send({ playerState: 2, currentTime: t }); };
+</script>`;
+const FAKE_VIMEO = `<!doctype html><body style="background:#222;color:#fff">Vimeo stand-in<script>
+  const on = new Set(); const send = (event, data) => parent.postMessage(JSON.stringify({ event, data }), '*');
+  addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.method === 'addEventListener') on.add(m.value); });
+  send('ready');
+  // Vimeo calls its timeupdate "playProgress".
+  const at = (listened, event, t) => on.has(listened) && send(event, { seconds: t, duration: 100, percent: t / 100 });
+  window.playTo = (t) => { for (const x of [1, 2, 3, 4, 5, t]) at('timeupdate', 'playProgress', x); at('pause', 'pause', t); };
+</script>`;
+
+tc('UI-62', async (t) => {
+  if (!draftId) return t.skip('needs the course published by API-VID-01');
+  const open = [];
+  const device = async (vimeo) => {
+    const d = await journey('UI-62', { session: learner.session });
+    if (open.length) d.evidence.steps = open[0].evidence.steps;
+    open.push(d);
+    await d.context.route('https://www.youtube-nocookie.com/**', (r) => r.fulfill({ contentType: 'text/html', body: FAKE_YOUTUBE }));
+    await d.context.route('https://player.vimeo.com/**', (r) => r.fulfill({ contentType: 'text/html', body: FAKE_VIMEO }));
+    // The course has a YouTube page only; for Vimeo, its address is changed on the way to the browser.
+    if (vimeo)
+      await d.context.route('**/content.js', async (r) => {
+        const res = await r.fetch();
+        await r.fulfill({ response: res, body: (await res.text()).replace('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ', 'https://player.vimeo.com/video/76979871') });
+      });
+    await d.go(`/learn/${SLUG}?page=${pages.youtube}`);
+    const frame = await playerFrame(d.page);
+    const embed = frame.locator('iframe[data-place]');
+    await embed.waitFor();
+    return { d, embed, inner: await (await embed.elementHandle()).contentFrame() };
+  };
+  let j;
+  try {
+    for (const [name, vimeo, at, starts] of [['YouTube', false, 42, /[?&]start=42(&|$)/], ['Vimeo', true, 37, /#t=37s$/]]) {
+      assert.equal((await position('learner', { pageId: pages.youtube, seconds: 0 })).status, 204);
+      const one = await device(vimeo);
+      j = one.d;
+      assert.doesNotMatch(await one.embed.getAttribute('src'), /start=|#t=/, 'nothing to carry on from yet');
+      let sent = 0;
+      one.d.page.on('request', (r) => (sent += r.url().endsWith('/position') ? 1 : 0));
+      await one.inner.evaluate((x) => window.playTo(x), at + 0.4);
+      await serverPlace(pages.youtube, (x) => x === at, `${name} stopped`);
+      assert.ok(sent <= 2, `not sent for every second played (${sent})`);
+      const two = await device(vimeo);
+      j = two.d;
+      assert.match(await two.embed.getAttribute('src'), starts);
+      assert.equal(await serverPlace(pages.youtube, (x) => x === at, 'kept'), at, 'opening it again does not lose the place');
+      await j.step(`${name}: stopped at 0:${at} on one device, its player starts there on another`);
+    }
+  } catch (err) {
+    await j?.step(`FAILED here: ${String(err.message ?? err).split('\n')[0].slice(0, 80)}`).catch(() => {});
+    throw err;
+  } finally {
+    for (const d of open) await d.close();
   }
 });
 
