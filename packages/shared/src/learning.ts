@@ -19,6 +19,8 @@ export interface CourseLearningState {
   completedPageIds: string[];
   /** The learner's best recorded score (0–100) on each quiz or test page they have taken, by page id. */
   quizBest: Record<string, number>;
+  /** Seconds into each opened page's video (0: from the start), and when that was last heard of, in ms (FR-LRN-002). */
+  videoPositions: Record<string, { seconds: number; at: number }>;
   /** Pages anyone can open without enrolling (FR-DSC-005). */
   previewPageIds: string[];
   completedAt: string | null;

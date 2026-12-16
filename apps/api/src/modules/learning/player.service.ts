@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { contentScripts, contentVersion, loadCoursePackage, packageDir, packagePages, pageIdOf, prisma, type PackageCourse, type PackagePage } from '@qademy/db';
-import { extensionOf, formatBytes, RESOURCE_FILE, RESOURCE_TYPES } from '@qademy/shared';
+import { extensionOf, formatBytes, RESOURCE_FILE, RESOURCE_TYPES, type CourseLearningState } from '@qademy/shared';
 import { resourcePath } from '../media/media-store';
 import { BRAND_LINKS, brandFileFor } from './player-brand';
 import { PLAYER_BRIDGE } from './player-bridge';
@@ -46,6 +46,8 @@ export interface ContentAccess {
   quizBest?: Record<string, number>;
   /** The signed-in learner's id, so the player keeps quiz scores apart when several people use one browser. */
   learnerId?: string | null;
+  /** Where the learner is in each page's video, so it carries on there on any device (FR-LRN-002). */
+  videoPositions?: CourseLearningState['videoPositions'];
   resumePageId: string | null;
 }
 
@@ -133,6 +135,8 @@ export class PlayerService {
       best: access.quizBest ?? {},
       learner: access.enrolled ? (access.learnerId ?? null) : null,
       resume: access.resumePageId,
+      positions: access.videoPositions ?? {},
+      now: Date.now(), // lets the video player date what it keeps by the server's clock
       courseUrl: `/courses/${slug}`,
     };
     const body = `window.QADEMY = ${JSON.stringify(course)};\nwindow.QADEMY_SITE = ${JSON.stringify(site)};\n`;

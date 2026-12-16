@@ -11,7 +11,7 @@ const pageIdOf = (sourceKey: string | null, slug: string) => (sourceKey?.startsW
 /**
  * Enrolment, course progress and My learning.
  * Requirements: FR-DSC-005 (previews), FR-LRN-004 (completion ticks), FR-LRN-006 (articles), FR-LRN-007 (quiz scores),
- * FR-DSH-001 (enrolled courses with progress), FR-DSH-002 (Continue opens the last page).
+ * FR-LRN-002 (the place in each video), FR-DSH-001 (enrolled courses with progress), FR-DSH-002 (Continue opens the last page).
  *
  * A page counts as complete when the learner opens it; a quiz page when they score at least its pass mark.
  * The course is complete when every page is.
@@ -56,13 +56,19 @@ export class LearningService {
     const previewPageIds = lectures.filter((l) => l.isFreePreview).map((l) => l.pageId);
     let completedPageIds: string[] = [];
     const quizBest: Record<string, number> = {};
+    const videoPositions: CourseLearningState['videoPositions'] = {};
     let resume = lectures[0]?.pageId ?? null;
     if (enrollment) {
-      const done = await prisma.lectureProgress.findMany({
-        where: { userId: user!.id, completedAt: { not: null }, lecture: { section: { courseId: course.id } } },
-        select: { lectureId: true },
+      const progress = await prisma.lectureProgress.findMany({
+        where: { userId: user!.id, lecture: { section: { courseId: course.id } } },
+        select: { lectureId: true, completedAt: true, positionSeconds: true, updatedAt: true },
       });
-      const doneIds = new Set(done.map((d) => d.lectureId));
+      const doneIds = new Set(progress.filter((p) => p.completedAt).map((p) => p.lectureId));
+      const progressOf = new Map(progress.map((p) => [p.lectureId, p]));
+      for (const l of lectures) {
+        const p = progressOf.get(l.id);
+        if (p) videoPositions[l.pageId] = { seconds: p.positionSeconds, at: p.updatedAt.getTime() };
+      }
       completedPageIds = lectures.filter((l) => doneIds.has(l.id)).map((l) => l.pageId);
       resume = lectures.find((l) => l.id === enrollment.lastLectureId)?.pageId ?? resume;
       const best = await prisma.quizAttempt.groupBy({
@@ -93,6 +99,7 @@ export class LearningService {
       resumePageId: resume,
       completedPageIds,
       quizBest,
+      videoPositions,
       previewPageIds,
       completedAt: enrollment?.completedAt?.toISOString() ?? null,
     };
@@ -126,8 +133,8 @@ export class LearningService {
     return this.state(user, slug);
   }
 
-  /** Record that an enrolled learner opened a page, or scored on a quiz page; returns the course progress. */
-  async recordProgress(user: SessionUser, slug: string, pageId: string, scorePct?: number): Promise<ProgressReply> {
+  /** A page of a course this learner is enrolled in; 403 when they are not, 404 when there is no such page. */
+  private async enrolledPage(user: SessionUser, slug: string, pageId: string) {
     const course = await this.openCourse(slug, user);
     const enrollment = await this.enrollment(user.id, course.id);
     if (!enrollment) throw new ForbiddenException({ code: 'NOT_ENROLLED', message: 'Enrol in this course to keep track of your progress.' });
@@ -136,7 +143,25 @@ export class LearningService {
       select: { id: true, section: { select: { courseId: true } }, quiz: { select: { id: true, passPct: true } } },
     });
     if (!lecture || lecture.section.courseId !== course.id) throw new NotFoundException({ code: 'PAGE_NOT_FOUND', message: 'This course has no such page.' });
+    return { course, enrollment, lecture };
+  }
 
+  /**
+   * Keep where an enrolled learner is in a page's video, so it carries on there on any device (FR-LRN-002).
+   * It changes neither the page's completion nor the page the course resumes on: opening the page did that.
+   */
+  async recordPosition(user: SessionUser, slug: string, pageId: string, seconds: number): Promise<void> {
+    const { lecture } = await this.enrolledPage(user, slug, pageId);
+    await prisma.lectureProgress.upsert({
+      where: { userId_lectureId: { userId: user.id, lectureId: lecture.id } },
+      update: { positionSeconds: seconds },
+      create: { userId: user.id, lectureId: lecture.id, positionSeconds: seconds },
+    });
+  }
+
+  /** Record that an enrolled learner opened a page, or scored on a quiz page; returns the course progress. */
+  async recordProgress(user: SessionUser, slug: string, pageId: string, scorePct?: number): Promise<ProgressReply> {
+    const { course, enrollment, lecture } = await this.enrolledPage(user, slug, pageId);
     let completes = !lecture.quiz; // lessons and labs complete when opened
     if (lecture.quiz && scorePct !== undefined) {
       await prisma.quizAttempt.create({ data: { quizId: lecture.quiz.id, userId: user.id, scorePct, answers: { source: 'player' } } });

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, NotFoundException, Param, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
 import type { SessionUser } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
-import { EnrollDto, isCourseSlug, ProgressDto } from './learning.dto';
+import { EnrollDto, isCourseSlug, PositionDto, ProgressDto } from './learning.dto';
 import { LearningService } from './learning.service';
 import { PlayerService, sendResource, type PlayerFile } from './player.service';
 
@@ -69,6 +69,13 @@ export class LearningController {
     return this.learning.recordProgress(await this.requireUser(req), this.slug(slug), body.pageId, body.scorePct);
   }
 
+  /** POST /api/learning/player/:slug/position { pageId, seconds }: where an enrolled learner is in a page's video (FR-LRN-002). */
+  @Post('player/:slug/position')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async position(@Param('slug') slug: string, @Body() body: PositionDto, @Req() req: HttpRequest) {
+    await this.learning.recordPosition(await this.requireUser(req), this.slug(slug), body.pageId, body.seconds);
+  }
+
   /** GET /api/learning/player/:slug/<file>: the course player (index.html, content.js, qademy-site.js, css/, img/, js/). */
   @Get('player/:slug/*path')
   async playerFile(@Param('slug') slug: string, @Param('path') path: string | string[], @Req() req: HttpRequest, @Res() res: FileResponse) {
@@ -94,6 +101,7 @@ export class LearningController {
         completedPageIds: state.completedPageIds,
         quizBest: state.quizBest,
         learnerId: user?.id ?? null,
+        videoPositions: state.videoPositions,
         resumePageId: state.resumePageId,
       }, inr.format(course.priceMinor / 100));
     } else out = this.player.staticFile(course.dir, file);

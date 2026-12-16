@@ -8,7 +8,14 @@
  *  - quality: Auto or a fixed height, for HLS streams with several qualities,
  *  - captions: Off or a language (menu, C), from the page's WebVTT files,
  *  - full screen (button, double click, F),
- *  - the place in each video and the chosen speed and captions are remembered in this browser.
+ *  - the chosen speed and captions are remembered in this browser.
+ *
+ * The place in each video (FR-LRN-002): an enrolled learner's is kept on the server (POST position, next to this file)
+ * every 10 seconds of playing, on pause and on leaving, so the video carries on there on any device. It is also kept in
+ * this browser until the server has it, and sent when the connection is back. Guests and previews keep it in this
+ * browser only. YouTube and Vimeo videos keep their own players; this script follows their time through the messages
+ * those players send (no script of theirs is loaded) and starts them at the learner's place.
+ *
  * HLS plays through hls.js (served next to this file as qademy-hls.js) wherever Media Source Extensions work, for the
  * quality menu; elsewhere (Safari on iPhone) the browser plays the stream itself.
  *
@@ -31,6 +38,90 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = String(s % 60).padStart(2, "0");
     return h ? h + ":" + String(m).padStart(2, "0") + ":" + sec : m + ":" + sec;
   };
+  // ---------- the place in each video (FR-LRN-002) ----------
+  const S = window.QADEMY_SITE || {};
+  const learner = S.enrolled && S.learner ? S.learner : null;
+  const known = Object.assign({}, S.positions); // page id -> { seconds, at }, "at" by the server's clock
+  const ahead = typeof S.now === "number" ? S.now - Date.now() : 0;
+  const UNSENT = "unsent:" + learner + ":" + S.slug + ":";
+  const drop = (k) => { try { localStorage.removeItem("qademy:video:" + k); } catch (e) { /* storage blocked */ } };
+  const unsent = {}; // page id -> { seconds, at }: not on the server yet; also in localStorage, for the next visit
+  const send = (page) => {
+    const p = unsent[page];
+    if (!p) return Promise.resolve();
+    // keepalive: the request outlives the page when the learner leaves.
+    return fetch("position", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ pageId: page, seconds: p.seconds }) })
+      .then((r) => {
+        // Kept for another try when signed out or the server is in trouble; not when it says no for good.
+        if (!r.ok && (r.status === 401 || r.status === 429 || r.status >= 500)) return;
+        if (unsent[page] === p) { delete unsent[page]; drop(UNSENT + page); }
+      })
+      .catch(() => { /* offline: sent with the next place, when back online, or at the next visit */ });
+  };
+  let queue = Promise.resolve();
+  const keep = (page, seconds, leaving) => {
+    const last = known[page] ? known[page].seconds : 0;
+    if (seconds !== last) {
+      known[page] = unsent[page] = { seconds: seconds, at: Date.now() + ahead };
+      store.set(UNSENT + page, unsent[page]);
+    }
+    if (leaving) send(page); // no time to wait for the ones before it
+    else if (unsent[page]) queue = queue.then(() => send(page));
+  };
+  const sendAll = () => Object.keys(unsent).forEach((page) => { queue = queue.then(() => send(page)); });
+  if (learner) {
+    // Places an earlier visit could not send: they count unless the server has heard of the page since.
+    try {
+      const start = "qademy:video:" + UNSENT;
+      Object.keys(localStorage).filter((k) => k.startsWith(start)).forEach((k) => {
+        const page = k.slice(start.length), p = store.get(UNSENT + page, null);
+        if (p && typeof p.seconds === "number" && (!known[page] || p.at > known[page].at)) known[page] = unsent[page] = p;
+        else drop(UNSENT + page);
+      });
+    } catch (e) { /* storage blocked */ }
+    sendAll();
+    window.addEventListener("online", sendAll);
+  }
+  const pageNow = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; } };
+
+  let live = []; // the videos on the page now, to save their places when the learner leaves
+  /** Keeps the place in one video: "at" is where to start, tick() hears the time as it plays, save() keeps it now. */
+  function placeIn(node, src) {
+    const page = pageNow(), local = "pos:" + src, remote = !!(learner && page);
+    let at = store.get(local, 0);
+    if (remote) {
+      // One kept in this browser only (before enrolling, or before places were kept on the server) moves to the server.
+      if (at && !(known[page] && known[page].seconds)) keep(page, at);
+      drop(local);
+      at = known[page] ? known[page].seconds : 0;
+    }
+    let t = null, length = 0, saved = at;
+    const place = {
+      node: node,
+      at: at,
+      tick(now, duration) {
+        if (!isFinite(now) || !isFinite(duration) || duration <= 0) return;
+        t = now;
+        length = duration;
+        const end = length - 2;
+        if (Math.abs(t - saved) >= (remote ? 10 : 5) || (t > end && saved <= end)) place.save();
+      },
+      save(leaving) {
+        if (t === null) return;
+        saved = t;
+        const seconds = t > length - 2 ? 0 : Math.floor(t); // finished: start again next time
+        if (remote) keep(page, seconds, leaving);
+        else store.set(local, seconds);
+      },
+    };
+    live = live.filter((p) => p.node.isConnected);
+    live.push(place);
+    return place;
+  }
+  const leave = () => live.forEach((p) => p.node.isConnected && p.save(true));
+  window.addEventListener("pagehide", leave);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") leave(); });
+
   const el = (tag, attrs, text) => {
     const n = document.createElement(tag);
     for (const k in attrs || {}) n.setAttribute(k, attrs[k]);
@@ -147,20 +238,17 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
     ["timeupdate", "durationchange", "loadedmetadata", "seeked"].forEach((e) => video.addEventListener(e, showTime));
 
     // The place in this video, kept so the learner can carry on later.
-    const posKey = "pos:" + src;
-    let lastSaved = 0;
-    const savePos = () => {
-      if (!isFinite(video.duration)) return;
-      const nearEnd = video.currentTime > video.duration - 2; // finished: start again next time
-      store.set(posKey, nearEnd ? 0 : Math.floor(video.currentTime));
-    };
-    video.addEventListener("timeupdate", () => { if (Math.abs(video.currentTime - lastSaved) >= 5) { lastSaved = video.currentTime; savePos(); } });
+    const place = placeIn(fig, src);
+    let started = false; // nothing is kept before the video is at its starting place
+    const savePos = () => { if (started) { place.tick(video.currentTime, video.duration); place.save(); } };
+    video.addEventListener("loadedmetadata", () => {
+      const at = place.at;
+      if (at >= 2 && at < video.duration - 2) { video.currentTime = at; fig.dataset.resumed = String(at); }
+      started = true;
+    }, { once: true });
+    video.addEventListener("timeupdate", () => { if (started) place.tick(video.currentTime, video.duration); });
     video.addEventListener("pause", savePos);
     video.addEventListener("ended", savePos);
-    video.addEventListener("loadedmetadata", () => {
-      const at = store.get(posKey, 0);
-      if (at >= 2 && at < video.duration - 2) { video.currentTime = at; fig.dataset.resumed = String(at); }
-    }, { once: true });
 
     // ---------- volume ----------
     const showVolume = () => {
@@ -303,8 +391,64 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
     fig.dataset.player = "qademy";
   }
 
-  const scan = (root) => (root.querySelectorAll ? root.querySelectorAll("figure.qv:not([data-ready])").forEach(mount) : null);
+  /**
+   * A YouTube or Vimeo video: its own player, started at the learner's place, and followed through the messages it posts
+   * (YouTube's IFrame API and Vimeo's player.js speak the same ones).
+   */
+  function follow(frame) {
+    if (frame.dataset.place) return;
+    const url = new URL(frame.src), vimeo = url.hostname === "player.vimeo.com", src = url.origin + url.pathname;
+    const copy = frame.cloneNode(false); // a new frame, not a new address: that would add a step to the Back button
+    const place = placeIn(copy, src);
+    if (vimeo) { if (place.at >= 2) url.hash = "t=" + place.at + "s"; }
+    else {
+      url.searchParams.set("enablejsapi", "1");
+      url.searchParams.set("origin", location.origin);
+      if (place.at >= 2) url.searchParams.set("start", String(place.at));
+    }
+    copy.dataset.place = String(place.at);
+    copy.src = url.href;
+    const post = (msg) => copy.contentWindow && copy.contentWindow.postMessage(JSON.stringify(msg), url.origin);
+    const hear = () => (vimeo
+      ? ["timeupdate", "pause", "ended"].forEach((e) => post({ method: "addEventListener", value: e }))
+      : post({ event: "listening", id: 1, channel: "widget" }));
+    copy.addEventListener("load", hear);
+    let length = 0, played = false;
+    const onMessage = (e) => {
+      if (!copy.isConnected) return window.removeEventListener("message", onMessage);
+      if (e.source !== copy.contentWindow || e.origin !== url.origin) return;
+      let m = e.data;
+      if (typeof m === "string") { try { m = JSON.parse(m); } catch (err) { return; } }
+      if (!m || typeof m !== "object") return;
+      if (vimeo) {
+        if (m.event === "ready") hear();
+        else if (m.data && typeof m.data.seconds === "number") {
+          place.tick(m.data.seconds, m.data.duration);
+          if (m.event === "pause") place.save(); // the others are the time as it plays (playProgress) and the end
+        }
+        return;
+      }
+      const info = m.info;
+      if (!info || typeof info !== "object") return;
+      if (typeof info.duration === "number" && info.duration > 0) length = info.duration;
+      if (info.playerState === 1) played = true; // before it plays, YouTube reports 0, not the starting place
+      if (played && typeof info.currentTime === "number") place.tick(info.currentTime, length);
+      if (played && (info.playerState === 2 || info.playerState === 0)) place.save();
+    };
+    window.addEventListener("message", onMessage);
+    // Leaving the page in the course removes the frame without a last message, so its place is saved then.
+    new MutationObserver((_, o) => { if (!copy.isConnected) { o.disconnect(); window.removeEventListener("message", onMessage); place.save(); } }).observe(document.documentElement, { childList: true, subtree: true });
+    frame.replaceWith(copy);
+  }
+
+  const FIGURES = "figure.qv:not([data-ready])";
+  const FRAMES = 'iframe[src^="https://www.youtube-nocookie.com/embed/"]:not([data-place]),iframe[src^="https://player.vimeo.com/video/"]:not([data-place])';
+  const scan = (root) => {
+    if (!root.querySelectorAll) return;
+    root.querySelectorAll(FIGURES).forEach(mount);
+    root.querySelectorAll(FRAMES).forEach(follow);
+  };
   scan(document);
-  new MutationObserver((records) => records.forEach((r) => r.addedNodes.forEach((n) => n.nodeType === 1 && (n.matches && n.matches("figure.qv") ? mount(n) : scan(n))))).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver((records) => records.forEach((r) => r.addedNodes.forEach((n) => n.nodeType === 1 && (n.matches && n.matches(FIGURES) ? mount(n) : n.matches && n.matches(FRAMES) ? follow(n) : scan(n))))).observe(document.documentElement, { childList: true, subtree: true });
 })();
 `;
