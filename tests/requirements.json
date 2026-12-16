@@ -180,7 +180,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "partial",
-      "buildNote": "Text and lab pages are complete when opened, and quiz pages when the learner reaches the pass mark. There are no videos yet (no 90%-watched rule) and no button to mark a page complete by hand."
+      "buildNote": "Text and lab pages are complete when opened, and quiz pages when the learner reaches the pass mark. A page with a video is also complete when opened: how much of the video was watched is not counted yet, so there is no 90%-watched rule. There is no button to mark a page complete by hand."
     },
     {
       "id": "FR-LRN-004",
