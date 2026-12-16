@@ -50,10 +50,18 @@ not, and what one arrow-key step does); `curriculum-tree.tsx` handles the draggi
 A move that would give a locked module or lesson another number is refused. Locks are kept by the builder only: the API
 saves the outline it is sent.
 
-### Unpublishing and deleting courses
+### Editing, unpublishing and deleting courses
 
 At `/admin/courses`, admins and content moderators can:
 
+- **Edit** a course directly, without its instructor (FR-ADM-003). It opens in the course builder as a change of their
+  own from the published version, which they publish themselves (`POST /api/admin/drafts/:id/publish`) with a note of
+  what they changed. The course stays with its instructor, who gets the note; their next change starts from the new
+  version. A course has one such edit at a time: another reviewer can take it over. A reviewer can't edit a course they
+  teach this way, since it would skip review. The instructor's own change can be open meanwhile; once the edit is
+  published, the instructor and the reviewer see that their change was started from an older version. Publishing an edit
+  of an unpublished course puts it back in the catalog. A draft whose author isn't the course's instructor is such an
+  edit (`isStaffEdit` in `apps/api/src/modules/auth/staff.ts`).
 - **Unpublish** a course, with a reason (status `UNPUBLISHED`): it leaves the catalog, search, Explore and its course
   page, and nobody new can enrol in it or buy it. Learners already enrolled (free or paid) keep it: it stays in My
   learning, and the player and progress go on working for them. The course goes back to its instructor to check: in
@@ -71,7 +79,7 @@ Each action is written to the audit log and the course's instructor gets a notif
 ### Editing the imported courses
 
 The courses imported from lesson packages (Python, C, C++, JavaScript) belong to the Qademy team account until an
-admin or content moderator hands one to an instructor at `/admin/courses`. That instructor then sees it in My courses
+admin or content moderator hands one to an instructor at `/admin/courses`. (They can also edit it directly, as above.) That instructor then sees it in My courses
 and can open it in the builder. Its pages come in as they are: their HTML (edited as HTML, with an HTML toolbar),
 their ids (so learners' progress stays attached), and player settings the builder doesn't edit (hints, input, extra
 files, quiz gaps, course-wide values), shown as "Kept from the original course". The change is reviewed as usual.

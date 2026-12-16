@@ -653,11 +653,11 @@
     {
       "id": "FR-ADM-003",
       "section": "5. Admin requirements",
-      "text": "Admins can view, edit, unpublish and delete any course.",
+      "text": "Admins can view, edit, unpublish and delete any course. Admins and content moderators can edit any course they don't teach in the course builder, without its instructor, and publish the change themselves with a note that the instructor is sent; the course stays with its instructor.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "Admins and content moderators see every course with its instructor, status, learners and orders at /admin/courses, hand a course to an instructor (who changes it in the course builder, reviewed as usual), unpublish it with a reason (learners already enrolled keep it, and it goes back to its instructor to check and resubmit; approving their change publishes it again), publish it again directly, and delete an unpublished course nobody enrolled in or bought (its folder is archived). Editing a course directly, without an instructor, is not built."
+      "build": "implemented",
+      "buildNote": "Admins and content moderators see every course with its instructor, status, learners and orders at /admin/courses. Edit opens a course in the course builder as a change of their own from the published version, which they publish directly with a note: the instructor is told what changed and keeps the course, and the edit is in the audit log (API-ADM-06, UI-73). A course has one such edit at a time, which another reviewer can take over; nobody edits a course they teach this way (API-ADM-07). It can be open next to the instructor's own change, which is then marked as older than the published version, for the instructor and the reviewer (API-ADM-08, UI-74), and uploaded videos stay usable on both sides (API-ADM-09). They can also hand a course to an instructor, unpublish it with a reason (learners already enrolled keep it, and it goes back to its instructor to check and resubmit; approving their change publishes it again), publish it again directly, and delete an unpublished course nobody enrolled in or bought (its folder is archived)."
     },
     {
       "id": "FR-ADM-004",

@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 334 test cases: 64 unit tests in
-`unit/`, and 270 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 340 test cases: 64 unit tests in
+`unit/`, and 276 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -69,6 +69,7 @@ From the repository root:
 | `e2e/32-two-step.test.mjs` | Two-step sign-in and backup codes (API-TWO, UI-58, UI-59, FR-ACC-006) |
 | `e2e/33-course-media.test.mjs` | Thumbnail, promo video and course language, from the builder to the course page (API-INS-26, API-INS-27, UI-69, UI-70, FR-INS-005) |
 | `e2e/34-free-previews.test.mjs` | Free previews chosen page by page, from the builder to a guest in the player (API-INS-28, UI-71, UI-72, FR-INS-004) |
+| `e2e/35-direct-edit.test.mjs` | Editing a course directly, without its instructor: publishing with a note, who may, taking over, next to the instructor's change, uploaded videos (API-ADM-06 to 09, UI-73, UI-74, FR-ADM-003) |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |
 | `e2e/a11y.mjs` | Runs axe-core on a page for the accessibility tests |

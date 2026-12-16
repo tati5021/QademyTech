@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 48 | 0 | 48 |
-| Partly built | 11 | 5 | 16 |
+| Built | 49 | 0 | 49 |
+| Partly built | 10 | 5 | 15 |
 | Not started | 53 | 11 | 64 |
 | **Total** | **112** | **16** | **128** |
 
-Phase 1 (launch): 42 of 53 functional requirements built, 6 partly built, 5 not started.
+Phase 1 (launch): 43 of 53 functional requirements built, 5 partly built, 5 not started.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (192 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (194 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -211,6 +211,8 @@ Every commit on `main` from the first to the latest (192 commits, merges left ou
 | 190 | 2026-12-16 | `89e16ee` | Documentation | FRD 1.11: history up to e9372a8, 188 commits | — |
 | 191 | 2026-12-16 | `33d407b` | Documentation | Requirements page: history up to e9372a8, 188 commits | — |
 | 192 | 2026-12-16 | `b2d954f` | Tests | Test reports and screenshots: 334 of 334 pass, with the Preview label check in UI-72 | FR-INS-004 |
+| 193 | 2026-12-16 | `5f6c10c` | Documentation | FRD 1.11: history up to b2d954f, 192 commits | — |
+| 194 | 2026-12-16 | `67d7ec4` | Documentation | Requirements page: history up to b2d954f, 192 commits | — |
 
 ## All requirements
 
@@ -364,7 +366,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | --- | --- | --- | --- | --- | --- | --- |
 | FR-ADM-001 | Admins can search, view, suspend, reactivate and delete user accounts. | Must | P1 | Built | Admin › Users (/admin/users), for super admins and support admins: search accounts by name, email or account id, filter by status (active, suspended, deleted) and role, 25 a page; open an account to see its roles, sign-in methods, last log-in, devices signed in, enrolments, certificates, orders and amount paid, the courses it teaches, and its history. Suspending (with a reason) signs the person out everywhere and refuses log-ins with a message saying the account is suspended; reactivating lets them back in. Deleting (with a reason, typing DELETE to confirm) removes their personal data as deleting their own account does (FR-ACC-008), plus their unpublished drafts, and keeps orders anonymously for tax; it is refused while they teach a course. The person is emailed each time, with the reason. Admins cannot act on their own account, and only super admins act on staff accounts. Admins also edit an account's name and email (a new address is unverified unless they mark it verified; old and new addresses are both told) and give or take away the instructor role; and they can tick several accounts in the list (up to 100) to suspend, reactivate or delete them together, each one checked as on its own and skipped with the reason when it can't be changed. | `8e08a4b`, `da5cd62` |
 | FR-ADM-002 | Admins can create, edit and reorder categories and subcategories. | Must | P1 | Partly built | Content moderators add categories and subcategories (two levels) while reviewing, including a subcategory the instructor proposed; new categories appear in the Explore menu straight away. No editing or reordering yet. | `d4d0eee`, `bfe464c`, `621a40d` |
-| FR-ADM-003 | Admins can view, edit, unpublish and delete any course. | Must | P1 | Partly built | Admins and content moderators see every course with its instructor, status, learners and orders at /admin/courses, hand a course to an instructor (who changes it in the course builder, reviewed as usual), unpublish it with a reason (learners already enrolled keep it, and it goes back to its instructor to check and resubmit; approving their change publishes it again), publish it again directly, and delete an unpublished course nobody enrolled in or bought (its folder is archived). Editing a course directly, without an instructor, is not built. | `bfe464c`, `edbbb2a`, `3c1e3fc` |
+| FR-ADM-003 | Admins can view, edit, unpublish and delete any course. Admins and content moderators can edit any course they don't teach in the course builder, without its instructor, and publish the change themselves with a note that the instructor is sent; the course stays with its instructor. | Must | P1 | Built | Admins and content moderators see every course with its instructor, status, learners and orders at /admin/courses. Edit opens a course in the course builder as a change of their own from the published version, which they publish directly with a note: the instructor is told what changed and keeps the course, and the edit is in the audit log (API-ADM-06, UI-73). A course has one such edit at a time, which another reviewer can take over; nobody edits a course they teach this way (API-ADM-07). It can be open next to the instructor's own change, which is then marked as older than the published version, for the instructor and the reviewer (API-ADM-08, UI-74), and uploaded videos stay usable on both sides (API-ADM-09). They can also hand a course to an instructor, unpublish it with a reason (learners already enrolled keep it, and it goes back to its instructor to check and resubmit; approving their change publishes it again), publish it again directly, and delete an unpublished course nobody enrolled in or bought (its folder is archived). | `bfe464c`, `edbbb2a`, `3c1e3fc` |
 | FR-ADM-004 | Admins review submitted courses against a quality checklist and approve or reject them with a reason. The review list groups courses by status: under review, awaiting review, awaiting the instructor, and published. | Must | P1 | Partly built | Admins and content moderators preview a submitted course in the player and approve it into a subcategory or send it back with a reason. The review page groups the courses (under review, awaiting review, awaiting the instructor, published), and a course with no pages cannot be approved. No full quality checklist yet. | `d4d0eee`, `89b6627`, `bfe464c`, `32dd9a1`, `3c1e3fc` |
 | FR-ADM-005 | Admins can review reported reviews, questions and answers, and hide or remove them. | Should | P2 | Not started | — | — |
 | FR-ADM-006 | Admins can view all transactions and hold or release payouts. | Must | P1 | Not started | — | — |

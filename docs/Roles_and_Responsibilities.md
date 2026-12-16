@@ -61,6 +61,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Review courses: approve, or send back with a reason | — | — | — | ✅ | — | — | ✅ |
 | Add categories and subcategories while approving | — | — | — | ✅ | — | — | ✅ |
 | Assign a course to an instructor | — | — | — | ✅ | — | — | ✅ |
+| Edit and publish a course directly, without its instructor | — | — | — | Courses they don't teach | — | — | Courses they don't teach |
 | Unpublish, publish again, delete an unused unpublished course | — | — | — | ✅ | — | — | ✅ |
 | Find and view accounts | — | — | — | — | ✅ | — | ✅ |
 | Suspend, reactivate or delete an account (one or in bulk) | — | — | — | — | Learners and instructors | — | ✅ |
@@ -182,6 +183,7 @@ Notes:
   - **Courses** (Admin › Courses and instructors):
     - see every course with its instructor, status, learners and orders;
     - assign a course to another instructor;
+    - edit a course they don't teach in the course builder and publish it, with a note to its instructor (FR-ADM-003);
     - unpublish a course with a reason (enrolled learners keep it);
     - publish it again;
     - delete an unpublished course nobody enrolled in or bought (its files are archived).
@@ -269,7 +271,7 @@ Notes:
 
 ## Safeguards between roles
 
-- **A reason, every time:** suspending, deleting, unpublishing and sending a course back all need a reason, which the person is told.
+- **A reason, every time:** suspending, deleting, unpublishing and sending a course back all need a reason, which the person is told. Editing a course directly needs a note of what was changed, which its instructor is told.
 - **Everything is recorded:** every admin action on courses and accounts is written to the audit log with who, when, the reason, and the values before and after. People deleting their own accounts are logged too.
 - **Nobody acts on themselves:** an admin can't suspend, delete or change the roles of their own account from the admin screens.
 - **Staff are protected:** only super admins can change, suspend or delete a staff account, or give staff roles.
