@@ -15,6 +15,7 @@ import { TEST_INSTRUCTOR, TEST_MODERATOR } from '@qademy/db/dist/test-fixtures.j
 import { tc } from '../scripts/tc.mjs';
 import { closeBrowser, journey, saveEvidence } from './browser.mjs';
 import {
+  ALL_OK,
   api,
   assertStackUp,
   cleanUp,
@@ -129,6 +130,7 @@ async function publishCourse() {
     200,
   );
   const approved = await call('mod', 'POST', `/admin/review/drafts/${draft.body.id}/approve`, {
+    checklist: ALL_OK,
     categoryId: ids.sub,
   });
   assert.equal(approved.status, 200, JSON.stringify(approved.body));

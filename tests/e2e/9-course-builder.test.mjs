@@ -14,7 +14,7 @@ import { loadCoursePackage } from '@qademy/db/dist/course-package.js';
 import { syncCurriculum } from '@qademy/db/dist/course-sync.js';
 import { tc } from '../scripts/tc.mjs';
 import { SESSION_COOKIE } from '@qademy/shared';
-import { API, api, assertStackUp, login, page, prisma, reseed, TEST_LEARNER } from './helpers.mjs';
+import { ALL_OK, API, api, assertStackUp, login, page, prisma, reseed, TEST_LEARNER } from './helpers.mjs';
 
 const SLUG = 'tb-builder-sql-basics';
 const TOP = 'Tb Databases';
@@ -224,9 +224,9 @@ tc('API-INS-05', async () => {
 });
 
 tc('API-INS-06', async (t) => {
-  assert.equal((await call('teacher', 'POST', `/admin/review/drafts/${ids.draft}/approve`, { categoryId: ids.sub })).status, 403);
-  assert.equal((await call('mod', 'POST', `/admin/review/drafts/${ids.draft}/approve`, { categoryId: ids.top })).status, 400);
-  const approved = await call('mod', 'POST', `/admin/review/drafts/${ids.draft}/approve`, { categoryId: ids.sub });
+  assert.equal((await call('teacher', 'POST', `/admin/review/drafts/${ids.draft}/approve`, { checklist: ALL_OK, categoryId: ids.sub })).status, 403);
+  assert.equal((await call('mod', 'POST', `/admin/review/drafts/${ids.draft}/approve`, { checklist: ALL_OK, categoryId: ids.top })).status, 400);
+  const approved = await call('mod', 'POST', `/admin/review/drafts/${ids.draft}/approve`, { checklist: ALL_OK, categoryId: ids.sub });
   assert.equal(approved.status, 200, JSON.stringify(approved.body));
   assert.equal(approved.body.status, 'APPROVED');
   assert.equal(approved.body.contentPath, `tb-databases/tb-sql/${SLUG}`);
@@ -269,7 +269,7 @@ tc('API-INS-07', async () => {
 
   assert.doesNotMatch((await api('GET', `/learning/player/${SLUG}/content.js`)).body, /2nd edition/);
   assert.equal((await call('teacher', 'POST', `/studio/drafts/${ids.edit}/submit`)).status, 200);
-  assert.equal((await call('mod', 'POST', `/admin/review/drafts/${ids.edit}/approve`, { categoryId: ids.sub })).status, 200);
+  assert.equal((await call('mod', 'POST', `/admin/review/drafts/${ids.edit}/approve`, { checklist: ALL_OK, categoryId: ids.sub })).status, 200);
   assert.match((await api('GET', `/learning/player/${SLUG}/content.js`)).body, /2nd edition/);
   if (COURSES_DIR) assert.match(readFileSync(join(COURSES_DIR, 'tb-databases', 'tb-sql', SLUG, 'content', 'module1.js'), 'utf8'), /2nd edition/);
   const lecturesAfter = await prisma.lecture.findMany({ where: { section: { course: { slug: SLUG } } }, select: { id: true }, orderBy: { id: 'asc' } });
@@ -293,12 +293,12 @@ tc('API-INS-11', async () => {
 });
 
 tc('API-INS-12', async () => {
-  assert.equal((await call('mod', 'POST', `/admin/review/drafts/${ids.draft}/approve`, { categoryId: ids.sub })).status, 409);
+  assert.equal((await call('mod', 'POST', `/admin/review/drafts/${ids.draft}/approve`, { checklist: ALL_OK, categoryId: ids.sub })).status, 409);
   assert.equal((await call('mod', 'POST', `/admin/review/drafts/${ids.draft}/reject`, { note: 'Too late to change this one.' })).status, 409);
   const unsubmitted = await newDraft('teacher', 'TB Unsubmitted');
-  assert.equal((await call('mod', 'POST', `/admin/review/drafts/${unsubmitted.id}/approve`, { categoryId: ids.sub })).status, 404);
+  assert.equal((await call('mod', 'POST', `/admin/review/drafts/${unsubmitted.id}/approve`, { checklist: ALL_OK, categoryId: ids.sub })).status, 404);
   assert.equal((await call('mod', 'POST', `/admin/review/drafts/${unsubmitted.id}/reject`, { note: 'Not submitted, cannot reject.' })).status, 404);
-  assert.equal((await call('mod', 'POST', '/admin/review/drafts/nosuchdraft000/approve', { categoryId: ids.sub })).status, 404);
+  assert.equal((await call('mod', 'POST', '/admin/review/drafts/nosuchdraft000/approve', { checklist: ALL_OK, categoryId: ids.sub })).status, 404);
 
   const done = await call('mod', 'GET', '/admin/review/drafts?status=DONE');
   assert.equal(done.status, 200);
@@ -324,7 +324,7 @@ tc('API-INS-16', async (t) => {
   const cats = await call('mod', 'POST', '/admin/categories', { name: 'Tb NoSQL', parentId: ids.top });
   assert.equal(cats.status, 201);
   ids.sub2 = cats.body.find((c) => c.id === ids.top).children.find((c) => c.slug === 'tb-nosql').id;
-  const approved = await call('mod', 'POST', `/admin/review/drafts/${ids.edit2}/approve`, { categoryId: ids.sub2 });
+  const approved = await call('mod', 'POST', `/admin/review/drafts/${ids.edit2}/approve`, { checklist: ALL_OK, categoryId: ids.sub2 });
   assert.equal(approved.status, 200, JSON.stringify(approved.body));
   assert.equal(approved.body.contentPath, `tb-databases/tb-nosql/${SLUG}`);
 
@@ -426,7 +426,7 @@ tc('API-INS-13', async () => {
     const saved = await call('mod', 'PUT', `/studio/drafts/${draft.id}`, { details: details({ slug: 'tb-own-review', title: 'TB Own Review' }), content: content() });
     assert.equal(saved.status, 200, JSON.stringify(saved.body));
     assert.equal((await call('mod', 'POST', `/studio/drafts/${draft.id}/submit`)).status, 200);
-    const approve = await call('mod', 'POST', `/admin/review/drafts/${draft.id}/approve`, { categoryId: ids.sub });
+    const approve = await call('mod', 'POST', `/admin/review/drafts/${draft.id}/approve`, { checklist: ALL_OK, categoryId: ids.sub });
     assert.equal(approve.status, 403);
     assert.match(JSON.stringify(approve.body), /Another reviewer must review your own course/);
     assert.equal((await call('mod', 'POST', `/admin/review/drafts/${draft.id}/reject`, { note: 'Rejecting my own course.' })).status, 403);
@@ -693,7 +693,7 @@ tc('API-INS-19', async () => {
 tc('API-INS-20', async () => {
   const submitted = await call('teacher', 'POST', `/studio/drafts/${ids.imported}/submit`);
   assert.equal(submitted.status, 200, JSON.stringify(submitted.body));
-  const approved = await call('mod', 'POST', `/admin/review/drafts/${ids.imported}/approve`, { categoryId: ids.importedSub });
+  const approved = await call('mod', 'POST', `/admin/review/drafts/${ids.imported}/approve`, { checklist: ALL_OK, categoryId: ids.importedSub });
   assert.equal(approved.status, 200, JSON.stringify(approved.body));
   assert.equal(approved.body.contentPath, IMPORTED_PATH, 'it stays in its folder');
 
@@ -785,7 +785,7 @@ tc('API-INS-21', async () => {
   b = await board();
   assert.deepEqual(groupOf(b, draft.id), ['awaiting']);
   assert.equal(b.awaiting.find((d) => d.id === draft.id).reviewStartedAt, null);
-  assert.equal((await call('mod', 'POST', `/admin/review/drafts/${draft.id}/approve`, { categoryId: ids.sub })).status, 200);
+  assert.equal((await call('mod', 'POST', `/admin/review/drafts/${draft.id}/approve`, { checklist: ALL_OK, categoryId: ids.sub })).status, 200);
   b = await board();
   assert.deepEqual(groupOf(b, draft.id), ['published']);
   const course = await prisma.course.findUnique({ where: { slug }, select: { id: true } });
@@ -813,7 +813,7 @@ tc('API-INS-22', async () => {
   assert.equal(saved.status, 200, JSON.stringify(saved.body));
   assert.deepEqual(saved.body.problems ?? [], [], 'nothing missing');
   assert.equal((await call('teacher', 'POST', `/studio/drafts/${quizOnly.id}/submit`)).status, 200);
-  const published = await call('mod', 'POST', `/admin/review/drafts/${quizOnly.id}/approve`, { categoryId: ids.sub });
+  const published = await call('mod', 'POST', `/admin/review/drafts/${quizOnly.id}/approve`, { checklist: ALL_OK, categoryId: ids.sub });
   assert.equal(published.status, 200, JSON.stringify(published.body));
   assert.equal((await prisma.course.findUnique({ where: { slug: 'tb-one-quiz' }, select: { status: true } }))?.status, 'PUBLISHED');
 
@@ -829,7 +829,7 @@ tc('API-INS-22', async () => {
   assert.equal((await call('teacher', 'PUT', `/studio/drafts/${empty.id}`, { details: details({ slug: 'tb-no-pages', title: 'TB No Pages' }), content: one })).status, 200);
   assert.equal((await call('teacher', 'POST', `/studio/drafts/${empty.id}/submit`)).status, 200);
   await prisma.courseDraft.update({ where: { id: empty.id }, data: { content: { modules: [] } } });
-  const approve = await call('mod', 'POST', `/admin/review/drafts/${empty.id}/approve`, { categoryId: ids.sub });
+  const approve = await call('mod', 'POST', `/admin/review/drafts/${empty.id}/approve`, { checklist: ALL_OK, categoryId: ids.sub });
   assert.equal(approve.status, 400);
   assert.equal(approve.body.code, 'TOO_FEW_PAGES');
   assert.match(approve.body.message, /at least one page/);

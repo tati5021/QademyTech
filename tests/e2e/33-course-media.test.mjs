@@ -18,7 +18,7 @@ import { COURSE_THUMBNAIL, THUMBNAIL } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
 import { makeVideoFixtures, serveFixtures } from '../scripts/video-fixtures.mjs';
 import { closeBrowser, journey, saveEvidence, settle } from './browser.mjs';
-import { API, api, assertStackUp, cleanUp, createAccount, login, prisma, WEB } from './helpers.mjs';
+import { ALL_OK, API, api, assertStackUp, cleanUp, createAccount, login, prisma, WEB } from './helpers.mjs';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
 const PREVIEWS_DIR = process.env.COURSE_PREVIEWS_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'previews'));
@@ -63,7 +63,7 @@ const save = (id, d, c = content()) => call('teacher', 'PUT', `/studio/drafts/${
 async function publish(id) {
   const sent = await call('teacher', 'POST', `/studio/drafts/${id}/submit`);
   assert.equal(sent.status, 200, JSON.stringify(sent.body));
-  const approved = await call('mod', 'POST', `/admin/review/drafts/${id}/approve`, { categoryId: sub.id });
+  const approved = await call('mod', 'POST', `/admin/review/drafts/${id}/approve`, { checklist: ALL_OK, categoryId: sub.id });
   assert.equal(approved.status, 200, JSON.stringify(approved.body));
 }
 
@@ -277,7 +277,7 @@ tc('UI-70', async (t) => {
     await aside.locator('video').waitFor();
     assert.ok(await aside.getByText('Hindi').isVisible());
     await j.step('The reviewer sees the thumbnail, the promo video and the course language');
-    assert.equal((await call('mod', 'POST', `/admin/review/drafts/${uiDraft}/approve`, { categoryId: sub.id })).status, 200);
+    assert.equal((await call('mod', 'POST', `/admin/review/drafts/${uiDraft}/approve`, { checklist: ALL_OK, categoryId: sub.id })).status, 200);
 
     // A visitor who isn't signed in.
     await p.context().clearCookies();

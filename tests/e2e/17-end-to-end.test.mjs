@@ -155,7 +155,8 @@ tc('E2E-01', async (t) => {
     await settle(page);
     assert.match(await mainText(page), /Write a test case with steps and an expected result/);
     await page.locator('#r-cat').selectOption({ label: sub.name });
-    await j.step('Moderator: log in, open the course from Course review and file it in Tb E2E Testing');
+    for (const ok of await page.getByRole('radio', { name: 'OK', exact: true }).all()) await ok.check();
+    await j.step('Moderator: log in, open the course from Course review, go through the quality checklist and file it in Tb E2E Testing');
     await page.getByRole('button', { name: 'Approve and publish' }).click();
     await page.getByText(/Published/).first().waitFor();
     const course = await prisma.course.findUniqueOrThrow({ where: { slug: COURSE.slug } });

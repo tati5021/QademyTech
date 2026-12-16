@@ -14,7 +14,7 @@ import { TEST_INSTRUCTOR, TEST_MODERATOR } from '@qademy/db/dist/test-fixtures.j
 import { moveInOutline } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
 import { closeBrowser, journey, saveEvidence, settle } from './browser.mjs';
-import { api, assertStackUp, cleanUp, createAccount, login, prisma } from './helpers.mjs';
+import { ALL_OK, api, assertStackUp, cleanUp, createAccount, login, prisma } from './helpers.mjs';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
 const PREVIEWS_DIR = process.env.COURSE_PREVIEWS_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'previews'));
@@ -423,7 +423,7 @@ tc('API-INS-25', async (t) => {
     assert.equal(saved.status, 200, JSON.stringify(saved.body));
     const sent = await api('POST', `/studio/drafts/${id}/submit`, { session: s.teacher });
     assert.equal(sent.status, 200, JSON.stringify(sent.body));
-    const approved = await api('POST', `/admin/review/drafts/${id}/approve`, { session: s.mod, body: { categoryId: sub.id } });
+    const approved = await api('POST', `/admin/review/drafts/${id}/approve`, { session: s.mod, body: { checklist: ALL_OK, categoryId: sub.id } });
     assert.equal(approved.status, 200, JSON.stringify(approved.body));
   };
   const catalog = async () => (await api('GET', `/catalog/courses/${slug}`)).body.sections.map((x) => `${x.title}: ${x.lectures.map((l) => l.title).join(', ')}`);

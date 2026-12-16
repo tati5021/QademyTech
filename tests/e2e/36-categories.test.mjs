@@ -12,7 +12,7 @@ import { after, before } from 'node:test';
 import { TEST_INSTRUCTOR, TEST_MODERATOR, TEST_SUPER_ADMIN } from '@qademy/db/dist/test-fixtures.js';
 import { tc } from '../scripts/tc.mjs';
 import { closeBrowser, journey, saveEvidence, settle } from './browser.mjs';
-import { api, assertStackUp, cleanUp, createAccount, login, prisma, WEB } from './helpers.mjs';
+import { ALL_OK, api, assertStackUp, cleanUp, createAccount, login, prisma, WEB } from './helpers.mjs';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
 const NO_DIR = 'COURSES_DIR is not set, so a course cannot be published';
@@ -43,7 +43,7 @@ async function publish(slug, title, categoryId) {
   const content = { modules: [{ id: rid(), title: 'Basics', lessons: [{ id: rid(), title: 'Start', pages: [{ id: rid(), title: 'Welcome', kind: 'text', markdown: 'Hello.' }] }] }] };
   await ok('teacher', 'PUT', `/studio/drafts/${id}`, { details, content });
   await ok('teacher', 'POST', `/studio/drafts/${id}/submit`);
-  await ok('mod', 'POST', `/admin/review/drafts/${id}/approve`, { categoryId });
+  await ok('mod', 'POST', `/admin/review/drafts/${id}/approve`, { checklist: ALL_OK, categoryId });
 }
 
 async function removeTestData() {
@@ -199,7 +199,7 @@ tc('API-ADM-13', async (t) => {
   const change = await ok('teacher', 'POST', '/studio/courses/tb-cat-course-a/edit');
   assert.equal(change.courseCategoryId, first.id);
   await ok('teacher', 'POST', `/studio/drafts/${change.id}/submit`);
-  await ok('mod', 'POST', `/admin/review/drafts/${change.id}/approve`, { categoryId: first.id });
+  await ok('mod', 'POST', `/admin/review/drafts/${change.id}/approve`, { checklist: ALL_OK, categoryId: first.id });
   assert.equal(await path(), folder);
   assert.equal((await fetch(`${WEB}/learn-player/tb-cat-course-a/index.html`)).status, 200);
 });

@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { prisma } from '@qademy/db';
 import { TEST_LEARNER } from '@qademy/db/dist/test-fixtures.js';
 import { SESSION_COOKIE } from '@qademy/shared';
+import { REVIEW_ITEMS } from '@qademy/shared';
 
 export { prisma, TEST_LEARNER };
 
@@ -25,6 +26,8 @@ export const TEST_PREFIX = 'tb-';
 const runId = Date.now().toString(36);
 
 export const sha256 = (value) => createHash('sha256').update(value).digest('hex');
+/** A quality checklist with every point OK, as approving a course needs (FR-ADM-004). */
+export const ALL_OK = Object.fromEntries(REVIEW_ITEMS.map((i) => [i.key, { result: 'ok' }]));
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** A fresh address for one test, e.g. tb-signup-lx3k2a-9f1c@qademy.test. */

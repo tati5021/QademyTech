@@ -18,7 +18,7 @@ import { TEST_INSTRUCTOR, TEST_MODERATOR } from '@qademy/db/dist/test-fixtures.j
 import { tc } from '../scripts/tc.mjs';
 import { CAPTION_TEXT, makeVideoFixtures, serveFixtures } from '../scripts/video-fixtures.mjs';
 import { closeBrowser, journey, playerFrame, saveEvidence, settle } from './browser.mjs';
-import { API, api, assertStackUp, cleanUp, createAccount, login, prisma } from './helpers.mjs';
+import { ALL_OK, API, api, assertStackUp, cleanUp, createAccount, login, prisma } from './helpers.mjs';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
 const PREVIEWS_DIR = process.env.COURSE_PREVIEWS_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'previews'));
@@ -157,7 +157,7 @@ tc('API-VID-01', async (t) => {
   assert.match(preview.text, /<script src="js\/player\.js"><\/script>\s*<script src="qademy-video\.js"><\/script>/, 'the preview loads the video player after the course player');
   assert.equal((await get(`${API}/studio/drafts/${draft.id}/preview/qademy-video.js`, s.teacher)).status, 200);
   assert.equal((await call('teacher', 'POST', `/studio/drafts/${draft.id}/submit`)).status, 200);
-  const approved = await call('mod', 'POST', `/admin/review/drafts/${draft.id}/approve`, { categoryId: sub.id });
+  const approved = await call('mod', 'POST', `/admin/review/drafts/${draft.id}/approve`, { checklist: ALL_OK, categoryId: sub.id });
   assert.equal(approved.status, 200, JSON.stringify(approved.body));
   assert.equal((await call('learner', 'POST', '/learning/enrollments', { slug: SLUG })).status, 200);
 
@@ -611,7 +611,7 @@ tc('API-VID-04', async (t) => {
     await call('teacher', 'PUT', `/studio/drafts/${draft.id}`, { details: { ...details(sub.id), slug: 'tb-vid-length', title: 'TB Vid Length' }, content: c });
     const submitted = await call('teacher', 'POST', `/studio/drafts/${draft.id}/submit`);
     assert.equal(submitted.status, 200, JSON.stringify(submitted.body));
-    assert.equal((await call('mod', 'POST', `/admin/review/drafts/${draft.id}/approve`, { categoryId: sub.id })).status, 200);
+    assert.equal((await call('mod', 'POST', `/admin/review/drafts/${draft.id}/approve`, { checklist: ALL_OK, categoryId: sub.id })).status, 200);
     const course = (await api('GET', '/catalog/courses/tb-vid-length')).body;
     assert.equal(course.sections[0].lectures[0].durationSeconds, 1500, 'the course page');
     assert.equal(course.stats.minutes, 27, 'and the study time of the course');

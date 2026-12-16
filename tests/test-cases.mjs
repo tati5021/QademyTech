@@ -1230,6 +1230,30 @@ export const testCases = [
     expected: 'The catalog lists subcategories and their courses in the new order; search finds the course by the new category name at once; links with the old address still work; the moved subcategory\'s course is listed under the other category, and keeps its folder after its next version.',
   },
   {
+    id: 'API-ADM-14', title: 'A course is approved only when every point of the quality checklist is OK', requirements: ['FR-ADM-004'],
+    level: 'API', type: 'Negative',
+    steps: 'As the moderator, approve a submitted course with no checklist, with one point left, with a point that needs changes, and with unknown points or values; then with every point OK. Approve a course of reading pages without the point on code, labs and quizzes.',
+    expected: 'Each incomplete checklist is refused (400) with the number of points left or the point that needs changes, and nothing is published; with all points OK the course is published, and the checklist is kept with it and in the audit log. The reading course does not need the point on code.',
+  },
+  {
+    id: 'API-ADM-15', title: 'Sending a course back says what to change, point by point', requirements: ['FR-ADM-004', 'FR-INS-006', 'FR-ADM-012'],
+    level: 'API', type: 'Positive',
+    steps: 'Send a course back with no reason, a note of 5 characters, and a point without (or with too short) an explanation; then with two explained points and a note. Send another back with one point and no note.',
+    expected: 'Without a reason it is refused (400). The instructor gets the note followed by each point that needs changes, in the builder and as a notification; the audit log has the reason and the result of each point.',
+  },
+  {
+    id: 'API-ADM-16', title: 'A reviewer\'s checklist is kept while they work, and starts again when the course is withdrawn', requirements: ['FR-ADM-004'],
+    level: 'API', type: 'Positive',
+    steps: 'Save half a checklist as the moderator; read the draft as the moderator and as its instructor; save as the instructor, signed out, with an unknown point and for an unknown draft; withdraw and submit the course again; save after the decision.',
+    expected: 'The moderator gets the saved checklist back; the instructor does not see it. The other saves are refused (403, 401, 400, 404). After withdrawing, the checklist is empty; after the decision it can\'t be changed (409).',
+  },
+  {
+    id: 'API-ADM-17', title: 'A course submitted again is checked anew, with what was asked for last time', requirements: ['FR-ADM-004', 'FR-INS-006'],
+    level: 'API', type: 'Positive',
+    steps: 'Send a course back for one point; submit it again; decide on it as a reviewer who still has the first version open; send it back for another point and submit it once more.',
+    expected: 'Every point is open again and shows what was asked for last time; a decision on the older version is refused (409); a point settled in the second round is not brought up in the third.',
+  },
+  {
     id: 'WEB-25', title: 'An unpublished course opens only for learners enrolled in it, and waits for its instructor in the course builder', requirements: ['FR-ADM-003', 'FR-INS-006', 'FR-DSH-001', 'FR-ADM-013', 'FR-INS-022'],
     level: 'Web', type: 'Security',
     steps: 'Open /learn/<course> as the enrolled learner, another learner and a guest; open its course page; open My learning as the learner, /admin/courses as the moderator, and /instructor and the sent-back course in the builder as the instructor.',
@@ -1804,6 +1828,18 @@ export const testCases = [
     expected: 'The menu shows the new name and order; the renamed subcategory opens its courses at the same address as before.',
   },
   {
+    id: 'UI-77', title: 'A moderator reviews a course against the quality checklist: sends it back, then approves it', requirements: ['FR-ADM-004'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Open a submitted course; mark one point OK and one as needing changes; send it back without saying what, then say it; leave the page, go back and reload; send it back. After it is submitted again, mark every point OK and approve.',
+    expected: 'Approve is disabled, with the reason, until every point is OK; a point without an explanation is refused; the checklist is as it was after leaving and reloading; the second review shows what was asked for last time; the course is published and the checklist stays on record.',
+  },
+  {
+    id: 'UI-78', title: 'An instructor sees which points need changes, and what reviewers check', requirements: ['FR-ADM-004', 'FR-INS-006'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As the instructor, open a course that was sent back for one point in the builder; open "What reviewers check".',
+    expected: 'The reviewer\'s note and the point to change are shown; the list gives the points that apply to this course.',
+  },
+  {
     id: 'UI-39', title: 'An instructor adds a file to a page in the builder; an enrolled learner sees it under Downloads in the player and downloads it', requirements: ['FR-LRN-005', 'FR-INS-004'],
     level: 'Browser', type: 'Positive',
     steps: 'As the instructor, open a draft in the builder; in the page\'s Downloads section choose tool.exe, then "Lesson notes.pdf"; rename it "Lesson 1 notes.pdf" and save. As the learner enrolled in API-RES-03, open its code page in the player and click its download.',
@@ -2131,6 +2167,18 @@ export const testCases = [
     level: 'Unit', type: 'Negative',
     steps: 'readTwoStepCode with six digits, spaces, a dash, a leading zero, five and seven digits, letters, other digits and other types; readBackupCode in either case, with and without the dash, too short and too long and with 0, 1 and l; formatBackupCode; twoStepRequired for each role; the limits.',
     expected: 'Six digits are read with spaces and a dash removed and the leading zero kept; anything else is refused. Backup codes are 10 characters without 0, 1, i, l or o, read in any case and shown as xxxxx-xxxxx. Staff (any admin) must use it; learners, instructors and business admins need not. Codes are 6 digits for 10 minutes, 5 tries, a new one after 60 seconds, 10 backup codes.',
+  },
+  {
+    id: 'UT-CHK-01', title: 'The quality checklist: which points apply, when a course can be approved or sent back, and the reason the instructor gets', requirements: ['FR-ADM-004'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Work out the points for reading, code, lab and quiz courses; check complete, incomplete and needs-changes checklists; check reasons with and without a note.',
+    expected: 'Only a course without code, labs or quizzes skips that point; approval needs every point OK; sending back needs a note or explained points; the reason is the note followed by the points.',
+  },
+  {
+    id: 'UT-CHK-02', title: 'A checklist from outside is checked, and is reset when a course is submitted again or withdrawn', requirements: ['FR-ADM-004'],
+    level: 'Unit', type: 'Negative',
+    steps: 'Parse unknown points, wrong values, notes that are not text or too long; reset a decided checklist for a new submission and for a withdrawal.',
+    expected: 'Each bad checklist is refused with the reason; a new submission keeps only what was asked for last time, and a withdrawal drops the half-finished review.',
   },
   {
     id: 'API-TWO-01', title: 'A person turns on two-step sign-in with an emailed code and gets 10 backup codes once; after that, the password alone gives no session and the emailed code does', requirements: ['FR-ACC-006'],

@@ -15,7 +15,7 @@ import { TEST_INSTRUCTOR, TEST_MODERATOR } from '@qademy/db/dist/test-fixtures.j
 import { SESSION_COOKIE } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
 import { closeBrowser, journey, playerFrame, saveEvidence } from './browser.mjs';
-import { API, api, assertStackUp, login, prisma, reseed, TEST_LEARNER, WEB } from './helpers.mjs';
+import { ALL_OK, API, api, assertStackUp, login, prisma, reseed, TEST_LEARNER, WEB } from './helpers.mjs';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
 const PREVIEWS_DIR = process.env.COURSE_PREVIEWS_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'previews'));
@@ -200,7 +200,7 @@ tc('API-RES-03', async () => {
   const submitted = await call('teacher', 'POST', `/studio/drafts/${ids.draft}/submit`);
   assert.equal(submitted.status, 200, JSON.stringify(submitted.body));
   assert.equal((await upload('teacher', ids.draft, 'late.pdf', PDF)).status, 409, 'no uploads while the course is in review');
-  const approved = await call('mod', 'POST', `/admin/review/drafts/${ids.draft}/approve`, { categoryId: sub });
+  const approved = await call('mod', 'POST', `/admin/review/drafts/${ids.draft}/approve`, { checklist: ALL_OK, categoryId: sub });
   assert.equal(approved.status, 200, JSON.stringify(approved.body));
 
   // The lectures have their downloads as Resource rows.

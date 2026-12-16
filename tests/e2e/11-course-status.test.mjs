@@ -12,7 +12,7 @@ import { join, resolve } from 'node:path';
 import { after, before } from 'node:test';
 import { TEST_INSTRUCTOR, TEST_MODERATOR } from '@qademy/db/dist/test-fixtures.js';
 import { tc } from '../scripts/tc.mjs';
-import { api, assertStackUp, cleanUp, createAccount, inbox, login, MAILPIT, page, prisma, reseed, waitForMail } from './helpers.mjs';
+import { ALL_OK, api, assertStackUp, cleanUp, createAccount, inbox, login, MAILPIT, page, prisma, reseed, waitForMail } from './helpers.mjs';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
 const PREVIEWS_DIR = process.env.COURSE_PREVIEWS_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'previews'));
@@ -48,7 +48,7 @@ async function publish(slug, title) {
   const saved = await call('teacher', 'PUT', `/studio/drafts/${draft.body.id}`, { details, content });
   assert.equal(saved.status, 200, JSON.stringify(saved.body));
   assert.equal((await call('teacher', 'POST', `/studio/drafts/${draft.body.id}/submit`)).status, 200);
-  const approved = await call('mod', 'POST', `/admin/review/drafts/${draft.body.id}/approve`, { categoryId: ids.sub });
+  const approved = await call('mod', 'POST', `/admin/review/drafts/${draft.body.id}/approve`, { checklist: ALL_OK, categoryId: ids.sub });
   assert.equal(approved.status, 200, JSON.stringify(approved.body));
   return approved.body;
 }
@@ -313,7 +313,7 @@ tc('API-ADM-05', async () => {
   assert.match(panel.html, /This course is unpublished/);
   assert.match(panel.html, /Approve and publish again/);
   assert.ok((await prisma.notification.count({ where: { type: 'course.submitted', link: `/admin/review/${draft.id}`, user: { email: TEST_MODERATOR.email } } })) > 0, 'the moderator is notified');
-  const approved = await call('mod', 'POST', `/admin/review/drafts/${draft.id}/approve`, { categoryId: ids.sub });
+  const approved = await call('mod', 'POST', `/admin/review/drafts/${draft.id}/approve`, { checklist: ALL_OK, categoryId: ids.sub });
   assert.equal(approved.status, 200, JSON.stringify(approved.body));
   const course = await prisma.course.findUnique({ where: { slug: KEPT }, select: { status: true, title: true } });
   assert.deepEqual([course.status, course.title], ['PUBLISHED', 'TB CS Kept Checked']);

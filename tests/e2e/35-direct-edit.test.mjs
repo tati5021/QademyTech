@@ -11,7 +11,7 @@ import { after, before } from 'node:test';
 import { TEST_INSTRUCTOR, TEST_MODERATOR, TEST_SUPER_ADMIN } from '@qademy/db/dist/test-fixtures.js';
 import { tc } from '../scripts/tc.mjs';
 import { closeBrowser, journey, saveEvidence, settle } from './browser.mjs';
-import { api, assertStackUp, cleanUp, createAccount, login, prisma, WEB } from './helpers.mjs';
+import { ALL_OK, api, assertStackUp, cleanUp, createAccount, login, prisma, WEB } from './helpers.mjs';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
 const PREVIEWS_DIR = process.env.COURSE_PREVIEWS_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'previews'));
@@ -54,7 +54,7 @@ async function publish(slug, title) {
   const made = await ok('teacher', 'POST', '/studio/drafts', { title });
   await ok('teacher', 'PUT', `/studio/drafts/${made.id}`, { details: details({ slug, title }), content: content('Helo.') });
   await ok('teacher', 'POST', `/studio/drafts/${made.id}/submit`);
-  await ok('mod', 'POST', `/admin/review/drafts/${made.id}/approve`, { categoryId: sub.id });
+  await ok('mod', 'POST', `/admin/review/drafts/${made.id}/approve`, { checklist: ALL_OK, categoryId: sub.id });
 }
 
 async function removeTestData() {
@@ -249,7 +249,7 @@ tc('API-ADM-09', async (t) => {
   const a = await video(users.teacher.id, first.id);
   await ok('teacher', 'PUT', `/studio/drafts/${first.id}`, { details: details({ slug, title: 'TB Edit Video' }), content: content('Helo.', { videoUrl: a.url }) });
   await ok('teacher', 'POST', `/studio/drafts/${first.id}/submit`);
-  await ok('mod', 'POST', `/admin/review/drafts/${first.id}/approve`, { categoryId: sub.id });
+  await ok('mod', 'POST', `/admin/review/drafts/${first.id}/approve`, { checklist: ALL_OK, categoryId: sub.id });
 
   // The instructor's video stays in the reviewer's edit, which can also have a video of its own.
   assert.equal((await call('mod', 'GET', `/studio/videos/${a.id}`)).status, 404, 'not before editing the course');

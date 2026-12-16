@@ -15,7 +15,7 @@ import { TEST_INSTRUCTOR, TEST_MODERATOR } from '@qademy/db/dist/test-fixtures.j
 import { CERTIFICATE_CODE } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
 import { closeBrowser, journey, playerFrame, saveEvidence } from './browser.mjs';
-import { API, api, assertStackUp, cleanUp, createAccount, inbox, login, page, prisma, waitForMail, WEB } from './helpers.mjs';
+import { ALL_OK, API, api, assertStackUp, cleanUp, createAccount, inbox, login, page, prisma, waitForMail, WEB } from './helpers.mjs';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
 const PREVIEWS_DIR = process.env.COURSE_PREVIEWS_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'previews'));
@@ -66,7 +66,7 @@ async function publish(slug, title, pages, priceMinor) {
   const saved = await call('teacher', 'PUT', `/studio/drafts/${draft.body.id}`, { details, content });
   assert.equal(saved.status, 200, JSON.stringify(saved.body));
   assert.equal((await call('teacher', 'POST', `/studio/drafts/${draft.body.id}/submit`)).status, 200);
-  const approved = await call('mod', 'POST', `/admin/review/drafts/${draft.body.id}/approve`, { categoryId: ids.sub });
+  const approved = await call('mod', 'POST', `/admin/review/drafts/${draft.body.id}/approve`, { checklist: ALL_OK, categoryId: ids.sub });
   assert.equal(approved.status, 200, JSON.stringify(approved.body));
   ids[slug] = (await prisma.course.findUnique({ where: { slug }, select: { id: true } })).id;
 }

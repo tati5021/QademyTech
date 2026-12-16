@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { TEST_INSTRUCTOR, TEST_MODERATOR } from '@qademy/db/dist/test-fixtures.js';
 import { tc } from '../scripts/tc.mjs';
 import { closeBrowser, journey, playerFrame, saveEvidence, settle } from './browser.mjs';
-import { API, api, assertStackUp, login, prisma, WEB } from './helpers.mjs';
+import { ALL_OK, API, api, assertStackUp, login, prisma, WEB } from './helpers.mjs';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
 const PREVIEWS_DIR = process.env.COURSE_PREVIEWS_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'previews'));
@@ -58,7 +58,7 @@ const submit = async (id) => {
   assert.equal(res.status, 200, JSON.stringify(res.body));
 };
 const approve = async (id) => {
-  const res = await call('mod', 'POST', `/admin/review/drafts/${id}/approve`, { categoryId: sub.id });
+  const res = await call('mod', 'POST', `/admin/review/drafts/${id}/approve`, { checklist: ALL_OK, categoryId: sub.id });
   assert.equal(res.status, 200, JSON.stringify(res.body));
 };
 async function upload(draftId, name) {

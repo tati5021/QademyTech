@@ -19,7 +19,7 @@ import { syncCurriculum } from '@qademy/db/dist/course-sync.js';
 import { questionType, SESSION_COOKIE } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
 import { closeBrowser, journey, saveEvidence, settle } from './browser.mjs';
-import { API, api, assertStackUp, login, page as webPage, prisma, reseed } from './helpers.mjs';
+import { ALL_OK, API, api, assertStackUp, login, page as webPage, prisma, reseed } from './helpers.mjs';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
 const PREVIEWS_DIR = process.env.COURSE_PREVIEWS_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'previews'));
@@ -204,7 +204,7 @@ tc('API-INS-23', async () => {
 
   // Submitted and approved into a new category: the published files hold the same quiz.
   assert.equal((await call('teacher', 'POST', `/studio/drafts/${draft.id}/submit`)).status, 200);
-  const approved = await call('mod', 'POST', `/admin/review/drafts/${draft.id}/approve`, { categoryId: ids.sub });
+  const approved = await call('mod', 'POST', `/admin/review/drafts/${draft.id}/approve`, { checklist: ALL_OK, categoryId: ids.sub });
   assert.equal(approved.status, 200, JSON.stringify(approved.body));
   assert.equal(approved.body.contentPath, 'tb-qa-topic/tb-qa-quizzes/tb-qa-publish');
   if (COURSES_DIR) {
