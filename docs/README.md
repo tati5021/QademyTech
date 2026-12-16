@@ -33,6 +33,7 @@ without typo tolerance.
 - **Latest test report:** `testing/Test_Report.md` (Word: `testing/Qademy_Test_Report.docx`)
 - **Test cases with steps and results:** `testing/Test_Cases.md`
 - **Requirements mapped to their test cases and back:** `testing/Requirement_Traceability.md`
+- **Traceability matrix (Word), with the commits that built each requirement:** `testing/Qademy_Requirements_Traceability_Matrix.docx`
 
 ## The cart
 

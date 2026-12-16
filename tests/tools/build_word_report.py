@@ -28,6 +28,7 @@ TEMPLATE = os.path.join(ROOT, 'Qademy_Developer_Manual.docx')
 OUTPUT = os.path.join(ROOT, 'docs', 'testing', 'Qademy_Test_Report.docx')
 
 TEXT_WIDTH = 9638  # A4 with the manual's margins, in twentieths of a point
+LANDSCAPE_WIDTH = 14570  # the same page turned on its side
 NAVY, GREY_TEXT, BORDER = '1F4E79', '595959', 'BFBFBF'
 RESULT_COLOURS = {  # fill, text
     'Pass': ('E2F0D9', '375623'),
@@ -433,21 +434,26 @@ def build_body(d):
 
 # ----------------------------------------------------------------------------------------------- package
 
-def build_docx(d):
+def build_docx(d, output=OUTPUT, title='Test Report', content=None, landscape=False):
+    """Write a document in the manual's styles. build_traceability_matrix.py uses this too, with its own content."""
+    if landscape:
+        assert TEXT_WIDTH == LANDSCAPE_WIDTH
     tpl = zipfile.ZipFile(TEMPLATE)
     doc = tpl.read('word/document.xml').decode('utf-8')
     root_open = doc[: doc.index('<w:body>')]  # XML declaration and <w:document> with every namespace
     sect = doc[doc.rindex('<w:sectPr'): doc.rindex('</w:body>')]
-    document = f'{root_open}<w:body>{build_body(d)}{sect}</w:body></w:document>'
+    if landscape:
+        sect = re.sub(r'<w:pgSz [^>]*/>', '<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>', sect)
+    document = f'{root_open}<w:body>{(content or build_body)(d)}{sect}</w:body></w:document>'
 
     rels = tpl.read('word/_rels/document.xml.rels').decode('utf-8')
     rels = re.sub(r'<Relationship [^>]*relationships/image"[^>]*/>', '', rels)
-    footer = tpl.read('word/footer1.xml').decode('utf-8').replace('Qademy Developer Manual', 'Qademy Test Report')
+    footer = tpl.read('word/footer1.xml').decode('utf-8').replace('Qademy Developer Manual', f'Qademy {title}')
     now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     core = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" '
             'xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
-            '<dc:title>Qademy – Test Report</dc:title><dc:creator>Qademy</dc:creator>'
+            f'<dc:title>Qademy – {title}</dc:title><dc:creator>Qademy</dc:creator>'
             f'<dcterms:created xsi:type="dcterms:W3CDTF">{now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">{now}</dcterms:modified></cp:coreProperties>')
 
     rels = rels.replace('</Relationships>', ''.join(
@@ -459,8 +465,8 @@ def build_docx(d):
 
     replaced = {'word/document.xml': document, 'word/_rels/document.xml.rels': rels, 'word/footer1.xml': footer, 'docProps/core.xml': core,
                 '[Content_Types].xml': types}
-    os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
-    tmp = OUTPUT + '.tmp'
+    os.makedirs(os.path.dirname(output), exist_ok=True)
+    tmp = output + '.tmp'
     with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as out:
         names = [i.filename for i in tpl.infolist() if not i.filename.startswith('word/media/') and not i.filename.endswith('/')]
         names.sort(key=lambda n: n != '[Content_Types].xml')  # content types first
@@ -469,10 +475,10 @@ def build_docx(d):
             out.writestr(name, data.encode('utf-8') if data is not None else tpl.read(name))
         for name, path, _ in MEDIA:
             out.write(path, name, compress_type=zipfile.ZIP_STORED)  # already compressed
-    os.replace(tmp, OUTPUT)
+    os.replace(tmp, output)
 
 
-def refresh_with_word():
+def refresh_with_word(output=OUTPUT):
     """Let Word fill in the contents page numbers. Windows with Word only; skipped quietly elsewhere."""
     if sys.platform != 'win32' or not shutil.which('powershell'):
         return False
@@ -487,7 +493,7 @@ def refresh_with_word():
                 '  foreach ($t in $doc.TablesOfContents) { $t.Update() }\n'
                 '  $doc.Save(); $doc.Close() } finally { $word.Quit() }\n'
             )
-        result = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, OUTPUT], capture_output=True, text=True, timeout=180)
+        result = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, output], capture_output=True, text=True, timeout=180)
         return result.returncode == 0
 
 

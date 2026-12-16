@@ -8,7 +8,7 @@
     "test": "node scripts/run.mjs unit",
     "test:e2e": "node --env-file-if-exists=../.env scripts/run.mjs e2e",
     "test:report": "node --env-file-if-exists=../.env scripts/run.mjs all --report",
-    "report:word": "python tools/build_word_report.py"
+    "report:word": "python tools/build_word_report.py && python tools/build_traceability_matrix.py"
   },
   "dependencies": {
     "@qademy/db": "^0.1.0",

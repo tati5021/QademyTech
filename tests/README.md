@@ -23,6 +23,9 @@ From the repository root:
 - `docs/testing/Course_Builder_Traceability.md`: the course builder and review requirements (FR-INS, FR-ADM) mapped
   to their test cases and back, with a coverage grid
 - `docs/testing/Qademy_Test_Report.docx`: the same report in Word, styled like the Developer Manual
+- `docs/testing/Qademy_Requirements_Traceability_Matrix.docx`: the traceability matrix in Word: each requirement with its
+  build status, the commits that built it (from `docs/Requirements.md`), its test cases by level and their result, then each
+  test case with its requirements. Rebuild it alone with `python tests/tools/build_traceability_matrix.py`
 - `docs/testing/results/test-results.json`: the raw results everything else is built from
 - `docs/testing/screenshots/<test id>/`: a screenshot of every step of each browser journey, and
   `docs/testing/results/browser-evidence.json`: each journey's steps and the addresses it visited
