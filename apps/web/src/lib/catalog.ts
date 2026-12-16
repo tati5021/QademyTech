@@ -64,13 +64,7 @@ export function formatHours(minutes: number) {
   return `${hours} hour${hours === 1 ? '' : 's'}`;
 }
 
-/** Section length: "1 h 25 min", "50 min". */
-export function formatDuration(seconds: number) {
-  const minutes = Math.round(seconds / 60);
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
-}
+export { formatDuration } from '@qademy/shared';
 
 export const formatMonth = (iso: string | null) =>
   iso ? new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric' }).format(new Date(iso)) : null;

@@ -25,7 +25,7 @@ import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { CourseLevel, Prisma } from '@prisma/client';
 import { loadCoursePackage, type PackageCourse, type PackagePage } from './course-package';
-import { packageStats, syncCurriculum, textOf } from './course-sync';
+import { packageStats, syncCurriculum, textOf, videoLengths } from './course-sync';
 import { prisma } from './index';
 
 // ------------------------------------------------------------------------------------------------ catalog file
@@ -186,7 +186,7 @@ async function main() {
     const before = beforeYouStart(allPages.slice(0, 3));
     // Prerequisite courses are kept in stats.prerequisites and shown as links, so they are not repeated here.
     const requirements = [...(before ? [before] : []), ...catalog.defaults.requirements];
-    const stats = packageStats(pkg);
+    const stats = packageStats(pkg, false, await videoLengths(prisma, pkg));
 
     const data = {
       title: pkg.title,

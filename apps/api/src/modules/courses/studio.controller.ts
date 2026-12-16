@@ -127,7 +127,7 @@ export class StudioController {
     if (file === 'index.html') out = this.player.indexHtml(dir);
     else if (this.player.siteFile(file)) out = this.player.siteFile(file)!;
     else if (file === 'content.js') {
-      const access = { enrolled: false, free: true, previewPageIds: this.drafts.pageIds(row), completedPageIds: [], resumePageId: null };
+      const access = { enrolled: false, free: true, previewPageIds: this.drafts.pageIds(row), completedPageIds: [], resumePageId: null, durations: await this.player.durations(dir) };
       out = this.player.contentJs(dir, row.slug, access, '');
     } else out = this.player.staticFile(dir, file);
     res.setHeader('Content-Type', out.contentType);

@@ -11,7 +11,7 @@ const pageIdOf = (sourceKey: string | null, slug: string) => (sourceKey?.startsW
 
 /**
  * Enrolment, course progress and My learning.
- * Requirements: FR-DSC-005 (previews), FR-LRN-004 (completion ticks), FR-LRN-006 (articles), FR-LRN-007 (quiz scores),
+ * Requirements: FR-DSC-005 (previews), FR-LRN-004 (durations and completion ticks), FR-LRN-006 (articles), FR-LRN-007 (quiz scores),
  * FR-LRN-002 (the place in each video), FR-LRN-003 (videos complete at 90% watched, or by hand), FR-DSH-001 (enrolled courses with progress), FR-DSH-002 (Continue opens the last page).
  *
  * A page counts as complete when the learner opens it; a page with a video when they have watched 90% of it or mark it
@@ -44,7 +44,7 @@ export class LearningService {
     const rows = await prisma.lecture.findMany({
       where: { section: { courseId } },
       orderBy: [{ section: { position: 'asc' } }, { position: 'asc' }],
-      select: { id: true, title: true, sourceKey: true, isFreePreview: true },
+      select: { id: true, title: true, sourceKey: true, isFreePreview: true, durationSeconds: true },
     });
     return rows.map((r) => ({ ...r, pageId: pageIdOf(r.sourceKey, slug) ?? r.id }));
   }
@@ -108,6 +108,7 @@ export class LearningService {
       completedPageIds,
       quizBest,
       videoPositions,
+      durations: Object.fromEntries(lectures.map((l) => [l.pageId, l.durationSeconds])),
       videoPageIds: lectures.filter((l) => videos.has(l.pageId)).map((l) => l.pageId),
       watched,
       previewPageIds,

@@ -160,3 +160,11 @@ export interface CourseList {
   courses: CourseSummary[];
   facets: CatalogFacets;
 }
+
+/** The length of a page, section or module, as the course page and the player show it: "1 h 25 min", "50 min". */
+export function formatDuration(seconds: number): string {
+  const minutes = Math.round(seconds / 60);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
+}

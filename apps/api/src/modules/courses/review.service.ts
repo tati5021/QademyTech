@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { loadCoursePackage, packageDir, packageStats, prisma, syncCurriculum, type Prisma } from '@qademy/db';
+import { loadCoursePackage, packageDir, packageStats, prisma, syncCurriculum, videoLengths, type Prisma } from '@qademy/db';
 import {
   pageCountProblem,
   slugify,
@@ -427,7 +427,7 @@ export class ReviewService {
       const loaded = loadCoursePackage(dir);
       const before = (existing?.stats ?? {}) as { position?: number; prerequisites?: string[] };
       const stats = {
-        ...packageStats(loaded, content.source !== 'package'),
+        ...packageStats(loaded, content.source !== 'package', await videoLengths(prisma, loaded)),
         position: before.position ?? 100,
         prerequisites: before.prerequisites ?? ([] as string[]),
       };

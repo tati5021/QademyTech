@@ -109,6 +109,12 @@ ${IN_CLASSIC} .run-btn { border-radius: 8px; font-weight: 700; }
 /* ---- inside the site, the /learn page's bar already shows the logo ---- */
 html.in-site .brand { display: none; }
 
+/* ---- how long each page, lesson and module takes, at the right of the contents list (FR-LRN-004) ---- */
+.toc-time { margin-left: auto; flex: none; white-space: nowrap; font-size: 11px; font-weight: 400; color: var(--side-ink-2); font-variant-numeric: tabular-nums; }
+.toc-page .tag + .toc-time { margin-left: 0; }
+.toc-page .tag { flex: none; }
+.toc-page.current .toc-time { color: inherit; }
+
 /* ---- locked pages: a lock icon instead of an emoji ---- */
 .toc-page.locked > span:nth-child(2)::after {
   content: ""; display: inline-block; width: 12px; height: 12px; margin-left: 6px; vertical-align: -1px; opacity: .75;

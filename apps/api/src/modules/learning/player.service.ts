@@ -2,8 +2,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { contentScripts, contentVersion, loadCoursePackage, packageDir, packagePages, pageIdOf, prisma, type PackageCourse, type PackagePage } from '@qademy/db';
-import { extensionOf, formatBytes, hasLessonVideo, RESOURCE_FILE, RESOURCE_TYPES, type CourseLearningState } from '@qademy/shared';
+import { contentScripts, contentVersion, loadCoursePackage, minutesFor, packageDir, packagePages, pageIdOf, prisma, videoLengths, type PackageCourse, type PackagePage } from '@qademy/db';
+import { extensionOf, formatBytes, formatDuration, hasLessonVideo, RESOURCE_FILE, RESOURCE_TYPES, type CourseLearningState } from '@qademy/shared';
 import { resourcePath } from '../media/media-store';
 import { BRAND_LINKS, brandFileFor } from './player-brand';
 import { PLAYER_BRIDGE } from './player-bridge';
@@ -51,6 +51,8 @@ export interface ContentAccess {
   /** Pages with a video, and what the learner has watched of those not complete yet (FR-LRN-003). */
   videoPageIds?: string[];
   watched?: CourseLearningState['watched'];
+  /** Each page's length in seconds, for the contents list (FR-LRN-004). */
+  durations?: Record<string, number>;
   resumePageId: string | null;
 }
 
@@ -97,6 +99,13 @@ export class PlayerService {
     return new Set(pages.map(({ page, mi, si, pi }) => pageIdOf(page, mi, si, pi)));
   }
 
+  /** Each page's estimated length in seconds, worked out as when a course is published: for the preview of a draft. */
+  async durations(dir: string): Promise<Record<string, number>> {
+    const course = this.course(dir);
+    const videos = await videoLengths(prisma, course);
+    return Object.fromEntries(packagePages(course).map(({ page, mi, si, pi }) => [pageIdOf(page, mi, si, pi), minutesFor(page, videos) * 60]));
+  }
+
   /** index.html without the old gate, loading content.js and the bridge instead of the content files. */
   indexHtml(dir: string): PlayerFile {
     let html = readFileSync(join(dir, 'index.html'), 'utf8');
@@ -129,6 +138,7 @@ export class PlayerService {
     const open = access.enrolled ? null : new Set(access.previewPageIds);
     const pages = packagePages(course);
     const locked: string[] = [];
+    const times = contentsTimes(course, access.durations ?? {});
     for (const { page, mi, si, pi } of pages) {
       const id = pageIdOf(page, mi, si, pi);
       page.id = id;
@@ -142,6 +152,7 @@ export class PlayerService {
       enrolled: access.enrolled,
       free: access.free,
       locked,
+      times,
       completed: access.completedPageIds,
       best: access.quizBest ?? {},
       learner: access.enrolled ? (access.learnerId ?? null) : null,
@@ -201,6 +212,36 @@ export class PlayerService {
     if (!contentType) throw notFound();
     return { body: readFileSync(file), contentType, cacheControl: STATIC_CACHE };
   }
+}
+
+/**
+ * What the contents list says about lengths (FR-LRN-004): a label for each page, lesson and module. A video on another
+ * site has no known length, so its page says "+ video" after the time for the rest, and so do the totals over it.
+ */
+function contentsTimes(course: PackageCourse, durations: Record<string, number>) {
+  const pages: Record<string, string> = {};
+  const label = (seconds: number, more: boolean) => (seconds ? formatDuration(seconds) + (more ? ' + video' : '') : '');
+  const modules = course.modules.map((module, mi) => {
+    let moduleSeconds = 0;
+    let moduleMore = false;
+    const lessons = module.sections.map((section, si) => {
+      let seconds = 0;
+      let more = false;
+      section.pages.forEach((page, pi) => {
+        const id = pageIdOf(page, mi, si, pi);
+        const own = durations[id] ?? 0;
+        const video = !page.quiz && hasLessonVideo(page.html) && !/\/media\/videos\/[a-f0-9]{24}\/master\.m3u8/.test(page.html ?? '');
+        pages[id] = label(own, video);
+        seconds += own;
+        more ||= video;
+      });
+      moduleSeconds += seconds;
+      moduleMore ||= more;
+      return label(seconds, more);
+    });
+    return { time: label(moduleSeconds, moduleMore), lessons };
+  });
+  return { pages, modules };
 }
 
 /** Send a lecture download as an attachment, under the name the instructor gave it. */

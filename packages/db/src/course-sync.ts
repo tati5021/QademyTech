@@ -22,10 +22,28 @@ export function textOf(html: string): string {
 }
 const words = (html: string) => textOf(html).split(' ').filter(Boolean).length;
 
-/** Estimated minutes for one page: reading at 180 words a minute, plus time to try code, do a lab or sit a quiz. */
-export function minutesFor(page: PackagePage): number {
+/** The lengths of uploaded videos in seconds, by video id (FR-INS-003). */
+export type VideoLengths = ReadonlyMap<string, number>;
+
+/** The ids of the uploaded videos a page shows. */
+const uploadedVideos = (page: PackagePage) => [...new Set([...(page.html ?? '').matchAll(/\/media\/videos\/([a-f0-9]{24})\/master\.m3u8/g)].map((m) => m[1]))];
+
+/** The lengths of the uploaded videos in a package. Videos on other sites (YouTube, Vimeo, hosted files) have no known length. */
+export async function videoLengths(db: Pick<Prisma.TransactionClient, 'videoAsset'>, pkg: PackageCourse): Promise<VideoLengths> {
+  const ids = pkg.modules.flatMap((m) => m.sections.flatMap((s) => s.pages.flatMap(uploadedVideos)));
+  if (!ids.length) return new Map();
+  const rows = await db.videoAsset.findMany({ where: { id: { in: ids }, durationSeconds: { not: null } }, select: { id: true, durationSeconds: true } });
+  return new Map(rows.map((r) => [r.id, r.durationSeconds!]));
+}
+
+/**
+ * Estimated minutes for one page: reading at 180 words a minute, its uploaded video, and time to try code, do a lab or
+ * sit a quiz.
+ */
+export function minutesFor(page: PackagePage, videos: VideoLengths = new Map()): number {
   if (page.quiz) return page.quiz.minutes ?? Math.max(5, (page.quiz.questions?.length ?? 0) * 1.5);
   let minutes = words(page.html ?? '') / 180;
+  for (const id of uploadedVideos(page)) minutes += (videos.get(id) ?? 0) / 60;
   if (page.code !== undefined) minutes += 3;
   if (page.lab) minutes += 12;
   return Math.max(1, Math.round(minutes));
@@ -34,7 +52,7 @@ export function minutesFor(page: PackagePage): number {
 const lectureType = (page: PackagePage): LectureType => (page.quiz ? 'QUIZ' : page.lab ? 'ASSIGNMENT' : 'ARTICLE');
 
 /** The counts shown on the course page. `modules` counts the package's modules whose title starts with "Module" unless allModules is set. */
-export function packageStats(pkg: PackageCourse, allModules = false) {
+export function packageStats(pkg: PackageCourse, allModules = false, videos: VideoLengths = new Map()) {
   const pages = pkg.modules.flatMap((m) => m.sections.flatMap((s) => s.pages));
   const quizzes = pages.filter((p) => p.quiz);
   return {
@@ -44,7 +62,7 @@ export function packageStats(pkg: PackageCourse, allModules = false) {
     codePages: pages.filter((p) => p.code !== undefined).length,
     quizzes: quizzes.length,
     questions: quizzes.reduce((n, p) => n + (p.quiz?.questions?.length ?? 0), 0),
-    minutes: pages.reduce((n, p) => n + minutesFor(p), 0),
+    minutes: pages.reduce((n, p) => n + minutesFor(p, videos), 0),
   };
 }
 
@@ -56,6 +74,7 @@ export async function syncCurriculum(tx: Prisma.TransactionClient, args: { cours
   const { courseId, slug, pkg, previewPages } = args;
   const sectionKeys: string[] = [];
   const lectureKeys: string[] = [];
+  const videos = await videoLengths(tx, pkg);
   for (const [mi, module] of pkg.modules.entries()) {
     const sectionKey = `${slug}/${module.id ?? `m${mi + 1}`}`;
     sectionKeys.push(sectionKey);
@@ -75,7 +94,7 @@ export async function syncCurriculum(tx: Prisma.TransactionClient, args: { cours
           topic: part.title,
           type: lectureType(page),
           position: position++,
-          durationSeconds: minutesFor(page) * 60,
+          durationSeconds: minutesFor(page, videos) * 60,
           isFreePreview: lectureKeys.length <= previewPages,
         };
         const lecture = await tx.lecture.upsert({ where: { sourceKey: key }, update: fields, create: { ...fields, sourceKey: key } });

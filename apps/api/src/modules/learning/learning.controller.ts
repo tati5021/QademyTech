@@ -105,6 +105,7 @@ export class LearningController {
         quizBest: state.quizBest,
         learnerId: user?.id ?? null,
         videoPositions: state.videoPositions,
+        durations: state.durations,
         videoPageIds: state.videoPageIds,
         watched: state.watched,
         resumePageId: state.resumePageId,

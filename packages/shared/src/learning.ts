@@ -21,6 +21,8 @@ export interface CourseLearningState {
   quizBest: Record<string, number>;
   /** Seconds into each opened page's video (0: from the start), and when that was last heard of, in ms (FR-LRN-002). */
   videoPositions: Record<string, { seconds: number; at: number }>;
+  /** Each page's length in seconds, estimated as on the course page (FR-LRN-004). */
+  durations: Record<string, number>;
   /** Pages with a video: they complete at 90% watched, or when the learner says so, not when opened (FR-LRN-003). */
   videoPageIds: string[];
   /** The parts watched so far of the video on each page that is not complete yet. */

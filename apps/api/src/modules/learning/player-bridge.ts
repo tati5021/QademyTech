@@ -12,6 +12,7 @@
  *    score is reported whenever the best score the player keeps for it ('qademy:best:<page id>') is better than the
  *    best score the server has (S.best). So scores from before the learner enrolled, or from before progress was kept
  *    on the server, are sent when the course opens, and a quiz passed in this browser always counts.
+ *  - Durations (FR-LRN-004): the contents list shows each page's length, and the total of each lesson and module.
  *  - Videos (FR-LRN-003): a page with a video (S.videos) is not complete when opened. qademy-video.js reports what was
  *    watched and offers Mark as complete, through window.__qademyProgress.
  *  - The /learn page around the player hears about each page and the course progress through postMessage
@@ -158,6 +159,26 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
   // Inside the site, the /learn page's bar shows the logo; locked pages get a lock icon in the contents list.
   if (window.parent !== window) document.documentElement.classList.add("in-site");
   const markLocked = () => document.querySelectorAll(".toc-page[data-id]").forEach((a) => a.classList.toggle("locked", locked.has(a.dataset.id)));
+
+  // How long each page, lesson and module takes (FR-LRN-004): added once js/player.js has drawn the contents list.
+  document.addEventListener("DOMContentLoaded", () => {
+    const times = S.times || { pages: {}, modules: [] };
+    const add = (to, text) => {
+      if (!to || !text) return;
+      const span = document.createElement("span");
+      span.className = "toc-time";
+      span.title = "Estimated time";
+      span.textContent = text;
+      to.appendChild(span);
+    };
+    document.querySelectorAll(".toc-page[data-id]").forEach((a) => add(a, times.pages[a.dataset.id]));
+    document.querySelectorAll(".toc-module").forEach((m, i) => {
+      const t = times.modules[i];
+      if (!t) return;
+      add(m.querySelector("button"), t.time);
+      m.querySelectorAll(".toc-section").forEach((s, k) => add(s.querySelector("button"), t.lessons[k]));
+    });
+  });
 
   const tell = (msg) => { if (window.parent !== window) window.parent.postMessage(msg, location.origin); };
 
