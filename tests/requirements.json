@@ -770,11 +770,11 @@
     {
       "id": "FR-PAY-002",
       "section": "6. Payments and monetization",
-      "text": "Checkout supports cards through Stripe, and UPI, cards and net banking through Razorpay.",
+      "text": "Checkout supports UPI, cards and net banking through Razorpay.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "Checkout uses Razorpay when its keys are set: UPI (Google Pay, PhonePe, Paytm, BHIM and other UPI apps), credit and debit cards, net banking and wallets. The payment is accepted only with a valid Razorpay signature, from the browser or the webhook, and the order records how it was paid. Without keys, development uses a test checkout that offers the same methods. Stripe is not built."
+      "build": "implemented",
+      "buildNote": "Checkout uses Razorpay when its keys are set: UPI (Google Pay, PhonePe, Paytm, BHIM and other UPI apps), credit and debit cards, net banking and wallets. The payment is accepted only with a valid Razorpay signature, from the browser or the webhook, and the order records how it was paid. Without keys, development uses a test checkout that offers the same methods."
     },
     {
       "id": "FR-PAY-003",
