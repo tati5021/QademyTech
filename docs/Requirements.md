@@ -1,6 +1,6 @@
 # Qademy requirements and implementation history
 
-The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11 (draft), 15 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 16 December 2026, up to commit 48f7e69; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
+The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11 (draft), 15 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 16 December 2026, up to commit 764d939; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
 
 ## Summary
 
@@ -15,7 +15,7 @@ Phase 1 (launch): 38 of 53 functional requirements built, 10 partly built, 5 not
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (149 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (163 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -168,6 +168,20 @@ Every commit on `main` from the first to the latest (149 commits, merges left ou
 | 147 | 2026-12-16 | `f45e659` | Documentation | Requirements page: FR-PAY-002 is built without Stripe; 43 built, 21 partly built | FR-PAY-002 |
 | 148 | 2026-12-16 | `e6a3282` | Documentation | FRD 1.11: Stripe is withdrawn from FR-PAY-002, which is built; Phase 1 is 37 of 53 | FR-PAY-002 |
 | 149 | 2026-12-16 | `48f7e69` | Documentation | Developer manual: payments through Razorpay only, without the Stripe settings | FR-PAY-002 |
+| 150 | 2026-12-16 | `e9da009` | Documentation | FRD 1.11: history up to 48f7e69, 149 commits | — |
+| 151 | 2026-12-16 | `74262c7` | Documentation | Requirements page: history up to 48f7e69, 149 commits | — |
+| 152 | 2026-12-16 | `0370968` | Documentation | Test bed document: all 32 end-to-end files, 128 requirements and what to do if a run fails | — |
+| 153 | 2026-12-16 | `41c14c2` | Tests | Test documents from a new full run: 311 of 311 pass, with FR-PAY-002 built without Stripe | FR-PAY-002 |
+| 154 | 2026-12-16 | `1e31c10` | Tests | Test evidence from the same 311-of-311 run | FR-PAY-002 |
+| 155 | 2026-12-16 | `88a2ca6` | Tests | Requirement traceability: all 128 requirements mapped to the 311 test cases, and back | — |
+| 156 | 2026-12-16 | `3c7aa6a` | Tests | Test reports: every full run writes Requirement_Traceability.md | — |
+| 157 | 2026-12-16 | `d4d3822` | Tests | Test runner: its closing message lists Requirement_Traceability.md | — |
+| 158 | 2026-12-16 | `f213831` | Documentation | Test bed document: describes Requirement_Traceability.md | — |
+| 159 | 2026-12-16 | `f4639ec` | Documentation | Docs index: links Requirement_Traceability.md | — |
+| 160 | 2026-12-16 | `1a5c583` | Feature | Course player: a page with a video completes at 90% watched, or when the learner marks it complete | FR-LRN-003 |
+| 161 | 2026-12-16 | `fc104d2` | Tests | Tests: completing a video page by watching or by hand (UT-VID-03, API-VID-03, UI-63, UI-64) | FR-LRN-003 |
+| 162 | 2026-12-16 | `8b85b02` | Documentation | Documents: FR-LRN-003 is built; 44 built, 20 partly built, Phase 1 is 38 of 53 | FR-LRN-003 |
+| 163 | 2026-12-16 | `764d939` | Tests | Test reports and screenshots: 315 of 315 pass, with FR-LRN-003 built | FR-LRN-003 |
 
 ## All requirements
 
@@ -212,7 +226,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | --- | --- | --- | --- | --- | --- | --- |
 | FR-LRN-001 | The video player supports play, pause, seek, speed (0.5x to 2x), quality selection, captions and full screen. | Must | P1 | Built | Lesson pages can show a hosted video, an HLS stream (.m3u8) or an MP4 or WebM file at an https address, in Qademy's own player in the course player: play and pause, seek (bar, 10-second skips, keyboard), speed 0.5x to 2x, quality (Auto or a fixed height, for HLS streams with several qualities, through hls.js), captions from WebVTT files in up to five languages, volume and full screen, all usable from the keyboard. The chosen speed and captions language are remembered. YouTube and Vimeo links keep their own embedded players. Uploading and converting videos (FR-INS-003) is not built, so videos are hosted elsewhere for now. | `8e08a4b`, `da5cd62` |
 | FR-LRN-002 | The player resumes each lecture from the last watched position. | Must | P1 | Built | The player reopens the last page the learner viewed, and the video on each page carries on where the learner stopped it, on any device. For enrolled learners the place is kept on the server (LectureProgress.positionSeconds): sent every 10 seconds of playing, on pause and on leaving, and kept in the browser until it can be sent when the connection is lost. This covers uploaded and hosted videos and YouTube and Vimeo links. A video watched to the end starts again. Guests' places are kept in their browser only. Tested by API-VID-02, UI-28, UI-61 and UI-62. | `148a8ac`, `970fa64`, `bf3e673` |
-| FR-LRN-003 | A lecture is marked complete automatically at 90% watched, or manually by the learner. | Must | P1 | Built | A page with a video completes when the learner has watched 90% of it, or presses Mark as complete under the video; opening it no longer completes it. Only what really played counts: skipped time does not, a part watched twice counts once, and watching adds up over visits and devices (LectureProgress.watched). The row under the video shows the share watched, and My learning says how many videos are still open. This covers uploaded and hosted videos and YouTube and Vimeo links. Text and lab pages have nothing to watch and are complete when opened; quiz pages complete at the pass mark and can't be marked by hand. Pages completed before this rule stay complete. Tested by UT-VID-03, API-VID-03, API-LRN-07, UI-63 and UI-64. | `148a8ac` |
+| FR-LRN-003 | A lecture is marked complete automatically at 90% watched, or manually by the learner. | Must | P1 | Built | A page with a video completes when the learner has watched 90% of it, or presses Mark as complete under the video; opening it no longer completes it. Only what really played counts: skipped time does not, a part watched twice counts once, and watching adds up over visits and devices (LectureProgress.watched). The row under the video shows the share watched, and My learning says how many videos are still open. This covers uploaded and hosted videos and YouTube and Vimeo links. Text and lab pages have nothing to watch and are complete when opened; quiz pages complete at the pass mark and can't be marked by hand. Pages completed before this rule stay complete. Tested by UT-VID-03, API-VID-03, API-LRN-07, UI-63 and UI-64. | `148a8ac`, `1a5c583` |
 | FR-LRN-004 | The course sidebar shows sections, lectures, durations and completion ticks. | Must | P1 | Partly built | The player sidebar lists modules, sections and pages with completion ticks taken from the server. It does not show durations; the course page syllabus does. | `148a8ac`, `b711ee2` |
 | FR-LRN-005 | Learners can download resources attached to a lecture (PDF, code, slides). | Must | P1 | Built | Reading, code and lab pages carry downloads: in the course builder's Downloads section instructors upload up to 10 files of 50 MB each (PDFs, slides, documents, spreadsheets, code, text, data, ZIP and images; other types are refused), rename and remove them. The player lists a page's downloads under its text. Enrolled learners download every page's files; everyone else only the free preview pages'. Files are served only when listed on a page the learner may open, as attachments under their names (code and text as plain text). Approval records them as Resource rows. Tested by API-RES-01 to 03 and UI-39, in e2e/22-lecture-resources.test.mjs. | `2f426ac`, `38e9160` |
 | FR-LRN-006 | Courses can include text articles as lectures. | Must | P1 | Built | Courses are made of text lesson pages (imported from the course packages) shown in the course player. | `148a8ac`, `3c1e3fc` |
