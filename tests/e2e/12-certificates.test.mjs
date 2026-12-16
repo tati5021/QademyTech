@@ -11,10 +11,10 @@ import assert from 'node:assert/strict';
 import { existsSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { after, before } from 'node:test';
-import { chromium } from 'playwright-core';
 import { TEST_INSTRUCTOR, TEST_MODERATOR } from '@qademy/db/dist/test-fixtures.js';
 import { CERTIFICATE_CODE } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
+import { closeBrowser, journey, saveEvidence } from './browser.mjs';
 import { API, api, assertStackUp, cleanUp, createAccount, inbox, login, page, prisma, waitForMail, WEB } from './helpers.mjs';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
@@ -108,6 +108,8 @@ before(async () => {
   await publish(FREE, 'TB CR Free', 2, 0);
 });
 after(async () => {
+  saveEvidence();
+  await closeBrowser();
   await cleanUp(); // the tb- learners, with their enrolments, certificates and progress
   await removeTestData();
   await prisma.$disconnect();
@@ -221,37 +223,54 @@ tc('UI-22', async () => {
   const other = await createAccount('cr-quiz2');
   await prisma.enrollment.create({ data: { userId: other.user.id, courseId: course.id } });
 
-  const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL ?? 'chrome' });
+  const j = await journey('UI-22', { session: me.session });
   try {
-    const ctx = await browser.newContext();
-    await ctx.addInitScript((ids) => {
+    const { page: p, context } = j;
+    await context.addInitScript((ids) => {
       if (!localStorage.getItem('qademy:seeded')) {
         ids.forEach((id) => localStorage.setItem('qademy:best:' + id, '90'));
         localStorage.setItem('qademy:seeded', '1');
       }
     }, quizPages);
-    const p = await ctx.newPage();
-    const open = async (session) => {
-      await ctx.clearCookies();
-      await ctx.addCookies([{ name: 'qademy_session', value: session, url: WEB }]);
-      await p.goto(`${WEB}/learn/python-essentials-1`, { waitUntil: 'networkidle' });
-      await p.waitForTimeout(2000);
+    const signInAs = async (session) => {
+      await context.clearCookies();
+      await context.addCookies([{ name: 'qademy_session', value: session, url: WEB }]);
     };
-    const mine = await page('/my-learning', { session: me.session });
-    assert.match(mine.main, new RegExp(`Pass the ${quizPages.length} quizzes and tests still open`), 'My learning says what is left');
-    await open(me.session);
+    const openCourse = async () => {
+      await j.go('/learn/python-essentials-1');
+      await p.waitForTimeout(2000); // the player sends the saved scores once it has loaded
+    };
+    await j.go('/my-learning');
+    await p.getByText(`Pass the ${quizPages.length} quizzes and tests still open`).waitFor();
+    await j.step('My learning: every lesson is done, and it says how many quizzes and tests are left');
+
+    await openCourse();
     assert.equal(await prisma.quizAttempt.count({ where: { userId: me.user.id } }), quizPages.length, 'every saved score is sent');
     const done = await prisma.enrollment.findUnique({ where: { userId_courseId: { userId: me.user.id, courseId: course.id } }, include: { certificate: true } });
     assert.ok(done.completedAt, 'the course is complete');
     assert.match(done.certificate?.verifyCode ?? '', CERTIFICATE_CODE, 'with a certificate');
     await waitForMail(me.email, { subject: 'Your certificate for Python Essentials 1' });
-    await open(me.session);
+    await j.step('Opening the course sends the quiz scores kept in this browser');
+
+    await j.go('/my-learning');
+    await p.getByRole('link', { name: 'View certificate' }).waitFor();
+    await j.step('My learning: the course is complete, with its certificate');
+    await p.getByRole('link', { name: 'View certificate' }).click();
+    await p.waitForURL((u) => u.pathname === `/certificates/${done.certificate.verifyCode}`);
+    await j.step('The certificate for Python Essentials 1');
+
+    await openCourse();
     assert.equal(await prisma.quizAttempt.count({ where: { userId: me.user.id } }), quizPages.length, 'not sent again');
+
     // Someone else using the same browser does not get these scores.
-    await open(other.session);
+    await signInAs(other.session);
+    await openCourse();
     assert.equal(await prisma.quizAttempt.count({ where: { userId: other.user.id } }), 0);
     assert.equal((await prisma.enrollment.findUnique({ where: { userId_courseId: { userId: other.user.id, courseId: course.id } } })).completedAt, null);
+    await j.go('/my-learning');
+    assert.equal(await p.getByRole('link', { name: 'View certificate' }).count(), 0, 'no certificate for them');
+    await j.step('Another learner in the same browser: none of those scores, and no certificate');
   } finally {
-    await browser.close();
+    await j.close();
   }
 });
