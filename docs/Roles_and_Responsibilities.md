@@ -60,6 +60,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Change a published course (as a new version, reviewed) | — | — | Own courses | — | — | — | — |
 | Review courses: approve, or send back with a reason | — | — | — | ✅ | — | — | ✅ |
 | Add categories and subcategories while approving | — | — | — | ✅ | — | — | ✅ |
+| Add, rename, move and reorder categories | — | — | — | ✅ | — | — | ✅ |
 | Assign a course to an instructor | — | — | — | ✅ | — | — | ✅ |
 | Edit and publish a course directly, without its instructor | — | — | — | Courses they don't teach | — | — | Courses they don't teach |
 | Unpublish, publish again, delete an unused unpublished course | — | — | — | ✅ | — | — | ✅ |
@@ -187,8 +188,11 @@ Notes:
     - unpublish a course with a reason (enrolled learners keep it);
     - publish it again;
     - delete an unpublished course nobody enrolled in or bought (its files are archived).
+  - **Categories** (Admin › Categories):
+    - add, rename and reorder categories and subcategories;
+    - move a subcategory under another category (FR-ADM-002).
 - **Cannot:** manage accounts, change roles, or see the audit log.
-- **Planned:** a quality checklist (FR-ADM-004), editing and reordering categories (FR-ADM-002), moderating reported reviews and Q&A (FR-ADM-005).
+- **Planned:** a quality checklist (FR-ADM-004), moderating reported reviews and Q&A (FR-ADM-005).
 
 ### Support admin
 
@@ -272,7 +276,7 @@ Notes:
 ## Safeguards between roles
 
 - **A reason, every time:** suspending, deleting, unpublishing and sending a course back all need a reason, which the person is told. Editing a course directly needs a note of what was changed, which its instructor is told.
-- **Everything is recorded:** every admin action on courses and accounts is written to the audit log with who, when, the reason, and the values before and after. People deleting their own accounts are logged too.
+- **Everything is recorded:** every admin action on courses, categories and accounts is written to the audit log with who, when, the reason, and the values before and after. People deleting their own accounts are logged too.
 - **Nobody acts on themselves:** an admin can't suspend, delete or change the roles of their own account from the admin screens.
 - **Staff are protected:** only super admins can change, suspend or delete a staff account, or give staff roles.
 - **Teaching comes first:**

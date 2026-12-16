@@ -644,11 +644,11 @@
     {
       "id": "FR-ADM-002",
       "section": "5. Admin requirements",
-      "text": "Admins can create, edit and reorder categories and subcategories.",
+      "text": "Admins can create, edit and reorder categories and subcategories. Admins and content moderators rename a category, move a subcategory under another category, and choose the order learners see in the Explore menu and the catalog. A category keeps its web address, so links to it and its courses go on working.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "Content moderators add categories and subcategories (two levels) while reviewing, including a subcategory the instructor proposed; new categories appear in the Explore menu straight away. No editing or reordering yet."
+      "build": "implemented",
+      "buildNote": "Admin › Categories (/admin/categories) lists every category and subcategory (two levels) with its courses, for admins and content moderators: add one, rename it, move a subcategory under another category, and put them in order with the arrows (API-ADM-10, API-ADM-11, UI-75). Names are unique, and the address is set when a category is added and then stays, so old links and course folders keep working. The Explore menu, the catalog and search follow straight away (API-ADM-13, UI-76), and every change is in the audit log (API-ADM-12). Reviewers can also still add categories while approving a course, including a subcategory the instructor proposed. There is no way to delete a category; one without published courses is not shown to learners."
     },
     {
       "id": "FR-ADM-003",

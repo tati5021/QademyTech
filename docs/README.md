@@ -76,6 +76,20 @@ At `/admin/courses`, admins and content moderators can:
 
 Each action is written to the audit log and the course's instructor gets a notification.
 
+### Categories
+
+Admins and content moderators manage the catalog's categories at `/admin/categories` (FR-ADM-002): add categories and
+subcategories (two levels), rename them, move a subcategory under another category, and put them in order with the
+arrows. Each change is saved at once and written to the audit log.
+
+- The order is the one learners see in the Explore menu and the catalog. In the menu, categories with published courses
+  come first, in this order, and the built-in entries (`apps/web/src/content/navigation.ts`) after them.
+- A category's slug is made from its first name and never changes: it is in catalog links (`/courses?category=…`) and in
+  the folder names of its courses. A course keeps its folder when its subcategory is renamed or moved.
+- Search knows a new name at the next search: the index is rebuilt when categories change.
+- `npm run import:courses` creates the categories it needs, and leaves the name, place and order of existing ones alone.
+- Categories can't be deleted. One without published courses isn't shown to learners.
+
 ### Editing the imported courses
 
 The courses imported from lesson packages (Python, C, C++, JavaScript) belong to the Qademy team account until an
