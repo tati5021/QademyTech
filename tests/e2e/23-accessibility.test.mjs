@@ -284,7 +284,7 @@ tc('UI-42', () =>
       [null, '/'], [null, '/courses'], [null, `/courses/${course.slug}`], [null, '/login'], [null, '/signup'], [null, '/forgot-password'], [null, '/course-languages'],
       ['learner', '/my-learning'], ['learner', '/account'], ['learner', '/purchases'], ['learner', '/cart'],
       ['teacher', '/instructor'], ['teacher', '/instructor/payout'], ['teacher', `/instructor/courses/${s.draft}`],
-      ['mod', '/admin/review'], ['mod', '/admin/courses'], ['mod', '/admin/users'], ['mod', `/admin/users/${s.learnerUser.id}`],
+      ['mod', '/admin/review'], ['mod', '/admin/courses'], ['mod', '/admin/categories'], ['mod', '/admin/users'], ['mod', `/admin/users/${s.learnerUser.id}`],
     ];
     const problems = [];
     const check = async (label) => {

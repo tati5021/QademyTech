@@ -1206,6 +1206,30 @@ export const testCases = [
     expected: 'The moderator can read the instructor\'s video only while editing the course, upload videos to the edit, and publish with both. The instructor\'s next change keeps the moderator\'s video and can be submitted. In a course the video doesn\'t belong to, it is refused (400).',
   },
   {
+    id: 'API-ADM-10', title: 'A moderator adds, renames and moves categories, and their web addresses stay the same', requirements: ['FR-ADM-002'],
+    level: 'API', type: 'Positive',
+    steps: 'Add two categories and three subcategories, one called C#; rename one, also to names that are in use, too short, too long or without letters; add one whose address is taken; move a subcategory under the other category, under a subcategory and under nothing that exists; try to move a top-level category.',
+    expected: 'New ones go last, with an address made from the name (C# becomes csharp). Renaming tidies spaces and keeps the address; a name in use on either level is refused whatever its capitals (409), like a bad one (400) and a taken address (409). A moved subcategory goes to the end of the other list; a third level and moving a top-level category are refused (400), and unknown ones are 404.',
+  },
+  {
+    id: 'API-ADM-11', title: 'Categories and subcategories are put in order, and an order from an outdated list is refused', requirements: ['FR-ADM-002'],
+    level: 'API', type: 'Positive',
+    steps: 'Put three subcategories, then the top level, in another order; read the lists of Admin and the course builder; send an order with an id missing, unknown, twice or from elsewhere, for a subcategory, and one that is not a list.',
+    expected: 'Both lists are in the new order. An order that isn\'t exactly the current categories is refused (409) and changes nothing; a subcategory has no order of its own (400).',
+  },
+  {
+    id: 'API-ADM-12', title: 'Only reviewers manage categories, and every change is in the audit log', requirements: ['FR-ADM-002', 'FR-ADM-011', 'FR-ADM-012'],
+    level: 'API', type: 'Security',
+    steps: 'List, add, rename and reorder as a guest, a learner and an instructor; as the moderator, add, rename (twice with the same name) and reorder; read the audit log\'s category actions as a super admin.',
+    expected: 'Guests get 401, learners and instructors 403. The log has who added, renamed and reordered what, with the names and order before and after; saving without a change is not logged.',
+  },
+  {
+    id: 'API-ADM-13', title: 'Courses follow their renamed, moved or reordered category in the catalog and search', requirements: ['FR-ADM-002', 'FR-DSC-001', 'FR-DSC-002'],
+    level: 'API', type: 'Positive',
+    steps: 'Publish a course in each of two subcategories; reorder, rename and move a subcategory; read the category list, the catalog, search and the course page; publish a new version of the moved course and open it.',
+    expected: 'The catalog lists subcategories and their courses in the new order; search finds the course by the new category name at once; links with the old address still work; the moved subcategory\'s course is listed under the other category, and keeps its folder after its next version.',
+  },
+  {
     id: 'WEB-25', title: 'An unpublished course opens only for learners enrolled in it, and waits for its instructor in the course builder', requirements: ['FR-ADM-003', 'FR-INS-006', 'FR-DSH-001', 'FR-ADM-013', 'FR-INS-022'],
     level: 'Web', type: 'Security',
     steps: 'Open /learn/<course> as the enrolled learner, another learner and a guest; open its course page; open My learning as the learner, /admin/courses as the moderator, and /instructor and the sent-back course in the builder as the instructor.',
@@ -1766,6 +1790,18 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'With an instructor\'s change and a moderator\'s edit of the same course open, open Courses and instructors as a super admin, press Edit and accept taking it over; publish it; open the instructor\'s change as the instructor, submit it, and open it as the reviewer.',
     expected: 'The list shows who is editing and that the instructor has a change open; the edit opens with the moderator\'s changes; the instructor and the reviewer are both warned that the published course changed after the change was started.',
+  },
+  {
+    id: 'UI-75', title: 'A moderator manages the categories on Admin › Categories', requirements: ['FR-ADM-002'],
+    level: 'Browser', type: 'Positive',
+    steps: 'From Admin, open Categories; add a category with three subcategories; move one to the top with the keyboard; rename one, first to a name in use; move it under another new category; reload.',
+    expected: 'Each change is saved at once and confirmed; the arrow keeps the focus and stops at the top; a name in use is refused with the reason; after reloading, the order, names and places are as left.',
+  },
+  {
+    id: 'UI-76', title: 'The Explore menu follows the admins\' category names and order', requirements: ['FR-ADM-002', 'FR-DSC-001'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As a visitor, open a category in the Explore menu; as a moderator, rename one of its subcategories, reorder them and put the category first; open the menu again and choose the renamed one.',
+    expected: 'The menu shows the new name and order; the renamed subcategory opens its courses at the same address as before.',
   },
   {
     id: 'UI-39', title: 'An instructor adds a file to a page in the builder; an enrolled learner sees it under Downloads in the player and downloads it', requirements: ['FR-LRN-005', 'FR-INS-004'],

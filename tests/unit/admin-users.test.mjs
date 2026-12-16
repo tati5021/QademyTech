@@ -65,7 +65,7 @@ tc('UT-ADM-03', async () => {
   for (const role of ['SUPPORT', 'CONTENT_MODERATOR', 'FINANCE']) assert.equal(canViewAudit(['LEARNER', 'ADMIN'], role), false, role);
   assert.equal(canViewAudit(['LEARNER'], null), false);
   // Every action the API writes has a label; an unknown one shows its code.
-  for (const action of ['course.approve', 'course.approve-update', 'course.edit', 'course.reject', 'course.assign', 'course.unpublish', 'course.republish', 'course.delete', 'user.suspend', 'user.reactivate', 'user.update', 'user.delete', 'account.delete']) {
+  for (const action of ['course.approve', 'course.approve-update', 'course.edit', 'course.reject', 'course.assign', 'course.unpublish', 'course.republish', 'course.delete', 'category.create', 'category.update', 'category.reorder', 'user.suspend', 'user.reactivate', 'user.update', 'user.delete', 'account.delete']) {
     assert.ok(AUDIT_ACTION_LABELS[action], action);
   }
   assert.equal(auditActionLabel('user.suspend'), 'Account suspended');
