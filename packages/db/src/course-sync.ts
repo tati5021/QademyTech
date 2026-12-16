@@ -68,9 +68,10 @@ export function packageStats(pkg: PackageCourse, allModules = false, videos: Vid
 
 /**
  * Create, update or remove the course's Sections (one per package module) and Lectures (one per page), with a Quiz row
- * for each quiz page and a Resource row for each download. The first `previewPages` pages become free previews. Run inside the caller's transaction.
+ * for each quiz page and a Resource row for each download. `previewPages` says which become free
+ * previews: that many at the start, or the pages with these ids. Run inside the caller's transaction.
  */
-export async function syncCurriculum(tx: Prisma.TransactionClient, args: { courseId: string; slug: string; pkg: PackageCourse; previewPages: number }) {
+export async function syncCurriculum(tx: Prisma.TransactionClient, args: { courseId: string; slug: string; pkg: PackageCourse; previewPages: number | ReadonlySet<string> }) {
   const { courseId, slug, pkg, previewPages } = args;
   const sectionKeys: string[] = [];
   const lectureKeys: string[] = [];
@@ -86,7 +87,8 @@ export async function syncCurriculum(tx: Prisma.TransactionClient, args: { cours
     let position = 0;
     for (const [si, part] of module.sections.entries()) {
       for (const [pi, page] of part.pages.entries()) {
-        const key = `${slug}/${pageIdOf(page, mi, si, pi)}`;
+        const pageId = pageIdOf(page, mi, si, pi);
+        const key = `${slug}/${pageId}`;
         lectureKeys.push(key);
         const fields = {
           sectionId: section.id,
@@ -95,7 +97,7 @@ export async function syncCurriculum(tx: Prisma.TransactionClient, args: { cours
           type: lectureType(page),
           position: position++,
           durationSeconds: minutesFor(page, videos) * 60,
-          isFreePreview: lectureKeys.length <= previewPages,
+          isFreePreview: typeof previewPages === 'number' ? lectureKeys.length <= previewPages : previewPages.has(pageId),
         };
         const lecture = await tx.lecture.upsert({ where: { sourceKey: key }, update: fields, create: { ...fields, sourceKey: key } });
         // A quiz's pass mark, so the API can tell when a learner has passed it.

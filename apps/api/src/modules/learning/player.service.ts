@@ -144,7 +144,7 @@ export class PlayerService {
       page.id = id;
       if (open && !open.has(id)) {
         locked.push(id);
-        lockPage(page, slug, pages.length, access.free, priceLabel);
+        lockPage(page, slug, pages.length, access, priceLabel);
       } else addDownloads(page);
     }
     const site = {
@@ -283,13 +283,13 @@ function addDownloads(page: PackagePage) {
 const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 /** Replace a page's content with a short notice; its title stays so the contents list still shows the whole course. */
-function lockPage(page: PackagePage, slug: string, totalPages: number, free: boolean, priceLabel: string) {
-  const how = free
+function lockPage(page: PackagePage, slug: string, totalPages: number, access: ContentAccess, priceLabel: string) {
+  const how = access.free
     ? `Enrol for free to open all ${totalPages} pages and keep track of your progress.`
     : `Buy the course (${escapeHtml(priceLabel)}) to open all ${totalPages} pages and keep track of your progress.`;
   for (const key of Object.keys(page)) if (key !== 'id' && key !== 'title') delete page[key];
   page.html =
     `<div class="callout lock-note"><div><p><b>This page is part of the full course.</b> ${how}</p>` +
     `<p><a href="/courses/${escapeHtml(slug)}" target="_top">Go to the course page</a></p></div></div>` +
-    `<p>The first pages of the course are free to read, so you can try it before you enrol.</p>`;
+    (access.previewPageIds.length ? `<p>The pages without a lock in the contents list are free to read, so you can try the course before you enrol.</p>` : '');
 }

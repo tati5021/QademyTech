@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { allPages, draftProblems, type CategoryOption, type DraftContent, type DraftDetail, type DraftDetails, type DraftPage } from '@qademy/shared';
+import { allPages, draftProblems, freePageIds, setFreePage, type CategoryOption, type DraftContent, type DraftDetail, type DraftDetails, type DraftPage } from '@qademy/shared';
 import { BEFORE_REFRESH, type BeforeRefreshDetail } from '@/components/refresh-button';
 import { messageOf, problemsOf, studioRequest } from '@/lib/studio-client';
 import { LockIcon, UnlockIcon } from '../icons';
@@ -156,6 +156,23 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
         fn(next);
         return next;
       });
+      version.current++;
+      setSave('dirty');
+    },
+    [remember],
+  );
+  /** The free previews (FR-INS-004): how many pages at the start, and, with `clear`, without the pages chosen one by one. */
+  const changePreviews = useCallback(
+    (previewPages: number, clear: boolean) => {
+      remember('previews', clear);
+      setDetails((prev) => ({ ...prev, previewPages }));
+      if (clear) {
+        setContent((prev) => {
+          const next = structuredClone(prev);
+          for (const p of allPages(next)) delete p.preview;
+          return next;
+        });
+      }
       version.current++;
       setSave('dirty');
     },
@@ -456,7 +473,7 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
           onToggle={() => setPanels({ details: !panels.details })}
           bodyClassName={SCROLL_BOX}
         >
-          <DetailsForm draftId={meta.id} details={details} change={changeDetails} categories={categories} disabled={!editable} slugLocked={!!meta.courseSlug} pageCount={allPages(content).length} />
+          <DetailsForm draftId={meta.id} details={details} change={changeDetails} categories={categories} disabled={!editable} slugLocked={!!meta.courseSlug} content={content} changePreviews={changePreviews} />
         </Panel>
 
         <Panel
@@ -474,7 +491,7 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
           <div className={`grid gap-5 ${panels.outline ? 'lg:grid-cols-[22rem_1fr]' : ''}`}>
             {panels.outline && (
               <aside className="lg:sticky lg:top-[calc(var(--studio-top,8.5rem)+1rem)] lg:max-h-[calc(100vh-var(--studio-top,8.5rem)-2rem)] lg:self-start lg:overflow-auto">
-                <CurriculumTree content={content} selected={selected} select={setSelected} change={changeOutline} disabled={!editable} />
+                <CurriculumTree content={content} previewPages={details.previewPages} selected={selected} select={setSelected} change={changeOutline} disabled={!editable} />
               </aside>
             )}
             <section aria-label="Page" className="min-w-0 rounded-lg border border-border p-4 md:p-5">
@@ -491,7 +508,16 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
                       </button>
                     </div>
                   )}
-                  <PageEditor key={page.id} draftId={meta.id} page={page} language={details.codeLanguage} disabled={!editable || !!lock} change={changePage} />
+                  <PageEditor
+                    key={page.id}
+                    draftId={meta.id}
+                    page={page}
+                    language={details.codeLanguage}
+                    disabled={!editable || !!lock}
+                    free={freePageIds(content, details.previewPages).includes(page.id)}
+                    setFree={(free) => changeOutline((c) => setFreePage(c, page.id, free, details.previewPages))}
+                    change={changePage}
+                  />
                 </>
               ) : (
                 <p className="text-body text-text-secondary">Choose a page in the outline, or add one.</p>

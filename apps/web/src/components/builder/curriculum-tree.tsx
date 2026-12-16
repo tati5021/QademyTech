@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { moveInOutline, newItemId, outlineMoveProblem, outlineNumber, outlineStep, type DraftContent, type DraftPage, type OutlineKind, type OutlineTarget } from '@qademy/shared';
+import { freePageIds, moveInOutline, newItemId, outlineMoveProblem, outlineNumber, outlineStep, type DraftContent, type DraftPage, type OutlineKind, type OutlineTarget } from '@qademy/shared';
 import { iconBtn, smallBtn } from './ui';
 import { TextField } from './clearable';
 import { GripIcon, LockIcon, MinusIcon, PlusIcon, TrashIcon, UnlockIcon } from '../icons';
@@ -109,12 +109,15 @@ const OPEN_AFTER = 700;
  */
 export function CurriculumTree({
   content,
+  previewPages,
   selected,
   select,
   change,
   disabled,
 }: {
   content: DraftContent;
+  /** How many pages at the start are free previews (DraftDetails.previewPages). */
+  previewPages: number;
   selected: string | null;
   select: (pageId: string) => void;
   change: (fn: (c: DraftContent) => void) => void;
@@ -297,6 +300,7 @@ export function CurriculumTree({
   const faded = (id: string) => (drag?.id === id ? 'opacity-40' : '');
 
   const allIds = content.modules.flatMap((m) => [m.id, ...m.lessons.map((l) => l.id)]);
+  const free = new Set(freePageIds(content, previewPages));
   const closedCount = allIds.filter((id) => closed.has(id)).length;
 
   return (
@@ -529,8 +533,13 @@ export function CurriculumTree({
                               </span>
                               <span className="truncate">{p.title || 'Untitled page'}</span>
                             </button>
+                            {free.has(p.id) && (
+                              <span data-free className="shrink-0 rounded-sm max-sm:group-focus-within:hidden max-sm:group-hover:hidden bg-teal-50 px-1.5 py-0.5 text-caption font-semibold text-teal-800" title="Free preview: anyone can open this page without enrolling">
+                                Free
+                              </span>
+                            )}
                             {!disabled && !lLocked && (
-                              <span className="flex opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+                              <span className="flex opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 max-sm:hidden max-sm:group-focus-within:flex max-sm:group-hover:flex">
                                 <button type="button" className={iconBtn} title="Move page up" disabled={pi === 0} onClick={() => change((c) => move(c.modules[mi].lessons[li].pages, pi, -1))}>
                                   ↑
                                 </button>

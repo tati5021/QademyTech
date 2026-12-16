@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { CODE_LANGUAGES, COURSE_LEVELS, allPages, isVideoAddress, languageList, pageCountProblem, previewLabel, slugify, type CategoryOption, type DraftDetail } from '@qademy/shared';
+import { CODE_LANGUAGES, COURSE_LEVELS, allPages, freePageIds, isVideoAddress, languageList, pageCountProblem, previewSummary, slugify, type CategoryOption, type DraftDetail } from '@qademy/shared';
 import { useTimeZone } from '@/components/time-zone';
 import { Field, formatDate, input, primaryBtn, secondaryBtn, smallBtn, StatusBadge, dangerBtn } from '@/components/builder/ui';
 import { messageOf, studioRequest } from '@/lib/studio-client';
@@ -77,6 +77,7 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
     );
   };
   const pages = allPages(draft.content);
+  const free = new Set(freePageIds(draft.content, draft.previewPages));
   // Published only with at least one page, the same minimum as for submitting (the server checks it too).
   const tooSmall = pageCountProblem(draft.content);
   const counts = {
@@ -229,7 +230,18 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
                 {pages.length} ({counts.code} code, {plural(counts.labs, 'lab')}, {plural(counts.quizzes, 'quiz', 'quizzes')} with {plural(counts.questions, 'question')})
               </dd>
               <dt className="text-text-secondary">Free preview</dt>
-              <dd>{previewLabel(draft.previewPages)}</dd>
+              <dd>
+                {previewSummary(draft.content, draft.previewPages)}
+                {pages.some((p) => p.preview !== undefined) && (
+                  <ul className="list-disc pl-4 text-caption text-text-secondary" aria-label="Free preview pages">
+                    {pages
+                      .filter((p) => free.has(p.id))
+                      .map((p) => (
+                        <li key={p.id}>{p.title}</li>
+                      ))}
+                  </ul>
+                )}
+              </dd>
             </dl>
             <p className="mt-3 text-label">Thumbnail</p>
             <div className="mt-1 aspect-video overflow-hidden rounded-md border border-border">

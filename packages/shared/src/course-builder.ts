@@ -86,6 +86,8 @@ export interface DraftPage {
   kind: DraftPageKind;
   /** The page's text, in lesson Markdown (see lesson-markdown.ts), or HTML when format is 'html'. Quiz pages don't use it. */
   markdown: string;
+  /** Chosen by the instructor: true, anyone can open it; false, enrolled learners only. Left out: as DraftDetails.previewPages says. */
+  preview?: boolean;
   /** 'html': the text is HTML, as written in an imported course package; it is sanitized before learners see it. */
   format?: 'html';
   /** The page's video, shown above the text: a YouTube or Vimeo link, or a video file or HLS stream (see video.ts). */
@@ -159,6 +161,7 @@ export interface DraftDetails {
   requirements: string[];
   priceMinor: number;
   codeLanguage: CodeLanguage;
+  /** How many pages at the start are free previews, apart from pages with a choice of their own (DraftPage.preview). */
   previewPages: number;
   /** The language the course is taught in, such as "en" (COURSE_LANGUAGE_OPTIONS). Left out of a save: unchanged. */
   language?: string;
@@ -272,6 +275,32 @@ export const PREVIEW_ALL = 10_000;
 
 /** The preview setting as a reader sees it: "all pages", "first 3 pages" or "none". */
 export const previewLabel = (n: number) => (n >= PREVIEW_ALL ? 'all pages' : n > 0 ? `first ${n} page${n === 1 ? '' : 's'}` : 'none');
+
+/** Whether the page at `index` (counted through the course) is a free preview: its own choice, or else one of the first pages. */
+export const isFreePage = (page: Pick<DraftPage, 'preview'>, index: number, previewPages: number) => page.preview ?? index < previewPages;
+
+/** The ids of the pages anyone can open without enrolling (FR-DSC-005, FR-INS-004). */
+export const freePageIds = (content: DraftContent, previewPages: number): string[] =>
+  allPages(content)
+    .filter((p, i) => isFreePage(p, i, previewPages))
+    .map((p) => p.id);
+
+/** Mark a page as a free preview, or not. A choice that matches the first pages rule needs no mark of its own. */
+export function setFreePage(content: DraftContent, pageId: string, free: boolean, previewPages: number): void {
+  const pages = allPages(content);
+  const i = pages.findIndex((p) => p.id === pageId);
+  if (i < 0) return;
+  if (free === i < previewPages) delete pages[i].preview;
+  else pages[i].preview = free;
+}
+
+/** The free previews of a draft as a reader sees them: previewLabel, or "3 of 12 pages" when pages were chosen one by one. */
+export function previewSummary(content: DraftContent, previewPages: number): string {
+  const pages = allPages(content);
+  if (!pages.some((p) => p.preview !== undefined)) return previewLabel(previewPages);
+  const free = freePageIds(content, previewPages).length;
+  return free === 0 ? 'none' : free === pages.length ? 'all pages' : `${free} of ${pages.length} pages`;
+}
 
 export const LIMITS = {
   title: 120,
@@ -417,6 +446,7 @@ export function parseDraftContent(input: unknown): DraftContent {
               title: str(p.title, `${at} title`, LIMITS.title),
               kind: kind as DraftPageKind,
               markdown: str(p.markdown, `${at} text`, LIMITS.markdown, true),
+              ...(typeof p.preview === 'boolean' ? { preview: p.preview } : {}),
               ...html(p.format),
               ...withExtra(extras(p.extra, `${at} player settings`, PAGE_EXTRAS, LIMITS.code * 4)),
             };

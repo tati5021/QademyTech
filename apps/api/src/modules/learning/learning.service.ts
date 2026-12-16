@@ -64,7 +64,8 @@ export class LearningService {
     const videoPositions: CourseLearningState['videoPositions'] = {};
     const watched: CourseLearningState['watched'] = {};
     const videos = this.player.videoPageIds(course.contentPath);
-    let resume = lectures[0]?.pageId ?? null;
+    // Someone who isn't enrolled starts on the first page they can open, which need not be the first of the course.
+    let resume = (enrollment ? undefined : previewPageIds[0]) ?? lectures[0]?.pageId ?? null;
     if (enrollment) {
       const progress = await prisma.lectureProgress.findMany({
         where: { userId: user!.id, lecture: { section: { courseId: course.id } } },

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CODE_LANGUAGES, COURSE_LANGUAGE_OPTIONS, COURSE_LEVELS, languageList, PREVIEW_ALL, slugify, type CategoryOption, type DraftDetails } from '@qademy/shared';
+import { CODE_LANGUAGES, COURSE_LANGUAGE_OPTIONS, COURSE_LEVELS, allPages, freePageIds, languageList, PREVIEW_ALL, slugify, type CategoryOption, type DraftContent, type DraftDetails } from '@qademy/shared';
 import { Field, iconBtn, input, smallBtn } from './ui';
 import { TextArea, TextField } from './clearable';
 import { PromoVideoField, ThumbnailField } from './media-fields';
@@ -9,9 +9,13 @@ import { TrashIcon } from '../icons';
 
 /**
  * Free preview pages: the instructor types how many pages at the start anyone can read, or ticks "All pages" to make
- * the whole course free, also as pages are added later.
+ * the whole course free, also as pages are added later. Pages ticked or unticked one by one in the Curriculum
+ * (DraftPage.preview) keep their own choice, until they are cleared here or All pages is ticked.
  */
-function PreviewField({ value, pageCount, disabled, onChange }: { value: number; pageCount: number; disabled: boolean; onChange: (n: number) => void }) {
+function PreviewField({ value, content, disabled, onChange }: { value: number; content: DraftContent; disabled: boolean; onChange: (n: number, clear: boolean) => void }) {
+  const pages = allPages(content);
+  const pageCount = pages.length;
+  const chosen = pages.filter((p) => p.preview !== undefined).length;
   const all = value >= PREVIEW_ALL;
   // The number to go back to when "All pages" is unticked.
   const [lastNumber, setLastNumber] = useState(all ? Math.min(5, pageCount) : value);
@@ -23,7 +27,7 @@ function PreviewField({ value, pageCount, disabled, onChange }: { value: number;
       help={
         all
           ? 'Anyone can read the whole course before enrolling, including pages you add later.'
-          : `How many pages at the start anyone can read before enrolling. The course has ${pageCount} page${pageCount === 1 ? '' : 's'} now.${
+          : `How many pages at the start anyone can read before enrolling. The course has ${pageCount} page${pageCount === 1 ? '' : 's'} now. To choose any other page, tick Free preview on it in the Curriculum.${
               coversAll ? ' That is every page: tick All pages to keep pages you add later free too.' : ''
             }`
       }
@@ -44,7 +48,7 @@ function PreviewField({ value, pageCount, disabled, onChange }: { value: number;
             onChange={(e) => {
               const n = Math.min(PREVIEW_ALL - 1, Math.max(0, Math.round(Number(e.target.value) || 0)));
               setLastNumber(n);
-              onChange(n);
+              onChange(n, false);
             }}
           />
         </div>
@@ -54,11 +58,23 @@ function PreviewField({ value, pageCount, disabled, onChange }: { value: number;
             className="size-4 accent-primary"
             checked={all}
             disabled={disabled}
-            onChange={(e) => onChange(e.target.checked ? PREVIEW_ALL : lastNumber)}
+            onChange={(e) => onChange(e.target.checked ? PREVIEW_ALL : lastNumber, e.target.checked)}
           />
           All pages
         </label>
       </div>
+      {chosen > 0 && (
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-body-sm" data-testid="preview-choices">
+          <span>
+            {chosen} page{chosen === 1 ? ' was' : 's were'} chosen one by one in the Curriculum: {freePageIds(content, value).length} of {pageCount} are free.
+          </span>
+          {!disabled && (
+            <button type="button" className={smallBtn} onClick={() => onChange(value, true)}>
+              Clear these choices
+            </button>
+          )}
+        </p>
+      )}
     </Field>
   );
 }
@@ -240,7 +256,8 @@ export function DetailsForm({
   categories,
   disabled,
   slugLocked,
-  pageCount,
+  content,
+  changePreviews,
 }: {
   draftId: string;
   details: DraftDetails;
@@ -248,8 +265,9 @@ export function DetailsForm({
   categories: CategoryOption[];
   disabled: boolean;
   slugLocked: boolean;
-  /** Pages in the course now, for the free preview hint. */
-  pageCount: number;
+  /** The curriculum, for the free previews. */
+  content: DraftContent;
+  changePreviews: (previewPages: number, clear: boolean) => void;
 }) {
   const language = details.language ?? 'en';
   return (
@@ -382,7 +400,7 @@ export function DetailsForm({
             onChange={(e) => change((d) => void (d.priceMinor = Math.max(0, Math.round((Number(e.target.value) || 0) * 100))))}
           />
         </Field>
-        <PreviewField value={details.previewPages} pageCount={pageCount} disabled={disabled} onChange={(n) => change((d) => void (d.previewPages = n))} />
+        <PreviewField value={details.previewPages} content={content} disabled={disabled} onChange={changePreviews} />
       </div>
 
       <ListField

@@ -101,7 +101,7 @@ export function CourseActions({
           : gateway === 'SANDBOX'
             ? 'Test mode: no real payment is taken.'
             : 'Pay securely through Razorpay with UPI (Google Pay, PhonePe, Paytm, BHIM), credit or debit card, or net banking. One payment, yours to keep.'}
-        {previews > 0 && ` You can read the first ${previews} pages for free first.`}
+        {previews > 0 && ` You can read ${previews === 1 ? 'one page' : `${previews} pages`} for free first.`}
       </p>
       {!state?.signedIn && gateway && (
         <p className="text-caption text-text-secondary">

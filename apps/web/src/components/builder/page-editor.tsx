@@ -345,12 +345,17 @@ export function PageEditor({
   page,
   language,
   disabled,
+  free,
+  setFree,
   change,
 }: {
   draftId: string;
   page: DraftPage;
   language: CodeLanguage;
   disabled: boolean;
+  /** Whether the page is a free preview (FR-INS-004). */
+  free: boolean;
+  setFree: (free: boolean) => void;
   change: (fn: (p: DraftPage) => void) => void;
 }) {
   const setKind = (kind: DraftPageKind) =>
@@ -386,6 +391,15 @@ export function PageEditor({
         </Field>
       </div>
       <p className="-mt-3 text-caption text-text-secondary">{KINDS.find((k) => k.value === page.kind)?.help}</p>
+      <div>
+        <label className="inline-flex items-center gap-2 text-body-sm font-semibold">
+          <input type="checkbox" className="size-4 accent-primary" checked={free} disabled={disabled} aria-describedby={`free-${page.id}`} onChange={(e) => setFree(e.target.checked)} />
+          Free preview
+        </label>
+        <p id={`free-${page.id}`} className="mt-1 text-caption text-text-secondary">
+          {free ? 'Anyone can open this page, with its video and downloads, without enrolling.' : 'Only enrolled learners can open this page.'}
+        </p>
+      </div>
       <KeptSettings extra={page.extra} />
 
       {page.kind === 'quiz' ? (

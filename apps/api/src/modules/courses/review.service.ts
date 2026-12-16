@@ -3,6 +3,7 @@ import { dirname } from 'node:path';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { loadCoursePackage, packageDir, packageStats, prisma, syncCurriculum, videoLengths, type Prisma } from '@qademy/db';
 import {
+  freePageIds,
   pageCountProblem,
   slugify,
   type AdminCourseRow,
@@ -457,7 +458,7 @@ export class ReviewService {
           const course = existing
             ? await tx.course.update({ where: { id: existing.id }, data: { ...data, publishedAt: existing.publishedAt ?? now } })
             : await tx.course.create({ data: { ...data, slug, publishedAt: now } });
-          await syncCurriculum(tx, { courseId: course.id, slug, pkg: loaded, previewPages: row.previewPages });
+          await syncCurriculum(tx, { courseId: course.id, slug, pkg: loaded, previewPages: new Set(freePageIds(content, row.previewPages)) });
           await tx.courseDraft.update({
             where: { id },
             data: { status: 'APPROVED', courseId: course.id, categoryId: sub.id, reviewerId: reviewer.id, reviewedAt: now, reviewNote: null },
