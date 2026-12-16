@@ -195,6 +195,12 @@ published course, an older version or Undo may still use them. A course without 
 plays on the course page for anyone; nothing loads from YouTube or Vimeo until a visitor presses play. Importing a course
 again keeps its thumbnail and promo video. The migration is `20261216150000_course_media`.
 
+**Free previews (FR-INS-004, FR-DSC-005).** Course details sets how many pages at the start are free (`previewPages`, or
+all pages). The Free preview box on a page overrides that for the one page: its choice is kept in the draft's content
+(`DraftPage.preview`, true or false) only when it differs, so it moves with the page. `freePageIds` in `@qademy/shared`
+works out the free pages; approving a course stores them on its lectures (`Lecture.isFreePreview`). Guests start on the
+first free page, and the text of the others is never sent to them.
+
 The tests make their own videos without ffmpeg: Chrome records 360p, 720p and 1080p clips that become an HLS stream
 (`tests/scripts/video-fixtures.mjs`), served from 127.0.0.1 while `tests/e2e/18-video-player.test.mjs` runs.
 
