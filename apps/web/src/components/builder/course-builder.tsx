@@ -467,7 +467,7 @@ export function CourseBuilder({ initial, categories, initialPage }: { initial: D
             </button>
           }
         >
-          <div className={`grid gap-5 ${panels.outline ? 'lg:grid-cols-[20rem_1fr]' : ''}`}>
+          <div className={`grid gap-5 ${panels.outline ? 'lg:grid-cols-[22rem_1fr]' : ''}`}>
             {panels.outline && (
               <aside className="lg:sticky lg:top-[calc(var(--studio-top,8.5rem)+1rem)] lg:max-h-[calc(100vh-var(--studio-top,8.5rem)-2rem)] lg:self-start lg:overflow-auto">
                 <CurriculumTree content={content} selected={selected} select={setSelected} change={changeOutline} disabled={!editable} />

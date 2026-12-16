@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { newItemId, type DraftContent, type DraftPage } from '@qademy/shared';
+import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { moveInOutline, newItemId, outlineMoveProblem, outlineNumber, outlineStep, type DraftContent, type DraftPage, type OutlineKind, type OutlineTarget } from '@qademy/shared';
 import { iconBtn, smallBtn } from './ui';
 import { TextField } from './clearable';
-import { LockIcon, MinusIcon, PlusIcon, TrashIcon, UnlockIcon } from '../icons';
+import { GripIcon, LockIcon, MinusIcon, PlusIcon, TrashIcon, UnlockIcon } from '../icons';
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -41,6 +42,47 @@ function LockButton({ locked, inherited, what, onToggle }: { locked: boolean; in
   );
 }
 
+/** The handle an item is dragged by; with the keyboard on it, the arrow keys move the item. Not a <button>: Firefox doesn't drag those. */
+function Grip({ kind, id, number, locked, onStart, onEnd, onStep }: {
+  kind: OutlineKind;
+  id: string;
+  number: string;
+  locked?: boolean;
+  onStart: (e: DragEvent, kind: OutlineKind, id: string) => void;
+  onEnd: () => void;
+  onStep: (kind: OutlineKind, id: string, by: -1 | 1) => void;
+}) {
+  return (
+    <span
+      role="button"
+      tabIndex={locked ? -1 : 0}
+      draggable={!locked}
+      data-grip={id}
+      aria-label={`Move ${kind} ${number}`}
+      aria-disabled={locked || undefined}
+      title={locked ? `Locked ${kind}s stay in place` : `Drag to move this ${kind}, or press the up and down arrow keys`}
+      className={`inline-flex h-6 w-4 shrink-0 items-center justify-center rounded text-text-secondary focus-visible:outline-2 focus-visible:outline-focus ${locked ? 'cursor-not-allowed opacity-30' : 'cursor-grab hover:bg-bg-muted hover:text-text active:cursor-grabbing'}`}
+      onDragStart={(e) => onStart(e, kind, id)}
+      onDragEnd={onEnd}
+      onKeyDown={(e: KeyboardEvent) => {
+        if (locked || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+        e.preventDefault();
+        onStep(kind, id, e.key === 'ArrowUp' ? -1 : 1);
+      }}
+    >
+      <GripIcon size={14} aria-hidden />
+    </span>
+  );
+}
+
+/** The line that shows where a dragged item will land. */
+const DropLine = ({ at }: { at: 'top' | 'bottom' }) => (
+  <span data-drop-line aria-hidden className={`pointer-events-none absolute inset-x-0 z-10 h-0.5 rounded bg-primary ${at === 'top' ? '-top-0.5' : '-bottom-0.5'}`} />
+);
+
+/** Dragging over a closed module or lesson this long opens it. */
+const OPEN_AFTER = 700;
+
 /**
  * The course outline: modules, their lessons and the lessons' pages. In the player each module is a module of the
  * contents list, each lesson a heading in it and each page a page.
@@ -60,6 +102,10 @@ function LockButton({ locked, inherited, what, onToggle }: { locked: boolean; in
  * Lessons open and close the same way inside their module (+ / −); a closed lesson shows how many pages it has.
  * "Expand all" and "Collapse all" cover lessons as well as modules, and the lesson holding the selected page opens
  * with its module.
+ *
+ * Modules, lessons and pages are dragged by their handle (FR-INS-002): a lesson to any module, a page to any lesson. A
+ * line shows where the item will land; where it can't go, a note says why (the rules are in shared/outline.ts). The up
+ * and down arrow keys on a handle do the same moves, one step at a time.
  */
 export function CurriculumTree({
   content,
@@ -119,11 +165,165 @@ export function CurriculumTree({
       return next;
     });
   }, [lockedKey]);
+  // ------------------------------------------------------------------------------------------------ moving items
+  const nav = useRef<HTMLElement>(null);
+  const [drag, setDrag] = useState<{ kind: OutlineKind; id: string } | null>(null);
+  const [over, setOver] = useState<OutlineTarget | null>(null);
+  const [note, setNote] = useState<{ text: string; problem: boolean } | null>(null);
+  const opening = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const focusAfter = useRef<string | null>(null);
+
+  const stopOpening = () => {
+    if (opening.current) clearTimeout(opening.current.timer);
+    opening.current = null;
+  };
+  useEffect(() => stopOpening, []);
+  // A problem that comes from the keyboard has no drag to end it, so it leaves by itself.
+  useEffect(() => {
+    if (!note?.problem || drag) return;
+    const timer = setTimeout(() => setNote(null), 5000);
+    return () => clearTimeout(timer);
+  }, [note, drag]);
+  // An item moved to another list is drawn anew, so put the keyboard back on its handle.
+  useEffect(() => {
+    if (!focusAfter.current) return;
+    nav.current?.querySelector<HTMLElement>(`[data-grip="${focusAfter.current}"]`)?.focus();
+    focusAfter.current = null;
+  }, [content]);
+
+  const endDrag = () => {
+    stopOpening();
+    setDrag(null);
+    setOver(null);
+    setNote(null);
+  };
+
+  const moveTo = (kind: OutlineKind, id: string, target: OutlineTarget) => {
+    const after = structuredClone(content);
+    if (!moveInOutline(after, kind, id, target)) return false;
+    change((c) => void moveInOutline(c, kind, id, target));
+    if (target.parentId) setOpen(target.parentId, true);
+    setNote({ text: `Moved. It is now ${kind} ${outlineNumber(after, id)}.`, problem: false });
+    return true;
+  };
+
+  const startDrag = (e: DragEvent, kind: OutlineKind, id: string) => {
+    e.dataTransfer.effectAllowed = 'move';
+    // A type of its own, so dropping it on a text field writes nothing there.
+    e.dataTransfer.setData('application/x-qademy-outline', id);
+    const row = (e.currentTarget as HTMLElement).parentElement;
+    if (row) e.dataTransfer.setDragImage(row, 8, 12);
+    setNote(null);
+    setDrag({ kind, id });
+  };
+
+  const step = (kind: OutlineKind, id: string, by: -1 | 1) => {
+    const target = outlineStep(content, kind, id, by);
+    if (!target) return;
+    const problem = outlineMoveProblem(content, kind, id, target);
+    if (problem) return setNote({ text: problem, problem: true });
+    focusAfter.current = id;
+    moveTo(kind, id, target);
+  };
+
+  /** The gap under the pointer for the item being dragged, and the closed module or lesson it is over. */
+  const gapAt = (e: DragEvent): { target: OutlineTarget | null; closedId: string | null } => {
+    const at = e.target as HTMLElement;
+    const mod = at.closest<HTMLElement>('[data-module]');
+    const none = { target: null, closedId: null };
+    if (!drag || !mod) return none;
+    const below = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      return e.clientY > r.top + r.height / 2 ? 1 : 0;
+    };
+    const mi = content.modules.findIndex((m) => m.id === mod.dataset.module);
+    const m = content.modules[mi];
+    if (!m) return none;
+    if (drag.kind === 'module') return { target: { parentId: null, index: mi + below(mod) }, closedId: null };
+    const lesson = at.closest<HTMLElement>('[data-lesson]');
+    const li = m.lessons.findIndex((l) => l.id === lesson?.dataset.lesson);
+    /** Over a list's heading: its start when open, its end when closed. Over the rest of it: its end. */
+    const inside = (el: HTMLElement, id: string, count: number) => {
+      const heading = e.clientY < (el.querySelector(':scope > ol')?.getBoundingClientRect().top ?? 0);
+      return { parentId: id, index: heading && !closed.has(id) ? 0 : count };
+    };
+    const closedId = closed.has(m.id) ? (m.locked ? null : m.id) : null;
+    if (drag.kind === 'lesson') {
+      if (lesson && li >= 0) return { target: { parentId: m.id, index: li + below(lesson) }, closedId };
+      return { target: inside(mod, m.id, m.lessons.length), closedId };
+    }
+    if (!lesson || li < 0) return { target: null, closedId };
+    const l = m.lessons[li];
+    const row = at.closest<HTMLElement>('[data-page]');
+    const pi = l.pages.findIndex((p) => p.id === row?.dataset.page);
+    if (row && pi >= 0) return { target: { parentId: l.id, index: pi + below(row) }, closedId: null };
+    return { target: inside(lesson, l.id, l.pages.length), closedId: closed.has(l.id) && !l.locked && !m.locked ? l.id : null };
+  };
+
+  const onDragOver = (e: DragEvent) => {
+    if (!drag) return;
+    const { target, closedId } = gapAt(e);
+    if (closedId !== (opening.current?.id ?? null)) {
+      stopOpening();
+      if (closedId) opening.current = { id: closedId, timer: setTimeout(() => setOpen(closedId, true), OPEN_AFTER) };
+    }
+    const problem = target && outlineMoveProblem(content, drag.kind, drag.id, target);
+    if (target && !problem) {
+      e.preventDefault(); // allows the drop
+      e.dataTransfer.dropEffect = 'move';
+    }
+    const next = problem ? null : target;
+    if (next?.parentId !== over?.parentId || next?.index !== over?.index) setOver(next);
+    if ((problem ?? null) !== (note?.text ?? null)) setNote(problem ? { text: problem, problem: true } : null);
+  };
+
+  const onDrop = (e: DragEvent) => {
+    if (!drag) return;
+    e.preventDefault();
+    const { target } = gapAt(e);
+    endDrag();
+    if (target) moveTo(drag.kind, drag.id, target);
+  };
+
+  const grip = { onStart: startDrag, onEnd: endDrag, onStep: step };
+  /** The landing line of row i in a list, when the dragged item would land next to it. */
+  const line = (kind: OutlineKind, parentId: string | null, i: number, count: number) => {
+    if (drag?.kind !== kind || !over || over.parentId !== parentId) return null;
+    if (over.index === i) return <DropLine at="top" />;
+    return over.index === count && i === count - 1 ? <DropLine at="bottom" /> : null;
+  };
+  /** A closed or empty module or lesson has no row to draw the line at: it is outlined instead. */
+  const landing = (id: string, count: number) => (over?.parentId === id && (closed.has(id) || count === 0) ? 'outline-2 outline-primary' : '');
+  const faded = (id: string) => (drag?.id === id ? 'opacity-40' : '');
+
   const allIds = content.modules.flatMap((m) => [m.id, ...m.lessons.map((l) => l.id)]);
   const closedCount = allIds.filter((id) => closed.has(id)).length;
 
   return (
-    <nav aria-label="Course outline" className="flex flex-col gap-3">
+    <nav
+      ref={nav}
+      aria-label="Course outline"
+      className="flex flex-col gap-3"
+      onDragOver={onDragOver}
+      onDrop={onDrop}
+      onDragLeave={(e) => {
+        if (!drag || e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+        stopOpening();
+        setOver(null);
+        setNote(null);
+      }}
+    >
+      <p role="status" className="sr-only">
+        {note?.text}
+      </p>
+      {/* At the end of the page: the outline's column is sticky, so the page editor would be drawn over it. */}
+      {note?.problem &&
+        createPortal(
+          <p data-outline-note aria-hidden className="pointer-events-none fixed bottom-6 left-1/2 z-50 max-w-[90vw] -translate-x-1/2 rounded-lg bg-text px-4 py-2 text-body-sm text-bg shadow-lg">
+            {note.text}
+          </p>,
+          document.body,
+        )}
       {allIds.length > 2 && (
         <div className="flex items-center justify-end gap-1">
           <button type="button" className={`${smallBtn} !h-7 !px-2 !text-caption`} disabled={closedCount === 0} onClick={() => setClosed(new Set())}>
@@ -147,10 +347,16 @@ export function CurriculumTree({
         const prevLocked = !!content.modules[mi - 1]?.locked;
         const nextLocked = !!content.modules[mi + 1]?.locked;
         return (
-          <section key={m.id} className={`rounded-lg border bg-bg ${mLocked ? 'border-amber-400/60' : 'border-border'}`}>
+          <section
+            key={m.id}
+            data-module={m.id}
+            className={`relative rounded-lg border bg-bg ${mLocked ? 'border-amber-400/60' : 'border-border'} ${landing(m.id, m.lessons.length)} ${faded(m.id)}`}
+          >
+            {line('module', null, mi, content.modules.length)}
             <div
               className={`flex items-center gap-1 px-2 py-1.5 ${open ? 'border-b' : 'rounded-lg'} ${mLocked ? 'border-amber-400/60 bg-amber-50' : 'border-border bg-bg-subtle'}`}
             >
+              {!disabled && <Grip kind="module" id={m.id} number={`${mi + 1}`} locked={mLocked} {...grip} />}
               <button
                 type="button"
                 className={iconBtn}
@@ -227,8 +433,14 @@ export function CurriculumTree({
                 const lPrevLocked = !!m.lessons[li - 1]?.locked;
                 const lNextLocked = !!m.lessons[li + 1]?.locked;
                 return (
-                  <li key={l.id} className={l.locked && !mLocked ? 'rounded-md bg-amber-50/60 ring-1 ring-amber-400/50' : ''}>
+                  <li
+                    key={l.id}
+                    data-lesson={l.id}
+                    className={`relative rounded-md ${l.locked && !mLocked ? 'bg-amber-50/60 ring-1 ring-amber-400/50' : ''} ${landing(l.id, l.pages.length)} ${faded(l.id)}`}
+                  >
+                    {line('lesson', m.id, li, m.lessons.length)}
                     <div className="flex items-center gap-1">
+                      {!disabled && <Grip kind="lesson" id={l.id} number={`${mi + 1}.${li + 1}`} locked={lLocked} {...grip} />}
                       <button
                         type="button"
                         className={`${iconBtn} !size-6`}
@@ -303,7 +515,9 @@ export function CurriculumTree({
                       {l.pages.map((p, pi) => {
                         const active = p.id === selected;
                         return (
-                          <li key={p.id} className="group flex items-center gap-1">
+                          <li key={p.id} data-page={p.id} className={`group relative flex items-center gap-1 ${faded(p.id)}`}>
+                            {line('page', l.id, pi, l.pages.length)}
+                            {!disabled && !lLocked && <Grip kind="page" id={p.id} number={`${mi + 1}.${li + 1}.${pi + 1}`} {...grip} />}
                             <button
                               type="button"
                               onClick={() => select(p.id)}
