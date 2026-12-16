@@ -1,6 +1,6 @@
 # Qademy requirements and implementation history
 
-The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11 (draft), 15 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 16 December 2026, up to commit b7e4abb; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
+The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11 (draft), 15 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 16 December 2026, up to commit ff5dc52; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
 
 ## Summary
 
@@ -15,7 +15,7 @@ Phase 1 (launch): 35 of 53 functional requirements built, 13 partly built, 5 not
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (114 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (131 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -133,6 +133,23 @@ Every commit on `main` from the first to the latest (114 commits, merges left ou
 | 112 | 2026-12-16 | `60fc7b5` | Documentation | FRD 1.11: two-step sign-in is built, with its functional details in a new section 3.8 | FR-ACC-006 |
 | 113 | 2026-12-16 | `726e3f3` | Tests | Test report: 307 of 307 pass, including the 9 FR-ACC-006 cases | FR-ACC-006 |
 | 114 | 2026-12-16 | `b7e4abb` | Tests | Test evidence from the 307-of-307 run, including UI-58 and UI-59 | FR-ACC-006 |
+| 115 | 2026-12-16 | `a86d61d` | Documentation | FRD 1.11 and the requirements page: history up to b7e4abb, 114 commits | — |
+| 116 | 2026-12-16 | `fc00bb0` | Tests | Test catalogue: names the 6 suites for instructor verification, preferences and two-step sign-in, so the test documents include their 20 cases | FR-ADM-009, FR-ACC-007, FR-ACC-006 |
+| 117 | 2026-12-16 | `2466fdc` | Tests | Test results: the 6 added suites | FR-ADM-009, FR-ACC-007, FR-ACC-006 |
+| 118 | 2026-12-16 | `ef6d2df` | Tests | Test cases document: the 20 missing cases added, 307 in all | FR-ADM-009, FR-ACC-007, FR-ACC-006 |
+| 119 | 2026-12-16 | `dbe83b7` | Tests | Test report: results by suite include the 6 added suites | FR-ADM-009, FR-ACC-007, FR-ACC-006 |
+| 120 | 2026-12-16 | `3222637` | Tests | Word test report: the 20 missing cases and their 6 suites added | FR-ADM-009, FR-ACC-007, FR-ACC-006 |
+| 121 | 2026-12-16 | `ac63ae5` | Tests | Test reports count requirements with and without tests by how much is built, and name the exceptions | NFR-001, NFR-004, NFR-013, FR-LRN-003, FR-LRN-011 |
+| 122 | 2026-12-16 | `c20ba84` | Tests | Test report: 307 of 307 pass, with the corrected requirement counts | — |
+| 123 | 2026-12-16 | `b284a8b` | Tests | Test evidence from the same 307-of-307 run | — |
+| 124 | 2026-12-16 | `f08b93e` | Tests | UI-22 (quiz scores kept in the browser count) records its steps and screenshots like the other browser tests | FR-CRT-001, FR-LRN-007, FR-DSH-001 |
+| 125 | 2026-12-16 | `9d75170` | Documentation | Requirements page: the FR-LRN-003 note no longer says there are no videos; a page with a video is complete when opened | FR-LRN-003 |
+| 126 | 2026-12-16 | `140f833` | Tests | Test report: 307 of 307 pass, with UI-22’s screenshots | FR-CRT-001, FR-LRN-007, FR-DSH-001 |
+| 127 | 2026-12-16 | `c22cd98` | Tests | Test evidence from the same 307-of-307 run, including UI-22 | FR-CRT-001, FR-LRN-007, FR-DSH-001 |
+| 128 | 2026-12-16 | `b711ee2` | Feature | Course player: its progress bar and completion ticks follow the pages the server has recorded as complete, so a passed quiz counts at once and a quiz that was only opened is not ticked | FR-LRN-004, FR-LRN-007 |
+| 129 | 2026-12-16 | `08ffc5a` | Tests | FR-DSC-005 is built: guests can watch the videos on free preview pages, tested by UI-60; both FRDs updated | FR-DSC-005 |
+| 130 | 2026-12-16 | `6cae31f` | Tests | Test report: 308 of 308 pass, including UI-60 | FR-DSC-005 |
+| 131 | 2026-12-16 | `ff5dc52` | Tests | Test evidence from the 308-of-308 run, including UI-60 | FR-DSC-005 |
 
 ## All requirements
 
@@ -178,7 +195,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-LRN-001 | The video player supports play, pause, seek, speed (0.5x to 2x), quality selection, captions and full screen. | Must | P1 | Built | Lesson pages can show a hosted video, an HLS stream (.m3u8) or an MP4 or WebM file at an https address, in Qademy's own player in the course player: play and pause, seek (bar, 10-second skips, keyboard), speed 0.5x to 2x, quality (Auto or a fixed height, for HLS streams with several qualities, through hls.js), captions from WebVTT files in up to five languages, volume and full screen, all usable from the keyboard. The chosen speed and captions language are remembered. YouTube and Vimeo links keep their own embedded players. Uploading and converting videos (FR-INS-003) is not built, so videos are hosted elsewhere for now. | `8e08a4b`, `da5cd62` |
 | FR-LRN-002 | The player resumes each lecture from the last watched position. | Must | P1 | Partly built | The player reopens the last page the learner viewed, on any device (Enrollment.lastLectureId), and a hosted video carries on where the learner stopped it. The place in a video is kept in the browser only, so it does not follow the learner to another device. | `148a8ac` |
 | FR-LRN-003 | A lecture is marked complete automatically at 90% watched, or manually by the learner. | Must | P1 | Partly built | Text and lab pages are complete when opened, and quiz pages when the learner reaches the pass mark. A page with a video is also complete when opened: how much of the video was watched is not counted yet, so there is no 90%-watched rule. There is no button to mark a page complete by hand. | `148a8ac` |
-| FR-LRN-004 | The course sidebar shows sections, lectures, durations and completion ticks. | Must | P1 | Partly built | The player sidebar lists modules, sections and pages with completion ticks taken from the server. It does not show durations; the course page syllabus does. | `148a8ac` |
+| FR-LRN-004 | The course sidebar shows sections, lectures, durations and completion ticks. | Must | P1 | Partly built | The player sidebar lists modules, sections and pages with completion ticks taken from the server. It does not show durations; the course page syllabus does. | `148a8ac`, `b711ee2` |
 | FR-LRN-005 | Learners can download resources attached to a lecture (PDF, code, slides). | Must | P1 | Built | Reading, code and lab pages carry downloads: in the course builder's Downloads section instructors upload up to 10 files of 50 MB each (PDFs, slides, documents, spreadsheets, code, text, data, ZIP and images; other types are refused), rename and remove them. The player lists a page's downloads under its text. Enrolled learners download every page's files; everyone else only the free preview pages'. Files are served only when listed on a page the learner may open, as attachments under their names (code and text as plain text). Approval records them as Resource rows. Tested by API-RES-01 to 03 and UI-39, in e2e/22-lecture-resources.test.mjs. | `2f426ac`, `38e9160` |
 | FR-LRN-006 | Courses can include text articles as lectures. | Must | P1 | Built | Courses are made of text lesson pages (imported from the course packages) shown in the course player. | `148a8ac`, `3c1e3fc` |
 | FR-LRN-007 | Courses can include quizzes with multiple choice (one or more right answers), true/false and fill-in-the-blank questions (the learner picks or types the missing part, which can be inside code), with an optional time limit, scores and explanations. Explanations are shown when the learner reviews the answers and can include code examples, program output and tips. | Should | P2 | Partly built | Course quizzes and tests have multiple-choice (one or several right answers) and fill-in-the-blank questions, where the blank is filled by picking a choice or by typing the answer (with accepted answers and an optional letter-case rule), with scores and explanations; each score is recorded (QuizAttempt). Quizzes can have no time limit. The explanations, shown in the answer review, can teach with code, program output and tip boxes (their examples run: FR-LRN-014). There is no separate true/false kind (a two-choice question is used). The score is worked out in the browser, not on the server (see finding F-12). | `148a8ac`, `32dd9a1`, `549be04` |
