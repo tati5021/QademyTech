@@ -463,6 +463,8 @@ model CourseDraft {
   reviewedAt   DateTime?
   /// The moderator's reason when a draft is sent back.
   reviewNote   String?
+  /// The quality checklist (FR-ADM-004): { <point>: { result: "ok" | "fix", note, last } } (see @qademy/shared ReviewChecklist).
+  reviewChecklist Json?
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 

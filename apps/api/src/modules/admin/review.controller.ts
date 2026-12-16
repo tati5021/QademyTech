@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { SessionService, type HttpRequest } from '../auth/session.service';
 import { requireReviewer } from '../auth/staff';
-import { ApproveDto, AssignInstructorDto, PublishEditDto, RejectDto, StaffEditDto, UnpublishDto } from '../courses/courses.dto';
+import { ApproveDto, AssignInstructorDto, ChecklistDto, PublishEditDto, RejectDto, StaffEditDto, UnpublishDto } from '../courses/courses.dto';
 import { DraftsService } from '../courses/drafts.service';
 import { ReviewService } from '../courses/review.service';
 
@@ -35,18 +35,27 @@ export class ReviewController {
     return this.review.start(await requireReviewer(this.sessions, req), id);
   }
 
-  /** POST /api/admin/review/drafts/:id/approve { categoryId }: publish the course into that subcategory's folder. */
+  /** PUT /api/admin/review/drafts/:id/checklist { checklist, submittedAt? }: keep how far the reviewer is (FR-ADM-004). */
+  @Put('review/drafts/:id/checklist')
+  async checklist(@Param('id') id: string, @Body() body: ChecklistDto, @Req() req: HttpRequest) {
+    return this.review.saveChecklist(await requireReviewer(this.sessions, req), id, body);
+  }
+
+  /**
+   * POST /api/admin/review/drafts/:id/approve { categoryId, checklist, submittedAt? }: publish the course into that
+   * subcategory's folder, once every point of the quality checklist is OK.
+   */
   @Post('review/drafts/:id/approve')
   @HttpCode(HttpStatus.OK)
   async approve(@Param('id') id: string, @Body() body: ApproveDto, @Req() req: HttpRequest) {
-    return this.review.approve(await requireReviewer(this.sessions, req), id, body.categoryId);
+    return this.review.approve(await requireReviewer(this.sessions, req), id, body);
   }
 
-  /** POST /api/admin/review/drafts/:id/reject { note }: send it back to the instructor with what to change. */
+  /** POST /api/admin/review/drafts/:id/reject { note?, checklist?, submittedAt? }: send it back to the instructor with what to change. */
   @Post('review/drafts/:id/reject')
   @HttpCode(HttpStatus.OK)
   async reject(@Param('id') id: string, @Body() body: RejectDto, @Req() req: HttpRequest) {
-    return this.review.reject(await requireReviewer(this.sessions, req), id, body.note);
+    return this.review.reject(await requireReviewer(this.sessions, req), id, body);
   }
 
   /** GET /api/admin/courses: every course with its instructor. */

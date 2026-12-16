@@ -8,7 +8,7 @@ const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api')
 export type StudioError = ApiError & { body: { problems?: string[] } };
 
 /** Send JSON and return the parsed reply. Throws ApiError for 4xx/5xx, and a plain Error if the API can't be reached. */
-export async function studioRequest<T>(method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown): Promise<T> {
+export async function studioRequest<T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, {

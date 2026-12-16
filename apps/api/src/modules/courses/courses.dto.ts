@@ -40,11 +40,23 @@ export class SaveDraftDto {
 export class ApproveDto {
   /** The subcategory the course goes into (the moderator can change the instructor's choice). */
   @IsString() @MaxLength(40) categoryId!: string;
+  /** The quality checklist (FR-ADM-004), with every point OK. */
+  @IsOptional() @IsObject() checklist?: Record<string, unknown>;
+  /** When the version the reviewer looked at was submitted: a newer one isn't approved unseen. */
+  @IsOptional() @IsString() @MaxLength(40) submittedAt?: string;
 }
 
-/** POST /api/admin/review/drafts/:id/reject */
+/** PUT /api/admin/review/drafts/:id/checklist: how far the reviewer is. */
+export class ChecklistDto {
+  @IsObject() checklist!: Record<string, unknown>;
+  @IsOptional() @IsString() @MaxLength(40) submittedAt?: string;
+}
+
+/** POST /api/admin/review/drafts/:id/reject: a note, checklist points that need changes, or both. */
 export class RejectDto {
-  @IsString() @MinLength(10, { message: 'Tell the instructor what to change (at least 10 characters).' }) @MaxLength(LIMITS.reviewNote) note!: string;
+  @IsOptional() @IsString() @MaxLength(LIMITS.reviewNote) note?: string;
+  @IsOptional() @IsObject() checklist?: Record<string, unknown>;
+  @IsOptional() @IsString() @MaxLength(40) submittedAt?: string;
 }
 
 /** POST /api/admin/courses/:slug/unpublish: why, for the instructor who gets the course back to check. */

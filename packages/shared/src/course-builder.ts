@@ -5,6 +5,7 @@
  * each module a player module, each lesson a section of it, each page a page. Page ids are random and kept for good,
  * so a learner's progress stays attached when a course is edited and approved again.
  */
+import type { ReviewChecklist } from './review-checklist';
 import type { UserRole, AdminRole } from './roles';
 import { captionProblems, isVideoAddress, VIDEO_ADDRESS_HELP, VIDEO_LIMITS, VIDEO_URL, videoFileKind, type DraftCaption } from './video';
 import { cleanResourceName, extensionOf, RESOURCE_FILE, RESOURCE_LIMITS, type DraftResource } from './resources';
@@ -239,6 +240,8 @@ export interface DraftDetail extends DraftSummary, DraftDetails {
   instructorName: string | null;
   /** When the published course was replaced after this draft was started: publishing the draft would undo that change. */
   courseChangedAt: string | null;
+  /** The quality checklist (FR-ADM-004): the reviewer's decision, or how far they are. An instructor doesn't see a review in progress. */
+  reviewChecklist: ReviewChecklist;
   /** True when the author may change it (it is a draft or was sent back). */
   editable: boolean;
 }

@@ -15,7 +15,10 @@ import {
   draftProblems,
   emptyContent,
   LIMITS,
+  parseChecklist,
   parseDraftContent,
+  resubmitted,
+  unfinished,
   slugify,
   SLUG,
   THUMBNAIL,
@@ -115,6 +118,7 @@ export class DraftsService {
       courseCategoryId: row.course?.categoryId ?? null,
       instructorName: row.course?.instructor.name ?? null,
       courseChangedAt: row.status !== 'APPROVED' && replacedAt && replacedAt > row.createdAt ? replacedAt.toISOString() : null,
+      reviewChecklist: parseChecklist(row.reviewChecklist),
       editable: row.status === 'DRAFT' || row.status === 'REJECTED',
     };
   }
@@ -335,7 +339,7 @@ export class DraftsService {
     }
     const saved = await prisma.courseDraft.update({
       where: { id: row.id },
-      data: { status: 'IN_REVIEW', submittedAt: new Date(), reviewerId: null, reviewedAt: null, reviewStartedAt: null },
+      data: { status: 'IN_REVIEW', submittedAt: new Date(), reviewerId: null, reviewedAt: null, reviewStartedAt: null, reviewChecklist: resubmitted(parseChecklist(row.reviewChecklist)) as Prisma.InputJsonValue },
       include: draftInclude,
     });
     // Tell the reviewers there is a course waiting.
@@ -360,7 +364,7 @@ export class DraftsService {
   async withdraw(user: SessionUser, id: string): Promise<DraftDetail> {
     const row = await this.findOwn(user, id);
     if (row.status !== 'IN_REVIEW') throw new ConflictException({ code: 'NOT_IN_REVIEW', message: 'This course is not waiting for review.' });
-    const saved = await prisma.courseDraft.update({ where: { id: row.id }, data: { status: 'DRAFT', submittedAt: null }, include: draftInclude });
+    const saved = await prisma.courseDraft.update({ where: { id: row.id }, data: { status: 'DRAFT', submittedAt: null, reviewChecklist: unfinished(parseChecklist(row.reviewChecklist)) as Prisma.InputJsonValue }, include: draftInclude });
     return this.detail(saved);
   }
 

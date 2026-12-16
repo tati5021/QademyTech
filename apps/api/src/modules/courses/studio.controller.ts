@@ -55,7 +55,11 @@ export class StudioController {
   /** GET /api/studio/drafts/:id: the whole draft (its author, or a reviewer once it is submitted). */
   @Get('drafts/:id')
   async get(@Param('id') id: string, @Req() req: HttpRequest) {
-    return this.drafts.detail(await this.drafts.find(await requireSignedIn(this.sessions, req), id));
+    const user = await requireSignedIn(this.sessions, req);
+    const row = await this.drafts.find(user, id);
+    const detail = this.drafts.detail(row);
+    // A review in progress is the reviewers' own: the author sees the decision.
+    return row.status === 'IN_REVIEW' && row.authorId === user.id ? { ...detail, reviewChecklist: {} } : detail;
   }
 
   /** PUT /api/studio/drafts/:id { details, content }: save the whole draft. */

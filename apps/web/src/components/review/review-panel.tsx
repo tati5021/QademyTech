@@ -1,14 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { CODE_LANGUAGES, COURSE_LEVELS, allPages, freePageIds, isVideoAddress, languageList, pageCountProblem, previewSummary, slugify, type CategoryOption, type DraftDetail } from '@qademy/shared';
+import { useEffect, useRef, useState } from 'react';
+import { CODE_LANGUAGES, COURSE_LEVELS, allPages, checklistProblem, freePageIds, isVideoAddress, languageList, pageCountProblem, previewSummary, rejectionProblem, slugify, type CategoryOption, type DraftDetail, type ReviewChecklist } from '@qademy/shared';
 import { useTimeZone } from '@/components/time-zone';
 import { Field, formatDate, input, primaryBtn, secondaryBtn, smallBtn, StatusBadge, dangerBtn } from '@/components/builder/ui';
 import { messageOf, studioRequest } from '@/lib/studio-client';
 import { TextArea, TextField } from '@/components/builder/clearable';
 import { CourseImage } from '@/components/catalog/course-image';
 import { VideoView } from '@/components/video/video-view';
+import { ChecklistResult, QualityChecklist } from './quality-checklist';
 
 /** Choices in the category list that aren't subcategories (yet). */
 const PROPOSED = '__proposed__';
@@ -18,8 +19,9 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 
 /**
- * Reviewing one submitted course: try it in the player, check its details and outline, choose (or create) the
- * subcategory it goes into, then approve it (it is published into that category's folder) or send it back with notes.
+ * Reviewing one submitted course: try it in the player, check its details and outline, go through the quality
+ * checklist (kept as the reviewer goes), choose (or create) the subcategory it goes into, then approve it (it is
+ * published into that category's folder) or send it back with what to change.
  */
 export function ReviewPanel({ initial, categories: initialCategories, isOwn }: { initial: DraftDetail; categories: CategoryOption[]; isOwn: boolean }) {
   const [draft, setDraft] = useState(initial);
@@ -42,6 +44,8 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
   const initialProposal = proposedIn(initialCategories);
   const [categoryId, setCategoryId] = useState(initial.categoryId ?? initialProposal?.existingId ?? (initialProposal?.parent ? PROPOSED : ''));
   const [note, setNote] = useState('');
+  const [checklist, setChecklist] = useState<ReviewChecklist>(initial.reviewChecklist);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [busy, setBusy] = useState<null | 'approve' | 'reject' | 'category'>(null);
   const [error, setError] = useState<string | null>(null);
   const [newCat, setNewCat] = useState<{ parentId: string; name: string } | null>(null);
@@ -67,6 +71,56 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
       ? `${proposal.parent.slug}/${slugify(proposal.name)}/${draft.courseSlug ?? draft.slug}`
       : null;
 
+  // The checklist is saved shortly after each change, one request at a time, so a review can go on later.
+  const unsaved = useRef<ReviewChecklist | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const saving = useRef<Promise<void>>(Promise.resolve());
+  const saveNow = useRef(() => Promise.resolve());
+  useEffect(() => {
+    saveNow.current = () => {
+      clearTimeout(timer.current);
+      saving.current = saving.current.then(async () => {
+        const next = unsaved.current;
+        if (!next) return;
+        unsaved.current = null;
+        try {
+          await studioRequest('PUT', `/admin/review/drafts/${initial.id}/checklist`, { checklist: next, submittedAt: initial.submittedAt });
+          setSaveError(null);
+        } catch (err) {
+          setSaveError(messageOf(err));
+        }
+      });
+      return saving.current;
+    };
+    const save = saveNow.current;
+    return () => void save();
+  }, [initial.id, initial.submittedAt]);
+  // The browser's Back button may show this page as it was first opened: read where the review is now.
+  const touched = useRef(false);
+  useEffect(() => {
+    if (initial.status !== 'IN_REVIEW' || isOwn) return;
+    let gone = false;
+    studioRequest<DraftDetail>('GET', `/studio/drafts/${initial.id}`)
+      .then((now) => {
+        if (gone || touched.current || (now.status === 'IN_REVIEW' && now.submittedAt !== initial.submittedAt)) return;
+        // This reviewer's start (above) may still have been on its way.
+        setDraft((d) => ({ ...now, reviewer: now.reviewer ?? d.reviewer, reviewStartedAt: now.reviewStartedAt ?? d.reviewStartedAt }));
+        setChecklist(now.reviewChecklist);
+      })
+      .catch(() => undefined);
+    return () => {
+      gone = true;
+    };
+  }, [initial.id, initial.status, initial.submittedAt, isOwn]);
+  const check = (next: ReviewChecklist) => {
+    touched.current = true;
+    setChecklist(next);
+    setError(null);
+    unsaved.current = next;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => void saveNow.current(), 500);
+  };
+
   const choose = (value: string) => {
     if (value !== NEW_SUB) return setCategoryId(value);
     // "New subcategory…" opens the form below, with the instructor's proposal filled in when there is one.
@@ -80,6 +134,7 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
   const free = new Set(freePageIds(draft.content, draft.previewPages));
   // Published only with at least one page, the same minimum as for submitting (the server checks it too).
   const tooSmall = pageCountProblem(draft.content);
+  const notReady = tooSmall ? null : checklistProblem(draft.content, checklist);
   const counts = {
     code: pages.filter((p) => p.kind === 'code').length,
     labs: pages.filter((p) => p.kind === 'lab').length,
@@ -89,8 +144,10 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
 
   const act = async (kind: 'approve' | 'reject') => {
     setError(null);
+    touched.current = true;
     if (kind === 'approve' && !categoryId) return setError('Choose the subcategory the course goes into.');
-    if (kind === 'reject' && note.trim().length < 10) return setError('Tell the instructor what to change (at least 10 characters).');
+    const noReason = kind === 'reject' ? rejectionProblem(draft.content, checklist, note) : null;
+    if (noReason) return setError(noReason);
     const creating = kind === 'approve' && categoryId === PROPOSED && proposal?.parent ? proposal : null;
     const ask = creating
       ? `Add the subcategory “${creating.name}” under ${creating.parentIsNew ? `a new top-level category “${creating.parent!.name}”` : creating.parent!.name}, and publish “${draft.title}” into ${folder}? Learners will see it in the catalog straight away.`
@@ -98,6 +155,7 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
     if (kind === 'approve' && !window.confirm(ask)) return;
     setBusy(kind);
     try {
+      await saveNow.current();
       let target = categoryId;
       if (creating) {
         let parentId = creating.parent!.id;
@@ -113,7 +171,7 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
         if (!target) throw new Error('The new subcategory could not be found. Reload the page and try again.');
         setCategoryId(target);
       }
-      const body = kind === 'approve' ? { categoryId: target } : { note: note.trim() };
+      const body = { checklist, submittedAt: draft.submittedAt ?? undefined, ...(kind === 'approve' ? { categoryId: target } : { note: note.trim() }) };
       setDraft(await studioRequest<DraftDetail>('POST', `/admin/review/drafts/${draft.id}/${kind}`, body));
     } catch (err) {
       setError(messageOf(err));
@@ -194,16 +252,10 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
         </p>
       )}
       {draft.status === 'REJECTED' && (
-        <p role="status" className="rounded-lg border border-danger-600/30 bg-danger-50 p-4 text-body-sm">
+        <p role="status" className="rounded-lg border border-danger-600/30 bg-danger-50 p-4 text-body-sm whitespace-pre-line">
           <b>Sent back to the instructor:</b> {draft.reviewNote}
         </p>
       )}
-      {error && (
-        <p role="alert" className="rounded-lg border border-danger-600/30 bg-danger-50 p-3 text-body-sm text-danger-600">
-          {error}
-        </p>
-      )}
-
       <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
         {/* The course as learners will get it. */}
         <section aria-label="Preview" className="flex min-h-[70vh] flex-col overflow-hidden rounded-lg border border-border">
@@ -304,6 +356,7 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
             </ol>
           </section>
 
+          {!pending && <ChecklistResult content={draft.content} value={draft.reviewChecklist} />}
           {pending && (
             <section className="rounded-lg border-2 border-primary/30 p-4">
               <h2 className="font-display text-h4">Decision</h2>
@@ -317,6 +370,14 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
               ) : (
                 <>
                   <div className="mt-3">
+                    <QualityChecklist content={draft.content} value={checklist} onChange={check} disabled={busy !== null} />
+                    {saveError && (
+                      <p role="alert" className="mt-2 text-body-sm text-danger-600">
+                        The checklist isn’t saved: {saveError}
+                      </p>
+                    )}
+                  </div>
+                  <div className="mt-5">
                     <Field
                       id="r-cat"
                       title="Category"
@@ -401,12 +462,28 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
                       {tooSmall} Send it back so the instructor can add one.
                     </p>
                   )}
-                  <button type="button" className={`${primaryBtn} mt-4 w-full`} onClick={() => act('approve')} disabled={busy !== null || !!tooSmall}>
+                  {notReady && (
+                    <p id="r-not-ready" className="mt-4 text-body-sm text-text-secondary">
+                      {notReady}
+                    </p>
+                  )}
+                  {error && (
+                    <p role="alert" className="mt-4 rounded-md border border-danger-600/30 bg-danger-50 p-2 text-body-sm text-danger-600">
+                      {error}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    className={`${primaryBtn} mt-4 w-full`}
+                    onClick={() => act('approve')}
+                    disabled={busy !== null || !!tooSmall || !!notReady}
+                    aria-describedby={notReady ? 'r-not-ready' : undefined}
+                  >
                     {busy === 'approve' ? 'Publishing…' : draft.courseUnpublished ? 'Approve and publish again' : 'Approve and publish'}
                   </button>
 
                   <div className="mt-5 border-t border-border pt-4">
-                    <Field id="r-note" title="Or send it back" help="Tell the instructor what to change. They see this note in the builder.">
+                    <Field id="r-note" title="Or send it back" help="The instructor sees every point that needs changes, with this note above them. The note is optional once a point needs changes.">
                       <TextArea id="r-note" className={input} rows={4} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
                     </Field>
                     <button type="button" className={`${dangerBtn} mt-2 w-full`} onClick={() => act('reject')} disabled={busy !== null}>

@@ -3,8 +3,14 @@ import { dirname } from 'node:path';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { loadCoursePackage, packageDir, packageStats, prisma, syncCurriculum, videoLengths, type Prisma } from '@qademy/db';
 import {
+  checklistProblem,
   freePageIds,
   pageCountProblem,
+  parseChecklist,
+  rejectionProblem,
+  rejectionReason,
+  reviewItems,
+  type ReviewChecklist,
   type AdminCourseRow,
   type DraftContent,
   type DraftDetail,
@@ -21,6 +27,9 @@ import { draftInclude, DraftsService } from './drafts.service';
 const publishInclude = {
   course: { select: { id: true, slug: true, status: true, contentPath: true, publishedAt: true, categoryId: true, stats: true, instructorId: true } },
 } satisfies Prisma.CourseDraftInclude;
+
+/** A checklist as the audit log keeps it: each point's result (the notes are in the reason). */
+const results = (checklist: ReviewChecklist) => Object.fromEntries(Object.entries(checklist).flatMap(([key, s]) => (s.result ? [[key, s.result]] : [])));
 
 /** "Before you start" for a course that lists nothing itself (the same note the imported courses carry). */
 const DEFAULT_REQUIREMENT = {
@@ -217,7 +226,8 @@ export class ReviewService {
         ? [
             prisma.courseDraft.update({
               where: { id: draft.id },
-              data: { status: 'REJECTED', reviewNote: note, reviewerId: admin.id, reviewedAt: now, submittedAt: null },
+              // A review it was in stops here.
+              data: { status: 'REJECTED', reviewNote: note, reviewerId: admin.id, reviewedAt: now, submittedAt: null, reviewChecklist: {} },
             }),
           ]
         : []),
@@ -367,28 +377,73 @@ export class ReviewService {
 
   // ------------------------------------------------------------------------------------------ decisions
 
-  private async submitted(reviewer: SessionUser, id: string) {
+  /** A submitted course this reviewer may decide on, and still the version they looked at (submittedAt, when given). */
+  private async submitted(reviewer: SessionUser, id: string, submittedAt?: string) {
     const row = await prisma.courseDraft.findUnique({ where: { id }, include: publishInclude });
     if (!row || row.status === 'DRAFT') throw new NotFoundException({ code: 'DRAFT_NOT_FOUND', message: 'There is no such course waiting for review.' });
     if (row.status !== 'IN_REVIEW') throw new ConflictException({ code: 'ALREADY_REVIEWED', message: 'This course has already been reviewed.' });
     if (row.authorId === reviewer.id) throw new ForbiddenException({ code: 'OWN_COURSE', message: 'Another reviewer must review your own course.' });
+    if (submittedAt && submittedAt !== row.submittedAt?.toISOString()) {
+      throw new ConflictException({ code: 'RESUBMITTED', message: 'The instructor changed this course and submitted it again. Refresh the page to review the new version.' });
+    }
     return row;
   }
 
-  async reject(reviewer: SessionUser, id: string, note: string): Promise<DraftDetail> {
-    const row = await this.submitted(reviewer, id);
+  /**
+   * The reviewer's checklist (FR-ADM-004): the points that apply to the course, as sent, with what was asked for last
+   * time, which only the server sets.
+   */
+  private checklist(row: { content: unknown; reviewChecklist: unknown }, raw: unknown): ReviewChecklist {
+    let sent: ReviewChecklist;
+    try {
+      sent = parseChecklist(raw);
+    } catch (err) {
+      throw new BadRequestException({ code: 'BAD_CHECKLIST', message: `The checklist could not be read: ${(err as Error).message}.` });
+    }
+    const stored = parseChecklist(row.reviewChecklist);
+    const out: ReviewChecklist = {};
+    for (const { key } of reviewItems(row.content as DraftContent)) {
+      const { result, note } = sent[key] ?? {};
+      const last = stored[key]?.last;
+      if (result || last) out[key] = { ...(result ? { result } : {}), ...(result === 'fix' && note ? { note } : {}), ...(last ? { last } : {}) };
+    }
+    return out;
+  }
+
+  /** Keep how far the reviewer is, so a long review can go on later. Nothing is sent to the instructor. */
+  async saveChecklist(reviewer: SessionUser, id: string, body: { checklist: unknown; submittedAt?: string }): Promise<{ ok: true }> {
+    const row = await this.submitted(reviewer, id, body.submittedAt);
+    const checklist = this.checklist(row, body.checklist);
+    // Only while it is still the same submission: a decision or a withdrawal meanwhile wins.
+    await prisma.courseDraft.updateMany({ where: { id, status: 'IN_REVIEW', submittedAt: row.submittedAt }, data: { reviewChecklist: checklist as Prisma.InputJsonValue } });
+    return { ok: true };
+  }
+
+  async reject(reviewer: SessionUser, id: string, body: { note?: string; checklist?: unknown; submittedAt?: string }): Promise<DraftDetail> {
+    const row = await this.submitted(reviewer, id, body.submittedAt);
+    const content = row.content as unknown as DraftContent;
+    const checklist = this.checklist(row, body.checklist);
+    const problem = rejectionProblem(content, checklist, body.note ?? '');
+    if (problem) throw new BadRequestException({ code: 'NO_REASON', message: problem });
+    const note = rejectionReason(content, checklist, body.note ?? '');
     await prisma.$transaction([
-      prisma.courseDraft.update({ where: { id }, data: { status: 'REJECTED', reviewerId: reviewer.id, reviewedAt: new Date(), reviewNote: note.trim() } }),
-      prisma.auditLog.create({ data: { actorId: reviewer.id, action: 'course.reject', targetType: 'CourseDraft', targetId: id, after: { note: note.trim() } } }),
+      prisma.courseDraft.update({ where: { id }, data: { status: 'REJECTED', reviewerId: reviewer.id, reviewedAt: new Date(), reviewNote: note, reviewChecklist: checklist as Prisma.InputJsonValue } }),
+      prisma.auditLog.create({ data: { actorId: reviewer.id, action: 'course.reject', targetType: 'CourseDraft', targetId: id, after: { note, checklist: results(checklist) } } }),
     ]);
     await this.notifications.notify('course-updates', 'course.rejected', [
-      { userId: row.authorId, title: `“${row.title}” needs changes`, body: note.trim().slice(0, 500), link: `/instructor/courses/${id}` },
+      { userId: row.authorId, title: `“${row.title}” needs changes`, body: note.slice(0, 1500), link: `/instructor/courses/${id}` },
     ]);
     return this.drafts.detail(await this.drafts.find(reviewer, id));
   }
 
-  async approve(reviewer: SessionUser, id: string, categoryId: string): Promise<DraftDetail> {
-    return this.publish(reviewer, await this.submitted(reviewer, id), categoryId);
+  async approve(reviewer: SessionUser, id: string, body: { categoryId: string; checklist?: unknown; submittedAt?: string }): Promise<DraftDetail> {
+    const row = await this.submitted(reviewer, id, body.submittedAt);
+    const content = row.content as unknown as DraftContent;
+    const checklist = this.checklist(row, body.checklist);
+    // A course with no pages has nothing to check: publish says so.
+    const problem = pageCountProblem(content) ? null : checklistProblem(content, checklist);
+    if (problem) throw new BadRequestException({ code: 'CHECKLIST', message: problem });
+    return this.publish(reviewer, row, body.categoryId, { checklist });
   }
 
   /**
@@ -398,11 +453,11 @@ export class ReviewService {
   async publishEdit(editor: SessionUser, id: string, note: string): Promise<DraftDetail> {
     const { categoryId } = await this.drafts.staffEditToPublish(editor, id);
     const row = await prisma.courseDraft.findUniqueOrThrow({ where: { id }, include: publishInclude });
-    return this.publish(editor, row, categoryId, note.trim());
+    return this.publish(editor, row, categoryId, { editNote: note.trim() });
   }
 
-  /** Publish a draft into a subcategory: a submitted one being approved, or (with a note) a reviewer's direct edit. */
-  private async publish(reviewer: SessionUser, row: Prisma.CourseDraftGetPayload<{ include: typeof publishInclude }>, categoryId: string, editNote?: string): Promise<DraftDetail> {
+  /** Publish a draft into a subcategory: a submitted one being approved (with its checklist), or a reviewer's direct edit (with its note). */
+  private async publish(reviewer: SessionUser, row: Prisma.CourseDraftGetPayload<{ include: typeof publishInclude }>, categoryId: string, { checklist, editNote }: { checklist?: ReviewChecklist; editNote?: string }): Promise<DraftDetail> {
     const id = row.id;
     // The same minimum as for submitting: a course (or a quiz on its own) is published only with at least one page.
     const tooSmall = pageCountProblem(row.content as unknown as DraftContent);
@@ -479,7 +534,7 @@ export class ReviewService {
           await syncCurriculum(tx, { courseId: course.id, slug, pkg: loaded, previewPages: new Set(freePageIds(content, row.previewPages)) });
           await tx.courseDraft.update({
             where: { id },
-            data: { status: 'APPROVED', courseId: course.id, categoryId: sub.id, reviewerId: reviewer.id, reviewedAt: now, reviewNote: null },
+            data: { status: 'APPROVED', courseId: course.id, categoryId: sub.id, reviewerId: reviewer.id, reviewedAt: now, reviewNote: null, ...(checklist ? { reviewChecklist: checklist as Prisma.InputJsonValue } : {}) },
           });
           await tx.auditLog.create({
             data: {
@@ -488,7 +543,7 @@ export class ReviewService {
               targetType: 'Course',
               targetId: course.id,
               before: existing ? { contentPath: existing.contentPath } : undefined,
-              after: { draftId: id, contentPath, ...(editNote !== undefined ? { note: editNote } : {}) },
+              after: { draftId: id, contentPath, ...(editNote !== undefined ? { note: editNote } : {}), ...(checklist ? { checklist: results(checklist) } : {}) },
             },
           });
         },

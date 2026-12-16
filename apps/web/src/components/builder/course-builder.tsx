@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { allPages, CATEGORY_NEEDED, draftProblems, freePageIds, setFreePage, type CategoryOption, type DraftContent, type DraftDetail, type DraftDetails, type DraftPage } from '@qademy/shared';
+import { allPages, CATEGORY_NEEDED, draftProblems, freePageIds, reviewItems, setFreePage, type CategoryOption, type DraftContent, type DraftDetail, type DraftDetails, type DraftPage } from '@qademy/shared';
 import { BEFORE_REFRESH, type BeforeRefreshDetail } from '@/components/refresh-button';
 import { messageOf, problemsOf, studioRequest } from '@/lib/studio-client';
 import { LockIcon, UnlockIcon } from '../icons';
@@ -522,6 +522,19 @@ export function CourseBuilder({ initial, categories, asStaff = false, initialPag
                 {problems.length > 30 && <li>…and {problems.length - 30} more.</li>}
               </ul>
             )}
+          </details>
+        )}
+        {editable && !asStaff && (
+          <details className="rounded-lg border border-border bg-bg-subtle">
+            <summary className="cursor-pointer px-4 py-2.5 text-body-sm font-semibold">What reviewers check</summary>
+            <p className="px-4 text-body-sm text-text-secondary">A reviewer goes through this quality checklist before your course is published. If a point needs changes, you are told what to change.</p>
+            <ul className="list-disc px-4 pt-2 pb-3 pl-9 text-body-sm text-text-secondary">
+              {reviewItems(content).map((i) => (
+                <li key={i.key}>
+                  <b className="text-text">{i.title}.</b> {i.help}
+                </li>
+              ))}
+            </ul>
           </details>
         )}
 
