@@ -1,6 +1,6 @@
 # Qademy requirements and implementation history
 
-The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11 (draft), 15 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 16 December 2026, up to commit ff5dc52; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
+The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11 (draft), 15 December 2026), whose section 11 carries this history too. Build status is kept in `../tests/requirements.json`, which the test bed checks. This page was built from it and the commit history on 16 December 2026, up to commit 017ee99; add a row to the history table with each new feature. Who does what on the site is in [Roles_and_Responsibilities.md](Roles_and_Responsibilities.md) (FRD section 2.3).
 
 ## Summary
 
@@ -15,7 +15,7 @@ Phase 1 (launch): 36 of 53 functional requirements built, 12 partly built, 5 not
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (131 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (137 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -150,6 +150,12 @@ Every commit on `main` from the first to the latest (131 commits, merges left ou
 | 129 | 2026-12-16 | `08ffc5a` | Tests | FR-DSC-005 is built: guests can watch the videos on free preview pages, tested by UI-60; both FRDs updated | FR-DSC-005 |
 | 130 | 2026-12-16 | `6cae31f` | Tests | Test report: 308 of 308 pass, including UI-60 | FR-DSC-005 |
 | 131 | 2026-12-16 | `ff5dc52` | Tests | Test evidence from the 308-of-308 run, including UI-60 | FR-DSC-005 |
+| 132 | 2026-12-16 | `6a8dfcd` | Documentation | FRD 1.11 and the requirements page: history up to ff5dc52, 131 commits | — |
+| 133 | 2026-12-16 | `970fa64` | Feature | The video on each page carries on where the learner stopped it, on any device: the place is kept on the server, for uploaded and hosted videos, YouTube and Vimeo, and sent later when the connection is lost | FR-LRN-002 |
+| 134 | 2026-12-16 | `bf3e673` | Tests | Tests for the place in each video: API-VID-02, UI-61 and UI-62 | FR-LRN-002 |
+| 135 | 2026-12-16 | `c58c6c5` | Documentation | FRD 1.11 and the requirements page: FR-LRN-002 is built | FR-LRN-002 |
+| 136 | 2026-12-16 | `082a3ed` | Tests | Test report: 311 of 311 pass, including the 3 FR-LRN-002 cases | FR-LRN-002 |
+| 137 | 2026-12-16 | `017ee99` | Tests | Test evidence from the 311-of-311 run, including UI-61 and UI-62 | FR-LRN-002 |
 
 ## All requirements
 
@@ -193,7 +199,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
 | FR-LRN-001 | The video player supports play, pause, seek, speed (0.5x to 2x), quality selection, captions and full screen. | Must | P1 | Built | Lesson pages can show a hosted video, an HLS stream (.m3u8) or an MP4 or WebM file at an https address, in Qademy's own player in the course player: play and pause, seek (bar, 10-second skips, keyboard), speed 0.5x to 2x, quality (Auto or a fixed height, for HLS streams with several qualities, through hls.js), captions from WebVTT files in up to five languages, volume and full screen, all usable from the keyboard. The chosen speed and captions language are remembered. YouTube and Vimeo links keep their own embedded players. Uploading and converting videos (FR-INS-003) is not built, so videos are hosted elsewhere for now. | `8e08a4b`, `da5cd62` |
-| FR-LRN-002 | The player resumes each lecture from the last watched position. | Must | P1 | Built | The player reopens the last page the learner viewed, and the video on each page carries on where the learner stopped it, on any device. For enrolled learners the place is kept on the server (LectureProgress.positionSeconds): sent every 10 seconds of playing, on pause and on leaving, and kept in the browser until it can be sent when the connection is lost. This covers uploaded and hosted videos and YouTube and Vimeo links. A video watched to the end starts again. Guests' places are kept in their browser only. Tested by API-VID-02, UI-28, UI-61 and UI-62. | `148a8ac` |
+| FR-LRN-002 | The player resumes each lecture from the last watched position. | Must | P1 | Built | The player reopens the last page the learner viewed, and the video on each page carries on where the learner stopped it, on any device. For enrolled learners the place is kept on the server (LectureProgress.positionSeconds): sent every 10 seconds of playing, on pause and on leaving, and kept in the browser until it can be sent when the connection is lost. This covers uploaded and hosted videos and YouTube and Vimeo links. A video watched to the end starts again. Guests' places are kept in their browser only. Tested by API-VID-02, UI-28, UI-61 and UI-62. | `148a8ac`, `970fa64`, `bf3e673` |
 | FR-LRN-003 | A lecture is marked complete automatically at 90% watched, or manually by the learner. | Must | P1 | Partly built | Text and lab pages are complete when opened, and quiz pages when the learner reaches the pass mark. A page with a video is also complete when opened: how much of the video was watched is not counted yet, so there is no 90%-watched rule. There is no button to mark a page complete by hand. | `148a8ac` |
 | FR-LRN-004 | The course sidebar shows sections, lectures, durations and completion ticks. | Must | P1 | Partly built | The player sidebar lists modules, sections and pages with completion ticks taken from the server. It does not show durations; the course page syllabus does. | `148a8ac`, `b711ee2` |
 | FR-LRN-005 | Learners can download resources attached to a lecture (PDF, code, slides). | Must | P1 | Built | Reading, code and lab pages carry downloads: in the course builder's Downloads section instructors upload up to 10 files of 50 MB each (PDFs, slides, documents, spreadsheets, code, text, data, ZIP and images; other types are refused), rename and remove them. The player lists a page's downloads under its text. Enrolled learners download every page's files; everyone else only the free preview pages'. Files are served only when listed on a page the learner may open, as attachments under their names (code and text as plain text). Approval records them as Resource rows. Tested by API-RES-01 to 03 and UI-39, in e2e/22-lecture-resources.test.mjs. | `2f426ac`, `38e9160` |
