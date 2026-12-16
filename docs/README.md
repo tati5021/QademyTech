@@ -32,6 +32,7 @@ without typo tolerance.
 - **Test bed:** `../tests/` (how to run it and add cases: `../tests/README.md`)
 - **Latest test report:** `testing/Test_Report.md` (Word: `testing/Qademy_Test_Report.docx`)
 - **Test cases with steps and results:** `testing/Test_Cases.md`
+- **Requirements mapped to their test cases and back:** `testing/Requirement_Traceability.md`
 
 ## Course builder and course review
 
