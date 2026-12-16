@@ -49,6 +49,9 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Edit profile, download own data | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Choose the languages they learn in | ✅ (kept on the device) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Set own time zone for dates, times and emails | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Turn on two-step sign-in (a code by email after the password) | — | ✅ | ✅ | Must | Must | Must | Must |
+| Turn off own two-step sign-in | — | ✅ | ✅ | — | — | — | — |
+| Turn off someone's two-step sign-in when they are locked out | — | — | — | — | Learners and instructors only | — | ✅ |
 | Delete own account | — | ✅ | Only while teaching no course | — | — | — | — |
 | Apply to teach (Instructor Terms and payout details) | — | With a verified email | — | ✅ | ✅ | ✅ | ✅ |
 | See and change own payout details | — | — | ✅ | — | — | — | — |
@@ -69,6 +72,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 Notes:
 - **Staff deleting their own account:** they can't do it themselves; they ask support.
 - **Acting on themselves:** no one can suspend, delete or change the roles of their own account from Admin › Users. They change it from their own account settings.
+- **Two-step sign-in for staff:** every staff account must turn it on and can't turn it off; until it is on, the admin screens send them to turn it on. When someone is locked out (no email, no backup code), support turns it off for learners and instructors after checking who they are, and only a super admin does so for staff.
 
 ## Responsibilities in detail
 
@@ -102,7 +106,8 @@ Notes:
     - delete their account;
     - choose which optional emails and Qademy notifications they get, and unsubscribe from marketing emails in one click;
     - set their time zone, which every date and time on Qademy and in its emails uses (tax invoices and certificates stay in India time), with their device's time zone offered;
-    - choose the languages they learn in, which the catalog and search start with.
+    - choose the languages they learn in, which the catalog and search start with;
+    - turn on two-step sign-in, so a 6-digit code emailed to them is needed after the password (or Google, LinkedIn or GitHub), with 10 one-time backup codes for when they can't reach their email; and turn it off again.
   - **Buying:**
     - buy a course one at a time, by UPI, card, net banking or wallet through Razorpay;
     - get a receipt and a GST tax invoice by email;
@@ -116,7 +121,7 @@ Notes:
     - rate a course they are enrolled in (1 to 5 stars) and review it, and change or delete their review;
     - get a PDF certificate with a public verification link when they finish a course.
 - **Planned:**
-  - **Account and buying:** two-factor sign-in (FR-ACC-006); cart and several courses in one payment (FR-PAY-001); coupons (FR-PAY-005).
+  - **Account and buying:** cart and several courses in one payment (FR-PAY-001); coupons (FR-PAY-005).
   - **Learning:** assignments (FR-LRN-008); notes and bookmarks (FR-LRN-009); transcripts (FR-LRN-010).
   - **Community:** Q&A, announcements, study groups, badges and reporting content (FR-COM-001, FR-COM-003 to FR-COM-006); sharing a certificate to LinkedIn (FR-CRT-003).
   - **Dashboard:** learning goals and archiving courses (FR-DSH-004, FR-DSH-005).
@@ -206,6 +211,7 @@ Notes:
     - give or take away the Instructor role.
   - **Bulk:** tick up to 100 accounts and suspend, reactivate or delete them together; each one is checked as if done alone.
   - **Teaching:** see whether an instructor accepted the Instructor Terms (and which version) and where payouts go, masked.
+  - **Turn off two-step sign-in** for a learner or instructor who can reach neither their email nor a backup code, after checking who they are: needs a reason of at least 10 characters, kept in the audit log and emailed to the person.
 - **Cannot:**
   - act on staff accounts or their own account;
   - give staff roles;

@@ -53,8 +53,8 @@
       "text": "Users can turn on two-factor authentication.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Built as two-step sign-in with a code by email (no authenticator app). In Account › Signing in (/account#two-step) a person turns it on with a 6-digit code emailed to them, which proves the address works; they then get 10 one-time backup codes (like k7q2m-x9pab, without look-alike characters), shown once to download or copy and kept only as SHA-256 hashes. Turning it on signs out their other devices. With it on, the right password, or Google, LinkedIn or GitHub, no longer signs in: a 6-digit code is emailed (in the subject, valid 10 minutes, 5 wrong tries, a new one after 60 seconds, at most 5 per sign-in) and a signed, httpOnly cookie carries the sign-in for 15 minutes to the code page (/login/two-step), where the code or a backup code finishes it and returns them where they were going. Codes are kept as HMACs and work once; a newer sign-in ends the older. Making new backup codes and turning it off also need an emailed code; each change, and each backup code used, is emailed. Staff (content moderators, support, finance and super admins) must use it: they can't turn it off, and until it is on every admin screen and API refuses them (403 TWO_STEP_REQUIRED) and the web app sends them to turn it on; the seeded staff accounts have it on. For someone who can reach neither their email nor a backup code, Admin › Users has Turn off two-step sign-in, with a reason of at least 10 characters, kept in the audit log (user.two-step-off) and emailed to them; support admins may do it for learners and instructors, only a super admin for staff. The data download says whether it is on and how many backup codes are left, never the codes. Tested by UT-TWO-01, API-TWO-01 to 06, UI-58 and UI-59 (e2e/32-two-step.test.mjs); the test log-in helper finishes the code step for staff."
     },
     {
       "id": "FR-ACC-007",
