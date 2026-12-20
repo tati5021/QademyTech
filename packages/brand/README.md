@@ -152,7 +152,8 @@ tokens.css         CSS variables (--primary, --teal-600, --space-4 ...) + .type-
 tailwind.css       Tailwind v4 @theme: bg-primary, text-text-secondary, text-h1, font-display, shadow-md ...
 components.css     reference component styles (.q-btn, .q-card ...)
 logos/  fonts/     SVG logos; variable woff2 fonts + OFL licenses
-scripts/           build-css.mjs (tokens → CSS), build_assets.py (fonts + logo outlines)
+fonts/pdf/         Noto fonts for invoices, statements and certificates in every course language (OFL)
+scripts/           build-css.mjs (tokens → CSS), build_assets.py (fonts + logo outlines), build_pdf_cjk_font.py (Chinese and Japanese for PDFs)
 ```
 
 In `apps/web/src/app/globals.css`:

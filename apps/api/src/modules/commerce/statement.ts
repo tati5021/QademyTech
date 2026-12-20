@@ -1,8 +1,8 @@
-import { PDFDocument, StandardFonts, type Color, type PDFFont, type PDFPage } from 'pdf-lib';
+import { PDFDocument, type Color, type PDFPage } from 'pdf-lib';
 import { DOCUMENT_TIME_ZONE, formatInZone, monthLabel, SALE_KIND_LABEL, type EarningsPayout, type EarningsSale, type EarningsStatement } from '@qademy/shared';
 import { csvCell } from '../../csv';
-import { pdfSafe } from '../certificates/certificate-pdf';
-import { AMBER, amount, drawMark, finishPages, INK, LINE, longDate, MINT, MINT_STRONG, MUTED, roundedRect, TEAL, TEAL_DARK, wrap } from './invoice-pdf';
+import { ownDirection, pdfFonts, wrap, type DocFont } from '../certificates/pdf-fonts';
+import { AMBER, amount, drawMark, finishPages, INK, LINE, longDate, MINT, MINT_STRONG, MUTED, roundedRect, TEAL, TEAL_DARK } from './invoice-pdf';
 
 const day = (iso: string) => formatInZone(iso, 'date', DOCUMENT_TIME_ZONE);
 type Entry = { at: string; sale: EarningsSale; payout?: undefined } | { at: string; payout: EarningsPayout; sale?: undefined };
@@ -13,8 +13,8 @@ const entries = (s: EarningsStatement): Entry[] =>
     a.at.localeCompare(b.at),
   );
 const payoutText = (p: EarningsPayout) => `Payout${p.destination ? ` to ${p.destination}` : ''}`;
-/** Payout labels are masked with bullets, which the standard PDF fonts would show as question marks. */
-const forPdf = (t: string) => pdfSafe(t.replace(/[•●]/g, '*'));
+/** Payout labels are masked with bullets; stars keep them in the same font as the digits after them. */
+const forPdf = (t: string) => t.replace(/[•●]/g, '*');
 
 /** The statement as CSV: the opening balance, each sale and payout with the balance after it, and the closing balance. */
 export function statementCsv(s: EarningsStatement): string {
@@ -55,18 +55,17 @@ export async function statementPdf(s: EarningsStatement): Promise<Uint8Array> {
   const month = monthLabel(s.month);
   const doc = await PDFDocument.create();
   doc.setTitle(`Earnings statement, ${month}`);
-  doc.setAuthor(pdfSafe(s.payer.name));
+  doc.setAuthor(s.payer.name);
   doc.setCreator('Qademy');
   doc.setCreationDate(new Date(s.issuedAt));
   doc.setModificationDate(new Date(s.issuedAt));
-  const regular = await doc.embedFont(StandardFonts.Helvetica);
-  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const { regular, bold, save } = await pdfFonts(doc);
   const [W, H] = [595.28, 841.89];
   const [left, right] = [48, W - 48];
   let page: PDFPage = doc.addPage([W, H]);
-  type Style = { font?: PDFFont; size?: number; color?: Color };
+  type Style = { font?: DocFont; size?: number; color?: Color };
   const text = (t: string, x: number, at: number, o: Style = {}) =>
-    page.drawText(forPdf(t), { x, y: at, size: o.size ?? 9, font: o.font ?? regular, color: o.color ?? INK });
+    (o.font ?? regular).draw(page, forPdf(t), { x, y: at, size: o.size ?? 9, color: o.color ?? INK });
   const textRight = (t: string, x: number, at: number, o: Style = {}) => text(t, x - (o.font ?? regular).widthOfTextAtSize(forPdf(t), o.size ?? 9), at, o);
 
   // Header band, as on invoices.
@@ -142,7 +141,7 @@ export async function statementPdf(s: EarningsStatement): Promise<Uint8Array> {
     y -= 20;
   }
   for (const e of all) {
-    const what = e.sale ? `${e.sale.course}${e.sale.kind === 'STANDARD' ? '' : ` (${SALE_KIND_LABEL[e.sale.kind]})`}` : payoutText(e.payout);
+    const what = e.sale ? `${ownDirection(e.sale.course)}${e.sale.kind === 'STANDARD' ? '' : ` (${SALE_KIND_LABEL[e.sale.kind]})`}` : payoutText(e.payout);
     const lines = wrap(forPdf(what), regular, 9, col.share - 36 - col.what);
     const height = (Math.max(1, lines.length) - 1) * 11.5 + 9;
     if (ensure(height)) head();
@@ -172,5 +171,5 @@ export async function statementPdf(s: EarningsStatement): Promise<Uint8Array> {
     y -= 12;
   }
   finishPages(doc, regular, bold, 'Thank you for teaching with Qademy!');
-  return doc.save();
+  return save();
 }

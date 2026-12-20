@@ -1,46 +1,31 @@
-import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
+import { PDFDocument, rgb, type PDFPage } from 'pdf-lib';
 import type { CertificateView } from '@qademy/shared';
+import { ownDirection, pdfFonts, type DocFont } from './pdf-fonts';
 
 const TEAL = rgb(13 / 255, 107 / 255, 99 / 255);
 const INK = rgb(22 / 255, 25 / 255, 29 / 255);
 const MUTED = rgb(91 / 255, 100 / 255, 112 / 255);
 const LINE = rgb(207 / 255, 226 / 255, 224 / 255);
 
-/**
- * Text the PDF's standard fonts can draw (Windows-1252): typographic quotes and dashes become their plain forms, and
- * any other character outside that set becomes "?", so a name in another script never breaks the download.
- */
-export function pdfSafe(text: string): string {
-  return text
-    .replace(/[‘’‛]/g, "'")
-    .replace(/[“”‟]/g, '"')
-    .replace(/[–—−]/g, '-')
-    .replace(/[›»]/g, '>')
-    .replace(/…/g, '...')
-    .replace(/[  ]/g, ' ')
-    .replace(/[^\x20-\x7E¡-ÿ]/g, '?');
-}
-
 /** Draw `text` centred on the page at height y, shrinking it to fit `maxWidth`. */
-function centred(page: PDFPage, text: string, y: number, font: PDFFont, size: number, color = INK, maxWidth = page.getWidth() - 160) {
-  const safe = pdfSafe(text);
+function centred(page: PDFPage, text: string, y: number, font: DocFont, size: number, color = INK, maxWidth = page.getWidth() - 160) {
+  text = ownDirection(text);
   let s = size;
-  while (s > 10 && font.widthOfTextAtSize(safe, s) > maxWidth) s -= 1;
-  const width = font.widthOfTextAtSize(safe, s);
-  page.drawText(safe, { x: (page.getWidth() - width) / 2, y, size: s, font, color });
+  while (s > 10 && font.widthOfTextAtSize(text, s) > maxWidth) s -= 1;
+  const width = font.widthOfTextAtSize(text, s);
+  font.draw(page, text, { x: (page.getWidth() - width) / 2, y, size: s, color });
 }
 
 /** A certificate of completion, A4 landscape, in the Qademy colours. */
 export async function certificatePdf(c: CertificateView, verifyUrl: string): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
-  doc.setTitle(pdfSafe(`Certificate of completion: ${c.courseTitle}`));
+  doc.setTitle(`Certificate of completion: ${c.courseTitle}`);
   doc.setAuthor('Qademy');
-  doc.setSubject(pdfSafe(`${c.learnerName} completed ${c.courseTitle}`));
+  doc.setSubject(`${c.learnerName} completed ${c.courseTitle}`);
   doc.setCreator('Qademy');
   const page = doc.addPage([841.89, 595.28]); // A4 landscape, in points
   const { width, height } = page.getSize();
-  const regular = await doc.embedFont(StandardFonts.Helvetica);
-  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const { regular, bold, save } = await pdfFonts(doc);
 
   // Frame and header band.
   page.drawRectangle({ x: 24, y: 24, width: width - 48, height: height - 48, borderColor: TEAL, borderWidth: 3 });
@@ -60,11 +45,11 @@ export async function certificatePdf(c: CertificateView, verifyUrl: string): Pro
 
   // Footer: the certificate's code and where to check it.
   page.drawLine({ start: { x: 80, y: 118 }, end: { x: width - 80, y: 118 }, thickness: 1, color: LINE });
-  page.drawText('Certificate ID', { x: 80, y: 96, size: 10, font: regular, color: MUTED });
-  page.drawText(c.code, { x: 80, y: 78, size: 14, font: bold, color: INK });
+  regular.draw(page, 'Certificate ID', { x: 80, y: 96, size: 10, color: MUTED });
+  bold.draw(page, c.code, { x: 80, y: 78, size: 14, color: INK });
   const label = 'Verify this certificate at';
-  const url = pdfSafe(verifyUrl);
-  page.drawText(label, { x: width - 80 - regular.widthOfTextAtSize(label, 10), y: 96, size: 10, font: regular, color: MUTED });
-  page.drawText(url, { x: width - 80 - regular.widthOfTextAtSize(url, 11), y: 78, size: 11, font: regular, color: TEAL });
-  return doc.save();
+  const url = verifyUrl;
+  regular.draw(page, label, { x: width - 80 - regular.widthOfTextAtSize(label, 10), y: 96, size: 10, color: MUTED });
+  regular.draw(page, url, { x: width - 80 - regular.widthOfTextAtSize(url, 11), y: 78, size: 11, color: TEAL });
+  return save();
 }

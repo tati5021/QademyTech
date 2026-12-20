@@ -17,7 +17,10 @@ export function pdfText(bytes) {
     } catch {
       /* not compressed */
     }
-    for (const m of data.toString('latin1').matchAll(/<([0-9A-Fa-f]+)> Tj/g)) out.push(Buffer.from(m[1], 'hex').toString('latin1'));
+    // English text is in the drawing itself; text in other scripts is drawn by glyph number, with its plain text beside it.
+    for (const m of data.toString('latin1').matchAll(/<([0-9A-Fa-f]+)> Tj|\/ActualText <FEFF([0-9A-F]+)>/g)) {
+      out.push(m[1] ? Buffer.from(m[1], 'hex').toString('latin1') : Buffer.from(m[2], 'hex').swap16().toString('utf16le'));
+    }
     at = end + 9;
   }
   return out.join('\n');

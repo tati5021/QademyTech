@@ -104,7 +104,7 @@ tc('UT-INV-02', async () => {
     assert.ok(pdfText(await invoicePdf(receipt)).includes('Paid with: UPI (PhonePe)'), 'without payment details, the method alone');
     assert.ok(rtext.includes('RECEIPT') && rtext.includes('Not a tax invoice'));
     assert.ok(!rtext.includes('CGST'), 'no GST lines on a receipt');
-    assert.ok(rtext.includes('?????? Sharma'), 'any name can go on the PDF');
+    assert.ok(rtext.includes('प्रिया') && rtext.includes('Sharma') && !rtext.includes('?'), 'a name in another script is printed as it is written');
   } finally {
     for (const k of keys) if (saved[k] === undefined) delete process.env[k];
     else process.env[k] = saved[k];

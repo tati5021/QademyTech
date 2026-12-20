@@ -1,6 +1,6 @@
-import { degrees, LineCapStyle, PDFDocument, rgb, StandardFonts, type Color, type PDFFont, type PDFPage } from 'pdf-lib';
+import { degrees, LineCapStyle, PDFDocument, rgb, type Color, type PDFPage } from 'pdf-lib';
 import { rupeesInWords, type InvoicePayment, type InvoiceSnapshot } from '@qademy/shared';
-import { pdfSafe } from '../certificates/certificate-pdf';
+import { ownDirection, pdfFonts, pdfPlain, wrap, type DocFont } from '../certificates/pdf-fonts';
 
 // Brand colours (packages/brand/tokens.json).
 export const TEAL = rgb(13 / 255, 107 / 255, 99 / 255);
@@ -18,28 +18,12 @@ const WHITE = rgb(1, 1, 1);
 /** The site's address, shown as the watermark and in the footer. */
 const SITE = 'qademy.tech';
 
-/** 42288 -> "422.88", 14999900 -> "1,49,999.00" (the standard PDF fonts have no rupee sign, so columns say INR). */
+/** 42288 -> "422.88", 14999900 -> "1,49,999.00" (columns say INR). */
 export const amount = (minor: number) => new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(minor / 100);
 export const longDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
 /** 13 December 2026, 6:28 am IST */
 const dateTime = (iso: string) =>
   `${longDate(iso)}, ${new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).toLowerCase()} IST`;
-
-/** Split text into lines that fit `width`. */
-export function wrap(text: string, font: PDFFont, size: number, width: number): string[] {
-  const lines: string[] = [];
-  let line = '';
-  for (const word of pdfSafe(text).split(/\s+/)) {
-    const next = line ? `${line} ${word}` : word;
-    if (font.widthOfTextAtSize(next, size) <= width || !line) line = next;
-    else {
-      lines.push(line);
-      line = word;
-    }
-  }
-  if (line) lines.push(line);
-  return lines;
-}
 
 /** A rectangle with rounded corners; (x, y) is its bottom-left corner, as for pdf-lib's own shapes. */
 export function roundedRect(page: PDFPage, x: number, y: number, w: number, h: number, r: number, o: { color?: Color; borderColor?: Color; borderWidth?: number }) {
@@ -63,8 +47,8 @@ export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment)
   const tax = inv.kind === 'tax-invoice';
   const title = tax ? 'Tax invoice' : 'Receipt';
   const doc = await PDFDocument.create();
-  doc.setTitle(pdfSafe(`${title} ${inv.number}`));
-  doc.setAuthor(pdfSafe(inv.seller.name));
+  doc.setTitle(`${title} ${inv.number}`);
+  doc.setAuthor(inv.seller.name);
   doc.setCreator('Qademy');
   // Dated when issued, not when drawn, so the same invoice always gives the same file.
   doc.setCreationDate(new Date(inv.issuedAt));
@@ -72,16 +56,15 @@ export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment)
   let page: PDFPage = doc.addPage([595.28, 841.89]);
   const W = page.getWidth();
   const H = page.getHeight();
-  const regular = await doc.embedFont(StandardFonts.Helvetica);
-  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const { regular, bold, save } = await pdfFonts(doc);
   const left = 48;
   const right = W - 48;
-  type TextOptions = { font?: PDFFont; size?: number; color?: Color };
+  type TextOptions = { font?: DocFont; size?: number; color?: Color };
   const text = (s: string, x: number, y: number, o: TextOptions = {}) =>
-    page.drawText(pdfSafe(s), { x, y, size: o.size ?? 10, font: o.font ?? regular, color: o.color ?? INK });
+    (o.font ?? regular).draw(page, s, { x, y, size: o.size ?? 10, color: o.color ?? INK });
   const textRight = (s: string, xRight: number, y: number, o: TextOptions = {}) => {
     const f = o.font ?? regular;
-    text(s, xRight - f.widthOfTextAtSize(pdfSafe(s), o.size ?? 10), y, o);
+    text(s, xRight - f.widthOfTextAtSize(s, o.size ?? 10), y, o);
   };
   const rule = (y: number, color = LINE) => page.drawLine({ start: { x: left, y }, end: { x: right, y }, thickness: 0.75, color });
 
@@ -180,7 +163,7 @@ export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment)
   };
   lineHead();
   inv.lines.forEach((l, i) => {
-    const desc = wrap(`Online course: ${l.description}`, regular, 9.5, descWidth);
+    const desc = wrap(`Online course: ${ownDirection(l.description)}`, regular, 9.5, descWidth);
     if (ensure((Math.max(1, desc.length) - 1) * 12 + 9)) lineHead();
     text(String(i + 1), left + 10, y, { size: 9.5, color: MUTED });
     desc.forEach((d, j) => text(d, left + 28, y - j * 12, { size: 9.5 }));
@@ -247,7 +230,7 @@ export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment)
       text(label, x, ry, { size: 8, color: MUTED });
       // Shrink long values (payment IDs) to fit rather than cut them; cut only what still does not fit at 7 pt.
       const maxW = (right - left) / 2 - 30;
-      let v = pdfSafe(value);
+      let v = pdfPlain(value);
       let size = 9.5;
       while (size > 7 && bold.widthOfTextAtSize(v, size) > maxW) size -= 0.5;
       if (bold.widthOfTextAtSize(v, size) > maxW) {
@@ -275,23 +258,23 @@ export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment)
   }
 
   finishPages(doc, regular, bold, 'Thank you for learning with Qademy!');
-  return doc.save();
+  return save();
 }
 
 /** On every page: the footer (a closing line, the site, and the accent bar again) and the watermark. */
-export function finishPages(doc: PDFDocument, regular: PDFFont, bold: PDFFont, thanks: string): void {
+export function finishPages(doc: PDFDocument, regular: DocFont, bold: DocFont, thanks: string): void {
   const pages = doc.getPages();
   for (const [n, page] of pages.entries()) {
     const W = page.getWidth();
     const H = page.getHeight();
     const [left, right] = [48, W - 48];
-    const centred = (s: string, y: number, font: PDFFont, size: number, color: Color) => page.drawText(s, { x: (W - font.widthOfTextAtSize(s, size)) / 2, y, size, font, color });
+    const centred = (s: string, y: number, font: DocFont, size: number, color: Color) => font.draw(page, s, { x: (W - font.widthOfTextAtSize(s, size)) / 2, y, size, color });
     if (pages.length > 1) {
       const label = `Page ${n + 1} of ${pages.length}`;
-      page.drawText(label, { x: right - regular.widthOfTextAtSize(label, 9), y: 54, size: 9, font: regular, color: MUTED });
+      regular.draw(page, label, { x: right - regular.widthOfTextAtSize(label, 9), y: 54, size: 9, color: MUTED });
     }
     page.drawLine({ start: { x: left, y: 74 }, end: { x: right, y: 74 }, thickness: 0.75, color: LINE });
-    centred(pdfSafe(thanks), 54, bold, 11, TEAL);
+    centred(thanks, 54, bold, 11, TEAL);
     centred(SITE, 38, regular, 9, MUTED);
     page.drawRectangle({ x: 0, y: 0, width: W, height: 6, color: TEAL });
     page.drawRectangle({ x: W - 120, y: 0, width: 120, height: 6, color: AMBER });
@@ -314,7 +297,7 @@ export function finishPages(doc: PDFDocument, regular: PDFFont, bold: PDFFont, t
           const x = W / 2 + along * cos - across * sin;
           const y = H / 2 + along * sin + across * cos;
           if (x < -step || x > W + 20 || y < -step || y > H + 20) continue;
-          page.drawText(SITE, { x, y, size, font: bold, color: TEAL, opacity: 0.075, rotate: degrees(35) });
+          page.drawText(SITE, { x, y, size, font: bold.latin, color: TEAL, opacity: 0.075, rotate: degrees(35) });
         }
       }
     }
