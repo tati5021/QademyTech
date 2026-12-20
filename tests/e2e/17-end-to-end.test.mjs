@@ -27,7 +27,7 @@ const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) :
 const PREVIEWS_DIR = process.env.COURSE_PREVIEWS_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'previews'));
 const PAID = 'python-essentials-1'; // ₹750, bought in E2E-02
 const run = Math.random().toString(36).slice(2, 8);
-const COURSE = { title: `TB E2E Testing Basics ${run}`, slug: `tb-e2e-testing-basics-${run}`, price: 49 };
+const COURSE = { title: `TB E2E Testing Basics ${run}`, slug: `tb-e2e-testing-basics-${run}`, price: 500 };
 const REASON = 'The course needs a second lesson on test plans before it goes back.';
 
 let sandbox = false;
@@ -133,14 +133,14 @@ tc('E2E-01', async (t) => {
     await page.locator('#d-sub').fill('Plan, write and run your first software tests.');
     await page.locator('#d-desc').fill('A short course made by the end-to-end tests: what testing is for, and how to write a first test case that checks one thing well.');
     await page.locator('#d-level').selectOption('BEGINNER');
-    await page.locator('#d-price').fill(String(COURSE.price));
+    await page.locator('#d-price').selectOption(String(COURSE.price * 100));
     const outcomes = page.locator('fieldset', { hasText: 'What learners will be able to do' });
     if ((await outcomes.locator('li input').count()) === 0) await outcomes.getByRole('button', { name: '+ Add' }).click();
     await outcomes.locator('li input').first().fill('Write a test case with steps and an expected result');
     const lesson = page.locator('textarea[id^="md-"]').first();
     await lesson.fill('# Why we test\n\nA test case names **one** thing to check, the steps to get there and the result you expect.\n\n- Steps\n- Expected result');
     await page.getByText('Ready to submit for review ✓').waitFor({ timeout: 15_000 });
-    await j.step('Fill in the details (₹49, one outcome) and write the lesson: ready to submit');
+    await j.step('Fill in the details (₹500, one outcome) and write the lesson: ready to submit');
     await page.getByRole('button', { name: 'Submit for review' }).click();
     await page.getByText(/Submitted for review/).first().waitFor();
     const draft = await prisma.courseDraft.findFirstOrThrow({ where: { slug: COURSE.slug } });
@@ -183,7 +183,7 @@ tc('E2E-01', async (t) => {
     await dialog.waitFor();
     await dialog.getByRole('radio', { name: /UPI/ }).check();
     await dialog.getByRole('combobox', { name: 'UPI app' }).selectOption({ label: 'Google Pay' });
-    await j.step('Buy for ₹49: the test checkout, paying by UPI with Google Pay');
+    await j.step('Buy for ₹500: the test checkout, paying by UPI with Google Pay');
     await dialog.getByRole('button', { name: new RegExp(`Pay ₹${COURSE.price} \\(test\\)`) }).click();
     await page.waitForURL(`**/learn/${COURSE.slug}**`);
     const frame = await playerFrame(page);
@@ -218,11 +218,11 @@ tc('E2E-01', async (t) => {
     assert.equal(receiptMail.attachments.length, 1, 'the receipt PDF is attached');
     await j.go('/purchases');
     const purchases = await mainText(page);
-    for (const want of [COURSE.title, '₹49', 'UPI (Google Pay)', 'Paid']) assert.ok(purchases.includes(want), want);
+    for (const want of [COURSE.title, '₹500', 'UPI (Google Pay)', 'Paid']) assert.ok(purchases.includes(want), want);
     const link = page.getByRole('link', { name: /^Download (invoice|receipt) / });
     const [file] = await Promise.all([page.waitForEvent('download'), link.first().click()]);
     const pdf = pdfText(await readFile(await file.path()));
-    for (const want of ['49.00', 'UPI (Google Pay)', 'Payment details', 'qademy.tech']) assert.ok(pdf.includes(want), `the PDF shows "${want}"`);
+    for (const want of ['500.00', 'UPI (Google Pay)', 'Payment details', 'qademy.tech']) assert.ok(pdf.includes(want), `the PDF shows "${want}"`);
     assert.ok(pdf.replace(/\n/g, ' ').includes('TB E2E Testing Basics'), 'the PDF names the course');
     await j.step(`Purchases: the order paid by UPI (Google Pay); ${file.suggestedFilename()} downloaded`);
   });

@@ -28,7 +28,7 @@ const call = (who, method, path, body) => api(method, path, { session: s[who], b
 const details = (slug, over = {}) => ({
   slug, title: 'TB Free Pages', subtitle: 'A course with free pages here and there.',
   description: 'A course made by the tests, with free previews that the instructor chose page by page.',
-  level: 'BEGINNER', outcomes: ['Open the free pages'], requirements: [], priceMinor: 49900, codeLanguage: 'NONE', previewPages: 2, categoryId: sub.id, ...over,
+  level: 'BEGINNER', outcomes: ['Open the free pages'], requirements: [], priceMinor: 50000, codeLanguage: 'NONE', previewPages: 2, categoryId: sub.id, ...over,
 });
 /** Five pages in two modules. Page n says "Text number n." */
 const content = (marks = {}, files = {}) => {

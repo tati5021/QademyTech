@@ -121,7 +121,7 @@ const details = (over = {}) => ({
   level: 'BEGINNER',
   outcomes: ['Read rows with SELECT', 'Filter rows with WHERE'],
   requirements: [],
-  priceMinor: 49900,
+  priceMinor: 50000,
   codeLanguage: 'PYTHON',
   previewPages: 2,
   categoryId: null,
@@ -158,7 +158,7 @@ tc('API-INS-02', async () => {
   const saved = await call('teacher', 'PUT', `/studio/drafts/${ids.draft}`, { details: details(), content: content() });
   assert.equal(saved.status, 200, JSON.stringify(saved.body));
   assert.equal(saved.body.pageCount, 4);
-  assert.equal(saved.body.priceMinor, 49900);
+  assert.equal(saved.body.priceMinor, 50000);
 
   const bad = content();
   bad.modules[0].id = 'NOT AN ID';
