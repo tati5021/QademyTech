@@ -25,6 +25,7 @@ export const suites = {
   'UT-ERN': 'Instructor earnings and statements (unit)',
   'UT-POUT': 'Payouts: TDS, the minimum, the payout day and the payout provider (unit)',
   'UT-TIER': 'Price tiers: the tiers, adding one, and the prices a course can have (unit)',
+  'UT-DSH': 'The instructor dashboard: periods, days and months in a time zone (unit)',
   'UT-VID': 'Video addresses, captions and the player markup (unit)',
   'UT-UPL': 'Uploaded videos: addresses, qualities and the ffmpeg command (unit)',
   'UT-NOT': 'Notification choices: stored choices, defaults and topics (unit)',
@@ -49,6 +50,7 @@ export const suites = {
   'API-POUT': 'Monthly payouts, and holding and releasing them (API)',
   'API-TRX': 'Transactions for finance (API)',
   'API-TIER': 'Price tiers: keeping them, and choosing a price in the course builder (API)',
+  'API-DSH': 'The instructor dashboard: enrolments, revenue and ratings per course and period (API)',
   'API-INS': 'Course builder and course review (API)',
   'API-ADM': 'Unpublishing, publishing again and deleting courses (API)',
   'API-OAU': 'Sign-up and log-in with Google, LinkedIn or GitHub (API)',
@@ -1032,6 +1034,24 @@ export const testCases = [
     expected: 'The draft is counted at ₹3,500. After the tier goes it keeps ₹3,500 and can move to ₹500, but not back. The change shows the course\'s ₹550 and keeps it; a new course has no published price.',
   },
   {
+    id: 'API-DSH-01', title: 'Only an instructor sees their own dashboard, for a period that makes sense', requirements: ['FR-INS-017'],
+    level: 'API', type: 'Security',
+    steps: 'Read the dashboard signed out, as a learner, and as an instructor for another instructor\'s course; ask for dates missing, the wrong way round, in the future, over 10 years and impossible; then the default.',
+    expected: '401, 403 and 404; each bad period gets 400 with its reason. The default is the last 30 days, day by day, with only their own courses and no learner named.',
+  },
+  {
+    id: 'API-DSH-02', title: 'Enrolments, sales, earnings and ratings add up per day, per month and per course', requirements: ['FR-INS-017', 'FR-PAY-007', 'FR-COM-002'],
+    level: 'API', type: 'Positive',
+    steps: 'Read March 2025 with enrolments, sales and reviews on known days, including the instructor\'s own enrolment, a failed order, a sale another instructor earned and a hidden review; narrow to one course; read 2025 month by month; read it as the other instructor.',
+    expected: '4 enrolments, 2 sales earning ₹660 (₹2,360 paid), 3 reviews of 4.0 on average, on the right days with zeros elsewhere; the excluded ones don\'t count. One course narrows the figures, not the list. 2025 has 12 months. The other instructor sees the sale they earned.',
+  },
+  {
+    id: 'API-DSH-03', title: 'Days follow the instructor\'s time zone, and every period has the right number of days or months', requirements: ['FR-INS-017', 'FR-ACC-007'],
+    level: 'API', type: 'Positive',
+    steps: 'Set the time zone to New York and read March 2025, all time, the last 12 months, 7 days and 90 days.',
+    expected: 'An enrolment at 19:00 UTC on 31 March counts on 31 March in New York (it was 1 April in India); all time starts on 5 March 2025, month by month; 12, 7 and 90 buckets.',
+  },
+  {
     id: 'WEB-17', title: 'A paid course page offers Buy and Add to cart to learners, and to guests after logging in', requirements: ['FR-PAY-001'],
     level: 'Web', type: 'Positive',
     steps: 'GET a paid course page without a session and as a signed-in learner.',
@@ -1736,6 +1756,24 @@ export const testCases = [
     expected: 'Free, tiers and kept prices are allowed; anything else is refused with "Choose Free or one of Qademy\'s price tiers." The choices are Free and each tier, plus each kept price once, marked as no longer a tier, all in price order.',
   },
   {
+    id: 'UT-DSH-01', title: 'Each period covers the right days in the instructor\'s time zone, day by day or month by month', requirements: ['FR-INS-017'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Work out the last 7, 30 and 90 days, the last 12 months, all time with and without data, and chosen dates, from a fixed today; find today in two time zones either side of midnight.',
+    expected: 'Each covers today and the right first day; up to 92 days go day by day, longer periods and 12 months month by month; all time starts on the first day with data. Today follows the time zone.',
+  },
+  {
+    id: 'UT-DSH-02', title: 'Chosen dates must be real, in order, not in the future and at most 10 years apart', requirements: ['FR-INS-017'],
+    level: 'Unit', type: 'Negative',
+    steps: 'Choose no dates, 30 February, the dates the wrong way round, a future start, more than 10 years, and an end after today.',
+    expected: 'Each gets its reason; an end after today is cut to today.',
+  },
+  {
+    id: 'UT-DSH-03', title: 'Days and months are listed in order with readable labels, and ratings show to one decimal', requirements: ['FR-INS-017'],
+    level: 'Unit', type: 'Positive',
+    steps: 'List the days across a month end and a leap day, and the months across a year end; label a day and a month; show averages of 9 from 2 and none.',
+    expected: 'Every day and month once, in order; "29 Feb 2028" and "Dec 2026"; "4.5" and "–". Figures add up.',
+  },
+  {
     id: 'UT-PDF-01', title: 'PDFs can print every language a course can be taught in', requirements: ['FR-PAY-004', 'FR-INS-019', 'FR-CRT-001'],
     level: 'Unit', type: 'Positive',
     steps: 'Print a course title in each of the 20 course languages, in regular and bold; then names with other Latin and Russian letters, the rupee sign, an emoji and plain English.',
@@ -2263,6 +2301,12 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'Open a draft priced at ₹3,500, a tier since removed, in the course builder; look at the price list; choose ₹750; open the draft again.',
     expected: 'The list is Free, each tier and "₹3,500 (its price now; no longer a tier)", with ₹3,500 chosen. ₹750 is saved, and ₹3,500 is no longer offered.',
+  },
+  {
+    id: 'UI-91', title: 'An instructor reads their dashboard for chosen dates, a chart, the table view and one course, also on a phone', requirements: ['FR-INS-017', 'NFR-013'],
+    level: 'Browser', type: 'Positive',
+    steps: 'From My courses open Dashboard; choose 1 to 31 March 2025; read the figures; focus the enrolments chart and step to 5 March; open the table view; choose a course; look at it on a phone.',
+    expected: 'The last 30 days first; for March, 4 enrolments, ₹660 from 2 sales and 4.0 stars, with no accessibility problems. The chart reads "5 Mar 2025: 3 enrolments"; the table has every day; the course narrows the figures. Nothing runs off a phone screen.',
   },
   {
     id: 'UI-39', title: 'An instructor adds a file to a page in the builder; an enrolled learner sees it under Downloads in the player and downloads it', requirements: ['FR-LRN-005', 'FR-INS-004'],
