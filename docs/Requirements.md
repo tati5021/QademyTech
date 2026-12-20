@@ -15,7 +15,7 @@ Phase 1 (launch): 52 of 53 functional requirements built, 1 not started.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (259 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (262 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -278,6 +278,9 @@ Every commit on `main` from the first to the latest (259 commits, merges left ou
 | 257 | 2026-12-20 | `fdd3a59` | Tests | Test reports and screenshots: 422 of 423 pass, 1 skipped, with FR-INS-010 built | FR-INS-010 |
 | 258 | 2026-12-20 | `d6e3ce8` | Documentation | FRD 1.11: FR-INS-010 built in 489143b; history up to fdd3a59, 257 commits | FR-INS-010 |
 | 259 | 2026-12-20 | `4c34a73` | Documentation | Requirements page: FR-INS-010 built in 489143b; history up to fdd3a59, 257 commits | FR-INS-010 |
+| 260 | 2026-12-20 | `c2511be` | Documentation | FRD 1.11: history up to 4c34a73, 259 commits | — |
+| 261 | 2026-12-20 | `f5931f3` | Documentation | Requirements page: history up to 4c34a73, 259 commits | — |
+| 262 | 2026-12-20 | `2c28440` | Documentation | Requirements traceability matrix rebuilt, with FR-INS-010 built in 489143b and its test cases | FR-INS-010 |
 
 ## All requirements
 
