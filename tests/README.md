@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 423 test cases: 88 unit tests in
-`unit/`, and 335 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 430 test cases: 91 unit tests in
+`unit/`, and 339 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -38,7 +38,7 @@ From the repository root:
 | --- | --- |
 | `requirements.json` | All 128 FRD requirements (112 functional, 16 non-functional), from FRD 1.11, each with a build status: implemented, partial or not-started |
 | `test-cases.mjs` | The test case catalog: ID, title, requirements, level, type, steps, expected result |
-| `unit/*.test.mjs` | Unit tests for shared code (passwords and hashing, two-step sign-in, accounts and admin roles, course builder rules, lesson Markdown, diagrams and inserted files, videos, search and filters, payments and invoices, the revenue share, instructor earnings, payouts, price tiers, certificates, reviews, notification choices, preferences, instructor applications and verification) |
+| `unit/*.test.mjs` | Unit tests for shared code (passwords and hashing, two-step sign-in, accounts and admin roles, course builder rules, lesson Markdown, diagrams and inserted files, videos, search and filters, payments and invoices, the revenue share, instructor earnings, payouts, price tiers, the instructor dashboard, certificates, reviews, notification choices, preferences, instructor applications and verification) |
 | `e2e/*.test.mjs` | API and web tests, run in file-name order (they share the seeded test account) |
 | `e2e/1-signup.test.mjs` | Sign-up by email (API-SUP, FR-ACC-001, FR-ACC-003): the 6-digit code, the password rules and creating the account |
 | `e2e/2-login-session.test.mjs` | Log-in, lockout and sessions (API-LOG, FR-ACC-001) |
@@ -82,6 +82,7 @@ From the repository root:
 | `e2e/40-earnings.test.mjs` | Instructor earnings: the balance, monthly statements, payout history and sales (API-ERN-01 to 08, UI-83 to 85, FR-INS-019) |
 | `e2e/41-payouts.test.mjs` | Monthly payouts and Admin › Payouts and Transactions: the run, TDS, the minimum, refused payouts, holding and releasing, RazorpayX webhooks and every transaction (API-POUT-01 to 08, API-TRX-01 to 03, UI-86 to UI-88, FR-INS-020, FR-ADM-006) |
 | `e2e/42-price-tiers.test.mjs` | Price tiers: Admin › Price tiers for finance, choosing a price in the course builder, and courses keeping a price that is no longer a tier (API-TIER-01 to 04, UI-89, UI-90, FR-INS-010) |
+| `e2e/43-dashboard.test.mjs` | The instructor dashboard: who sees it, periods and dates, figures per day, month and course, time zones, and the page with its charts and table view (API-DSH-01 to 03, UI-91, FR-INS-017) |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |
 | `e2e/a11y.mjs` | Runs axe-core on a page for the accessibility tests |

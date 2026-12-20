@@ -143,6 +143,23 @@ which the migration `20261221100000_price_tiers` fills with ₹250, 500, 600, 75
 - Courses imported from packages take their price from `packages/db/catalog/*.json`, which the importer doesn't check
   against the tiers.
 
+## Instructor dashboard
+
+Instructor › Dashboard (`/instructor/dashboard`, FR-INS-017) shows an instructor's enrolments, earnings and ratings for a
+period, from `GET /api/instructor/dashboard?period=&from=&to=&course=`. The periods and buckets are in
+`packages/shared/src/instructor-dashboard.ts`; the figures come from one SQL query in
+`apps/api/src/modules/commerce/dashboard.service.ts`.
+
+- **Periods:** the last 7, 30 (the default) or 90 days, the last 12 months, all time (from the first day with anything) or
+  chosen dates (at most 10 years, never past today). Days are the instructor's own time zone's (FR-ACC-007): times are
+  stored in UTC and turned into local days in SQL. Up to 92 days are shown day by day, longer periods month by month.
+- **Figures:** enrolments in the courses they teach (not their own); sales they earned from, with their share and what
+  learners paid (the Earnings page's rules, FR-INS-019); new reviews that aren't hidden, with their average. Each course
+  also shows its learners and rating over its whole life. `course=<slug>` narrows the figures to one course.
+- **The page:** a period and course form that works without scripts, three totals, a bar chart of each measure (each has
+  its own scale; hover, or focus and use the arrow keys, to read a bar), a table view of every day or month, and the
+  course table.
+
 ## Course builder and course review
 
 Instructors build courses at `/instructor`. A draft is stored in the `CourseDraft` table, never in the course folders,

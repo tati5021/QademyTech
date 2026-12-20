@@ -32,6 +32,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Delete own account | ✅ | Only while teaching no course | — | — | — |
 | Apply to teach | With a verified email | — | ✅ | ✅ | ✅ |
 | See and change own payout details | — | ✅ | — | — | — |
+| See own dashboard: enrolments, earnings and ratings per course and period | — | ✅ | — | — | — |
 | See own earnings and payouts, download statements | — | ✅ | — | — | — |
 | Pay instructors: run, hold and release payouts; see every transaction | — | — | — | — | ✅ |
 | Add or remove price tiers | — | — | — | — | ✅ |
@@ -82,6 +83,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
 - **Can do now:**
   - **Become an instructor:** accept the Instructor Terms (`/instructor/terms`) and give payout details, an Indian bank account or a UPI ID. The account becomes an instructor at once, with a welcome email.
   - **Payout details** (`/instructor/payout`): see where payouts go, masked, and change it; each change is emailed. It also shows their share of each sale.
+  - **Dashboard** (`/instructor/dashboard`): enrolments, earnings and ratings for the period they choose, in total, per day or month and per course.
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, and every sale and payout; download monthly statements. Payouts come on the 15th, once at least ₹1,000 is owed, less 0.1% TDS, with an email each time.
   - **Build courses** in the course builder: modules and pages (reading, code with a live editor, labs, quizzes, lesson videos by link), free preview pages, course details and price (Free or one of Qademy's price tiers); propose a new category or subcategory.
   - **Review:** submit a course, withdraw it or delete a draft; see each course by stage (being built, waiting for review, sent back, published) and read the moderator's note.

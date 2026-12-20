@@ -55,6 +55,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Delete own account | — | ✅ | Only while teaching no course | — | — | — | — |
 | Apply to teach (Instructor Terms and payout details) | — | With a verified email | — | ✅ | ✅ | ✅ | ✅ |
 | See and change own payout details | — | — | ✅ | — | — | — | — |
+| See own dashboard: enrolments, earnings and ratings per course and period | — | — | ✅ | — | — | — | — |
 | See own earnings and payouts, download statements | — | — | ✅ | — | — | — | — |
 | Give own identity and tax details (PAN, GSTIN, PAN card) | — | — | ✅ | — | — | — | — |
 | Build courses, submit them for review | — | — | ✅ | — | — | — | — |
@@ -150,6 +151,7 @@ Notes:
     - give payout details: an Indian bank account (name, account number typed twice, IFSC) or a UPI ID;
     - the account becomes an instructor account at once, with a welcome email.
   - **Payout details** (`/instructor/payout`): see where payouts go (masked, such as "Bank account ••••6543 (HDFC0001234)") and change them; each change is emailed. Someone an admin made an instructor is asked here to accept the terms and add details. It also shows their share of each sale, and they are emailed when an admin changes it for them (FR-PAY-007).
+  - **Dashboard** (`/instructor/dashboard`): see enrolments, earnings and new reviews with their average rating, for the last 7, 30 or 90 days, 12 months, all time or chosen dates; as totals, charts per day or month, a table, and per course; narrow it to one course (FR-INS-017).
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, every sale (never who bought) and every payout; download a statement for each month as a PDF or CSV file (FR-INS-019). It says when the next payout is: on the 15th, Qademy pays what they earned up to the end of the month before, once it is at least ₹1,000, less 0.1% TDS; they are emailed when a payout is sent, held or refused (FR-INS-020, FR-NOT-002).
   - **Building courses:**
     - create course drafts in the course builder: modules and pages (reading, code with a live editor, labs, quizzes with multiple choice and fill in the blank, lesson videos by link or uploaded);
@@ -174,7 +176,7 @@ Notes:
   - **Course content:** captions (FR-INS-008); version history (FR-INS-009).
   - **Selling:** coupons and sales (FR-INS-011, FR-INS-012).
   - **Working with students:** Q&A, review replies, announcements and grading (FR-INS-013 to FR-INS-016).
-  - **Earnings:** analytics (FR-INS-017, FR-INS-018).
+  - **Analytics:** completion rates, drop-off points and quiz results (FR-INS-018).
 
 ### Content moderator
 

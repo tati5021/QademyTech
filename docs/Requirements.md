@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 58 | 0 | 58 |
+| Built | 59 | 0 | 59 |
 | Partly built | 5 | 5 | 10 |
-| Not started | 49 | 11 | 60 |
+| Not started | 48 | 11 | 59 |
 | **Total** | **112** | **16** | **128** |
 
-Phase 1 (launch): 52 of 53 functional requirements built, 1 not started.
+Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (264 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (266 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -283,6 +283,8 @@ Every commit on `main` from the first to the latest (264 commits, merges left ou
 | 262 | 2026-12-20 | `2c28440` | Documentation | Requirements traceability matrix rebuilt, with FR-INS-010 built in 489143b and its test cases | FR-INS-010 |
 | 263 | 2026-12-20 | `e588a67` | Documentation | FRD 1.11: history up to 2c28440, 262 commits | — |
 | 264 | 2026-12-20 | `b222756` | Documentation | Requirements page: history up to 2c28440, 262 commits | — |
+| 265 | 2026-12-20 | `66183c2` | Documentation | FRD 1.11: history up to b222756, 264 commits | — |
+| 266 | 2026-12-20 | `a14188e` | Documentation | Requirements page: history up to b222756, 264 commits | — |
 
 ## All requirements
 
@@ -423,7 +425,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
-| FR-INS-017 | The dashboard shows enrollments, revenue and ratings per course and per period. | Must | P1 | Not started | — | — |
+| FR-INS-017 | The dashboard shows enrollments, revenue and ratings per course and per period. | Must | P1 | Built | Instructor › Dashboard (`/instructor/dashboard`), from My courses and the account menu, shows the instructor's enrolments, earnings (their share, and what learners paid with GST) and new reviews with their average rating, for the last 7, 30 or 90 days, the last 12 months, all time or dates they choose: as totals, a chart of each per day or month, a table view, and per course with each course's learners and rating over its life; a course can be chosen to narrow the figures (API-DSH-02, UI-91). Days are the instructor's own time zone's; up to 92 days go day by day, longer periods month by month (API-DSH-03, UT-DSH-01, UT-DSH-03). Their own enrolments and reviews, hidden reviews and unpaid orders don't count, and sales count for whoever earned them (API-DSH-02). Only an instructor sees it, only their own courses, and dates must make sense (API-DSH-01, UT-DSH-02). | — |
 | FR-INS-018 | Analytics show completion rate, lecture drop-off points and quiz results. | Should | P2 | Not started | — | — |
 | FR-INS-019 | Instructors can see earnings, pending balance and payout history, and download statements. The pending balance is what they earned and have not been paid yet, so total earned is always what was paid out plus the pending balance; a payout lowers it only once it is paid. Each sale shows its price, GST, share and earnings, never who bought the course. There is a statement for each calendar month in India time, as a PDF and as a CSV file, with the opening balance, the sales and payouts, and the closing balance. Only the instructor can see their earnings and statements. | Must | P1 | Built | Instructor › Earnings (/instructor/earnings, linked from My courses and the account menu) shows the pending balance (with the part in payouts being processed or on hold), what was earned this month and in all, and what was paid out; every sale with its price, GST, share and earnings, never the buyer; and every payout with its status and where it went (API-ERN-01, API-ERN-04, API-ERN-08, UI-83, UI-84). It asks for payout details and for identity and tax details while those are missing and there is something to pay (UI-85). All of it is worked out from the sales' splits (FR-PAY-007) and the payouts, so total earned is always what was paid out plus the pending balance (API-ERN-06). Each month in India time has a statement to download as a PDF or a CSV file, with the opening balance, the sales and payouts, and the closing balance (API-ERN-02, API-ERN-07, UT-ERN-01 to UT-ERN-05), in every language a course can be taught in (API-ERN-09, UT-PDF-01 to UT-PDF-03). Only the instructor sees them, also after the role is taken away (API-ERN-03); they are in the data download, and the records stay when the account is deleted (API-ERN-05). Payouts are made monthly (FR-INS-020); Earnings shows the next payout date, the minimum and TDS, and each payout's TDS and what was sent (UI-88, UT-POUT-05). | `559e8ee` |
 | FR-INS-020 | Payouts run monthly to the instructor's bank or payment account once the balance reaches the minimum threshold. | Must | P1 | Built | On the payout day (the 15th by default, India time) a run pays each instructor what they earned up to the end of the month before (midnight in India), less what is already paid, being sent or on hold, once that is at least the minimum (₹1,000 by default), and only with payout details (FR-INS-001) and verified identity and tax details (FR-ADM-009); otherwise the money stays in the balance and the run records why (API-POUT-02, UT-POUT-02, UT-POUT-03). TDS (0.1% by default, section 194-O) is withheld against the PAN and the rest sent; the payout lowers the balance by its whole amount, and statements and Earnings show the TDS and what was sent (API-POUT-02, UT-POUT-01, UT-POUT-05, UI-88). Finance and super admins set the minimum, TDS rate and payout day at Admin › Payouts, audit-logged (API-POUT-01). A month is paid once, only once it is over (API-POUT-03). Payouts go through the payout provider: RazorpayX (RAZORPAYX_ACCOUNT_NUMBER, IMPS or NEFT to banks, UPI to UPI IDs, with the payout's id as idempotency key, its result by signed webhook at /api/payouts/webhooks/razorpayx) or the local sandbox (API-POUT-07, UT-POUT-06). A payout the bank refuses fails with the bank's reason and the money stays in the balance for the next run (API-POUT-04). The run starts by itself in production (PAYOUTS_AUTO_RUN; off in development), and a finance admin can start it for a month that is over. Instructors are emailed and notified when a payout is sent, held or refused (FR-NOT-002). RazorpayX payouts are not yet tried with real keys (F-22); the TDS rate is to be confirmed with Qademy's accountant. | `88adc53` |

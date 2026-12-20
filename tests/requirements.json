@@ -602,8 +602,8 @@
       "text": "The dashboard shows enrollments, revenue and ratings per course and per period.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Instructor › Dashboard (/instructor/dashboard), from My courses and the account menu, shows the instructor's enrolments, earnings (their share, and what learners paid with GST) and new reviews with their average rating, for the last 7, 30 or 90 days, the last 12 months, all time or dates they choose: as totals, a chart of each per day or month, a table view, and per course with each course's learners and rating over its life; a course can be chosen to narrow the figures (API-DSH-02, UI-91). Days are the instructor's own time zone's; up to 92 days go day by day, longer periods month by month (API-DSH-03, UT-DSH-01, UT-DSH-03). Their own enrolments and reviews, hidden reviews and unpaid orders don't count, and sales count for whoever earned them (API-DSH-02). Only an instructor sees it, only their own courses, and dates must make sense (API-DSH-01, UT-DSH-02)."
     },
     {
       "id": "FR-INS-018",
