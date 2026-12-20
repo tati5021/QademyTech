@@ -125,6 +125,24 @@ API (finance and super admins): `GET /api/admin/payouts?status=&page=`, `PUT /ap
 `POST /api/admin/payouts/instructors/:id/pay`, `GET /api/admin/transactions?status=&q=&from=&to=&page=` and
 `/export` (on the site: `/admin/transactions/export`).
 
+## Price tiers
+
+A paid course costs one of Qademy's price tiers, GST included (FR-INS-010). The tiers are rows of the `PriceTier` table,
+which the migration `20261221100000_price_tiers` fills with ₹250, 500, 600, 750, 1,000, 1,250, 1,500, 2,000, 2,500, 3,000,
+4,000 and 5,000. The rules are in `packages/shared/src/price-tiers.ts`, used by the builder, the admin screen and the API.
+
+- **The course builder** gets the tiers from `GET /api/studio/price-tiers` and shows Price as a list: Free, each tier,
+  and the draft's own price or its published course's price when either is no longer a tier.
+- **Saving a draft** (`PUT /api/studio/drafts/:id`) refuses a new price that is not Free or a tier
+  (`PRICE_NOT_A_TIER`). A price the draft or its published course already has is kept, so removing a tier never forces a
+  course to change; its next change must pick Free or a tier.
+- **Admin › Price tiers** (`/admin/price-tiers`, finance and super admins, `GET`, `POST` and
+  `DELETE /api/admin/price-tiers`): add a tier (whole rupees from ₹100 to ₹1,00,000, at most 40) or remove one (not the
+  last), each recorded in the audit log; each tier shows its published courses and drafts, and the courses not on a tier are
+  listed.
+- Courses imported from packages take their price from `packages/db/catalog/*.json`, which the importer doesn't check
+  against the tiers.
+
 ## Course builder and course review
 
 Instructors build courses at `/instructor`. A draft is stored in the `CourseDraft` table, never in the course folders,

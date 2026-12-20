@@ -34,6 +34,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | See and change own payout details | — | ✅ | — | — | — |
 | See own earnings and payouts, download statements | — | ✅ | — | — | — |
 | Pay instructors: run, hold and release payouts; see every transaction | — | — | — | — | ✅ |
+| Add or remove price tiers | — | — | — | — | ✅ |
 | Build courses and submit them for review | — | ✅ | — | — | — |
 | Change a published course (as a new, reviewed version) | — | Own courses | — | — | — |
 | Review courses: approve, or send back with a reason | — | — | ✅ | — | ✅ |
@@ -82,7 +83,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - **Become an instructor:** accept the Instructor Terms (`/instructor/terms`) and give payout details, an Indian bank account or a UPI ID. The account becomes an instructor at once, with a welcome email.
   - **Payout details** (`/instructor/payout`): see where payouts go, masked, and change it; each change is emailed. It also shows their share of each sale.
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, and every sale and payout; download monthly statements. Payouts come on the 15th, once at least ₹1,000 is owed, less 0.1% TDS, with an email each time.
-  - **Build courses** in the course builder: modules and pages (reading, code with a live editor, labs, quizzes, lesson videos by link), free preview pages, course details and price; propose a new category or subcategory.
+  - **Build courses** in the course builder: modules and pages (reading, code with a live editor, labs, quizzes, lesson videos by link), free preview pages, course details and price (Free or one of Qademy's price tiers); propose a new category or subcategory.
   - **Review:** submit a course, withdraw it or delete a draft; see each course by stage (being built, waiting for review, sent back, published) and read the moderator's note.
   - **Published courses:** change one as a new version that is reviewed before it goes live.
 - **Limits:**
@@ -135,6 +136,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - act on staff accounts: edit, suspend, reactivate or delete them;
   - give or take away the staff roles (super admin, content moderator, finance, support), after a confirm step;
   - set the revenue share (`/admin/revenue-share`): how each sale is split between instructors and Qademy, for everyone or one instructor (not themselves);
+  - keep the price tiers (`/admin/price-tiers`): the prices a paid course chooses from; a course on a removed tier keeps its price until it is next changed;
   - pay instructors (`/admin/payouts`): set the minimum, TDS and payout day, start a month's run, hold or release payouts with a reason (not their own); see every transaction (`/admin/transactions`) and download them as CSV;
   - browse the audit log (`/admin/audit`): filter by action, who did it, what it was done to and a date range; open an entry to see the reason and the values before and after; download entries as CSV (up to 5000).
 - **Cannot:** act on their own account from Admin › Users; they change it from their own account settings.

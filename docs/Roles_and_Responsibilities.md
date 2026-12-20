@@ -30,7 +30,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Instructor | A learner who builds and teaches courses | Applies at Teach on Qademy: accepts the Instructor Terms and gives payout details (FR-INS-001); or a super admin or support admin ticks Instructor | Build accurate, original, complete courses; submit them for review; fix what review sends back; keep published courses current; keep payout details correct; give true identity and tax details | Teach on Qademy (`/instructor`), the course builder, Payout details, Identity and tax details |
 | Content moderator | Staff who look after course quality | Given by a super admin | Review every submitted course before it is published; keep the catalog's categories tidy; unpublish courses that break the rules | Admin › Course review, Admin › Courses and instructors |
 | Support admin | Staff who look after accounts | Given by a super admin | Help people with their accounts; suspend, reactivate or delete accounts with a reason; make people instructors | Admin › Users |
-| Finance admin | Staff who look after money | Given by a super admin | Check instructors’ identity and tax details before their first payout; set the revenue share; the monthly payouts and every transaction | Admin › Instructor verification, Admin › Revenue share, Admin › Payouts, Admin › Transactions |
+| Finance admin | Staff who look after money | Given by a super admin | Check instructors’ identity and tax details before their first payout; set the revenue share and the price tiers; the monthly payouts and every transaction | Admin › Instructor verification, Admin › Revenue share, Admin › Price tiers, Admin › Payouts, Admin › Transactions |
 | Super admin | Staff in charge of the platform | Given by another super admin (the first one is seeded) | Everything the other staff do, plus staff accounts, staff roles and the audit log | Every admin screen |
 | Business admin | A company buying seats for its employees | Phase 3 (FR-PAY-012); the role exists but has no screens | Buy seats, assign courses, track team progress | Planned team dashboard |
 | Subscriber, gift buyer, affiliate partner | Learners or partners in later phases | Phase 3 (FR-PAY-008 to FR-PAY-011) | — | Planned |
@@ -71,6 +71,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Give or take away staff roles | — | — | — | — | — | — | ✅ |
 | Verify instructors: see the full PAN and the PAN card, approve or send back | — | — | — | — | — | ✅ | ✅ |
 | Set the revenue share, for everyone or one instructor; see how sales were split | — | — | — | — | — | Not their own | Not their own |
+| Add or remove the price tiers courses choose from | — | — | — | — | — | ✅ | ✅ |
 | See every transaction, download them as CSV | — | — | — | — | — | ✅ | ✅ |
 | Set the payout rules (minimum, TDS, payout day); start a month's payout run | — | — | — | — | — | ✅ | ✅ |
 | Hold or release a payout or an instructor's payouts; pay an instructor now | — | — | — | — | — | Not their own | Not their own |
@@ -156,7 +157,7 @@ Notes:
     - insert a Markdown, Word (.docx) or PDF file into a page, converted to the page's formatting; diagrams written as Mermaid code show as pictures (FR-INS-004);
     - attach files for learners to download (FR-LRN-005);
     - mark free preview pages;
-    - fill in the course details and choose a price;
+    - fill in the course details and choose the price: Free or one of Qademy's price tiers (FR-INS-010);
     - propose a new category or subcategory.
   - **Review:**
     - submit a course for review, withdraw it, or delete a draft;
@@ -236,6 +237,7 @@ Notes:
 - **Responsible for:**
   - checking instructors' identity and tax details before their first payout (FR-ADM-009);
   - the revenue share: how each sale is split between instructors and Qademy (FR-PAY-007);
+  - the price tiers a paid course chooses from (FR-INS-010);
   - paying instructors every month, and every transaction (FR-INS-020, FR-ADM-006).
 - **Can do now:**
   - open Admin › Instructor verification: the details waiting (oldest first), verified and sent back, each with the masked PAN, the PAN check's result and a flag when the same PAN is on another account;
@@ -243,6 +245,7 @@ Notes:
   - approve them (with a note when the PAN is registered to another name or wasn't checked; never a PAN not in the register), or send them back with a reason the instructor is emailed;
   - not decide on their own details;
   - open Admin › Revenue share: set the instructors' share of standard, instructor-coupon and affiliate sales, agree another standard share with one instructor (who is emailed; not with themselves), and see how the latest sales were split;
+  - open Admin › Price tiers: add a tier (whole rupees from ₹100 to ₹1,00,000) or remove one, see each tier's courses and the courses not on a tier; a course on a removed tier keeps its price until it is next changed;
   - open Admin › Payouts: what is owed, being sent, on hold and paid (with TDS); each instructor with what they are owed and why the next run wouldn't pay them; every payout; each run and who it didn't pay;
   - set the minimum payout, the TDS rate and the payout day; start a month's run once the month is over (it also starts by itself on the payout day in production);
   - hold a payout not yet sent, or all of an instructor's, with a reason the instructor isn't told; release it to send it; pay an instructor everything owed now; never their own;

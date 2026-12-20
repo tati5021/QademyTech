@@ -539,8 +539,8 @@
       "text": "Instructors can set a course as free or choose a price from the platform price tiers.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "Free or any price in rupees; no platform price tiers."
+      "build": "implemented",
+      "buildNote": "A paid course costs one of Qademy's price tiers, GST included: the course builder's Price is a list of Free and the tiers (UI-90), and the API saves no other new price (API-TIER-03, UT-TIER-03). The tiers start at ₹250, 500, 600, 750, 1,000, 1,250, 1,500, 2,000, 2,500, 3,000, 4,000 and 5,000, which every course already cost (UT-TIER-01). Finance and super admins add tiers (whole rupees from ₹100 to ₹1,00,000, at most 40) and remove them at Admin › Price tiers, audit-logged, and see each tier's courses and the courses not on a tier; the last tier can't be removed (API-TIER-01, API-TIER-02, UT-TIER-02, UI-89). Removing a tier changes no course: a draft or published course keeps its price until it is next changed, and the builder offers it marked as no longer a tier (API-TIER-04, UI-90)."
     },
     {
       "id": "FR-INS-011",
