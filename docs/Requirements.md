@@ -15,7 +15,7 @@ Phase 1 (launch): 52 of 53 functional requirements built, 1 not started.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (262 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (264 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -281,6 +281,8 @@ Every commit on `main` from the first to the latest (262 commits, merges left ou
 | 260 | 2026-12-20 | `c2511be` | Documentation | FRD 1.11: history up to 4c34a73, 259 commits | — |
 | 261 | 2026-12-20 | `f5931f3` | Documentation | Requirements page: history up to 4c34a73, 259 commits | — |
 | 262 | 2026-12-20 | `2c28440` | Documentation | Requirements traceability matrix rebuilt, with FR-INS-010 built in 489143b and its test cases | FR-INS-010 |
+| 263 | 2026-12-20 | `e588a67` | Documentation | FRD 1.11: history up to 2c28440, 262 commits | — |
+| 264 | 2026-12-20 | `b222756` | Documentation | Requirements page: history up to 2c28440, 262 commits | — |
 
 ## All requirements
 
