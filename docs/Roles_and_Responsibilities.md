@@ -55,6 +55,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Delete own account | — | ✅ | Only while teaching no course | — | — | — | — |
 | Apply to teach (Instructor Terms and payout details) | — | With a verified email | — | ✅ | ✅ | ✅ | ✅ |
 | See and change own payout details | — | — | ✅ | — | — | — | — |
+| See own earnings and payouts, download statements | — | — | ✅ | — | — | — | — |
 | Give own identity and tax details (PAN, GSTIN, PAN card) | — | — | ✅ | — | — | — | — |
 | Build courses, submit them for review | — | — | ✅ | — | — | — | — |
 | Change a published course (as a new version, reviewed) | — | — | Own courses | — | — | — | — |
@@ -145,6 +146,7 @@ Notes:
     - give payout details: an Indian bank account (name, account number typed twice, IFSC) or a UPI ID;
     - the account becomes an instructor account at once, with a welcome email.
   - **Payout details** (`/instructor/payout`): see where payouts go (masked, such as "Bank account ••••6543 (HDFC0001234)") and change them; each change is emailed. Someone an admin made an instructor is asked here to accept the terms and add details. It also shows their share of each sale, and they are emailed when an admin changes it for them (FR-PAY-007).
+  - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, every sale (never who bought) and every payout; download a statement for each month as a PDF or CSV file (FR-INS-019).
   - **Building courses:**
     - create course drafts in the course builder: modules and pages (reading, code with a live editor, labs, quizzes with multiple choice and fill in the blank, lesson videos by link or uploaded);
     - upload a video of up to 4 GB to a reading page; Qademy converts it to 360p, 720p and 1080p and the builder shows its progress (FR-INS-003);
@@ -168,7 +170,7 @@ Notes:
   - **Course content:** captions (FR-INS-008); version history (FR-INS-009).
   - **Selling:** coupons and sales (FR-INS-011, FR-INS-012).
   - **Working with students:** Q&A, review replies, announcements and grading (FR-INS-013 to FR-INS-016).
-  - **Earnings:** analytics, earnings and monthly payouts (FR-INS-017 to FR-INS-020), with an email when a payout is sent (FR-NOT-002).
+  - **Earnings:** analytics and monthly payouts (FR-INS-017, FR-INS-018, FR-INS-020), with an email when a payout is sent (FR-NOT-002).
 
 ### Content moderator
 

@@ -70,6 +70,23 @@ course's price in the same transaction. The arithmetic is `splitSale` in `packag
 
 API: `GET` and `PUT /api/admin/revenue-share`, `PUT /api/admin/revenue-share/instructors/:id { pct }` (null: the standard share).
 
+## Instructor earnings
+
+**Instructor › Earnings** (`/instructor/earnings`, FR-INS-019) is worked out each time from the sales (`OrderItem`, split as
+above) and the payouts (`Payout`); no balance is stored. The code is in
+`apps/api/src/modules/commerce/earnings.service.ts` and `statement.ts`, the rules in `packages/shared/src/earnings.ts`.
+
+- Total earned = paid out + pending balance. Only a payout that is `PAID`, with its `paidAt`, lowers the balance. `PENDING`
+  and `ON_HOLD` payouts are shown as part of it, and a `FAILED` one leaves it as it was.
+- Months are India's, for everyone, like invoices. A statement runs from the opening balance through the month's sales and
+  payouts to the closing balance; the current month's says "so far".
+- Instructors never see who bought a course. People whose instructor role was taken away still see what they earned.
+- `Payout` belongs to the account, not to `InstructorProfile`, so the record stays when the account is deleted.
+- Nothing makes payouts yet: that is FR-INS-020, which creates `Payout` rows with the masked `destination`.
+
+API: `GET /api/instructor/earnings?page=1`, `GET /api/instructor/earnings/statements/<2026-12>/pdf` and `/csv`
+(on the site: `/instructor/statements/<2026-12>/pdf`).
+
 ## Course builder and course review
 
 Instructors build courses at `/instructor`. A draft is stored in the `CourseDraft` table, never in the course folders,

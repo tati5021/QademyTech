@@ -617,11 +617,11 @@
     {
       "id": "FR-INS-019",
       "section": "4.4 Analytics and payouts",
-      "text": "Instructors can see earnings, pending balance and payout history, and download statements.",
+      "text": "Instructors can see earnings, pending balance and payout history, and download statements. The pending balance is what they earned and have not been paid yet, so total earned is always what was paid out plus the pending balance; a payout lowers it only once it is paid. Each sale shows its price, GST, share and earnings, never who bought the course. There is a statement for each calendar month in India time, as a PDF and as a CSV file, with the opening balance, the sales and payouts, and the closing balance. Only the instructor can see their earnings and statements.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Instructor › Earnings (/instructor/earnings, linked from My courses and the account menu) shows the pending balance (with the part in payouts being processed or on hold), what was earned this month and in all, and what was paid out; every sale with its price, GST, share and earnings, never the buyer; and every payout with its status and where it went (API-ERN-01, API-ERN-04, UI-83, UI-84). All of it is worked out from the sales' splits (FR-PAY-007) and the payouts, so total earned is always what was paid out plus the pending balance. Each month in India time has a statement to download as a PDF or a CSV file, with the opening balance, the sales and payouts, and the closing balance (API-ERN-02, UT-ERN-01 to UT-ERN-04). Only the instructor sees them, also after the role is taken away (API-ERN-03); they are in the data download, and the records stay when the account is deleted (API-ERN-05). The payout history fills up once payouts are made (FR-INS-020)."
     },
     {
       "id": "FR-INS-020",
@@ -711,7 +711,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "implemented",
-      "buildNote": "Instructors give their identity and tax details at /instructor/verification (linked from My courses and Payout details): the name on their PAN card, their PAN, a GSTIN if they have one (its check character and PAN are checked) and a photo or PDF of the PAN card (JPEG, PNG or PDF by its bytes, up to 5 MB). The PAN is checked at once against the PAN register (PAN_CHECK_PROVIDER; a local sandbox in development), then a finance admin or super admin opens Admin › Instructor verification, compares the full PAN and GSTIN with the card, and approves (a name mismatch or an unchecked PAN needs a note; a PAN not in the register can't be approved) or sends the details back with a reason. The decision sets verifiedAt for payouts, deletes the card, and is emailed and notified to the instructor; the same PAN on two accounts is flagged. Qademy keeps the PAN encrypted (AES-256-GCM, DATA_ENCRYPTION_KEY) and shows it masked (ABCPE••••F), as is the GSTIN, in the instructor's pages, Admin › Users, the data download and the audit log; each step and each opening of the details is audit-logged, and deleting the account deletes the details and any card. No real PAN verification provider is connected yet (F-25), and payouts themselves are not built (FR-INS-019, FR-ADM-006)."
+      "buildNote": "Instructors give their identity and tax details at /instructor/verification (linked from My courses and Payout details): the name on their PAN card, their PAN, a GSTIN if they have one (its check character and PAN are checked) and a photo or PDF of the PAN card (JPEG, PNG or PDF by its bytes, up to 5 MB). The PAN is checked at once against the PAN register (PAN_CHECK_PROVIDER; a local sandbox in development), then a finance admin or super admin opens Admin › Instructor verification, compares the full PAN and GSTIN with the card, and approves (a name mismatch or an unchecked PAN needs a note; a PAN not in the register can't be approved) or sends the details back with a reason. The decision sets verifiedAt for payouts, deletes the card, and is emailed and notified to the instructor; the same PAN on two accounts is flagged. Qademy keeps the PAN encrypted (AES-256-GCM, DATA_ENCRYPTION_KEY) and shows it masked (ABCPE••••F), as is the GSTIN, in the instructor's pages, Admin › Users, the data download and the audit log; each step and each opening of the details is audit-logged, and deleting the account deletes the details and any card. No real PAN verification provider is connected yet (F-25), and payouts themselves are not built (FR-INS-020, FR-ADM-006)."
     },
     {
       "id": "FR-ADM-010",
@@ -882,7 +882,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "partial",
-      "buildNote": "Instructors are emailed and notified on Qademy when a reviewer publishes their course or sends it back with changes (with the reviewer's note); when an admin unpublishes, deletes or hands them a course; and when a learner reviews one of their courses (the stars, the reviewer's name and the review, linking to it; changes to a review are not sent). Each kind of email can be turned off (FR-NOT-007), \"Your courses\" and \"Reviews of your courses\" separately. Emails for payouts sent are not built, because payouts (FR-INS-019, FR-INS-020, FR-ADM-006) are not built yet. Tested by API-NPF-02, API-NPF-04, API-REV-03 and API-REV-04."
+      "buildNote": "Instructors are emailed and notified on Qademy when a reviewer publishes their course or sends it back with changes (with the reviewer's note); when an admin unpublishes, deletes or hands them a course; and when a learner reviews one of their courses (the stars, the reviewer's name and the review, linking to it; changes to a review are not sent). Each kind of email can be turned off (FR-NOT-007), \"Your courses\" and \"Reviews of your courses\" separately. Emails for payouts sent are not built, because payouts (FR-INS-020, FR-ADM-006) are not built yet. Tested by API-NPF-02, API-NPF-04, API-REV-03 and API-REV-04."
     },
     {
       "id": "FR-NOT-003",
