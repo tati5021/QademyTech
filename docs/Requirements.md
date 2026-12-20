@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 53 | 0 | 53 |
+| Built | 54 | 0 | 54 |
 | Partly built | 7 | 5 | 12 |
-| Not started | 52 | 11 | 63 |
+| Not started | 51 | 11 | 62 |
 | **Total** | **112** | **16** | **128** |
 
-Phase 1 (launch): 47 of 53 functional requirements built, 2 partly built, 4 not started.
+Phase 1 (launch): 48 of 53 functional requirements built, 2 partly built, 3 not started.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (223 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (230 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -242,6 +242,13 @@ Every commit on `main` from the first to the latest (223 commits, merges left ou
 | 221 | 2026-12-20 | `612efaa` | Tests | Tests: the revenue share (API-SHR-01 to 07, UI-81, UI-82, UT-SHR-01 to 04) | FR-PAY-007 |
 | 222 | 2026-12-20 | `7c21ef5` | Documentation | Documents: FR-PAY-007 is built; 53 built, 12 partly built, Phase 1 is 47 of 53 | FR-PAY-007 |
 | 223 | 2026-12-20 | `9105cac` | Tests | Test reports and screenshots: 374 of 374 pass, with FR-PAY-007 built | FR-PAY-007 |
+| 224 | 2026-12-20 | `6a6af14` | Documentation | FRD 1.11: history up to 9105cac, 223 commits | — |
+| 225 | 2026-12-20 | `a314e48` | Documentation | Requirements page: history up to 9105cac, 223 commits | — |
+| 226 | 2026-12-20 | `434acdc` | Documentation | Requirements traceability matrix rebuilt, with the commit of FR-PAY-007 | FR-PAY-007 |
+| 227 | 2026-12-20 | `559e8ee` | Feature | Instructors see their earnings, pending balance and payouts, and download monthly statements | FR-INS-019 |
+| 228 | 2026-12-20 | `9dca0d6` | Tests | Tests: instructor earnings (API-ERN-01 to 05, UI-83, UI-84, UT-ERN-01 to 04) | FR-INS-019 |
+| 229 | 2026-12-20 | `818f556` | Documentation | Documents: FR-INS-019 is built; 54 built, 12 partly built, Phase 1 is 48 of 53 | FR-INS-019 |
+| 230 | 2026-12-20 | `bea3a55` | Tests | Test reports and screenshots: 385 of 385 pass, with FR-INS-019 built | FR-INS-019 |
 
 ## All requirements
 
@@ -384,7 +391,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | --- | --- | --- | --- | --- | --- | --- |
 | FR-INS-017 | The dashboard shows enrollments, revenue and ratings per course and per period. | Must | P1 | Not started | — | — |
 | FR-INS-018 | Analytics show completion rate, lecture drop-off points and quiz results. | Should | P2 | Not started | — | — |
-| FR-INS-019 | Instructors can see earnings, pending balance and payout history, and download statements. | Must | P1 | Not started | — | — |
+| FR-INS-019 | Instructors can see earnings, pending balance and payout history, and download statements. The pending balance is what they earned and have not been paid yet, so total earned is always what was paid out plus the pending balance; a payout lowers it only once it is paid. Each sale shows its price, GST, share and earnings, never who bought the course. There is a statement for each calendar month in India time, as a PDF and as a CSV file, with the opening balance, the sales and payouts, and the closing balance. Only the instructor can see their earnings and statements. | Must | P1 | Built | Instructor › Earnings (/instructor/earnings, linked from My courses and the account menu) shows the pending balance (with the part in payouts being processed or on hold), what was earned this month and in all, and what was paid out; every sale with its price, GST, share and earnings, never the buyer; and every payout with its status and where it went (API-ERN-01, API-ERN-04, UI-83, UI-84). All of it is worked out from the sales' splits (FR-PAY-007) and the payouts, so total earned is always what was paid out plus the pending balance. Each month in India time has a statement to download as a PDF or a CSV file, with the opening balance, the sales and payouts, and the closing balance (API-ERN-02, UT-ERN-01 to UT-ERN-04). Only the instructor sees them, also after the role is taken away (API-ERN-03); they are in the data download, and the records stay when the account is deleted (API-ERN-05). The payout history fills up once payouts are made (FR-INS-020). | `559e8ee` |
 | FR-INS-020 | Payouts run monthly to the instructor's bank or payment account once the balance reaches the minimum threshold. | Must | P1 | Not started | — | — |
 
 ### 5. Admin requirements
@@ -401,7 +408,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-ADM-006 | Admins can view all transactions and hold or release payouts. | Must | P1 | Not started | — | — |
 | FR-ADM-007 | Admins can create platform-wide coupons and timed sales campaigns. | Should | P2 | Not started | — | — |
 | FR-ADM-008 | The admin dashboard shows revenue, new users, active learners, enrollments and top courses for a chosen period. | Should | P2 | Not started | — | — |
-| FR-ADM-009 | Admins can verify instructors (identity and tax details) before their first payout. | Must | P1 | Built | Instructors give their identity and tax details at /instructor/verification (linked from My courses and Payout details): the name on their PAN card, their PAN, a GSTIN if they have one (its check character and PAN are checked) and a photo or PDF of the PAN card (JPEG, PNG or PDF by its bytes, up to 5 MB). The PAN is checked at once against the PAN register (PAN_CHECK_PROVIDER; a local sandbox in development), then a finance admin or super admin opens Admin › Instructor verification, compares the full PAN and GSTIN with the card, and approves (a name mismatch or an unchecked PAN needs a note; a PAN not in the register can't be approved) or sends the details back with a reason. The decision sets verifiedAt for payouts, deletes the card, and is emailed and notified to the instructor; the same PAN on two accounts is flagged. Qademy keeps the PAN encrypted (AES-256-GCM, DATA_ENCRYPTION_KEY) and shows it masked (ABCPE••••F), as is the GSTIN, in the instructor's pages, Admin › Users, the data download and the audit log; each step and each opening of the details is audit-logged, and deleting the account deletes the details and any card. No real PAN verification provider is connected yet (F-25), and payouts themselves are not built (FR-INS-019, FR-ADM-006). | `5078547` |
+| FR-ADM-009 | Admins can verify instructors (identity and tax details) before their first payout. | Must | P1 | Built | Instructors give their identity and tax details at /instructor/verification (linked from My courses and Payout details): the name on their PAN card, their PAN, a GSTIN if they have one (its check character and PAN are checked) and a photo or PDF of the PAN card (JPEG, PNG or PDF by its bytes, up to 5 MB). The PAN is checked at once against the PAN register (PAN_CHECK_PROVIDER; a local sandbox in development), then a finance admin or super admin opens Admin › Instructor verification, compares the full PAN and GSTIN with the card, and approves (a name mismatch or an unchecked PAN needs a note; a PAN not in the register can't be approved) or sends the details back with a reason. The decision sets verifiedAt for payouts, deletes the card, and is emailed and notified to the instructor; the same PAN on two accounts is flagged. Qademy keeps the PAN encrypted (AES-256-GCM, DATA_ENCRYPTION_KEY) and shows it masked (ABCPE••••F), as is the GSTIN, in the instructor's pages, Admin › Users, the data download and the audit log; each step and each opening of the details is audit-logged, and deleting the account deletes the details and any card. No real PAN verification provider is connected yet (F-25), and payouts themselves are not built (FR-INS-020, FR-ADM-006). | `5078547` |
 | FR-ADM-010 | Admins can edit home-page banners, featured courses and SEO landing pages without a code release. | Should | P2 | Not started | — | — |
 | FR-ADM-011 | Admin access uses roles (super admin, content moderator, finance, support) with different permissions. | Must | P1 | Built | Roles decide what each admin sees and does. Course review: admins and content moderators. Accounts (FR-ADM-001): super admins and support admins; only super admins change staff accounts and give or take away admin roles (super admin, content moderator, finance, support), in Admin › Users, and a change takes effect on open sessions at once. The audit log: super admins only. Finance admins have no screens yet, because payouts and refunds are not built. | `d4d0eee`, `3c1e3fc`, `8e08a4b`, `03c1c69`, `da5cd62` |
 | FR-ADM-012 | The system keeps an audit log of admin actions: who, what, when and the before and after values. | Must | P1 | Built | Every admin action on courses and accounts is written to the audit log with who did it, when, the reason or note given, and the values before and after: approving a course or a change, sending it back, assigning it to an instructor, unpublishing, publishing again and deleting; suspending, reactivating, editing (name, email, roles) and deleting an account, and people deleting their own. Super admins browse it at /admin/audit, filtered by action, who did it, what it was done to and a date range, open an entry to see before and after, and download the filtered entries as CSV (up to 5000, with spreadsheet formulas defused). Admin actions on payments and categories will be logged when those consoles are built. | `d4d0eee`, `edbbb2a`, `8e08a4b`, `da5cd62`, `b6ceafc` |
@@ -434,7 +441,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
 | FR-NOT-001 | The system sends transactional emails: welcome, email verification, password reset, purchase receipt and certificate issued. | Must | P1 | Built | Sign-up code (email verification), welcome, account-exists, password reset, password changed, purchase receipt and certificate issued emails are sent through the worker. | `0a63185`, `1c63f8d`, `549be04`, `3c1e3fc`, `8e08a4b`, `b6ceafc` |
-| FR-NOT-002 | Instructors get emails for course approval or rejection, new reviews and payouts sent. | Must | P1 | Partly built | Instructors are emailed and notified on Qademy when a reviewer publishes their course or sends it back with changes (with the reviewer's note); when an admin unpublishes, deletes or hands them a course; and when a learner reviews one of their courses (the stars, the reviewer's name and the review, linking to it; changes to a review are not sent). Each kind of email can be turned off (FR-NOT-007), "Your courses" and "Reviews of your courses" separately. Emails for payouts sent are not built, because payouts (FR-INS-019, FR-INS-020, FR-ADM-006) are not built yet. Tested by API-NPF-02, API-NPF-04, API-REV-03 and API-REV-04. | `4c75104` |
+| FR-NOT-002 | Instructors get emails for course approval or rejection, new reviews and payouts sent. | Must | P1 | Partly built | Instructors are emailed and notified on Qademy when a reviewer publishes their course or sends it back with changes (with the reviewer's note); when an admin unpublishes, deletes or hands them a course; and when a learner reviews one of their courses (the stars, the reviewer's name and the review, linking to it; changes to a review are not sent). Each kind of email can be turned off (FR-NOT-007), "Your courses" and "Reviews of your courses" separately. Emails for payouts sent are not built, because payouts (FR-INS-020, FR-ADM-006) are not built yet. Tested by API-NPF-02, API-NPF-04, API-REV-03 and API-REV-04. | `4c75104` |
 | FR-NOT-003 | Users see in-app notifications for Q&A replies, announcements and grading results, with an unread count. | Should | P2 | Not started | — | — |
 | FR-NOT-004 | The system sends learning reminders and re-engagement emails to learners inactive for 7 days. | Should | P2 | Not started | — | — |
 | FR-NOT-005 | Admins can send newsletters and marketing emails to chosen user segments. | Could | P3 | Not started | — | — |
