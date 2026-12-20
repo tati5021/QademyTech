@@ -901,6 +901,15 @@ model PayoutSettings {
   updatedAt      DateTime @updatedAt
 }
 
+/// A price a paid course can have (FR-INS-010), GST included, kept by finance and super admins at Admin › Price tiers.
+/// A course whose price is taken off the list keeps it until the price is next changed.
+model PriceTier {
+  amountMinor Int      @id
+  createdAt   DateTime @default(now())
+  /// Who added it; null for the tiers Qademy started with.
+  createdById String?
+}
+
 // ---------- Notifications (FR-NOT) ----------
 
 model Notification {

@@ -406,6 +406,11 @@ export function AccountMenu({ user }: { user: SessionUser }) {
               </Link>
             )}
             {user.canVerifyInstructors && (
+              <Link href="/admin/price-tiers" onClick={close} className={item}>
+                Price tiers
+              </Link>
+            )}
+            {user.canVerifyInstructors && (
               <Link href="/admin/payouts" onClick={close} className={item}>
                 Payouts
               </Link>

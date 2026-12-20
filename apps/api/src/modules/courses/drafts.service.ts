@@ -4,6 +4,8 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import sharp from 'sharp';
 import { loadCoursePackage, packageDir, prisma, type CourseDraft, type Prisma } from '@qademy/db';
 import {
+  coursePriceProblem,
+  PriceTierErrorCode,
   allPages,
   CATEGORY_NEEDED,
   cleanResourceName,
@@ -34,6 +36,7 @@ import {
 import { isStaffEdit, mayChangeDraft } from '../auth/staff';
 import { mediaPath, saveMedia, saveResource } from '../media/media-store';
 import { uploadedVideoProblems } from '../media/videos.service';
+import { priceTiers } from '../commerce/price-tiers.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { builtByBuilder, draftToPackage, inside, previewsDir, writePackage } from './course-folders';
 import { packageLanguage, packageToDraft } from './course-import';
@@ -48,6 +51,7 @@ export const draftInclude = {
       contentPath: true,
       categoryId: true,
       instructorId: true,
+      priceMinor: true,
       instructor: { select: { name: true } },
       // When the published version was last replaced, to warn about a change started before that.
       drafts: { where: { status: 'APPROVED' }, orderBy: { reviewedAt: 'desc' }, take: 1, select: { reviewedAt: true } },
@@ -116,6 +120,7 @@ export class DraftsService {
       content: row.content as unknown as DraftContent,
       contentPath: row.course?.contentPath ?? null,
       courseCategoryId: row.course?.categoryId ?? null,
+      coursePriceMinor: row.course?.priceMinor ?? null,
       instructorName: row.course?.instructor.name ?? null,
       courseChangedAt: row.status !== 'APPROVED' && replacedAt && replacedAt > row.createdAt ? replacedAt.toISOString() : null,
       reviewChecklist: parseChecklist(row.reviewChecklist),
@@ -258,6 +263,11 @@ export class DraftsService {
     }
     if (details.language && details.language !== row.language && !(COURSE_LANGUAGE_OPTIONS as readonly string[]).includes(details.language)) {
       throw new BadRequestException({ code: 'BAD_LANGUAGE', message: 'Choose the course language from the list.' });
+    }
+    // FR-INS-010: a new price is Free or a tier; a price the course already has may stay although it is no longer one.
+    if (details.priceMinor !== row.priceMinor) {
+      const problem = coursePriceProblem(details.priceMinor, await priceTiers(), [row.course?.priceMinor]);
+      if (problem) throw new BadRequestException({ code: PriceTierErrorCode.NOT_A_TIER, message: problem });
     }
     if (details.thumbnailUrl && details.thumbnailUrl !== row.thumbnailUrl && !existsSync(mediaPath('courses', basename(details.thumbnailUrl)))) {
       throw new BadRequestException({ code: 'BAD_THUMBNAIL', message: 'The thumbnail was not found. Upload it again.' });

@@ -65,6 +65,12 @@ export default async function AdminPage() {
           </Link>
         )}
         {user.canVerifyInstructors && (
+          <Link href="/admin/price-tiers" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+            <span className="font-display text-h4">Price tiers</span>
+            <span className="mt-1 block text-body-sm text-text-secondary">The prices instructors choose from for a paid course, and the courses not on one.</span>
+          </Link>
+        )}
+        {user.canVerifyInstructors && (
           <Link href="/admin/payouts" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
             <span className="font-display text-h4">Payouts</span>
             <span className="mt-1 block text-body-sm text-text-secondary">The monthly payouts to instructors: run them, hold or release them, and set the minimum, TDS and payout day.</span>

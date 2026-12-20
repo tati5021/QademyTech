@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { CourseBuilder } from '@/components/builder/course-builder';
 import { getSessionUser } from '@/lib/session';
-import { getCategories, getDraft } from '@/lib/studio';
+import { getCategories, getDraft, getPriceTiers } from '@/lib/studio';
 
 type Params = Promise<{ id: string }>;
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -15,8 +15,8 @@ export default async function CourseBuilderPage({ params, searchParams }: { para
   const user = await getSessionUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(`/instructor/courses/${id}`)}`);
   if (!user.canTeach && !user.canReview) redirect('/instructor');
-  const [draft, categories] = await Promise.all([getDraft(id), getCategories()]);
+  const [draft, categories, priceTiers] = await Promise.all([getDraft(id), getCategories(), getPriceTiers()]);
   if (!draft || draft.author.email !== user.email) notFound();
   // ?page=: the page to open (set when coming back from the preview).
-  return <CourseBuilder initial={draft} categories={categories ?? []} asStaff={draft.staffEdit && user.canReview} initialPage={typeof page === 'string' ? page : null} />;
+  return <CourseBuilder initial={draft} categories={categories ?? []} priceTiers={priceTiers ?? []} asStaff={draft.staffEdit && user.canReview} initialPage={typeof page === 'string' ? page : null} />;
 }

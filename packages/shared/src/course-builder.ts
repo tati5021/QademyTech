@@ -232,6 +232,8 @@ export interface ReviewBoard {
 
 export interface DraftDetail extends DraftSummary, DraftDetails {
   content: DraftContent;
+  /** The price of the published course this draft changes; it may be kept although it is no longer a tier. */
+  coursePriceMinor: number | null;
   /** Where the approved course sits, e.g. "programming-languages/python/my-course"; null until approved. */
   contentPath: string | null;
   /** The subcategory the published course is in; it keeps its folder while it stays there, also after the category is renamed or moved. */

@@ -71,7 +71,7 @@ function findPage(content: DraftContent, id: string | null): DraftPage | null {
  * course to the moderators; it can't be changed while it is being reviewed. A reviewer editing a course directly
  * (asStaff, FR-ADM-003) publishes it instead, with a note to its instructor.
  */
-export function CourseBuilder({ initial, categories, asStaff = false, initialPage }: { initial: DraftDetail; categories: CategoryOption[]; asStaff?: boolean; initialPage?: string | null }) {
+export function CourseBuilder({ initial, categories, priceTiers, asStaff = false, initialPage }: { initial: DraftDetail; categories: CategoryOption[]; priceTiers: number[]; asStaff?: boolean; initialPage?: string | null }) {
   const router = useRouter();
   const timeZone = useTimeZone();
   const [meta, setMeta] = useState(initial);
@@ -546,7 +546,7 @@ export function CourseBuilder({ initial, categories, asStaff = false, initialPag
           onToggle={() => setPanels({ details: !panels.details })}
           bodyClassName={SCROLL_BOX}
         >
-          <DetailsForm draftId={meta.id} details={details} change={changeDetails} categories={categories} disabled={!editable} asStaff={asStaff} slugLocked={!!meta.courseSlug} content={content} changePreviews={changePreviews} />
+          <DetailsForm draftId={meta.id} details={details} change={changeDetails} categories={categories} disabled={!editable} asStaff={asStaff} slugLocked={!!meta.courseSlug} content={content} changePreviews={changePreviews} priceTiers={priceTiers} keptPrices={[meta.priceMinor, meta.coursePriceMinor]} />
         </Panel>
 
         <Panel

@@ -26,3 +26,4 @@ export * from './reviews';
 export * from './verification';
 export * from './preferences';
 export * from './two-step';
+export * from './price-tiers';

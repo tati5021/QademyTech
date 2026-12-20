@@ -218,6 +218,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'revenue-share.update': 'Revenue share changed',
   'payout-settings.update': 'Payout rules changed',
   'payout.run': 'Payout run started',
+  'price-tier.add': 'Price tier added',
+  'price-tier.remove': 'Price tier removed',
   'payout.create': 'Instructor paid on their own',
   'payout.hold': 'Payout held',
   'payout.release': 'Payout released',

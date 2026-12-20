@@ -129,6 +129,9 @@ export class AuditService {
       } else if (r.targetType === 'PayoutSettings') {
         label = 'Payout rules';
         href = '/admin/payouts';
+      } else if (r.targetType === 'PriceTier') {
+        label = `Price tier ₹${(Number(r.targetId) / 100).toLocaleString('en-IN')}`;
+        href = '/admin/price-tiers';
       }
       return {
         id: r.id,
@@ -136,7 +139,7 @@ export class AuditService {
         action: r.action,
         label: auditActionLabel(r.action),
         actor: r.actor,
-        target: { type: r.targetType === 'user' ? 'Account' : r.targetType === 'CourseDraft' ? 'Course draft' : r.targetType === 'RevenueShare' ? 'Revenue share' : r.targetType === 'PayoutRun' ? 'Payout run' : r.targetType === 'PayoutSettings' ? 'Payout rules' : r.targetType, id: r.targetId, label, href },
+        target: { type: r.targetType === 'user' ? 'Account' : r.targetType === 'CourseDraft' ? 'Course draft' : r.targetType === 'RevenueShare' ? 'Revenue share' : r.targetType === 'PayoutRun' ? 'Payout run' : r.targetType === 'PayoutSettings' ? 'Payout rules' : r.targetType === 'PriceTier' ? 'Price tier' : r.targetType, id: r.targetId, label, href },
         reason: reasonOf(r.after),
         before: r.before ?? null,
         after: r.after ?? null,

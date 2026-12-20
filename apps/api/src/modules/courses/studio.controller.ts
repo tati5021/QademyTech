@@ -6,6 +6,7 @@ import { requireBuilder, requireSignedIn, requireTeacher } from '../auth/staff';
 import { PlayerService, sendResource, type PlayerFile } from '../learning/player.service';
 import { CreateDraftDto, SaveDraftDto } from './courses.dto';
 import { DraftsService } from './drafts.service';
+import { priceTiers } from '../commerce/price-tiers.service';
 
 /** A file from the multipart upload (multer, kept in memory). */
 interface UploadedResource {
@@ -38,6 +39,13 @@ export class StudioController {
   async categories(@Req() req: HttpRequest) {
     await requireSignedIn(this.sessions, req);
     return this.drafts.categories();
+  }
+
+  /** GET /api/studio/price-tiers: the prices a paid course can have (FR-INS-010), in paise, cheapest first. */
+  @Get('price-tiers')
+  async priceTiers(@Req() req: HttpRequest) {
+    await requireSignedIn(this.sessions, req);
+    return priceTiers();
   }
 
   /** GET /api/studio/drafts: the instructor's courses, newest change first. */

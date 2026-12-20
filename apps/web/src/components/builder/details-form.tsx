@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CODE_LANGUAGES, COURSE_LANGUAGE_OPTIONS, COURSE_LEVELS, allPages, freePageIds, languageList, PREVIEW_ALL, slugify, type CategoryOption, type DraftContent, type DraftDetails } from '@qademy/shared';
+import { CODE_LANGUAGES, COURSE_LANGUAGE_OPTIONS, COURSE_LEVELS, allPages, freePageIds, languageList, PREVIEW_ALL, priceOptions, slugify, type CategoryOption, type DraftContent, type DraftDetails } from '@qademy/shared';
 import { Field, iconBtn, input, smallBtn } from './ui';
 import { TextArea, TextField } from './clearable';
 import { PromoVideoField, ThumbnailField } from './media-fields';
@@ -264,6 +264,8 @@ export function DetailsForm({
   slugLocked,
   content,
   changePreviews,
+  priceTiers,
+  keptPrices,
 }: {
   draftId: string;
   details: DraftDetails;
@@ -276,6 +278,10 @@ export function DetailsForm({
   /** The curriculum, for the free previews. */
   content: DraftContent;
   changePreviews: (previewPages: number, clear: boolean) => void;
+  /** The prices a paid course can have (FR-INS-010). */
+  priceTiers: number[];
+  /** Prices the course already has, which it may keep although they are no longer tiers. */
+  keptPrices: (number | null)[];
 }) {
   const language = details.language ?? 'en';
   return (
@@ -396,17 +402,20 @@ export function DetailsForm({
             ))}
           </select>
         </Field>
-        <Field id="d-price" title="Price (₹)" help="0 makes the course free.">
-          <input
+        <Field id="d-price" title="Price" help="Free, or one of Qademy’s price tiers. GST is included in the price.">
+          <select
             id="d-price"
-            type="number"
-            min={0}
-            step={1}
             className={input}
-            value={details.priceMinor / 100}
+            value={details.priceMinor}
             disabled={disabled}
-            onChange={(e) => change((d) => void (d.priceMinor = Math.max(0, Math.round((Number(e.target.value) || 0) * 100))))}
-          />
+            onChange={(e) => change((d) => void (d.priceMinor = Number(e.target.value)))}
+          >
+            {priceOptions(priceTiers, [...keptPrices, details.priceMinor]).map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
         </Field>
         <PreviewField value={details.previewPages} content={content} disabled={disabled} onChange={changePreviews} />
       </div>
