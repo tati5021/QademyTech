@@ -61,7 +61,7 @@ tc('API-TCH-01', async () => {
   const a = await account('tch-bank');
   const before = await api('GET', '/instructor/status', { session: a.session });
   assert.equal(before.status, 200);
-  assert.deepEqual({ ...before.body }, { instructor: false, canApply: true, why: null, emailVerified: true, profile: null });
+  assert.deepEqual({ ...before.body }, { instructor: false, canApply: true, why: null, emailVerified: true, revenueShare: null, profile: null });
   assert.equal((await api('GET', '/studio/drafts', { session: a.session })).status, 403, 'a learner cannot use the course builder');
 
   const res = await api('POST', '/instructor/apply', { session: a.session, body: bankBody(INSTRUCTOR_TERMS_VERSION) });
