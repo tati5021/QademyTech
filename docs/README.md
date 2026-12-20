@@ -82,10 +82,48 @@ above) and the payouts (`Payout`); no balance is stored. The code is in
   payouts to the closing balance; the current month's says "so far".
 - Instructors never see who bought a course. People whose instructor role was taken away still see what they earned.
 - `Payout` belongs to the account, not to `InstructorProfile`, so the record stays when the account is deleted.
-- Nothing makes payouts yet: that is FR-INS-020, which creates `Payout` rows with the masked `destination`.
+- Payouts are made by the monthly run (FR-INS-020, below); each `Payout` keeps the masked `destination`, its TDS, and
+  what was sent (`amountMinor - tdsMinor`).
 
 API: `GET /api/instructor/earnings?page=1`, `GET /api/instructor/earnings/statements/<2026-12>/pdf` and `/csv`
 (on the site: `/instructor/statements/<2026-12>/pdf`).
+
+## Payouts and transactions
+
+The monthly payout run (FR-INS-020) and **Admin › Payouts** and **Admin › Transactions** (FR-ADM-006), for finance and
+super admins. The code is in `apps/api/src/modules/commerce/payouts.service.ts` and `payouts.controller.ts`, the rules in
+`packages/shared/src/payouts.ts`, and sending in `apps/api/src/modules/instructors/payout-provider.ts`.
+
+- **The run** for a month pays each instructor what they earned before the month's end in India (`runCutoff`), less every
+  payout that is `PAID`, `PENDING` or `ON_HOLD`, once that is at least the minimum. It needs payout details
+  (`payoutAccountRef`) and `verifiedAt` (FR-ADM-009); otherwise the money stays and the run's `summary` says why. A held
+  instructor (`InstructorProfile.payoutsHeldAt`) gets a payout `ON_HOLD`.
+- **Rules** (`PayoutSettings`, one row; the defaults until finance saves): minimum ₹1,000, TDS 10 basis points (0.1%,
+  section 194-O, to be confirmed with the accountant), payout day 15. `amountMinor` comes off the balance; `tdsMinor` of it
+  is withheld and the rest sent.
+- **Once only:** `PayoutRun.month` is the key, so a month is paid once; each instructor's payout is made under a Postgres
+  advisory lock on them; a payout is claimed (`sentAt`) before it is sent, and its id is RazorpayX's idempotency key.
+- **When:** with `PAYOUTS_AUTO_RUN=on` (the default in production, off elsewhere) the API checks every 30 minutes and runs
+  last month's from the payout day. Finance can also start it at Admin › Payouts for a month that is over.
+- **Sending:** `PAYOUTS_PROVIDER` as for payout details. RazorpayX needs `RAZORPAYX_ACCOUNT_NUMBER` (the account paid
+  from) and sends IMPS (NEFT above ₹5 lakh) or UPI; its webhook `POST /api/payouts/webhooks/razorpayx`, signed with
+  `RAZORPAYX_WEBHOOK_SECRET` (or `RAZORPAY_WEBHOOK_SECRET`), says how each ended (`payout.processed`, `payout.failed`,
+  `payout.reversed`, `payout.rejected`). The sandbox pays at once, and refuses accounts whose token has `fail` in it.
+  Without a provider, payouts are made and wait unsent; Send at Admin › Payouts sends them later.
+- **A refused payout** is `FAILED` with the bank's reason; it no longer counts, so the money is paid by the next run (or
+  Pay now).
+- **Holding:** a payout made and not yet sent can be held with a reason, and released, which sends it. Holding an
+  instructor holds their unsent payouts; releasing them sends those on hold. Nobody acts on their own payouts.
+- **Telling the instructor:** emails `payout-sent`, `payout-held` (never the reason) and `payout-failed`, always sent, and
+  a notification on Qademy.
+- **Transactions:** every `Order` with its buyer, items and split, filtered by status, search and dates, with totals of
+  the paid ones; CSV one line per course (at most 10,000 orders).
+
+API (finance and super admins): `GET /api/admin/payouts?status=&page=`, `PUT /api/admin/payouts/settings
+{ minimumMinor, tdsBasisPoints, payoutDay }`, `POST /api/admin/payouts/runs { month }`, `POST /api/admin/payouts/:id/hold
+{ reason }`, `POST /api/admin/payouts/:id/release`, `PUT /api/admin/payouts/instructors/:id/hold { held, reason }`,
+`POST /api/admin/payouts/instructors/:id/pay`, `GET /api/admin/transactions?status=&q=&from=&to=&page=` and
+`/export` (on the site: `/admin/transactions/export`).
 
 ## Course builder and course review
 

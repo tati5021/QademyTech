@@ -621,7 +621,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "implemented",
-      "buildNote": "Instructor › Earnings (/instructor/earnings, linked from My courses and the account menu) shows the pending balance (with the part in payouts being processed or on hold), what was earned this month and in all, and what was paid out; every sale with its price, GST, share and earnings, never the buyer; and every payout with its status and where it went (API-ERN-01, API-ERN-04, API-ERN-08, UI-83, UI-84). It asks for payout details and for identity and tax details while those are missing and there is something to pay (UI-85). All of it is worked out from the sales' splits (FR-PAY-007) and the payouts, so total earned is always what was paid out plus the pending balance (API-ERN-06). Each month in India time has a statement to download as a PDF or a CSV file, with the opening balance, the sales and payouts, and the closing balance (API-ERN-02, API-ERN-07, UT-ERN-01 to UT-ERN-05), in every language a course can be taught in (API-ERN-09, UT-PDF-01 to UT-PDF-03). Only the instructor sees them, also after the role is taken away (API-ERN-03); they are in the data download, and the records stay when the account is deleted (API-ERN-05). The payout history fills up once payouts are made (FR-INS-020).",
+      "buildNote": "Instructor › Earnings (/instructor/earnings, linked from My courses and the account menu) shows the pending balance (with the part in payouts being processed or on hold), what was earned this month and in all, and what was paid out; every sale with its price, GST, share and earnings, never the buyer; and every payout with its status and where it went (API-ERN-01, API-ERN-04, API-ERN-08, UI-83, UI-84). It asks for payout details and for identity and tax details while those are missing and there is something to pay (UI-85). All of it is worked out from the sales' splits (FR-PAY-007) and the payouts, so total earned is always what was paid out plus the pending balance (API-ERN-06). Each month in India time has a statement to download as a PDF or a CSV file, with the opening balance, the sales and payouts, and the closing balance (API-ERN-02, API-ERN-07, UT-ERN-01 to UT-ERN-05), in every language a course can be taught in (API-ERN-09, UT-PDF-01 to UT-PDF-03). Only the instructor sees them, also after the role is taken away (API-ERN-03); they are in the data download, and the records stay when the account is deleted (API-ERN-05). Payouts are made monthly (FR-INS-020); Earnings shows the next payout date, the minimum and TDS, and each payout's TDS and what was sent (UI-88, UT-POUT-05).",
       "statements": [
         {
           "text": "Instructors can see earnings, pending balance and payout history, and download statements.",
@@ -631,7 +631,9 @@
             "API-ERN-05",
             "UI-83",
             "UI-84",
-            "UI-85"
+            "UI-85",
+            "API-POUT-02",
+            "UI-88"
           ]
         },
         {
@@ -640,7 +642,8 @@
             "API-ERN-01",
             "API-ERN-06",
             "API-ERN-08",
-            "UT-ERN-02"
+            "UT-ERN-02",
+            "API-POUT-02"
           ]
         },
         {
@@ -649,7 +652,8 @@
             "API-ERN-01",
             "API-ERN-02",
             "API-ERN-04",
-            "UI-83"
+            "UI-83",
+            "API-TRX-03"
           ]
         },
         {
@@ -665,7 +669,8 @@
             "API-ERN-09",
             "UT-PDF-01",
             "UT-PDF-02",
-            "UT-PDF-03"
+            "UT-PDF-03",
+            "UT-POUT-05"
           ]
         },
         {
@@ -684,8 +689,8 @@
       "text": "Payouts run monthly to the instructor's bank or payment account once the balance reaches the minimum threshold.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "On the payout day (the 15th by default, India time) a run pays each instructor what they earned up to the end of the month before (midnight in India), less what is already paid, being sent or on hold, once that is at least the minimum (₹1,000 by default), and only with payout details (FR-INS-001) and verified identity and tax details (FR-ADM-009); otherwise the money stays in the balance and the run records why (API-POUT-02, UT-POUT-02, UT-POUT-03). TDS (0.1% by default, section 194-O) is withheld against the PAN and the rest sent; the payout lowers the balance by its whole amount, and statements and Earnings show the TDS and what was sent (API-POUT-02, UT-POUT-01, UT-POUT-05, UI-88). Finance and super admins set the minimum, TDS rate and payout day at Admin › Payouts, audit-logged (API-POUT-01). A month is paid once, only once it is over (API-POUT-03). Payouts go through the payout provider: RazorpayX (RAZORPAYX_ACCOUNT_NUMBER, IMPS or NEFT to banks, UPI to UPI IDs, with the payout's id as idempotency key, its result by signed webhook at /api/payouts/webhooks/razorpayx) or the local sandbox (API-POUT-07, UT-POUT-06). A payout the bank refuses fails with the bank's reason and the money stays in the balance for the next run (API-POUT-04). The run starts by itself in production (PAYOUTS_AUTO_RUN; off in development), and a finance admin can start it for a month that is over. Instructors are emailed and notified when a payout is sent, held or refused (FR-NOT-002). RazorpayX payouts are not yet tried with real keys (F-22); the TDS rate is to be confirmed with Qademy's accountant."
     },
     {
       "id": "FR-ADM-001",
@@ -738,8 +743,8 @@
       "text": "Admins can view all transactions and hold or release payouts.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Finance and super admins only (API-POUT-01). Admin › Transactions (/admin/transactions) lists every order, newest first, with the buyer, each course with its instructor and share, how it was paid and its gateway reference, filtered by status, a search (receipt, buyer, course or payment id) and dates in India time, with totals of the paid ones (taken, GST, instructors' and Qademy's shares), and downloads as CSV, one line per course, with formulas defused (API-TRX-01 to API-TRX-03, UI-87). Admin › Payouts (/admin/payouts) shows what is owed, being sent, on hold and paid (with TDS); each instructor with what they are owed and what the next run would do and why; every payout by status; and each run with who was not paid and why (API-POUT-08, UI-86). A payout not yet sent can be held with a reason (10 to 500 characters) and released, which sends it at once; holding an instructor holds their unsent payouts and makes the next ones on hold until they are released. The instructor is told a payout is on hold, never why. Finance can also pay one instructor everything owed now. Nobody holds, releases or pays their own payouts. Each action is audit-logged with the reason (API-POUT-05, API-POUT-06, UI-86)."
     },
     {
       "id": "FR-ADM-007",
@@ -766,7 +771,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "implemented",
-      "buildNote": "Instructors give their identity and tax details at /instructor/verification (linked from My courses and Payout details): the name on their PAN card, their PAN, a GSTIN if they have one (its check character and PAN are checked) and a photo or PDF of the PAN card (JPEG, PNG or PDF by its bytes, up to 5 MB). The PAN is checked at once against the PAN register (PAN_CHECK_PROVIDER; a local sandbox in development), then a finance admin or super admin opens Admin › Instructor verification, compares the full PAN and GSTIN with the card, and approves (a name mismatch or an unchecked PAN needs a note; a PAN not in the register can't be approved) or sends the details back with a reason. The decision sets verifiedAt for payouts, deletes the card, and is emailed and notified to the instructor; the same PAN on two accounts is flagged. Qademy keeps the PAN encrypted (AES-256-GCM, DATA_ENCRYPTION_KEY) and shows it masked (ABCPE••••F), as is the GSTIN, in the instructor's pages, Admin › Users, the data download and the audit log; each step and each opening of the details is audit-logged, and deleting the account deletes the details and any card. No real PAN verification provider is connected yet (F-25), and payouts themselves are not built (FR-INS-020, FR-ADM-006)."
+      "buildNote": "Instructors give their identity and tax details at /instructor/verification (linked from My courses and Payout details): the name on their PAN card, their PAN, a GSTIN if they have one (its check character and PAN are checked) and a photo or PDF of the PAN card (JPEG, PNG or PDF by its bytes, up to 5 MB). The PAN is checked at once against the PAN register (PAN_CHECK_PROVIDER; a local sandbox in development), then a finance admin or super admin opens Admin › Instructor verification, compares the full PAN and GSTIN with the card, and approves (a name mismatch or an unchecked PAN needs a note; a PAN not in the register can't be approved) or sends the details back with a reason. The decision sets verifiedAt for payouts, deletes the card, and is emailed and notified to the instructor; the same PAN on two accounts is flagged. Qademy keeps the PAN encrypted (AES-256-GCM, DATA_ENCRYPTION_KEY) and shows it masked (ABCPE••••F), as is the GSTIN, in the instructor's pages, Admin › Users, the data download and the audit log; each step and each opening of the details is audit-logged, and deleting the account deletes the details and any card. No real PAN verification provider is connected yet (F-25). Payouts (FR-INS-020) are made only to verified instructors."
     },
     {
       "id": "FR-ADM-010",
@@ -784,7 +789,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "implemented",
-      "buildNote": "Roles decide what each admin sees and does. Course review: admins and content moderators. Accounts (FR-ADM-001): super admins and support admins; only super admins change staff accounts and give or take away admin roles (super admin, content moderator, finance, support), in Admin › Users, and a change takes effect on open sessions at once. The audit log: super admins only. Finance admins have no screens yet, because payouts and refunds are not built."
+      "buildNote": "Roles decide what each admin sees and does. Course review: admins and content moderators. Accounts (FR-ADM-001): super admins and support admins; only super admins change staff accounts and give or take away admin roles (super admin, content moderator, finance, support), in Admin › Users, and a change takes effect on open sessions at once. The audit log: super admins only. Instructor verification, the revenue share, payouts and transactions: finance admins and super admins."
     },
     {
       "id": "FR-ADM-012",
@@ -936,8 +941,8 @@
       "text": "Instructors get emails for course approval or rejection, new reviews and payouts sent.",
       "priority": "Must",
       "phase": "P1",
-      "build": "partial",
-      "buildNote": "Instructors are emailed and notified on Qademy when a reviewer publishes their course or sends it back with changes (with the reviewer's note); when an admin unpublishes, deletes or hands them a course; and when a learner reviews one of their courses (the stars, the reviewer's name and the review, linking to it; changes to a review are not sent). Each kind of email can be turned off (FR-NOT-007), \"Your courses\" and \"Reviews of your courses\" separately. Emails for payouts sent are not built, because payouts (FR-INS-020, FR-ADM-006) are not built yet. Tested by API-NPF-02, API-NPF-04, API-REV-03 and API-REV-04."
+      "build": "implemented",
+      "buildNote": "Instructors are emailed and notified on Qademy when a reviewer publishes their course or sends it back with changes (with the reviewer's note); when an admin unpublishes, deletes or hands them a course; and when a learner reviews one of their courses (the stars, the reviewer's name and the review, linking to it; changes to a review are not sent). Each kind of email can be turned off (FR-NOT-007), \"Your courses\" and \"Reviews of your courses\" separately. When a payout is sent they are emailed (\"Qademy sent you ₹1,648.35\", with the earnings, the TDS withheld and what was sent) and notified on Qademy; also when one is held (without the reason) or refused by the bank. Payout emails are always sent. Tested by API-NPF-02, API-NPF-04, API-REV-03, API-REV-04, API-POUT-02, API-POUT-04 and API-POUT-05."
     },
     {
       "id": "FR-NOT-003",
