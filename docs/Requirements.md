@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (270 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (273 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -289,6 +289,9 @@ Every commit on `main` from the first to the latest (270 commits, merges left ou
 | 268 | 2026-12-20 | `6fda5eb` | Tests | Tests: instructor dashboard (API-DSH-01 to 03, UI-91, UT-DSH-01 to 03) | FR-INS-017 |
 | 269 | 2026-12-20 | `98f2db1` | Documentation | Documents: FR-INS-017 is built; 59 built, 10 partly built, Phase 1 is 53 of 53; FRD history up to a14188e | FR-INS-017 |
 | 270 | 2026-12-20 | `7bdfe2b` | Tests | Test reports and screenshots: 429 of 430 pass, 1 skipped, with FR-INS-017 built | FR-INS-017 |
+| 271 | 2026-12-20 | `09669c8` | Documentation | FRD 1.11: FR-INS-017 built in 2924cb0; history up to 7bdfe2b, 270 commits | FR-INS-017 |
+| 272 | 2026-12-20 | `b08e9a8` | Documentation | Requirements page: FR-INS-017 built in 2924cb0; history up to 7bdfe2b, 270 commits | FR-INS-017 |
+| 273 | 2026-12-20 | `78f75a9` | Documentation | Requirements traceability matrix rebuilt, with FR-INS-017 built in 2924cb0 and its test cases | FR-INS-017 |
 
 ## All requirements
 
