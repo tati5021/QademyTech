@@ -15,7 +15,7 @@ Phase 1 (launch): 52 of 53 functional requirements built, 1 not started.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (253 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (257 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -272,6 +272,10 @@ Every commit on `main` from the first to the latest (253 commits, merges left ou
 | 251 | 2026-12-20 | `cffc7f1` | Documentation | Developer Manual and Five Players: payouts and transactions built; 57 built, 11 partly built, Phase 1 is 51 of 53 | FR-INS-020, FR-ADM-006, FR-NOT-002 |
 | 252 | 2026-12-20 | `24e7aac` | Documentation | FRD 1.11: history up to cffc7f1, 251 commits | — |
 | 253 | 2026-12-20 | `7d39b24` | Documentation | Requirements page: history up to cffc7f1, 251 commits | — |
+| 254 | 2026-12-20 | `489143b` | Feature | Price tiers: a paid course costs one of Qademy's tiers, kept by finance at Admin › Price tiers | FR-INS-010 |
+| 255 | 2026-12-20 | `dec43ae` | Tests | Tests: price tiers (API-TIER-01 to 04, UI-89, UI-90, UT-TIER-01 to 03); builder tests use tier prices | FR-INS-010 |
+| 256 | 2026-12-20 | `9d8ddb3` | Documentation | Documents: FR-INS-010 is built; 58 built, 10 partly built, Phase 1 is 52 of 53; FRD history up to 7d39b24 | FR-INS-010 |
+| 257 | 2026-12-20 | `fdd3a59` | Tests | Test reports and screenshots: 422 of 423 pass, 1 skipped, with FR-INS-010 built | FR-INS-010 |
 
 ## All requirements
 
@@ -391,7 +395,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
-| FR-INS-010 | Instructors can set a course as free or choose a price from the platform price tiers. | Must | P1 | Built | A paid course costs one of Qademy's price tiers, GST included: the course builder's Price is a list of Free and the tiers (UI-90), and the API saves no other new price (API-TIER-03, UT-TIER-03). The tiers start at ₹250, 500, 600, 750, 1,000, 1,250, 1,500, 2,000, 2,500, 3,000, 4,000 and 5,000, which every course already cost (UT-TIER-01). Finance and super admins add tiers (whole rupees from ₹100 to ₹1,00,000, at most 40) and remove them at Admin › Price tiers, audit-logged, and see each tier's courses and the courses not on a tier; the last tier can't be removed (API-TIER-01, API-TIER-02, UT-TIER-02, UI-89). Removing a tier changes no course: a draft or published course keeps its price until it is next changed, and the builder offers it marked as no longer a tier (API-TIER-04, UI-90). | `ed525de`, `d4d0eee`, `3c1e3fc` |
+| FR-INS-010 | Instructors can set a course as free or choose a price from the platform price tiers. | Must | P1 | Built | A paid course costs one of Qademy's price tiers, GST included: the course builder's Price is a list of Free and the tiers (UI-90), and the API saves no other new price (API-TIER-03, UT-TIER-03). The tiers start at ₹250, 500, 600, 750, 1,000, 1,250, 1,500, 2,000, 2,500, 3,000, 4,000 and 5,000, which every course already cost (UT-TIER-01). Finance and super admins add tiers (whole rupees from ₹100 to ₹1,00,000, at most 40) and remove them at Admin › Price tiers, audit-logged, and see each tier's courses and the courses not on a tier; the last tier can't be removed (API-TIER-01, API-TIER-02, UT-TIER-02, UI-89). Removing a tier changes no course: a draft or published course keeps its price until it is next changed, and the builder offers it marked as no longer a tier (API-TIER-04, UI-90). | `ed525de`, `d4d0eee`, `3c1e3fc`, `489143b` |
 | FR-INS-011 | Instructors can create coupon codes with a discount, expiry date and usage limit. | Should | P2 | Not started | — | — |
 | FR-INS-012 | Instructors can opt in to platform-wide sales and subscription catalogs. | Could | P3 | Not started | — | — |
 
