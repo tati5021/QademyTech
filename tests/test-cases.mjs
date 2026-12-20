@@ -19,6 +19,8 @@ export const suites = {
   'UT-BLD': 'Course builder rules (unit)',
   'UT-CRT': 'Certificate codes and PDFs (unit)',
   'UT-INV': 'GST and invoice PDFs (unit)',
+  'UT-PDF': 'Course languages in PDFs (unit)',
+  'UT-CHK': 'The quality checklist of course reviews (unit)',
   'UT-SHR': 'Revenue share rules (unit)',
   'UT-ERN': 'Instructor earnings and statements (unit)',
   'UT-VID': 'Video addresses, captions and the player markup (unit)',
@@ -757,8 +759,8 @@ export const testCases = [
   {
     id: 'UT-CRT-01', title: 'Certificate codes are unique and unambiguous, and any name can go on a certificate PDF', requirements: ['FR-CRT-001', 'FR-CRT-002'],
     level: 'Unit', type: 'Positive',
-    steps: 'Make 2,000 certificate codes; clean names with typographic marks, accents and another script for the PDF.',
-    expected: 'No repeats, every code like 7K3M-9P2X-WT4R without I, L, O or U; quotes and dashes become plain, accents stay, other scripts become ? instead of breaking the PDF.',
+    steps: 'Make 2,000 certificate codes; clean names with typographic marks and accents for the PDF; draw a certificate with names and a title in Hindi, Tamil and Urdu.',
+    expected: 'No repeats, every code like 7K3M-9P2X-WT4R without I, L, O or U; quotes and dashes become plain, accents stay, and names and titles in other scripts are printed as they are written.',
   },
   {
     id: 'API-PAY-01', title: 'Checkout needs a session and a paid, published course the learner does not have', requirements: ['FR-PAY-001'],
@@ -909,6 +911,30 @@ export const testCases = [
     level: 'API', type: 'Positive',
     steps: 'As an instructor with a sale and a payout, download the account\'s data; hand the course over and delete the account.',
     expected: 'The download lists the sale and the payout without the buyer. The account can be deleted; the payout and the sale stay on record, and the new instructor does not get the earlier sale.',
+  },
+  {
+    id: 'API-ERN-06', title: 'A payout lowers the pending balance only once it is paid, and one that fails is owed again', requirements: ['FR-INS-019'],
+    level: 'API', type: 'Positive',
+    steps: 'As an instructor who earned ₹330, follow a ₹200 payout: being processed, on hold, paid, then failed. Read the earnings and the month\'s statement each time.',
+    expected: 'The pending balance stays ₹330 until the payout is paid, is ₹130 then, and ₹330 again when it fails. Total earned is always ₹330, paid out plus pending, and the statement closes at the same balance.',
+  },
+  {
+    id: 'API-ERN-07', title: 'Every month has a statement, also a quiet one, and the PDF and the CSV agree', requirements: ['FR-INS-019'],
+    level: 'API', type: 'Positive',
+    steps: 'With sales in August and October, a payout in November and nothing in September, download the PDF and the CSV of all four months.',
+    expected: 'Each month opens where the one before closed; September says nothing happened; both files of a month show the same closing balance; the last one closes at the pending balance on the page.',
+  },
+  {
+    id: 'API-ERN-08', title: 'Only paid sales in rupees by the instructor count, and earnings can only be read', requirements: ['FR-INS-019', 'NFR-003'],
+    level: 'API', type: 'Negative',
+    steps: 'Add an order that is not paid, one whose payment failed, a refunded one, one in dollars and a sale of Qademy\'s own; then try to change the earnings through the API.',
+    expected: 'The earnings and the statement stay as they were; there is no way to change them (404).',
+  },
+  {
+    id: 'API-ERN-09', title: 'Statements, invoices and certificates downloaded from the site print Hindi, Tamil and Urdu', requirements: ['FR-INS-019', 'FR-PAY-004', 'FR-DSH-003', 'FR-CRT-002'],
+    level: 'API', type: 'Positive',
+    steps: 'Sell a course with a Hindi title by an instructor with a Tamil name to a learner with an Urdu name, who completes it; download the statement, the invoice and the certificate as PDFs.',
+    expected: 'All three PDFs have the title and the names as they are written, with no question marks.',
   },
   {
     id: 'WEB-17', title: 'A paid course page offers Buy and Add to cart to learners, and to guests after logging in', requirements: ['FR-PAY-001'],
@@ -1486,7 +1512,7 @@ export const testCases = [
     id: 'UT-INV-02', title: 'With a GSTIN a paid order gets a numbered tax invoice PDF; without one, a receipt with no GST', requirements: ['FR-PAY-004', 'FR-DSH-003'],
     level: 'Unit', type: 'Positive',
     steps: 'Issue the invoice of a two-course ₹998 order with seller name, address, state and GSTIN set; issue another; draw the PDF with the Razorpay payment details; issue it again with a malformed GSTIN and draw it with a name in another script and a partly refunded test-checkout payment with no recorded detail and a long payment ID.',
-    expected: 'Tax invoice QA/26-27/00041 then 00042; state code 29 from the GSTIN and Karnataka as the place of supply; 845.76 taxable + 76.12 + 76.12; the PDF shows the title, number, GSTIN, buyer, CGST 9%, totals, amount in words, wrapping long titles, a PAID badge, qademy.tech repeated across the page as a watermark, a footer, and Payment details: status, paid on (India time), amount, method, payment ID, gateway order ID and Razorpay. Without a valid GSTIN: a receipt with no GST lines and no number taken; any name is drawn; the payment shows as partly refunded, by net banking, through the test checkout (no real payment), with the whole payment ID.',
+    expected: 'Tax invoice QA/26-27/00041 then 00042; state code 29 from the GSTIN and Karnataka as the place of supply; 845.76 taxable + 76.12 + 76.12; the PDF shows the title, number, GSTIN, buyer, CGST 9%, totals, amount in words, wrapping long titles, a PAID badge, qademy.tech repeated across the page as a watermark, a footer, and Payment details: status, paid on (India time), amount, method, payment ID, gateway order ID and Razorpay. Without a valid GSTIN: a receipt with no GST lines and no number taken; a name in another script is printed as it is written; the payment shows as partly refunded, by net banking, through the test checkout (no real payment), with the whole payment ID.',
   },
   {
     id: 'UT-INV-03', title: 'The GST rate and SAC come from the settings, numbers run per financial year, and an issued invoice never changes', requirements: ['FR-PAY-004'],
@@ -1553,6 +1579,30 @@ export const testCases = [
     level: 'Unit', type: 'Positive',
     steps: 'Write a statement with two sales and a payout, one course title looking like a formula.',
     expected: 'UTF-8 with headings, the opening balance, each entry with the balance after it, and the closing balance; amounts are plain numbers; the formula is not run.',
+  },
+  {
+    id: 'UT-ERN-05', title: 'The statement keeps course titles in Indian languages in the PDF and the CSV, and amounts from a paisa to crores', requirements: ['FR-INS-019'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Write statements with Hindi and Tamil course titles, and with amounts of one paisa and over a crore.',
+    expected: 'The CSV has the titles as they are and every amount in full. So has the PDF, with the right amounts and no question marks.',
+  },
+  {
+    id: 'UT-PDF-01', title: 'PDFs can print every language a course can be taught in', requirements: ['FR-PAY-004', 'FR-INS-019', 'FR-CRT-001'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Print a course title in each of the 20 course languages, in regular and bold; then names with other Latin and Russian letters, the rupee sign, an emoji and plain English.',
+    expected: 'Every title is in the PDF as it is written, with no question marks, in files under 40 KB because only the letters used are put in. An emoji becomes ? and the PDF is still made. Plain English needs no extra font.',
+  },
+  {
+    id: 'UT-PDF-02', title: 'Letters in PDFs are joined and placed as each script needs, and Urdu and Arabic run from right to left', requirements: ['FR-PAY-004', 'FR-INS-019', 'FR-CRT-001'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Print a Hindi conjunct, a Tamil vowel with parts on both sides, Urdu, and an Urdu title with an English word; read the font put into the file; print the same text twice.',
+    expected: 'The conjunct is one shape and the Tamil vowel has its part on each side; Urdu is drawn from the right, with the English word in its place; the font in the file is complete and small; the two files are identical.',
+  },
+  {
+    id: 'UT-PDF-03', title: 'Long titles in every language wrap inside their column in PDFs', requirements: ['FR-PAY-004', 'FR-INS-019'],
+    level: 'Unit', type: 'Boundary',
+    steps: 'Wrap long titles in the 20 languages, Chinese without spaces, a word longer than the line and an Urdu title with an English word.',
+    expected: 'Every line fits and nothing is lost; Chinese breaks between characters but not before a full stop; the long word goes on over the next line; the second Urdu line stays right to left.',
   },
   {
     id: 'API-INV-01', title: 'A paid order has its invoice issued at payment, emailed as a PDF and downloadable only by its buyer', requirements: ['FR-DSH-003', 'FR-PAY-004', 'NFR-003'],
@@ -2028,6 +2078,12 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'Open Earnings on a 360 px screen and go to the older sales; open it as an instructor without sales, and as a learner.',
     expected: 'Nothing sticks out of the screen; the second page shows the older sales; a new instructor is told what will appear; a learner goes to Apply to teach.',
+  },
+  {
+    id: 'UI-85', title: 'Earnings asks for what Qademy needs before it can pay', requirements: ['FR-INS-019', 'FR-INS-001', 'FR-ADM-009'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Open Earnings signed out; then as an instructor without sales, after a first sale, after giving payout details, and with the identity details in review.',
+    expected: 'Log-in comes first. Nothing is asked before there is something to pay; then the payout details are asked for, then the identity and tax details, then nothing. The current month says "so far".',
   },
   {
     id: 'UI-39', title: 'An instructor adds a file to a page in the builder; an enrolled learner sees it under Downloads in the player and downloads it', requirements: ['FR-LRN-005', 'FR-INS-004'],

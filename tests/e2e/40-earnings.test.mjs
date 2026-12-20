@@ -1,6 +1,6 @@
 /**
  * Instructor earnings (FR-INS-019): the balance, monthly statements, payout history and sales
- * (API-ERN-01 to API-ERN-05, UI-83, UI-84).
+ * (API-ERN-01 to API-ERN-09, UI-83 to UI-85).
  *
  * One sale is made through the local test checkout (skipped when Razorpay keys are set); older sales and the payouts are
  * written to the database, because payouts are not made by the site yet (FR-INS-020). The courses TB Earn … (tb-earn-…)
@@ -63,7 +63,7 @@ before(async () => {
   await assertStackUp();
   await removeAll();
   buyer = await createAccount('earn-buyer');
-  for (const key of ['ann', 'bob', 'new', 'gone']) {
+  for (const key of ['ann', 'bob', 'new', 'gone', 'flow', 'mix', 'todo']) {
     const a = await createAccount(`earn-${key}`);
     people[key] = { ...a, id: a.user.id };
     await prisma.user.update({
@@ -205,6 +205,99 @@ tc('API-ERN-05', async () => {
   assert.equal((await overview('new')).totalMinor, 0, 'the new instructor doesn’t get the earlier sale');
 });
 
+/** The closing balance a CSV statement ends with, in paise. */
+const closing = (lines) => Math.round(Number(lines.at(-1).split(',').at(-1)) * 100);
+
+tc('API-ERN-06', async () => {
+  await sell('flow', '2026-11-03T06:00:00Z');
+  const p = await payOut('flow', 20000, 'PENDING', '2026-11-10T06:00:00Z');
+  const now = async () => {
+    const e = await overview('flow');
+    assert.equal(e.totalMinor, e.paidMinor + e.pendingMinor, 'the figures always add up');
+    assert.equal(e.totalMinor, 33000, 'a payout never changes what was earned');
+    assert.equal(closing(await csvOf('2026-11', 'flow')), e.pendingMinor, 'the statement agrees');
+    return [e.pendingMinor, e.paidMinor, e.processingMinor, e.payouts[0].status];
+  };
+  const set = (status, paidAt = null) => prisma.payout.update({ where: { id: p.id }, data: { status, paidAt } });
+
+  assert.deepEqual(await now(), [33000, 0, 20000, 'PENDING'], 'made, not paid');
+  await set('ON_HOLD');
+  assert.deepEqual(await now(), [33000, 0, 20000, 'ON_HOLD']);
+  await set('PAID', new Date('2026-11-12T06:00:00Z'));
+  assert.deepEqual(await now(), [13000, 20000, 0, 'PAID'], 'only now is the balance lower');
+  await set('FAILED');
+  assert.deepEqual(await now(), [33000, 0, 0, 'FAILED'], 'a payout that comes back is owed again');
+});
+
+tc('API-ERN-07', async () => {
+  // Sales in August and October, a payout in November, nothing in September.
+  await sell('mix', '2026-08-15T06:00:00Z');
+  await sell('mix', '2026-10-15T06:00:00Z', { sharePct: 70, kind: 'INSTRUCTOR_COUPON' });
+  await payOut('mix', 33000, 'PAID', '2026-11-05T06:00:00Z');
+  const e = await overview('mix');
+
+  let balance = 0;
+  for (const [month, entries, want] of [['2026-08', 1, 33000], ['2026-09', 0, 33000], ['2026-10', 1, 103000], ['2026-11', 1, 70000]]) {
+    const lines = await csvOf(month, 'mix');
+    assert.equal(lines.length, 3 + entries, month);
+    assert.equal(Math.round(Number(lines[1].split(',').at(-1)) * 100), balance, `${month} opens where the last one closed`);
+    assert.equal(closing(lines), want, month);
+    balance = want;
+    // The PDF of the same month says the same.
+    const res = await statement(month, 'pdf', people.mix.session);
+    assert.equal(res.status, 200, month);
+    const shown = pdfText(Buffer.from(await res.arrayBuffer()));
+    assert.ok(shown.includes(`INR ${(want / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`), `${month}: the closing balance in the PDF`);
+    assert.equal(shown.includes('No sales or payouts in this month.'), entries === 0, month);
+  }
+  assert.equal(balance, e.pendingMinor, 'the last statement closes at the balance on the page');
+  assert.deepEqual(e.months.map((m) => m.month), ['2026-11', '2026-10', '2026-08'], 'the months on the page');
+});
+
+tc('API-ERN-08', async () => {
+  const before = await overview('mix');
+  // An order not paid, a payment that failed, a refund, dollars, and a sale of Qademy's own (no instructor).
+  for (const status of ['PENDING', 'FAILED', 'REFUNDED']) await sell('mix', '2026-10-20T06:00:00Z', { status });
+  const usd = await sell('mix', '2026-10-20T06:00:00Z');
+  await prisma.order.update({ where: { id: usd.id }, data: { currency: 'USD' } });
+  const own = await sell('mix', '2026-10-20T06:00:00Z');
+  await prisma.orderItem.updateMany({ where: { orderId: own.id }, data: { instructorId: null } });
+  assert.deepEqual(await overview('mix'), before, 'none of them counts');
+  assert.equal((await csvOf('2026-10', 'mix')).length, 4, 'nor is in the statement');
+
+  // Earnings can only be read.
+  for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) assert.equal((await api(method, PATH, { session: people.mix.session, body: { pendingMinor: 1 } })).status, 404, method);
+  assert.deepEqual(await overview('mix'), before);
+});
+
+tc('API-ERN-09', async () => {
+  // A Hindi course by an instructor with a Tamil name, bought and completed by a learner with an Urdu name.
+  const a = await createAccount('earn-lang');
+  people.lang = { ...a, id: a.user.id };
+  await prisma.user.update({ where: { id: a.user.id }, data: { name: 'கார்த்திக் ராஜா', roles: ['LEARNER', 'INSTRUCTOR'], instructorProfile: { create: { termsAcceptedAt: new Date(), termsVersion: 'test' } } } });
+  const title = 'हिन्दी में Python सीखें';
+  course.lang = (await prisma.course.create({ data: { slug: 'tb-earn-lang', title, priceMinor: 118000, status: 'PUBLISHED', instructorId: a.user.id } })).id;
+  const learner = await createAccount('earn-lang-buyer');
+  await prisma.user.update({ where: { id: learner.user.id }, data: { name: 'فاطمہ خان' } });
+  const order = await sell('lang', '2026-11-10T06:00:00Z');
+  await prisma.order.update({ where: { id: order.id }, data: { userId: learner.user.id } });
+  const code = '7K3M-9P2X-WT4R';
+  await prisma.certificate.deleteMany({ where: { verifyCode: code } });
+  await prisma.enrollment.create({ data: { userId: learner.user.id, courseId: course.lang, completedAt: new Date(), certificate: { create: { verifyCode: code } } } });
+
+  const as = (who) => ({ headers: { cookie: `qademy_session=${encodeURIComponent(who.session)}` } });
+  for (const [what, res, names] of [
+    ['statement', await statement('2026-11', 'pdf', people.lang.session), ['கார்த்திக் ராஜா']],
+    ['invoice', await fetch(`${WEB}/purchases/${order.id}/invoice`, as(learner)), ['فاطمہ خان']],
+    ['certificate', await fetch(`${WEB}/certificate-pdf/${code}`), ['فاطمہ خان', 'கார்த்திக் ராஜா']],
+  ]) {
+    assert.deepEqual([res.status, res.headers.get('content-type')], [200, 'application/pdf'], what);
+    const shown = pdfText(Buffer.from(await res.arrayBuffer()));
+    for (const want of ['हिन्दी में', 'Python', 'सीखें', ...names]) assert.ok(shown.includes(want), `the ${what} shows ${want}`);
+    assert.ok(!shown.includes('?'), `the ${what} has no missing letters`);
+  }
+});
+
 async function run(id, options, fn) {
   const j = await journey(id, options);
   try {
@@ -276,5 +369,43 @@ tc('UI-84', async () => {
     await j.go('/instructor/earnings');
     await p.waitForURL('**/instructor/apply');
     await j.step('A learner is taken to Apply to teach instead');
+  });
+});
+
+tc('UI-85', async () => {
+  const { todo } = people;
+  await run('UI-85', {}, async (j) => {
+    const { page: p } = j;
+    const main = p.getByRole('main');
+    await j.go('/instructor/earnings');
+    await p.waitForURL((u) => u.pathname === '/login' && u.searchParams.get('next') === '/instructor/earnings');
+    await j.step('Signed out, Earnings asks to log in first');
+
+    await j.context.addCookies([{ name: 'qademy_session', value: todo.session, url: WEB }]);
+    const prompt = main.getByText('Qademy needs this before it can pay you:');
+    const open = async () => {
+      await j.go('/instructor/earnings');
+      await main.getByRole('heading', { name: 'Earnings', level: 1 }).waitFor();
+    };
+    await open();
+    assert.equal(await prompt.count(), 0, 'nothing is asked while there is nothing to pay');
+
+    await sell('todo', new Date());
+    await open();
+    await prompt.waitFor();
+    await main.getByRole('cell', { name: /\(so far\)$/ }).waitFor();
+    await j.step('After a first sale: this month so far, and what Qademy needs before it can pay');
+    await main.getByRole('link', { name: 'Add payout details' }).click();
+    await p.waitForURL('**/instructor/payout');
+
+    await prisma.instructorProfile.update({ where: { userId: todo.id }, data: { payoutMethod: 'UPI', payoutLabel: 'UPI t••••@upi' } });
+    await open();
+    await main.getByRole('link', { name: 'Give your identity and tax details' }).waitFor();
+    await j.step('With payout details given, the identity and tax details are asked for');
+
+    await prisma.instructorVerification.create({ data: { userId: todo.id, legalName: 'TB Earn todo', panEncrypted: 'test', panMasked: 'ABCPE••••F', panHash: 'tb-earn-todo', status: 'IN_REVIEW', submittedAt: new Date() } });
+    await open();
+    assert.equal(await prompt.count(), 0, 'nothing left to give');
+    await j.step('With those in review there is nothing left to give');
   });
 });

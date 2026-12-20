@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 385 test cases: 75 unit tests in
-`unit/`, and 310 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 394 test cases: 79 unit tests in
+`unit/`, and 315 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -25,7 +25,9 @@ From the repository root:
 - `docs/testing/Qademy_Test_Report.docx`: the same report in Word, styled like the Developer Manual
 - `docs/testing/Qademy_Requirements_Traceability_Matrix.docx`: the traceability matrix in Word: each requirement with its
   build status, the commits that built it (from `docs/Requirements.md`), its test cases by level and their result, then each
-  test case with its requirements. Rebuild it alone with `python tests/tools/build_traceability_matrix.py`
+  test case with its requirements. It also shows where each requirement is in the Word FRD, in `docs/Requirements.md` and in
+  `Test_Cases.md` and whether they agree, and which test cases check each statement of a requirement that has `statements`
+  in `requirements.json`. Rebuild it alone with `python tests/tools/build_traceability_matrix.py`
 - `docs/testing/results/test-results.json`: the raw results everything else is built from
 - `docs/testing/screenshots/<test id>/`: a screenshot of every step of each browser journey, and
   `docs/testing/results/browser-evidence.json`: each journey's steps and the addresses it visited
@@ -77,7 +79,7 @@ From the repository root:
 | `e2e/37-review-checklist.test.mjs` | The quality checklist: approving, sending back point by point, saved progress and a second round (API-ADM-14 to 17, UI-77, UI-78, FR-ADM-004) |
 | `e2e/38-cart.test.mjs` | The cart: adding and removing courses, one payment for all, and prices or courses that change meanwhile (API-PAY-10 to 13, UI-79, UI-80, FR-PAY-001) |
 | `e2e/39-revenue-share.test.mjs` | The revenue share: how sales are split, and who sets the shares (API-SHR-01 to 07, UI-81, UI-82, FR-PAY-007) |
-| `e2e/40-earnings.test.mjs` | Instructor earnings: the balance, monthly statements, payout history and sales (API-ERN-01 to 05, UI-83, UI-84, FR-INS-019) |
+| `e2e/40-earnings.test.mjs` | Instructor earnings: the balance, monthly statements, payout history and sales (API-ERN-01 to 08, UI-83 to 85, FR-INS-019) |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |
 | `e2e/a11y.mjs` | Runs axe-core on a page for the accessibility tests |
@@ -111,6 +113,9 @@ A browser case that needs a second device opens another journey with `joins`, th
   run. `npm run dev` restarts it when a built file changes, and on Windows reading a file can count: its last-access time
   is updated about once an hour, and Node's watcher reports that as a change. The first run after an hour's break is the
   likely one to be hit; run the tests again straight away. Don't build or edit code while they run.
+  For a full run, start the API and the worker without the watcher instead of `npm run dev`:
+  `node --require ../../scripts/dev-env.cjs dist/main.js` in `apps/api` and `dist/index.js` in `apps/worker`, after
+  `npm run build`, and `npx next dev -p 3000` in `apps/web`.
 - Every `/learn` page answers 500 with "static paths worker exited": restart `npm run dev`.
 
 ## Test data

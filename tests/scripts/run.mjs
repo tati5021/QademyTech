@@ -28,6 +28,13 @@ if (!['unit', 'e2e', 'all'].includes(scope)) {
   process.exit(2);
 }
 
+// The documents list test cases by suite, so a suite without a name would be left out of them.
+const unnamed = [...new Set(testCases.map((c) => c.id.replace(/-\d+$/, '')))].filter((s) => !suites[s]);
+if (unnamed.length) {
+  console.error(`Name these suites in tests/test-cases.mjs: ${unnamed.join(', ')}`);
+  process.exit(2);
+}
+
 const filesIn = (dir) =>
   readdirSync(join(TESTS_DIR, dir))
     .filter((f) => f.endsWith('.test.mjs'))

@@ -87,3 +87,19 @@ tc('UT-ERN-04', () => {
   assert.ok(lines[4].endsWith('70,1180.00,180.00,700.00,,1080.00'));
   assert.equal(lines[5], '"","Closing balance","November 2026","",,,,,,1080.00');
 });
+
+tc('UT-ERN-05', async () => {
+  // Courses are taught in Indian languages too: the CSV keeps their titles as they are.
+  const indian = statement({ sales: [sale({ course: 'हिन्दी में Python' }), sale({ id: 's2', course: 'தமிழ், "அடிப்படை"' })], payouts: [], openingMinor: 0, earnedMinor: 66000, paidMinor: 0, closingMinor: 66000 });
+  const lines = statementCsv(indian).split('\r\n');
+  assert.ok(lines[2].includes('"हिन्दी में Python"'));
+  assert.ok(lines[3].includes('"தமிழ், ""அடிப்படை"""'));
+  // So does the PDF.
+  const shown = pdfText(await statementPdf(indian));
+  for (const want of ['हिन्दी में', 'Python', 'தமிழ்', 'அடிப்படை', '330.00', 'INR 660.00']) assert.ok(shown.includes(want), want);
+  assert.ok(!shown.includes('?'), 'no letter is missing');
+
+  // From one paisa to crores, written out in full.
+  const big = statementCsv(statement({ sales: [sale({ earnedMinor: 1 })], payouts: [], openingMinor: 1234567890, earnedMinor: 1, paidMinor: 0, closingMinor: 1234567891 })).trimEnd().split('\r\n');
+  assert.ok(big[1].endsWith(',12345678.90') && big[2].endsWith(',0.01,,12345678.91') && big[3].endsWith(',12345678.91'));
+});
