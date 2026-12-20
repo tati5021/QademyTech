@@ -70,7 +70,10 @@ export interface EarningsPayout {
   paidAt: string | null;
   periodStart: string;
   periodEnd: string;
+  /** What came off the balance; TDS was withheld from it and the rest sent (FR-INS-020). */
   amountMinor: number;
+  tdsMinor: number;
+  netMinor: number;
   status: PayoutStatus;
   destination: string | null;
 }
@@ -85,6 +88,14 @@ export interface EarningsOverview {
   /** The part of it in payouts being processed or on hold. */
   processingMinor: number;
   thisMonthMinor: number;
+  /** When and how the next payout is made (FR-INS-020). */
+  schedule: {
+    /** The date of the next payout run ("2027-01-15") and the last day of the earnings it pays. */
+    nextOn: string;
+    paysUpTo: string;
+    minimumMinor: number;
+    tdsBasisPoints: number;
+  };
   /** Newest first. */
   months: EarningsMonth[];
   payouts: EarningsPayout[];
@@ -107,6 +118,8 @@ export interface EarningsStatement {
   sales: EarningsSale[];
   /** Paid in the month. */
   payouts: EarningsPayout[];
+  /** TDS withheld from the month's payouts. */
+  tdsMinor: number;
 }
 
 export const EarningsErrorCode = {

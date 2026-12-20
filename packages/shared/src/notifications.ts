@@ -73,6 +73,7 @@ export const ALWAYS_SENT_NOTIFICATIONS = [
   'Sign-up codes, password resets and notices that your password changed',
   'Receipts and invoices for what you buy',
   'Certificates you earn',
+  'For instructors: payouts sent to you, held or refused',
   'Changes an admin makes to your account, such as suspending or reactivating it',
 ];
 

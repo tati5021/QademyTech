@@ -216,6 +216,13 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'instructor.payout': 'Payout details changed',
   'instructor.revenue-share': 'Instructor’s own revenue share changed',
   'revenue-share.update': 'Revenue share changed',
+  'payout-settings.update': 'Payout rules changed',
+  'payout.run': 'Payout run started',
+  'payout.create': 'Instructor paid on their own',
+  'payout.hold': 'Payout held',
+  'payout.release': 'Payout released',
+  'instructor.payouts-hold': 'Instructor’s payouts held',
+  'instructor.payouts-release': 'Instructor’s payouts released',
   'user.two-step-off': 'Two-step sign-in turned off by support',
 };
 export const auditActionLabel = (action: string) => AUDIT_ACTION_LABELS[action] ?? action;

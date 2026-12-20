@@ -270,7 +270,7 @@ export class UsersService {
         agreedRevenueSharePct: profile?.revenueSharePct ?? null,
         // FR-INS-019: without who bought the courses.
         earnings: earned.map((s) => ({ course: s.course.slug, soldAt: iso(s.order.paidAt), price: s.priceMinor / 100, tax: s.taxMinor / 100, sharePct: s.sharePct, earned: s.instructorShareMinor / 100, currency: s.order.currency })),
-        payouts: payouts.map((p) => ({ amount: p.amountMinor / 100, currency: p.currency, status: p.status, sentTo: p.destination, createdAt: iso(p.createdAt), paidAt: iso(p.paidAt) })),
+        payouts: payouts.map((p) => ({ amount: p.amountMinor / 100, tdsWithheld: p.tdsMinor / 100, sent: (p.amountMinor - p.tdsMinor) / 100, currency: p.currency, status: p.status, sentTo: p.destination, createdAt: iso(p.createdAt), paidAt: iso(p.paidAt) })),
         // FR-ADM-009: the PAN is kept encrypted and shown masked here, as everywhere; the PAN card is deleted once checked.
         identityAndTaxDetails: verification
           ? {

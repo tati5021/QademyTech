@@ -8,6 +8,7 @@ export * from './learning';
 export * from './payments';
 export * from './revenue-share';
 export * from './earnings';
+export * from './payouts';
 export * from './certificates';
 export * from './course-builder';
 export * from './review-checklist';

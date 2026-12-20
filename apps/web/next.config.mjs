@@ -26,6 +26,8 @@ const nextConfig = {
       // Invoice PDFs of paid orders (FR-DSH-003), downloaded from the site's own address with the session cookie.
       // The audit log as CSV (FR-ADM-012), downloaded from the site's own address with the session cookie.
       { source: '/admin/audit/export', destination: `${API}/admin/audit/export` },
+      // Admin › Transactions as CSV (FR-ADM-006), the same way.
+      { source: '/admin/transactions/export', destination: `${API}/admin/transactions/export` },
       // FR-ADM-009: a PAN card waiting for review, shown to finance and super admins only (the API checks).
       { source: '/verification-document/:userId', destination: `${API}/admin/verifications/:userId/document` },
       // An instructor's monthly statements (FR-INS-019), downloaded the same way.

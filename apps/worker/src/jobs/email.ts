@@ -362,6 +362,72 @@ Qademy`,
     };
   },
 
+  /** FR-INS-020, FR-NOT-002: a payout reached the instructor's bank account or UPI ID. */
+  'payout-sent': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const [amount, tds, tdsRate, net, period, url] = [d.amount, d.tds, d.tdsRate, d.net, d.period, d.url].map(String);
+    const to = d.destination ? String(d.destination) : 'your account';
+    const lines = [`Earnings: ${amount} (${period})`, `TDS withheld (${tdsRate}): ${tds}`, `Sent to you: ${net}`];
+    return {
+      subject: `Qademy sent you ${net}`,
+      text: `Hi ${name},
+
+Qademy has paid out your earnings to ${to}.
+
+${lines.join('\n')}
+
+The TDS is reported against your PAN. Banks can take up to a working day to show the money.
+
+See your earnings and statements: ${url}
+
+Qademy`,
+      html: layout(
+        `${net} is on its way to you`,
+        [`Hi ${escape(name)},`, `Qademy has paid out your earnings to <b>${escape(to)}</b>.`, lines.map(escape).join('<br>'), 'The TDS is reported against your PAN. Banks can take up to a working day to show the money.'],
+        { label: 'See your earnings', url },
+      ),
+    };
+  },
+  /** FR-INS-020: the bank or UPI app refused a payout; the money stays in the balance. */
+  'payout-failed': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const [net, detailsUrl] = [d.net, d.detailsUrl].map(String);
+    const reason = d.reason ? String(d.reason) : 'The bank or UPI app refused it.';
+    const what = 'The money stays in your balance and is sent with your next payout. Please check that your payout details are right, or give new ones.';
+    return {
+      subject: 'Your Qademy payout couldn’t be sent',
+      text: `Hi ${name},
+
+We couldn't send your payout of ${net}.
+${reason}
+
+${what}
+
+${detailsUrl}
+
+Qademy`,
+      html: layout('Your payout couldn’t be sent', [`Hi ${escape(name)},`, `We couldn’t send your payout of <b>${escape(net)}</b>.`, escape(reason), what], { label: 'Check your payout details', url: detailsUrl }),
+    };
+  },
+  /** FR-ADM-006: finance is checking a payout before sending it. The reason is never given. */
+  'payout-held': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const [net, url] = [d.net, d.url].map(String);
+    const what = 'Qademy is checking it before sending it. You don’t need to do anything; we’ll email you when it is sent. If you have questions, reply to this email or contact Qademy support.';
+    return {
+      subject: 'Your Qademy payout is on hold',
+      text: `Hi ${name},
+
+Your payout of ${net} is on hold.
+${what}
+
+${url}
+
+Qademy`,
+      html: layout('Your payout is on hold', [`Hi ${escape(name)},`, `Your payout of <b>${escape(net)}</b> is on hold.`, what], { label: 'See your earnings', url }),
+    };
+  },
+
   'payout-details-changed': (d) => {
     const name = String(d.name ?? '').split(' ')[0] || 'there';
     const payout = String(d.payout ?? '');

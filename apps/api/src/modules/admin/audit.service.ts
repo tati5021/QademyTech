@@ -85,12 +85,14 @@ export class AuditService {
   /** Name each target: accounts by name, courses by title, drafts by title; with a link where there is a page. */
   private async entries(rows: Row[]): Promise<AuditEntry[]> {
     const ids = (type: string) => [...new Set(rows.filter((r) => r.targetType === type).map((r) => r.targetId))];
-    const [users, courses, drafts, categories] = await Promise.all([
+    const [users, courses, drafts, categories, payouts] = await Promise.all([
       prisma.user.findMany({ where: { id: { in: ids('user') } }, select: { id: true, name: true, email: true } }),
       prisma.course.findMany({ where: { id: { in: ids('Course') } }, select: { id: true, title: true, slug: true, status: true } }),
       prisma.courseDraft.findMany({ where: { id: { in: ids('CourseDraft') } }, select: { id: true, title: true } }),
       prisma.category.findMany({ where: { id: { in: ids('Category') } }, select: { id: true, name: true } }),
+      prisma.payout.findMany({ where: { id: { in: ids('Payout') } }, select: { id: true, amountMinor: true, instructor: { select: { name: true } } } }),
     ]);
+    const payout = new Map(payouts.map((p) => [p.id, p]));
     const user = new Map(users.map((u) => [u.id, u]));
     const course = new Map(courses.map((c) => [c.id, c]));
     const draft = new Map(drafts.map((d) => [d.id, d]));
@@ -117,6 +119,16 @@ export class AuditService {
       } else if (r.targetType === 'RevenueShare') {
         label = 'Shares for all instructors';
         href = '/admin/revenue-share';
+      } else if (r.targetType === 'Payout') {
+        const p = payout.get(r.targetId);
+        label = p ? `Payout of ₹${(p.amountMinor / 100).toLocaleString('en-IN')} to ${p.instructor.name}` : 'A payout no longer here';
+        href = '/admin/payouts';
+      } else if (r.targetType === 'PayoutRun') {
+        label = `Payout run for ${r.targetId}`;
+        href = '/admin/payouts';
+      } else if (r.targetType === 'PayoutSettings') {
+        label = 'Payout rules';
+        href = '/admin/payouts';
       }
       return {
         id: r.id,
@@ -124,7 +136,7 @@ export class AuditService {
         action: r.action,
         label: auditActionLabel(r.action),
         actor: r.actor,
-        target: { type: r.targetType === 'user' ? 'Account' : r.targetType === 'CourseDraft' ? 'Course draft' : r.targetType === 'RevenueShare' ? 'Revenue share' : r.targetType, id: r.targetId, label, href },
+        target: { type: r.targetType === 'user' ? 'Account' : r.targetType === 'CourseDraft' ? 'Course draft' : r.targetType === 'RevenueShare' ? 'Revenue share' : r.targetType === 'PayoutRun' ? 'Payout run' : r.targetType === 'PayoutSettings' ? 'Payout rules' : r.targetType, id: r.targetId, label, href },
         reason: reasonOf(r.after),
         before: r.before ?? null,
         after: r.after ?? null,

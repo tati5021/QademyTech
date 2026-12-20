@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { DOCUMENT_TIME_ZONE, formatInZone, monthLabel, monthOf, PAYOUT_STATUS_LABEL, SALE_KIND_LABEL, type InstructorStatus, type PayoutStatus } from '@qademy/shared';
+import { DOCUMENT_TIME_ZONE, formatInZone, monthLabel, monthOf, PAYOUT_STATUS_LABEL, SALE_KIND_LABEL, tdsRateLabel, type InstructorStatus, type PayoutStatus } from '@qademy/shared';
 import { secondaryBtn } from '@/components/builder/ui';
 import { money } from '@/lib/money';
 import { getSessionUser } from '@/lib/session';
@@ -102,6 +102,12 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
             </p>
           )}
 
+          <p className="mt-6 max-w-3xl text-body-sm text-text-secondary" id="next-payout">
+            Next payout: <b className="text-text">{formatInZone(`${e.schedule.nextOn}T06:00:00Z`, 'date', DOCUMENT_TIME_ZONE)}</b>, for what you earned up to{' '}
+            {formatInZone(e.schedule.paysUpTo, 'date', DOCUMENT_TIME_ZONE)}, once that is at least {money(e.schedule.minimumMinor, e.currency)}; smaller amounts wait for the
+            next month. Qademy withholds {tdsRateLabel(e.schedule.tdsBasisPoints)} TDS against your PAN and sends you the rest.
+          </p>
+
           <h2 className="mt-10 font-display text-h3">Monthly statements</h2>
           {e.months.length === 0 ? (
             <p className="mt-2 text-body text-text-secondary">No statements yet. They start with the month of your first sale.</p>
@@ -140,7 +146,10 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
           {e.payouts.length === 0 ? (
             <p className="mt-2 text-body text-text-secondary">No payouts yet. Each payout to you will be listed here.</p>
           ) : (
-            <Table name="Payout history" heads={[{ text: 'Date' }, { text: 'For sales' }, { text: 'Sent to' }, { text: 'Status' }, { text: 'Amount', right: true }]}>
+            <Table
+              name="Payout history"
+              heads={[{ text: 'Date' }, { text: 'For sales' }, { text: 'Sent to' }, { text: 'Status' }, { text: 'Amount', right: true }, { text: 'TDS', right: true }, { text: 'You got', right: true }]}
+            >
               {e.payouts.map((p) => (
                 <tr key={p.id} className="border-t border-border">
                   <td className={`${cell} whitespace-nowrap`}>{formatInZone(p.paidAt ?? p.createdAt, 'date', user.timeZone)}</td>
@@ -152,6 +161,8 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
                     <span className={`rounded-sm px-2 py-0.5 text-caption font-semibold ${STATUS_CLASS[p.status]}`}>{PAYOUT_STATUS_LABEL[p.status]}</span>
                   </td>
                   <td className={num}>{money(p.amountMinor, e.currency)}</td>
+                  <td className={num}>{money(p.tdsMinor, e.currency)}</td>
+                  <td className={`${num} font-semibold`}>{money(p.netMinor, e.currency)}</td>
                 </tr>
               ))}
             </Table>

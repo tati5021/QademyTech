@@ -12,7 +12,10 @@ const entries = (s: EarningsStatement): Entry[] =>
   [...s.sales.map((sale): Entry => ({ at: sale.paidAt, sale })), ...s.payouts.map((payout): Entry => ({ at: payout.paidAt!, payout }))].sort((a, b) =>
     a.at.localeCompare(b.at),
   );
-const payoutText = (p: EarningsPayout) => `Payout${p.destination ? ` to ${p.destination}` : ''}`;
+const inr = (minor: number) => `INR ${amount(minor)}`;
+/** "Payout to Bank account ••••6789 (HDFC0001234): INR 1.65 TDS withheld, INR 1,648.35 sent" */
+const payoutText = (p: EarningsPayout) =>
+  `Payout${p.destination ? ` to ${p.destination}` : ''}${p.tdsMinor ? `: ${inr(p.tdsMinor)} TDS withheld, ${inr(p.netMinor)} sent` : ''}`;
 /** Payout labels are masked with bullets; stars keep them in the same font as the digits after them. */
 const forPdf = (t: string) => t.replace(/[•●]/g, '*');
 
@@ -161,7 +164,9 @@ export async function statementPdf(s: EarningsStatement): Promise<Uint8Array> {
 
   const notes = [
     'Amounts are in Indian rupees. You earn your share of the price after GST; payouts are shown with a minus sign.',
-    'Dates are in India time. This statement is not a tax invoice, and no tax has been deducted in it.',
+    s.tdsMinor
+      ? `Dates are in India time. This statement is not a tax invoice. Payouts are shown before TDS; INR ${amount(s.tdsMinor)} of them was withheld as TDS against your PAN.`
+      : 'Dates are in India time. This statement is not a tax invoice, and no tax has been deducted in it.',
     ...(s.open ? ['This month is not over yet, so its statement can still change.'] : []),
   ];
   y -= 4;

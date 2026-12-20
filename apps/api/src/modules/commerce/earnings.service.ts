@@ -16,6 +16,7 @@ import {
   type SessionUser,
 } from '@qademy/shared';
 import { sellerSettings } from './invoice';
+import { PayoutsService } from './payouts.service';
 
 /** The sales an instructor earned from (FR-PAY-007), and the payouts that were made. */
 const salesOf = (instructorId: string, paidAt: Prisma.DateTimeNullableFilter = { not: null }): Prisma.OrderItemWhereInput => ({
@@ -60,6 +61,8 @@ const toPayout = (p: Prisma.PayoutGetPayload<object>): EarningsPayout => ({
   periodStart: p.periodStart.toISOString(),
   periodEnd: p.periodEnd.toISOString(),
   amountMinor: p.amountMinor,
+  tdsMinor: p.tdsMinor,
+  netMinor: p.amountMinor - p.tdsMinor,
   status: p.status,
   destination: p.destination,
 });
@@ -67,13 +70,16 @@ const toPayout = (p: Prisma.PayoutGetPayload<object>): EarningsPayout => ({
 /** An instructor's earnings, pending balance, payout history and monthly statements (FR-INS-019). */
 @Injectable()
 export class EarningsService {
+  constructor(private readonly payoutsService: PayoutsService) {}
+
   async overview(me: SessionUser, page: number): Promise<EarningsOverview> {
     await this.requireEarner(me);
     const where = salesOf(me.id);
-    const [months, payouts, total] = await Promise.all([
+    const [months, payouts, total, schedule] = await Promise.all([
       this.months(me.id),
       prisma.payout.findMany({ where: { instructorId: me.id, currency: EARNINGS_CURRENCY }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] }),
       prisma.orderItem.count({ where }),
+      this.payoutsService.schedule(),
     ]);
     const pages = Math.max(1, Math.ceil(total / SALES_PER_PAGE));
     const at = Math.min(Math.max(1, page), pages);
@@ -95,6 +101,7 @@ export class EarningsService {
       pendingMinor: totalMinor - paidMinor,
       processingMinor: payouts.filter((p) => p.status === 'PENDING' || p.status === 'ON_HOLD').reduce((n, p) => n + p.amountMinor, 0),
       thisMonthMinor: months.find((m) => m.month === now)?.earnedMinor ?? 0,
+      schedule,
       months: [...months].reverse(),
       payouts: payouts.map(toPayout),
       sales: { items: items.map(toSale), total, page: at, pages },
@@ -120,6 +127,7 @@ export class EarningsService {
     const openingMinor = (earnedBefore._sum.instructorShareMinor ?? 0) - (paidBefore._sum.amountMinor ?? 0);
     const earnedMinor = sales.reduce((n, s) => n + s.instructorShareMinor, 0);
     const paidMinor = payouts.reduce((n, p) => n + p.amountMinor, 0);
+    const tdsMinor = payouts.reduce((n, p) => n + p.tdsMinor, 0);
     const seller = sellerSettings();
     return {
       month,
@@ -134,6 +142,7 @@ export class EarningsService {
       closingMinor: openingMinor + earnedMinor - paidMinor,
       sales: sales.map(toSale),
       payouts: payouts.map(toPayout),
+      tdsMinor,
     };
   }
 

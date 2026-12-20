@@ -64,6 +64,18 @@ export default async function AdminPage() {
             <span className="mt-1 block text-body-sm text-text-secondary">Set how each sale is split between instructors and Qademy, and see the latest splits.</span>
           </Link>
         )}
+        {user.canVerifyInstructors && (
+          <Link href="/admin/payouts" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+            <span className="font-display text-h4">Payouts</span>
+            <span className="mt-1 block text-body-sm text-text-secondary">The monthly payouts to instructors: run them, hold or release them, and set the minimum, TDS and payout day.</span>
+          </Link>
+        )}
+        {user.canVerifyInstructors && (
+          <Link href="/admin/transactions" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+            <span className="font-display text-h4">Transactions</span>
+            <span className="mt-1 block text-body-sm text-text-secondary">Every order: who bought what, how they paid and how it was split, with totals and a CSV download.</span>
+          </Link>
+        )}
         {user.canViewAudit && (
           <Link href="/admin/audit" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
             <span className="font-display text-h4">Audit log</span>
@@ -71,7 +83,7 @@ export default async function AdminPage() {
           </Link>
         )}
       </div>
-      <p className="mt-8 text-body-sm text-text-secondary">Still to build: the rest of the admin console (FR-ADM), such as payouts and reports.</p>
+      <p className="mt-8 text-body-sm text-text-secondary">Still to build: the rest of the admin console (FR-ADM), such as coupons, refunds and reports.</p>
     </section>
   );
 }

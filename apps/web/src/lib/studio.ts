@@ -1,6 +1,6 @@
 /** Server-side reads for the course builder and course review (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type InstructorOption, type InstructorStatus, type MyVerification, type RevenueShareSettings, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse } from '@qademy/shared';
+import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type RevenueShareSettings, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -45,6 +45,12 @@ export const getEarnings = (page?: string) => get<EarningsOverview>(`/instructor
 
 /** Admin › Revenue share (FR-PAY-007): the shares, the instructors and the latest sales. */
 export const getRevenueShare = () => get<RevenueShareSettings>('/admin/revenue-share');
+
+/** Admin › Payouts (FR-INS-020, FR-ADM-006): `query` is status and page. */
+export const getPayouts = (query: string) => get<PayoutsBoard>(`/admin/payouts${query ? `?${query}` : ''}`);
+
+/** Admin › Transactions (FR-ADM-006): `query` is the filters and page. */
+export const getTransactions = (query: string) => get<TransactionsPage>(`/admin/transactions${query ? `?${query}` : ''}`);
 
 /** Admin › Users (FR-ADM-001): a page of accounts matching the search, and one account. */
 export const getAdminUsers = (params: URLSearchParams) => get<AdminUserList>(`/admin/users?${params}`);

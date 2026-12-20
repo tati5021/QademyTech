@@ -326,6 +326,10 @@ model InstructorProfile {
   taxId            String?
   /// FR-PAY-007: the share agreed with this instructor, in percent; null = the standard one (RevenueShareRate).
   revenueSharePct  Int?
+  /// FR-ADM-006: a finance admin held this instructor's payouts: the monthly run makes them on hold until released.
+  payoutsHeldAt     DateTime?
+  payoutsHeldById   String?
+  payoutsHoldReason String?
   termsAcceptedAt  DateTime
   /// The INSTRUCTOR_TERMS_VERSION accepted (null for profiles made before versions were kept).
   termsVersion     String?
@@ -834,23 +838,67 @@ model Refund {
   order       Order        @relation(fields: [orderId], references: [id])
 }
 
-/// Money sent to an instructor (FR-INS-019). It belongs to the account, not the instructor profile, so the record stays when
-/// the account is erased. Only a PAID payout with its paidAt lowers the instructor's balance.
+/// Money sent to an instructor (FR-INS-019), made by the monthly payout run or a finance admin (FR-INS-020, FR-ADM-006).
+/// It belongs to the account, not the instructor profile, so the record stays when the account is erased. Only a PAID
+/// payout with its paidAt lowers the instructor's balance; a FAILED one leaves it there for the next run.
+/// amountMinor is what comes off the balance; tdsMinor of it is withheld as TDS, and the rest (amountMinor - tdsMinor) is sent.
 model Payout {
-  id           String       @id @default(cuid())
-  instructorId String
-  amountMinor  Int
-  currency     String
-  periodStart  DateTime
-  periodEnd    DateTime
-  status       PayoutStatus @default(PENDING)
+  id             String       @id @default(cuid())
+  instructorId   String
+  amountMinor    Int
+  /// TDS withheld from amountMinor, at tdsBasisPoints (10 = 0.1%) when the payout was made.
+  tdsMinor       Int          @default(0)
+  tdsBasisPoints Int          @default(0)
+  currency       String
+  periodStart    DateTime
+  periodEnd      DateTime
+  status         PayoutStatus @default(PENDING)
   /// Where it was sent, masked, as it was then: "Bank account ••••6789 (HDFC0001234)".
-  destination  String?
-  createdAt    DateTime     @default(now())
-  paidAt       DateTime?
-  instructor   User         @relation(fields: [instructorId], references: [id])
+  destination    String?
+  /// The month whose run made it ("2026-11"); null when a finance admin paid it on its own.
+  runMonth       String?
+  /// SANDBOX or RAZORPAYX, and the provider's id for it (razorpayx:pout_…), once it was sent.
+  provider       String?
+  providerRef    String?      @unique
+  sentAt         DateTime?
+  /// Why the provider couldn't pay it, in words for the instructor and finance.
+  failureReason  String?
+  /// FR-ADM-006: why a finance admin held it, who did and when; kept after it is released.
+  holdReason     String?
+  heldById       String?
+  heldAt         DateTime?
+  releasedById   String?
+  releasedAt     DateTime?
+  createdById    String?
+  createdAt      DateTime     @default(now())
+  paidAt         DateTime?
+  instructor     User         @relation(fields: [instructorId], references: [id])
+  run            PayoutRun?   @relation(fields: [runMonth], references: [month])
 
   @@index([instructorId])
+  @@index([status, createdAt])
+}
+
+/// FR-INS-020: one run a month pays what each instructor earned up to the end of `month`. The month is the key, so the
+/// automatic run and a finance admin's never both pay the same month.
+model PayoutRun {
+  month       String    @id
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  /// The finance admin who started it; null for the automatic run.
+  startedById String?
+  /// What it did: counts, the total and each instructor it didn't pay, with why (PayoutRunSummary in @qademy/shared).
+  summary     Json?
+  payouts     Payout[]
+}
+
+/// FR-INS-020: the payout rules finance admins set; one row (id "payouts"), the defaults until it exists.
+model PayoutSettings {
+  id             String   @id @default("payouts")
+  minimumMinor   Int
+  tdsBasisPoints Int
+  payoutDay      Int
+  updatedAt      DateTime @updatedAt
 }
 
 // ---------- Notifications (FR-NOT) ----------
