@@ -15,7 +15,7 @@ Phase 1 (launch): 48 of 53 functional requirements built, 2 partly built, 3 not 
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (230 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (237 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -249,6 +249,13 @@ Every commit on `main` from the first to the latest (230 commits, merges left ou
 | 228 | 2026-12-20 | `9dca0d6` | Tests | Tests: instructor earnings (API-ERN-01 to 05, UI-83, UI-84, UT-ERN-01 to 04) | FR-INS-019 |
 | 229 | 2026-12-20 | `818f556` | Documentation | Documents: FR-INS-019 is built; 54 built, 12 partly built, Phase 1 is 48 of 53 | FR-INS-019 |
 | 230 | 2026-12-20 | `bea3a55` | Tests | Test reports and screenshots: 385 of 385 pass, with FR-INS-019 built | FR-INS-019 |
+| 231 | 2026-12-20 | `e6fbd95` | Documentation | FRD 1.11: FR-INS-019 in full and built; history up to bea3a55, 230 commits | FR-INS-019 |
+| 232 | 2026-12-20 | `b95804e` | Documentation | Requirements page: FR-INS-019 in full and built; history up to bea3a55, 230 commits | FR-INS-019 |
+| 233 | 2026-12-20 | `4f1c1d0` | Documentation | Requirements traceability matrix rebuilt, with the commit of FR-INS-019 | FR-INS-019 |
+| 234 | 2026-12-20 | `4d1cc90` | Feature | PDFs print every course language: statements, invoices and certificates in Hindi, Tamil, Urdu and more (F-26) | FR-PAY-004, FR-INS-019, FR-CRT-001 |
+| 235 | 2026-12-20 | `c4da72a` | Tests | Tests: instructor earnings (API-ERN-06 to 09, UI-85, UT-ERN-05) and course languages in PDFs (UT-PDF-01 to 03); the matrix compares the FRDs and test cases | FR-PAY-004, FR-INS-019, FR-CRT-001 |
+| 236 | 2026-12-20 | `46404a0` | Documentation | Documents: FR-INS-019 prints every course language; 394 test cases | FR-INS-019 |
+| 237 | 2026-12-20 | `b1a21f2` | Tests | Test cases, test reports and screenshots: 394 of 394 pass | FR-PAY-004, FR-INS-019, FR-CRT-001 |
 
 ## All requirements
 
