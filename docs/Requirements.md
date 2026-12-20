@@ -15,7 +15,7 @@ Phase 1 (launch): 51 of 53 functional requirements built, 1 partly built, 1 not 
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (244 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (245 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -263,6 +263,7 @@ Every commit on `main` from the first to the latest (244 commits, merges left ou
 | 242 | 2026-12-20 | `e339e28` | Tests | Tests: monthly payouts and transactions (API-POUT-01 to 08, API-TRX-01 to 03, UI-86 to UI-88, UT-POUT-01 to 06) | FR-INS-020, FR-ADM-006, FR-NOT-002, FR-INS-019 |
 | 243 | 2026-12-20 | `a5cddb0` | Documentation | Documents: FR-INS-020, FR-ADM-006 and FR-NOT-002 are built; 57 built, 11 partly built, Phase 1 is 51 of 53 | FR-INS-020, FR-ADM-006, FR-NOT-002 |
 | 244 | 2026-12-20 | `9c90db0` | Tests | Test reports and screenshots: 413 of 414 pass, 1 skipped, with FR-INS-020 and FR-ADM-006 built | FR-INS-020, FR-ADM-006 |
+| 245 | 2026-12-20 | `10d41d2` | Documentation | Requirements page: payouts and transactions built in 88adc53; history up to 9c90db0, 244 commits | — |
 
 ## All requirements
 
