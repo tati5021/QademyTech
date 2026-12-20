@@ -92,6 +92,13 @@ enum PaymentGateway {
   SANDBOX
 }
 
+/// How a sale came about (FR-PAY-007): the revenue share can differ.
+enum SaleKind {
+  STANDARD
+  INSTRUCTOR_COUPON
+  AFFILIATE
+}
+
 enum RefundStatus {
   REQUESTED
   APPROVED
@@ -184,6 +191,7 @@ model User {
   draftsReviewed      CourseDraft[]        @relation("DraftReviewer")
   enrollments         Enrollment[]
   orders              Order[]
+  salesEarned OrderItem[] @relation("SalesEarned")
   reviews             Review[]
   questions           Question[]
   answers             Answer[]
@@ -315,7 +323,8 @@ model InstructorProfile {
   payoutHolder     String?
   payoutUpdatedAt  DateTime?
   taxId            String?
-  revenueSharePct  Int       @default(50)
+  /// FR-PAY-007: the share agreed with this instructor, in percent; null = the standard one (RevenueShareRate).
+  revenueSharePct  Int?
   termsAcceptedAt  DateTime
   /// The INSTRUCTOR_TERMS_VERSION accepted (null for profiles made before versions were kept).
   termsVersion     String?
@@ -777,10 +786,27 @@ model OrderItem {
   orderId              String
   courseId             String
   priceMinor           Int
+  /// FR-PAY-007: filled in when the order is paid. taxMinor + instructorShareMinor + platformShareMinor = priceMinor.
+  taxMinor             Int      @default(0)
   instructorShareMinor Int
   platformShareMinor   Int
-  order                Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  course               Course @relation(fields: [courseId], references: [id])
+  saleKind             SaleKind @default(STANDARD)
+  /// The instructor's percentage of the price without GST; null until paid, and for orders from before shares were kept.
+  sharePct             Int?
+  /// Who earned the instructor's share: the course's instructor when it was paid. Null when it is all Qademy's.
+  instructorId         String?
+  order                Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  course               Course   @relation(fields: [courseId], references: [id])
+  instructor           User?    @relation("SalesEarned", fields: [instructorId], references: [id], onDelete: SetNull)
+
+  @@index([instructorId])
+}
+
+/// FR-PAY-007: the instructor's share of each kind of sale; a kind without a row has its default (DEFAULT_SHARE_RATES).
+model RevenueShareRate {
+  kind          SaleKind @id
+  instructorPct Int
+  updatedAt     DateTime @updatedAt
 }
 
 model Coupon {

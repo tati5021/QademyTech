@@ -1,6 +1,6 @@
 /** Server-side reads for the course builder and course review (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type InstructorOption, type InstructorStatus, type MyVerification, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse } from '@qademy/shared';
+import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type InstructorOption, type InstructorStatus, type MyVerification, type RevenueShareSettings, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -39,6 +39,9 @@ export const getInstructors = () => get<InstructorOption[]>('/admin/instructors'
 
 /** Admin › Categories (FR-ADM-002): every category in order, also those without courses. */
 export const getAdminCategories = () => get<AdminCategory[]>('/admin/categories');
+
+/** Admin › Revenue share (FR-PAY-007): the shares, the instructors and the latest sales. */
+export const getRevenueShare = () => get<RevenueShareSettings>('/admin/revenue-share');
 
 /** Admin › Users (FR-ADM-001): a page of accounts matching the search, and one account. */
 export const getAdminUsers = (params: URLSearchParams) => get<AdminUserList>(`/admin/users?${params}`);

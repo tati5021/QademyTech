@@ -395,6 +395,11 @@ export function AccountMenu({ user }: { user: SessionUser }) {
                 Instructor verification
               </Link>
             )}
+            {user.canVerifyInstructors && (
+              <Link href="/admin/revenue-share" onClick={close} className={item}>
+                Revenue share
+              </Link>
+            )}
             {user.canViewAudit && (
               <Link href="/admin/audit" onClick={close} className={item}>
                 Audit log

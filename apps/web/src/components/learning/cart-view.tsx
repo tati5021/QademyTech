@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { Cart, CheckoutGateway, CheckoutReply, PaymentResult } from '@qademy/shared';
 import { CourseImage } from '@/components/catalog/course-image';
 import { ApiError, apiPost, apiSend } from '@/lib/api';
-import { money, useCheckout } from './checkout';
+import { useCheckout } from './checkout';
+import { money } from '@/lib/money';
 
 const plural = (n: number) => `${n} ${n === 1 ? 'course' : 'courses'}`;
 const button = 'inline-flex h-11 items-center rounded-md px-6 text-button transition-colors';

@@ -331,6 +331,37 @@ Qademy`,
       ),
     };
   },
+  /** FR-PAY-007: an admin agreed a share with one instructor, or put them back on the standard one. */
+  'revenue-share-changed': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const before = Number(d.before);
+    const now = Number(d.now);
+    const url = String(d.url);
+    const how = 'It applies to sales made from now on, and is worked out on the price without GST. Earlier sales keep the share they were made with.';
+    return {
+      subject: `Your revenue share on Qademy is now ${now}%`,
+      text: `Hi ${name},
+
+Your share of each standard sale of your courses has changed.
+Before: ${before}%
+Now: ${now}%
+
+${how}
+
+${url}
+
+If you didn't expect this, contact Qademy support.
+
+Qademy`,
+      html: layout(
+        `Your revenue share is now ${now}%`,
+        [`Hi ${escape(name)},`, 'Your share of each standard sale of your courses has changed.', `Before: ${before}%<br>Now: <b>${now}%</b>`, how],
+        { label: 'See your share', url },
+        "If you didn't expect this, contact Qademy support.",
+      ),
+    };
+  },
+
   'payout-details-changed': (d) => {
     const name = String(d.name ?? '').split(' ')[0] || 'there';
     const payout = String(d.payout ?? '');

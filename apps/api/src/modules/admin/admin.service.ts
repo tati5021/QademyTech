@@ -40,6 +40,7 @@ const EVENT_LABEL: Record<string, string> = {
   'account.delete': 'Deleted by its owner',
   'instructor.apply': 'Became an instructor',
   'instructor.payout': 'Changed payout details',
+  'instructor.revenue-share': 'Own revenue share changed',
   'user.two-step-off': 'Two-step sign-in turned off by support',
 };
 

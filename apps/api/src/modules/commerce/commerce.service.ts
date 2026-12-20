@@ -12,6 +12,7 @@ import { prisma, type Prisma } from '@qademy/db';
 import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutGateway, type CheckoutReply, type OrderSummary, type PaymentResult, type SandboxPayment, type SessionUser, type InvoiceSnapshot, invoicePayment } from '@qademy/shared';
 import { NotificationsService } from '../notifications/notifications.service';
 import { issueInvoice } from './invoice';
+import { recordSplits } from './revenue-share.service';
 import { invoicePdf } from './invoice-pdf';
 import { checkoutGateway, createRazorpayOrder, describePayment, fetchRazorpayPayment, isValidPaymentSignature, isValidWebhookSignature } from './razorpay';
 
@@ -46,8 +47,7 @@ const REUSE_PENDING_MS = 30 * 60 * 1000;
  * through Razorpay Checkout (or the local sandbox), and enrolment once the payment is confirmed. Confirmation is idempotent: the browser's
  * reply and Razorpay's webhook can both arrive, and only the first one enrols the learner and sends the receipt.
  *
- * Revenue share (FR-PAY-007) is not built: the imported courses are Qademy's own, so each sale is recorded as all
- * platform share.
+ * When an order is paid, each course's price is split between its instructor and Qademy (FR-PAY-007, recordSplits).
  */
 @Injectable()
 export class CommerceService {
@@ -117,6 +117,7 @@ export class CommerceService {
         subtotalMinor: totalMinor,
         totalMinor,
         currency,
+        // The split is worked out when the order is paid.
         items: { create: courses.map((c) => ({ courseId: c.id, priceMinor: c.priceMinor, instructorShareMinor: 0, platformShareMinor: c.priceMinor })) },
       },
     });
@@ -295,6 +296,8 @@ export class CommerceService {
       const paid = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: invoiceInclude });
       const invoice = await issueInvoice(tx, paid);
       await tx.order.update({ where: { id: orderId }, data: { invoice: invoice as unknown as Prisma.InputJsonValue, taxMinor: invoice.totals.cgstMinor + invoice.totals.sgstMinor } });
+      // The invoice has a line for each item, in the same order.
+      await recordSplits(tx, paid.items, invoice.lines.map((l) => l.cgstMinor + l.sgstMinor));
       for (const item of order.items) {
         const existing = await tx.enrollment.findUnique({ where: { userId_courseId: { userId: order.userId, courseId: item.courseId } } });
         if (!existing) {

@@ -120,6 +120,9 @@ export class AuditService {
       } else if (r.targetType === 'Category') {
         label = r.targetId === 'top' ? 'Top-level categories' : (category.get(r.targetId) ?? 'A category no longer here');
         href = '/admin/categories';
+      } else if (r.targetType === 'RevenueShare') {
+        label = 'Shares for all instructors';
+        href = '/admin/revenue-share';
       }
       return {
         id: r.id,
@@ -127,7 +130,7 @@ export class AuditService {
         action: r.action,
         label: auditActionLabel(r.action),
         actor: r.actor,
-        target: { type: r.targetType === 'user' ? 'Account' : r.targetType === 'CourseDraft' ? 'Course draft' : r.targetType, id: r.targetId, label, href },
+        target: { type: r.targetType === 'user' ? 'Account' : r.targetType === 'CourseDraft' ? 'Course draft' : r.targetType === 'RevenueShare' ? 'Revenue share' : r.targetType, id: r.targetId, label, href },
         reason: reasonOf(r.after),
         before: r.before ?? null,
         after: r.after ?? null,

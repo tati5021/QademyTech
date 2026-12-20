@@ -11,6 +11,7 @@ import {
   type PayoutDetails,
   type SessionUser,
 } from '@qademy/shared';
+import { shareRates } from '../commerce/revenue-share.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { payoutProvider, savePayoutAccount } from './payout-provider';
 
@@ -36,11 +37,13 @@ export class InstructorsService {
     const instructor = u.roles.includes('INSTRUCTOR');
     const emailVerified = Boolean(u.emailVerifiedAt);
     const p = u.instructorProfile;
+    const rates = await shareRates();
     return {
       instructor,
       canApply: !instructor && emailVerified,
       why: instructor ? null : emailVerified ? null : 'Confirm your email address before you apply. Ask Qademy support to send a new confirmation.',
       emailVerified,
+      revenueShare: instructor ? { ...rates, STANDARD: p?.revenueSharePct ?? rates.STANDARD } : null,
       profile: p && {
         termsVersion: p.termsVersion,
         termsAcceptedAt: p.termsAcceptedAt.toISOString(),

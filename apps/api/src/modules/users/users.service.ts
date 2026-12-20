@@ -185,7 +185,7 @@ export class UsersService {
         prisma.answer.findMany({ where: { userId: id }, select: { body: true, createdAt: true } }),
         prisma.courseDraft.findMany({ where: { authorId: id }, select: { title: true, slug: true, status: true, createdAt: true, updatedAt: true } }),
         prisma.course.findMany({ where: { instructorId: id }, select: { title: true, slug: true, status: true, publishedAt: true } }),
-        prisma.instructorProfile.findUnique({ where: { userId: id }, select: { termsVersion: true, termsAcceptedAt: true, payoutMethod: true, payoutLabel: true, payoutHolder: true, payoutUpdatedAt: true } }),
+        prisma.instructorProfile.findUnique({ where: { userId: id }, select: { termsVersion: true, termsAcceptedAt: true, payoutMethod: true, payoutLabel: true, payoutHolder: true, payoutUpdatedAt: true, revenueSharePct: true } }),
         prisma.instructorVerification.findUnique({ where: { userId: id }, select: { status: true, legalName: true, panMasked: true, gstin: true, panCheck: true, submittedAt: true, decidedAt: true, decisionNote: true } }),
         prisma.twoStepBackupCode.count({ where: { userId: id, usedAt: null } }),
       ]);
@@ -260,6 +260,8 @@ export class UsersService {
         // FR-INS-001: Qademy keeps only a masked label; the full details are held by the payout provider.
         instructorTerms: profile ? { version: profile.termsVersion, acceptedAt: iso(profile.termsAcceptedAt) } : null,
         payoutDetails: profile?.payoutLabel ? { method: profile.payoutMethod, shownAs: profile.payoutLabel, nameOnAccount: profile.payoutHolder, givenAt: iso(profile.payoutUpdatedAt) } : null,
+        // FR-PAY-007: only a share agreed with them; null is the standard one.
+        agreedRevenueSharePct: profile?.revenueSharePct ?? null,
         // FR-ADM-009: the PAN is kept encrypted and shown masked here, as everywhere; the PAN card is deleted once checked.
         identityAndTaxDetails: verification
           ? {

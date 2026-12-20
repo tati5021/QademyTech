@@ -69,8 +69,13 @@ export async function requireAuditor(sessions: SessionService, req: HttpRequest)
 }
 
 /** A signed-in finance admin or super admin, who verifies instructors' identity and tax details (FR-ADM-009), or 401/403. */
-export async function requireVerifier(sessions: SessionService, req: HttpRequest): Promise<SessionUser> {
+export const requireVerifier = (sessions: SessionService, req: HttpRequest) => financeOnly(sessions, req, 'NOT_VERIFIER', 'Only finance admins and super admins can verify instructors.');
+
+/** A signed-in finance admin or super admin, who keeps the revenue share (FR-PAY-007), or 401/403. */
+export const requireFinance = (sessions: SessionService, req: HttpRequest) => financeOnly(sessions, req, 'NOT_FINANCE', 'Only finance admins and super admins can see or change the revenue share.');
+
+async function financeOnly(sessions: SessionService, req: HttpRequest, code: string, message: string): Promise<SessionUser> {
   const user = await requireSignedIn(sessions, req);
-  if (!user.canVerifyInstructors) throw new ForbiddenException({ code: 'NOT_VERIFIER', message: 'Only finance admins and super admins can verify instructors.' });
+  if (!user.canVerifyInstructors) throw new ForbiddenException({ code, message });
   return requireTwoStep(user);
 }

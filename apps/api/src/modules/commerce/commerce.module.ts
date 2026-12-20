@@ -5,11 +5,13 @@ import { CartController } from './cart.controller';
 import { CartService } from './cart.service';
 import { CommerceController } from './commerce.controller';
 import { CommerceService } from './commerce.service';
+import { RevenueShareController } from './revenue-share.controller';
+import { RevenueShareService } from './revenue-share.service';
 
 @Module({
   imports: [AuthModule, NotificationsModule],
-  controllers: [CommerceController, CartController],
-  providers: [CommerceService, CartService],
+  controllers: [CommerceController, CartController, RevenueShareController],
+  providers: [CommerceService, CartService, RevenueShareService],
   exports: [CommerceService],
 })
 export class CommerceModule {}

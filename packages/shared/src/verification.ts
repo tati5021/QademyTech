@@ -8,7 +8,7 @@
 import { isSuperAdmin } from './admin-users';
 import type { AdminRole, UserRole } from './roles';
 
-/** Finance admins and super admins (and full admins) verify instructors. */
+/** Finance admins and super admins (and full admins) verify instructors, and keep the revenue share (FR-PAY-007). */
 export const canVerifyInstructors = (roles: readonly UserRole[], adminRole: AdminRole | null) =>
   isSuperAdmin(roles, adminRole) || (roles.includes('ADMIN') && adminRole === 'FINANCE');
 

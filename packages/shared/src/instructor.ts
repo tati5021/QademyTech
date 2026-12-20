@@ -4,6 +4,8 @@
  * (RazorpayX), which returns a token; Qademy keeps only that token and a masked label, never the account number.
  */
 
+import type { ShareRates } from './revenue-share';
+
 /** The current Instructor Terms. Changing the terms means a new version, which instructors accept again. */
 export const INSTRUCTOR_TERMS_VERSION = '2026-12-13';
 
@@ -124,6 +126,8 @@ export interface InstructorStatus {
   /** Why they can't apply, when they can't and aren't an instructor. */
   why: string | null;
   emailVerified: boolean;
+  /** FR-PAY-007: their percentage of each kind of sale now; null for learners. */
+  revenueShare: ShareRates | null;
   /** Accepted the Instructor Terms (any version) and gave payout details. */
   profile: null | {
     termsVersion: string | null;

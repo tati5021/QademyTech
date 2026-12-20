@@ -58,6 +58,12 @@ export default async function AdminPage() {
             </span>
           </Link>
         )}
+        {user.canVerifyInstructors && (
+          <Link href="/admin/revenue-share" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+            <span className="font-display text-h4">Revenue share</span>
+            <span className="mt-1 block text-body-sm text-text-secondary">Set how each sale is split between instructors and Qademy, and see the latest splits.</span>
+          </Link>
+        )}
         {user.canViewAudit && (
           <Link href="/admin/audit" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
             <span className="font-display text-h4">Audit log</span>

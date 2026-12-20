@@ -214,6 +214,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'account.delete': 'Account deleted by its owner',
   'instructor.apply': 'Became an instructor',
   'instructor.payout': 'Payout details changed',
+  'instructor.revenue-share': 'Instructor’s own revenue share changed',
+  'revenue-share.update': 'Revenue share changed',
   'user.two-step-off': 'Two-step sign-in turned off by support',
 };
 export const auditActionLabel = (action: string) => AUDIT_ACTION_LABELS[action] ?? action;

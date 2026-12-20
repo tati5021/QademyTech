@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutReply, type PaymentResult, type SandboxPayment } from '@qademy/shared';
 import { apiPost } from '@/lib/api';
+import { money } from '@/lib/money';
 
 /** The parts of Razorpay Checkout (https://checkout.razorpay.com/v1/checkout.js) this button uses. */
 interface RazorpayResponse {
@@ -39,8 +40,6 @@ function loadRazorpay(): Promise<RazorpayConstructor> {
 /** "Python Essentials 1", or "3 courses". */
 const whatIsBought = (c: CheckoutReply) => (c.courses.length === 1 ? c.courses[0].title : `${c.courses.length} courses`);
 
-export const money = (minor: number, currency: string) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency, minimumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100);
 
 /**
  * Collects a payment: `pay` starts a checkout on the API (for one course or a cart), takes the payment in Razorpay
