@@ -50,6 +50,26 @@ A learner's cart (FR-PAY-001) is kept in `CartItem`, one row per paid course, at
   logs a warning with the order's id, so the second payment can be refunded in Razorpay.
 - A visitor's Add to cart goes through log-in to `/cart?add=<course>`, which adds it.
 
+## The revenue share
+
+When an order is paid, `recordSplits` (`apps/api/src/modules/commerce/revenue-share.service.ts`, FR-PAY-007) splits each
+course's price in the same transaction. The arithmetic is `splitSale` in `packages/shared/src/revenue-share.ts`.
+
+- GST comes off the price first (from the invoice); the instructor gets their percentage of the rest, rounded to the
+  paisa, and Qademy keeps what remains and pays the payment gateway's fee out of it.
+- `OrderItem` keeps `taxMinor`, `sharePct`, `instructorShareMinor`, `platformShareMinor`, `saleKind` and `instructorId`
+  (who earned it). They never change afterwards. Orders paid before this was built have no `sharePct`.
+- The share in force when the order is paid counts. `RevenueShareRate` holds the share of each kind of sale; without a
+  row it is `DEFAULT_SHARE_RATES` (standard 33%, instructor's coupon 70%, affiliate 50%). `InstructorProfile.revenueSharePct`
+  is a share agreed with one instructor and replaces the standard one only.
+- Courses of `courses@qademy.tech` are Qademy's own: all Qademy's share, with no instructor.
+- Coupons (FR-INS-011) and affiliates (FR-PAY-011) are not built, so every sale is `STANDARD` for now. They only have to
+  set `saleKind` on the order's items at checkout.
+- Finance and super admins keep the shares at **Admin › Revenue share**. Nobody sets their own. Changes are in the audit
+  log (`revenue-share.update`, `instructor.revenue-share`), and the instructor gets the `revenue-share-changed` email.
+
+API: `GET` and `PUT /api/admin/revenue-share`, `PUT /api/admin/revenue-share/instructors/:id { pct }` (null: the standard share).
+
 ## Course builder and course review
 
 Instructors build courses at `/instructor`. A draft is stored in the `CourseDraft` table, never in the course folders,

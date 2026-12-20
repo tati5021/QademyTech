@@ -30,7 +30,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Instructor | A learner who builds and teaches courses | Applies at Teach on Qademy: accepts the Instructor Terms and gives payout details (FR-INS-001); or a super admin or support admin ticks Instructor | Build accurate, original, complete courses; submit them for review; fix what review sends back; keep published courses current; keep payout details correct; give true identity and tax details | Teach on Qademy (`/instructor`), the course builder, Payout details, Identity and tax details |
 | Content moderator | Staff who look after course quality | Given by a super admin | Review every submitted course before it is published; keep the catalog's categories tidy; unpublish courses that break the rules | Admin › Course review, Admin › Courses and instructors |
 | Support admin | Staff who look after accounts | Given by a super admin | Help people with their accounts; suspend, reactivate or delete accounts with a reason; make people instructors | Admin › Users |
-| Finance admin | Staff who look after money | Given by a super admin | Check instructors’ identity and tax details before their first payout; payments and payouts (planned) | Admin › Instructor verification |
+| Finance admin | Staff who look after money | Given by a super admin | Check instructors’ identity and tax details before their first payout; set the revenue share; payments and payouts (planned) | Admin › Instructor verification, Admin › Revenue share |
 | Super admin | Staff in charge of the platform | Given by another super admin (the first one is seeded) | Everything the other staff do, plus staff accounts, staff roles and the audit log | Every admin screen |
 | Business admin | A company buying seats for its employees | Phase 3 (FR-PAY-012); the role exists but has no screens | Buy seats, assign courses, track team progress | Planned team dashboard |
 | Subscriber, gift buyer, affiliate partner | Learners or partners in later phases | Phase 3 (FR-PAY-008 to FR-PAY-011) | — | Planned |
@@ -69,6 +69,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Edit an account's name and email; give or take away Instructor | — | — | — | — | Learners and instructors | — | ✅ |
 | Give or take away staff roles | — | — | — | — | — | — | ✅ |
 | Verify instructors: see the full PAN and the PAN card, approve or send back | — | — | — | — | — | ✅ | ✅ |
+| Set the revenue share, for everyone or one instructor; see how sales were split | — | — | — | — | — | Not their own | Not their own |
 | Browse and export the audit log | — | — | — | — | — | — | ✅ |
 
 Notes:
@@ -143,7 +144,7 @@ Notes:
     - accept the Instructor Terms (`/instructor/terms`, versioned);
     - give payout details: an Indian bank account (name, account number typed twice, IFSC) or a UPI ID;
     - the account becomes an instructor account at once, with a welcome email.
-  - **Payout details** (`/instructor/payout`): see where payouts go (masked, such as "Bank account ••••6543 (HDFC0001234)") and change them; each change is emailed. Someone an admin made an instructor is asked here to accept the terms and add details.
+  - **Payout details** (`/instructor/payout`): see where payouts go (masked, such as "Bank account ••••6543 (HDFC0001234)") and change them; each change is emailed. Someone an admin made an instructor is asked here to accept the terms and add details. It also shows their share of each sale, and they are emailed when an admin changes it for them (FR-PAY-007).
   - **Building courses:**
     - create course drafts in the course builder: modules and pages (reading, code with a live editor, labs, quizzes with multiple choice and fill in the blank, lesson videos by link or uploaded);
     - upload a video of up to 4 GB to a reading page; Qademy converts it to 360p, 720p and 1080p and the builder shows its progress (FR-INS-003);
@@ -228,16 +229,17 @@ Notes:
 ### Finance admin
 
 - **Responsible for:**
-  - checking instructors' identity and tax details before their first payout (FR-ADM-009).
+  - checking instructors' identity and tax details before their first payout (FR-ADM-009);
+  - the revenue share: how each sale is split between instructors and Qademy (FR-PAY-007).
 - **Can do now:**
   - open Admin › Instructor verification: the details waiting (oldest first), verified and sent back, each with the masked PAN, the PAN check's result and a flag when the same PAN is on another account;
   - open one instructor's details: the full PAN and GSTIN beside their PAN card (opening them is audit-logged);
   - approve them (with a note when the PAN is registered to another name or wasn't checked; never a PAN not in the register), or send them back with a reason the instructor is emailed;
-  - not decide on their own details.
+  - not decide on their own details;
+  - open Admin › Revenue share: set the instructors' share of standard, instructor-coupon and affiliate sales, agree another standard share with one instructor (who is emailed; not with themselves), and see how the latest sales were split.
 - **Cannot:** review courses, manage accounts or see the audit log.
 - **Planned:**
   - transactions and payouts: viewing all transactions, holding or releasing payouts (FR-ADM-006);
-  - revenue shares (FR-PAY-007);
   - coupons and sales campaigns (FR-ADM-007).
 
 ### Super admin
@@ -278,7 +280,7 @@ Notes:
 
 - **A reason, every time:** suspending, deleting, unpublishing and sending a course back all need a reason, which the person is told. Editing a course directly needs a note of what was changed, which its instructor is told.
 - **Everything is recorded:** every admin action on courses, categories and accounts is written to the audit log with who, when, the reason, and the values before and after. People deleting their own accounts are logged too.
-- **Nobody acts on themselves:** an admin can't suspend, delete or change the roles of their own account from the admin screens.
+- **Nobody acts on themselves:** an admin can't suspend, delete or change the roles of their own account from the admin screens, or set their own revenue share.
 - **Staff are protected:** only super admins can change, suspend or delete a staff account, or give staff roles.
 - **Teaching comes first:**
   - The Instructor role can't be removed, and the account can't be deleted, while the person teaches a course.

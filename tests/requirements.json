@@ -809,8 +809,8 @@
       "text": "Each sale is split between instructor and platform by the agreed revenue share; affiliate and instructor-coupon sales can use different shares.",
       "priority": "Must",
       "phase": "P1",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "When an order is paid, GST comes off each course's price and the rest is split between its instructor and Qademy, to the paisa; the split, the percentage and who earned it are kept with the sale, so later changes and hand-overs never alter it (API-SHR-01, API-SHR-03, UT-SHR-01, UT-SHR-03); a failed payment is not split, and one confirmed twice is split once (API-SHR-06, API-SHR-07). Finance and super admins set the share of standard, instructor-coupon and affiliate sales at Admin › Revenue share, can agree another standard share with one instructor (never with themselves), and see the latest splits; changes are in the audit log and the instructor is emailed (API-SHR-04, UI-81). The starting figures are 33, 70 and 50% (API-SHR-05, UT-SHR-02, UT-SHR-04). Instructors see their share under Payout details (UI-82). Sales of Qademy's own courses are all Qademy's. The coupon and affiliate shares are ready (API-SHR-02) but apply to no sale until coupons (FR-INS-011) and affiliates (FR-PAY-011) are built."
     },
     {
       "id": "FR-PAY-008",

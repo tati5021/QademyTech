@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 361 test cases: 67 unit tests in
-`unit/`, and 294 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 374 test cases: 71 unit tests in
+`unit/`, and 303 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -36,7 +36,7 @@ From the repository root:
 | --- | --- |
 | `requirements.json` | All 128 FRD requirements (112 functional, 16 non-functional), from FRD 1.11, each with a build status: implemented, partial or not-started |
 | `test-cases.mjs` | The test case catalog: ID, title, requirements, level, type, steps, expected result |
-| `unit/*.test.mjs` | Unit tests for shared code (passwords and hashing, two-step sign-in, accounts and admin roles, course builder rules, lesson Markdown, diagrams and inserted files, videos, search and filters, payments and invoices, certificates, reviews, notification choices, preferences, instructor applications and verification) |
+| `unit/*.test.mjs` | Unit tests for shared code (passwords and hashing, two-step sign-in, accounts and admin roles, course builder rules, lesson Markdown, diagrams and inserted files, videos, search and filters, payments and invoices, the revenue share, certificates, reviews, notification choices, preferences, instructor applications and verification) |
 | `e2e/*.test.mjs` | API and web tests, run in file-name order (they share the seeded test account) |
 | `e2e/1-signup.test.mjs` | Sign-up by email (API-SUP, FR-ACC-001, FR-ACC-003): the 6-digit code, the password rules and creating the account |
 | `e2e/2-login-session.test.mjs` | Log-in, lockout and sessions (API-LOG, FR-ACC-001) |
@@ -76,6 +76,7 @@ From the repository root:
 | `e2e/36-categories.test.mjs` | Adding, renaming, moving and ordering categories, and what the catalog, search and the Explore menu then show (API-ADM-10 to 13, UI-75, UI-76, FR-ADM-002) |
 | `e2e/37-review-checklist.test.mjs` | The quality checklist: approving, sending back point by point, saved progress and a second round (API-ADM-14 to 17, UI-77, UI-78, FR-ADM-004) |
 | `e2e/38-cart.test.mjs` | The cart: adding and removing courses, one payment for all, and prices or courses that change meanwhile (API-PAY-10 to 13, UI-79, UI-80, FR-PAY-001) |
+| `e2e/39-revenue-share.test.mjs` | The revenue share: how sales are split, and who sets the shares (API-SHR-01 to 07, UI-81, UI-82, FR-PAY-007) |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |
 | `e2e/a11y.mjs` | Runs axe-core on a page for the accessibility tests |

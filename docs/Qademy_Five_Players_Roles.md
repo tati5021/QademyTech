@@ -78,7 +78,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - keeping their payout details correct.
 - **Can do now:**
   - **Become an instructor:** accept the Instructor Terms (`/instructor/terms`) and give payout details, an Indian bank account or a UPI ID. The account becomes an instructor at once, with a welcome email.
-  - **Payout details** (`/instructor/payout`): see where payouts go, masked, and change it; each change is emailed.
+  - **Payout details** (`/instructor/payout`): see where payouts go, masked, and change it; each change is emailed. It also shows their share of each sale.
   - **Build courses** in the course builder: modules and pages (reading, code with a live editor, labs, quizzes, lesson videos by link), free preview pages, course details and price; propose a new category or subcategory.
   - **Review:** submit a course, withdraw it or delete a draft; see each course by stage (being built, waiting for review, sent back, published) and read the moderator's note.
   - **Published courses:** change one as a new version that is reviewed before it goes live.
@@ -131,6 +131,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - everything the content moderator and the support admin can do;
   - act on staff accounts: edit, suspend, reactivate or delete them;
   - give or take away the staff roles (super admin, content moderator, finance, support), after a confirm step;
+  - set the revenue share (`/admin/revenue-share`): how each sale is split between instructors and Qademy, for everyone or one instructor (not themselves);
   - browse the audit log (`/admin/audit`): filter by action, who did it, what it was done to and a date range; open an entry to see the reason and the values before and after; download entries as CSV (up to 5000).
 - **Cannot:** act on their own account from Admin › Users; they change it from their own account settings.
 
