@@ -15,7 +15,7 @@ Phase 1 (launch): 52 of 53 functional requirements built, 1 not started.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (257 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (259 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -276,6 +276,8 @@ Every commit on `main` from the first to the latest (257 commits, merges left ou
 | 255 | 2026-12-20 | `dec43ae` | Tests | Tests: price tiers (API-TIER-01 to 04, UI-89, UI-90, UT-TIER-01 to 03); builder tests use tier prices | FR-INS-010 |
 | 256 | 2026-12-20 | `9d8ddb3` | Documentation | Documents: FR-INS-010 is built; 58 built, 10 partly built, Phase 1 is 52 of 53; FRD history up to 7d39b24 | FR-INS-010 |
 | 257 | 2026-12-20 | `fdd3a59` | Tests | Test reports and screenshots: 422 of 423 pass, 1 skipped, with FR-INS-010 built | FR-INS-010 |
+| 258 | 2026-12-20 | `d6e3ce8` | Documentation | FRD 1.11: FR-INS-010 built in 489143b; history up to fdd3a59, 257 commits | FR-INS-010 |
+| 259 | 2026-12-20 | `4c34a73` | Documentation | Requirements page: FR-INS-010 built in 489143b; history up to fdd3a59, 257 commits | FR-INS-010 |
 
 ## All requirements
 
