@@ -192,6 +192,7 @@ model User {
   enrollments         Enrollment[]
   orders              Order[]
   salesEarned OrderItem[] @relation("SalesEarned")
+  payouts     Payout[]
   reviews             Review[]
   questions           Question[]
   answers             Answer[]
@@ -330,7 +331,6 @@ model InstructorProfile {
   termsVersion     String?
   createdAt        DateTime  @default(now())
   user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  payouts          Payout[]
 }
 
 /// FR-ADM-009: an instructor's identity and tax details, checked by a finance or super admin before their first payout.
@@ -834,16 +834,23 @@ model Refund {
   order       Order        @relation(fields: [orderId], references: [id])
 }
 
+/// Money sent to an instructor (FR-INS-019). It belongs to the account, not the instructor profile, so the record stays when
+/// the account is erased. Only a PAID payout with its paidAt lowers the instructor's balance.
 model Payout {
-  id           String            @id @default(cuid())
+  id           String       @id @default(cuid())
   instructorId String
   amountMinor  Int
   currency     String
   periodStart  DateTime
   periodEnd    DateTime
-  status       PayoutStatus      @default(PENDING)
+  status       PayoutStatus @default(PENDING)
+  /// Where it was sent, masked, as it was then: "Bank account ••••6789 (HDFC0001234)".
+  destination  String?
+  createdAt    DateTime     @default(now())
   paidAt       DateTime?
-  instructor   InstructorProfile @relation(fields: [instructorId], references: [id])
+  instructor   User         @relation(fields: [instructorId], references: [id])
+
+  @@index([instructorId])
 }
 
 // ---------- Notifications (FR-NOT) ----------

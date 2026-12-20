@@ -81,6 +81,9 @@ export default async function InstructorPage({ searchParams }: { searchParams: P
           <h1 className="font-display text-h1">My courses</h1>
           <p className="mt-2 text-body-lg text-text-secondary">Build a course, preview it in the player, and submit it for review when it is ready.</p>
           <span className="mt-2 flex flex-wrap gap-x-4 text-body-sm">
+            <Link href="/instructor/earnings" className="text-primary hover:underline">
+              Earnings
+            </Link>
             <Link href="/instructor/payout" className="text-primary hover:underline">
               Payout details
             </Link>

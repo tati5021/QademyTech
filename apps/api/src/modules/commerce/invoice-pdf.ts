@@ -3,14 +3,14 @@ import { rupeesInWords, type InvoicePayment, type InvoiceSnapshot } from '@qadem
 import { pdfSafe } from '../certificates/certificate-pdf';
 
 // Brand colours (packages/brand/tokens.json).
-const TEAL = rgb(13 / 255, 107 / 255, 99 / 255);
-const TEAL_DARK = rgb(10 / 255, 82 / 255, 76 / 255);
-const AMBER = rgb(245 / 255, 179 / 255, 49 / 255);
-const INK = rgb(22 / 255, 25 / 255, 29 / 255);
-const MUTED = rgb(91 / 255, 100 / 255, 112 / 255);
-const LINE = rgb(222 / 255, 228 / 255, 232 / 255);
-const MINT = rgb(236 / 255, 246 / 255, 244 / 255);
-const MINT_STRONG = rgb(214 / 255, 236 / 255, 232 / 255);
+export const TEAL = rgb(13 / 255, 107 / 255, 99 / 255);
+export const TEAL_DARK = rgb(10 / 255, 82 / 255, 76 / 255);
+export const AMBER = rgb(245 / 255, 179 / 255, 49 / 255);
+export const INK = rgb(22 / 255, 25 / 255, 29 / 255);
+export const MUTED = rgb(91 / 255, 100 / 255, 112 / 255);
+export const LINE = rgb(222 / 255, 228 / 255, 232 / 255);
+export const MINT = rgb(236 / 255, 246 / 255, 244 / 255);
+export const MINT_STRONG = rgb(214 / 255, 236 / 255, 232 / 255);
 const GREEN = rgb(22 / 255, 128 / 255, 61 / 255);
 const GREEN_SOFT = rgb(220 / 255, 245 / 255, 228 / 255);
 const WHITE = rgb(1, 1, 1);
@@ -19,14 +19,14 @@ const WHITE = rgb(1, 1, 1);
 const SITE = 'qademy.tech';
 
 /** 42288 -> "422.88", 14999900 -> "1,49,999.00" (the standard PDF fonts have no rupee sign, so columns say INR). */
-const amount = (minor: number) => new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(minor / 100);
-const longDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
+export const amount = (minor: number) => new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(minor / 100);
+export const longDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
 /** 13 December 2026, 6:28 am IST */
 const dateTime = (iso: string) =>
   `${longDate(iso)}, ${new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).toLowerCase()} IST`;
 
 /** Split text into lines that fit `width`. */
-function wrap(text: string, font: PDFFont, size: number, width: number): string[] {
+export function wrap(text: string, font: PDFFont, size: number, width: number): string[] {
   const lines: string[] = [];
   let line = '';
   for (const word of pdfSafe(text).split(/\s+/)) {
@@ -42,14 +42,14 @@ function wrap(text: string, font: PDFFont, size: number, width: number): string[
 }
 
 /** A rectangle with rounded corners; (x, y) is its bottom-left corner, as for pdf-lib's own shapes. */
-function roundedRect(page: PDFPage, x: number, y: number, w: number, h: number, r: number, o: { color?: Color; borderColor?: Color; borderWidth?: number }) {
+export function roundedRect(page: PDFPage, x: number, y: number, w: number, h: number, r: number, o: { color?: Color; borderColor?: Color; borderWidth?: number }) {
   const path = `M ${r} 0 H ${w - r} Q ${w} 0 ${w} ${r} V ${h - r} Q ${w} ${h} ${w - r} ${h} H ${r} Q 0 ${h} 0 ${h - r} V ${r} Q 0 0 ${r} 0 Z`;
   // SVG paths run downwards from their origin, so draw from the top-left corner.
   page.drawSvgPath(path, { x, y: y + h, color: o.color, borderColor: o.borderColor, borderWidth: o.borderWidth ?? 0 });
 }
 
 /** The Qademy mark (packages/brand/logos/qademy-mark.svg) at `size` points, bottom-left corner at (x, y). */
-function drawMark(page: PDFPage, x: number, y: number, size: number) {
+export function drawMark(page: PDFPage, x: number, y: number, size: number) {
   const k = size / 64;
   roundedRect(page, x, y, size, size, 15 * k, { color: TEAL });
   // The mark's circle is centred at (29.5, 29.5) from its top-left; its tail runs from (33, 33) to (47.5, 47.5).
@@ -82,10 +82,6 @@ export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment)
   const textRight = (s: string, xRight: number, y: number, o: TextOptions = {}) => {
     const f = o.font ?? regular;
     text(s, xRight - f.widthOfTextAtSize(pdfSafe(s), o.size ?? 10), y, o);
-  };
-  const textCentre = (s: string, y: number, o: TextOptions = {}) => {
-    const f = o.font ?? regular;
-    text(s, (W - f.widthOfTextAtSize(pdfSafe(s), o.size ?? 10)) / 2, y, o);
   };
   const rule = (y: number, color = LINE) => page.drawLine({ start: { x: left, y }, end: { x: right, y }, thickness: 0.75, color });
 
@@ -278,14 +274,25 @@ export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment)
     y -= 12;
   }
 
-  // On every page: the footer (a thank-you, the site, and the accent bar again) and the watermark.
+  finishPages(doc, regular, bold, 'Thank you for learning with Qademy!');
+  return doc.save();
+}
+
+/** On every page: the footer (a closing line, the site, and the accent bar again) and the watermark. */
+export function finishPages(doc: PDFDocument, regular: PDFFont, bold: PDFFont, thanks: string): void {
   const pages = doc.getPages();
-  for (const [n, p] of pages.entries()) {
-    page = p;
-    if (pages.length > 1) textRight(`Page ${n + 1} of ${pages.length}`, right, 54, { size: 9, color: MUTED });
+  for (const [n, page] of pages.entries()) {
+    const W = page.getWidth();
+    const H = page.getHeight();
+    const [left, right] = [48, W - 48];
+    const centred = (s: string, y: number, font: PDFFont, size: number, color: Color) => page.drawText(s, { x: (W - font.widthOfTextAtSize(s, size)) / 2, y, size, font, color });
+    if (pages.length > 1) {
+      const label = `Page ${n + 1} of ${pages.length}`;
+      page.drawText(label, { x: right - regular.widthOfTextAtSize(label, 9), y: 54, size: 9, font: regular, color: MUTED });
+    }
     page.drawLine({ start: { x: left, y: 74 }, end: { x: right, y: 74 }, thickness: 0.75, color: LINE });
-    textCentre('Thank you for learning with Qademy!', 54, { font: bold, size: 11, color: TEAL });
-    textCentre(SITE, 38, { size: 9, color: MUTED });
+    centred(pdfSafe(thanks), 54, bold, 11, TEAL);
+    centred(SITE, 38, regular, 9, MUTED);
     page.drawRectangle({ x: 0, y: 0, width: W, height: 6, color: TEAL });
     page.drawRectangle({ x: W - 120, y: 0, width: 120, height: 6, color: AMBER });
 
@@ -312,5 +319,4 @@ export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment)
       }
     }
   }
-  return doc.save();
 }

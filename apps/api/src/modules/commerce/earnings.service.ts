@@ -1,0 +1,164 @@
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { prisma, type Prisma } from '@qademy/db';
+import {
+  EARNINGS_CURRENCY,
+  EarningsErrorCode,
+  isMonth,
+  monthOf,
+  monthRange,
+  SALES_PER_PAGE,
+  withBalances,
+  type EarningsMonth,
+  type EarningsOverview,
+  type EarningsPayout,
+  type EarningsSale,
+  type EarningsStatement,
+  type SessionUser,
+} from '@qademy/shared';
+import { sellerSettings } from './invoice';
+
+/** The sales an instructor earned from (FR-PAY-007), and the payouts that were made. */
+const salesOf = (instructorId: string, paidAt: Prisma.DateTimeNullableFilter = { not: null }): Prisma.OrderItemWhereInput => ({
+  instructorId,
+  sharePct: { not: null },
+  order: { status: { in: ['PAID', 'PARTIALLY_REFUNDED'] }, currency: EARNINGS_CURRENCY, paidAt },
+});
+const paidTo = (instructorId: string, paidAt: Prisma.DateTimeNullableFilter = { not: null }): Prisma.PayoutWhereInput => ({
+  instructorId,
+  currency: EARNINGS_CURRENCY,
+  status: 'PAID',
+  paidAt,
+});
+
+const saleFields = {
+  id: true,
+  saleKind: true,
+  sharePct: true,
+  priceMinor: true,
+  taxMinor: true,
+  instructorShareMinor: true,
+  order: { select: { paidAt: true } },
+  course: { select: { title: true } },
+} satisfies Prisma.OrderItemSelect;
+
+/** The buyer and the receipt number are left out: instructors don't see who bought what. */
+const toSale = (s: Prisma.OrderItemGetPayload<{ select: typeof saleFields }>): EarningsSale => ({
+  id: s.id,
+  paidAt: s.order.paidAt!.toISOString(),
+  course: s.course.title,
+  kind: s.saleKind,
+  sharePct: s.sharePct!,
+  priceMinor: s.priceMinor,
+  taxMinor: s.taxMinor,
+  earnedMinor: s.instructorShareMinor,
+});
+
+const toPayout = (p: Prisma.PayoutGetPayload<object>): EarningsPayout => ({
+  id: p.id,
+  createdAt: p.createdAt.toISOString(),
+  paidAt: p.paidAt?.toISOString() ?? null,
+  periodStart: p.periodStart.toISOString(),
+  periodEnd: p.periodEnd.toISOString(),
+  amountMinor: p.amountMinor,
+  status: p.status,
+  destination: p.destination,
+});
+
+/** An instructor's earnings, pending balance, payout history and monthly statements (FR-INS-019). */
+@Injectable()
+export class EarningsService {
+  async overview(me: SessionUser, page: number): Promise<EarningsOverview> {
+    await this.requireEarner(me);
+    const where = salesOf(me.id);
+    const [months, payouts, total] = await Promise.all([
+      this.months(me.id),
+      prisma.payout.findMany({ where: { instructorId: me.id, currency: EARNINGS_CURRENCY }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] }),
+      prisma.orderItem.count({ where }),
+    ]);
+    const pages = Math.max(1, Math.ceil(total / SALES_PER_PAGE));
+    const at = Math.min(Math.max(1, page), pages);
+    const items = await prisma.orderItem.findMany({
+      where,
+      orderBy: [{ order: { paidAt: 'desc' } }, { id: 'desc' }],
+      skip: (at - 1) * SALES_PER_PAGE,
+      take: SALES_PER_PAGE,
+      select: saleFields,
+    });
+
+    const sum = (k: 'earnedMinor' | 'paidMinor') => months.reduce((n, m) => n + m[k], 0);
+    const [totalMinor, paidMinor] = [sum('earnedMinor'), sum('paidMinor')];
+    const now = monthOf(new Date());
+    return {
+      currency: EARNINGS_CURRENCY,
+      totalMinor,
+      paidMinor,
+      pendingMinor: totalMinor - paidMinor,
+      processingMinor: payouts.filter((p) => p.status === 'PENDING' || p.status === 'ON_HOLD').reduce((n, p) => n + p.amountMinor, 0),
+      thisMonthMinor: months.find((m) => m.month === now)?.earnedMinor ?? 0,
+      months: [...months].reverse(),
+      payouts: payouts.map(toPayout),
+      sales: { items: items.map(toSale), total, page: at, pages },
+    };
+  }
+
+  /** The statement of one month: from the first month with a sale or payout up to this one. */
+  async statement(me: SessionUser, month: string): Promise<EarningsStatement> {
+    await this.requireEarner(me);
+    const now = new Date();
+    const first = (await this.months(me.id))[0]?.month;
+    if (!isMonth(month) || !first || month < first || month > monthOf(now)) {
+      throw new NotFoundException({ code: EarningsErrorCode.NO_STATEMENT, message: 'There is no statement for that month.' });
+    }
+    const { start, end } = monthRange(month);
+    const inMonth = { gte: start, lt: end };
+    const [earnedBefore, paidBefore, sales, payouts] = await Promise.all([
+      prisma.orderItem.aggregate({ where: salesOf(me.id, { lt: start }), _sum: { instructorShareMinor: true } }),
+      prisma.payout.aggregate({ where: paidTo(me.id, { lt: start }), _sum: { amountMinor: true } }),
+      prisma.orderItem.findMany({ where: salesOf(me.id, inMonth), orderBy: [{ order: { paidAt: 'asc' } }, { id: 'asc' }], select: saleFields }),
+      prisma.payout.findMany({ where: paidTo(me.id, inMonth), orderBy: [{ paidAt: 'asc' }, { id: 'asc' }] }),
+    ]);
+    const openingMinor = (earnedBefore._sum.instructorShareMinor ?? 0) - (paidBefore._sum.amountMinor ?? 0);
+    const earnedMinor = sales.reduce((n, s) => n + s.instructorShareMinor, 0);
+    const paidMinor = payouts.reduce((n, p) => n + p.amountMinor, 0);
+    const seller = sellerSettings();
+    return {
+      month,
+      open: end > now,
+      issuedAt: now.toISOString(),
+      currency: EARNINGS_CURRENCY,
+      payer: { name: seller.legalName, address: seller.address, gstin: seller.gstin },
+      instructor: { name: me.name, email: me.email },
+      openingMinor,
+      earnedMinor,
+      paidMinor,
+      closingMinor: openingMinor + earnedMinor - paidMinor,
+      sales: sales.map(toSale),
+      payouts: payouts.map(toPayout),
+    };
+  }
+
+  /** Each month with a sale or a payout, oldest first, with the balance at its end. */
+  private async months(instructorId: string): Promise<EarningsMonth[]> {
+    // Times are stored in UTC; months are India's (monthRange in @qademy/shared).
+    const rows = await prisma.$queryRaw<{ month: string; sales: number; earned: bigint; paid: bigint }[]>`
+      SELECT to_char((t."at" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM') AS "month",
+             SUM(t."sale")::int AS "sales", SUM(t."earned")::bigint AS "earned", SUM(t."paid")::bigint AS "paid"
+      FROM (
+        SELECT o."paidAt" AS "at", 1 AS "sale", i."instructorShareMinor" AS "earned", 0 AS "paid"
+        FROM "OrderItem" i JOIN "Order" o ON o."id" = i."orderId"
+        WHERE i."instructorId" = ${instructorId} AND i."sharePct" IS NOT NULL AND o."status" IN ('PAID', 'PARTIALLY_REFUNDED')
+          AND o."currency" = ${EARNINGS_CURRENCY} AND o."paidAt" IS NOT NULL
+        UNION ALL
+        SELECT p."paidAt", 0, 0, p."amountMinor" FROM "Payout" p
+        WHERE p."instructorId" = ${instructorId} AND p."status" = 'PAID' AND p."currency" = ${EARNINGS_CURRENCY} AND p."paidAt" IS NOT NULL
+      ) t
+      GROUP BY 1 ORDER BY 1`;
+    return withBalances(rows.map((r) => ({ month: r.month, sales: r.sales, earnedMinor: Number(r.earned), paidMinor: Number(r.paid) })));
+  }
+
+  /** Instructors, and people who earned before the role was taken away from them. */
+  private async requireEarner(me: SessionUser): Promise<void> {
+    if (me.canTeach || (await prisma.orderItem.count({ where: { instructorId: me.id } }))) return;
+    throw new ForbiddenException({ code: EarningsErrorCode.NOT_INSTRUCTOR, message: 'Only instructors have earnings. Apply to teach first.' });
+  }
+}

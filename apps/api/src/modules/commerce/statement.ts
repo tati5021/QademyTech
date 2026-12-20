@@ -1,0 +1,176 @@
+import { PDFDocument, StandardFonts, type Color, type PDFFont, type PDFPage } from 'pdf-lib';
+import { DOCUMENT_TIME_ZONE, formatInZone, monthLabel, SALE_KIND_LABEL, type EarningsPayout, type EarningsSale, type EarningsStatement } from '@qademy/shared';
+import { csvCell } from '../../csv';
+import { pdfSafe } from '../certificates/certificate-pdf';
+import { AMBER, amount, drawMark, finishPages, INK, LINE, longDate, MINT, MINT_STRONG, MUTED, roundedRect, TEAL, TEAL_DARK, wrap } from './invoice-pdf';
+
+const day = (iso: string) => formatInZone(iso, 'date', DOCUMENT_TIME_ZONE);
+type Entry = { at: string; sale: EarningsSale; payout?: undefined } | { at: string; payout: EarningsPayout; sale?: undefined };
+
+/** The sales and payouts of the month together, oldest first. */
+const entries = (s: EarningsStatement): Entry[] =>
+  [...s.sales.map((sale): Entry => ({ at: sale.paidAt, sale })), ...s.payouts.map((payout): Entry => ({ at: payout.paidAt!, payout }))].sort((a, b) =>
+    a.at.localeCompare(b.at),
+  );
+const payoutText = (p: EarningsPayout) => `Payout${p.destination ? ` to ${p.destination}` : ''}`;
+/** Payout labels are masked with bullets, which the standard PDF fonts would show as question marks. */
+const forPdf = (t: string) => pdfSafe(t.replace(/[•●]/g, '*'));
+
+/** The statement as CSV: the opening balance, each sale and payout with the balance after it, and the closing balance. */
+export function statementCsv(s: EarningsStatement): string {
+  const rupees = (minor: number) => (minor / 100).toFixed(2); // plain numbers, so a spreadsheet can add them up
+  const row = (c: { date?: string; type: string; what: string; kind?: string; share?: string; price?: string; gst?: string; earned?: string; paid?: string; balance: number }) =>
+    [csvCell(c.date), csvCell(c.type), csvCell(c.what), csvCell(c.kind), c.share, c.price, c.gst, c.earned, c.paid, rupees(c.balance)].map((v) => v ?? '').join(',');
+  const month = monthLabel(s.month);
+  let balance = s.openingMinor;
+  const lines = entries(s).map((e) => {
+    if (e.sale) {
+      balance += e.sale.earnedMinor;
+      return row({
+        date: day(e.at),
+        type: 'Sale',
+        what: e.sale.course,
+        kind: SALE_KIND_LABEL[e.sale.kind],
+        share: String(e.sale.sharePct),
+        price: rupees(e.sale.priceMinor),
+        gst: rupees(e.sale.taxMinor),
+        earned: rupees(e.sale.earnedMinor),
+        balance,
+      });
+    }
+    balance -= e.payout.amountMinor;
+    return row({ date: day(e.at), type: 'Payout', what: payoutText(e.payout), paid: rupees(e.payout.amountMinor), balance });
+  });
+  const head = ['Date (India)', 'Type', 'Description', 'Kind of sale', 'Your share (%)', 'Price (INR)', 'GST (INR)', 'Earned (INR)', 'Paid out (INR)', 'Balance (INR)'];
+  return `\uFEFF${[
+    head.map(csvCell).join(','),
+    row({ type: 'Opening balance', what: month, balance: s.openingMinor }),
+    ...lines,
+    row({ type: s.open ? 'Balance so far' : 'Closing balance', what: month, balance: s.closingMinor }),
+  ].join('\r\n')}\r\n`;
+}
+
+/** The statement as a PDF, A4 portrait, in the style of the invoices. A busy month goes on over more pages. */
+export async function statementPdf(s: EarningsStatement): Promise<Uint8Array> {
+  const month = monthLabel(s.month);
+  const doc = await PDFDocument.create();
+  doc.setTitle(`Earnings statement, ${month}`);
+  doc.setAuthor(pdfSafe(s.payer.name));
+  doc.setCreator('Qademy');
+  doc.setCreationDate(new Date(s.issuedAt));
+  doc.setModificationDate(new Date(s.issuedAt));
+  const regular = await doc.embedFont(StandardFonts.Helvetica);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const [W, H] = [595.28, 841.89];
+  const [left, right] = [48, W - 48];
+  let page: PDFPage = doc.addPage([W, H]);
+  type Style = { font?: PDFFont; size?: number; color?: Color };
+  const text = (t: string, x: number, at: number, o: Style = {}) =>
+    page.drawText(forPdf(t), { x, y: at, size: o.size ?? 9, font: o.font ?? regular, color: o.color ?? INK });
+  const textRight = (t: string, x: number, at: number, o: Style = {}) => text(t, x - (o.font ?? regular).widthOfTextAtSize(forPdf(t), o.size ?? 9), at, o);
+
+  // Header band, as on invoices.
+  page.drawRectangle({ x: 0, y: H - 112, width: W, height: 112, color: MINT });
+  page.drawRectangle({ x: 0, y: H - 6, width: W, height: 6, color: TEAL });
+  page.drawRectangle({ x: 0, y: H - 6, width: 120, height: 6, color: AMBER });
+  drawMark(page, left, H - 78, 36);
+  text('qademy', left + 46, H - 66, { font: bold, size: 24, color: TEAL_DARK });
+  text('qademy.tech', left + 47, H - 80, { color: MUTED });
+  textRight('EARNINGS STATEMENT', right, H - 58, { font: bold, size: 16 });
+  textRight(s.open ? `${month}, so far` : month, right, H - 78, { font: bold, size: 11, color: TEAL_DARK });
+
+  // Who pays (left) and who earned (right).
+  const party = (x: number, heading: string, name: string, more: string[]): number => {
+    let at = H - 142;
+    text(heading, x, at, { size: 8, color: MUTED });
+    for (const l of wrap(name, bold, 11, 227)) text(l, x, (at -= 14), { font: bold, size: 11 });
+    for (const m of more) for (const l of wrap(m, regular, 9, 227)) text(l, x, (at -= 12.5), { color: MUTED });
+    return at;
+  };
+  const address = (s.payer.address ?? '')
+    .split('|')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  let y = Math.min(
+    party(left, 'From', s.payer.name, [...address, ...(s.payer.gstin ? [`GSTIN: ${s.payer.gstin}`] : [])]),
+    party(320, 'Instructor', s.instructor.name, [s.instructor.email, `Statement made on ${longDate(s.issuedAt)}`]),
+  );
+
+  // The month in four numbers.
+  y -= 74;
+  roundedRect(page, left, y, right - left, 50, 8, { color: MINT, borderColor: MINT_STRONG, borderWidth: 0.75 });
+  const boxes: [string, number][] = [
+    ['Opening balance', s.openingMinor],
+    ['Earned', s.earnedMinor],
+    ['Paid out', s.paidMinor],
+    [s.open ? 'Balance so far' : 'Closing balance', s.closingMinor],
+  ];
+  boxes.forEach(([label, value], i) => {
+    const x = left + 14 + (i * (right - left)) / 4;
+    text(label, x, y + 31, { size: 8.5, color: MUTED });
+    text(`INR ${amount(value)}`, x, y + 13, { font: bold, size: 10.5, color: i === 3 ? TEAL_DARK : INK });
+  });
+  y -= 34;
+
+  // Sales and payouts. Numbers are right-aligned at these edges.
+  const col = { date: left + 10, what: left + 76, share: 350, price: 418, gst: 474, amount: right - 10 };
+  const head = () => {
+    roundedRect(page, left, y - 8, right - left, 26, 6, { color: TEAL });
+    const style: Style = { font: bold, color: MINT };
+    text('Date', col.date, y, style);
+    text('Sale or payout', col.what, y, style);
+    textRight('Share', col.share, y, style);
+    textRight('Price', col.price, y, style);
+    textRight('GST', col.gst, y, style);
+    textRight('Amount', col.amount, y, style);
+    y -= 28;
+  };
+  /** Start another page when the next `height` points would run into the footer. */
+  const ensure = (height: number): boolean => {
+    if (y - height >= 84) return false;
+    page = doc.addPage([W, H]);
+    page.drawRectangle({ x: 0, y: H - 6, width: W, height: 6, color: TEAL });
+    page.drawRectangle({ x: 0, y: H - 6, width: 120, height: 6, color: AMBER });
+    text(`Earnings statement, ${month}, continued`, left, H - 40, { font: bold, size: 10, color: TEAL_DARK });
+    y = H - 76;
+    return true;
+  };
+  head();
+  const all = entries(s);
+  if (!all.length) {
+    text('No sales or payouts in this month.', col.date, y, { color: MUTED });
+    y -= 20;
+  }
+  for (const e of all) {
+    const what = e.sale ? `${e.sale.course}${e.sale.kind === 'STANDARD' ? '' : ` (${SALE_KIND_LABEL[e.sale.kind]})`}` : payoutText(e.payout);
+    const lines = wrap(forPdf(what), regular, 9, col.share - 36 - col.what);
+    const height = (Math.max(1, lines.length) - 1) * 11.5 + 9;
+    if (ensure(height)) head();
+    text(day(e.at), col.date, y, { color: MUTED });
+    lines.forEach((l, i) => text(l, col.what, y - i * 11.5));
+    if (e.sale) {
+      textRight(`${e.sale.sharePct}%`, col.share, y);
+      textRight(amount(e.sale.priceMinor), col.price, y);
+      textRight(amount(e.sale.taxMinor), col.gst, y);
+      textRight(amount(e.sale.earnedMinor), col.amount, y, { font: bold });
+    } else {
+      textRight(`-${amount(e.payout.amountMinor)}`, col.amount, y, { font: bold });
+    }
+    page.drawLine({ start: { x: left, y: y - height }, end: { x: right, y: y - height }, thickness: 0.75, color: LINE });
+    y -= height + 16;
+  }
+
+  const notes = [
+    'Amounts are in Indian rupees. You earn your share of the price after GST; payouts are shown with a minus sign.',
+    'Dates are in India time. This statement is not a tax invoice, and no tax has been deducted in it.',
+    ...(s.open ? ['This month is not over yet, so its statement can still change.'] : []),
+  ];
+  y -= 4;
+  ensure(notes.length * 12);
+  for (const n of notes) {
+    text(n, left, y, { size: 8.5, color: MUTED });
+    y -= 12;
+  }
+  finishPages(doc, regular, bold, 'Thank you for teaching with Qademy!');
+  return doc.save();
+}

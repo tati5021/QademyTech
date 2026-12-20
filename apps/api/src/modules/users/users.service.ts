@@ -141,7 +141,7 @@ export class UsersService {
   /** Everything Qademy keeps about the person (FR-ACC-008). */
   async export(me: SessionUser) {
     const id = me.id;
-    const [user, sessions, enrollments, progress, attempts, orders, notes, wishlist, cart, notifications, reviews, questions, answers, drafts, taught, profile, verification, backupCodes] =
+    const [user, sessions, enrollments, progress, attempts, orders, notes, wishlist, cart, notifications, reviews, questions, answers, drafts, taught, profile, verification, backupCodes, earned, payouts] =
       await Promise.all([
         this.load(id),
         prisma.session.findMany({ where: { userId: id }, orderBy: { createdAt: 'desc' }, select: { createdAt: true, expiresAt: true, userAgent: true, ipAddress: true } }),
@@ -188,6 +188,12 @@ export class UsersService {
         prisma.instructorProfile.findUnique({ where: { userId: id }, select: { termsVersion: true, termsAcceptedAt: true, payoutMethod: true, payoutLabel: true, payoutHolder: true, payoutUpdatedAt: true, revenueSharePct: true } }),
         prisma.instructorVerification.findUnique({ where: { userId: id }, select: { status: true, legalName: true, panMasked: true, gstin: true, panCheck: true, submittedAt: true, decidedAt: true, decisionNote: true } }),
         prisma.twoStepBackupCode.count({ where: { userId: id, usedAt: null } }),
+        prisma.orderItem.findMany({
+          where: { instructorId: id, sharePct: { not: null } },
+          orderBy: { order: { paidAt: 'asc' } },
+          select: { priceMinor: true, taxMinor: true, sharePct: true, instructorShareMinor: true, course: { select: { slug: true } }, order: { select: { paidAt: true, currency: true } } },
+        }),
+        prisma.payout.findMany({ where: { instructorId: id }, orderBy: { createdAt: 'asc' } }),
       ]);
     const courseOf = (l: { section: { course: { slug: string } } }) => l.section.course.slug;
     return {
@@ -262,6 +268,9 @@ export class UsersService {
         payoutDetails: profile?.payoutLabel ? { method: profile.payoutMethod, shownAs: profile.payoutLabel, nameOnAccount: profile.payoutHolder, givenAt: iso(profile.payoutUpdatedAt) } : null,
         // FR-PAY-007: only a share agreed with them; null is the standard one.
         agreedRevenueSharePct: profile?.revenueSharePct ?? null,
+        // FR-INS-019: without who bought the courses.
+        earnings: earned.map((s) => ({ course: s.course.slug, soldAt: iso(s.order.paidAt), price: s.priceMinor / 100, tax: s.taxMinor / 100, sharePct: s.sharePct, earned: s.instructorShareMinor / 100, currency: s.order.currency })),
+        payouts: payouts.map((p) => ({ amount: p.amountMinor / 100, currency: p.currency, status: p.status, sentTo: p.destination, createdAt: iso(p.createdAt), paidAt: iso(p.paidAt) })),
         // FR-ADM-009: the PAN is kept encrypted and shown masked here, as everywhere; the PAN card is deleted once checked.
         identityAndTaxDetails: verification
           ? {

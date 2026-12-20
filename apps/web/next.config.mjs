@@ -28,6 +28,8 @@ const nextConfig = {
       { source: '/admin/audit/export', destination: `${API}/admin/audit/export` },
       // FR-ADM-009: a PAN card waiting for review, shown to finance and super admins only (the API checks).
       { source: '/verification-document/:userId', destination: `${API}/admin/verifications/:userId/document` },
+      // An instructor's monthly statements (FR-INS-019), downloaded the same way.
+      { source: '/instructor/statements/:month/:format(pdf|csv)', destination: `${API}/instructor/earnings/statements/:month/:format` },
       { source: '/purchases/:id/invoice', destination: `${API}/payments/orders/:id/invoice` },
     ];
   },

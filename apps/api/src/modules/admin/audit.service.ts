@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { prisma, type Prisma } from '@qademy/db';
+import { csvCell } from '../../csv';
 import { AUDIT_DATE, AUDIT_EXPORT_MAX, AUDIT_PAGE_SIZE, auditActionLabel, type AuditEntry, type AuditPage, type AuditQuery } from '@qademy/shared';
 
 /** The start of a day, or of the next day, in India time (the dates on screen are India time). */
@@ -17,13 +18,6 @@ const reasonOf = (after: unknown): string | null => {
   const a = (after ?? {}) as Record<string, unknown>;
   for (const k of ['reason', 'note']) if (typeof a[k] === 'string' && a[k]) return a[k] as string;
   return null;
-};
-
-/** CSV cell: quoted, with formulas defused so a spreadsheet doesn't run them. */
-const cell = (v: unknown) => {
-  let s = v === null || v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return `"${s.replace(/"/g, '""')}"`;
 };
 
 /**
@@ -83,9 +77,9 @@ export class AuditService {
     });
     const head = ['Time (UTC)', 'Action', 'Action code', 'By', 'By email', 'Target type', 'Target id', 'Target', 'Reason', 'Before', 'After'];
     const lines = (await this.entries(rows)).map((e) =>
-      [e.at, e.label, e.action, e.actor.name, e.actor.email, e.target.type, e.target.id, e.target.label, e.reason, e.before, e.after].map(cell).join(','),
+      [e.at, e.label, e.action, e.actor.name, e.actor.email, e.target.type, e.target.id, e.target.label, e.reason, e.before, e.after].map(csvCell).join(','),
     );
-    return `﻿${[head.map(cell).join(','), ...lines].join('\r\n')}\r\n`;
+    return `﻿${[head.map(csvCell).join(','), ...lines].join('\r\n')}\r\n`;
   }
 
   /** Name each target: accounts by name, courses by title, drafts by title; with a link where there is a page. */

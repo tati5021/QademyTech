@@ -370,6 +370,11 @@ export function AccountMenu({ user }: { user: SessionUser }) {
                 Course builder
               </Link>
             )}
+            {user.canTeach && (
+              <Link href="/instructor/earnings" onClick={close} className={item}>
+                Earnings
+              </Link>
+            )}
             {user.canReview && (
               <Link href="/admin/review" onClick={close} className={item}>
                 Review courses
