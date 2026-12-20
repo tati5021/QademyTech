@@ -15,7 +15,7 @@ Phase 1 (launch): 47 of 53 functional requirements built, 2 partly built, 4 not 
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (216 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (223 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -235,6 +235,13 @@ Every commit on `main` from the first to the latest (216 commits, merges left ou
 | 214 | 2026-12-17 | `ab4e0ac` | Tests | Tests: the cart (API-PAY-10 to 13, UI-79, UI-80, UT-INV-05) | FR-PAY-001 |
 | 215 | 2026-12-17 | `dec2b58` | Documentation | Documents: FR-PAY-001 is built; 52 built, 12 partly built, Phase 1 is 46 of 53 | FR-PAY-001 |
 | 216 | 2026-12-17 | `ca59ab1` | Tests | Test reports and screenshots: 361 of 361 pass, with FR-PAY-001 built | FR-PAY-001 |
+| 217 | 2026-12-17 | `aecae1a` | Documentation | FRD 1.11: history up to ca59ab1, 216 commits | — |
+| 218 | 2026-12-17 | `1a3c77e` | Documentation | Requirements page: history up to ca59ab1, 216 commits | — |
+| 219 | 2026-12-17 | `ee71d69` | Documentation | Requirements traceability matrix in Word, rebuilt with the test reports | — |
+| 220 | 2026-12-20 | `24c05c6` | Feature | Sales are split between instructors and Qademy by the revenue share, which finance admins set | FR-PAY-007 |
+| 221 | 2026-12-20 | `612efaa` | Tests | Tests: the revenue share (API-SHR-01 to 07, UI-81, UI-82, UT-SHR-01 to 04) | FR-PAY-007 |
+| 222 | 2026-12-20 | `7c21ef5` | Documentation | Documents: FR-PAY-007 is built; 53 built, 12 partly built, Phase 1 is 47 of 53 | FR-PAY-007 |
+| 223 | 2026-12-20 | `9105cac` | Tests | Test reports and screenshots: 374 of 374 pass, with FR-PAY-007 built | FR-PAY-007 |
 
 ## All requirements
 
@@ -412,7 +419,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-PAY-003 | Prices show in the learner's local currency where supported. | Should | P2 | Not started | — | — |
 | FR-PAY-004 | The system creates a tax invoice (including GST for India) for each purchase and emails it. | Must | P1 | Built | Each paid order is issued a GST tax invoice when it is paid (prices include GST; CGST and SGST in the seller's state; numbered QA/<year>/<serial> per financial year), stored as issued and emailed as a PDF with the receipt. Without the seller's GSTIN set, orders get receipts with no GST. See finding F-16 for the place of supply. | `be9eee0`, `04011fc`, `08593ac`, `fbba83e`, `3c1e3fc` |
 | FR-PAY-005 | Learners can apply one coupon code at checkout; the system checks validity, expiry and usage limits. | Should | P2 | Not started | — | — |
-| FR-PAY-007 | Each sale is split between instructor and platform by the agreed revenue share; affiliate and instructor-coupon sales can use different shares. | Must | P1 | Built | When an order is paid, GST comes off each course's price and the rest is split between its instructor and Qademy, to the paisa; the split, the percentage and who earned it are kept with the sale, so later changes and hand-overs never alter it (API-SHR-01, API-SHR-03, UT-SHR-01, UT-SHR-03); a failed payment is not split, and one confirmed twice is split once (API-SHR-06, API-SHR-07). Finance and super admins set the share of standard, instructor-coupon and affiliate sales at Admin › Revenue share, can agree another standard share with one instructor (never with themselves), and see the latest splits; changes are in the audit log and the instructor is emailed (API-SHR-04, UI-81). The starting figures are 33, 70 and 50% (API-SHR-05, UT-SHR-02, UT-SHR-04). Instructors see their share under Payout details (UI-82). Sales of Qademy's own courses are all Qademy's. The coupon and affiliate shares are ready (API-SHR-02) but apply to no sale until coupons (FR-INS-011) and affiliates (FR-PAY-011) are built. | — |
+| FR-PAY-007 | Each sale is split between instructor and platform by the agreed revenue share; affiliate and instructor-coupon sales can use different shares. | Must | P1 | Built | When an order is paid, GST comes off each course's price and the rest is split between its instructor and Qademy, to the paisa; the split, the percentage and who earned it are kept with the sale, so later changes and hand-overs never alter it (API-SHR-01, API-SHR-03, UT-SHR-01, UT-SHR-03); a failed payment is not split, and one confirmed twice is split once (API-SHR-06, API-SHR-07). Finance and super admins set the share of standard, instructor-coupon and affiliate sales at Admin › Revenue share, can agree another standard share with one instructor (never with themselves), and see the latest splits; changes are in the audit log and the instructor is emailed (API-SHR-04, UI-81). The starting figures are 33, 70 and 50% (API-SHR-05, UT-SHR-02, UT-SHR-04). Instructors see their share under Payout details (UI-82). Sales of Qademy's own courses are all Qademy's. The coupon and affiliate shares are ready (API-SHR-02) but apply to no sale until coupons (FR-INS-011) and affiliates (FR-PAY-011) are built. | `24c05c6` |
 | FR-PAY-008 | Learners can buy a monthly or annual subscription that unlocks the subscription catalog. | Should | P3 | Not started | — | — |
 | FR-PAY-009 | Subscribers can cancel at any time; access continues until the paid period ends. | Should | P3 | Not started | — | — |
 | FR-PAY-010 | Users can buy a course as a gift and send it to an email address. | Could | P3 | Not started | — | — |
