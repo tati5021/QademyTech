@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (337 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (340 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -356,6 +356,9 @@ Every commit on `main` from the first to the latest (337 commits, merges left ou
 | 335 | 2026-12-21 | `3da250d` | Feature | A wishlist, with a heart on every course card and a Wishlist page; the home page's Trending, Bestsellers and New courses rows and skill tabs from real courses, with a Bestseller badge | FR-DSC-006, FR-DSC-007 |
 | 336 | 2026-12-21 | `f4a5e11` | Tests | Tests for FR-DSC-006 and FR-DSC-007: UT-HOM-01, UT-HOM-02, UT-WSH-01, API-WSH-01 to 03, API-HOM-01, API-HOM-02, UI-110, UI-111; 521 test cases | FR-DSC-006, FR-DSC-007 |
 | 337 | 2026-12-21 | `58e9d05` | Tests | Test reports and screenshots: 520 of 521 pass, 1 skipped, with FR-DSC-006 and FR-DSC-007 built | FR-DSC-006, FR-DSC-007 |
+| 338 | 2026-12-21 | `3e10cdd` | Tests | Finding F-17 narrowed: the home page's courses are real now; only the placeholder partner names remain (Low) | FR-DSC-007 |
+| 339 | 2026-12-21 | `f0e69a5` | Documentation | Documents: FR-DSC-006 and FR-DSC-007 are built in 3da250d, the wishlist and home page rows of real courses; 76 built, 7 partly built; FRD and requirements page history up to 58e9d05, 337 commits | FR-DSC-006, FR-DSC-007 |
+| 340 | 2026-12-21 | `455164a` | Documentation | Traceability matrix: FR-DSC-006 and FR-DSC-007 are built in 3da250d, with their new tests; 520 of 521 pass | FR-DSC-006, FR-DSC-007 |
 
 ## All requirements
 
