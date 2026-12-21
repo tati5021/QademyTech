@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (332 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (334 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -351,6 +351,8 @@ Every commit on `main` from the first to the latest (332 commits, merges left ou
 | 330 | 2026-12-21 | `c4b761e` | Feature | Instructors reply publicly to reviews, on the course page or in Instructor › Reviews; the reviewer is told; replies can be changed, deleted and reported, and moderators hide, restore or remove them | FR-INS-014, FR-COM-006, FR-ADM-005, FR-NOT-007 |
 | 331 | 2026-12-21 | `838f59c` | Tests | Tests for FR-INS-014: UT-RPL-01, API-RPL-01 to 04, UI-108, UI-109; 511 test cases | FR-INS-014 |
 | 332 | 2026-12-21 | `f44dbe4` | Tests | Test reports and screenshots: 510 of 511 pass, 1 skipped, with FR-INS-014 built | FR-INS-014 |
+| 333 | 2026-12-21 | `887f8b6` | Documentation | Documents: FR-INS-014 is built in c4b761e, replies to reviews; 74 built, 8 partly built; FRD and requirements page history up to f44dbe4, 332 commits | FR-INS-014 |
+| 334 | 2026-12-21 | `00abc55` | Documentation | Traceability matrix: FR-INS-014 is built in c4b761e, with its new tests; 510 of 511 pass | FR-INS-014 |
 
 ## All requirements
 
