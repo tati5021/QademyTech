@@ -259,7 +259,7 @@ beside the page. The API is `apps/api/src/modules/community/qa.service.ts`, unde
 
 ## Reporting and moderation
 
-People report reviews, questions and answers (FR-COM-006), and content moderators and super admins act on the reports
+People report reviews, instructors' replies to them, questions and answers (FR-COM-006), and content moderators and super admins act on the reports
 (FR-ADM-005). The rules are in `packages/shared/src/moderation.ts` (`checkReport`, `checkModeration`); the API in
 `apps/api/src/modules/community/moderation.service.ts` and `moderation.controller.ts`; the Report button in
 `apps/web/src/components/community/report-button.tsx`; the admin page in
@@ -268,7 +268,7 @@ People report reviews, questions and answers (FR-COM-006), and content moderator
 person and post.
 
 - **Reporting:** `POST /api/catalog/courses/:slug/reviews/:id/report`, `POST /api/learning/courses/:slug/questions/:id/report`
-  and `…/answers/:id/report`, with `{ reason, details? }`. The reasons are `spam`, `abuse`, `inappropriate`, `off-topic`
+  and `…/answers/:id/report`, and `…/reviews/:id/reply/report` for an instructor's reply, with `{ reason, details? }`. The reasons are `spam`, `abuse`, `inappropriate`, `off-topic`
   and `other` (which needs at least 10 characters of details); details are up to 500. Anyone signed in may report a
   visible review; questions and answers only those who take part in the course's Q&A (enrolled learners and the
   instructor). Never their own (`REPORT_OWN_POST`), once per post (`ALREADY_REPORTED`). Nothing is hidden by reports.
@@ -285,7 +285,35 @@ person and post.
   `content.hide`, `content.remove` or `content.restore` and the `content-moderated` email, with the reason and the note.
   The author of a hidden review still sees it on the course page (`mine.hidden`), with the reason.
 - **Audit log:** `content.hide`, `content.restore`, `content.remove` and `reports.dismiss`, on the `Review`, `Question`
-  or `Answer`.
+  or `Answer`, or `ReviewReply` for an instructor's reply.
+
+## Replies to reviews
+
+The instructor of a course replies publicly to its reviews (FR-INS-014), one reply per review, kept on the `Review`
+itself. The rules are in `packages/shared/src/reviews.ts` (`checkReply`, `REVIEW_LIMITS.reply`); the API in
+`apps/api/src/modules/community/community.service.ts` (`reply`, `removeReply`, `forInstructor`) and
+`community.controller.ts`; the reply under a review in `apps/web/src/components/community/review-reply.tsx`, used by the
+course page (`course-reviews.tsx`) and Instructor › Reviews (`/instructor/reviews`,
+`apps/web/src/components/instructor/reviews-list.tsx`). The migration `20261223090000_review_replies` adds
+`replyAuthorId`, `repliedAt`, `replyEditedAt`, `replyHiddenAt` and `replyHiddenReason` to `Review` (the text was
+already in `instructorReply`).
+
+- **Replying:** `PUT /api/catalog/courses/:slug/reviews/:id/reply { body }` writes or changes the reply, and `DELETE`
+  the same path deletes it (`NO_REPLY` if there is none). Only the course's own instructor (`NOT_YOUR_COURSE`, 403), to a
+  visible review (`NO_REVIEW`). The reply is plain text of 1 to 2,000 characters, cleaned like a review
+  (`REPLY_INVALID`). A change sets `replyEditedAt`; a reply a moderator hid can't be changed (`REPLY_HIDDEN`, 409), only
+  deleted. `GET …/reviews` gives each review its `reply` (the text, the author's name, `createdAt`, `editedAt`) and
+  `canReply` for the course's instructor.
+- **Telling the reviewer:** a new reply sends `review.reply` on the topic `review-replies` ("Replies to your reviews",
+  for everyone, on by default for email and Qademy, FR-NOT-007), titled `<instructor> replied to your review of
+  “<course>”` and linking to `/courses/<slug>#review-<id>`. Changes don't notify again.
+- **Instructor › Reviews:** `GET /api/studio/reviews?course=&cursor=` (instructors) lists the visible reviews of their
+  published courses, those without a reply first, then newest, 20 at a time, with `unreplied` and each course's counts.
+- **Moderation:** a reply is reported as the `reply` kind (`REPORT_TARGET_LABEL.reply`, "Instructor’s reply") under the
+  review's id, and listed in Admin › Reported content with the review it answers. Hiding sets `replyHiddenAt` and
+  `replyHiddenReason`: others don't see it, the instructor sees it with `hidden.reason`. Removing clears the reply; a new
+  reply clears the closed reports of the old one, so it can be reported again. The instructor is told, as for any post.
+- **Your data:** the data download lists the replies a person wrote, under `community.repliesToReviews`.
 
 ## Course announcements
 

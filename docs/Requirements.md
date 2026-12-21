@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 73 | 0 | 73 |
+| Built | 74 | 0 | 74 |
 | Partly built | 3 | 5 | 8 |
-| Not started | 36 | 11 | 47 |
+| Not started | 35 | 11 | 46 |
 | **Total** | **112** | **16** | **128** |
 
 Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (329 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (332 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -348,6 +348,9 @@ Every commit on `main` from the first to the latest (329 commits, merges left ou
 | 327 | 2026-12-21 | `34e7c94` | Tests | Test reports and screenshots: 503 of 504 pass, 1 skipped, with FR-NOT-003 built | FR-NOT-003 |
 | 328 | 2026-12-21 | `d6c87bc` | Documentation | Documents: FR-NOT-003 is built in 66f027f, in-app notifications; 73 built, 8 partly built; FRD and requirements page history up to 34e7c94, 327 commits | FR-NOT-003 |
 | 329 | 2026-12-21 | `3cff7e5` | Documentation | Traceability matrix: FR-NOT-003 is built in 66f027f, with its new tests; 503 of 504 pass | FR-NOT-003 |
+| 330 | 2026-12-21 | `c4b761e` | Feature | Instructors reply publicly to reviews, on the course page or in Instructor › Reviews; the reviewer is told; replies can be changed, deleted and reported, and moderators hide, restore or remove them | FR-INS-014, FR-COM-006, FR-ADM-005, FR-NOT-007 |
+| 331 | 2026-12-21 | `838f59c` | Tests | Tests for FR-INS-014: UT-RPL-01, API-RPL-01 to 04, UI-108, UI-109; 511 test cases | FR-INS-014 |
+| 332 | 2026-12-21 | `f44dbe4` | Tests | Test reports and screenshots: 510 of 511 pass, 1 skipped, with FR-INS-014 built | FR-INS-014 |
 
 ## All requirements
 
@@ -478,7 +481,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
 | FR-INS-013 | Instructors can answer Q&A threads and mark an answer as the accepted one. | Should | P2 | Built | Instructors answer questions in the Q&A beside the course player (FR-COM-001), marked Instructor, and in Instructor › Q&A (/instructor/questions), which lists the questions on all their courses: those waiting for them (no answer from them and none accepted) oldest first, those answered, or all, by course; each opens to answer it. The course's instructor marks one answer to each question as the accepted one, or takes the mark back: it is shown first, marked Accepted answer, and the question counts as answered in the player and in Instructor › Q&A. The answer's author is told, on Qademy and by email; instructors are told of each new question on their courses (topic “Questions on your courses”), as they choose. | `d29b254`, `f4d0fa0` |
-| FR-INS-014 | Instructors can reply publicly to reviews. | Should | P2 | Not started | — | — |
+| FR-INS-014 | Instructors can reply publicly to reviews. | Should | P2 | Built | The course's instructor replies publicly to its reviews, one reply per review, under the review on the course page or in Instructor › Reviews (/instructor/reviews), which lists the reviews of their published courses, those without a reply first, with how many are left. The reply, plain text of up to 2,000 characters, shows under the review for everyone with the instructor's name and date; it can be changed (marked edited) or deleted. The reviewer is told of a new reply on Qademy and by email ("Replies to your reviews", on by default, FR-NOT-007); changes don't notify again. Anyone signed in can report a reply (FR-COM-006); moderators hide (the instructor still sees it, with why), restore or remove it in Admin › Reported content (FR-ADM-005), and the instructor is told. Replies are in the instructor's data download. Tested by UT-RPL-01, API-RPL-01 to API-RPL-04, UI-108 and UI-109. | `c4b761e` |
 | FR-INS-015 | Instructors can send announcements and bulk emails to all students in a course. | Should | P2 | Built | Instructor › Announcements (/instructor/announcements): the instructor chooses one of their courses and sends an announcement, a title and a plain-text message, to every learner enrolled in it, on Qademy and by email. At most 3 per course in any 7 days, deleted ones counted; at the limit the page says when the next can go. Sent ones are listed with how many learners each went to; they can't be edited, only deleted, which takes them off the course page (emails already sent stay sent). Only the course's own instructor sends or deletes them. | `c43a817` |
 | FR-INS-016 | Instructors can grade assignments and give written feedback. | Should | P2 | Built | Instructor › Assignments lists the work handed in for the assignments of the instructor's courses: to grade (oldest first), sent back, graded or all, by course, with counts. Opening one shows the work, its files, the grading guide and any peer grades; the instructor gives a whole number of points with written feedback (up to 5,000 characters) or sends it back saying what to change, and can change a grade or grade peer-graded work instead. A pass completes the page for the learner. Instructors are told of work handed in (topic “Assignments handed in”); learners of the grade or the changes asked for. | `5b57157` |
 

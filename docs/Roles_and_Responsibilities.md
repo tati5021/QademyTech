@@ -59,6 +59,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | See own dashboard: enrolments, earnings and ratings per course and period | — | — | ✅ | — | — | — | — |
 | See own earnings and payouts, download statements | — | — | ✅ | — | — | — | — |
 | Send announcements to the learners of own courses, and delete them | — | — | ✅ | — | — | — | — |
+| Reply publicly to reviews of own courses, change or delete the reply | — | — | ✅ | — | — | — | — |
 | Give own identity and tax details (PAN, GSTIN, PAN card) | — | — | ✅ | — | — | — | — |
 | Build courses, submit them for review | — | — | ✅ | — | — | — | — |
 | Change a published course (as a new version, reviewed) | — | — | Own courses | — | — | — | — |
@@ -68,8 +69,8 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Assign a course to an instructor | — | — | — | ✅ | — | — | ✅ |
 | Edit and publish a course directly, without its instructor | — | — | — | Courses they don't teach | — | — | Courses they don't teach |
 | Unpublish, publish again, delete an unused unpublished course | — | — | — | ✅ | — | — | ✅ |
-| Report a review, question or answer as inappropriate | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Hide, restore, remove or keep reported reviews, questions and answers | — | — | — | ✅ | — | — | ✅ |
+| Report a review, an instructor's reply, a question or an answer as inappropriate | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Hide, restore, remove or keep reported reviews, replies, questions and answers | — | — | — | ✅ | — | — | ✅ |
 | Find and view accounts | — | — | — | — | ✅ | — | ✅ |
 | Suspend, reactivate or delete an account (one or in bulk) | — | — | — | — | Learners and instructors | — | ✅ |
 | Edit an account's name and email; give or take away Instructor | — | — | — | — | Learners and instructors | — | ✅ |
@@ -134,8 +135,8 @@ Notes:
     - learn in the course player: reading pages, code pages that run in the browser, videos (speed, quality, captions, full screen) and quizzes, which Qademy marks when they are handed in, showing the right answers and explanations afterwards (FR-LRN-007);
     - download the files attached to a page;
     - pick up where they left off from My learning;
-    - rate a course they are enrolled in (1 to 5 stars) and review it, and change or delete their review;
-    - ask questions on a page of a course they are enrolled in (Q&A beside the player), answer other learners' questions and upvote helpful ones, and change or delete what they wrote; report a review, question or answer as inappropriate, with a reason (FR-COM-006); they are told of each answer to their questions, and when the instructor accepts one of their answers (FR-COM-001, FR-INS-013);
+    - rate a course they are enrolled in (1 to 5 stars) and review it, and change or delete their review; read the instructor's reply under a review, and are told when the instructor replies to theirs (FR-INS-014);
+    - ask questions on a page of a course they are enrolled in (Q&A beside the player), answer other learners' questions and upvote helpful ones, and change or delete what they wrote; report a review, an instructor's reply, a question or an answer as inappropriate, with a reason (FR-COM-006); they are told of each answer to their questions, and when the instructor accepts one of their answers (FR-COM-001, FR-INS-013);
     - get the announcements the instructor of a course they are enrolled in sends, on Qademy and by email as they choose ("Announcements from your courses" on the Account page), and read them on the course page, newest first (FR-COM-003);
     - hand in work for an assignment page (a written answer, a link or files, as it asks) with the Assignment button beside the player, change it until it is graded, and hand it in again if the instructor sends it back; see the grade and feedback, and are told of them; a pass completes the page (FR-LRN-008);
     - grade other learners' work, without names, for an assignment graded by peers, once they have handed in their own (FR-LRN-008);
@@ -164,6 +165,7 @@ Notes:
   - **Q&A:** answer learners' questions in the Q&A panel of their course's player, marked Instructor, and upvote helpful answers (FR-COM-001); in Instructor › Q&A (/instructor/questions) find the questions on all their courses, those waiting for them first, answer them and mark one answer to each as the accepted one, shown first; they are told of each new question (FR-INS-013).
   - **Coupons** (`/instructor/coupons`): make coupon codes for their published paid courses, with a percentage or an amount off, a last day and a usage limit; see each one's uses, share its link and end it early. Sales with their coupons earn the instructor-coupon share (FR-INS-011, FR-PAY-007).
   - **Announcements** (`/instructor/announcements`): choose one of their courses and send an announcement, a title and a plain-text message, to every learner enrolled in it, on Qademy and by email (as each learner chooses); up to 3 per course in any 7 days, deleted ones counted. See those sent, with how many learners each went to, and delete one, which takes it off the course page; announcements can't be edited (FR-INS-015).
+  - **Reviews** (`/instructor/reviews`): read the reviews of their published courses, those without a reply first, with how many are left, and reply to one publicly; the reply shows under the review on the course page with their name, and the learner is told. Change it (marked edited) or delete it, here or on the course page. A reply a moderator hid shows them why, and can only be deleted (FR-INS-014).
   - **Assignments** (`/instructor/submissions`): see the work learners hand in for their courses' assignments, to grade first; grade it with points and written feedback, change a grade, or send it back saying what to change; they are told when work is handed in (FR-INS-016).
   - **Dashboard** (`/instructor/dashboard`): see enrolments, earnings and new reviews with their average rating, for the last 7, 30 or 90 days, 12 months, all time or chosen dates; as totals, charts per day or month, a table, and per course; narrow it to one course (FR-INS-017).
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, every sale (never who bought) and every payout; download a statement for each month as a PDF or CSV file (FR-INS-019). It says when the next payout is: on the 15th, Qademy pays what they earned up to the end of the month before, once it is at least ₹1,000, less 0.1% TDS; they are emailed when a payout is sent, held or refused (FR-INS-020, FR-NOT-002).
@@ -198,7 +200,7 @@ Notes:
   - the quality of the catalog: every course is reviewed before learners see it;
   - each course sits in the right category;
   - a course that breaks the rules is taken down, with the reason given to its instructor;
-  - reviews, questions and answers people report (FR-ADM-005).
+  - reviews, instructors' replies, questions and answers people report (FR-ADM-005).
 - **Can do now:**
   - **Review** (Admin › Course review):
     - see courses grouped as under review, awaiting review, awaiting the instructor and published;
@@ -217,7 +219,7 @@ Notes:
     - add, rename and reorder categories and subcategories;
     - move a subcategory under another category (FR-ADM-002).
   - **Reported content** (Admin › Reported content):
-    - see the reported reviews, questions and answers, most reported first, with the reasons and details, never who reported them;
+    - see the reported reviews, instructors' replies, questions and answers, most reported first, with the reasons and details, never who reported them;
     - hide one (out of sight, and a review out of the course's rating), and restore it later;
     - remove one for good (a question with its answers), or keep it and dismiss the reports;
     - the author is told what was done and the reason chosen, with an optional note; each action is audit-logged.

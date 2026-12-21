@@ -37,13 +37,14 @@ This document covers the five people who use the Qademy site today: the learner,
 | See own earnings and payouts, download statements | — | ✅ | — | — | — |
 | Make coupon codes for own published paid courses | — | ✅ | — | — | — |
 | Send announcements to the learners of own courses | — | ✅ | — | — | — |
+| Reply publicly to reviews of own courses | — | ✅ | — | — | — |
 | Pay instructors: run, hold and release payouts; see every transaction | — | — | — | — | ✅ |
 | Add or remove price tiers | — | — | — | — | ✅ |
 | Make platform coupons and set up timed sales | — | — | — | — | ✅ |
 | Build courses and submit them for review | — | ✅ | — | — | — |
 | Change a published course (as a new, reviewed version) | — | Own courses | — | — | — |
 | Review courses: approve, or send back with a reason | — | — | ✅ | — | ✅ |
-| Hide, restore, remove or keep reported reviews, questions and answers | — | — | ✅ | — | ✅ |
+| Hide, restore, remove or keep reported reviews, replies, questions and answers | — | — | ✅ | — | ✅ |
 | Add categories and subcategories while approving | — | — | ✅ | — | ✅ |
 | Assign a course to an instructor | — | — | ✅ | — | ✅ |
 | Unpublish, publish again, delete an unused unpublished course | — | — | ✅ | — | ✅ |
@@ -72,7 +73,8 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - enrol in free courses, or buy one or several courses in one payment through Razorpay (UPI, card, net banking or wallet), with one coupon code if they have one, and get a receipt and GST invoice;
   - learn in the course player: reading pages, code pages that run in the browser, videos and quizzes (marked by Qademy when handed in);
   - pick up where they left off from My learning;
-  - ask questions on a page of a course in the Q&A panel beside the player, answer others' questions and upvote helpful ones; report a review, question or answer as inappropriate;
+  - ask questions on a page of a course in the Q&A panel beside the player, answer others' questions and upvote helpful ones; report a review, an instructor's reply, a question or an answer as inappropriate;
+  - read the instructor's replies under reviews, and are told when the instructor replies to theirs;
   - get the announcements of the courses they are enrolled in, on Qademy and by email as they choose, and read them on the course page;
   - hand in work for assignments beside the player, see the grade and feedback, and grade other learners' work when an assignment is graded by peers;
   - get a PDF certificate with a public verification link when they finish a course;
@@ -95,6 +97,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - **Q&A:** answer learners' questions in the player's Q&A panel, marked Instructor, or in Instructor › Q&A, where the questions waiting for them come first; mark one answer to each question as the accepted one.
   - **Coupons** (`/instructor/coupons`): make coupon codes for their published paid courses, with a percentage or an amount off, a last day and a usage limit; share a coupon's link, see its uses and end it early. Sales with their coupons earn the instructor-coupon share.
   - **Announcements** (`/instructor/announcements`): send an announcement to every learner enrolled in one of their courses, on Qademy and by email, up to 3 per course in any 7 days; see those sent and delete one, which takes it off the course page.
+  - **Reviews** (`/instructor/reviews`): read the reviews of their published courses, those without a reply first, and reply publicly; the reply shows under the review with their name, and the learner is told. Change or delete it, here or on the course page.
   - **Assignments** (`/instructor/submissions`): grade the work learners hand in with points and written feedback, or send it back for changes.
   - **Dashboard** (`/instructor/dashboard`): enrolments, earnings and ratings for the period they choose, in total, per day or month and per course.
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, and every sale and payout; download monthly statements. Payouts come on the 15th, once at least ₹1,000 is owed, less 0.1% TDS, with an email each time.
@@ -114,11 +117,11 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - the quality of the catalog: every course is reviewed before learners see it;
   - each course sitting in the right category;
   - taking down a course that breaks the rules, with the reason given to its instructor;
-  - reviews, questions and answers people report.
+  - reviews, instructors' replies, questions and answers people report.
 - **Can do now:**
   - **Course review** (`/admin/review`): see courses under review, awaiting review, awaiting the instructor and published; open a submitted course in the player; go through the quality checklist; approve it into a subcategory, adding a category or subcategory if needed; or send it back with what to change.
   - **Courses and instructors** (`/admin/courses`): see every course with its instructor, status, learners and orders; assign a course to another instructor; unpublish a course with a reason (enrolled learners keep it); publish it again; delete an unpublished course nobody enrolled in or bought.
-  - **Reported content** (`/admin/moderation`): the reported reviews, questions and answers, most reported first; hide one (it can be restored), remove it for good, or keep it; the author is told the reason.
+  - **Reported content** (`/admin/moderation`): the reported reviews, instructors' replies, questions and answers, most reported first; hide one (it can be restored), remove it for good, or keep it; the author is told the reason.
 - **Cannot:** manage accounts, change roles, or see the audit log.
 
 ## 4. Support admin
