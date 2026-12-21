@@ -15,7 +15,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | --- | --- | --- | --- | --- |
 | Learner | Anyone with an account | Sign up with email, Google, LinkedIn or GitHub | Learn honestly, pay for what they take, keep their account secure | My learning, the course player, Purchases, Account |
 | Instructor | A learner who builds and teaches courses | Applies at Teach on Qademy, or is made one by a super admin or support admin | Build accurate, original, complete courses and keep them current | Teach on Qademy (`/instructor`), the course builder, Payout details |
-| Content moderator | Staff who look after course quality | Given by a super admin | Review every course before learners see it; keep the catalog tidy | Admin › Course review, Admin › Courses and instructors |
+| Content moderator | Staff who look after course quality | Given by a super admin | Review every course before learners see it; keep the catalog tidy | Admin › Course review, Admin › Courses and instructors, Admin › Reported content |
 | Support admin | Staff who look after accounts | Given by a super admin | Help people with their accounts; act on abuse with a reason | Admin › Users |
 | Super admin | Staff in charge of the platform | Given by another super admin (the first one is seeded) | The whole platform: staff, roles and the audit log | Every admin screen |
 
@@ -41,6 +41,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Build courses and submit them for review | — | ✅ | — | — | — |
 | Change a published course (as a new, reviewed version) | — | Own courses | — | — | — |
 | Review courses: approve, or send back with a reason | — | — | ✅ | — | ✅ |
+| Hide, restore, remove or keep reported reviews, questions and answers | — | — | ✅ | — | ✅ |
 | Add categories and subcategories while approving | — | — | ✅ | — | ✅ |
 | Assign a course to an instructor | — | — | ✅ | — | ✅ |
 | Unpublish, publish again, delete an unused unpublished course | — | — | ✅ | — | ✅ |
@@ -68,7 +69,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - enrol in free courses, or buy one or several courses in one payment through Razorpay (UPI, card, net banking or wallet), with one coupon code if they have one, and get a receipt and GST invoice;
   - learn in the course player: reading pages, code pages that run in the browser, videos and quizzes (marked by Qademy when handed in);
   - pick up where they left off from My learning;
-  - ask questions on a page of a course in the Q&A panel beside the player, answer others' questions and upvote helpful ones;
+  - ask questions on a page of a course in the Q&A panel beside the player, answer others' questions and upvote helpful ones; report a review, question or answer as inappropriate;
   - hand in work for assignments beside the player, see the grade and feedback, and grade other learners' work when an assignment is graded by peers;
   - get a PDF certificate with a public verification link when they finish a course;
   - apply to teach once their email address is verified.
@@ -107,10 +108,12 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
 - **Responsible for:**
   - the quality of the catalog: every course is reviewed before learners see it;
   - each course sitting in the right category;
-  - taking down a course that breaks the rules, with the reason given to its instructor.
+  - taking down a course that breaks the rules, with the reason given to its instructor;
+  - reviews, questions and answers people report.
 - **Can do now:**
   - **Course review** (`/admin/review`): see courses under review, awaiting review, awaiting the instructor and published; open a submitted course in the player; go through the quality checklist; approve it into a subcategory, adding a category or subcategory if needed; or send it back with what to change.
   - **Courses and instructors** (`/admin/courses`): see every course with its instructor, status, learners and orders; assign a course to another instructor; unpublish a course with a reason (enrolled learners keep it); publish it again; delete an unpublished course nobody enrolled in or bought.
+  - **Reported content** (`/admin/moderation`): the reported reviews, questions and answers, most reported first; hide one (it can be restored), remove it for good, or keep it; the author is told the reason.
 - **Cannot:** manage accounts, change roles, or see the audit log.
 
 ## 4. Support admin

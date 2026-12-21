@@ -237,8 +237,8 @@ beside the page. The API is `apps/api/src/modules/community/qa.service.ts`, unde
 - **Upvotes:** one `QaVote` row per person and question or answer (a check constraint allows exactly one of the two);
   `Question.upvotes` and `Answer.upvotes` are kept equal to the rows in the same transaction. Not on your own post.
 - **Changing and deleting:** only the author. A question someone else has answered can't be deleted (409
-  QUESTION_HAS_ANSWERS); deleting a question takes its answers and votes with it. Posts with `hiddenAt` set (moderation,
-  FR-ADM-005, not built) are left out everywhere.
+  QUESTION_HAS_ANSWERS); deleting a question takes its answers and votes with it. Posts a moderator hid (`hiddenAt`, see
+  Reporting and moderation) are left out everywhere.
 - **Notifications:** each new answer by someone else is sent to the asker as `qa.answer`, topic `qa-replies` ("Answers to
   your questions", FR-NOT-007), linking to `/learn/<course>?page=<page>&question=<id>`, which opens the panel on it.
 - **Deleting an account** removes the person's answers and upvotes (taking the votes off the counts); their questions stay
@@ -256,6 +256,36 @@ beside the page. The API is `apps/api/src/modules/community/qa.service.ts`, unde
   one (`GET /api/studio/questions/:id`, 404 for others' courses) in the player's own question view (`QuestionView`), where
   the instructor answers and accepts through the routes above. Each new question tells the instructor (`qa.question`,
   topic `qa-questions`, "Questions on your courses", for instructors), linking there.
+
+## Reporting and moderation
+
+People report reviews, questions and answers (FR-COM-006), and content moderators and super admins act on the reports
+(FR-ADM-005). The rules are in `packages/shared/src/moderation.ts` (`checkReport`, `checkModeration`); the API in
+`apps/api/src/modules/community/moderation.service.ts` and `moderation.controller.ts`; the Report button in
+`apps/web/src/components/community/report-button.tsx`; the admin page in
+`apps/web/src/components/admin/moderation-board.tsx`. The migration `20261222150000_moderation` adds `hiddenReason` to
+`Review`, `Question` and `Answer`, and `details`, `resolvedAt` and `resolvedById` to `Report`, with one report per
+person and post.
+
+- **Reporting:** `POST /api/catalog/courses/:slug/reviews/:id/report`, `POST /api/learning/courses/:slug/questions/:id/report`
+  and `…/answers/:id/report`, with `{ reason, details? }`. The reasons are `spam`, `abuse`, `inappropriate`, `off-topic`
+  and `other` (which needs at least 10 characters of details); details are up to 500. Anyone signed in may report a
+  visible review; questions and answers only those who take part in the course's Q&A (enrolled learners and the
+  instructor). Never their own (`REPORT_OWN_POST`), once per post (`ALREADY_REPORTED`). Nothing is hidden by reports.
+- **Admin › Reported content** (`/admin/moderation`, content moderators and super admins): `GET /api/admin/moderation`
+  lists the visible posts with open reports, most reported first, with the reports by reason and their details (never
+  who sent them), and the hidden posts. An answer to a hidden question waits out of the list; reports on posts their
+  authors deleted are closed (`DISMISSED`).
+- **Acting:** `POST /api/admin/moderation/:type/:id { action, reason?, note? }`, where `action` is `hide`, `restore`,
+  `remove` or `dismiss`. Hiding sets `hiddenAt` and `hiddenReason` and closes the open reports as `ACTIONED`; a hidden
+  review leaves the course's rating. Restoring clears them. Removing deletes the post (a question with its answers) and
+  closes its reports; the audit log's `before` keeps its text. Dismissing closes the open reports as `DISMISSED`.
+  Hiding and removing need a reason, and take an optional note of up to 500 characters.
+- **The author** is told of a hide, removal or restore, always (it isn't an optional topic): a notification
+  `content.hide`, `content.remove` or `content.restore` and the `content-moderated` email, with the reason and the note.
+  The author of a hidden review still sees it on the course page (`mine.hidden`), with the reason.
+- **Audit log:** `content.hide`, `content.restore`, `content.remove` and `reports.dismiss`, on the `Review`, `Question`
+  or `Answer`.
 
 ## Assignments
 

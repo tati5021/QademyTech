@@ -28,7 +28,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Guest | Anyone on the site who is not logged in | — | Find a course worth taking | Home, Explore, search, course pages, free preview pages, certificate verification |
 | Learner | Anyone with an account | Sign up (email, Google, LinkedIn or GitHub) | Keep their account accurate and secure; pay for what they take; learn honestly | My learning, the course player, Purchases, Account |
 | Instructor | A learner who builds and teaches courses | Applies at Teach on Qademy: accepts the Instructor Terms and gives payout details (FR-INS-001); or a super admin or support admin ticks Instructor | Build accurate, original, complete courses; submit them for review; fix what review sends back; keep published courses current; keep payout details correct; give true identity and tax details | Teach on Qademy (`/instructor`), the course builder, Payout details, Identity and tax details |
-| Content moderator | Staff who look after course quality | Given by a super admin | Review every submitted course before it is published; keep the catalog's categories tidy; unpublish courses that break the rules | Admin › Course review, Admin › Courses and instructors |
+| Content moderator | Staff who look after course quality | Given by a super admin | Review every submitted course before it is published; keep the catalog's categories tidy; unpublish courses that break the rules | Admin › Course review, Admin › Courses and instructors, Admin › Reported content |
 | Support admin | Staff who look after accounts | Given by a super admin | Help people with their accounts; suspend, reactivate or delete accounts with a reason; make people instructors | Admin › Users |
 | Finance admin | Staff who look after money | Given by a super admin | Check instructors’ identity and tax details before their first payout; set the revenue share and the price tiers; the monthly payouts and every transaction; platform coupons and sales | Admin › Instructor verification, Admin › Revenue share, Admin › Price tiers, Admin › Payouts, Admin › Transactions, Admin › Coupons and sales |
 | Super admin | Staff in charge of the platform | Given by another super admin (the first one is seeded) | Everything the other staff do, plus staff accounts, staff roles and the audit log | Every admin screen |
@@ -66,6 +66,8 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Assign a course to an instructor | — | — | — | ✅ | — | — | ✅ |
 | Edit and publish a course directly, without its instructor | — | — | — | Courses they don't teach | — | — | Courses they don't teach |
 | Unpublish, publish again, delete an unused unpublished course | — | — | — | ✅ | — | — | ✅ |
+| Report a review, question or answer as inappropriate | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Hide, restore, remove or keep reported reviews, questions and answers | — | — | — | ✅ | — | — | ✅ |
 | Find and view accounts | — | — | — | — | ✅ | — | ✅ |
 | Suspend, reactivate or delete an account (one or in bulk) | — | — | — | — | Learners and instructors | — | ✅ |
 | Edit an account's name and email; give or take away Instructor | — | — | — | — | Learners and instructors | — | ✅ |
@@ -130,13 +132,13 @@ Notes:
     - download the files attached to a page;
     - pick up where they left off from My learning;
     - rate a course they are enrolled in (1 to 5 stars) and review it, and change or delete their review;
-    - ask questions on a page of a course they are enrolled in (Q&A beside the player), answer other learners' questions and upvote helpful ones, and change or delete what they wrote; they are told of each answer to their questions, and when the instructor accepts one of their answers (FR-COM-001, FR-INS-013);
+    - ask questions on a page of a course they are enrolled in (Q&A beside the player), answer other learners' questions and upvote helpful ones, and change or delete what they wrote; report a review, question or answer as inappropriate, with a reason (FR-COM-006); they are told of each answer to their questions, and when the instructor accepts one of their answers (FR-COM-001, FR-INS-013);
     - hand in work for an assignment page (a written answer, a link or files, as it asks) with the Assignment button beside the player, change it until it is graded, and hand it in again if the instructor sends it back; see the grade and feedback, and are told of them; a pass completes the page (FR-LRN-008);
     - grade other learners' work, without names, for an assignment graded by peers, once they have handed in their own (FR-LRN-008);
     - get a PDF certificate with a public verification link when they finish a course.
 - **Planned:**
   - **Learning:** notes and bookmarks (FR-LRN-009); transcripts (FR-LRN-010).
-  - **Community:** announcements, study groups, badges and reporting content (FR-COM-003 to FR-COM-006); sharing a certificate to LinkedIn (FR-CRT-003).
+  - **Community:** announcements, study groups and badges (FR-COM-003 to FR-COM-005); sharing a certificate to LinkedIn (FR-CRT-003).
   - **Dashboard:** learning goals and archiving courses (FR-DSH-004, FR-DSH-005).
   - **Later phases:** subscriptions and gifts (FR-PAY-008 to FR-PAY-010).
 
@@ -190,7 +192,8 @@ Notes:
 - **Responsible for:**
   - the quality of the catalog: every course is reviewed before learners see it;
   - each course sits in the right category;
-  - a course that breaks the rules is taken down, with the reason given to its instructor.
+  - a course that breaks the rules is taken down, with the reason given to its instructor;
+  - reviews, questions and answers people report (FR-ADM-005).
 - **Can do now:**
   - **Review** (Admin › Course review):
     - see courses grouped as under review, awaiting review, awaiting the instructor and published;
@@ -208,8 +211,12 @@ Notes:
   - **Categories** (Admin › Categories):
     - add, rename and reorder categories and subcategories;
     - move a subcategory under another category (FR-ADM-002).
+  - **Reported content** (Admin › Reported content):
+    - see the reported reviews, questions and answers, most reported first, with the reasons and details, never who reported them;
+    - hide one (out of sight, and a review out of the course's rating), and restore it later;
+    - remove one for good (a question with its answers), or keep it and dismiss the reports;
+    - the author is told what was done and the reason chosen, with an optional note; each action is audit-logged.
 - **Cannot:** manage accounts, change roles, or see the audit log.
-- **Planned:** moderating reported reviews and Q&A (FR-ADM-005).
 
 ### Support admin
 
