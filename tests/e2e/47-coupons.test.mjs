@@ -135,7 +135,7 @@ tc('API-CPN-02', async (t) => {
   const started = await ok('buyer2', 'POST', '/payments/checkout', { slug: slug('ann'), coupon: code('save20') });
   assert.equal(started.amountMinor, 80000, 'the payment is for the price after the coupon');
   assert.deepEqual(started.coupon, { code: code('save20'), discountMinor: 20000 });
-  assert.deepEqual(started.courses, [{ slug: slug('ann'), title: 'TB Coupon ann', priceMinor: 80000, discountMinor: 20000 }]);
+  assert.deepEqual(started.courses, [{ slug: slug('ann'), title: 'TB Coupon ann', priceMinor: 80000, discountMinor: 20000, by: 'coupon' }]);
   // The same checkout again reuses the open order; without the coupon it is another order.
   assert.equal((await ok('buyer2', 'POST', '/payments/checkout', { slug: slug('ann'), coupon: code('save20') })).orderId, started.orderId);
   const plain = await ok('buyer2', 'POST', '/payments/checkout', { slug: slug('ann') });
@@ -155,7 +155,7 @@ tc('API-CPN-02', async (t) => {
 
   const history = (await ok('buyer2', 'GET', '/payments/orders')).find((o) => o.id === started.orderId);
   assert.deepEqual(history.coupon, { code: code('save20'), discountMinor: 20000 });
-  assert.deepEqual(history.items[0], { slug: slug('ann'), title: 'TB Coupon ann', priceMinor: 80000, discountMinor: 20000 });
+  assert.deepEqual(history.items[0], { slug: slug('ann'), title: 'TB Coupon ann', priceMinor: 80000, discountMinor: 20000, by: 'coupon' });
   const [mail] = await waitForMail(a.email, { subject: 'Your Qademy receipt' });
   const { text } = mail;
   assert.match(text, new RegExp(`Coupon ${code('save20')} \\(included above\\): −₹200`));

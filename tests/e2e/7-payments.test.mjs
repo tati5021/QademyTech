@@ -66,7 +66,7 @@ tc('API-PAY-02', async (t) => {
   assert.equal(first.body.gateway, 'SANDBOX');
   assert.equal(first.body.amountMinor, PRICE);
   assert.equal(first.body.currency, 'INR');
-  assert.deepEqual(first.body.courses, [{ slug: PAID, title: 'Python Essentials 1', priceMinor: PRICE, discountMinor: 0 }]);
+  assert.deepEqual(first.body.courses, [{ slug: PAID, title: 'Python Essentials 1', priceMinor: PRICE, discountMinor: 0, by: null }]);
   assert.equal(first.body.coupon, null);
   assert.equal(first.body.prefill.email, buyer.email);
   const again = await checkout(PAID);
@@ -179,7 +179,7 @@ tc('API-PAY-07', async (t) => {
   assert.equal(body[0].id, paidOrder.orderId);
   assert.equal(body[0].invoiceNumber, paidOrder.invoiceNumber);
   assert.equal(body[0].totalMinor, PRICE);
-  assert.deepEqual(body[0].items, [{ slug: PAID, title: 'Python Essentials 1', priceMinor: PRICE, discountMinor: 0 }]);
+  assert.deepEqual(body[0].items, [{ slug: PAID, title: 'Python Essentials 1', priceMinor: PRICE, discountMinor: 0, by: null }]);
   assert.equal(body[0].coupon, null);
   const others = (await api('GET', '/payments/orders', { session: other.session })).body;
   assert.ok(others.every((o) => o.id !== paidOrder.orderId && o.id !== failedOrderId), 'not another learner’s orders');

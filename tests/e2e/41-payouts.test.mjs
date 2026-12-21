@@ -356,7 +356,7 @@ tc('API-TRX-02', async () => {
   assert.equal(lines.length, 12, 'a heading and a line per course bought');
   assert.match(lines[0], /^"Order","Created \(UTC\)"/);
   assert.ok(lines.slice(1).every((l) => l.includes(`"'=HYPERLINK(""x"") TB Pay Buyer"`)), 'a name like a formula is defused');
-  assert.ok(lines.some((l) => l.includes('"TB Pay course ann","TB Pay Ann",2950.00,0.00,450.00,33,825.00,1675.00')));
+  assert.ok(lines.some((l) => l.includes('"TB Pay course ann","TB Pay Ann",2950.00,0.00,"",450.00,33,825.00,1675.00')));
   const denied = await fetch(`${WEB}/admin/transactions/export`, { headers: { cookie: `qademy_session=${encodeURIComponent(s.mod)}` } });
   assert.equal(denied.status, 403);
 });

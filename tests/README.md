@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 470 test cases: 99 unit tests in
-`unit/`, and 371 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 480 test cases: 102 unit tests in
+`unit/`, and 378 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -87,6 +87,7 @@ From the repository root:
 | `e2e/45-assignments.test.mjs` | Assignments: building them (and a true-or-false question) in the course builder, handing in text, links and files in the player, sending work back and grading it with feedback, peer grading, who may hand in and download, and the data download and account deletion (API-ASG-01 to 06, UI-93 to UI-95, FR-INS-007, FR-LRN-008, FR-INS-016) |
 | `e2e/46-quiz-marking.test.mjs` | Quizzes marked on the server: an enrolled learner's player gets the questions without their answers, the answers handed in are marked and recorded, the time limit is counted on the server, a score from the browser is refused, and the answer review in the player (API-QZM-01 to 04, UI-96, FR-LRN-007) |
 | `e2e/47-coupons.test.mjs` | Coupons: instructors make coupon codes for their published paid courses, every field checked; learners apply one on the course page, in the cart or by its link, and pay the price after it; refusals with their reasons; the last use held by an open checkout; ending a coupon; the instructor-coupon share, invoice, receipt, Purchases and Admin › Transactions (API-CPN-01 to 06, UI-98, UI-99, FR-INS-011, FR-PAY-005) |
+| `e2e/48-sales.test.mjs` | Platform coupons and timed sales: only finance and super admins set them up, every field checked, codes unique across all coupons; a running sale lowers prices in the catalog, course page and cart for all courses or chosen categories; Qademy pays the discount and the instructor's share is of the full price; a course gets the lower of its sale and coupon prices; a platform coupon on every course in the order; ending them; the audit log, invoice, receipt and Admin › Transactions (API-SAL-01 to 05, UI-100, UI-101, FR-ADM-007) |
 | `e2e/quiz.mjs` | A course's quizzes with their answers, read from its package, and taking a quiz in the player |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |

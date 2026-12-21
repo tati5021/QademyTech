@@ -70,7 +70,7 @@ tc('API-PAY-10', async () => {
   const two = await add(a, 2);
   assert.deepEqual([slugs(two), two.count, two.totalMinor], [[slug(1), slug(2)], 2, price(1) + price(2)]);
   assert.deepEqual({ ...two.items[0], level: null }, {
-    slug: slug(1), title: 'TB Cart 1', instructor: 'Test Instructor', level: null, subcategory: null, thumbnailUrl: null, state: 'buy', priceMinor: price(1), currency: 'INR', previousPriceMinor: null,
+    slug: slug(1), title: 'TB Cart 1', instructor: 'Test Instructor', level: null, subcategory: null, thumbnailUrl: null, state: 'buy', priceMinor: price(1), currency: 'INR', previousPriceMinor: null, sale: null,
   });
   assert.deepEqual(await add(a, 1), two, 'adding it again changes nothing');
   assert.equal((await cart(b)).count, 0, 'each learner has their own');
