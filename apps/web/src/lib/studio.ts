@@ -1,6 +1,6 @@
 /** Server-side reads for the course builder and course review (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type AnnouncementCourse, type CouponsAndSales, type InstructorReviews, type InstructorAnnouncements, type ModerationQueue, type InstructorCoupons, type InstructorDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse } from '@qademy/shared';
+import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type AnnouncementCourse, type CouponsAndSales, type InstructorReviews, type InstructorAnnouncements, type ModerationQueue, type InstructorCoupons, type InstructorDashboard, type InstructorAnalytics, type CourseAnalytics, type AdminDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -53,6 +53,13 @@ export const getAdminCategories = () => get<AdminCategory[]>('/admin/categories'
 /** Instructor › Earnings (FR-INS-019): the balance, months, payouts and a page of sales. */
 /** Instructor › Dashboard (FR-INS-017): `query` is the period, dates and course. */
 export const getDashboard = (query: string) => get<InstructorDashboard>(`/instructor/dashboard${query ? `?${query}` : ''}`);
+
+/** Instructor › Analytics (FR-INS-018): each course's completion, or one course's pages and quizzes; `query` is the period. */
+export const getAnalytics = (query: string) => get<InstructorAnalytics>(`/instructor/analytics${query ? `?${query}` : ''}`);
+export const getCourseAnalytics = (slug: string, query: string) => get<CourseAnalytics>(`/instructor/analytics/${encodeURIComponent(slug)}${query ? `?${query}` : ''}`);
+
+/** Admin › Dashboard (FR-ADM-008); `query` is the period. */
+export const getAdminDashboard = (query: string) => get<AdminDashboard>(`/admin/dashboard${query ? `?${query}` : ''}`);
 
 /** Instructor › Assignments (FR-INS-016): work handed in for their courses' assignments; `query` is filter, course and cursor. */
 export const getSubmissions = (query: string) => get<SubmissionList>(`/studio/submissions${query ? `?${query}` : ''}`);

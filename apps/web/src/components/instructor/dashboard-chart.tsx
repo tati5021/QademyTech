@@ -1,26 +1,34 @@
 'use client';
 
 import { useState } from 'react';
-import { bucketLabel, ratingLabel, type DashboardBucket } from '@qademy/shared';
+import { bucketLabel, ratingLabel, type AdminBucket, type DashboardBucket } from '@qademy/shared';
 import { money } from '@/lib/money';
 
-export type ChartMeasure = 'enrolments' | 'earnedMinor' | 'reviews';
+/** The instructor dashboard's measures (FR-INS-017), and the admin dashboard's (FR-ADM-008). */
+export type ChartMeasure = 'enrolments' | 'earnedMinor' | 'reviews' | 'newUsers' | 'activeLearners' | 'revenueMinor';
+type Bucket = DashboardBucket | AdminBucket;
 
 const count = (n: number, one: string) => `${n.toLocaleString('en-IN')} ${one}${n === 1 ? '' : 's'}`;
-const valueOf = (b: DashboardBucket, m: ChartMeasure) => b[m];
+const field = (b: Bucket, k: string) => Number((b as unknown as Record<string, number | null>)[k] ?? 0);
+const valueOf = (b: Bucket, m: ChartMeasure) => field(b, m);
+const isMoney = (m: ChartMeasure) => m === 'earnedMinor' || m === 'revenueMinor';
 /** What the tooltip says about one bucket. */
-function describe(b: DashboardBucket, m: ChartMeasure, currency: string): string {
-  if (m === 'enrolments') return count(b.enrolments, 'enrolment');
-  if (m === 'earnedMinor') return `${money(b.earnedMinor, currency)} earned from ${count(b.sales, 'sale')}`;
-  return b.reviews ? `${count(b.reviews, 'review')}, ${ratingLabel(b.ratingSum, b.reviews)} stars on average` : 'No reviews';
+function describe(b: Bucket, m: ChartMeasure, currency: string): string {
+  if (m === 'enrolments') return count(field(b, 'enrolments'), 'enrolment');
+  if (m === 'newUsers') return count(field(b, 'newUsers'), 'new account');
+  if (m === 'activeLearners') return count(field(b, 'activeLearners'), 'active learner');
+  if (m === 'revenueMinor') return `${money(field(b, 'revenueMinor'), currency)} from ${count(field(b, 'orders'), 'paid order')}`;
+  if (m === 'earnedMinor') return `${money(field(b, 'earnedMinor'), currency)} earned from ${count(field(b, 'sales'), 'sale')}`;
+  const reviews = field(b, 'reviews');
+  return reviews ? `${count(reviews, 'review')}, ${ratingLabel(field(b, 'ratingSum'), reviews)} stars on average` : 'No reviews';
 }
-const axisValue = (n: number, m: ChartMeasure, currency: string) => (m === 'earnedMinor' ? money(n, currency) : n.toLocaleString('en-IN'));
+const axisValue = (n: number, m: ChartMeasure, currency: string) => (isMoney(m) ? money(n, currency) : n.toLocaleString('en-IN'));
 
 /**
  * One measure of the dashboard over the period, as bars anchored to the baseline (one chart per measure: they don't
  * share a scale). Hover or focus a bar, or use the arrow keys, to read it; the page's table view has every figure.
  */
-export function DashboardChart({ title, measure, series, currency }: { title: string; measure: ChartMeasure; series: DashboardBucket[]; currency: string }) {
+export function DashboardChart({ title, measure, series, currency }: { title: string; measure: ChartMeasure; series: Bucket[]; currency: string }) {
   const [active, setActive] = useState<number | null>(null);
   const max = Math.max(0, ...series.map((b) => valueOf(b, measure)));
   const shown = active === null ? null : series[active];

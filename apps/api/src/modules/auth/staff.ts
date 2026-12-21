@@ -79,3 +79,12 @@ async function financeOnly(sessions: SessionService, req: HttpRequest, code: str
   if (!user.canVerifyInstructors) throw new ForbiddenException({ code, message });
   return requireTwoStep(user);
 }
+
+/** Any staff: an admin of any role or a content moderator (FR-ADM-008's dashboard), or 401/403. */
+export async function requireStaff(sessions: SessionService, req: HttpRequest): Promise<SessionUser> {
+  const user = await requireSignedIn(sessions, req);
+  if (!(user.canReview || user.canManageUsers || user.canVerifyInstructors || user.canViewAudit)) {
+    throw new ForbiddenException({ code: 'NOT_STAFF', message: 'Only Qademy staff can see the admin dashboard.' });
+  }
+  return requireTwoStep(user);
+}

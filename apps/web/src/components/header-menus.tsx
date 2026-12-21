@@ -524,6 +524,11 @@ export function AccountMenu({ user }: { user: SessionUser }) {
               </Link>
             )}
             {user.canTeach && (
+              <Link href="/instructor/analytics" onClick={close} className={item}>
+                Analytics
+              </Link>
+            )}
+            {user.canTeach && (
               <Link href="/instructor/submissions" onClick={close} className={item}>
                 Assignments
               </Link>
@@ -551,6 +556,11 @@ export function AccountMenu({ user }: { user: SessionUser }) {
             {user.canTeach && (
               <Link href="/instructor/earnings" onClick={close} className={item}>
                 Earnings
+              </Link>
+            )}
+            {(user.canReview || user.canManageUsers || user.canVerifyInstructors || user.canViewAudit) && (
+              <Link href="/admin/dashboard" onClick={close} className={item}>
+                Admin dashboard
               </Link>
             )}
             {user.canReview && (

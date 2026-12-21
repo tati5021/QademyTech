@@ -23,6 +23,12 @@ export default async function AdminPage() {
     <section className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
       <h1 className="font-display text-h1">Admin</h1>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Link href="/admin/dashboard" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+          <span className="font-display text-h4">Dashboard</span>
+          <span className="mt-1 block text-body-sm text-text-secondary">
+            New users, active learners, enrolments{user.canVerifyInstructors ? ', revenue' : ''} and the top courses, for the period you choose.
+          </span>
+        </Link>
         {user.canReview && (
         <>
         <Link href="/admin/review" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">

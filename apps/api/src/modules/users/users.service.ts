@@ -269,6 +269,8 @@ export class UsersService {
         courses: o.items.map((i) => ({ course: i.course.slug, title: i.course.title, price: i.priceMinor / 100, ...(i.discountMinor ? { couponDiscount: i.discountMinor / 100 } : {}) })),
       })),
       wishlist: wishlist.map((w) => ({ course: w.course.slug, title: w.course.title, addedAt: iso(w.createdAt) })),
+      // The days they learned in each course (FR-ADM-008), India time.
+      learningDays: (await prisma.learnerActivity.findMany({ where: { userId: id }, orderBy: [{ day: 'asc' }], select: { day: true, course: { select: { slug: true } } } })).map((a) => ({ course: a.course.slug, day: a.day.toISOString().slice(0, 10) })),
       cart: cart.map((c) => ({ course: c.course.slug, title: c.course.title, addedAt: iso(c.createdAt) })),
       notifications: notifications.map((n) => ({ type: n.type, title: n.title, body: n.body, link: n.link, readAt: iso(n.readAt), createdAt: iso(n.createdAt) })),
       community: {

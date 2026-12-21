@@ -29,7 +29,7 @@ interface Row {
 }
 
 /** A time zone Postgres and Intl both know, or Qademy's default. */
-function zoneOf(tz: string | null | undefined): string {
+export function zoneOf(tz: string | null | undefined): string {
   const name = currentZoneName(tz || DEFAULT_TIME_ZONE);
   try {
     new Intl.DateTimeFormat('en', { timeZone: name });

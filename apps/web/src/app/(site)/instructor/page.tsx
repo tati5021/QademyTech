@@ -84,6 +84,9 @@ export default async function InstructorPage({ searchParams }: { searchParams: P
             <Link href="/instructor/dashboard" className="text-primary hover:underline">
               Dashboard
             </Link>
+            <Link href="/instructor/analytics" className="text-primary hover:underline">
+              Analytics
+            </Link>
             <Link href="/instructor/submissions" className="text-primary hover:underline">
               Assignments to grade
             </Link>

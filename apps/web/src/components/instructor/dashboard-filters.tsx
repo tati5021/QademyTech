@@ -6,13 +6,28 @@ import { input, label, primaryBtn } from '@/components/builder/ui';
 
 /**
  * The period and the course, in one row above the charts. A plain GET form, so it works without scripts; the dates
- * show only for "Dates you choose" (fields that are hidden are disabled, so they are not sent).
+ * show only for "Dates you choose" (fields that are hidden are disabled, so they are not sent). Without `courses`
+ * there is no course to choose (the admin dashboard). `action` is the page it reloads.
  */
-export function DashboardFilters({ period, from, to, course, courses }: { period: DashboardPeriod; from: string; to: string; course: string; courses: { slug: string; title: string }[] }) {
+export function DashboardFilters({
+  period,
+  from,
+  to,
+  course = '',
+  courses,
+  action = '/instructor/dashboard',
+}: {
+  period: DashboardPeriod;
+  from: string;
+  to: string;
+  course?: string;
+  courses?: { slug: string; title: string }[];
+  action?: string;
+}) {
   const [chosen, setChosen] = useState(period);
   const custom = chosen === 'custom';
   return (
-    <form method="get" action="/instructor/dashboard" className="mt-6 flex flex-wrap items-end gap-3 rounded-lg border border-border bg-bg-subtle p-4">
+    <form method="get" action={action} className="mt-6 flex flex-wrap items-end gap-3 rounded-lg border border-border bg-bg-subtle p-4">
       <div className="flex flex-col">
         <label htmlFor="dash-period" className={label}>
           Period
@@ -41,6 +56,7 @@ export function DashboardFilters({ period, from, to, course, courses }: { period
           </div>
         </>
       )}
+      {courses && (
       <div className="flex min-w-0 flex-col">
         <label htmlFor="dash-course" className={label}>
           Course
@@ -54,6 +70,7 @@ export function DashboardFilters({ period, from, to, course, courses }: { period
           ))}
         </select>
       </div>
+      )}
       <button type="submit" className={primaryBtn}>
         Show
       </button>

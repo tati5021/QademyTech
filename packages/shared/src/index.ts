@@ -37,3 +37,4 @@ export * from './announcements';
 export * from './inbox';
 export * from './home';
 export * from './wishlist';
+export * from './analytics';

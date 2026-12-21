@@ -4,6 +4,7 @@ import { checkQuizAnswers, joinWatched, LECTURE_COMPLETE_THRESHOLD, markQuiz, QU
 import { CertificatesService } from '../certificates/certificates.service';
 import { PlayerService } from './player.service';
 import { activeSales, categoryForSale, courseSale, topCategoryOf } from '../commerce/sales';
+import { recordActivity } from '../analytics/activity';
 
 const courseNotFound = () => new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no published course at this address.' });
 
@@ -161,6 +162,8 @@ export class LearningService {
       select: { id: true, section: { select: { courseId: true } }, quiz: { select: { id: true, passPct: true } }, assignment: { select: { id: true } } },
     });
     if (!lecture || lecture.section.courseId !== course.id) throw new NotFoundException({ code: 'PAGE_NOT_FOUND', message: 'This course has no such page.' });
+    // Every page action of an enrolled learner is learning: opening, completing, playing a video, a quiz (FR-ADM-008).
+    await recordActivity(user.id, course.id);
     return { course, enrollment, lecture };
   }
 

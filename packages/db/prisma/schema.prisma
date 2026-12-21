@@ -208,6 +208,7 @@ model User {
   peerGrades          PeerGrade[]
   notes               Note[]
   wishlist            WishlistItem[]
+  activity            LearnerActivity[]
   cart                CartItem[]
   notifications       Notification[]
   quizAttempts        QuizAttempt[]
@@ -437,6 +438,7 @@ model Course {
   orderItems    OrderItem[]
   coupons       Coupon[]
   wishlistedBy  WishlistItem[]
+  activity      LearnerActivity[]
   inCarts       CartItem[]
   announcements Announcement[]
   drafts        CourseDraft[]
@@ -631,6 +633,20 @@ model Note {
   createdAt        DateTime @default(now())
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   lecture          Lecture  @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+}
+
+/// A day a learner learned in a course (FR-ADM-008, FR-INS-018): opened or completed a page, played a video, tried a
+/// quiz or handed in work. One row per learner, course and day; the day is in India time (Asia/Kolkata).
+model LearnerActivity {
+  userId   String
+  courseId String
+  day      DateTime @db.Date
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course   Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([userId, courseId, day])
+  @@index([day])
+  @@index([courseId, day])
 }
 
 model WishlistItem {

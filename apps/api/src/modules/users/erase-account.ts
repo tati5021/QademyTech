@@ -34,6 +34,7 @@ export async function eraseAccount(
     prisma.emailVerification.deleteMany({ where: { email: user.email.toLowerCase() } }),
     prisma.note.deleteMany({ where: { userId: id } }),
     prisma.wishlistItem.deleteMany({ where: { userId: id } }),
+    prisma.learnerActivity.deleteMany({ where: { userId: id } }),
     prisma.cartItem.deleteMany({ where: { userId: id } }),
     prisma.notification.deleteMany({ where: { userId: id } }),
     prisma.quizAttempt.deleteMany({ where: { userId: id } }),
