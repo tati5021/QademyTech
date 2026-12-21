@@ -548,8 +548,8 @@
       "text": "Instructors can create coupon codes with a discount, expiry date and usage limit.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Instructor › Coupons (/instructor/coupons) makes coupon codes for the instructor's own published paid courses: a code of 4 to 20 letters, digits and hyphens, unique across Qademy and kept in capitals; a percentage off (1 to 90%) or an amount off in whole rupees, always leaving at least ₹1 to pay; the last day it can be used (until midnight India time, at most 365 days ahead); and a usage limit (1 to 10,000 paid orders, once per learner). Each coupon is listed with what learners pay, its uses and whether it is running, used up, expired or ended; its link opens the course with the coupon applied, and End now stops it at once. An instructor can have up to 100 coupons running. Sales with an instructor's coupon are split at the instructor-coupon share (70% to start, FR-PAY-007). Platform-wide coupons are FR-ADM-007, not built. Tested by UT-CPN-01 to 03, API-CPN-01, API-CPN-05 and UI-98, in e2e/47-coupons.test.mjs."
     },
     {
       "id": "FR-INS-012",
@@ -860,8 +860,8 @@
       "text": "Learners can apply one coupon code at checkout; the system checks validity, expiry and usage limits.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "A learner applies one coupon code on the course page, by Buy now, or in the cart, or opens a coupon link (?coupon=CODE). The API checks it when it is applied and again when the checkout starts: it must exist, not be ended or expired, have uses left, be for a course being bought and not one the learner teaches, and not have been used by the learner before; each refusal says why, and nothing is started. The discount comes off its own course only, and the payment is for the price after it. The invoice (GST on the price paid, the line naming the coupon), the receipt email, Purchases, the data download and Admin › Transactions (list and CSV) show the coupon and what it took off. A use counts when the order is paid; an open checkout holds one of the uses for 30 minutes, so the last use can't go to two learners. Tested by UT-CPN-02, API-CPN-02 to 06 and UI-99, in e2e/47-coupons.test.mjs."
     },
     {
       "id": "FR-PAY-007",
@@ -870,7 +870,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "implemented",
-      "buildNote": "When an order is paid, GST comes off each course's price and the rest is split between its instructor and Qademy, to the paisa; the split, the percentage and who earned it are kept with the sale, so later changes and hand-overs never alter it (API-SHR-01, API-SHR-03, UT-SHR-01, UT-SHR-03); a failed payment is not split, and one confirmed twice is split once (API-SHR-06, API-SHR-07). Finance and super admins set the share of standard, instructor-coupon and affiliate sales at Admin › Revenue share, can agree another standard share with one instructor (never with themselves), and see the latest splits; changes are in the audit log and the instructor is emailed (API-SHR-04, UI-81). The starting figures are 33, 70 and 50% (API-SHR-05, UT-SHR-02, UT-SHR-04). Instructors see their share under Payout details (UI-82). Sales of Qademy's own courses are all Qademy's. The coupon and affiliate shares are ready (API-SHR-02) but apply to no sale until coupons (FR-INS-011) and affiliates (FR-PAY-011) are built."
+      "buildNote": "When an order is paid, GST comes off each course's price and the rest is split between its instructor and Qademy, to the paisa; the split, the percentage and who earned it are kept with the sale, so later changes and hand-overs never alter it (API-SHR-01, API-SHR-03, UT-SHR-01, UT-SHR-03); a failed payment is not split, and one confirmed twice is split once (API-SHR-06, API-SHR-07). Finance and super admins set the share of standard, instructor-coupon and affiliate sales at Admin › Revenue share, can agree another standard share with one instructor (never with themselves), and see the latest splits; changes are in the audit log and the instructor is emailed (API-SHR-04, UI-81). The starting figures are 33, 70 and 50% (API-SHR-05, UT-SHR-02, UT-SHR-04). Instructors see their share under Payout details (UI-82). Sales of Qademy's own courses are all Qademy's. Sales with an instructor's coupon use the instructor-coupon share (FR-INS-011, API-CPN-02); the affiliate share is ready (API-SHR-02) but applies to no sale until affiliates (FR-PAY-011) are built."
     },
     {
       "id": "FR-PAY-008",

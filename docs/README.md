@@ -40,7 +40,9 @@ without typo tolerance.
 A learner's cart (FR-PAY-001) is kept in `CartItem`, one row per paid course, at most `CART_LIMIT` (20). The code is in
 `apps/api/src/modules/commerce/cart.service.ts` and, for the page, `apps/web/src/components/learning/cart-view.tsx`.
 
-- `GET /api/cart`, `POST /api/cart { slug }`, `DELETE /api/cart/:slug` and `POST /api/cart/checkout { slugs, totalMinor }`.
+- `GET /api/cart`, `POST /api/cart { slug }`, `DELETE /api/cart/:slug` and
+  `POST /api/cart/checkout { slugs, totalMinor, coupon? }`. With a coupon, `totalMinor` is the total after it (see
+  [Coupons](#coupons)).
 - Courses are sold at their current price. The checkout sends the courses and total the learner saw; when they no longer
   match, the API answers `CART_CHANGED`, starts no order, and the page shows the cart as it is now.
 - Courses that became free or were unpublished stay listed, marked, and are left out of the total.
@@ -63,8 +65,8 @@ course's price in the same transaction. The arithmetic is `splitSale` in `packag
   row it is `DEFAULT_SHARE_RATES` (standard 33%, instructor's coupon 70%, affiliate 50%). `InstructorProfile.revenueSharePct`
   is a share agreed with one instructor and replaces the standard one only.
 - Courses of `courses@qademy.tech` are Qademy's own: all Qademy's share, with no instructor.
-- Coupons (FR-INS-011) and affiliates (FR-PAY-011) are not built, so every sale is `STANDARD` for now. They only have to
-  set `saleKind` on the order's items at checkout.
+- A course bought with its instructor's coupon is an `INSTRUCTOR_COUPON` sale, set at checkout (see [Coupons](#coupons)).
+  Affiliates (FR-PAY-011) are not built, so no sale is `AFFILIATE` yet; they only have to set `saleKind` at checkout.
 - Finance and super admins keep the shares at **Admin › Revenue share**. Nobody sets their own. Changes are in the audit
   log (`revenue-share.update`, `instructor.revenue-share`), and the instructor gets the `revenue-share-changed` email.
 
@@ -142,6 +144,39 @@ which the migration `20261221100000_price_tiers` fills with ₹250, 500, 600, 75
   listed.
 - Courses imported from packages take their price from `packages/db/catalog/*.json`, which the importer doesn't check
   against the tiers.
+
+## Coupons
+
+Instructors make coupon codes for their own published paid courses (FR-INS-011), and a learner applies one at checkout
+(FR-PAY-005). The rules are in `packages/shared/src/coupons.ts`; the checks at checkout in
+`apps/api/src/modules/commerce/coupon-rules.ts`; Instructor › Coupons in `coupons.service.ts` beside it and
+`apps/web/src/components/instructor/coupons-manager.tsx`; the learner's field in
+`apps/web/src/components/learning/coupon-field.tsx`. The migration `20261222090000_coupons` adds `Coupon.createdById` and
+`endedAt`, and `OrderItem.discountMinor`, to the `Coupon` table the first migration made.
+
+- **Instructor › Coupons** (`/instructor/coupons`; `GET` and `POST /api/studio/coupons`,
+  `POST /api/studio/coupons/:id/end`): a code of 4 to 20 letters, digits and hyphens, unique across Qademy and kept in
+  capitals; a percentage (1 to 90%) or an amount off in whole rupees; the last day, kept as the end of that day India
+  time (`expiresAt`), at most 365 days ahead; and a usage limit (1 to 10,000). `couponProblems` checks a new coupon field
+  by field, in the form and in the API. Up to 100 running coupons each. A coupon is never deleted, since orders keep it;
+  End now sets `endedAt`. A coupon on a course handed to another instructor goes with the course.
+- **Discount:** `couponDiscountMinor`. A percentage is rounded down to whole rupees, and at least ₹1 is always paid.
+  It comes off its own course only.
+- **Checking a code** (`applyCoupon`): it must exist and be for a course (platform-wide coupons, with no course, are
+  FR-ADM-007, not built), not ended or expired, for a course being bought, not one the learner teaches, not used by them
+  before in a paid order, and have a use left. Each refusal has its own code (`COUPON_NOT_FOUND`, `COUPON_EXPIRED`,
+  `COUPON_USED_UP` and so on) and message. `POST /api/payments/coupon { code, slugs }` answers what it takes off each
+  course; the course page and the cart call it when the learner presses Apply. A link `/courses/<slug>?coupon=CODE`
+  applies it on the course page.
+- **Checkout:** `POST /api/payments/checkout { slug, coupon? }` and the cart's checkout check the code again, inside a
+  transaction holding an advisory lock on the code, and make the order there. The order keeps `subtotalMinor`,
+  `discountMinor`, `totalMinor` and `couponId`; the course's item keeps the price paid (`priceMinor`), its
+  `discountMinor` and `saleKind: INSTRUCTOR_COUPON`. The payment, GST and the split all follow the price paid.
+- **Uses:** `usedCount` goes up when the order is paid (in `fulfil`). An open checkout of another learner, under 30
+  minutes old, holds a use, so the last one can't be sold twice. A payment already taken is never refused, so a checkout
+  older than that can take a coupon past its limit.
+- **Shown:** the invoice line says "(with coupon CODE)" and keeps `discountMinor`; the receipt email has a coupon line;
+  Purchases, the data download and Admin › Transactions (with Coupon and Coupon discount columns in the CSV) show it.
 
 ## Instructor dashboard
 

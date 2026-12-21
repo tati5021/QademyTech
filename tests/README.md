@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 459 test cases: 96 unit tests in
-`unit/`, and 363 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 470 test cases: 99 unit tests in
+`unit/`, and 371 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -38,7 +38,7 @@ From the repository root:
 | --- | --- |
 | `requirements.json` | All 128 FRD requirements (112 functional, 16 non-functional), from FRD 1.11, each with a build status: implemented, partial or not-started |
 | `test-cases.mjs` | The test case catalog: ID, title, requirements, level, type, steps, expected result |
-| `unit/*.test.mjs` | Unit tests for shared code (passwords and hashing, two-step sign-in, accounts and admin roles, course builder rules, lesson Markdown, diagrams and inserted files, videos, search and filters, payments and invoices, the revenue share, instructor earnings, payouts, price tiers, the instructor dashboard, certificates, reviews, lecture Q&A, assignments, marking quizzes and the course players' change for it, notification choices, preferences, instructor applications and verification) |
+| `unit/*.test.mjs` | Unit tests for shared code (passwords and hashing, two-step sign-in, accounts and admin roles, course builder rules, lesson Markdown, diagrams and inserted files, videos, search and filters, payments and invoices, the revenue share, instructor earnings, payouts, price tiers, coupons, the instructor dashboard, certificates, reviews, lecture Q&A, assignments, marking quizzes and the course players' change for it, notification choices, preferences, instructor applications and verification) |
 | `e2e/*.test.mjs` | API and web tests, run in file-name order (they share the seeded test account) |
 | `e2e/1-signup.test.mjs` | Sign-up by email (API-SUP, FR-ACC-001, FR-ACC-003): the 6-digit code, the password rules and creating the account |
 | `e2e/2-login-session.test.mjs` | Log-in, lockout and sessions (API-LOG, FR-ACC-001) |
@@ -86,6 +86,7 @@ From the repository root:
 | `e2e/44-lecture-qa.test.mjs` | Lecture Q&A: asking on a page, answers from learners and the instructor, upvotes, changing and deleting your own, who may see it, and the email to the asker; the Q&A panel beside the player; the instructor's accepted answers, Instructor › Q&A and the email about new questions (API-QA-01 to 08, UI-92, UI-97, FR-COM-001, FR-INS-013) |
 | `e2e/45-assignments.test.mjs` | Assignments: building them (and a true-or-false question) in the course builder, handing in text, links and files in the player, sending work back and grading it with feedback, peer grading, who may hand in and download, and the data download and account deletion (API-ASG-01 to 06, UI-93 to UI-95, FR-INS-007, FR-LRN-008, FR-INS-016) |
 | `e2e/46-quiz-marking.test.mjs` | Quizzes marked on the server: an enrolled learner's player gets the questions without their answers, the answers handed in are marked and recorded, the time limit is counted on the server, a score from the browser is refused, and the answer review in the player (API-QZM-01 to 04, UI-96, FR-LRN-007) |
+| `e2e/47-coupons.test.mjs` | Coupons: instructors make coupon codes for their published paid courses, every field checked; learners apply one on the course page, in the cart or by its link, and pay the price after it; refusals with their reasons; the last use held by an open checkout; ending a coupon; the instructor-coupon share, invoice, receipt, Purchases and Admin › Transactions (API-CPN-01 to 06, UI-98, UI-99, FR-INS-011, FR-PAY-005) |
 | `e2e/quiz.mjs` | A course's quizzes with their answers, read from its package, and taking a quiz in the player |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |

@@ -119,6 +119,7 @@ Notes:
     - turn on two-step sign-in, so a 6-digit code emailed to them is needed after the password (or Google, LinkedIn or GitHub), with 10 one-time backup codes for when they can't reach their email; and turn it off again.
   - **Buying:**
     - put paid courses in a cart and buy them in one payment, or buy one straight from its page, by UPI, card, net banking or wallet through Razorpay;
+    - apply one coupon code to a purchase, on the course page or in the cart, or open an instructor's coupon link; a coupon that can't be used says why (FR-PAY-005);
     - get a receipt and a GST tax invoice by email;
     - download invoices from Purchases.
   - **Teaching:** apply to teach (Instructor Terms and payout details) once their email address is verified.
@@ -133,7 +134,6 @@ Notes:
     - grade other learners' work, without names, for an assignment graded by peers, once they have handed in their own (FR-LRN-008);
     - get a PDF certificate with a public verification link when they finish a course.
 - **Planned:**
-  - **Account and buying:** coupons (FR-PAY-005).
   - **Learning:** notes and bookmarks (FR-LRN-009); transcripts (FR-LRN-010).
   - **Community:** announcements, study groups, badges and reporting content (FR-COM-003 to FR-COM-006); sharing a certificate to LinkedIn (FR-CRT-003).
   - **Dashboard:** learning goals and archiving courses (FR-DSH-004, FR-DSH-005).
@@ -155,6 +155,7 @@ Notes:
     - the account becomes an instructor account at once, with a welcome email.
   - **Payout details** (`/instructor/payout`): see where payouts go (masked, such as "Bank account ••••6543 (HDFC0001234)") and change them; each change is emailed. Someone an admin made an instructor is asked here to accept the terms and add details. It also shows their share of each sale, and they are emailed when an admin changes it for them (FR-PAY-007).
   - **Q&A:** answer learners' questions in the Q&A panel of their course's player, marked Instructor, and upvote helpful answers (FR-COM-001); in Instructor › Q&A (/instructor/questions) find the questions on all their courses, those waiting for them first, answer them and mark one answer to each as the accepted one, shown first; they are told of each new question (FR-INS-013).
+  - **Coupons** (`/instructor/coupons`): make coupon codes for their published paid courses, with a percentage or an amount off, a last day and a usage limit; see each one's uses, share its link and end it early. Sales with their coupons earn the instructor-coupon share (FR-INS-011, FR-PAY-007).
   - **Assignments** (`/instructor/submissions`): see the work learners hand in for their courses' assignments, to grade first; grade it with points and written feedback, change a grade, or send it back saying what to change; they are told when work is handed in (FR-INS-016).
   - **Dashboard** (`/instructor/dashboard`): see enrolments, earnings and new reviews with their average rating, for the last 7, 30 or 90 days, 12 months, all time or chosen dates; as totals, charts per day or month, a table, and per course; narrow it to one course (FR-INS-017).
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, every sale (never who bought) and every payout; download a statement for each month as a PDF or CSV file (FR-INS-019). It says when the next payout is: on the 15th, Qademy pays what they earned up to the end of the month before, once it is at least ₹1,000, less 0.1% TDS; they are emailed when a payout is sent, held or refused (FR-INS-020, FR-NOT-002).
@@ -179,7 +180,7 @@ Notes:
   - The Instructor role can't be taken away, and the account can't be deleted, while they teach a published course. Their courses are handed on first.
 - **Planned:**
   - **Course content:** captions (FR-INS-008); version history (FR-INS-009).
-  - **Selling:** coupons and sales (FR-INS-011, FR-INS-012).
+  - **Selling:** platform-wide sales (FR-INS-012).
   - **Working with students:** review replies and announcements (FR-INS-014, FR-INS-015).
   - **Analytics:** completion rates, drop-off points and quiz results (FR-INS-018).
 

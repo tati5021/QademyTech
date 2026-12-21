@@ -34,6 +34,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | See and change own payout details | — | ✅ | — | — | — |
 | See own dashboard: enrolments, earnings and ratings per course and period | — | ✅ | — | — | — |
 | See own earnings and payouts, download statements | — | ✅ | — | — | — |
+| Make coupon codes for own published paid courses | — | ✅ | — | — | — |
 | Pay instructors: run, hold and release payouts; see every transaction | — | — | — | — | ✅ |
 | Add or remove price tiers | — | — | — | — | ✅ |
 | Build courses and submit them for review | — | ✅ | — | — | — |
@@ -63,7 +64,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - log in, log out and reset a forgotten password;
   - edit their profile, download their data and delete their account;
   - browse and search the catalog, open course pages and try free preview pages;
-  - enrol in free courses, or buy one or several courses in one payment through Razorpay (UPI, card, net banking or wallet), and get a receipt and GST invoice;
+  - enrol in free courses, or buy one or several courses in one payment through Razorpay (UPI, card, net banking or wallet), with one coupon code if they have one, and get a receipt and GST invoice;
   - learn in the course player: reading pages, code pages that run in the browser, videos and quizzes (marked by Qademy when handed in);
   - pick up where they left off from My learning;
   - ask questions on a page of a course in the Q&A panel beside the player, answer others' questions and upvote helpful ones;
@@ -86,6 +87,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - **Become an instructor:** accept the Instructor Terms (`/instructor/terms`) and give payout details, an Indian bank account or a UPI ID. The account becomes an instructor at once, with a welcome email.
   - **Payout details** (`/instructor/payout`): see where payouts go, masked, and change it; each change is emailed. It also shows their share of each sale.
   - **Q&A:** answer learners' questions in the player's Q&A panel, marked Instructor, or in Instructor › Q&A, where the questions waiting for them come first; mark one answer to each question as the accepted one.
+  - **Coupons** (`/instructor/coupons`): make coupon codes for their published paid courses, with a percentage or an amount off, a last day and a usage limit; share a coupon's link, see its uses and end it early. Sales with their coupons earn the instructor-coupon share.
   - **Assignments** (`/instructor/submissions`): grade the work learners hand in with points and written feedback, or send it back for changes.
   - **Dashboard** (`/instructor/dashboard`): enrolments, earnings and ratings for the period they choose, in total, per day or month and per course.
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, and every sale and payout; download monthly statements. Payouts come on the 15th, once at least ₹1,000 is owed, less 0.1% TDS, with an email each time.

@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 65 | 0 | 65 |
+| Built | 67 | 0 | 67 |
 | Partly built | 3 | 5 | 8 |
-| Not started | 44 | 11 | 55 |
+| Not started | 42 | 11 | 53 |
 | **Total** | **112** | **16** | **128** |
 
 Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (301 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (306 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -320,6 +320,11 @@ Every commit on `main` from the first to the latest (301 commits, merges left ou
 | 299 | 2026-12-21 | `3cadf09` | Documentation | Developer Manual: finance and super admins verify instructors, not support admins | FR-ADM-009 |
 | 300 | 2026-12-21 | `16ab738` | Documentation | Requirements: FR-COM-001 is tested by UT-QA-01, API-QA-01 to 06 and UI-92 | FR-COM-001 |
 | 301 | 2026-12-21 | `4b98781` | Tests | Test reports and screenshots: 458 of 459 pass, 1 skipped; FR-COM-001's tests include API-QA-06 | FR-COM-001, FR-INS-013 |
+| 302 | 2026-12-21 | `899d787` | Documentation | FRD history up to 4b98781, 301 commits | — |
+| 303 | 2026-12-21 | `7964b30` | Documentation | Requirements page history up to 4b98781, 301 commits | — |
+| 304 | 2026-12-21 | `680bbea` | Feature | Coupons: instructors make coupon codes for their published paid courses in Instructor › Coupons, with a discount, a last day and a usage limit; learners apply one at checkout, on the course page, in the cart or by its link; the sale is split at the instructor-coupon share, and invoices, receipts, Purchases and Admin › Transactions show it | FR-INS-011, FR-PAY-005, FR-PAY-007 |
+| 305 | 2026-12-21 | `9dd0dc8` | Tests | Tests: coupons (UT-CPN-01 to 03, API-CPN-01 to 06, UI-98, UI-99); payments and transactions tests expect the coupon fields | FR-INS-011, FR-PAY-005 |
+| 306 | 2026-12-21 | `5e8d1da` | Tests | Test reports and screenshots: 469 of 470 pass, 1 skipped, with FR-INS-011 and FR-PAY-005 built | FR-INS-011, FR-PAY-005 |
 
 ## All requirements
 
@@ -440,7 +445,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
 | FR-INS-010 | Instructors can set a course as free or choose a price from the platform price tiers. | Must | P1 | Built | A paid course costs one of Qademy's price tiers, GST included: the course builder's Price is a list of Free and the tiers (UI-90), and the API saves no other new price (API-TIER-03, UT-TIER-03). The tiers start at ₹250, 500, 600, 750, 1,000, 1,250, 1,500, 2,000, 2,500, 3,000, 4,000 and 5,000, which every course already cost (UT-TIER-01). Finance and super admins add tiers (whole rupees from ₹100 to ₹1,00,000, at most 40) and remove them at Admin › Price tiers, audit-logged, and see each tier's courses and the courses not on a tier; the last tier can't be removed (API-TIER-01, API-TIER-02, UT-TIER-02, UI-89). Removing a tier changes no course: a draft or published course keeps its price until it is next changed, and the builder offers it marked as no longer a tier (API-TIER-04, UI-90). | `ed525de`, `d4d0eee`, `3c1e3fc`, `489143b` |
-| FR-INS-011 | Instructors can create coupon codes with a discount, expiry date and usage limit. | Should | P2 | Not started | — | — |
+| FR-INS-011 | Instructors can create coupon codes with a discount, expiry date and usage limit. | Should | P2 | Built | Instructor › Coupons (/instructor/coupons) makes coupon codes for the instructor's own published paid courses: a code unique across Qademy, a percentage (1 to 90%) or an amount off in whole rupees (at least ₹1 is paid), the last day it can be used (India time, at most a year ahead) and a usage limit, once per learner. Each is listed with what learners pay, its uses and its state; its link opens the course with the coupon applied, and End now stops it. Sales with it use the instructor-coupon share (FR-PAY-007). Platform-wide coupons are FR-ADM-007, not built. | `680bbea` |
 | FR-INS-012 | Instructors can opt in to platform-wide sales and subscription catalogs. | Could | P3 | Not started | — | — |
 
 ### 4.3 Student engagement
@@ -496,8 +501,8 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-PAY-002 | Checkout supports UPI, cards and net banking through Razorpay. | Must | P1 | Built | Checkout uses Razorpay when its keys are set: UPI (Google Pay, PhonePe, Paytm, BHIM and other UPI apps), credit and debit cards, net banking and wallets. The payment is accepted only with a valid Razorpay signature, from the browser or the webhook, and the order records how it was paid. Without keys, development uses a test checkout that offers the same methods. | `be9eee0`, `04011fc`, `3c1e3fc` |
 | FR-PAY-003 | Prices show in the learner's local currency where supported. | Should | P2 | Not started | — | — |
 | FR-PAY-004 | The system creates a tax invoice (including GST for India) for each purchase and emails it. | Must | P1 | Built | Each paid order is issued a GST tax invoice when it is paid (prices include GST; CGST and SGST in the seller's state; numbered QA/<year>/<serial> per financial year), stored as issued and emailed as a PDF with the receipt. Without the seller's GSTIN set, orders get receipts with no GST. See finding F-16 for the place of supply. | `be9eee0`, `04011fc`, `08593ac`, `fbba83e`, `3c1e3fc` |
-| FR-PAY-005 | Learners can apply one coupon code at checkout; the system checks validity, expiry and usage limits. | Should | P2 | Not started | — | — |
-| FR-PAY-007 | Each sale is split between instructor and platform by the agreed revenue share; affiliate and instructor-coupon sales can use different shares. | Must | P1 | Built | When an order is paid, GST comes off each course's price and the rest is split between its instructor and Qademy, to the paisa; the split, the percentage and who earned it are kept with the sale, so later changes and hand-overs never alter it (API-SHR-01, API-SHR-03, UT-SHR-01, UT-SHR-03); a failed payment is not split, and one confirmed twice is split once (API-SHR-06, API-SHR-07). Finance and super admins set the share of standard, instructor-coupon and affiliate sales at Admin › Revenue share, can agree another standard share with one instructor (never with themselves), and see the latest splits; changes are in the audit log and the instructor is emailed (API-SHR-04, UI-81). The starting figures are 33, 70 and 50% (API-SHR-05, UT-SHR-02, UT-SHR-04). Instructors see their share under Payout details (UI-82). Sales of Qademy's own courses are all Qademy's. The coupon and affiliate shares are ready (API-SHR-02) but apply to no sale until coupons (FR-INS-011) and affiliates (FR-PAY-011) are built. | `24c05c6` |
+| FR-PAY-005 | Learners can apply one coupon code at checkout; the system checks validity, expiry and usage limits. | Should | P2 | Built | A learner applies one coupon code on the course page or in the cart, or opens a coupon link. It is checked when applied and when the checkout starts: it must exist, not be ended or expired, have uses left, be for a course being bought, not one they teach, and not used by them before; each refusal says why. The discount comes off its course only; the invoice, receipt, Purchases, data download and Admin › Transactions show it. A use counts when paid; an open checkout holds one for 30 minutes. | `680bbea` |
+| FR-PAY-007 | Each sale is split between instructor and platform by the agreed revenue share; affiliate and instructor-coupon sales can use different shares. | Must | P1 | Built | When an order is paid, GST comes off each course's price and the rest is split between its instructor and Qademy, to the paisa; the split, the percentage and who earned it are kept with the sale, so later changes and hand-overs never alter it (API-SHR-01, API-SHR-03, UT-SHR-01, UT-SHR-03); a failed payment is not split, and one confirmed twice is split once (API-SHR-06, API-SHR-07). Finance and super admins set the share of standard, instructor-coupon and affiliate sales at Admin › Revenue share, can agree another standard share with one instructor (never with themselves), and see the latest splits; changes are in the audit log and the instructor is emailed (API-SHR-04, UI-81). The starting figures are 33, 70 and 50% (API-SHR-05, UT-SHR-02, UT-SHR-04). Instructors see their share under Payout details (UI-82). Sales of Qademy's own courses are all Qademy's. Sales with an instructor's coupon use the instructor-coupon share (FR-INS-011, API-CPN-02); the affiliate share is ready (API-SHR-02) but applies to no sale until affiliates (FR-PAY-011) are built. | `24c05c6`, `680bbea` |
 | FR-PAY-008 | Learners can buy a monthly or annual subscription that unlocks the subscription catalog. | Should | P3 | Not started | — | — |
 | FR-PAY-009 | Subscribers can cancel at any time; access continues until the paid period ends. | Should | P3 | Not started | — | — |
 | FR-PAY-010 | Users can buy a course as a gift and send it to an email address. | Could | P3 | Not started | — | — |
