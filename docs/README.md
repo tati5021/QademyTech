@@ -67,6 +67,37 @@ in `apps/web/src/components/catalog/wishlist.tsx`; the page in `apps/web/src/app
   link to log in. The course card's title is its link, stretched over the card, so the heart can be a button on it.
 - The wishlist was already in the data download and in account deletion.
 
+## Archiving courses
+
+Learners archive courses in My learning (FR-DSH-005), with the `archivedAt` field `Enrollment` already had (no
+migration was needed). The API is in `apps/api/src/modules/learning/learning.service.ts` (`myCourses`, `archive`,
+`archivedCount`) and `learning.controller.ts`; the buttons in `apps/web/src/components/learning/archive-button.tsx`; the
+page in `apps/web/src/app/(site)/my-learning/page.tsx`.
+
+- **Routes**, for the signed-in learner: `GET /api/learning/my-courses?archived=1` (the archived courses, last archived
+  first; without it, the others), `GET /api/learning/my-courses/archived-count`, `POST /api/learning/courses/:slug/archive`
+  and `DELETE /api/learning/courses/:slug/archive`, which reply `{ archived, archivedCount }`. A course they aren't
+  enrolled in, or a draft, is `NOT_ENROLLED` (403). Archiving twice keeps the first date.
+- **What stays:** progress, the certificate, the player and the course's announcements. Enrolling or buying again
+  (`LearningService.enroll`, `CommerceService`) clears `archivedAt`, as it already did.
+- **The page:** Courses and Archived (n) appear once something is archived; `?view=archived` shows the archived ones. A
+  status line says what Archive or Move back did, as the card leaves the list.
+
+## Sharing a certificate on LinkedIn
+
+The learner who earned a certificate can add it to their LinkedIn profile or share it in a post (FR-CRT-003), with
+LinkedIn's public links, so no LinkedIn keys are needed. `linkedInLinks` in `packages/shared/src/certificates.ts` builds
+them: `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&…` with the course as the name, Qademy as the
+issuer, the issue year and month (India time), the certificate ID and its page; and
+`https://www.linkedin.com/sharing/share-offsite/?url=<page>`.
+
+- `GET /api/certificates/:code` now reads the session: it adds `mine`, and `linkedIn` (the two links) for the owner only;
+  for anyone else `linkedIn` is null. The page address comes from `APP_URL`, which must be the public site address in
+  production so the links point there.
+- The certificate page (`apps/web/src/app/(site)/certificates/[code]/page.tsx`) shows the owner a Share it on LinkedIn
+  section (`#share`) with both links, opening in a new tab, and gives every visitor Open Graph tags, which LinkedIn uses
+  for the post's preview. My learning links to it with Share on LinkedIn beside View certificate.
+
 ## Testing
 
 - **Test bed:** `../tests/` (how to run it and add cases: `../tests/README.md`)

@@ -51,6 +51,8 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Set own time zone for dates, times and emails | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See own notifications (the bell and the Notifications page), mark them read, delete them | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep a wishlist of courses | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Archive courses in My learning, and move them back | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Share own certificate on LinkedIn | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Turn on two-step sign-in (a code by email after the password) | — | ✅ | ✅ | Must | Must | Must | Must |
 | Turn off own two-step sign-in | — | ✅ | ✅ | — | — | — | — |
 | Turn off someone's two-step sign-in when they are locked out | — | — | — | — | Learners and instructors only | — | ✅ |
@@ -136,17 +138,18 @@ Notes:
     - learn in the course player: reading pages, code pages that run in the browser, videos (speed, quality, captions, full screen) and quizzes, which Qademy marks when they are handed in, showing the right answers and explanations afterwards (FR-LRN-007);
     - download the files attached to a page;
     - pick up where they left off from My learning;
+    - archive courses in My learning to take them out of the list, and see them under Archived, with their progress and certificates kept, to move back (FR-DSH-005);
     - save courses to their wishlist with the heart on a course card or on the course page, and see them on the Wishlist page (`/wishlist`), newest first, to add to the cart, enrol or remove; a course leaves it when they enrol or buy it (FR-DSC-006);
     - rate a course they are enrolled in (1 to 5 stars) and review it, and change or delete their review; read the instructor's reply under a review, and are told when the instructor replies to theirs (FR-INS-014);
     - ask questions on a page of a course they are enrolled in (Q&A beside the player), answer other learners' questions and upvote helpful ones, and change or delete what they wrote; report a review, an instructor's reply, a question or an answer as inappropriate, with a reason (FR-COM-006); they are told of each answer to their questions, and when the instructor accepts one of their answers (FR-COM-001, FR-INS-013);
     - get the announcements the instructor of a course they are enrolled in sends, on Qademy and by email as they choose ("Announcements from your courses" on the Account page), and read them on the course page, newest first (FR-COM-003);
     - hand in work for an assignment page (a written answer, a link or files, as it asks) with the Assignment button beside the player, change it until it is graded, and hand it in again if the instructor sends it back; see the grade and feedback, and are told of them; a pass completes the page (FR-LRN-008);
     - grade other learners' work, without names, for an assignment graded by peers, once they have handed in their own (FR-LRN-008);
-    - get a PDF certificate with a public verification link when they finish a course.
+    - get a PDF certificate with a public verification link when they finish a course, and add it to their LinkedIn profile or share it in a LinkedIn post from its page (FR-CRT-003).
 - **Planned:**
   - **Learning:** notes and bookmarks (FR-LRN-009); transcripts (FR-LRN-010).
-  - **Community:** study groups and badges (FR-COM-004, FR-COM-005); sharing a certificate to LinkedIn (FR-CRT-003).
-  - **Dashboard:** learning goals and archiving courses (FR-DSH-004, FR-DSH-005).
+  - **Community:** study groups and badges (FR-COM-004, FR-COM-005).
+  - **Dashboard:** learning goals (FR-DSH-004).
   - **Later phases:** subscriptions and gifts (FR-PAY-008 to FR-PAY-010).
 
 ### Instructor

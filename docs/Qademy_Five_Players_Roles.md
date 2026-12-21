@@ -31,6 +31,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Edit profile, download own data | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See own notifications (the bell and the Notifications page) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep a wishlist of courses | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Archive courses in My learning, share own certificate on LinkedIn | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Delete own account | ✅ | Only while teaching no course | — | — | — |
 | Apply to teach | With a verified email | — | ✅ | ✅ | ✅ |
 | See and change own payout details | — | ✅ | — | — | — |
@@ -73,13 +74,13 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - browse and search the catalog, open course pages and try free preview pages;
   - enrol in free courses, or buy one or several courses in one payment through Razorpay (UPI, card, net banking or wallet), with one coupon code if they have one, and get a receipt and GST invoice;
   - learn in the course player: reading pages, code pages that run in the browser, videos and quizzes (marked by Qademy when handed in);
-  - pick up where they left off from My learning;
+  - pick up where they left off from My learning, and archive courses they no longer want in the list, to move back later;
   - save courses to their wishlist with the heart on a course card or the course page, and add them to the cart or enrol from the Wishlist page;
   - ask questions on a page of a course in the Q&A panel beside the player, answer others' questions and upvote helpful ones; report a review, an instructor's reply, a question or an answer as inappropriate;
   - read the instructor's replies under reviews, and are told when the instructor replies to theirs;
   - get the announcements of the courses they are enrolled in, on Qademy and by email as they choose, and read them on the course page;
   - hand in work for assignments beside the player, see the grade and feedback, and grade other learners' work when an assignment is graded by peers;
-  - get a PDF certificate with a public verification link when they finish a course;
+  - get a PDF certificate with a public verification link when they finish a course, and add it to their LinkedIn profile or share it in a post;
   - apply to teach once their email address is verified.
 - **Cannot:** build courses, review courses, or use any admin screen.
 

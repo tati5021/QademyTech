@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 76 | 0 | 76 |
+| Built | 78 | 0 | 78 |
 | Partly built | 2 | 5 | 7 |
-| Not started | 34 | 11 | 45 |
+| Not started | 32 | 11 | 43 |
 | **Total** | **112** | **16** | **128** |
 
 Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (340 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (343 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -359,6 +359,9 @@ Every commit on `main` from the first to the latest (340 commits, merges left ou
 | 338 | 2026-12-21 | `3e10cdd` | Tests | Finding F-17 narrowed: the home page's courses are real now; only the placeholder partner names remain (Low) | FR-DSC-007 |
 | 339 | 2026-12-21 | `f0e69a5` | Documentation | Documents: FR-DSC-006 and FR-DSC-007 are built in 3da250d, the wishlist and home page rows of real courses; 76 built, 7 partly built; FRD and requirements page history up to 58e9d05, 337 commits | FR-DSC-006, FR-DSC-007 |
 | 340 | 2026-12-21 | `455164a` | Documentation | Traceability matrix: FR-DSC-006 and FR-DSC-007 are built in 3da250d, with their new tests; 520 of 521 pass | FR-DSC-006, FR-DSC-007 |
+| 341 | 2026-12-21 | `4e4b3f3` | Feature | Archive courses in My learning, with an Archived view and Move back; share a certificate on LinkedIn: Add to LinkedIn profile and Share in a post for the learner who earned it, with a preview for LinkedIn | FR-DSH-005, FR-CRT-003 |
+| 342 | 2026-12-21 | `f2b1120` | Tests | Tests for FR-DSH-005 and FR-CRT-003: UT-LNK-01, API-ARC-01, API-ARC-02, API-LNK-01, UI-112, UI-113; 527 test cases | FR-DSH-005, FR-CRT-003 |
+| 343 | 2026-12-21 | `df3dcd4` | Tests | Test reports and screenshots: 526 of 527 pass, 1 skipped, with FR-DSH-005 and FR-CRT-003 built | FR-DSH-005, FR-CRT-003 |
 
 ## All requirements
 
@@ -437,7 +440,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | --- | --- | --- | --- | --- | --- | --- |
 | FR-CRT-001 | The system issues a PDF certificate when a learner completes 100% of a course. | Must | P1 | Built | Completing all of a course's pages for the first time issues a certificate and emails it ("Your certificate for …"); courses completed earlier get theirs, without an email, when the learner opens My learning. The PDF (A4 landscape, with the learner, course, instructor, date, certificate ID and the address to check it) is drawn when it is downloaded. My learning links to each certificate. | `549be04`, `3c1e3fc` |
 | FR-CRT-002 | Each certificate has a unique ID and a public verification URL. | Must | P1 | Built | Each certificate has a unique ID such as 7K3M-9P2X-WT4R (60 random bits, no look-alike letters) and a public page at /certificates/<ID> that anyone can open to check it, with a Download PDF link (/certificate-pdf/<ID>). | `549be04`, `3c1e3fc` |
-| FR-CRT-003 | Learners can share a certificate to LinkedIn in one click. | Should | P2 | Not started | — | — |
+| FR-CRT-003 | Learners can share a certificate to LinkedIn in one click. | Should | P2 | Built | The learner who earned a certificate, signed in, sees Share it on LinkedIn on its page: Add to LinkedIn profile opens LinkedIn's Add license or certification form filled in with the course as its name, Qademy as the issuer, the month and year it was issued (India time), its ID and its public page; Share in a post opens LinkedIn's share box with the page, which LinkedIn previews from the page's Open Graph tags (who earned it in which course). Both open in a new tab. My learning has Share on LinkedIn beside View certificate on completed courses. Anyone else sees the certificate without the buttons. No LinkedIn keys are needed. Tested by UT-LNK-01, API-LNK-01 and UI-113. | `4e4b3f3` |
 | FR-CRT-004 | Admins can group courses into learning paths that award one combined credential. | Could | P3 | Not started | — | — |
 
 ### 3.6 My Learning dashboard
@@ -450,7 +453,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-DSH-002 | A Continue button opens the last lecture the learner watched. | Must | P1 | Built | Continue (My learning) and Continue learning (course page) open the last page the learner viewed. | `148a8ac` |
 | FR-DSH-003 | Learners can see purchase history and download invoices. | Must | P1 | Built | Purchases lists every order with its amount (GST included), payment method, receipt number and status, and a PDF download of the tax invoice (or receipt) of each paid order. Orders paid before invoices existed get theirs on first download. | `be9eee0`, `08593ac`, `fbba83e`, `3c1e3fc` |
 | FR-DSH-004 | Learners can set weekly learning goals and get reminders. | Could | P3 | Not started | — | — |
-| FR-DSH-005 | Learners can archive courses to hide them from the main list. | Could | P2 | Not started | — | — |
+| FR-DSH-005 | Learners can archive courses to hide them from the main list. | Could | P2 | Built | Each course card in My learning has Archive; the course leaves the main list for Archived (n), a view beside it (/my-learning?view=archived), last archived first, where Move back returns it. An archived course keeps its progress and certificate, still opens in the player and still gets its announcements; enrolling in it or buying it again also moves it back. Any course can be archived, finished or not, including one taken out of the catalog. Tested by API-ARC-01, API-ARC-02 and UI-112. | `4e4b3f3` |
 
 ### 4.1 Course creation
 
