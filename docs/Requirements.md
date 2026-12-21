@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (327 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (329 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -346,6 +346,8 @@ Every commit on `main` from the first to the latest (327 commits, merges left ou
 | 325 | 2026-12-21 | `66f027f` | Feature | In-app notifications: a bell in the header with the unread count and the latest five, and a Notifications page to open, mark read and delete them; read ones are cleaned up after 90 days | FR-NOT-003, NFR-013 |
 | 326 | 2026-12-21 | `dae5d73` | Tests | Tests for in-app notifications: UT-INB-01, API-INB-01 to 04, UI-106 and UI-107; 504 test cases | FR-NOT-003 |
 | 327 | 2026-12-21 | `34e7c94` | Tests | Test reports and screenshots: 503 of 504 pass, 1 skipped, with FR-NOT-003 built | FR-NOT-003 |
+| 328 | 2026-12-21 | `d6c87bc` | Documentation | Documents: FR-NOT-003 is built in 66f027f, in-app notifications; 73 built, 8 partly built; FRD and requirements page history up to 34e7c94, 327 commits | FR-NOT-003 |
+| 329 | 2026-12-21 | `3cff7e5` | Documentation | Traceability matrix: FR-NOT-003 is built in 66f027f, with its new tests; 503 of 504 pass | FR-NOT-003 |
 
 ## All requirements
 
