@@ -153,6 +153,8 @@ tc('API-CRT-02', async () => {
     courseSlug: FREE,
     instructorName: TEST_INSTRUCTOR.name,
     issuedAt: certificate.issuedAt,
+    mine: false,
+    linkedIn: null, // only its owner gets the LinkedIn links (FR-CRT-003)
   });
   assert.equal((await call(null, 'GET', `/certificates/${certificate.code.toLowerCase()}`)).body.code, certificate.code, 'the code is not case-sensitive');
   for (const bad of ['ZZZZ-ZZZZ-ZZZZ', 'not-a-code', 'IIII-OOOO-LLLL']) {

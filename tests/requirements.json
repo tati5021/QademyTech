@@ -359,8 +359,8 @@
       "text": "Learners can share a certificate to LinkedIn in one click.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Built: the learner who earned a certificate sees Add to LinkedIn profile (LinkedIn's certification form, filled in with the course, Qademy, the month and year, the ID and the public page) and Share in a post on its page, and Share on LinkedIn in My learning; others don't. The page has Open Graph tags for LinkedIn's preview. No LinkedIn keys are needed."
     },
     {
       "id": "FR-CRT-004",
@@ -413,8 +413,8 @@
       "text": "Learners can archive courses to hide them from the main list.",
       "priority": "Could",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Built: Archive on each My learning card and an Archived (n) view with Move back. Archived courses keep their progress and certificate and still open; enrolling or buying again moves one back."
     },
     {
       "id": "FR-INS-001",
