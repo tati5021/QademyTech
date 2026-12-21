@@ -218,6 +218,32 @@ as HTML; `syncCurriculum` keeps it as an `Assignment` row on the lecture (type A
 - **True or false** (FR-LRN-007): a quiz question of type `true-false` always has the choices True and False and one
   right answer; the package gets it as a choice question.
 
+## Quizzes
+
+Quizzes and tests (FR-LRN-007) have multiple-choice (one or several right answers), true-or-false and fill-in-the-blank
+questions, picked or typed, built in the course builder with a pass mark and a time limit of 1 to 240 minutes, or none.
+
+**Marked on the server.** For an enrolled learner, `content.js` (`PlayerService.contentJs`, `markOnServer`) has each
+question without its answers and explanation (`hideQuizAnswers` in `@qademy/shared`): only how many options to choose. The
+API serves the package's `js/player.js` with two small changes (`apps/api/src/modules/learning/player-quiz.ts`): starting a
+try calls `window.__qademyQuiz.start`, and submitting calls `window.__qademyQuiz.submit` instead of marking in the browser.
+The bridge (`player-bridge.ts`) offers `__qademyQuiz` only to enrolled learners, and posts to:
+
+- `POST /api/learning/player/<slug>/quiz/start` (`{ pageId }`): the try starts; its time limit is counted from now
+  (`QuizStart`, one per learner and quiz).
+- `POST /api/learning/player/<slug>/quiz/submit` (`{ pageId, answers }`, one list per question: the numbers of the options
+  chosen, or the typed text): `LearningService.submitQuiz` marks the answers against the course package (`markQuiz`, the
+  player's own rules), records the try (`QuizAttempt`, with the answers given) and completes the page at the pass mark. It
+  returns the result, the best score and, for the answer review, every right answer and explanation (`quizKey`).
+
+A timed try needs its start, used up by the answers, and no more than the time limit and 30 seconds' grace
+(`QUIZ_LIMITS.graceSeconds`) since it; later answers are marked for the review but score 0 (`late`). Answers that don't
+fit the quiz are refused (400 `INVALID_ANSWERS`), and a quiz changed since the page opened gives 409 `QUIZ_CHANGED`.
+`POST …/progress` no longer takes a score (400 `QUIZ_MARKED_ON_SERVER`), and the best score the player shows is the
+server's: one kept only in the browser is never sent. Guests on a free preview quiz, and instructors previewing a draft,
+are marked in the browser as before, and nothing is recorded. Every player in the templates and packages takes the change
+(test UT-QZM-02); one that didn't would be served as it is.
+
 ## Course builder and course review
 
 Instructors build courses at `/instructor`. A draft is stored in the `CourseDraft` table, never in the course folders,
@@ -387,7 +413,7 @@ published or imported: reading at 180 words a minute, the length of an uploaded 
 The course page and the contents list of the player show the same time (`Lecture.durationSeconds`). The length of a video on
 another site is not known, so the player adds "+ video" to its page and to the totals over it.
 
-**When a page is complete (FR-LRN-003).** Text and lab pages complete when opened, quiz pages at their pass mark. A page
+**When a page is complete (FR-LRN-003).** Text and lab pages complete when opened, quiz pages at their pass mark (marked on the server: see Quizzes). A page
 with a video completes once 90% of it has been watched (`LECTURE_COMPLETE_THRESHOLD`), or when the learner presses Mark as
 complete under it (`POST …/progress` with `{ pageId, complete: true }`). The player notes the parts that really play, not
 those skipped over, and sends them with the place (`watched: { video, duration, parts }`); the API joins them with the

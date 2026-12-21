@@ -64,7 +64,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - edit their profile, download their data and delete their account;
   - browse and search the catalog, open course pages and try free preview pages;
   - enrol in free courses, or buy one or several courses in one payment through Razorpay (UPI, card, net banking or wallet), and get a receipt and GST invoice;
-  - learn in the course player: reading pages, code pages that run in the browser, videos and quizzes;
+  - learn in the course player: reading pages, code pages that run in the browser, videos and quizzes (marked by Qademy when handed in);
   - pick up where they left off from My learning;
   - ask questions on a page of a course in the Q&A panel beside the player, answer others' questions and upvote helpful ones;
   - hand in work for assignments beside the player, see the grade and feedback, and grade other learners' work when an assignment is graded by peers;

@@ -124,7 +124,7 @@ Notes:
   - **Teaching:** apply to teach (Instructor Terms and payout details) once their email address is verified.
   - **Learning:**
     - enrol in free courses;
-    - learn in the course player: reading pages, code pages that run in the browser, videos (speed, quality, captions, full screen) and quizzes;
+    - learn in the course player: reading pages, code pages that run in the browser, videos (speed, quality, captions, full screen) and quizzes, which Qademy marks when they are handed in, showing the right answers and explanations afterwards (FR-LRN-007);
     - download the files attached to a page;
     - pick up where they left off from My learning;
     - rate a course they are enrolled in (1 to 5 stars) and review it, and change or delete their review;
@@ -159,7 +159,7 @@ Notes:
   - **Dashboard** (`/instructor/dashboard`): see enrolments, earnings and new reviews with their average rating, for the last 7, 30 or 90 days, 12 months, all time or chosen dates; as totals, charts per day or month, a table, and per course; narrow it to one course (FR-INS-017).
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, every sale (never who bought) and every payout; download a statement for each month as a PDF or CSV file (FR-INS-019). It says when the next payout is: on the 15th, Qademy pays what they earned up to the end of the month before, once it is at least ₹1,000, less 0.1% TDS; they are emailed when a payout is sent, held or refused (FR-INS-020, FR-NOT-002).
   - **Building courses:**
-    - create course drafts in the course builder: modules and pages (reading, code with a live editor, labs, quizzes with multiple choice, true or false and fill in the blank, assignments with points, a pass mark, what to hand in, a grading guide and grading by the instructor or by other learners (FR-INS-007), lesson videos by link or uploaded);
+    - create course drafts in the course builder: modules and pages (reading, code with a live editor, labs, quizzes with multiple choice, true or false and fill in the blank, a pass mark and an optional time limit, assignments with points, a pass mark, what to hand in, a grading guide and grading by the instructor or by other learners (FR-INS-007), lesson videos by link or uploaded);
     - upload a video of up to 4 GB to a reading page; Qademy converts it to 360p, 720p and 1080p and the builder shows its progress (FR-INS-003);
     - insert a Markdown, Word (.docx) or PDF file into a page, converted to the page's formatting; diagrams written as Mermaid code show as pictures (FR-INS-004);
     - attach files for learners to download (FR-LRN-005);
