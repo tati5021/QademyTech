@@ -10,7 +10,7 @@
 | FRD area | API module (`apps/api/src/modules`) | Web route (`apps/web/src/app`) |
 | --- | --- | --- |
 | Accounts (FR-ACC) | `auth`, `users` | `(auth)/login`, `(auth)/signup` |
-| Discovery (FR-DSC) | `catalog` | `/`, `courses`, `courses/[slug]` |
+| Discovery (FR-DSC) | `catalog`, `commerce` (wishlist) | `/`, `courses`, `courses/[slug]`, `wishlist` |
 | Learning (FR-LRN, FR-DSH) | `learning` | `learn/[courseSlug]`, `my-learning` |
 | Community (FR-COM) | `community` | inside course and learn pages |
 | Certificates (FR-CRT) | `certificates` | `certificates/[code]` |
@@ -26,6 +26,46 @@ course's title, subtitle, category, outcomes, syllabus, description and instruct
 the index in step with the published catalog, rebuilding it whenever a course is published, changed, unpublished or
 imported. If Meilisearch is down, search falls back to the database (title, subtitle, category, syllabus and description),
 without typo tolerance.
+
+## Home page rows
+
+The home page's course rows and skill tabs (FR-DSC-007) come from `GET /api/catalog/home` (`CatalogService.home()` in
+`apps/api/src/modules/catalog/catalog.service.ts`; the rules and limits in `packages/shared/src/home.ts`, `HOME_LIMITS`,
+`pickBestsellers`, `isNewCourse`). Only published courses, up to 10 a row; the page leaves out a row with no courses, and
+shows the rest of the page if the API is down.
+
+- **Trending courses:** the most new enrolments in the last 30 days, then the most learners.
+- **Bestsellers:** the courses with the most paid purchases (order items of `PAID` orders, refunds not counted), each with
+  at least 3, at most 10, then the most learners. `bestsellerIds()` counts them afresh on each catalog request, and every
+  course card (`CourseSummary.bestseller`) and course page shows the Bestseller badge for them.
+- **New courses:** first published (`publishedAt`) in the last 90 days, newest first.
+- **Skill tabs:** the 6 top-level categories with the most published courses (in them or their subcategories), each with
+  its courses, most learners first, and a link to the category. The tabs follow the ARIA tabs pattern (arrow keys, Home,
+  End).
+- `apps/web/src/content/home.ts` keeps only the hand-written bands (hero, skills, certifications, popular skills, AI) and
+  the placeholder partner names (finding F-17).
+
+## Wishlist
+
+Signed-in people keep a wishlist of courses (FR-DSC-006), in the `WishlistItem` table (no migration was needed). The
+rules are in `packages/shared/src/wishlist.ts` (`WISHLIST_LIMITS`, `WishlistErrorCode`); the API in
+`apps/api/src/modules/commerce/wishlist.service.ts` and `wishlist.controller.ts`; the hearts and the course page button
+in `apps/web/src/components/catalog/wishlist.tsx`; the page in `apps/web/src/app/(site)/wishlist` and
+`components/catalog/wishlist-list.tsx`.
+
+- **Routes**, for the signed-in person only (`NOT_SIGNED_IN`, 401, for guests): `GET /api/wishlist` (the courses' cards,
+  newest first, with `addedAt` and `inCart`), `GET /api/wishlist/slugs`, `PUT /api/wishlist/:slug` and `DELETE
+  /api/wishlist/:slug`, which both reply with the slugs. Adding twice or removing a course that isn't there changes
+  nothing.
+- **Rules:** only a published course (`COURSE_NOT_FOUND`), not one they're enrolled in (`ALREADY_ENROLLED`, 409), at most
+  200 (`WISHLIST_FULL`, 409). An unpublished course stays on it, out of sight, until it is published again; a course
+  deleted for good leaves every wishlist.
+- **Leaving it:** enrolling in a free course (`LearningService.enroll`) and paying for an order (`CommerceService`) take
+  the courses off the buyer's wishlist.
+- **The hearts:** the site layout reads the slugs (`getWishlistSlugs`) for `WishlistProvider`, which every heart uses; one
+  live region announces each change, and the `qademy:wishlist` window event tells the Wishlist page. A guest's heart is a
+  link to log in. The course card's title is its link, stretched over the card, so the heart can be a button on it.
+- The wishlist was already in the data download and in account deletion.
 
 ## Testing
 

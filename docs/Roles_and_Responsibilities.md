@@ -50,6 +50,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Choose the languages they learn in | ✅ (kept on the device) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Set own time zone for dates, times and emails | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See own notifications (the bell and the Notifications page), mark them read, delete them | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Keep a wishlist of courses | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Turn on two-step sign-in (a code by email after the password) | — | ✅ | ✅ | Must | Must | Must | Must |
 | Turn off own two-step sign-in | — | ✅ | ✅ | — | — | — | — |
 | Turn off someone's two-step sign-in when they are locked out | — | — | — | — | Learners and instructors only | — | ✅ |
@@ -95,7 +96,7 @@ Notes:
 
 - **Responsible for:** nothing on the platform. A guest is someone deciding whether to learn here.
 - **Can do now:**
-  - see the home page, the Explore menu and the categories;
+  - see the home page, with its trending, best-selling and new courses and the biggest categories (FR-DSC-007), the Explore menu and the categories;
   - search the catalog, which finds courses despite typos and searches descriptions and syllabus too;
   - filter it by topic, level, price, rating, study time and language, and sort it by relevance, rating or price;
   - open course pages (outcomes, syllabus, requirements, instructor, price, rating and reviews);
@@ -103,7 +104,7 @@ Notes:
   - choose the languages they learn in (from the globe in the header or footer), kept on their device: the catalog and search start with courses in those languages;
   - check a certificate on its public verification page;
   - sign up or log in.
-- **Planned:** wishlist (FR-DSC-006), recommendations (FR-DSC-008), local currency prices (FR-PAY-003).
+- **Planned:** recommendations (FR-DSC-008), local currency prices (FR-PAY-003).
 
 ### Learner
 
@@ -135,6 +136,7 @@ Notes:
     - learn in the course player: reading pages, code pages that run in the browser, videos (speed, quality, captions, full screen) and quizzes, which Qademy marks when they are handed in, showing the right answers and explanations afterwards (FR-LRN-007);
     - download the files attached to a page;
     - pick up where they left off from My learning;
+    - save courses to their wishlist with the heart on a course card or on the course page, and see them on the Wishlist page (`/wishlist`), newest first, to add to the cart, enrol or remove; a course leaves it when they enrol or buy it (FR-DSC-006);
     - rate a course they are enrolled in (1 to 5 stars) and review it, and change or delete their review; read the instructor's reply under a review, and are told when the instructor replies to theirs (FR-INS-014);
     - ask questions on a page of a course they are enrolled in (Q&A beside the player), answer other learners' questions and upvote helpful ones, and change or delete what they wrote; report a review, an instructor's reply, a question or an answer as inappropriate, with a reason (FR-COM-006); they are told of each answer to their questions, and when the instructor accepts one of their answers (FR-COM-001, FR-INS-013);
     - get the announcements the instructor of a course they are enrolled in sends, on Qademy and by email as they choose ("Announcements from your courses" on the Account page), and read them on the course page, newest first (FR-COM-003);

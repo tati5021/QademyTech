@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 74 | 0 | 74 |
-| Partly built | 3 | 5 | 8 |
-| Not started | 35 | 11 | 46 |
+| Built | 76 | 0 | 76 |
+| Partly built | 2 | 5 | 7 |
+| Not started | 34 | 11 | 45 |
 | **Total** | **112** | **16** | **128** |
 
 Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (334 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (337 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -353,6 +353,9 @@ Every commit on `main` from the first to the latest (334 commits, merges left ou
 | 332 | 2026-12-21 | `f44dbe4` | Tests | Test reports and screenshots: 510 of 511 pass, 1 skipped, with FR-INS-014 built | FR-INS-014 |
 | 333 | 2026-12-21 | `887f8b6` | Documentation | Documents: FR-INS-014 is built in c4b761e, replies to reviews; 74 built, 8 partly built; FRD and requirements page history up to f44dbe4, 332 commits | FR-INS-014 |
 | 334 | 2026-12-21 | `00abc55` | Documentation | Traceability matrix: FR-INS-014 is built in c4b761e, with its new tests; 510 of 511 pass | FR-INS-014 |
+| 335 | 2026-12-21 | `3da250d` | Feature | A wishlist, with a heart on every course card and a Wishlist page; the home page's Trending, Bestsellers and New courses rows and skill tabs from real courses, with a Bestseller badge | FR-DSC-006, FR-DSC-007 |
+| 336 | 2026-12-21 | `f4a5e11` | Tests | Tests for FR-DSC-006 and FR-DSC-007: UT-HOM-01, UT-HOM-02, UT-WSH-01, API-WSH-01 to 03, API-HOM-01, API-HOM-02, UI-110, UI-111; 521 test cases | FR-DSC-006, FR-DSC-007 |
+| 337 | 2026-12-21 | `58e9d05` | Tests | Test reports and screenshots: 520 of 521 pass, 1 skipped, with FR-DSC-006 and FR-DSC-007 built | FR-DSC-006, FR-DSC-007 |
 
 ## All requirements
 
@@ -384,8 +387,8 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-DSC-003 | Search results can be filtered by price, level, rating, duration, language and topic, and sorted by relevance, rating, newest or price. | Must | P1 | Built | Filters by topic (category, subcategory), level, price (free or paid), rating (4.5, 4.0, 3.5 or 3.0 and up; courses not rated yet are left out), study time (0–1, 1–3, 3–6, 6–17 or 17+ hours) and language, alone or together and with a search. Each choice shows how many courses it would give with the other filters applied, and a choice that would give none is shown but can't be picked; Clear filters removes them. Sorts by relevance (a search's best matches first; Recommended without a search), highest rated, newest, price low to high, price high to low and title. The course page shows the course's language. Wrong filter values are refused (400). Tested by UT-FLT-01, API-FLT-01, API-FLT-02 and UI-47, in e2e/28-catalog-filters.test.mjs. | `3720a07`, `b3b3c89` |
 | FR-DSC-004 | The course page shows title, subtitle, syllabus, learning outcomes, requirements, instructor bio, rating, enrollment count, price and last-updated date. | Must | P1 | Built | The course page shows title, subtitle, syllabus, learning outcomes, requirements, instructor bio and photo, price, last-updated date, the number of learners enrolled (once there are any), and the rating: the average of the learners' reviews (FR-COM-002) with its stars and count, linking to the reviews, or "New, no ratings yet". | `3720a07`, `fd7f54a`, `3c1e3fc`, `4c75104`, `e4bd714` |
 | FR-DSC-005 | Guests can watch preview lectures marked as free by the instructor. | Must | P1 | Built | Anyone, signed in or not, can open a course's free preview pages in the player (/learn/<slug>); the rest of the course is replaced by a locked notice before it leaves the server. Instructors choose in the course builder how many pages at the start are free (any number, or all), and can add or take out single pages (FR-INS-004); imported courses default to the first 5, set in the catalog file. A video on a free preview page plays without an account, and the videos on the other pages are not sent. | `148a8ac`, `32dd9a1`, `8e08a4b` |
-| FR-DSC-006 | Users can add courses to a wishlist. | Should | P2 | Not started | — | — |
-| FR-DSC-007 | The home page shows trending, bestseller and new-course sections. | Should | P2 | Partly built | The home page shows a Trending courses section and other bands with fixed sample content; bestseller and new-course sections, and real course data, are not built. | `00cd50f` |
+| FR-DSC-006 | Users can add courses to a wishlist. | Should | P2 | Built | Signed-in people add published courses to their wishlist with the heart on any course card (the catalog, the home page's rows, related courses) or Add to wishlist on the course page, and take them off the same way; guests are sent to log in. The Wishlist page (/wishlist, from the heart in the header and the account menu) lists them newest first, with Add to cart (or Enrol for free) and Remove. A course leaves the wishlist when the learner enrols in it or buys it; an unpublished one drops out of sight until it is published again; at most 200 courses. The wishlist is in the data download and is deleted with the account. Tested by UT-WSH-01, API-WSH-01 to API-WSH-03, UI-110 and UI-111. | `3da250d` |
+| FR-DSC-007 | The home page shows trending, bestseller and new-course sections. | Should | P2 | Built | The home page's course rows come from the catalog: Trending courses (the most new enrolments in the last 30 days), Bestsellers (the most paid purchases, at least 3, refunds not counted) and New courses (first published in the last 90 days, newest first), up to 10 each; a row with no courses is left out. The best-selling courses (at most 10) carry a Bestseller badge on their cards and course pages. The skill tabs show the 6 top-level categories with the most published courses, each with its courses, most learners first. The sample courses and testimonials are gone; placeholder partner names remain (finding F-17). Tested by UT-HOM-01, UT-HOM-02, API-HOM-01, API-HOM-02 and UI-111. | `00cd50f`, `3da250d` |
 | FR-DSC-008 | The system recommends courses based on interests and learning history. | Could | P3 | Not started | — | — |
 | FR-DSC-009 | The home page's skill and certification links open the courses on that topic, or say Coming soon when the topic has no course yet. | Should | P2 | Built | Each footer skill link opens /courses?topic=…, which lists the courses whose category is that topic or whose title contains it as a whole word, or shows a Coming soon panel with a link to all courses. | `1c377ba`, `621a40d` |
 
