@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (356 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (358 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -375,6 +375,8 @@ Every commit on `main` from the first to the latest (356 commits, merges left ou
 | 354 | 2026-12-22 | `1ab8a9f` | Tests | Tests for FR-NOT-004: UT-REM-01, UT-REM-02, API-REM-01, API-REM-02, API-REM-03; 541 test cases | FR-NOT-004 |
 | 355 | 2026-12-22 | `d515340` | Feature | Notification emails keep "Open it on Qademy" in their text when no button label is given | FR-NOT-004 |
 | 356 | 2026-12-22 | `b32f01a` | Tests | Test reports and screenshots: 539 of 541 pass, 1 failed, 1 skipped, with FR-NOT-004 built | FR-NOT-004 |
+| 357 | 2026-12-22 | `7039252` | Documentation | Documents: FR-NOT-004 is built in b7f8dbb, learning reminders; 81 built, 7 partly built; FRD and requirements page history up to b32f01a, 356 commits | FR-NOT-004 |
+| 358 | 2026-12-22 | `2106012` | Documentation | Traceability matrix: FR-NOT-004 is built in b7f8dbb, with its new tests; 539 of 541 pass | FR-NOT-004 |
 
 ## All requirements
 
