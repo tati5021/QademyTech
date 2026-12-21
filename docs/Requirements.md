@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (322 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (324 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -341,6 +341,8 @@ Every commit on `main` from the first to the latest (322 commits, merges left ou
 | 320 | 2026-12-21 | `c43a817` | Feature | Course announcements: instructors send them to every learner of a course in Instructor › Announcements, and learners get them on Qademy and by email as they choose and read them on the course page | FR-INS-015, FR-COM-003, FR-NOT-007 |
 | 321 | 2026-12-21 | `36c5cd0` | Tests | Tests for course announcements: UT-ANN-01 and 02, API-ANN-01 to 04, UI-104 and UI-105; the notification-settings tests know the new topic; 497 test cases | FR-INS-015, FR-COM-003, FR-NOT-007 |
 | 322 | 2026-12-21 | `ebbd7fd` | Tests | Test reports and screenshots: 496 of 497 pass, 1 skipped, with FR-INS-015 and FR-COM-003 built | FR-INS-015, FR-COM-003 |
+| 323 | 2026-12-21 | `61a45b3` | Documentation | Documents: FR-INS-015 and FR-COM-003 are built in c43a817, course announcements; 72 built, 8 partly built; FRD and requirements page history up to ebbd7fd, 322 commits | FR-INS-015, FR-COM-003 |
+| 324 | 2026-12-21 | `e1ed189` | Documentation | Traceability matrix: FR-INS-015 and FR-COM-003 are built in c43a817, with their new tests; 496 of 497 pass | FR-INS-015, FR-COM-003 |
 
 ## All requirements
 
