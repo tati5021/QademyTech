@@ -182,6 +182,42 @@ beside the page. The API is `apps/api/src/modules/community/qa.service.ts`, unde
 - **Deleting an account** removes the person's answers and upvotes (taking the votes off the counts); their questions stay
   as "Deleted user", because others' answers belong to them.
 
+## Assignments
+
+An **Assignment** page in the course builder (FR-INS-007; `AssignmentEditor` in
+`apps/web/src/components/builder/page-editor.tsx`) has the page text as its brief and `page.assignment`: points (1 to
+1,000), a pass mark, what learners hand in (`accepts`: text, link, files; at least one), who grades it (`reviewer`:
+`instructor` or `peers`, with `peerReviews` 1 to 5) and an optional grading guide in Markdown. The package page gets the
+brief plus a "Hand in your work" box (`assignmentBox` in `course-folders.ts`) and an `assignment` object with the guide
+as HTML; `syncCurriculum` keeps it as an `Assignment` row on the lecture (type ASSIGNMENT). The rules are in
+`packages/shared/src/assignments.ts`; the API is `apps/api/src/modules/assignments/`.
+
+- **Handing in** (FR-LRN-008), for enrolled learners, from the **Assignment** button in the player's bar
+  (`assignment-panel.tsx`), under `/api/learning/courses/:slug/assignments/:pageId`: upload files first
+  (`POST …/files`, multipart, 20 MB, the course-download types), then `PUT …/submission { text?, link?, fileIds? }`
+  (text up to 20,000 characters, an http(s) link, up to 5 files). One `Submission` per learner and assignment; it can be
+  changed while SUBMITTED and not yet peer-graded, or after it is RETURNED. Files are stored under
+  `UPLOADS_DIR/submissions/` (`SubmissionFile`) and served at `/submission-files/<file>` (rewritten to the API) only to
+  their author, the course's instructor, reviewers and, for peer grading, learners who handed in for the same assignment.
+- **Completion:** an assignment page is not completed when opened (`recordProgress`; the player bridge doesn't tick it
+  either). `LearningService.completePage` completes it when a grade passes (score × 100 ≥ pass mark × points), which
+  updates course progress and can issue the certificate.
+- **Grading** (FR-INS-016), for the course's instructor: Instructor › Assignments (`/instructor/submissions`,
+  `GET /api/studio/submissions?filter=to-grade|returned|graded|all&course=`) and one piece of work at
+  `/instructor/submissions/<id>`: `POST …/grade { score, feedback? }` (a whole number of points, feedback up to 5,000
+  characters; a grade can be changed) or `POST …/return { feedback }` (sends it back for changes).
+- **Peer grading:** `GET …/peer-review` gives the next piece of work (another learner's, still SUBMITTED, fewest grades
+  first, without a name) to a learner who has handed in their own; `POST …/peer-review/:submissionId { score, feedback }`
+  adds a `PeerGrade`. With `peerReviews` grades the work is GRADED with their rounded average (`gradedById` null). The
+  instructor can grade it instead.
+- **Notifications:** `assignment.submitted` to the instructor (topic `assignment-submissions`, instructor-graded work
+  only); `assignment.graded` and `assignment.returned` to the learner (topic `assignment-results`), linking to
+  `/learn/<course>?page=<page>&assignment=1`, which opens the panel.
+- **Accounts:** the data download lists the work handed in and the grades given; deleting an account deletes them and
+  the files.
+- **True or false** (FR-LRN-007): a quiz question of type `true-false` always has the choices True and False and one
+  right answer; the package gets it as a choice question.
+
 ## Course builder and course review
 
 Instructors build courses at `/instructor`. A draft is stored in the `CourseDraft` table, never in the course folders,

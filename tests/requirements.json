@@ -216,7 +216,7 @@
       "priority": "Should",
       "phase": "P2",
       "build": "partial",
-      "buildNote": "Course quizzes and tests have multiple-choice (one or several right answers) and fill-in-the-blank questions, where the blank is filled by picking a choice or by typing the answer (with accepted answers and an optional letter-case rule), with scores and explanations; each score is recorded (QuizAttempt). Quizzes can have no time limit. The explanations, shown in the answer review, can teach with code, program output and tip boxes (their examples run: FR-LRN-014). There is no separate true/false kind (a two-choice question is used). The score is worked out in the browser, not on the server (see finding F-12)."
+      "buildNote": "Course quizzes and tests have multiple-choice (one or several right answers) and fill-in-the-blank questions, where the blank is filled by picking a choice or by typing the answer (with accepted answers and an optional letter-case rule), with scores and explanations; each score is recorded (QuizAttempt). Quizzes can have no time limit. The explanations, shown in the answer review, can teach with code, program output and tip boxes (their examples run: FR-LRN-014). True-or-false questions have the choices True and False with one of them right. The score is worked out in the browser, not on the server (see finding F-12)."
     },
     {
       "id": "FR-LRN-008",
@@ -224,8 +224,8 @@
       "text": "Learners can submit assignments and projects for instructor or peer review.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "On an assignment page of a course they are enrolled in, learners press Assignment beside the player and hand in a written answer (up to 20,000 characters), a web link and up to 5 files of 20 MB each (the types allowed for course downloads), as the assignment takes. They can change their work until it is graded, and hand it in again when the instructor sends it back with what to change. The page is completed when the work passes (opening it doesn't complete it), which counts towards course progress and the certificate. For an assignment graded by peers, learners who have handed in their own work grade other learners' work, without names, with points and written feedback; once it has the grades it needs, its grade is their average. Handed-in files can be downloaded only by their author, the course's instructor, reviewers and learners grading that assignment. Learners are told of grades and work sent back, on Qademy and by email (topic “Grades and feedback”); their work and the grades they gave are in their data download and are deleted with their account."
     },
     {
       "id": "FR-LRN-009",
@@ -476,8 +476,8 @@
       "text": "Instructors can build quizzes and assignments in the course builder. For each question they choose its kind, can add code in any programming language, set the accepted answers of a typed blank (optionally case-sensitive), and write the explanation with the lesson editor; a quiz has a time limit or none.",
       "priority": "Should",
       "phase": "P2",
-      "build": "partial",
-      "buildNote": "Quizzes and tests with multiple-choice questions (one or several right answers) and fill-in-the-blank questions (pick a choice or type the answer, with accepted answers and a letter-case rule), code in any language in the question, a time limit or no limit, a pass mark, and explanations written with the lesson editor (code, output, tip boxes); labs with a sample solution. No graded assignments."
+      "build": "implemented",
+      "buildNote": "In the course builder a quiz or test has multiple-choice (one or several right answers), true-or-false and fill-in-the-blank questions (pick a choice or type the answer, with accepted answers and a letter-case rule), code in any language in the question, a time limit or no limit, a pass mark, and explanations written with the lesson editor (code, output, tip boxes); labs have a sample solution. An Assignment page has a brief written with the lesson editor, points (1 to 1,000), a pass mark, what learners hand in (written answer, a link, files: at least one), who grades it (the instructor, or 1 to 5 other learners) and an optional grading guide; a course can't be submitted for review with an assignment that has no brief or nothing to hand in. Published assignments are kept as Assignment rows; the player shows the brief with the points, the pass mark and the grading guide (FR-LRN-008)."
     },
     {
       "id": "FR-INS-008",
@@ -593,8 +593,8 @@
       "text": "Instructors can grade assignments and give written feedback.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Instructor › Assignments lists the work handed in for the assignments of the instructor's courses: to grade (oldest first), sent back, graded or all, by course, with counts. Opening one shows the work, its files, the grading guide and any peer grades; the instructor gives a whole number of points with written feedback (up to 5,000 characters) or sends it back saying what to change, and can change a grade or grade peer-graded work instead. A pass completes the page for the learner. Instructors are told of work handed in (topic “Assignments handed in”); learners of the grade or the changes asked for."
     },
     {
       "id": "FR-INS-017",
