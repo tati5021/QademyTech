@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (343 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (345 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -362,6 +362,8 @@ Every commit on `main` from the first to the latest (343 commits, merges left ou
 | 341 | 2026-12-21 | `4e4b3f3` | Feature | Archive courses in My learning, with an Archived view and Move back; share a certificate on LinkedIn: Add to LinkedIn profile and Share in a post for the learner who earned it, with a preview for LinkedIn | FR-DSH-005, FR-CRT-003 |
 | 342 | 2026-12-21 | `f2b1120` | Tests | Tests for FR-DSH-005 and FR-CRT-003: UT-LNK-01, API-ARC-01, API-ARC-02, API-LNK-01, UI-112, UI-113; 527 test cases | FR-DSH-005, FR-CRT-003 |
 | 343 | 2026-12-21 | `df3dcd4` | Tests | Test reports and screenshots: 526 of 527 pass, 1 skipped, with FR-DSH-005 and FR-CRT-003 built | FR-DSH-005, FR-CRT-003 |
+| 344 | 2026-12-21 | `a507d2f` | Documentation | Documents: FR-DSH-005 and FR-CRT-003 are built in 4e4b3f3, archiving courses and sharing certificates on LinkedIn; 78 built, 7 partly built; FRD and requirements page history up to df3dcd4, 343 commits | FR-DSH-005, FR-CRT-003 |
+| 345 | 2026-12-21 | `2ff1378` | Documentation | Traceability matrix: FR-DSH-005 and FR-CRT-003 are built in 4e4b3f3, with their new tests; 526 of 527 pass | FR-DSH-005, FR-CRT-003 |
 
 ## All requirements
 
