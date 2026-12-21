@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (317 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (319 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -336,6 +336,8 @@ Every commit on `main` from the first to the latest (317 commits, merges left ou
 | 315 | 2026-12-21 | `93eacd3` | Feature | Reporting and moderation: anyone can report a review, question or answer as inappropriate; content moderators and super admins hide, restore, remove or keep it in Admin › Reported content, and the author is told why | FR-COM-006, FR-ADM-005, FR-ADM-012 |
 | 316 | 2026-12-21 | `a960783` | Tests | Tests for reporting and moderation: UT-MOD-01 and 02, API-MOD-01 to 05, UI-102 and UI-103; 489 test cases | FR-COM-006, FR-ADM-005 |
 | 317 | 2026-12-21 | `21546d6` | Tests | Test reports and screenshots: 488 of 489 pass, 1 skipped, with FR-COM-006 and FR-ADM-005 built | FR-COM-006, FR-ADM-005 |
+| 318 | 2026-12-21 | `629df7f` | Documentation | Documents: FR-COM-006 and FR-ADM-005 are built in 93eacd3, reporting and moderation; 70 built, 8 partly built; FRD and requirements page history up to 21546d6, 317 commits | FR-COM-006, FR-ADM-005 |
+| 319 | 2026-12-21 | `4435da3` | Documentation | Traceability matrix: FR-COM-006 and FR-ADM-005 are built in 93eacd3, with their new tests; 488 of 489 pass | FR-COM-006, FR-ADM-005 |
 
 ## All requirements
 
