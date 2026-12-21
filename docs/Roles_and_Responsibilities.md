@@ -128,11 +128,12 @@ Notes:
     - download the files attached to a page;
     - pick up where they left off from My learning;
     - rate a course they are enrolled in (1 to 5 stars) and review it, and change or delete their review;
+    - ask questions on a page of a course they are enrolled in (Q&A beside the player), answer other learners' questions and upvote helpful ones, and change or delete what they wrote; they are told of each answer to their questions (FR-COM-001);
     - get a PDF certificate with a public verification link when they finish a course.
 - **Planned:**
   - **Account and buying:** coupons (FR-PAY-005).
   - **Learning:** assignments (FR-LRN-008); notes and bookmarks (FR-LRN-009); transcripts (FR-LRN-010).
-  - **Community:** Q&A, announcements, study groups, badges and reporting content (FR-COM-001, FR-COM-003 to FR-COM-006); sharing a certificate to LinkedIn (FR-CRT-003).
+  - **Community:** announcements, study groups, badges and reporting content (FR-COM-003 to FR-COM-006); sharing a certificate to LinkedIn (FR-CRT-003).
   - **Dashboard:** learning goals and archiving courses (FR-DSH-004, FR-DSH-005).
   - **Later phases:** subscriptions and gifts (FR-PAY-008 to FR-PAY-010).
 
@@ -151,6 +152,7 @@ Notes:
     - give payout details: an Indian bank account (name, account number typed twice, IFSC) or a UPI ID;
     - the account becomes an instructor account at once, with a welcome email.
   - **Payout details** (`/instructor/payout`): see where payouts go (masked, such as "Bank account ••••6543 (HDFC0001234)") and change them; each change is emailed. Someone an admin made an instructor is asked here to accept the terms and add details. It also shows their share of each sale, and they are emailed when an admin changes it for them (FR-PAY-007).
+  - **Q&A:** answer learners' questions in the Q&A panel of their course's player, marked Instructor, and upvote helpful answers (FR-COM-001).
   - **Dashboard** (`/instructor/dashboard`): see enrolments, earnings and new reviews with their average rating, for the last 7, 30 or 90 days, 12 months, all time or chosen dates; as totals, charts per day or month, a table, and per course; narrow it to one course (FR-INS-017).
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, every sale (never who bought) and every payout; download a statement for each month as a PDF or CSV file (FR-INS-019). It says when the next payout is: on the 15th, Qademy pays what they earned up to the end of the month before, once it is at least ₹1,000, less 0.1% TDS; they are emailed when a payout is sent, held or refused (FR-INS-020, FR-NOT-002).
   - **Building courses:**

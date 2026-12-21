@@ -66,6 +66,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - enrol in free courses, or buy one or several courses in one payment through Razorpay (UPI, card, net banking or wallet), and get a receipt and GST invoice;
   - learn in the course player: reading pages, code pages that run in the browser, videos and quizzes;
   - pick up where they left off from My learning;
+  - ask questions on a page of a course in the Q&A panel beside the player, answer others' questions and upvote helpful ones;
   - get a PDF certificate with a public verification link when they finish a course;
   - apply to teach once their email address is verified.
 - **Cannot:** build courses, review courses, or use any admin screen.
@@ -83,6 +84,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
 - **Can do now:**
   - **Become an instructor:** accept the Instructor Terms (`/instructor/terms`) and give payout details, an Indian bank account or a UPI ID. The account becomes an instructor at once, with a welcome email.
   - **Payout details** (`/instructor/payout`): see where payouts go, masked, and change it; each change is emailed. It also shows their share of each sale.
+  - **Q&A:** answer learners' questions in the player's Q&A panel, marked Instructor.
   - **Dashboard** (`/instructor/dashboard`): enrolments, earnings and ratings for the period they choose, in total, per day or month and per course.
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, and every sale and payout; download monthly statements. Payouts come on the 15th, once at least ₹1,000 is owed, less 0.1% TDS, with an email each time.
   - **Build courses** in the course builder: modules and pages (reading, code with a live editor, labs, quizzes, lesson videos by link), free preview pages, course details and price (Free or one of Qademy's price tiers); propose a new category or subcategory.

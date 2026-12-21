@@ -160,6 +160,28 @@ period, from `GET /api/instructor/dashboard?period=&from=&to=&course=`. The peri
   its own scale; hover, or focus and use the arrow keys, to read a bar), a table view of every day or month, and the
   course table.
 
+## Lecture Q&A
+
+The **Q&A** button in the course player's bar (`apps/web/src/components/learning/qa-panel.tsx`, FR-COM-001) opens a panel
+beside the page. The API is `apps/api/src/modules/community/qa.service.ts`, under `/api/learning/courses/:slug/questions`
+(and `/answers/:id`); the text rules are in `packages/shared/src/qa.ts`.
+
+- **Who:** learners enrolled in the course ask, answer and upvote; its instructor answers (marked Instructor) and upvotes
+  but doesn't ask; admins and content moderators only read. Anyone else gets 403 NOT_ENROLLED, and a guest 401.
+- **Questions** belong to a page (`Question.lectureId`, found from the player's page id): a title of 5 to 150 characters on
+  one line and optional details of up to 5,000. **Answers** have up to 5,000 characters. Both are plain text, shown with
+  `white-space: pre-wrap`, never as HTML. The list is per page or for the course, most upvoted or newest first, 20 at a
+  time, searched with `?q=` in titles and details.
+- **Upvotes:** one `QaVote` row per person and question or answer (a check constraint allows exactly one of the two);
+  `Question.upvotes` and `Answer.upvotes` are kept equal to the rows in the same transaction. Not on your own post.
+- **Changing and deleting:** only the author. A question someone else has answered can't be deleted (409
+  QUESTION_HAS_ANSWERS); deleting a question takes its answers and votes with it. Posts with `hiddenAt` set (moderation,
+  FR-ADM-005, not built) are left out everywhere.
+- **Notifications:** each new answer by someone else is sent to the asker as `qa.answer`, topic `qa-replies` ("Answers to
+  your questions", FR-NOT-007), linking to `/learn/<course>?page=<page>&question=<id>`, which opens the panel on it.
+- **Deleting an account** removes the person's answers and upvotes (taking the votes off the counts); their questions stay
+  as "Deleted user", because others' answers belong to them.
+
 ## Course builder and course review
 
 Instructors build courses at `/instructor`. A draft is stored in the `CourseDraft` table, never in the course folders,

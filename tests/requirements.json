@@ -287,8 +287,8 @@
       "text": "Learners can post questions on a lecture; others can reply and upvote.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "In the course player, Q&A beside the page lists the questions on that page or on the whole course, most upvoted or newest first, 20 at a time, with a search of their titles and details. Learners enrolled in the course ask about the page they are on (a title of 5 to 150 characters and optional details of up to 5,000); other enrolled learners and the course's instructor (marked Instructor) answer, and they upvote questions and answers, once each and never their own, which orders the list and the answers. Authors change (marked edited) or delete what they wrote; a question someone else has answered can be changed but not deleted. Admins and content moderators can read it all. The asker is told of each new answer on Qademy and by email, linking to the question, as they choose (new topic Answers to your questions, FR-NOT-007). Questions and answers are kept as written and shown only as text; those hidden by a moderator are left out (hiding them is FR-ADM-005, not built), and the instructor marking an accepted answer is FR-INS-013. Tested by UT-QA-01, API-QA-01 to 05 and UI-92, in e2e/44-lecture-qa.test.mjs."
     },
     {
       "id": "FR-COM-002",

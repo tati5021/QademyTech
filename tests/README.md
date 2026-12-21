@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 430 test cases: 91 unit tests in
-`unit/`, and 339 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 437 test cases: 92 unit tests in
+`unit/`, and 345 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -38,7 +38,7 @@ From the repository root:
 | --- | --- |
 | `requirements.json` | All 128 FRD requirements (112 functional, 16 non-functional), from FRD 1.11, each with a build status: implemented, partial or not-started |
 | `test-cases.mjs` | The test case catalog: ID, title, requirements, level, type, steps, expected result |
-| `unit/*.test.mjs` | Unit tests for shared code (passwords and hashing, two-step sign-in, accounts and admin roles, course builder rules, lesson Markdown, diagrams and inserted files, videos, search and filters, payments and invoices, the revenue share, instructor earnings, payouts, price tiers, the instructor dashboard, certificates, reviews, notification choices, preferences, instructor applications and verification) |
+| `unit/*.test.mjs` | Unit tests for shared code (passwords and hashing, two-step sign-in, accounts and admin roles, course builder rules, lesson Markdown, diagrams and inserted files, videos, search and filters, payments and invoices, the revenue share, instructor earnings, payouts, price tiers, the instructor dashboard, certificates, reviews, lecture Q&A, notification choices, preferences, instructor applications and verification) |
 | `e2e/*.test.mjs` | API and web tests, run in file-name order (they share the seeded test account) |
 | `e2e/1-signup.test.mjs` | Sign-up by email (API-SUP, FR-ACC-001, FR-ACC-003): the 6-digit code, the password rules and creating the account |
 | `e2e/2-login-session.test.mjs` | Log-in, lockout and sessions (API-LOG, FR-ACC-001) |

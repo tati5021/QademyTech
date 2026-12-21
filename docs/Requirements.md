@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 59 | 0 | 59 |
+| Built | 60 | 0 | 60 |
 | Partly built | 5 | 5 | 10 |
-| Not started | 48 | 11 | 59 |
+| Not started | 47 | 11 | 58 |
 | **Total** | **112** | **16** | **128** |
 
 Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (275 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (280 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -294,6 +294,11 @@ Every commit on `main` from the first to the latest (275 commits, merges left ou
 | 273 | 2026-12-20 | `78f75a9` | Documentation | Requirements traceability matrix rebuilt, with FR-INS-017 built in 2924cb0 and its test cases | FR-INS-017 |
 | 274 | 2026-12-20 | `23d6c38` | Documentation | FRD 1.11: history up to 78f75a9, 273 commits | — |
 | 275 | 2026-12-20 | `1514a19` | Documentation | Requirements page: history up to 78f75a9, 273 commits | — |
+| 276 | 2026-12-20 | `9ac8d8d` | Documentation | FRD 1.11: history up to 1514a19, 275 commits | — |
+| 277 | 2026-12-20 | `16eeeac` | Documentation | Requirements page: history up to 1514a19, 275 commits | — |
+| 278 | 2026-12-21 | `d29b254` | Feature | Lecture Q&A: learners ask questions on a page of a course, others answer and upvote them, in a Q&A panel beside the player | FR-COM-001, FR-NOT-007 |
+| 279 | 2026-12-21 | `2b6d63f` | Tests | Tests: lecture Q&A (API-QA-01 to 05, UI-92, UT-QA-01); the notification tests know the new topic | FR-COM-001, FR-NOT-007 |
+| 280 | 2026-12-21 | `242367b` | Tests | Test reports and screenshots: 436 of 437 pass, 1 skipped, with FR-COM-001 built | FR-COM-001 |
 
 ## All requirements
 
@@ -357,7 +362,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
-| FR-COM-001 | Learners can post questions on a lecture; others can reply and upvote. | Should | P2 | Not started | — | — |
+| FR-COM-001 | Learners can post questions on a lecture; others can reply and upvote. | Should | P2 | Built | In the course player, Q&A beside the page lists the questions on that page or on the whole course, most upvoted or newest first, with a search. Enrolled learners ask about the page they are on; other enrolled learners and the instructor (marked Instructor) answer and upvote, once each and never their own. Authors change or delete what they wrote, but a question others have answered stays. Reviewers can read it all. The asker is told of each answer on Qademy and by email, as they choose (FR-NOT-007). Hiding posts is FR-ADM-005 and accepted answers FR-INS-013, not built. | `d29b254` |
 | FR-COM-002 | Learners who are enrolled can rate a course (1 to 5 stars) and write a review. | Should | P2 | Built | Learners enrolled in a course rate it from 1 to 5 stars on its page (Reviews), with an optional written review of up to 2,000 characters; one each, which they can change (marked edited) or delete. Not the course's own instructor, and only published courses. Reviews show newest first, ten at a time, with the reviewer's first name and last initial and their photo, under the course rating and how many reviews give each number of stars; reviews hidden by an admin don't count (hiding them is FR-ADM-005, not built). A review is kept as written and shown only as text, on the course page and in the instructor's email. Tested by UT-REV-01, API-REV-01 to 04 and UI-45, in e2e/26-course-reviews.test.mjs. | `4c75104` |
 | FR-COM-003 | Learners receive announcements posted by the instructor. | Should | P2 | Not started | — | — |
 | FR-COM-004 | Learners can join study groups or cohorts for a course. | Could | P3 | Not started | — | — |
