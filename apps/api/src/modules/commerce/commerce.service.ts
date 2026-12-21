@@ -397,6 +397,8 @@ export class CommerceService {
       // A coupon's use counts once its order is paid. A payment already taken is never refused, so a checkout started
       // more than 30 minutes before (no longer holding a use) can take it past its limit.
       if (order.couponId) await tx.coupon.update({ where: { id: order.couponId }, data: { usedCount: { increment: 1 } } });
+      // Bought courses leave the buyer's wishlist (FR-DSC-006).
+      await tx.wishlistItem.deleteMany({ where: { userId: order.userId, courseId: { in: order.items.map((i) => i.courseId) } } });
       for (const item of order.items) {
         const existing = await tx.enrollment.findUnique({ where: { userId_courseId: { userId: order.userId, courseId: item.courseId } } });
         if (!existing) {

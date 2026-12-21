@@ -20,6 +20,9 @@ async function get<T>(path: string): Promise<T | null> {
 
 export const getCategories = async () => (await get<CategoryNode[]>('/catalog/categories')) ?? [];
 
+/** The home page's rows of real courses (FR-DSC-007). */
+export const getHome = () => get<import('@qademy/shared').HomeSections>('/catalog/home');
+
 export interface CourseFilters {
   category?: string;
   sub?: string;

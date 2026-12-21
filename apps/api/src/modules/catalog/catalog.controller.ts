@@ -13,6 +13,12 @@ export class CatalogController {
     return this.catalog.categories();
   }
 
+  /** GET /api/catalog/home: the home page's rows of courses (FR-DSC-007). */
+  @Get('home')
+  home() {
+    return this.catalog.home();
+  }
+
   /** GET /api/catalog/courses?category=&sub=&level=&q=&sort=: published courses. */
   @Get('courses')
   courses(@Query() query: CourseListQuery) {

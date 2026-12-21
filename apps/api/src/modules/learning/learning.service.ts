@@ -137,6 +137,7 @@ export class LearningService {
         prisma.enrollment.create({ data: { userId: user.id, courseId: course.id } }),
         prisma.course.update({ where: { id: course.id }, data: { enrollmentCount: { increment: 1 } } }),
         prisma.cartItem.deleteMany({ where: { userId: user.id, courseId: course.id } }), // it was paid when they added it
+        prisma.wishlistItem.deleteMany({ where: { userId: user.id, courseId: course.id } }), // FR-DSC-006: it's in My learning now
       ]);
     } else if (existing.archivedAt) {
       await prisma.enrollment.update({ where: { id: existing.id }, data: { archivedAt: null } });

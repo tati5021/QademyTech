@@ -1,6 +1,3 @@
-import Link from 'next/link';
-import type { Course } from '@/content/home';
-import { CourseThumb } from './course-thumb';
 
 const STAR = 'M12 2.6l2.85 6.07 6.65.78-4.92 4.54 1.31 6.57L12 17.27l-5.89 3.29 1.31-6.57L2.5 9.45l6.65-.78z';
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
@@ -40,40 +37,5 @@ export function Rating({ rating, count, inverse }: { rating: number; count: numb
         ({count.toLocaleString('en-IN')})
       </span>
     </span>
-  );
-}
-
-const badgeStyles: Record<NonNullable<Course['badge']>, string> = {
-  Bestseller: 'bg-amber-100 text-amber-900',
-  New: 'bg-teal-50 text-teal-800',
-  'Highest rated': 'bg-bg-muted text-text',
-};
-
-export function CourseCard({ course }: { course: Course }) {
-  return (
-    <Link href={`/courses/${course.slug}`} className="group relative flex w-full flex-col gap-2 text-text">
-      <div className="aspect-video overflow-hidden rounded-md border border-border transition-shadow group-hover:shadow-md">
-        <CourseThumb art={course.art} />
-      </div>
-      <h3 className="mt-1 line-clamp-2 font-display text-card-title group-hover:underline group-hover:underline-offset-3">
-        {course.title}
-      </h3>
-      <p className="text-body-sm text-text-secondary">{course.instructor}</p>
-      <Rating rating={course.rating} count={course.ratingCount} />
-      <p className="flex items-baseline gap-2">
-        <span className="text-[18px] leading-6 font-bold">{formatPrice(course.price)}</span>
-        {course.listPrice && (
-          <s className="text-body-sm text-text-secondary">
-            <span className="sr-only">Original price </span>
-            {formatPrice(course.listPrice)}
-          </s>
-        )}
-      </p>
-      {course.badge && (
-        <span className={`self-start rounded-sm px-2 py-0.5 text-caption font-bold ${badgeStyles[course.badge]}`}>
-          {course.badge}
-        </span>
-      )}
-    </Link>
   );
 }

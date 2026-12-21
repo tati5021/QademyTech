@@ -19,12 +19,15 @@ import {
   type PriceFilter,
   type RatingFilter,
   type ActiveSale,
+  HOME_LIMITS,
+  pickBestsellers,
+  type HomeSections,
 } from '@qademy/shared';
 import { CourseSearch, databaseSearchWhere } from './course-search';
 import { activeSales, courseSale, topCategoryOf } from '../commerce/sales';
 
 /** The course fields a catalog card needs. */
-const summarySelect = {
+export const summarySelect = {
   id: true,
   slug: true,
   title: true,
@@ -40,27 +43,49 @@ const summarySelect = {
   stats: true,
   contentUpdatedAt: true,
   updatedAt: true,
+  publishedAt: true,
   instructor: { select: { name: true } },
   category: { select: { slug: true, name: true, id: true, parentId: true } },
 } satisfies Prisma.CourseSelect;
 
-type SummaryRow = Prisma.CourseGetPayload<{ select: typeof summarySelect }>;
+export type SummaryRow = Prisma.CourseGetPayload<{ select: typeof summarySelect }>;
 /** What the importer keeps in Course.stats besides the counts. */
 type StoredStats = CourseStats & { position?: number; prerequisites?: string[] };
 
-/** A catalog card. `sales` are the sales running now (FR-ADM-007): a course in one shows its sale price. */
-function toSummary(row: SummaryRow, sales: ActiveSale[] = []): CourseSummary {
+/**
+ * The published courses with the Bestseller badge (FR-DSC-007), best-selling first: those with the most paid purchases
+ * (HOME_LIMITS). Counted afresh on each request; the order items of paid orders are few beside the courses' pages.
+ */
+export async function bestsellerIds(): Promise<string[]> {
+  const sold = await prisma.orderItem.groupBy({
+    by: ['courseId'],
+    where: { order: { status: 'PAID' }, course: { status: 'PUBLISHED' } },
+    _count: { _all: true },
+  });
+  const counted = sold.filter((s) => s._count._all >= HOME_LIMITS.bestsellerMinSales);
+  if (counted.length === 0) return [];
+  const learners = await prisma.course.findMany({ where: { id: { in: counted.map((s) => s.courseId) } }, select: { id: true, enrollmentCount: true } });
+  const of = new Map(learners.map((c) => [c.id, c.enrollmentCount]));
+  return pickBestsellers(counted.map((s) => ({ courseId: s.courseId, sold: s._count._all, learners: of.get(s.courseId) ?? 0 })));
+}
+
+/**
+ * A catalog card. `sales` are the sales running now (FR-ADM-007): a course in one shows its sale price. `best` are the
+ * ids of the bestsellers (`bestsellerIds`).
+ */
+export function toSummary(row: SummaryRow, sales: ActiveSale[] = [], best: ReadonlySet<string> = new Set()): CourseSummary {
   const stored = row.stats as StoredStats | null;
+  // A course published from the course builder may lack some counts: a missing one is 0, never undefined.
   const stats: CourseStats | null = stored
     ? {
-        modules: stored.modules,
-        pages: stored.pages,
-        labs: stored.labs,
-        codePages: stored.codePages,
-        quizzes: stored.quizzes,
-        questions: stored.questions,
+        modules: stored.modules ?? 0,
+        pages: stored.pages ?? 0,
+        labs: stored.labs ?? 0,
+        codePages: stored.codePages ?? 0,
+        quizzes: stored.quizzes ?? 0,
+        questions: stored.questions ?? 0,
         assignments: stored.assignments ?? 0,
-        minutes: stored.minutes,
+        minutes: stored.minutes ?? 0,
       }
     : null;
   return {
@@ -80,6 +105,7 @@ function toSummary(row: SummaryRow, sales: ActiveSale[] = []): CourseSummary {
     updatedAt: (row.contentUpdatedAt ?? row.updatedAt).toISOString(),
     language: row.language,
     thumbnailUrl: row.thumbnailUrl,
+    bestseller: best.has(row.id),
   };
 }
 
@@ -279,8 +305,9 @@ export class CatalogService {
       );
     else if (sort === 'price-low') rows.sort((a, b) => a.priceMinor - b.priceMinor);
     else if (sort === 'price-high') rows.sort((a, b) => b.priceMinor - a.priceMinor);
-    const sales = await activeSales();
-    return { total: rows.length, courses: rows.map((r) => toSummary(r, sales)), facets };
+    const [sales, best] = await Promise.all([activeSales(), bestsellerIds()]);
+    const bestSet = new Set(best);
+    return { total: rows.length, courses: rows.map((r) => toSummary(r, sales, bestSet)), facets };
   }
 
   /** Everything the course page shows. Only published courses are found. */
@@ -342,7 +369,8 @@ export class CatalogService {
     relatedRows.sort((a, b) => position(a) - position(b));
 
     const { category } = row;
-    const sales = await activeSales();
+    const [sales, best] = await Promise.all([activeSales(), bestsellerIds()]);
+    const bestSet = new Set(best);
     return {
       ...toSummary(
         {
@@ -351,6 +379,7 @@ export class CatalogService {
           category: category && { slug: category.slug, name: category.name, id: category.id, parentId: category.parentId },
         },
         sales,
+        bestSet,
       ),
       description: row.description,
       promoVideoUrl: row.promoVideoUrl,
@@ -374,7 +403,60 @@ export class CatalogService {
       prerequisites: prerequisiteSlugs
         .map((p) => prerequisites.find((c) => c.slug === p))
         .filter((c): c is { slug: string; title: string } => !!c),
-      related: relatedRows.map((r) => toSummary(r, sales)),
+      related: relatedRows.map((r) => toSummary(r, sales, bestSet)),
     };
+  }
+
+  /**
+   * The home page's rows (FR-DSC-007), from the published courses: Trending, those with the most enrolments in the last
+   * HOME_LIMITS.trendingDays days; Bestsellers, those with the badge, best-selling first; New courses, those first
+   * published in the last HOME_LIMITS.newDays days, newest first; and for the skill tabs the top-level categories with
+   * the most published courses, each with its courses, most learners first.
+   */
+  async home(): Promise<HomeSections> {
+    const now = Date.now();
+    const since = new Date(now - HOME_LIMITS.trendingDays * 86_400_000);
+    const [rows, sales, best, recent, tops] = await Promise.all([
+      prisma.course.findMany({ where: { status: 'PUBLISHED' }, select: summarySelect }),
+      activeSales(),
+      bestsellerIds(),
+      prisma.enrollment.groupBy({
+        by: ['courseId'],
+        where: { createdAt: { gte: since }, course: { status: 'PUBLISHED' } },
+        _count: { _all: true },
+      }),
+      prisma.category.findMany({ where: { parentId: null }, select: { id: true, slug: true, name: true, position: true } }),
+    ]);
+    const bestSet = new Set(best);
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    const card = (r: SummaryRow) => toSummary(r, sales, bestSet);
+    const take = <T>(list: T[]) => list.slice(0, HOME_LIMITS.perRow);
+    const popular = (a: SummaryRow, b: SummaryRow) => b.enrollmentCount - a.enrollmentCount || position(a) - position(b) || a.title.localeCompare(b.title);
+
+    const trending = take(
+      recent
+        .filter((e) => byId.has(e.courseId))
+        .sort((a, b) => b._count._all - a._count._all || popular(byId.get(a.courseId)!, byId.get(b.courseId)!))
+        .map((e) => card(byId.get(e.courseId)!)),
+    );
+    const bestsellers = take(best.filter((id) => byId.has(id)).map((id) => card(byId.get(id)!)));
+    const newest = take(
+      rows
+        .filter((r) => r.publishedAt && now - r.publishedAt.getTime() < HOME_LIMITS.newDays * 86_400_000)
+        .sort((a, b) => b.publishedAt!.getTime() - a.publishedAt!.getTime() || a.title.localeCompare(b.title)),
+    ).map(card);
+
+    const inTop = new Map<string, SummaryRow[]>();
+    for (const r of rows) {
+      const top = topCategoryOf(r.category);
+      if (top) inTop.set(top, [...(inTop.get(top) ?? []), r]);
+    }
+    const categories = tops
+      .filter((c) => inTop.has(c.id))
+      .sort((a, b) => inTop.get(b.id)!.length - inTop.get(a.id)!.length || a.position - b.position || a.name.localeCompare(b.name))
+      .slice(0, HOME_LIMITS.tabs)
+      .map((c) => ({ slug: c.slug, name: c.name, courses: take([...inTop.get(c.id)!].sort(popular)).map(card) }));
+
+    return { trending, bestsellers, newest, categories };
   }
 }

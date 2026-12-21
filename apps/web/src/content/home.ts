@@ -1,23 +1,10 @@
 /**
  * Home page content.
  *
- * SAMPLE CONTENT: the courses, instructors, ratings, prices, reviews and partner names below are
- * placeholders so the layout can be built and reviewed. Replace them with real catalog data
- * (from the API) and real, permissioned reviews and partner logos before launch.
+ * The course rows and skill tabs come from the catalog (FR-DSC-007: GET /api/catalog/home). The partner names below
+ * are SAMPLE placeholders: replace them with real, permissioned partner logos before launch.
  */
 import type { ThumbArt } from '@/components/home/course-thumb';
-
-export interface Course {
-  slug: string;
-  title: string;
-  instructor: string;
-  rating: number;
-  ratingCount: number;
-  price: number;
-  listPrice?: number;
-  badge?: 'Bestseller' | 'New' | 'Highest rated';
-  art: ThumbArt;
-}
 
 export interface LinkItem {
   label: string;
@@ -61,55 +48,8 @@ export const essentialSkills = {
   ],
 };
 
-const c = (
-  slug: string,
-  title: string,
-  instructor: string,
-  rating: number,
-  ratingCount: number,
-  price: number,
-  listPrice: number | undefined,
-  art: ThumbArt,
-  badge?: Course['badge'],
-): Course => ({ slug, title, instructor, rating, ratingCount, price, listPrice, art, badge });
-
-export const courses = {
-  python: c('python-everyday-automation', 'Python for Everyday Automation: Scripts That Save Hours', 'Priya Raman', 4.7, 12480, 499, 3199, 'code', 'Bestseller'),
-  sql: c('data-analysis-sql-excel', 'Data Analysis with SQL and Excel: From Zero to Reports', 'Marcus Okafor', 4.6, 3925, 549, 2499, 'data'),
-  js: c('modern-javascript-web-apps', 'Modern JavaScript: Build Real Web Apps', 'Arjun Mehta', 4.8, 842, 649, undefined, 'code', 'New'),
-  genai: c('generative-ai-for-work', 'Generative AI at Work: Prompting, Tools and Workflows', 'Lena Fischer', 4.7, 6210, 499, 2999, 'ai', 'Bestseller'),
-  aws: c('cloud-practitioner-prep', 'Cloud Practitioner Exam Prep: Pass on Your First Try', 'Rahul Iyer', 4.6, 9154, 599, 3499, 'cloud'),
-  pm: c('project-management-essentials', 'Project Management Essentials: Plan, Run and Deliver', 'Sara Lindqvist', 4.5, 2310, 449, 2299, 'business'),
-  ui: c('ui-design-figma', 'UI Design in Figma: From Wireframe to Prototype', 'Mei Tanaka', 4.7, 4187, 549, 2799, 'design', 'Highest rated'),
-  ml: c('machine-learning-foundations', 'Machine Learning Foundations with Python', 'Dev Patel', 4.6, 5402, 649, 3199, 'data'),
-  react: c('react-from-scratch', 'React from Scratch: Components, Hooks and State', 'Arjun Mehta', 4.7, 7311, 599, 2999, 'code', 'Bestseller'),
-  security: c('cybersecurity-fundamentals', 'Cybersecurity Fundamentals for Beginners', 'Omar Haddad', 4.5, 1876, 499, 2499, 'cloud'),
-  speaking: c('confident-public-speaking', 'Confident Public Speaking in 30 Days', 'Grace Mensah', 4.6, 3340, 449, 1999, 'business'),
-  powerbi: c('power-bi-dashboards', 'Power BI Dashboards That People Actually Use', 'Marcus Okafor', 4.7, 2768, 549, 2699, 'data', 'New'),
-};
-
-export const trendingCourses: Course[] = [
-  courses.genai, courses.python, courses.react, courses.aws, courses.ui, courses.sql, courses.ml, courses.powerbi,
-];
-
-export const skillTabs: { label: string; heading: string; courses: Course[] }[] = [
-  { label: 'Data science', heading: 'Turn data into decisions', courses: [courses.sql, courses.ml, courses.powerbi, courses.python] },
-  { label: 'Development', heading: 'Build software people use', courses: [courses.js, courses.react, courses.python, courses.genai] },
-  { label: 'IT & cloud', heading: 'Get certified in cloud and security', courses: [courses.aws, courses.security, courses.python, courses.sql] },
-  { label: 'Business', heading: 'Lead projects and teams', courses: [courses.pm, courses.speaking, courses.powerbi, courses.genai] },
-  { label: 'Design', heading: 'Design clear, useful products', courses: [courses.ui, courses.js, courses.speaking, courses.pm] },
-];
-
 /** SAMPLE: replace with real partner logos (with permission) before launch. */
 export const partners = ['Partner 1', 'Partner 2', 'Partner 3', 'Partner 4', 'Partner 5', 'Partner 6'];
-
-/** SAMPLE reviews: replace with real, permissioned learner reviews before launch. */
-export const testimonials = [
-  { quote: 'The projects were close to my real job. By week three I had automated a report that used to take me a full afternoon.', name: 'Sample review', course: courses.python },
-  { quote: 'Clear explanations and short lessons I could fit around work. The practice tests made the exam feel familiar.', name: 'Sample review', course: courses.aws },
-  { quote: 'I finally understand how the pieces of a web app fit together, and I built something I could show in interviews.', name: 'Sample review', course: courses.react },
-  { quote: 'Practical advice I used in a team meeting the very next day. The exercises were the best part.', name: 'Sample review', course: courses.speaking },
-];
 
 export const certifications = {
   title: 'Get certified and get ahead',

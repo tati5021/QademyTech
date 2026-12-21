@@ -7,7 +7,7 @@ import { getCategories } from '@/lib/catalog';
 import { getCart, getUnreadCount } from '@/lib/learning';
 import { AccountMenu, BusinessMenu, CartMenu, ExploreMenu, NotificationsMenu, TeachMenu } from './header-menus';
 import { headerIconItem as iconButton, headerItem } from './header-styles';
-import { GlobeIcon, SearchIcon } from './icons';
+import { GlobeIcon, HeartIcon, SearchIcon } from './icons';
 import { ThemeSwitch } from './theme-switch';
 
 const button = 'h-10 items-center rounded-md px-4 text-button transition-colors';
@@ -50,6 +50,12 @@ export async function SiteHeader() {
           <Link href="/courses" className={`${iconButton} md:hidden`} aria-label="Search courses">
             <SearchIcon />
           </Link>
+          {/* The wishlist (FR-DSC-006); on phones it is in the account menu, so the header still fits 320 px. */}
+          {user && (
+            <Link href="/wishlist" className={`${iconButton} hidden sm:grid`} aria-label="Wishlist" title="Wishlist">
+              <HeartIcon />
+            </Link>
+          )}
           <CartMenu cart={cart} />
           {user && <NotificationsMenu initialUnread={unread?.unread ?? 0} />}
           {user ? (

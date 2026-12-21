@@ -45,6 +45,8 @@ export interface CourseSummary {
   thumbnailUrl: string | null;
   /** The language the course is taught in, as an ISO 639-1 code such as "en". */
   language: string;
+  /** One of the best-selling courses (FR-DSC-007): it gets the Bestseller badge. */
+  bestseller: boolean;
 }
 
 export interface LectureOutline {

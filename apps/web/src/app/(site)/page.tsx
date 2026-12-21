@@ -1,18 +1,12 @@
 import Link from 'next/link';
-import {
-  aiBand,
-  certifications,
-  essentialSkills,
-  partners,
-  popularSkills,
-  testimonials,
-  trendingCourses,
-} from '@/content/home';
-import { ArrowRightIcon, AwardIcon, CheckIcon, QuoteIcon } from '@/components/icons';
+import type { CourseSummary, HomeSections } from '@qademy/shared';
+import { aiBand, certifications, essentialSkills, partners, popularSkills } from '@/content/home';
+import { ArrowRightIcon, AwardIcon, CheckIcon } from '@/components/icons';
 import { CourseCarousel } from '@/components/home/course-carousel';
 import { CourseThumb, HeroArtwork } from '@/components/home/course-thumb';
 import { HeroCarousel } from '@/components/home/hero-carousel';
 import { SkillTabs } from '@/components/home/skill-tabs';
+import { getHome } from '@/lib/catalog';
 
 const container = 'mx-auto max-w-page px-4 md:px-6';
 const primaryButton =
@@ -20,7 +14,29 @@ const primaryButton =
 const secondaryButton =
   'inline-flex h-11 items-center gap-2 rounded-md border border-text bg-bg px-5 text-button text-text transition-colors hover:bg-bg-muted';
 
-export default function HomePage() {
+const EMPTY: HomeSections = { trending: [], bestsellers: [], newest: [], categories: [] };
+
+/** A row of real courses (FR-DSC-007), left out when it has none. */
+function CourseRow({ id, title, courses, more }: { id: string; title: string; courses: CourseSummary[]; more: { href: string; label: string } }) {
+  if (courses.length === 0) return null;
+  return (
+    <section className={`${container} pb-12 md:pb-16`} aria-labelledby={id}>
+      <div className="mb-6 flex items-end justify-between gap-4">
+        <h2 id={id} className="font-display text-h2">
+          {title}
+        </h2>
+        <Link href={more.href} className="hidden items-center gap-1 text-label text-primary hover:text-primary-hover sm:inline-flex">
+          {more.label} <ArrowRightIcon size={16} />
+        </Link>
+      </div>
+      <CourseCarousel courses={courses} label={title} />
+    </section>
+  );
+}
+
+export default async function HomePage() {
+  // Without the API the page still shows, without its course rows.
+  const home = (await getHome().catch(() => null)) ?? EMPTY;
   return (
     <>
       <HeroCarousel />
@@ -50,18 +66,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Trending courses */}
-      <section className={`${container} pb-12 md:pb-16`} aria-labelledby="trending-heading">
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <h2 id="trending-heading" className="font-display text-h2">
-            Trending courses
-          </h2>
-          <Link href="/courses" className="hidden items-center gap-1 text-label text-primary hover:text-primary-hover sm:inline-flex">
-            See all courses <ArrowRightIcon size={16} />
-          </Link>
-        </div>
-        <CourseCarousel courses={trendingCourses} label="Trending courses" />
-      </section>
+      <CourseRow id="trending-heading" title="Trending courses" courses={home.trending} more={{ href: '/courses', label: 'See all courses' }} />
+      <CourseRow id="bestsellers-heading" title="Bestsellers" courses={home.bestsellers} more={{ href: '/courses?sort=rating', label: 'See top-rated courses' }} />
+      <CourseRow id="new-heading" title="New courses" courses={home.newest} more={{ href: '/courses?sort=newest', label: 'See the newest courses' }} />
 
       {/* Teach on Qademy banner */}
       <section className="bg-bg-subtle py-12 md:py-16">
@@ -94,7 +101,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Skills to transform your career and life */}
+      {/* Skills to transform your career and life: the biggest categories, with their courses */}
+      {home.categories.length > 0 && (
       <section className={`${container} py-12 md:py-16`} aria-labelledby="skills-heading">
         <h2 id="skills-heading" className="font-display text-h2">
           Skills to transform your career and life
@@ -102,8 +110,9 @@ export default function HomePage() {
         <p className="mt-2 mb-6 text-body-lg text-text-secondary">
           From the skills employers want most to topics you&apos;re simply curious about.
         </p>
-        <SkillTabs />
+        <SkillTabs categories={home.categories} />
       </section>
+      )}
 
       {/* Trusted-by strip (SAMPLE partner placeholders) */}
       <section className="border-y border-border bg-bg-subtle py-10" aria-labelledby="trusted-heading">
@@ -122,25 +131,6 @@ export default function HomePage() {
             ))}
           </ul>
         </div>
-      </section>
-
-      {/* Testimonials (SAMPLE reviews) */}
-      <section className={`${container} py-12 md:py-16`} aria-labelledby="stories-heading">
-        <h2 id="stories-heading" className="font-display text-h2">
-          See what others are achieving through learning
-        </h2>
-        <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {testimonials.map((t) => (
-            <li key={t.course.slug} className="flex flex-col rounded-lg border border-border bg-bg p-6">
-              <QuoteIcon size={28} className="text-primary" />
-              <blockquote className="mt-4 flex-1 text-body">{t.quote}</blockquote>
-              <p className="mt-6 text-label">{t.name}</p>
-              <Link href={`/courses/${t.course.slug}`} className="mt-3 inline-flex items-center gap-1 text-body-sm font-semibold text-primary hover:text-primary-hover">
-                <span className="line-clamp-1">{t.course.title}</span> <ArrowRightIcon size={14} className="shrink-0" />
-              </Link>
-            </li>
-          ))}
-        </ul>
       </section>
 
       {/* Get certified and get ahead */}

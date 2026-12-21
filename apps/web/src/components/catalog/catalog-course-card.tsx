@@ -4,6 +4,7 @@ import { Rating } from '@/components/home/course-card';
 import { formatHours, plural } from '@/lib/catalog';
 import { CoursePrice } from './course-price';
 import { CourseImage } from './course-image';
+import { WishlistHeart } from './wishlist';
 import { levelBars } from './language-thumb';
 
 /** "New" until a course has ratings; we never show made-up ratings (FR-DSC-004). */
@@ -17,18 +18,30 @@ export function RatingOrNew({ ratingAvg, ratingCount, inverse }: { ratingAvg: nu
   );
 }
 
-/** A course in the catalog grid: picture, title, subtitle, instructor, size, level and price. */
-export function CatalogCourseCard({ course }: { course: CourseSummary }) {
+/** The Bestseller badge (FR-DSC-007): on the best-selling courses' cards and course pages. */
+export function BestsellerBadge() {
+  return <span className="self-start rounded-sm bg-amber-100 px-2 py-0.5 text-caption font-bold text-amber-900">Bestseller</span>;
+}
+
+/**
+ * A course card, in the catalog grid and the home page's rows: picture, title, subtitle, instructor, size, level and
+ * price, with a heart to add it to the wishlist (FR-DSC-006). The title's link covers the whole card.
+ */
+export function CatalogCourseCard({ course, wishlist = true }: { course: CourseSummary; wishlist?: boolean }) {
   const { stats } = course;
   return (
-    <Link
-      href={`/courses/${course.slug}`}
-      className="group flex h-full flex-col gap-2 rounded-lg border border-border bg-bg p-3 text-text transition-shadow hover:shadow-md"
-    >
+    <article className="group relative flex h-full flex-col gap-2 rounded-lg border border-border bg-bg p-3 text-text transition-shadow hover:shadow-md">
       <div className="aspect-video overflow-hidden rounded-md">
         <CourseImage thumbnailUrl={course.thumbnailUrl} subcategory={course.category?.slug} level={levelBars[course.level]} />
       </div>
-      <h3 className="mt-1 font-display text-card-title group-hover:underline group-hover:underline-offset-3">{course.title}</h3>
+      <h3 className="mt-1 font-display text-card-title">
+        <Link
+          href={`/courses/${course.slug}`}
+          className="after:absolute after:inset-0 after:rounded-lg group-hover:underline group-hover:underline-offset-3 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus"
+        >
+          {course.title}
+        </Link>
+      </h3>
       {course.subtitle && <p className="line-clamp-2 text-body-sm text-text-secondary">{course.subtitle}</p>}
       <p className="text-caption text-text-secondary">{course.instructor}</p>
       <RatingOrNew ratingAvg={course.ratingAvg} ratingCount={course.ratingCount} />
@@ -37,9 +50,11 @@ export function CatalogCourseCard({ course }: { course: CourseSummary }) {
           {formatHours(stats.minutes)} · {plural(stats.pages, 'page')} · {plural(stats.labs, 'lab')} · {COURSE_LEVEL_LABEL[course.level]}
         </p>
       )}
+      {course.bestseller && <BestsellerBadge />}
       <div className="mt-auto pt-1">
         <CoursePrice priceMinor={course.priceMinor} currency={course.currency} sale={course.sale} />
       </div>
-    </Link>
+      {wishlist && <WishlistHeart slug={course.slug} title={course.title} className="absolute top-5 right-5 z-10" />}
+    </article>
   );
 }

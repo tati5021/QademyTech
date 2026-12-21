@@ -1,7 +1,7 @@
 /** Server-side reads of the learning API for the signed-in learner (the session cookie is passed along). */
 import { cache } from 'react';
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type Cart, type CourseAnnouncements, type NotificationList, type UnreadCount, type CourseLearningState, type CourseReviews, type MyCourse, type OrderSummary, type PaymentsConfig } from '@qademy/shared';
+import { SESSION_COOKIE, type Cart, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseReviews, type MyCourse, type OrderSummary, type PaymentsConfig } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -32,6 +32,10 @@ export const getPaymentsConfig = () => get<PaymentsConfig>('/payments/config');
 export const getCart = cache(async () => ((await cookies()).get(SESSION_COOKIE) ? get<Cart>('/cart') : null));
 
 /** How many of the signed-in person's notifications are unread, for the bell in the header (FR-NOT-003); null when signed out. */
+/** FR-DSC-006: the slugs on the signed-in person's wishlist (null when signed out), and the wishlist with its cards. */
+export const getWishlistSlugs = cache(async () => ((await cookies()).get(SESSION_COOKIE) ? get<WishlistSlugs>('/wishlist/slugs') : null));
+export const getWishlist = () => get<Wishlist>('/wishlist');
+
 export const getUnreadCount = cache(async () => ((await cookies()).get(SESSION_COOKIE) ? get<UnreadCount>('/notifications/unread-count') : null));
 
 /** The signed-in person's notifications, newest first (FR-NOT-003); null when signed out or the API is down. */
