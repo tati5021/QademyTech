@@ -1,6 +1,8 @@
 /**
  * Lecture Q&A (FR-COM-001, suite API-QA): learners enrolled in a course ask questions on its pages, others answer and
- * upvote them, authors change and delete their own posts, and the asker is told of each answer (FR-NOT-007).
+ * upvote them, authors change and delete their own posts, and the asker is told of each answer (FR-NOT-007). The
+ * instructor (FR-INS-013) accepts an answer, finds the questions waiting for them in Instructor › Q&A, and is told of new
+ * questions (API-QA-06 to 08, UI-97).
  *
  * The test instructor publishes a free two-page course (tb-qa-course) that throwaway learners enrol in. Everything is
  * named tb-qa… (drafts, the course, categories, its folder under COURSES_DIR) and is deleted afterwards. UI-92 asks,
@@ -15,6 +17,8 @@ import { tc } from '../scripts/tc.mjs';
 import { axeViolations, describeViolations } from './a11y.mjs';
 import { closeBrowser, journey, saveEvidence } from './browser.mjs';
 import { ALL_OK, api, assertStackUp, cleanUp, createAccount, inbox, login, MAILPIT, prisma, reseed, waitForMail } from './helpers.mjs';
+
+const INBOX = '/studio/questions';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
 const PREVIEWS_DIR = process.env.COURSE_PREVIEWS_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'previews'));
@@ -397,6 +401,170 @@ tc('API-QA-05', async () => {
   assert.equal(await prisma.qaVote.count({ where: { userId: ids.deletedC } }), 0);
 });
 
+tc('API-QA-06', async () => {
+  // A question with answers from B and the instructor (C's account was deleted in API-QA-05).
+  const q = (await ask('a', P1, 'Which loop should I use to read a file?')).body;
+  const bAnswer = (await call('b', 'POST', `${Q}/${q.id}/answers`, { body: 'A for loop over the file.' })).body.answers[0];
+  const tAnswer = (await call('teacher', 'POST', `${Q}/${q.id}/answers`, { body: 'for line in open(name):' })).body.answers.find((x) => x.author.instructor);
+  await call('b', 'PUT', `${BASE}/answers/${tAnswer.id}/vote`);
+  assert.equal((await call('a', 'GET', `${Q}/${q.id}`)).body.canAccept, false, 'learners don’t accept');
+  assert.equal((await call('teacher', 'GET', `${Q}/${q.id}`)).body.canAccept, true, 'the instructor does');
+
+  // Only the course's instructor accepts.
+  for (const [who, status, code] of [
+    ['a', 403, 'NOT_INSTRUCTOR'],
+    ['b', 403, 'NOT_INSTRUCTOR'],
+    ['mod', 403, 'NOT_INSTRUCTOR'],
+    ['out', 403, 'NOT_ENROLLED'],
+    [null, 401, 'NOT_SIGNED_IN'],
+  ]) {
+    const r = await call(who, 'PUT', `${BASE}/answers/${bAnswer.id}/accept`);
+    assert.deepEqual([r.status, r.body.code], [status, code], String(who));
+  }
+
+  // The instructor accepts B's answer: it comes first, though the instructor's has more upvotes.
+  const accepted = await call('teacher', 'PUT', `${BASE}/answers/${bAnswer.id}/accept`);
+  assert.equal(accepted.status, 200, JSON.stringify(accepted.body));
+  assert.deepEqual(accepted.body.answers.map((x) => [x.id, x.accepted, x.upvotes]), [
+    [bAnswer.id, true, 0],
+    [tAnswer.id, false, 1],
+  ]);
+  const listed = (await call('a', 'GET', `${Q}?page=${P1}`)).body.questions.find((x) => x.id === q.id);
+  assert.deepEqual([listed.hasAccepted, listed.instructorAnswered], [true, true]);
+  const again = await call('teacher', 'PUT', `${BASE}/answers/${bAnswer.id}/accept`);
+  assert.equal(again.status, 200, 'accepting again changes nothing');
+
+  // Accepting another answer takes the mark from the first: one accepted answer to a question.
+  const moved = (await call('teacher', 'PUT', `${BASE}/answers/${tAnswer.id}/accept`)).body;
+  assert.deepEqual(moved.answers.map((x) => [x.id, x.accepted]), [
+    [tAnswer.id, true],
+    [bAnswer.id, false],
+  ]);
+  assert.equal(await prisma.answer.count({ where: { questionId: q.id, isAccepted: true } }), 1);
+
+  // Taking the mark back.
+  const none = (await call('teacher', 'DELETE', `${BASE}/answers/${tAnswer.id}/accept`)).body;
+  assert.equal(none.answers.some((x) => x.accepted), false);
+  assert.equal((await call('a', 'GET', `${Q}?page=${P1}`)).body.questions.find((x) => x.id === q.id).hasAccepted, false);
+
+  // No such answer, or a hidden one; an accepted answer its author deletes takes the mark with it.
+  assert.equal((await call('teacher', 'PUT', `${BASE}/answers/no-such-answer/accept`)).body.code, 'ANSWER_NOT_FOUND');
+  await prisma.answer.update({ where: { id: bAnswer.id }, data: { hiddenAt: new Date() } });
+  assert.equal((await call('teacher', 'PUT', `${BASE}/answers/${bAnswer.id}/accept`)).status, 404);
+  await prisma.answer.update({ where: { id: bAnswer.id }, data: { hiddenAt: null } });
+  await call('teacher', 'PUT', `${BASE}/answers/${bAnswer.id}/accept`);
+  const left = (await call('b', 'DELETE', `${BASE}/answers/${bAnswer.id}`)).body;
+  assert.deepEqual([left.answers.length, left.answers.some((x) => x.accepted)], [1, false]);
+
+  // B's data download says which of their answers were accepted.
+  const kept = (await call('b', 'POST', `${Q}/${q.id}/answers`, { body: 'Or a while loop with readline().' })).body.answers.find((x) => x.own);
+  await call('teacher', 'PUT', `${BASE}/answers/${kept.id}/accept`);
+  const data = await call('b', 'GET', '/account/export');
+  assert.ok(data.body.community.answers.some((x) => x.answer === 'Or a while loop with readline().' && x.accepted === true), JSON.stringify(data.body.community?.answers));
+});
+
+tc('API-QA-07', async () => {
+  await clearQa();
+  const aId = await userId('a');
+  const lecture = async (pageId) => (await prisma.lecture.findUniqueOrThrow({ where: { sourceKey: `${SLUG}/${pageId}` }, select: { id: true } })).id;
+  const t0 = Date.now() - 60 * 60_000;
+  const make = async (title, pageId, minutes) =>
+    (await prisma.question.create({ data: { lectureId: await lecture(pageId), userId: aId, title, body: 'Details', createdAt: new Date(t0 + minutes * 60_000) } })).id;
+  // Waiting: no answer from the instructor and none accepted. Answered: the instructor answered, or accepted one.
+  const waiting1 = await make('Waiting question one', P1, 1);
+  const waiting2 = await make('Waiting question two', P2, 2);
+  const taught = await make('Answered by the instructor', P1, 3);
+  const settled = await make('Answered by a learner, accepted', P2, 4);
+  await call('b', 'POST', `${Q}/${waiting1}/answers`, { body: 'A learner’s answer leaves it waiting.' });
+  await call('teacher', 'POST', `${Q}/${taught}/answers`, { body: 'The instructor answers.' });
+  const learnerAnswer = (await call('b', 'POST', `${Q}/${settled}/answers`, { body: 'Accepted learner answer.' })).body.answers[0];
+  await call('teacher', 'PUT', `${BASE}/answers/${learnerAnswer.id}/accept`);
+
+  const get = (who, query) => call(who, 'GET', `${INBOX}?course=${SLUG}${query ? `&${query}` : ''}`);
+  const open = await get('teacher');
+  assert.equal(open.status, 200, JSON.stringify(open.body));
+  assert.deepEqual(open.body.questions.map((x) => x.id), [waiting1, waiting2], 'waiting for the instructor, oldest first');
+  assert.deepEqual(open.body.counts, { open: 2, answered: 2, all: 4 });
+  assert.ok(open.body.courses.some((c) => c.slug === SLUG && c.title === TITLE), 'the course is offered in the filter');
+  const [first] = open.body.questions;
+  assert.deepEqual(
+    [first.title, first.course, first.page, first.author.name, first.answerCount, first.instructorAnswered, first.hasAccepted],
+    ['Waiting question one', { slug: SLUG, title: TITLE }, { pageId: P1, title: 'Loops' }, 'Testbed L.', 1, false, false],
+  );
+  const answered = (await get('teacher', 'filter=answered')).body.questions;
+  assert.deepEqual(answered.map((x) => [x.id, x.instructorAnswered, x.hasAccepted]), [
+    [settled, false, true],
+    [taught, true, false],
+  ], 'answered, newest first');
+  assert.deepEqual((await get('teacher', 'filter=all')).body.questions.map((x) => x.id), [settled, taught, waiting2, waiting1]);
+  assert.deepEqual((await get('teacher', 'filter=nonsense')).body.questions.map((x) => x.id), [waiting1, waiting2], 'an unknown filter shows those waiting');
+
+  // Answering takes a question out of the queue; hidden questions are left out.
+  await call('teacher', 'POST', `${Q}/${waiting1}/answers`, { body: 'Now the instructor answers too.' });
+  await prisma.question.update({ where: { id: waiting2 }, data: { hiddenAt: new Date() } });
+  const after = (await get('teacher')).body;
+  assert.deepEqual([after.questions.length, after.counts], [0, { open: 0, answered: 3, all: 3 }]);
+  await prisma.question.update({ where: { id: waiting2 }, data: { hiddenAt: null } });
+
+  // One question, with its course, for the instructor.
+  const one = await call('teacher', 'GET', `${INBOX}/${waiting2}`);
+  assert.equal(one.status, 200, JSON.stringify(one.body));
+  assert.deepEqual([one.body.course, one.body.question.title, one.body.question.canAccept], [{ slug: SLUG, title: TITLE }, 'Waiting question two', true]);
+
+  // Only instructors, and only their own courses' questions.
+  assert.deepEqual([(await call(null, 'GET', INBOX)).status, (await call('a', 'GET', INBOX)).body.code], [401, 'NOT_INSTRUCTOR']);
+  assert.equal((await call('a', 'GET', `${INBOX}/${waiting2}`)).body.code, 'NOT_INSTRUCTOR');
+  const elsewhere = await prisma.lecture.findFirstOrThrow({ where: { section: { course: { slug: 'c-essentials-1' } } }, select: { id: true } });
+  const foreign = await prisma.question.create({ data: { lectureId: elsewhere.id, userId: aId, title: 'On someone else’s course', body: '' } });
+  try {
+    const r = await call('teacher', 'GET', `${INBOX}/${foreign.id}`);
+    assert.deepEqual([r.status, r.body.code], [404, 'QUESTION_NOT_FOUND']);
+    assert.equal((await call('teacher', 'GET', `${INBOX}?filter=all`)).body.questions.some((x) => x.id === foreign.id), false);
+  } finally {
+    await prisma.question.delete({ where: { id: foreign.id } });
+  }
+});
+
+tc('API-QA-08', async () => {
+  const teacherId = (await prisma.user.findUniqueOrThrow({ where: { email: TEST_INSTRUCTOR.email }, select: { id: true } })).id;
+  const bId = await userId('b');
+  await prisma.notification.deleteMany({ where: { userId: { in: [teacherId, bId] }, type: { in: ['qa.question', 'qa.accepted'] } } });
+  for (const to of [TEST_INSTRUCTOR.email, people.b.email]) await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`, { method: 'DELETE' });
+
+  // A new question tells the instructor, on Qademy and by email, with a link to answer it.
+  const q = (await ask('a', P2, 'Can a function return two values?', 'I tried return a, b.')).body;
+  const [note] = await prisma.notification.findMany({ where: { userId: teacherId, type: 'qa.question' } });
+  assert.ok(note, 'the instructor is told');
+  assert.equal(note.title, `New question in “${TITLE}”`);
+  assert.equal(note.body, 'Testbed L. asked on “Functions”:\n\nCan a function return two values?\n\nI tried return a, b.');
+  assert.equal(note.link, `/instructor/questions/${q.id}`);
+  const [mail] = await waitForMail(TEST_INSTRUCTOR.email, { subject: `New question in “${TITLE}”` });
+  assert.ok(mail.text.includes(`/instructor/questions/${q.id}`), mail.text);
+  assert.match(mail.text, /learners ask questions in your courses/, 'why it was sent');
+
+  // Accepting B's answer tells B; accepting it again, or the instructor's own answer, tells nobody.
+  const bAnswer = (await call('b', 'POST', `${Q}/${q.id}/answers`, { body: 'Yes: it returns a tuple.' })).body.answers[0];
+  await call('teacher', 'PUT', `${BASE}/answers/${bAnswer.id}/accept`);
+  await call('teacher', 'PUT', `${BASE}/answers/${bAnswer.id}/accept`);
+  const told = await prisma.notification.findMany({ where: { userId: bId, type: 'qa.accepted' } });
+  assert.equal(told.length, 1, 'told once');
+  assert.equal(told[0].title, 'The instructor accepted your answer');
+  assert.match(told[0].body, /marked your answer to “Can a function return two values\?” as the accepted answer/);
+  assert.equal(told[0].link, `/learn/${SLUG}?page=${P2}&question=${q.id}`);
+  await waitForMail(people.b.email, { subject: 'The instructor accepted your answer' });
+  const own = (await call('teacher', 'POST', `${Q}/${q.id}/answers`, { body: 'Both work.' })).body.answers.find((x) => x.author.instructor);
+  await call('teacher', 'PUT', `${BASE}/answers/${own.id}/accept`);
+  assert.equal(await prisma.notification.count({ where: { type: 'qa.accepted', link: { contains: q.id } } }), 1);
+
+  // With the email off, a new question is only on Qademy.
+  assert.equal((await call('teacher', 'PATCH', '/account/notifications', { topics: { 'qa-questions': { email: false } } })).status, 200);
+  await ask('a', P1, 'Is while faster than for?');
+  assert.equal(await prisma.notification.count({ where: { userId: teacherId, type: 'qa.question' } }), 2);
+  await new Promise((r) => setTimeout(r, 1500));
+  assert.equal((await inbox(TEST_INSTRUCTOR.email, 'New question in')).length, 1, 'no second email');
+  await call('teacher', 'PATCH', '/account/notifications', { topics: { 'qa-questions': { email: true } } });
+});
+
 // ------------------------------------------------------------------------------------------------ Browser
 
 tc('UI-92', async () => {
@@ -474,5 +642,77 @@ tc('UI-92', async () => {
     throw err;
   } finally {
     await jc.close();
+  }
+});
+
+tc('UI-97', async () => {
+  // The question A asked in UI-92, with B's answer, waits for the instructor.
+  const question = await prisma.question.findFirstOrThrow({ where: { title: 'Why does range(3) stop at 2?', lecture: { section: { course: { slug: SLUG } } } }, select: { id: true } });
+  const j = await journey('UI-97', { session: s.teacher });
+  try {
+    const { page: p } = j;
+    await j.go('/instructor');
+    await p.getByRole('link', { name: 'Questions to answer' }).click();
+    await p.waitForURL((u) => u.pathname === '/instructor/questions');
+    await p.getByRole('heading', { name: 'Q&A', level: 1 }).waitFor();
+    const row = p.getByRole('row').filter({ hasText: 'Why does range(3) stop at 2?' });
+    await row.getByText('Waiting for you').waitFor();
+    await row.getByText(`${TITLE} · On “Loops”`).waitFor();
+    let found = await axeViolations(p);
+    assert.equal(found.length, 0, describeViolations(found));
+    await j.step('Instructor › Q&A: the question waits for the instructor, with its course and page; no accessibility problems');
+
+    await row.getByRole('link', { name: 'Why does range(3) stop at 2?' }).click();
+    await p.waitForURL((u) => u.pathname === `/instructor/questions/${question.id}`);
+    await p.getByRole('heading', { name: 'Why does range(3) stop at 2?' }).waitFor();
+    const answers = p.getByRole('list', { name: 'Answers' });
+    await answers.getByText('range(3) stops before 3: it counts 0, 1 and 2.').waitFor();
+    await p.getByText('Mark the answer that settles the question as accepted').waitFor();
+    await j.step('The question with B’s answer, and Accept answer under it');
+
+    await p.getByLabel('Your answer').fill('Right: range(n) counts from 0 to n - 1.');
+    await p.getByRole('button', { name: 'Post answer' }).click();
+    await answers.getByText('Right: range(n) counts from 0 to n - 1.').waitFor();
+    const learnerAnswer = answers.getByRole('article', { name: /^Answer by Testbed/ }).filter({ hasText: 'range(3) stops before 3' });
+    await learnerAnswer.getByRole('button', { name: 'Accept answer' }).click();
+    await learnerAnswer.getByText(/^✓ Accepted answer$/).waitFor();
+    await learnerAnswer.getByRole('button', { name: 'Remove accepted mark' }).waitFor();
+    assert.match(await answers.getByRole('listitem').first().innerText(), /Accepted answer/, 'the accepted answer is first');
+    found = await axeViolations(p);
+    assert.equal(found.length, 0, describeViolations(found));
+    await j.step('The instructor answers too and accepts B’s answer: it is marked Accepted answer and shown first');
+
+    await p.getByRole('button', { name: '← Q&A' }).click();
+    await p.waitForURL((u) => u.pathname === '/instructor/questions');
+    await p.getByText('No questions are waiting for you.').waitFor();
+    await p.getByRole('link', { name: /^Answered/ }).click();
+    await p.getByRole('row').filter({ hasText: 'Why does range(3) stop at 2?' }).getByText('Accepted answer').waitFor();
+    await j.step('Back in Q&A nothing is waiting; under Answered the question has an accepted answer');
+  } catch (err) {
+    await j.step(`FAILED here: ${String(err.message ?? err).split('\n')[0].slice(0, 80)}`).catch(() => {});
+    throw err;
+  } finally {
+    await j.close();
+  }
+
+  // The learner sees it in the player.
+  const ja = await journey('UI-97', { session: s.a, joins: j });
+  try {
+    const { page: p } = ja;
+    await ja.go(`/learn/${SLUG}?page=${P1}`);
+    await p.getByRole('button', { name: 'Q&A' }).click();
+    const panel = p.getByRole('complementary', { name: 'Q&A' });
+    const row = panel.getByRole('list', { name: 'Questions' }).getByRole('button').filter({ hasText: 'Why does range(3) stop at 2?' });
+    await row.getByText('✓ Accepted answer').waitFor();
+    await row.click();
+    const first = panel.getByRole('list', { name: 'Answers' }).getByRole('listitem').first();
+    await first.getByText(/^✓ Accepted answer$/).waitFor();
+    assert.equal(await panel.getByRole('button', { name: 'Accept answer' }).count(), 0, 'learners don’t accept answers');
+    await ja.step('Learner A in the player: the question shows an accepted answer, first under it');
+  } catch (err) {
+    await ja.step(`FAILED here: ${String(err.message ?? err).split('\n')[0].slice(0, 80)}`).catch(() => {});
+    throw err;
+  } finally {
+    await ja.close();
   }
 });

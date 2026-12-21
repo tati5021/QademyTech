@@ -172,6 +172,7 @@ tc('API-NPF-01', async () => {
     ['course-updates', { email: true, inApp: true }],
     ['course-reviews', { email: true, inApp: true }],
     ['qa-replies', { email: true, inApp: true }],
+    ['qa-questions', { email: true, inApp: true }],
     ['assignment-submissions', { email: true, inApp: true }],
     ['assignment-results', { email: true, inApp: true }],
     ['marketing', { email: false }],

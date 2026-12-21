@@ -2480,10 +2480,34 @@ export const testCases = [
     expected: 'A gets a notification "New answer to your question …" with B\'s name and the text as written, linking to /learn/<course>?page=<page>&question=<id>, and an email with the same, escaped in HTML. Their own answer tells nobody. With emails off the instructor\'s answer is only on Qademy. Deleting an account takes its upvotes away from the counts.',
   },
   {
+    id: 'API-QA-06', title: 'The instructor marks one answer to a question as the accepted one: it comes first and the question counts as answered; only the instructor may, and can take the mark back', requirements: ['FR-INS-013', 'FR-COM-001'],
+    level: 'API', type: 'Positive',
+    steps: 'A asks; B and the instructor answer, and B upvotes the instructor’s answer. Accept B’s answer as A, B, a moderator, a learner not enrolled and a guest; then as the instructor, twice. Accept the instructor’s answer instead, take the mark back, accept no such answer and a hidden one; B deletes an accepted answer. B answers again, it is accepted, and B downloads their data.',
+    expected: 'Only the instructor gets canAccept. The others are refused (403 NOT_INSTRUCTOR, 403 NOT_ENROLLED, 401). B’s accepted answer is first though it has fewer upvotes, and the list shows the question has an accepted answer; accepting again changes nothing. Accepting another moves the mark (one accepted answer); taking it back leaves none. 404 for no such or a hidden answer; a deleted accepted answer takes the mark with it. B’s data download says the answer was accepted.',
+  },
+  {
+    id: 'API-QA-07', title: 'Instructor › Q&A lists the questions on the instructor’s courses: those waiting for them oldest first, the answered newest first, with counts; and opens one', requirements: ['FR-INS-013'],
+    level: 'API', type: 'Positive',
+    steps: 'Make four questions: one answered only by a learner, one with no answer, one the instructor answered, one with an accepted learner answer. GET /studio/questions for the course with no filter, answered, all and an unknown filter; the instructor answers the first, a question is hidden; GET one question. Try it as a guest and a learner, and for a question on another instructor’s course.',
+    expected: 'Waiting for you: the first two, oldest first, with course, page, author, answer count and status; counts 2 waiting, 2 answered, 4 in all; the course is offered as a filter. Answered: newest first, one answered by the instructor and one with an accepted answer. An unknown filter shows those waiting. Answering and hiding take questions out (0 waiting, 3 answered, 3 in all). One question comes with its course and canAccept. Guests get 401, learners 403 NOT_INSTRUCTOR, another instructor’s question 404 and is never listed.',
+  },
+  {
+    id: 'API-QA-08', title: 'The instructor is told of each new question, and a learner whose answer is accepted is told once', requirements: ['FR-INS-013', 'FR-NOT-007'],
+    level: 'API', type: 'Positive',
+    steps: 'A asks a question with details; the instructor accepts B’s answer twice, then their own answer. The instructor turns off emails about questions, and A asks again.',
+    expected: 'The instructor gets a notification titled “New question in …” with the page, the question and its details, linking to /instructor/questions/<id>, and an email saying why it was sent. B is told once that the instructor accepted their answer, with a link to the question beside its page, and gets an email; accepting the instructor’s own answer tells nobody. With emails off, the second question is only a notification.',
+  },
+  {
     id: 'UI-92', title: 'An enrolled learner opens Q&A beside the player, asks a question about the page, and another learner answers and upvotes it', requirements: ['FR-COM-001'],
     level: 'Browser', type: 'Positive',
     steps: 'In Chrome, as learner A, open the course in the player and press Q&A; ask a question with too short a title, then a proper one. As learner B, open the player with the question\'s link; upvote it and post an answer. As A, open Q&A again, switch to All pages and open the question.',
     expected: 'The panel says there are no questions on the page yet. The short title is refused with the reason; the question is posted and shown. B\'s link opens the question in the panel; the upvote shows 1 and is pressed; the answer appears under it. A sees 1 upvote and 1 answer in the list, and the answer when the question is opened. No accessibility problems.',
+  },
+  {
+    id: 'UI-97', title: 'In Instructor › Q&A the instructor finds a question waiting, answers it and accepts a learner’s answer; the learner sees the accepted answer in the player', requirements: ['FR-INS-013'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In Chrome, as the test instructor, open My courses › Questions to answer; open the question from UI-92; post an answer and accept B’s; go back to the list and open Answered. As learner A, open the page in the player and its Q&A.',
+    expected: 'The question is listed as Waiting for you with its course and page. It opens with B’s answer and a hint to accept one; after answering and accepting, B’s answer says Accepted answer, comes first and offers Remove accepted mark. Back in Q&A nothing is waiting, and under Answered the question has an accepted answer. A sees “✓ Accepted answer” on the question and first under it, with no Accept button. No accessibility problems.',
   },
   {
     id: 'UT-ASG-01', title: 'Work handed in needs text, a link or files, only those the assignment takes, within their limits; a grade is a whole number of points; a pass is the pass mark’s share of the points; peer grades average', requirements: ['FR-LRN-008', 'FR-INS-016'],
