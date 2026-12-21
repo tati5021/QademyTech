@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 72 | 0 | 72 |
+| Built | 73 | 0 | 73 |
 | Partly built | 3 | 5 | 8 |
-| Not started | 37 | 11 | 48 |
+| Not started | 36 | 11 | 47 |
 | **Total** | **112** | **16** | **128** |
 
 Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (324 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (327 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -343,6 +343,9 @@ Every commit on `main` from the first to the latest (324 commits, merges left ou
 | 322 | 2026-12-21 | `ebbd7fd` | Tests | Test reports and screenshots: 496 of 497 pass, 1 skipped, with FR-INS-015 and FR-COM-003 built | FR-INS-015, FR-COM-003 |
 | 323 | 2026-12-21 | `61a45b3` | Documentation | Documents: FR-INS-015 and FR-COM-003 are built in c43a817, course announcements; 72 built, 8 partly built; FRD and requirements page history up to ebbd7fd, 322 commits | FR-INS-015, FR-COM-003 |
 | 324 | 2026-12-21 | `e1ed189` | Documentation | Traceability matrix: FR-INS-015 and FR-COM-003 are built in c43a817, with their new tests; 496 of 497 pass | FR-INS-015, FR-COM-003 |
+| 325 | 2026-12-21 | `66f027f` | Feature | In-app notifications: a bell in the header with the unread count and the latest five, and a Notifications page to open, mark read and delete them; read ones are cleaned up after 90 days | FR-NOT-003, NFR-013 |
+| 326 | 2026-12-21 | `dae5d73` | Tests | Tests for in-app notifications: UT-INB-01, API-INB-01 to 04, UI-106 and UI-107; 504 test cases | FR-NOT-003 |
+| 327 | 2026-12-21 | `34e7c94` | Tests | Test reports and screenshots: 503 of 504 pass, 1 skipped, with FR-NOT-003 built | FR-NOT-003 |
 
 ## All requirements
 
@@ -536,7 +539,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | --- | --- | --- | --- | --- | --- | --- |
 | FR-NOT-001 | The system sends transactional emails: welcome, email verification, password reset, purchase receipt and certificate issued. | Must | P1 | Built | Sign-up code (email verification), welcome, account-exists, password reset, password changed, purchase receipt and certificate issued emails are sent through the worker. | `0a63185`, `1c63f8d`, `549be04`, `3c1e3fc`, `8e08a4b`, `b6ceafc` |
 | FR-NOT-002 | Instructors get emails for course approval or rejection, new reviews and payouts sent. | Must | P1 | Built | Instructors are emailed and notified on Qademy when a reviewer publishes their course or sends it back with changes (with the reviewer's note); when an admin unpublishes, deletes or hands them a course; and when a learner reviews one of their courses (the stars, the reviewer's name and the review, linking to it; changes to a review are not sent). Each kind of email can be turned off (FR-NOT-007), "Your courses" and "Reviews of your courses" separately. When a payout is sent they are emailed ("Qademy sent you ₹1,648.35", with the earnings, the TDS withheld and what was sent) and notified on Qademy; also when one is held (without the reason) or refused by the bank. Payout emails are always sent. Tested by API-NPF-02, API-NPF-04, API-REV-03, API-REV-04, API-POUT-02, API-POUT-04 and API-POUT-05. | `4c75104`, `88adc53` |
-| FR-NOT-003 | Users see in-app notifications for Q&A replies, announcements and grading results, with an unread count. | Should | P2 | Not started | — | — |
+| FR-NOT-003 | Users see in-app notifications for Q&A replies, announcements and grading results, with an unread count. | Should | P2 | Built | A bell in the site header, for anyone signed in, shows how many notifications are unread (checked once a minute while the tab is visible) and the latest five. The Notifications page (/notifications) lists them all or the unread ones, newest first, 20 at a time: opening one marks it read and goes where it leads; each can be marked read or deleted, and all marked read at once. Seeing the list reads nothing. They are the Qademy notifications each person chose in Account › Notifications: answers, grades, announcements, reviews, course review results, payouts and moderation notices. Links off the site are never followed. Read notifications are deleted after 90 days by the worker's daily clean-up. | `66f027f` |
 | FR-NOT-004 | The system sends learning reminders and re-engagement emails to learners inactive for 7 days. | Should | P2 | Not started | — | — |
 | FR-NOT-005 | Admins can send newsletters and marketing emails to chosen user segments. | Could | P3 | Not started | — | — |
 | FR-NOT-006 | The mobile app sends push notifications for reminders and replies. | Should | P3 | Not started | — | — |

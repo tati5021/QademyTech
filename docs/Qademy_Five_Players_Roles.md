@@ -29,6 +29,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Enrol, buy courses (one, or a cart in one payment), learn in the player, earn certificates | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See Purchases and download invoices | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Edit profile, download own data | ✅ | ✅ | ✅ | ✅ | ✅ |
+| See own notifications (the bell and the Notifications page) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Delete own account | ✅ | Only while teaching no course | — | — | — |
 | Apply to teach | With a verified email | — | ✅ | ✅ | ✅ |
 | See and change own payout details | — | ✅ | — | — | — |
@@ -66,6 +67,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - sign up with email (a 6-digit code confirms the address) or with Google, LinkedIn or GitHub;
   - log in, log out and reset a forgotten password;
   - edit their profile, download their data and delete their account;
+  - see their notifications under the bell in the header, with the unread count, and on the Notifications page;
   - browse and search the catalog, open course pages and try free preview pages;
   - enrol in free courses, or buy one or several courses in one payment through Razorpay (UPI, card, net banking or wallet), with one coupon code if they have one, and get a receipt and GST invoice;
   - learn in the course player: reading pages, code pages that run in the browser, videos and quizzes (marked by Qademy when handed in);

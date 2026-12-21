@@ -17,7 +17,7 @@
 | Instructor (FR-INS) | `courses`, `analytics` | `instructor` |
 | Admin (FR-ADM) | `admin` | `admin` |
 | Payments (FR-PAY) | `commerce` | `cart` |
-| Notifications (FR-NOT) | `notifications`, `users` | `account` (Notifications), `unsubscribe`; no list on the site yet (FR-NOT-003) |
+| Notifications (FR-NOT) | `notifications`, `users` | `account` (Notifications), `notifications`, `unsubscribe`; the bell in the header |
 
 Background jobs (video transcoding, email, certificates) run in `apps/worker`.
 
@@ -312,6 +312,30 @@ on the course and date.
 - **Reading:** `GET /api/learning/courses/:slug/announcements?cursor=`, newest first, 10 at a time, for learners enrolled
   in the course, its instructor and course reviewers (`NOT_ENROLLED` for others). The course page shows the section to
   enrolled learners. Learners who enrol later see the earlier announcements too.
+
+## In-app notifications
+
+The bell in the site header and the Notifications page (FR-NOT-003) show the notifications kept on Qademy, which
+`NotificationsService.notify()` writes for each optional topic its person left on for Qademy (and a few are always sent,
+such as moderation notices and payouts). The rules are in `packages/shared/src/inbox.ts` (`INBOX_LIMITS`,
+`safeNotificationLink`, `unreadBadge`); the API in `apps/api/src/modules/users/inbox.service.ts` and
+`inbox.controller.ts`; the bell in `NotificationsMenu` (`apps/web/src/components/header-menus.tsx`); the page in
+`apps/web/src/app/(site)/notifications` and `apps/web/src/components/account/notifications-list.tsx`.
+
+- **Routes**, for the signed-in person's own notifications only: `GET /api/notifications?cursor=&unread=1` (newest
+  first, 20 at a time, with `unread`), `GET /api/notifications/unread-count`, `POST /api/notifications/:id/read` (returns
+  the count and the link), `POST /api/notifications/read-all` and `DELETE /api/notifications/:id`. Another person's is
+  `NOTIFICATION_NOT_FOUND` (404).
+- **Read:** a notification is read when its person opens it, or with Mark all as read. Listing them reads nothing.
+- **The count:** the header renders it, and the bell asks `unread-count` once a minute while the tab is visible and when
+  the tab becomes visible again. The page tells the bell of each change with the `qademy:unread` window event. The
+  badge shows up to 99, then 99+.
+- **Links:** only paths on the site (`/…`, not `//…`) are given to the browser; any other stored link comes back as
+  `null`.
+- **Keeping them:** the worker's `housekeeping` queue runs daily at 3:30 am India time (a BullMQ job scheduler, so it runs
+  once a day however many workers there are) and deletes read notifications over 90 days old
+  (`apps/worker/src/jobs/housekeeping.ts`). Unread ones stay. The migration `20261222210000_notification_list` adds an
+  index on the person and date.
 
 ## Assignments
 

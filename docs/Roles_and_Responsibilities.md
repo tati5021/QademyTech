@@ -49,6 +49,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Edit profile, download own data | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Choose the languages they learn in | ✅ (kept on the device) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Set own time zone for dates, times and emails | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| See own notifications (the bell and the Notifications page), mark them read, delete them | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Turn on two-step sign-in (a code by email after the password) | — | ✅ | ✅ | Must | Must | Must | Must |
 | Turn off own two-step sign-in | — | ✅ | ✅ | — | — | — | — |
 | Turn off someone's two-step sign-in when they are locked out | — | — | — | — | Learners and instructors only | — | ✅ |
@@ -118,6 +119,7 @@ Notes:
     - download their data;
     - delete their account;
     - choose which optional emails and Qademy notifications they get, and unsubscribe from marketing emails in one click;
+    - see their notifications under the bell in the header, with how many are unread, and on the Notifications page (`/notifications`): open one, which takes them where it leads and marks it read, mark them read or delete them; read ones are deleted after 90 days (FR-NOT-003);
     - set their time zone, which every date and time on Qademy and in its emails uses (tax invoices and certificates stay in India time), with their device's time zone offered;
     - choose the languages they learn in, which the catalog and search start with;
     - turn on two-step sign-in, so a 6-digit code emailed to them is needed after the password (or Google, LinkedIn or GitHub), with 10 one-time backup codes for when they can't reach their email; and turn it off again.
