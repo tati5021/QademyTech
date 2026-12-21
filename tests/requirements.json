@@ -332,8 +332,8 @@
       "text": "Users can report a review, question or answer as inappropriate.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Anyone signed in can report someone else's review on a course page; learners enrolled in a course and its instructor can report its questions and answers in the player's Q&A. Report opens a short form: the reason (spam or advertising, harassment or hate, inappropriate or offensive, off-topic, or something else, which needs details) and optional details of up to 500 characters. One report per person and post, never on their own; the author isn't told who reported it, and nothing is hidden until a moderator acts (FR-ADM-005). Tested by UT-MOD-01, API-MOD-01, API-MOD-02 and UI-102, in e2e/49-moderation.test.mjs."
     },
     {
       "id": "FR-CRT-001",
@@ -734,8 +734,8 @@
       "text": "Admins can review reported reviews, questions and answers, and hide or remove them.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Admin › Reported content (/admin/moderation), for content moderators and super admins only (API-MOD-03): the reviews, questions and answers with open reports, most reported first, each with its course, author, text, the reports by reason and their details, never who sent them; and the hidden posts. A moderator hides a post (out of sight and, for a review, out of the course's rating; it can be restored), removes it for good (a question with its answers; the audit log keeps what it said), or keeps it, dismissing its reports. Hiding and removing need the reason the author is told, with an optional note; the author is notified and emailed, and also when a post is restored, and still sees their own hidden review with the reason. Each action is in the audit log (API-MOD-04, API-MOD-05, UT-MOD-02, UI-103)."
     },
     {
       "id": "FR-ADM-006",
