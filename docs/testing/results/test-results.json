@@ -16034,13 +16034,12 @@
     },
     {
       "id": "F-17",
-      "severity": "Medium",
+      "severity": "Low",
       "requirements": [
-        "FR-DSC-007",
-        "FR-DSC-004"
+        "FR-DSC-007"
       ],
-      "title": "The home page still shows sample courses with made-up ratings, prices and partners",
-      "detail": "Found in the browser journeys (UI-01 screenshots). The home page’s Trending courses and other sections come from apps/web/src/content/home.ts, which says it is SAMPLE CONTENT: courses that are not in the catalog, invented instructors, ratings such as 4.7 (12,480), struck-through list prices and Bestseller badges, and \"Partner 1\" to \"Partner 6\" in the band above the footer. The course pages deliberately show \"No ratings yet\" (WEB-10), so the two disagree. Before launch, fill these sections from the catalog API (FR-DSC-007) and remove the invented ratings and partners."
+      "title": "The home page and footer still show placeholder partner names",
+      "detail": "The band above the footer (\"Trusted by teams and learners\") and the footer’s Qademy Business band show \"Partner 1\" to \"Partner 6\" from apps/web/src/content/home.ts. The home page’s course rows, skill tabs and Bestseller badges are now real (FR-DSC-007, 3da250d), and the sample courses, ratings and testimonials are gone. Before launch, replace the partner names with real, permissioned logos, or remove the two bands."
     },
     {
       "id": "F-18",
