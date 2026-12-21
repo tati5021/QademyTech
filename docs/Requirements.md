@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (295 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (301 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -314,6 +314,12 @@ Every commit on `main` from the first to the latest (295 commits, merges left ou
 | 293 | 2026-12-21 | `807938d` | Tests | Test reports and screenshots: 458 of 459 pass, 1 skipped, with FR-INS-013 built | FR-INS-013 |
 | 294 | 2026-12-21 | `8274fd7` | Documentation | Documents: FR-INS-013 is built in f4d0fa0, instructors accept answers and have Instructor › Q&A; 65 built, 8 partly built; FRD and requirements page history up to 807938d | FR-INS-013 |
 | 295 | 2026-12-21 | `b357096` | Documentation | Traceability matrix: FR-INS-013 is built in f4d0fa0, with its new tests; 458 of 459 pass | FR-INS-013 |
+| 296 | 2026-12-21 | `e5fc2c0` | Documentation | FRD and requirements page history up to b357096, 295 commits: rows for the FR-INS-013 documents and traceability matrix commits | FR-INS-013 |
+| 297 | 2026-12-21 | `757a7fc` | Documentation | Developer Manual 2.0, rebuilt for the code as of b357096: Node 22.13, every setting, page, API module, worker queue, table and shared file; the change history by day; sections on finding courses, learning, buying, teaching, administration, accounts and tests; the open release items and current status | — |
+| 298 | 2026-12-21 | `2f65b42` | Documentation | Docs README: 128 requirements; notifications are in Account and the unsubscribe page, with no list on the site yet (FR-NOT-003); instructor verification is built, decided by finance and super admins at Admin › Verifications | FR-NOT-003, FR-ADM-009 |
+| 299 | 2026-12-21 | `3cadf09` | Documentation | Developer Manual: finance and super admins verify instructors, not support admins | FR-ADM-009 |
+| 300 | 2026-12-21 | `16ab738` | Documentation | Requirements: FR-COM-001 is tested by UT-QA-01, API-QA-01 to 06 and UI-92 | FR-COM-001 |
+| 301 | 2026-12-21 | `4b98781` | Tests | Test reports and screenshots: 458 of 459 pass, 1 skipped; FR-COM-001's tests include API-QA-06 | FR-COM-001, FR-INS-013 |
 
 ## All requirements
 
