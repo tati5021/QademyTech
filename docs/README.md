@@ -3,7 +3,7 @@
 - **Functional Requirements Document (FRD):** `../Qademy_Functional_Requirements_Document.docx`
   (editable online copy: https://claude.ai/artifact/A4W69G4YHtqQQfGqewVRjd)
 - **Roles and responsibilities:** `Roles_and_Responsibilities.md` (guest, learner, instructor, content moderator, support admin, finance admin, super admin, business admin: what each is responsible for and may do, a permission table, and the safeguards between roles; FRD section 2.3)
-- **Requirements and implementation history:** `Requirements.md` (every feature by commit with its requirement IDs, and the build status of all 127 requirements)
+- **Requirements and implementation history:** `Requirements.md` (every feature by commit with its requirement IDs, and the build status of all 128 requirements)
 
 ## Where requirements live in the code
 
@@ -17,7 +17,7 @@
 | Instructor (FR-INS) | `courses`, `analytics` | `instructor` |
 | Admin (FR-ADM) | `admin` | `admin` |
 | Payments (FR-PAY) | `commerce` | `cart` |
-| Notifications (FR-NOT) | `notifications` | (header bell, later) |
+| Notifications (FR-NOT) | `notifications`, `users` | `account` (Notifications), `unsubscribe`; no list on the site yet (FR-NOT-003) |
 
 Background jobs (video transcoding, email, certificates) run in `apps/worker`.
 
@@ -377,8 +377,9 @@ admin acts on staff accounts. Local test accounts: `superadmin@qademy.test` and 
 Teach on Qademy (`/instructor`) offers **Apply to teach** (`/instructor/apply`, FR-INS-001) to any learner whose email
 address is verified. They accept the Instructor Terms (`/instructor/terms`; the text and `INSTRUCTOR_TERMS_VERSION` are
 in `packages/shared/src/instructor.ts`) and give payout details, then become an instructor at once. Every course is
-still reviewed before it is published, and identity and tax details are checked before the first payout (FR-ADM-009,
-not built).
+still reviewed before it is published, and identity and tax details are checked before the first payout (FR-ADM-009): instructors give them at
+**Identity and tax details** (`/instructor/verification`), and finance and super admins decide at **Admin › Verifications**
+(`/admin/verifications`).
 
 - **Payout details**: an Indian bank account (name, account number typed twice, IFSC) or a UPI ID. They go to the
   payout provider (`apps/api/src/modules/instructors/payout-provider.ts`): RazorpayX with `PAYOUTS_PROVIDER=razorpayx`
