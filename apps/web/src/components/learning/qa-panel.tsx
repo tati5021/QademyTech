@@ -28,7 +28,8 @@ type View = { kind: 'list' } | { kind: 'ask' } | { kind: 'question'; id: string 
 /**
  * The Q&A panel beside the course player (FR-COM-001): the questions on the page the learner is on, or on the whole
  * course, most upvoted or newest first, with a search; asking a question about the page; a question with its answers,
- * where enrolled learners and the instructor answer and upvote; and changing or deleting what you wrote.
+ * where enrolled learners and the instructor answer and upvote; and changing or deleting what you wrote. The instructor
+ * marks one answer to each question as the accepted one (FR-INS-013), shown first.
  */
 export function QaPanel({
   slug,
@@ -288,7 +289,11 @@ function QuestionRow({ q, showPage, onOpen }: { q: QaQuestionSummary; showPage: 
         <span aria-label={`${q.answerCount} ${q.answerCount === 1 ? 'answer' : 'answers'}`}>
           {q.answerCount} {q.answerCount === 1 ? 'answer' : 'answers'}
         </span>
-        {q.instructorAnswered && <span className="font-semibold text-primary">Instructor answered</span>}
+        {q.hasAccepted ? (
+          <span className="font-semibold text-success-600">✓ Accepted answer</span>
+        ) : (
+          q.instructorAnswered && <span className="font-semibold text-primary">Instructor answered</span>
+        )}
       </span>
     </button>
   );
@@ -310,7 +315,9 @@ function VoteButton({
   onVote: (on: boolean) => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
-  const label = own ? `Your ${what}: ${count} ${count === 1 ? 'upvote' : 'upvotes'}` : `Upvote this ${what}`;
+  // The name includes the count the button shows, so speech input ("click 3") and screen readers agree with the screen.
+  const counted = `${count} ${count === 1 ? 'upvote' : 'upvotes'}`;
+  const label = own ? `Your ${what}: ${counted}` : `Upvote this ${what}: ${counted}`;
   return (
     <button
       type="button"
@@ -480,7 +487,23 @@ function DeleteButton({ what, onDelete }: { what: string; onDelete: () => Promis
   );
 }
 
-function QuestionView({ base, id, takesPart, onBack }: { base: string; id: string; takesPart: boolean; onBack: () => void }) {
+/**
+ * A question with its answers: upvote, answer, change or delete your own, and, for the course's instructor, mark the
+ * accepted answer. Also shown in Instructor › Q&A (FR-INS-013), where `backLabel` names the list it goes back to.
+ */
+export function QuestionView({
+  base,
+  id,
+  takesPart,
+  onBack,
+  backLabel = '← All questions',
+}: {
+  base: string;
+  id: string;
+  takesPart: boolean;
+  onBack: () => void;
+  backLabel?: string;
+}) {
   const [q, setQ] = useState<QaQuestion | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
@@ -516,7 +539,7 @@ function QuestionView({ base, id, takesPart, onBack }: { base: string; id: strin
   return (
     <div>
       <button type="button" className={`${quietButton} -ml-3`} onClick={onBack}>
-        ← All questions
+        {backLabel}
       </button>
       {error && (
         <p role="alert" className="mt-2 text-body-sm text-danger-600">
@@ -604,14 +627,18 @@ function QuestionView({ base, id, takesPart, onBack }: { base: string; id: strin
           <h4 className="mt-6 text-label">
             {q.answers.length === 0 ? 'No answers yet' : `${q.answers.length} ${q.answers.length === 1 ? 'answer' : 'answers'}`}
           </h4>
+          {q.canAccept && q.answers.length > 0 && !q.answers.some((a) => a.accepted) && (
+            <p className="mt-1 text-caption text-text-secondary">Mark the answer that settles the question as accepted: it is shown first.</p>
+          )}
           {q.answers.length > 0 && (
             <ul className="mt-2 flex flex-col divide-y divide-border border-y border-border" aria-label="Answers">
               {q.answers.map((a) => (
-                <li key={a.id} className="py-3">
+                <li key={a.id} className={`py-3 ${a.accepted ? '-mx-2 rounded-md bg-success-50 px-2' : ''}`}>
                   <AnswerView
                     a={a}
                     base={base}
                     takesPart={takesPart}
+                    canAccept={q.canAccept}
                     onChanged={(next) => setQ(next)}
                     onVoted={(r) =>
                       setQ((cur) => (cur ? { ...cur, answers: cur.answers.map((x) => (x.id === a.id ? { ...x, ...r } : x)) } : cur))
@@ -664,6 +691,7 @@ function AnswerView({
   a,
   base,
   takesPart,
+  canAccept,
   onChanged,
   onVoted,
   onError,
@@ -671,6 +699,8 @@ function AnswerView({
   a: QaAnswer;
   base: string;
   takesPart: boolean;
+  /** The reader is the instructor, who marks the accepted answer (FR-INS-013). */
+  canAccept: boolean;
   onChanged: (q: QaQuestion) => void;
   onVoted: (r: { upvotes: number; voted: boolean }) => void;
   onError: (message: string | null) => void;
@@ -703,6 +733,11 @@ function AnswerView({
         }}
       />
       <div className="min-w-0 flex-1">
+        {a.accepted && (
+          <p className="mb-1 text-caption font-bold text-success-600">
+            <span aria-hidden="true">✓ </span>Accepted answer
+          </p>
+        )}
         <Byline author={a.author} createdAt={a.createdAt} editedAt={a.editedAt} />
         {editing ? (
           <form
@@ -730,24 +765,42 @@ function AnswerView({
         ) : (
           <p className="mt-1 text-body break-words whitespace-pre-wrap">{a.body}</p>
         )}
-        {a.own && !editing && (
+        {(a.own || canAccept) && !editing && (
           <div className="mt-1 -ml-3 flex flex-wrap items-center">
-            <button
-              type="button"
-              className={quietButton}
-              onClick={() => {
-                setBody(a.body);
-                setEditing(true);
-              }}
-            >
-              Edit
-            </button>
-            <DeleteButton
-              what="answer"
-              onDelete={async () => {
-                await run(async () => onChanged(await apiSend<QaQuestion>('DELETE', path)));
-              }}
-            />
+            {canAccept && (
+              <button
+                type="button"
+                className={quietButton}
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  await run(async () => onChanged(await apiSend<QaQuestion>(a.accepted ? 'DELETE' : 'PUT', `${path}/accept`)));
+                  setBusy(false);
+                }}
+              >
+                {a.accepted ? 'Remove accepted mark' : 'Accept answer'}
+              </button>
+            )}
+            {a.own && (
+              <>
+                <button
+                  type="button"
+                  className={quietButton}
+                  onClick={() => {
+                    setBody(a.body);
+                    setEditing(true);
+                  }}
+                >
+                  Edit
+                </button>
+                <DeleteButton
+                  what="answer"
+                  onDelete={async () => {
+                    await run(async () => onChanged(await apiSend<QaQuestion>('DELETE', path)));
+                  }}
+                />
+              </>
+            )}
           </div>
         )}
       </div>

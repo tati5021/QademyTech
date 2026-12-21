@@ -15,6 +15,10 @@ import {
   reviewerName,
   type QaAnswer,
   type QaAuthor,
+  type QaInbox,
+  type QaInboxDetail,
+  type QaInboxFilter,
+  type QaInboxQuestion,
   type QaQuestion,
   type QaQuestionList,
   type QaQuestionSummary,
@@ -48,6 +52,7 @@ const answerSelect = {
   userId: true,
   body: true,
   upvotes: true,
+  isAccepted: true,
   createdAt: true,
   editedAt: true,
   user: authorSelect,
@@ -73,6 +78,9 @@ const answerNotFound = () =>
  * change or delete what they wrote, except that a question others have answered can't be deleted. Course reviewers
  * (admins and content moderators) can read it all. Questions and answers hidden by a moderator (hiddenAt) are left out.
  * The asker is told of each new answer, as they choose (FR-NOT-007).
+ *
+ * The instructor (FR-INS-013) marks one answer to each question as accepted, and its author is told; Instructor › Q&A
+ * lists the questions on all their courses, those waiting for them first (inbox), and they are told of new questions.
  */
 @Injectable()
 export class QaService {
@@ -163,16 +171,18 @@ export class QaService {
 
   private async summaries(a: Access, rows: QuestionRow[]): Promise<QaQuestionSummary[]> {
     const ids = rows.map((r) => r.id);
-    const [votes, taught] = await Promise.all([
+    const [votes, taught, accepted] = await Promise.all([
       prisma.qaVote.findMany({ where: { userId: a.user.id, questionId: { in: ids } }, select: { questionId: true } }),
       prisma.answer.findMany({
         where: { questionId: { in: ids }, userId: a.course.instructorId, hiddenAt: null },
         select: { questionId: true },
         distinct: ['questionId'],
       }),
+      prisma.answer.findMany({ where: { questionId: { in: ids }, isAccepted: true, hiddenAt: null }, select: { questionId: true } }),
     ]);
     const voted = new Set(votes.map((v) => v.questionId));
     const answeredByInstructor = new Set(taught.map((t) => t.questionId));
+    const withAccepted = new Set(accepted.map((t) => t.questionId));
     return rows.map((r) => ({
       id: r.id,
       title: r.title,
@@ -180,6 +190,7 @@ export class QaService {
       upvotes: r.upvotes,
       answerCount: r._count.answers,
       instructorAnswered: answeredByInstructor.has(r.id),
+      hasAccepted: withAccepted.has(r.id),
       createdAt: r.createdAt.toISOString(),
       editedAt: r.editedAt?.toISOString() ?? null,
       author: this.author(a, r.userId, r.user),
@@ -194,6 +205,7 @@ export class QaService {
       id: r.id,
       body: r.body,
       upvotes: r.upvotes,
+      accepted: r.isAccepted,
       createdAt: r.createdAt.toISOString(),
       editedAt: r.editedAt?.toISOString() ?? null,
       author: this.author(a, r.userId, r.user),
@@ -264,7 +276,7 @@ export class QaService {
       prisma.answer.findMany({
         where: { questionId: id, hiddenAt: null },
         select: answerSelect,
-        orderBy: [{ upvotes: 'desc' }, { createdAt: 'asc' }, { id: 'asc' }],
+        orderBy: [{ isAccepted: 'desc' }, { upvotes: 'desc' }, { createdAt: 'asc' }, { id: 'asc' }],
       }),
       prisma.qaVote.findMany({
         where: { userId: a.user.id, OR: [{ questionId: id }, { answer: { questionId: id } }] },
@@ -277,6 +289,7 @@ export class QaService {
       ...summary!,
       answers: this.answers(a, answers, new Set(votes.map((v) => v.answerId))),
       canDelete: row.userId === a.user.id && othersAnswered === 0,
+      canAccept: a.role === 'instructor',
     };
   }
 
@@ -296,6 +309,15 @@ export class QaService {
       select: { id: true },
     });
     this.logger.log(`${a.user.id} asked ${q.id} on ${a.course.slug}`);
+    // The instructor is told, to answer it (FR-INS-013).
+    await this.notifications.notify('qa-questions', 'qa.question', [
+      {
+        userId: a.course.instructorId,
+        title: `New question in “${a.course.title}”`,
+        body: `${reviewerName(a.user.name)} asked on “${lecture.title}”:\n\n${checked.title}${checked.body ? `\n\n${checked.body.slice(0, 500)}${checked.body.length > 500 ? '…' : ''}` : ''}`,
+        link: `/instructor/questions/${q.id}`,
+      },
+    ]);
     return this.read(a, q.id);
   }
 
@@ -365,6 +387,119 @@ export class QaService {
     this.own(a, ans.userId, 'answer');
     await prisma.answer.delete({ where: { id } });
     return this.read(a, ans.questionId);
+  }
+
+  // ------------------------------------------------------------------------------------------------ accepted answers
+
+  /**
+   * The course's instructor marks an answer as the accepted one (on), in place of any other accepted answer to the same
+   * question, or takes the mark back (off) (FR-INS-013). The answer's author is told when it is accepted, unless it is
+   * the instructor's own.
+   */
+  async accept(user: SessionUser | null, slug: string, id: string, on: boolean): Promise<QaQuestion> {
+    const a = await this.access(user, slug);
+    if (a.role !== 'instructor')
+      throw new ForbiddenException({ code: 'NOT_INSTRUCTOR', message: 'Only the course’s instructor marks the accepted answer.' });
+    const ans = await this.answer(a, id);
+    const was = await prisma.answer.findUniqueOrThrow({ where: { id }, select: { isAccepted: true } });
+    await prisma.$transaction(async (tx) => {
+      if (on) await tx.answer.updateMany({ where: { questionId: ans.questionId, isAccepted: true, id: { not: id } }, data: { isAccepted: false } });
+      await tx.answer.update({ where: { id }, data: { isAccepted: on } });
+    });
+    if (on && !was.isAccepted && ans.userId !== a.user.id) {
+      const q = await this.question(a, ans.questionId);
+      const pageId = pageIdOf(q.lecture, a.course.slug);
+      await this.notifications.notify('qa-replies', 'qa.accepted', [
+        {
+          userId: ans.userId,
+          title: 'The instructor accepted your answer',
+          body: `${reviewerName(a.user.name)}, the instructor of “${a.course.title}”, marked your answer to “${q.title.length > 80 ? `${q.title.slice(0, 80)}…` : q.title}” as the accepted answer.`,
+          link: `/learn/${a.course.slug}?page=${encodeURIComponent(pageId)}&question=${encodeURIComponent(q.id)}`,
+        },
+      ]);
+    }
+    this.logger.log(`${a.user.id} ${on ? 'accepted' : 'unaccepted'} answer ${id} on ${a.course.slug}`);
+    return this.read(a, ans.questionId);
+  }
+
+  // ------------------------------------------------------------------------------------------------ Instructor › Q&A
+
+  /** Questions on the instructor's courses: what each filter means. */
+  private static readonly INBOX: Record<QaInboxFilter, (instructorId: string) => Prisma.QuestionWhereInput> = {
+    open: (me) => ({ answers: { none: { hiddenAt: null, OR: [{ userId: me }, { isAccepted: true }] } } }),
+    answered: (me) => ({ answers: { some: { hiddenAt: null, OR: [{ userId: me }, { isAccepted: true }] } } }),
+    all: () => ({}),
+  };
+
+  /**
+   * Instructor › Q&A (FR-INS-013): the visible questions on the courses this person teaches, those waiting for them
+   * oldest first, the others newest first, optionally on one course; with the count in each filter.
+   */
+  async inbox(user: SessionUser, opts: { filter: QaInboxFilter; course?: string; cursor?: string }): Promise<QaInbox> {
+    const mine: Prisma.QuestionWhereInput = {
+      hiddenAt: null,
+      lecture: { section: { course: { instructorId: user.id, ...(opts.course ? { slug: opts.course } : {}) } } },
+    };
+    const where: Prisma.QuestionWhereInput = { AND: [mine, QaService.INBOX[opts.filter](user.id)] };
+    const orderBy: Prisma.QuestionOrderByWithRelationInput[] =
+      opts.filter === 'open' ? [{ createdAt: 'asc' }, { id: 'asc' }] : [{ createdAt: 'desc' }, { id: 'desc' }];
+    let cursor = opts.cursor;
+    if (cursor && !(await prisma.question.count({ where: { AND: [where, { id: cursor }] } }))) cursor = undefined;
+    const [rows, open, answered, all, courses] = await Promise.all([
+      prisma.question.findMany({
+        where,
+        select: { ...questionSelect, lecture: { select: { id: true, sourceKey: true, title: true, section: { select: { course: { select: { slug: true, title: true, instructorId: true } } } } } } },
+        orderBy,
+        take: QA_LIMITS.pageSize + 1,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+      }),
+      prisma.question.count({ where: { AND: [mine, QaService.INBOX.open(user.id)] } }),
+      prisma.question.count({ where: { AND: [mine, QaService.INBOX.answered(user.id)] } }),
+      prisma.question.count({ where: mine }),
+      prisma.course.findMany({
+        where: { instructorId: user.id, sections: { some: { lectures: { some: { questions: { some: { hiddenAt: null } } } } } } },
+        select: { slug: true, title: true },
+        orderBy: { title: 'asc' },
+      }),
+    ]);
+    const more = rows.length > QA_LIMITS.pageSize;
+    const page = rows.slice(0, QA_LIMITS.pageSize);
+    const ids = page.map((r) => r.id);
+    const [taught, accepted] = await Promise.all([
+      prisma.answer.findMany({ where: { questionId: { in: ids }, userId: user.id, hiddenAt: null }, select: { questionId: true }, distinct: ['questionId'] }),
+      prisma.answer.findMany({ where: { questionId: { in: ids }, isAccepted: true, hiddenAt: null }, select: { questionId: true } }),
+    ]);
+    const byMe = new Set(taught.map((t) => t.questionId));
+    const withAccepted = new Set(accepted.map((t) => t.questionId));
+    const questions: QaInboxQuestion[] = page.map((r) => {
+      const course = r.lecture.section.course;
+      const a = { course: { id: '', slug: course.slug, title: course.title, instructorId: course.instructorId }, user, role: 'instructor' as const };
+      return {
+        id: r.id,
+        title: r.title,
+        body: r.body,
+        course: { slug: course.slug, title: course.title },
+        page: { pageId: pageIdOf(r.lecture, course.slug), title: r.lecture.title },
+        author: this.author(a, r.userId, r.user),
+        createdAt: r.createdAt.toISOString(),
+        upvotes: r.upvotes,
+        answerCount: r._count.answers,
+        instructorAnswered: byMe.has(r.id),
+        hasAccepted: withAccepted.has(r.id),
+      };
+    });
+    return { questions, counts: { open, answered, all }, courses, nextCursor: more ? page.at(-1)!.id : null };
+  }
+
+  /** One question on a course this person teaches, with its course, for Instructor › Q&A; 404 otherwise. */
+  async inboxQuestion(user: SessionUser, id: string): Promise<QaInboxDetail> {
+    const row = await prisma.question.findFirst({
+      where: { id, hiddenAt: null, lecture: { section: { course: { instructorId: user.id } } } },
+      select: { lecture: { select: { section: { select: { course: { select: { slug: true } } } } } } },
+    });
+    if (!row) throw new NotFoundException({ code: 'QUESTION_NOT_FOUND', message: 'There is no such question on your courses.' });
+    const a = await this.access(user, row.lecture.section.course.slug);
+    return { course: { slug: a.course.slug, title: a.course.title }, question: await this.read(a, id) };
   }
 
   // ------------------------------------------------------------------------------------------------ votes

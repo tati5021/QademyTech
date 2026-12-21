@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req } from '@nestjs/common';
-import { parseQaSort } from '@qademy/shared';
+import { parseQaInboxFilter, parseQaSort } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
+import { requireTeacher } from '../auth/staff';
 import { QaService } from './qa.service';
 
 /**
@@ -13,6 +14,8 @@ import { QaService } from './qa.service';
  *   POST   /learning/courses/:slug/questions/:id/answers { body }                                 answer
  *   PATCH  /learning/courses/:slug/answers/:id { body }             DELETE …/answers/:id          the author's own
  *   PUT | DELETE  …/questions/:id/vote   and   …/answers/:id/vote                                upvote, or take it back
+ *   PUT | DELETE  /learning/courses/:slug/answers/:id/accept                                    the instructor marks the
+ *                                                                                               accepted answer (FR-INS-013)
  */
 @Controller('learning/courses/:slug')
 export class QaController {
@@ -84,6 +87,16 @@ export class QaController {
     return this.qa.deleteAnswer(await this.me(req), slug, id);
   }
 
+  @Put('answers/:id/accept')
+  async accept(@Param('slug') slug: string, @Param('id') id: string, @Req() req: HttpRequest) {
+    return this.qa.accept(await this.me(req), slug, id, true);
+  }
+
+  @Delete('answers/:id/accept')
+  async unaccept(@Param('slug') slug: string, @Param('id') id: string, @Req() req: HttpRequest) {
+    return this.qa.accept(await this.me(req), slug, id, false);
+  }
+
   @Put('answers/:id/vote')
   async upvoteAnswer(@Param('slug') slug: string, @Param('id') id: string, @Req() req: HttpRequest) {
     return this.qa.voteAnswer(await this.me(req), slug, id, true);
@@ -92,5 +105,33 @@ export class QaController {
   @Delete('answers/:id/vote')
   async unvoteAnswer(@Param('slug') slug: string, @Param('id') id: string, @Req() req: HttpRequest) {
     return this.qa.voteAnswer(await this.me(req), slug, id, false);
+  }
+}
+
+/**
+ * Instructor › Q&A (FR-INS-013), for instructors:
+ *
+ *   GET /studio/questions?filter=open|answered|all&course=<slug>&cursor=<id>   the questions on their courses
+ *   GET /studio/questions/:id                                                    one, with its course
+ *
+ * Answering and accepting use the course's Q&A routes above.
+ */
+@Controller('studio/questions')
+export class QaInboxController {
+  constructor(
+    private readonly qa: QaService,
+    private readonly sessions: SessionService,
+  ) {}
+
+  @Get()
+  async list(@Query() q: Record<string, string | undefined>, @Req() req: HttpRequest) {
+    const user = await requireTeacher(this.sessions, req);
+    const course = typeof q.course === 'string' && /^[a-z0-9-]{1,120}$/.test(q.course) ? q.course : undefined;
+    return this.qa.inbox(user, { filter: parseQaInboxFilter(q.filter), course, cursor: q.cursor || undefined });
+  }
+
+  @Get(':id')
+  async detail(@Param('id') id: string, @Req() req: HttpRequest) {
+    return this.qa.inboxQuestion(await requireTeacher(this.sessions, req), id);
   }
 }

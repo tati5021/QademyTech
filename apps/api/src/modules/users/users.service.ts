@@ -182,7 +182,7 @@ export class UsersService {
         prisma.notification.findMany({ where: { userId: id }, orderBy: { createdAt: 'asc' }, select: { type: true, title: true, body: true, link: true, readAt: true, createdAt: true } }),
         prisma.review.findMany({ where: { userId: id }, select: { rating: true, body: true, createdAt: true, course: { select: { slug: true } } } }),
         prisma.question.findMany({ where: { userId: id }, select: { title: true, body: true, createdAt: true } }),
-        prisma.answer.findMany({ where: { userId: id }, select: { body: true, createdAt: true } }),
+        prisma.answer.findMany({ where: { userId: id }, select: { body: true, isAccepted: true, createdAt: true } }),
         prisma.courseDraft.findMany({ where: { authorId: id }, select: { title: true, slug: true, status: true, createdAt: true, updatedAt: true } }),
         prisma.course.findMany({ where: { instructorId: id }, select: { title: true, slug: true, status: true, publishedAt: true } }),
         prisma.instructorProfile.findUnique({ where: { userId: id }, select: { termsVersion: true, termsAcceptedAt: true, payoutMethod: true, payoutLabel: true, payoutHolder: true, payoutUpdatedAt: true, revenueSharePct: true } }),
@@ -266,7 +266,7 @@ export class UsersService {
       community: {
         reviews: reviews.map((r) => ({ course: r.course.slug, rating: r.rating, review: r.body, createdAt: iso(r.createdAt) })),
         questions: questions.map((q) => ({ title: q.title, question: q.body, createdAt: iso(q.createdAt) })),
-        answers: answers.map((a) => ({ answer: a.body, createdAt: iso(a.createdAt) })),
+        answers: answers.map((a) => ({ answer: a.body, accepted: a.isAccepted, createdAt: iso(a.createdAt) })),
       },
       assignments: {
         handedIn: submissions.map((s) => ({

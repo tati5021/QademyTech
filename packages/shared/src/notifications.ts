@@ -23,6 +23,7 @@ export type NotificationTopicKey =
   | 'course-reviews'
   | 'review-queue'
   | 'qa-replies'
+  | 'qa-questions'
   | 'assignment-submissions'
   | 'assignment-results'
   | 'marketing';
@@ -68,10 +69,18 @@ export const NOTIFICATION_TOPICS: NotificationTopic[] = [
   {
     key: 'qa-replies',
     label: 'Answers to your questions',
-    description: 'Someone answers a question you asked in a course’s Q&A.',
+    description: 'Someone answers a question you asked in a course’s Q&A, or the instructor accepts your answer.',
     audience: 'everyone',
     defaults: { email: true, inApp: true },
     reason: 'You get this email because you asked a question in a course on Qademy.',
+  },
+  {
+    key: 'qa-questions',
+    label: 'Questions on your courses',
+    description: 'A learner asks a question in the Q&A of one of your courses.',
+    audience: 'teachers',
+    defaults: { email: true, inApp: true },
+    reason: 'You get this email because you teach on Qademy and learners ask questions in your courses.',
   },
   {
     key: 'assignment-submissions',
@@ -150,6 +159,7 @@ export function wantsNotification(
 export function topicOfNotificationType(type: string): NotificationTopicKey | null {
   if (type === 'course.submitted') return 'review-queue';
   if (type === 'review.new') return 'course-reviews';
+  if (type === 'qa.question') return 'qa-questions';
   if (type.startsWith('qa.')) return 'qa-replies';
   if (type === 'assignment.submitted') return 'assignment-submissions';
   if (type.startsWith('assignment.')) return 'assignment-results';
