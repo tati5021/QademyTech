@@ -575,8 +575,8 @@
       "text": "Instructors can reply publicly to reviews.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "A course's instructor replies publicly to its reviews, one reply per review, under the review on the course page or in Instructor › Reviews (/instructor/reviews), which lists the reviews of their published courses with those without a reply first and how many are left. The reply (plain text, up to 2,000 characters) shows under the review for everyone, with the instructor's name and the date; it can be changed, marked edited, or deleted. The reviewer is told of a new reply on Qademy and by email, through the 'Replies to your reviews' topic (on by default, one-click unsubscribe); changes don't notify again. Anyone signed in can report a reply (FR-COM-006); moderators hide it (the instructor still sees it, with why, and can only delete it), restore it or remove it in Admin › Reported content (FR-ADM-005), and the instructor is told. Replies are in the instructor's data download."
     },
     {
       "id": "FR-INS-015",
