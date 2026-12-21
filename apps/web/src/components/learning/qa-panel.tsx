@@ -1,0 +1,756 @@
+'use client';
+
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import {
+  formatInZone,
+  QA_LIMITS,
+  QA_SORTS,
+  type QaAnswer,
+  type QaAuthor,
+  type QaQuestion,
+  type QaQuestionList,
+  type QaQuestionSummary,
+  type QaSort,
+} from '@qademy/shared';
+import { ApiError, apiSend } from '@/lib/api';
+import { primaryButton } from '../auth/form-parts';
+import { useTimeZone } from '../time-zone';
+
+const quietButton =
+  'inline-flex h-9 items-center rounded-md px-3 text-body-sm font-semibold text-primary hover:bg-bg-subtle disabled:cursor-wait disabled:opacity-60';
+const field =
+  'w-full rounded-md border border-border-strong bg-bg px-3 py-2 text-body text-text placeholder:text-text-secondary focus:border-primary focus:outline-2 focus:outline-primary/30';
+const errorText = (err: unknown) =>
+  err instanceof ApiError || err instanceof Error ? err.message : 'Something went wrong. Please try again.';
+
+type View = { kind: 'list' } | { kind: 'ask' } | { kind: 'question'; id: string };
+
+/**
+ * The Q&A panel beside the course player (FR-COM-001): the questions on the page the learner is on, or on the whole
+ * course, most upvoted or newest first, with a search; asking a question about the page; a question with its answers,
+ * where enrolled learners and the instructor answer and upvote; and changing or deleting what you wrote.
+ */
+export function QaPanel({
+  slug,
+  pageId,
+  pageTitle,
+  openQuestion,
+  onClose,
+}: {
+  slug: string;
+  /** The page the player shows, or null before it says. */
+  pageId: string | null;
+  pageTitle: string | null;
+  /** A question to open first, from ?question= (the link in an answer notification). */
+  openQuestion: string | null;
+  onClose: () => void;
+}) {
+  const base = `/learning/courses/${encodeURIComponent(slug)}`;
+  const [view, setView] = useState<View>(openQuestion ? { kind: 'question', id: openQuestion } : { kind: 'list' });
+  const [scope, setScope] = useState<'page' | 'course'>('page');
+  const [sort, setSort] = useState<QaSort>('top');
+  const [search, setSearch] = useState('');
+  const [typed, setTyped] = useState('');
+  const [list, setList] = useState<QaQuestionList | null>(null);
+  const [more, setMore] = useState<QaQuestionSummary[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  const onPage = scope === 'page' && pageId;
+  // The player names the page once it has opened it; until then, the name the list gives.
+  const pageName = pageTitle ?? (list?.page?.pageId === pageId ? list.page.title : null);
+  const query = useCallback(
+    (cursor?: string) => {
+      const p = new URLSearchParams({ sort });
+      if (onPage) p.set('page', pageId);
+      if (search) p.set('q', search);
+      if (cursor) p.set('cursor', cursor);
+      return `${base}/questions?${p}`;
+    },
+    [base, onPage, pageId, search, sort],
+  );
+
+  const reload = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setList(await apiSend<QaQuestionList>('GET', query()));
+      setMore([]);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setLoading(false);
+    }
+  }, [query]);
+
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  const loadMore = async () => {
+    if (!list?.nextCursor) return;
+    setLoading(true);
+    try {
+      const next = await apiSend<QaQuestionList>('GET', query(list.nextCursor));
+      setMore((m) => [...m, ...next.questions]);
+      setList((l) => (l ? { ...l, nextCursor: next.nextCursor } : l));
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const back = () => {
+    setView({ kind: 'list' });
+    void reload();
+  };
+  // Enrolled learners ask; they and the instructor answer and upvote; reviewers only read.
+  const takesPart = !!list && (list.canAsk || list.askBlocker === 'own-course');
+  const questions = [...(list?.questions ?? []), ...more];
+
+  return (
+    <aside
+      aria-labelledby="qa-h"
+      className="absolute inset-0 z-20 flex flex-col border-l border-border bg-bg md:static md:w-[28rem] md:shrink-0"
+    >
+      <div className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-4">
+        <h2 id="qa-h" ref={heading} tabIndex={-1} className="font-display text-card-title outline-none">
+          Q&amp;A
+        </h2>
+        <button type="button" onClick={onClose} className={`${quietButton} ml-auto`} aria-label="Close Q&A">
+          Close
+        </button>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+        {view.kind === 'question' ? (
+          <QuestionView base={base} id={view.id} takesPart={takesPart} onBack={back} />
+        ) : view.kind === 'ask' && pageId ? (
+          <AskForm
+            base={base}
+            pageId={pageId}
+            pageTitle={pageName}
+            onCancel={() => setView({ kind: 'list' })}
+            onAsked={(q) => setView({ kind: 'question', id: q.id })}
+          />
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              <div role="group" aria-label="Which questions" className="flex rounded-md border border-border p-0.5">
+                {(
+                  [
+                    ['page', 'This page'],
+                    ['course', 'All pages'],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={scope === key}
+                    onClick={() => setScope(key)}
+                    className={`rounded px-3 py-1 text-body-sm font-semibold ${scope === key ? 'bg-primary text-on-primary' : 'text-text hover:bg-bg-subtle'}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <label className="ml-auto flex items-center gap-1 text-body-sm text-text-secondary">
+                <span className="sr-only">Sort by</span>
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as QaSort)}
+                  className="h-9 rounded-md border border-border-strong bg-bg px-2 text-body-sm text-text"
+                >
+                  {QA_SORTS.map((s) => (
+                    <option key={s.key} value={s.key}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <form
+              role="search"
+              className="mt-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSearch(typed.trim());
+              }}
+            >
+              <label htmlFor="qa-search" className="sr-only">
+                Search the questions
+              </label>
+              <input
+                id="qa-search"
+                type="search"
+                value={typed}
+                maxLength={QA_LIMITS.search}
+                onChange={(e) => {
+                  setTyped(e.target.value);
+                  if (!e.target.value) setSearch('');
+                }}
+                placeholder="Search the questions"
+                className={`${field} h-10 py-0`}
+              />
+            </form>
+
+            {list?.canAsk && (
+              <div className="mt-4">
+                {pageId ? (
+                  <button type="button" className={`${primaryButton} w-full`} onClick={() => setView({ kind: 'ask' })}>
+                    Ask a question about this page
+                  </button>
+                ) : (
+                  <p className="text-body-sm text-text-secondary">Open a page of the course to ask about it.</p>
+                )}
+              </div>
+            )}
+
+            {error && (
+              <p role="alert" className="mt-4 text-body-sm text-danger-600">
+                {error}
+              </p>
+            )}
+            {list && (
+              <p className="mt-4 text-body-sm text-text-secondary" aria-live="polite">
+                {list.total === 0
+                  ? search
+                    ? `No questions match “${search}”.`
+                    : onPage
+                      ? `No questions on ${pageName ? `“${pageName}”` : 'this page'} yet.${list.canAsk ? ' Be the first to ask.' : ''}`
+                      : 'No questions on this course yet.'
+                  : `${list.total.toLocaleString('en-IN')} ${list.total === 1 ? 'question' : 'questions'}${onPage && pageName ? ` on “${pageName}”` : onPage ? ' on this page' : ' on this course'}${search ? ` matching “${search}”` : ''}`}
+              </p>
+            )}
+            {questions.length > 0 && (
+              <ul className="mt-2 flex flex-col divide-y divide-border border-y border-border" aria-label="Questions">
+                {questions.map((q) => (
+                  <li key={q.id}>
+                    <QuestionRow q={q} showPage={!onPage} onOpen={() => setView({ kind: 'question', id: q.id })} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {list?.nextCursor && (
+              <button type="button" className={`${quietButton} mt-3`} onClick={loadMore} disabled={loading}>
+                {loading ? 'Loading…' : 'Show more questions'}
+              </button>
+            )}
+            {!list && loading && <p className="mt-4 text-body-sm text-text-secondary">Loading questions…</p>}
+          </>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+function Avatar({ author }: { author: QaAuthor }) {
+  return author.avatarUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element -- a small square photo already sized by the API
+    <img src={author.avatarUrl} alt="" width={32} height={32} className="size-8 shrink-0 rounded-full object-cover" />
+  ) : (
+    <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-bg-muted text-body-sm font-semibold text-text">
+      {author.name.charAt(0)}
+    </span>
+  );
+}
+
+function Byline({ author, createdAt, editedAt }: { author: QaAuthor; createdAt: string; editedAt: string | null }) {
+  const timeZone = useTimeZone();
+  return (
+    <p className="flex flex-wrap items-center gap-x-2 text-caption text-text-secondary">
+      <span className="font-semibold text-text">{author.name}</span>
+      {author.instructor && (
+        <span className="rounded-sm bg-primary/10 px-1.5 py-0.5 text-caption font-bold text-primary">Instructor</span>
+      )}
+      <span>{formatInZone(createdAt, 'date', timeZone)}</span>
+      {editedAt && <span>(edited)</span>}
+    </p>
+  );
+}
+
+function QuestionRow({ q, showPage, onOpen }: { q: QaQuestionSummary; showPage: boolean; onOpen: () => void }) {
+  return (
+    <button type="button" onClick={onOpen} className="flex w-full gap-3 py-3 text-left hover:bg-bg-subtle">
+      <Avatar author={q.author} />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold text-text">{q.title}</span>
+        {q.body && <span className="mt-0.5 line-clamp-2 block text-body-sm text-text-secondary">{q.body}</span>}
+        <span className="mt-1 block">
+          <Byline author={q.author} createdAt={q.createdAt} editedAt={q.editedAt} />
+        </span>
+        {showPage && <span className="mt-0.5 block truncate text-caption text-text-secondary">On “{q.page.title}”</span>}
+      </span>
+      <span className="flex shrink-0 flex-col items-end gap-1 text-caption text-text-secondary">
+        <span aria-label={`${q.upvotes} ${q.upvotes === 1 ? 'upvote' : 'upvotes'}`}>▲ {q.upvotes}</span>
+        <span aria-label={`${q.answerCount} ${q.answerCount === 1 ? 'answer' : 'answers'}`}>
+          {q.answerCount} {q.answerCount === 1 ? 'answer' : 'answers'}
+        </span>
+        {q.instructorAnswered && <span className="font-semibold text-primary">Instructor answered</span>}
+      </span>
+    </button>
+  );
+}
+
+function VoteButton({
+  count,
+  voted,
+  own,
+  disabled,
+  what,
+  onVote,
+}: {
+  count: number;
+  voted: boolean;
+  own: boolean;
+  disabled: boolean;
+  what: 'question' | 'answer';
+  onVote: (on: boolean) => Promise<void>;
+}) {
+  const [busy, setBusy] = useState(false);
+  const label = own ? `Your ${what}: ${count} ${count === 1 ? 'upvote' : 'upvotes'}` : `Upvote this ${what}`;
+  return (
+    <button
+      type="button"
+      aria-pressed={own ? undefined : voted}
+      aria-label={label}
+      title={own ? `You can’t upvote your own ${what}` : voted ? 'Take back your upvote' : `Upvote this ${what}`}
+      disabled={own || disabled || busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          await onVote(!voted);
+        } finally {
+          setBusy(false);
+        }
+      }}
+      className={`flex h-9 min-w-12 shrink-0 items-center justify-center gap-1 rounded-md border px-2 text-body-sm font-semibold tabular-nums ${voted ? 'border-primary bg-primary/10 text-primary' : 'border-border text-text-secondary'} enabled:hover:border-primary disabled:cursor-default`}
+    >
+      <span aria-hidden="true">▲</span>
+      <span>{count}</span>
+    </button>
+  );
+}
+
+/** A title and details, for asking a question or changing one. */
+function QuestionFields({
+  title,
+  body,
+  setTitle,
+  setBody,
+}: {
+  title: string;
+  body: string;
+  setTitle: (v: string) => void;
+  setBody: (v: string) => void;
+}) {
+  const uid = useId();
+  return (
+    <>
+      <div className="flex flex-col gap-1">
+        <label htmlFor={`${uid}-title`} className="text-label">
+          Your question
+        </label>
+        <input
+          id={`${uid}-title`}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Ask in a sentence, such as “Why does the loop stop early?”"
+          className={field}
+        />
+        <span className={`text-caption ${title.length > QA_LIMITS.title ? 'text-danger-600' : 'text-text-secondary'}`}>
+          {title.length} / {QA_LIMITS.title}
+        </span>
+      </div>
+      <div className="flex flex-col gap-1">
+        <label htmlFor={`${uid}-body`} className="text-label">
+          Details <span className="font-normal text-text-secondary">(optional)</span>
+        </label>
+        <textarea
+          id={`${uid}-body`}
+          rows={6}
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          placeholder="What did you try, and what happened? Paste the code or the error if there is one."
+          className={field}
+        />
+        <span className={`text-caption ${body.length > QA_LIMITS.body ? 'text-danger-600' : 'text-text-secondary'}`}>
+          {body.length.toLocaleString('en-IN')} / {QA_LIMITS.body.toLocaleString('en-IN')}
+        </span>
+      </div>
+    </>
+  );
+}
+
+function AskForm({
+  base,
+  pageId,
+  pageTitle,
+  onCancel,
+  onAsked,
+}: {
+  base: string;
+  pageId: string;
+  pageTitle: string | null;
+  onCancel: () => void;
+  onAsked: (q: QaQuestion) => void;
+}) {
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <form
+      className="flex flex-col gap-4"
+      aria-labelledby="qa-ask-h"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setError(null);
+        try {
+          onAsked(await apiSend<QaQuestion>('POST', `${base}/questions`, { pageId, title, body }));
+        } catch (err) {
+          setError(errorText(err));
+          setBusy(false);
+        }
+      }}
+    >
+      <div>
+        <h3 id="qa-ask-h" className="font-display text-card-title">
+          Ask a question
+        </h3>
+        <p className="mt-1 text-body-sm text-text-secondary">
+          About {pageTitle ? `“${pageTitle}”` : 'this page'}. Learners on this course and the instructor will see it with your first
+          name.
+        </p>
+      </div>
+      <QuestionFields title={title} body={body} setTitle={setTitle} setBody={setBody} />
+      {error && (
+        <p role="alert" className="text-body-sm text-danger-600">
+          {error}
+        </p>
+      )}
+      <div className="flex gap-2">
+        <button type="submit" className={primaryButton} disabled={busy}>
+          {busy ? 'Posting…' : 'Post question'}
+        </button>
+        <button type="button" className={quietButton} onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** Delete, after a second click on Yes; no browser dialog. */
+function DeleteButton({ what, onDelete }: { what: string; onDelete: () => Promise<void> }) {
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  if (!asking)
+    return (
+      <button type="button" className={quietButton} onClick={() => setAsking(true)}>
+        Delete
+      </button>
+    );
+  return (
+    <span className="inline-flex items-center gap-1 text-body-sm">
+      <span>Delete this {what}?</span>
+      <button
+        type="button"
+        className={`${quietButton} !text-danger-600`}
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            await onDelete();
+          } finally {
+            setBusy(false);
+            setAsking(false);
+          }
+        }}
+      >
+        Yes, delete
+      </button>
+      <button type="button" className={quietButton} onClick={() => setAsking(false)}>
+        No
+      </button>
+    </span>
+  );
+}
+
+function QuestionView({ base, id, takesPart, onBack }: { base: string; id: string; takesPart: boolean; onBack: () => void }) {
+  const [q, setQ] = useState<QaQuestion | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const [answer, setAnswer] = useState('');
+  const [busy, setBusy] = useState(false);
+  const answerId = useId();
+
+  useEffect(() => {
+    let live = true;
+    apiSend<QaQuestion>('GET', `${base}/questions/${encodeURIComponent(id)}`)
+      .then((r) => live && setQ(r))
+      .catch((err) => live && setError(errorText(err)));
+    return () => {
+      live = false;
+    };
+  }, [base, id]);
+
+  const act = async (fn: () => Promise<QaQuestion | void>) => {
+    setError(null);
+    try {
+      const next = await fn();
+      if (next) setQ(next);
+      return true;
+    } catch (err) {
+      setError(errorText(err));
+      return false;
+    }
+  };
+  const qPath = `${base}/questions/${encodeURIComponent(id)}`;
+
+  return (
+    <div>
+      <button type="button" className={`${quietButton} -ml-3`} onClick={onBack}>
+        ← All questions
+      </button>
+      {error && (
+        <p role="alert" className="mt-2 text-body-sm text-danger-600">
+          {error}
+        </p>
+      )}
+      {!q ? (
+        !error && <p className="mt-4 text-body-sm text-text-secondary">Loading the question…</p>
+      ) : (
+        <>
+          <article className="mt-2" aria-labelledby="qa-q-title">
+            {editing ? (
+              <form
+                className="flex flex-col gap-4"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setBusy(true);
+                  if (await act(() => apiSend<QaQuestion>('PATCH', qPath, { title, body }))) setEditing(false);
+                  setBusy(false);
+                }}
+              >
+                <QuestionFields title={title} body={body} setTitle={setTitle} setBody={setBody} />
+                <div className="flex gap-2">
+                  <button type="submit" className={primaryButton} disabled={busy}>
+                    Save
+                  </button>
+                  <button type="button" className={quietButton} onClick={() => setEditing(false)}>
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="flex gap-3">
+                <VoteButton
+                  count={q.upvotes}
+                  voted={q.voted}
+                  own={q.own}
+                  disabled={!takesPart}
+                  what="question"
+                  onVote={async (on) => {
+                    await act(async () => {
+                      const r = await apiSend<{ upvotes: number; voted: boolean }>(on ? 'PUT' : 'DELETE', `${qPath}/vote`);
+                      setQ((cur) => (cur ? { ...cur, ...r } : cur));
+                    });
+                  }}
+                />
+                <div className="min-w-0 flex-1">
+                  <h3 id="qa-q-title" className="font-display text-card-title break-words">
+                    {q.title}
+                  </h3>
+                  <p className="mt-0.5 text-caption text-text-secondary">On “{q.page.title}”</p>
+                  {q.body && <p className="mt-2 text-body break-words whitespace-pre-wrap">{q.body}</p>}
+                  <div className="mt-2 flex items-center gap-2">
+                    <Avatar author={q.author} />
+                    <Byline author={q.author} createdAt={q.createdAt} editedAt={q.editedAt} />
+                  </div>
+                  {q.own && (
+                    <div className="mt-1 -ml-3 flex flex-wrap items-center">
+                      <button
+                        type="button"
+                        className={quietButton}
+                        onClick={() => {
+                          setTitle(q.title);
+                          setBody(q.body);
+                          setEditing(true);
+                        }}
+                      >
+                        Edit
+                      </button>
+                      {q.canDelete && (
+                        <DeleteButton
+                          what="question"
+                          onDelete={async () => {
+                            if (await act(() => apiSend<void>('DELETE', qPath))) onBack();
+                          }}
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </article>
+
+          <h4 className="mt-6 text-label">
+            {q.answers.length === 0 ? 'No answers yet' : `${q.answers.length} ${q.answers.length === 1 ? 'answer' : 'answers'}`}
+          </h4>
+          {q.answers.length > 0 && (
+            <ul className="mt-2 flex flex-col divide-y divide-border border-y border-border" aria-label="Answers">
+              {q.answers.map((a) => (
+                <li key={a.id} className="py-3">
+                  <AnswerView
+                    a={a}
+                    base={base}
+                    takesPart={takesPart}
+                    onChanged={(next) => setQ(next)}
+                    onVoted={(r) =>
+                      setQ((cur) => (cur ? { ...cur, answers: cur.answers.map((x) => (x.id === a.id ? { ...x, ...r } : x)) } : cur))
+                    }
+                    onError={setError}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {takesPart && (
+            <form
+              className="mt-4 flex flex-col gap-2"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setBusy(true);
+                if (await act(() => apiSend<QaQuestion>('POST', `${qPath}/answers`, { body: answer }))) setAnswer('');
+                setBusy(false);
+              }}
+            >
+              <label htmlFor={answerId} className="text-label">
+                Your answer
+              </label>
+              <textarea
+                id={answerId}
+                rows={4}
+                value={answer}
+                onChange={(e) => setAnswer(e.target.value)}
+                placeholder="Help by explaining what you know; others can upvote helpful answers."
+                className={field}
+              />
+              <div className="flex items-center gap-3">
+                <button type="submit" className={primaryButton} disabled={busy || !answer.trim()}>
+                  {busy ? 'Posting…' : 'Post answer'}
+                </button>
+                <span className={`text-caption ${answer.length > QA_LIMITS.body ? 'text-danger-600' : 'text-text-secondary'}`}>
+                  {answer.length.toLocaleString('en-IN')} / {QA_LIMITS.body.toLocaleString('en-IN')}
+                </span>
+              </div>
+            </form>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function AnswerView({
+  a,
+  base,
+  takesPart,
+  onChanged,
+  onVoted,
+  onError,
+}: {
+  a: QaAnswer;
+  base: string;
+  takesPart: boolean;
+  onChanged: (q: QaQuestion) => void;
+  onVoted: (r: { upvotes: number; voted: boolean }) => void;
+  onError: (message: string | null) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [body, setBody] = useState(a.body);
+  const [busy, setBusy] = useState(false);
+  const uid = useId();
+  const path = `${base}/answers/${encodeURIComponent(a.id)}`;
+  const run = async (fn: () => Promise<void>) => {
+    onError(null);
+    try {
+      await fn();
+      return true;
+    } catch (err) {
+      onError(errorText(err));
+      return false;
+    }
+  };
+  return (
+    <article className="flex gap-3" aria-label={`Answer by ${a.author.name}`}>
+      <VoteButton
+        count={a.upvotes}
+        voted={a.voted}
+        own={a.own}
+        disabled={!takesPart}
+        what="answer"
+        onVote={async (on) => {
+          await run(async () => onVoted(await apiSend<{ upvotes: number; voted: boolean }>(on ? 'PUT' : 'DELETE', `${path}/vote`)));
+        }}
+      />
+      <div className="min-w-0 flex-1">
+        <Byline author={a.author} createdAt={a.createdAt} editedAt={a.editedAt} />
+        {editing ? (
+          <form
+            className="mt-2 flex flex-col gap-2"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setBusy(true);
+              if (await run(async () => onChanged(await apiSend<QaQuestion>('PATCH', path, { body })))) setEditing(false);
+              setBusy(false);
+            }}
+          >
+            <label htmlFor={uid} className="sr-only">
+              Your answer
+            </label>
+            <textarea id={uid} rows={4} value={body} onChange={(e) => setBody(e.target.value)} className={field} />
+            <div className="flex gap-2">
+              <button type="submit" className={primaryButton} disabled={busy}>
+                Save
+              </button>
+              <button type="button" className={quietButton} onClick={() => setEditing(false)}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : (
+          <p className="mt-1 text-body break-words whitespace-pre-wrap">{a.body}</p>
+        )}
+        {a.own && !editing && (
+          <div className="mt-1 -ml-3 flex flex-wrap items-center">
+            <button
+              type="button"
+              className={quietButton}
+              onClick={() => {
+                setBody(a.body);
+                setEditing(true);
+              }}
+            >
+              Edit
+            </button>
+            <DeleteButton
+              what="answer"
+              onDelete={async () => {
+                await run(async () => onChanged(await apiSend<QaQuestion>('DELETE', path)));
+              }}
+            />
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}

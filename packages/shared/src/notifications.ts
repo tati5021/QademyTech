@@ -18,7 +18,12 @@ export const NOTIFICATION_CHANNELS: { key: NotificationChannel; label: string }[
   { key: 'inApp', label: 'On Qademy' },
 ];
 
-export type NotificationTopicKey = 'course-updates' | 'course-reviews' | 'review-queue' | 'marketing';
+export type NotificationTopicKey =
+  | 'course-updates'
+  | 'course-reviews'
+  | 'review-queue'
+  | 'qa-replies'
+  | 'marketing';
 
 export interface NotificationTopic {
   key: NotificationTopicKey;
@@ -57,6 +62,14 @@ export const NOTIFICATION_TOPICS: NotificationTopic[] = [
     audience: 'reviewers',
     defaults: { email: true, inApp: true },
     reason: 'You get this email because you review courses on Qademy.',
+  },
+  {
+    key: 'qa-replies',
+    label: 'Answers to your questions',
+    description: 'Someone answers a question you asked in a course’s Q&A.',
+    audience: 'everyone',
+    defaults: { email: true, inApp: true },
+    reason: 'You get this email because you asked a question in a course on Qademy.',
   },
   {
     key: 'marketing',
@@ -119,6 +132,7 @@ export function wantsNotification(
 export function topicOfNotificationType(type: string): NotificationTopicKey | null {
   if (type === 'course.submitted') return 'review-queue';
   if (type === 'review.new') return 'course-reviews';
+  if (type.startsWith('qa.')) return 'qa-replies';
   if (type.startsWith('course.')) return 'course-updates';
   return null;
 }

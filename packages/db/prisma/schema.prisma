@@ -196,6 +196,7 @@ model User {
   reviews             Review[]
   questions           Question[]
   answers             Answer[]
+  qaVotes             QaVote[]
   notes               Note[]
   wishlist            WishlistItem[]
   cart                CartItem[]
@@ -698,6 +699,7 @@ model Review {
   @@index([courseId, createdAt])
 }
 
+/// A question a learner asks on a page of a course (FR-COM-001). `upvotes` is kept equal to its QaVote rows.
 model Question {
   id        String    @id @default(cuid())
   lectureId String
@@ -707,11 +709,18 @@ model Question {
   upvotes   Int       @default(0)
   hiddenAt  DateTime?
   createdAt DateTime  @default(now())
+  /// Set when the author changes the question after asking it.
+  editedAt  DateTime?
   lecture   Lecture   @relation(fields: [lectureId], references: [id], onDelete: Cascade)
   user      User      @relation(fields: [userId], references: [id])
   answers   Answer[]
+  votes     QaVote[]
+
+  @@index([lectureId, createdAt])
+  @@index([userId])
 }
 
+/// An answer to a lecture question (FR-COM-001), by a learner or the course's instructor.
 model Answer {
   id         String    @id @default(cuid())
   questionId String
@@ -721,8 +730,28 @@ model Answer {
   upvotes    Int       @default(0)
   hiddenAt   DateTime?
   createdAt  DateTime  @default(now())
+  /// Set when the author changes the answer after writing it.
+  editedAt   DateTime?
   question   Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
   user       User      @relation(fields: [userId], references: [id])
+  votes      QaVote[]
+
+  @@index([questionId, createdAt])
+}
+
+/// One person's upvote of a question or of an answer (exactly one of the two is set), so each counts once (FR-COM-001).
+model QaVote {
+  id         String    @id @default(cuid())
+  userId     String
+  questionId String?
+  answerId   String?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question   Question? @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answer     Answer?   @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@unique([userId, answerId])
 }
 
 model Announcement {

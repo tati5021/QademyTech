@@ -9,6 +9,7 @@ import type { CourseLearningState, PlayerMessage } from '@qademy/shared';
 import { BuyButton } from './buy-button';
 import { ThemeSwitch } from '../theme-switch';
 import { EnrolButton } from './enrol-button';
+import { QaPanel } from './qa-panel';
 
 const barButton = 'inline-flex h-9 items-center rounded-md px-3 text-body-sm font-semibold transition-colors';
 
@@ -17,10 +18,34 @@ const barButton = 'inline-flex h-9 items-center rounded-md px-3 text-body-sm fon
  * it shows and the course progress with postMessage; the bar keeps ?page= in the address so a reload or a shared link
  * opens the same page.
  */
-export function PlayerFrame({ slug, title, src, state, priceLabel }: { slug: string; title: string; src: string; state: CourseLearningState; priceLabel: string }) {
+export function PlayerFrame({
+  slug,
+  title,
+  src,
+  state,
+  priceLabel,
+  page,
+  question,
+}: {
+  slug: string;
+  title: string;
+  src: string;
+  state: CourseLearningState;
+  priceLabel: string;
+  /** The page asked for with ?page=, if any. */
+  page: string | null;
+  /** A question to open in the Q&A panel, from ?question= (FR-COM-001). */
+  question: string | null;
+}) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [pct, setPct] = useState(state.progressPct);
   const [done, setDone] = useState(!!state.completedAt);
+  // The page the player shows, for the Q&A panel; the player says which once it has opened one.
+  const [current, setCurrent] = useState<{ pageId: string; title: string | null } | null>(() => {
+    const id = page ?? state.resumePageId;
+    return id ? { pageId: id, title: null } : null;
+  });
+  const [qaOpen, setQaOpen] = useState(!!question && state.signedIn);
 
   useEffect(() => {
     const onMessage = (e: MessageEvent<PlayerMessage>) => {
@@ -31,7 +56,9 @@ export function PlayerFrame({ slug, title, src, state, priceLabel }: { slug: str
       } else if (e.data.type === 'qademy:page') {
         const url = new URL(window.location.href);
         url.searchParams.set('page', e.data.pageId);
+        url.searchParams.delete('question');
         window.history.replaceState(window.history.state, '', url);
+        setCurrent({ pageId: e.data.pageId, title: e.data.title || null });
       }
     };
     window.addEventListener('message', onMessage);
@@ -58,6 +85,17 @@ export function PlayerFrame({ slug, title, src, state, priceLabel }: { slug: str
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <ThemeSwitch />
+          {state.signedIn && (
+            <button
+              type="button"
+              aria-expanded={qaOpen}
+              aria-controls="qa-panel"
+              onClick={() => setQaOpen((o) => !o)}
+              className={`${barButton} ${qaOpen ? 'bg-bg-muted text-text' : 'text-text hover:bg-bg-muted'}`}
+            >
+              Q&amp;A
+            </button>
+          )}
           {state.enrolled ? (
             <>
               <div className="hidden items-center gap-2 sm:flex" aria-live="polite">
@@ -94,15 +132,29 @@ export function PlayerFrame({ slug, title, src, state, priceLabel }: { slug: str
           )}
         </div>
       </header>
-      {/* Remounted when enrolment changes, so the player reloads with the full course. */}
-      <iframe
-        key={state.enrolled ? 'enrolled' : 'preview'}
-        ref={frame}
-        src={src}
-        title={`${title}: course player`}
-        className="block w-full flex-1 border-0"
-        allow="clipboard-write; fullscreen"
-      />
+      <div className="relative flex min-h-0 flex-1">
+        {/* Remounted when enrolment changes, so the player reloads with the full course. */}
+        <iframe
+          key={state.enrolled ? 'enrolled' : 'preview'}
+          ref={frame}
+          src={src}
+          title={`${title}: course player`}
+          className="block min-w-0 flex-1 border-0"
+          allow="clipboard-write; fullscreen"
+        />
+        {qaOpen && (
+          <div id="qa-panel" className="contents">
+            <QaPanel
+              key={state.enrolled ? 'enrolled' : 'preview'}
+              slug={slug}
+              pageId={current?.pageId ?? null}
+              pageTitle={current?.title ?? null}
+              openQuestion={question}
+              onClose={() => setQaOpen(false)}
+            />
+          </div>
+        )}
+      </div>
     </>
   );
 }

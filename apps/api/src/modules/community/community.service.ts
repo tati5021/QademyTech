@@ -43,7 +43,7 @@ const stars = (n: number) => `${n} star${n === 1 ? '' : 's'}`;
  * Q&A, reviews, announcements, reports.
  * Requirements: FR-COM-001..006, FR-INS-013..016 (see docs/ and the FRD).
  *
- * Built: course reviews (FR-COM-002). Learners enrolled in a published course rate it from 1 to 5 stars, with an
+ * Built: lecture Q&A (FR-COM-001), in QaService; course reviews (FR-COM-002). Learners enrolled in a published course rate it from 1 to 5 stars, with an
  * optional written review; one each, which they can change or delete. The course's rating and count (FR-DSC-004) are
  * kept from its visible reviews, and the instructor is told of each new review (FR-NOT-002), as they choose (FR-NOT-007).
  */

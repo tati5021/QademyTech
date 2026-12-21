@@ -1,0 +1,96 @@
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req } from '@nestjs/common';
+import { parseQaSort } from '@qademy/shared';
+import { SessionService, type HttpRequest } from '../auth/session.service';
+import { QaService } from './qa.service';
+
+/**
+ * Lecture Q&A (FR-COM-001), for learners enrolled in a course and its instructor (reviewers can read it):
+ *
+ *   GET    /learning/courses/:slug/questions?page=<page id>&sort=top|new&q=<search>&cursor=<id>   the list
+ *   POST   /learning/courses/:slug/questions { pageId, title, body? }                            ask
+ *   GET    /learning/courses/:slug/questions/:id                                                  one, with its answers
+ *   PATCH  /learning/courses/:slug/questions/:id { title, body? }   DELETE …/:id                  the author's own
+ *   POST   /learning/courses/:slug/questions/:id/answers { body }                                 answer
+ *   PATCH  /learning/courses/:slug/answers/:id { body }             DELETE …/answers/:id          the author's own
+ *   PUT | DELETE  …/questions/:id/vote   and   …/answers/:id/vote                                upvote, or take it back
+ */
+@Controller('learning/courses/:slug')
+export class QaController {
+  constructor(
+    private readonly qa: QaService,
+    private readonly sessions: SessionService,
+  ) {}
+
+  private me(req: HttpRequest) {
+    return this.sessions.current(req);
+  }
+
+  @Get('questions')
+  async list(
+    @Param('slug') slug: string,
+    @Query() query: Record<string, string | undefined>,
+    @Req() req: HttpRequest,
+  ) {
+    return this.qa.list(await this.me(req), slug, {
+      pageId: typeof query.page === 'string' && query.page ? query.page : undefined,
+      sort: parseQaSort(query.sort),
+      search: typeof query.q === 'string' ? query.q : undefined,
+      cursor: typeof query.cursor === 'string' && query.cursor ? query.cursor : undefined,
+    });
+  }
+
+  @Post('questions')
+  async ask(@Param('slug') slug: string, @Body() body: unknown, @Req() req: HttpRequest) {
+    return this.qa.ask(await this.me(req), slug, body);
+  }
+
+  @Get('questions/:id')
+  async get(@Param('slug') slug: string, @Param('id') id: string, @Req() req: HttpRequest) {
+    return this.qa.get(await this.me(req), slug, id);
+  }
+
+  @Patch('questions/:id')
+  async editQuestion(@Param('slug') slug: string, @Param('id') id: string, @Body() body: unknown, @Req() req: HttpRequest) {
+    return this.qa.editQuestion(await this.me(req), slug, id, body);
+  }
+
+  @Delete('questions/:id')
+  async deleteQuestion(@Param('slug') slug: string, @Param('id') id: string, @Req() req: HttpRequest) {
+    return this.qa.deleteQuestion(await this.me(req), slug, id);
+  }
+
+  @Post('questions/:id/answers')
+  async reply(@Param('slug') slug: string, @Param('id') id: string, @Body() body: unknown, @Req() req: HttpRequest) {
+    return this.qa.reply(await this.me(req), slug, id, body);
+  }
+
+  @Put('questions/:id/vote')
+  async upvoteQuestion(@Param('slug') slug: string, @Param('id') id: string, @Req() req: HttpRequest) {
+    return this.qa.voteQuestion(await this.me(req), slug, id, true);
+  }
+
+  @Delete('questions/:id/vote')
+  async unvoteQuestion(@Param('slug') slug: string, @Param('id') id: string, @Req() req: HttpRequest) {
+    return this.qa.voteQuestion(await this.me(req), slug, id, false);
+  }
+
+  @Patch('answers/:id')
+  async editAnswer(@Param('slug') slug: string, @Param('id') id: string, @Body() body: unknown, @Req() req: HttpRequest) {
+    return this.qa.editAnswer(await this.me(req), slug, id, body);
+  }
+
+  @Delete('answers/:id')
+  async deleteAnswer(@Param('slug') slug: string, @Param('id') id: string, @Req() req: HttpRequest) {
+    return this.qa.deleteAnswer(await this.me(req), slug, id);
+  }
+
+  @Put('answers/:id/vote')
+  async upvoteAnswer(@Param('slug') slug: string, @Param('id') id: string, @Req() req: HttpRequest) {
+    return this.qa.voteAnswer(await this.me(req), slug, id, true);
+  }
+
+  @Delete('answers/:id/vote')
+  async unvoteAnswer(@Param('slug') slug: string, @Param('id') id: string, @Req() req: HttpRequest) {
+    return this.qa.voteAnswer(await this.me(req), slug, id, false);
+  }
+}
