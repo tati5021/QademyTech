@@ -611,8 +611,8 @@
       "text": "Analytics show completion rate, lecture drop-off points and quiz results.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Built: Instructor › Analytics (/instructor/analytics), for a period: each course's learners who enrolled in it, how many completed (completion rate), their average progress and the course's active learners; for one course, how many of those learners reached and completed each page in order, with the biggest drops marked, and each quiz's learners, tries, pass rate, average first and best scores and its hardest questions."
     },
     {
       "id": "FR-INS-019",
@@ -761,8 +761,8 @@
       "text": "The admin dashboard shows revenue, new users, active learners, enrollments and top courses for a chosen period.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Built: Admin › Dashboard (/admin/dashboard) for every staff role, for a period: new users, active learners (from a daily activity record, estimated before it began), enrolments and the top courses, day by day or month by month; finance and super admins also see revenue, GST, Qademy's share and refunds."
     },
     {
       "id": "FR-ADM-009",

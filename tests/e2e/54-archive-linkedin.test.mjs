@@ -136,6 +136,25 @@ tc('API-LNK-01', async () => {
   assert.equal(new URL(own.linkedIn.share).searchParams.get('url'), p.certUrl);
 });
 
+/** Two journeys of one case, the second joining the first, so both sets of screenshots are kept. */
+async function runBoth(id, first, second) {
+  const j = await journey(id, first[0]);
+  try {
+    await first[1](j);
+    const k = await journey(id, { ...second[0], joins: j });
+    try {
+      await second[1](k);
+    } finally {
+      await k.close();
+    }
+  } catch (err) {
+    await j.step(`FAILED here: ${String(err.message ?? err).split('\n')[0].slice(0, 80)}`).catch(() => {});
+    throw err;
+  } finally {
+    await j.close();
+  }
+}
+
 async function run(id, options, fn) {
   const j = await journey(id, options);
   try {
@@ -178,7 +197,9 @@ tc('UI-112', async () => {
 });
 
 tc('UI-113', async () => {
-  await run('UI-113', { session: s.ann }, async (j) => {
+  await runBoth(
+    'UI-113',
+    [{ session: s.ann }, async (j) => {
     const { page: p } = j;
     const main = p.getByRole('main');
     await j.go('/my-learning');
@@ -195,14 +216,14 @@ tc('UI-113', async () => {
     const found = await axeViolations(p);
     assert.deepEqual(found, [], describeViolations(found));
     await j.step('The owner’s certificate page: Add to LinkedIn profile and Share in a post');
-  });
-  // A visitor sees the certificate, without the buttons.
-  await run('UI-113', {}, async (j) => {
+    }],
+    [{}, async (j) => {
     const { page: p } = j;
     await j.go(`/certificates/${code}`);
     await p.getByRole('heading', { name: 'Ann Archer', level: 1 }).waitFor();
     assert.equal(await p.getByRole('region', { name: 'Share it on LinkedIn' }).count(), 0);
     await settle(p);
     await j.step('Anyone else sees the certificate without the LinkedIn buttons');
-  });
+    }],
+  );
 });
