@@ -4,16 +4,16 @@ Every requirement of the FRD (Qademy_Functional_Requirements_Document.docx, vers
 
 ## 1. Summary
 
-479 of 480 test cases passed. They cover 78 of the 128 requirements in the FRD: 67 built, 7 partly built and 4 not built yet, where the tests check only related parts (FR-ADM-007, NFR-001, NFR-004, NFR-013). The other 50 requirements have no tests yet: 49 are not built and 1 is partly built (FR-LRN-011).
+479 of 480 test cases passed. They cover 78 of the 128 requirements in the FRD: 68 built, 7 partly built and 3 not built yet, where the tests check only related parts (NFR-001, NFR-004, NFR-013). The other 50 requirements have no tests yet: 49 are not built and 1 is partly built (FR-LRN-011).
 
 | Phase | Requirements | Built | Partly built | Not built | With test cases | Without | Failing |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Phase 1 (launch) | 53 | 53 | 0 | 0 | 53 | 0 | 0 |
-| Phase 2 | 33 | 14 | 2 | 17 | 17 | 16 | 0 |
+| Phase 2 | 33 | 15 | 2 | 16 | 17 | 16 | 0 |
 | Phase 3 | 17 | 0 | 0 | 17 | 0 | 17 | 0 |
 | Phase 4 | 9 | 0 | 1 | 8 | 0 | 9 | 0 |
 | Non-functional | 16 | 0 | 5 | 11 | 8 | 8 | 0 |
-| All | 128 | 67 | 8 | 53 | 78 | 50 | 0 |
+| All | 128 | 68 | 8 | 52 | 78 | 50 | 0 |
 
 ## 2. Requirements to test cases
 
@@ -149,7 +149,7 @@ Every requirement of the FRD (Qademy_Functional_Requirements_Document.docx, vers
 | FR-ADM-004 | Admins review submitted courses against a quality checklist and approve or reject them with a reason. A course is approved only when every point of the checklist that applies to it is OK; when it is sent back, the instructor is told what to change on each point. The review list groups courses by status: under review, awaiting review, awaiting the instructor, and published. | Must | P1 | Built | UI-19, API-INS-04, API-INS-05, API-INS-06, API-INS-11, API-INS-12, API-INS-13, API-INS-15, API-INS-16, API-INS-20, API-INS-21, API-INS-22, API-INS-23, WEB-21, API-ADM-14, API-ADM-15, API-ADM-16, API-ADM-17, UI-70, UI-72, UI-74, UI-77, UI-78, E2E-01, UT-CHK-01, UT-CHK-02 | Pass |
 | FR-ADM-005 | Admins can review reported reviews, questions and answers, and hide or remove them. | Should | P2 | Not built | — | Not tested |
 | FR-ADM-006 | Admins can view all transactions and hold or release payouts. | Must | P1 | Built | API-POUT-01, API-POUT-04, API-POUT-05, API-POUT-06, API-POUT-08, API-TRX-01, API-TRX-02, API-TRX-03, UT-POUT-02, UT-POUT-04, UI-86, UI-87, API-CPN-06 | Pass |
-| FR-ADM-007 | Admins can create platform-wide coupons and timed sales campaigns. | Should | P2 | Not built | UT-SAL-01, UT-SAL-02, UT-SAL-03, API-SAL-01, API-SAL-02, API-SAL-03, API-SAL-04, API-SAL-05, UI-100, UI-101 | Pass (partial) |
+| FR-ADM-007 | Admins can create platform-wide coupons and timed sales campaigns. | Should | P2 | Built | UT-SAL-01, UT-SAL-02, UT-SAL-03, API-SAL-01, API-SAL-02, API-SAL-03, API-SAL-04, API-SAL-05, UI-100, UI-101 | Pass |
 | FR-ADM-008 | The admin dashboard shows revenue, new users, active learners, enrollments and top courses for a chosen period. | Should | P2 | Not built | — | Not tested |
 | FR-ADM-009 | Admins can verify instructors (identity and tax details) before their first payout. | Must | P1 | Built | API-POUT-02, UT-POUT-02, UI-85, UT-VER-01, UT-VER-02, UT-VER-03, API-VER-01, API-VER-02, API-VER-03, API-VER-04, UI-54, UI-55 | Pass |
 | FR-ADM-010 | Admins can edit home-page banners, featured courses and SEO landing pages without a code release. | Should | P2 | Not built | — | Not tested |
