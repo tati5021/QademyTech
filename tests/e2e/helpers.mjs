@@ -259,7 +259,7 @@ export async function cleanUp() {
 }
 
 /**
- * Delete the orders, enrolments, page progress, quiz attempts and course reviews of the users matching `where`, and put
+ * Delete the orders, enrolments, page progress, quiz attempts, course reviews and Q&A posts of the users matching `where`, and put
  * the affected courses' learner counts and ratings back to what the remaining enrolments and reviews give.
  */
 export async function removeLearning(where) {
@@ -267,6 +267,9 @@ export async function removeLearning(where) {
   if (!ids.length) return;
   const courseIds = [...new Set((await prisma.enrollment.findMany({ where: { userId: { in: ids } }, select: { courseId: true } })).map((e) => e.courseId))];
   await prisma.order.deleteMany({ where: { userId: { in: ids } } }); // order items go with their order
+  // Lecture Q&A (FR-COM-001): their answers, and their questions with everyone's answers to them; votes go with the user.
+  await prisma.answer.deleteMany({ where: { userId: { in: ids } } });
+  await prisma.question.deleteMany({ where: { userId: { in: ids } } });
   await prisma.quizAttempt.deleteMany({ where: { userId: { in: ids } } });
   await prisma.lectureProgress.deleteMany({ where: { userId: { in: ids } } });
   await prisma.enrollment.deleteMany({ where: { userId: { in: ids } } });

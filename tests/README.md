@@ -83,6 +83,7 @@ From the repository root:
 | `e2e/41-payouts.test.mjs` | Monthly payouts and Admin › Payouts and Transactions: the run, TDS, the minimum, refused payouts, holding and releasing, RazorpayX webhooks and every transaction (API-POUT-01 to 08, API-TRX-01 to 03, UI-86 to UI-88, FR-INS-020, FR-ADM-006) |
 | `e2e/42-price-tiers.test.mjs` | Price tiers: Admin › Price tiers for finance, choosing a price in the course builder, and courses keeping a price that is no longer a tier (API-TIER-01 to 04, UI-89, UI-90, FR-INS-010) |
 | `e2e/43-dashboard.test.mjs` | The instructor dashboard: who sees it, periods and dates, figures per day, month and course, time zones, and the page with its charts and table view (API-DSH-01 to 03, UI-91, FR-INS-017) |
+| `e2e/44-lecture-qa.test.mjs` | Lecture Q&A: asking on a page, answers from learners and the instructor, upvotes, changing and deleting your own, who may see it, and the email to the asker; the Q&A panel beside the player (API-QA-01 to 05, UI-92, FR-COM-001) |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |
 | `e2e/a11y.mjs` | Runs axe-core on a page for the accessibility tests |

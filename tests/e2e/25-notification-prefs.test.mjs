@@ -163,14 +163,19 @@ tc('API-NPF-01', async () => {
   // Each person is offered the topics that fit their roles, with the defaults, and the list of what is always sent.
   const topics = async (who) =>
     (await call(who, 'GET', '/account/notifications')).body.topics.map((t) => [t.key, t.channels]);
-  assert.deepEqual(await topics('learner'), [['marketing', { email: false }]]);
+  assert.deepEqual(await topics('learner'), [
+    ['qa-replies', { email: true, inApp: true }],
+    ['marketing', { email: false }],
+  ]);
   assert.deepEqual(await topics('teacher'), [
     ['course-updates', { email: true, inApp: true }],
     ['course-reviews', { email: true, inApp: true }],
+    ['qa-replies', { email: true, inApp: true }],
     ['marketing', { email: false }],
   ]);
   assert.deepEqual(await topics('mod'), [
     ['review-queue', { email: true, inApp: true }],
+    ['qa-replies', { email: true, inApp: true }],
     ['marketing', { email: false }],
   ]);
   const learner = await call('learner', 'GET', '/account/notifications');
@@ -192,7 +197,7 @@ tc('API-NPF-01', async () => {
   const news = await call('learner', 'PATCH', '/account/notifications', {
     topics: { marketing: { email: true } },
   });
-  assert.deepEqual(news.body.topics[0].channels, { email: true });
+  assert.deepEqual(news.body.topics.find((t) => t.key === 'marketing').channels, { email: true });
   const learnerRow = await prisma.user.findUniqueOrThrow({
     where: { email: TEST_LEARNER.email },
     select: { marketingOptIn: true, notificationPrefs: true },
