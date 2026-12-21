@@ -305,8 +305,8 @@
       "text": "Learners receive announcements posted by the instructor.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Each announcement reaches every learner enrolled in the course, on Qademy and by email, through the topic 'Announcements from your courses' on the Account page (on by default; each channel can be turned off, and each email has a one-click unsubscribe). The notice and the email link to the course page, where learners enrolled in it (and its instructor and course reviewers) read the announcements, newest first, 10 at a time, with the instructor's name and the date; learners who enrol later see the earlier ones too."
     },
     {
       "id": "FR-COM-004",
@@ -584,8 +584,8 @@
       "text": "Instructors can send announcements and bulk emails to all students in a course.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Instructor › Announcements: the instructor chooses one of their courses (published or taken out of the catalog), writes a title (5 to 120 characters) and a plain-text message (10 to 5,000), and sends it to every learner enrolled at that moment, on Qademy and by email. A course can have 3 announcements in any 7 days, deleted ones counted; at the limit the form is replaced by when the next can be sent. Sent announcements are listed with how many learners each went to; they can't be edited, only deleted, which takes them off the course page (emails already sent stay sent). Only the course's own instructor sends or deletes them."
     },
     {
       "id": "FR-INS-016",

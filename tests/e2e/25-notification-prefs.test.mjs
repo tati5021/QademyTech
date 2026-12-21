@@ -166,6 +166,7 @@ tc('API-NPF-01', async () => {
   assert.deepEqual(await topics('learner'), [
     ['qa-replies', { email: true, inApp: true }],
     ['assignment-results', { email: true, inApp: true }],
+    ['course-announcements', { email: true, inApp: true }],
     ['marketing', { email: false }],
   ]);
   assert.deepEqual(await topics('teacher'), [
@@ -175,12 +176,14 @@ tc('API-NPF-01', async () => {
     ['qa-questions', { email: true, inApp: true }],
     ['assignment-submissions', { email: true, inApp: true }],
     ['assignment-results', { email: true, inApp: true }],
+    ['course-announcements', { email: true, inApp: true }],
     ['marketing', { email: false }],
   ]);
   assert.deepEqual(await topics('mod'), [
     ['review-queue', { email: true, inApp: true }],
     ['qa-replies', { email: true, inApp: true }],
     ['assignment-results', { email: true, inApp: true }],
+    ['course-announcements', { email: true, inApp: true }],
     ['marketing', { email: false }],
   ]);
   const learner = await call('learner', 'GET', '/account/notifications');

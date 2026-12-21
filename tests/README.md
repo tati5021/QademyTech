@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 489 test cases: 104 unit tests in
-`unit/`, and 385 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 497 test cases: 106 unit tests in
+`unit/`, and 391 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -89,6 +89,7 @@ From the repository root:
 | `e2e/47-coupons.test.mjs` | Coupons: instructors make coupon codes for their published paid courses, every field checked; learners apply one on the course page, in the cart or by its link, and pay the price after it; refusals with their reasons; the last use held by an open checkout; ending a coupon; the instructor-coupon share, invoice, receipt, Purchases and Admin › Transactions (API-CPN-01 to 06, UI-98, UI-99, FR-INS-011, FR-PAY-005) |
 | `e2e/48-sales.test.mjs` | Platform coupons and timed sales: only finance and super admins set them up, every field checked, codes unique across all coupons; a running sale lowers prices in the catalog, course page and cart for all courses or chosen categories; Qademy pays the discount and the instructor's share is of the full price; a course gets the lower of its sale and coupon prices; a platform coupon on every course in the order; ending them; the audit log, invoice, receipt and Admin › Transactions (API-SAL-01 to 05, UI-100, UI-101, FR-ADM-007) |
 | `e2e/49-moderation.test.mjs` | Reporting and moderation: anyone signed in reports a review, enrolled learners and the instructor report questions and answers, once each and never their own; only content moderators and super admins see Admin › Reported content, most reported first, never who reported; hiding (out of the rating, restorable), removing (a question with its answers) and keeping; the author's notice and email with the reason; the audit log (API-MOD-01 to 05, UI-102, UI-103, FR-COM-006, FR-ADM-005) |
+| `e2e/50-announcements.test.mjs` | Course announcements: only a course's own instructor sends them, checked, at most 3 per course in any 7 days, deleted ones counted; every enrolled learner gets each on Qademy and by email as they chose, with an unsubscribe link; enrolled learners, the instructor and course reviewers read them on the course page, newest first (API-ANN-01 to 04, UI-104, UI-105, FR-INS-015, FR-COM-003) |
 | `e2e/quiz.mjs` | A course's quizzes with their answers, read from its package, and taking a quiz in the player |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |
