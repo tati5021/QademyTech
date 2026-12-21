@@ -386,6 +386,11 @@ export function AccountMenu({ user }: { user: SessionUser }) {
               </Link>
             )}
             {user.canTeach && (
+              <Link href="/instructor/coupons" onClick={close} className={item}>
+                Coupons
+              </Link>
+            )}
+            {user.canTeach && (
               <Link href="/instructor/earnings" onClick={close} className={item}>
                 Earnings
               </Link>

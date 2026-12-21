@@ -1,6 +1,6 @@
 /** Server-side reads for the course builder and course review (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type InstructorDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse } from '@qademy/shared';
+import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type InstructorCoupons, type InstructorDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -51,6 +51,9 @@ export const getSubmission = (id: string) => get<SubmissionDetail>(`/studio/subm
 /** Instructor › Q&A (FR-INS-013): the questions on the instructor's courses, and one of them. */
 export const getQaInbox = (query: string) => get<QaInbox>(`/studio/questions${query ? `?${query}` : ''}`);
 export const getQaInboxQuestion = (id: string) => get<QaInboxDetail>(`/studio/questions/${encodeURIComponent(id)}`);
+
+/** Instructor › Coupons (FR-INS-011). */
+export const getCoupons = () => get<InstructorCoupons>('/studio/coupons');
 
 export const getEarnings = (page?: string) => get<EarningsOverview>(`/instructor/earnings${page ? `?page=${encodeURIComponent(page)}` : ''}`);
 

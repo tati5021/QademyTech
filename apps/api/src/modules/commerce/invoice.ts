@@ -30,7 +30,9 @@ type OrderForInvoice = {
   paymentDetail: string | null;
   paidAt: Date | null;
   user: { name: string; email: string };
-  items: { priceMinor: number; course: { title: string } }[];
+  /** The coupon used (FR-PAY-005), if any. */
+  coupon?: { code: string } | null;
+  items: { priceMinor: number; discountMinor?: number; course: { title: string } }[];
 };
 
 /**
@@ -43,7 +45,10 @@ export async function issueInvoice(tx: Prisma.TransactionClient, order: OrderFor
   const taxed = !!s.gstin;
   const lines: InvoiceLine[] = order.items.map((i) => {
     const gst = gstFromInclusive(i.priceMinor, taxed ? s.ratePct : 0);
-    return { description: i.course.title, sac: taxed ? s.sac : null, amountMinor: i.priceMinor, ...gst };
+    // GST is on what was paid, after the coupon; the line says which coupon it was.
+    const discountMinor = i.discountMinor ?? 0;
+    const description = discountMinor && order.coupon ? `${i.course.title} (with coupon ${order.coupon.code})` : i.course.title;
+    return { description, sac: taxed ? s.sac : null, amountMinor: i.priceMinor, ...(discountMinor ? { discountMinor } : {}), ...gst };
   });
   const sum = (k: keyof Pick<InvoiceLine, 'amountMinor' | 'taxableMinor' | 'cgstMinor' | 'sgstMinor'>) => lines.reduce((t, l) => t + l[k], 0);
   let number = order.invoiceNumber ?? order.id;

@@ -42,8 +42,10 @@ export interface CheckoutReply {
   gateway: CheckoutGateway;
   amountMinor: number;
   currency: string;
-  /** What is being bought: one course, or the courses of a cart. */
-  courses: { slug: string; title: string; priceMinor: number }[];
+  /** What is being bought: one course, or the courses of a cart. `priceMinor` is what is paid for it, after any coupon. */
+  courses: { slug: string; title: string; priceMinor: number; discountMinor: number }[];
+  /** The coupon applied (FR-PAY-005), with what it takes off in all. */
+  coupon: { code: string; discountMinor: number } | null;
   /** For Razorpay Checkout (checkout.razorpay.com): the public key id and the Razorpay order to pay. */
   razorpay?: { keyId: string; orderId: string };
   prefill: { name: string; email: string };
@@ -71,7 +73,10 @@ export interface OrderSummary {
   paymentDetail: string | null;
   createdAt: string;
   paidAt: string | null;
-  items: { slug: string; title: string; priceMinor: number }[];
+  /** `priceMinor` is what was paid for each course, after any coupon. */
+  items: { slug: string; title: string; priceMinor: number; discountMinor: number }[];
+  /** The coupon used (FR-PAY-005), with what it took off in all. */
+  coupon: { code: string; discountMinor: number } | null;
   /** GST included in the total (0 on receipts). */
   taxMinor: number;
   /** What the download gives for a paid order: a tax invoice or a receipt; null when not paid. */

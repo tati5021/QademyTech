@@ -565,6 +565,7 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
 
   private static readonly ORDER_INCLUDE = {
     user: { select: { id: true, name: true, email: true } },
+    coupon: { select: { code: true } },
     items: { orderBy: { id: 'asc' }, include: { course: { select: { title: true } }, instructor: { select: { name: true } } } },
   } satisfies Prisma.OrderInclude;
 
@@ -583,6 +584,7 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
       currency: o.currency,
       subtotalMinor: o.subtotalMinor,
       discountMinor: o.discountMinor,
+      coupon: o.coupon?.code ?? null,
       taxMinor: o.taxMinor,
       totalMinor: o.totalMinor,
       instructorsMinor: paid ? o.items.reduce((n, i) => n + (i.sharePct === null ? 0 : i.instructorShareMinor), 0) : 0,
@@ -591,6 +593,7 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
         course: i.course.title,
         instructor: i.instructor?.name ?? null,
         priceMinor: i.priceMinor,
+        discountMinor: i.discountMinor,
         taxMinor: i.taxMinor,
         sharePct: i.sharePct,
         instructorShareMinor: i.sharePct === null ? 0 : i.instructorShareMinor,
@@ -636,13 +639,13 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
   async transactionsCsv(q: TransactionQuery): Promise<string> {
     const rows = await prisma.order.findMany({ where: this.transactionWhere(q), orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: TRANSACTIONS_EXPORT_MAX, include: PayoutsService.ORDER_INCLUDE });
     const amount = (minor: number) => (minor / 100).toFixed(2);
-    const head = ['Order', 'Created (UTC)', 'Paid (UTC)', 'Status', 'Receipt', 'Buyer', 'Buyer email', 'Gateway', 'Payment', 'Payment id', 'Currency', 'Order total', 'Course', 'Instructor', 'Price', 'GST', 'Share (%)', 'To instructor', 'To Qademy'];
+    const head = ['Order', 'Created (UTC)', 'Paid (UTC)', 'Status', 'Receipt', 'Buyer', 'Buyer email', 'Gateway', 'Payment', 'Payment id', 'Currency', 'Order total', 'Coupon', 'Course', 'Instructor', 'Price', 'Coupon discount', 'GST', 'Share (%)', 'To instructor', 'To Qademy'];
     const lines = rows.flatMap((o) => {
       const t = this.toTransaction(o);
-      const order = [t.id, t.createdAt, t.paidAt, t.status, t.receiptNumber, t.buyer.name, t.buyer.email, t.gateway, t.paymentDetail, t.gatewayPaymentRef, t.currency, amount(t.totalMinor)].map(csvCell);
+      const order = [t.id, t.createdAt, t.paidAt, t.status, t.receiptNumber, t.buyer.name, t.buyer.email, t.gateway, t.paymentDetail, t.gatewayPaymentRef, t.currency, amount(t.totalMinor), t.coupon].map(csvCell);
       const items = t.items.length ? t.items : [null];
       return items.map((i) =>
-        [...order, ...(i ? [csvCell(i.course), csvCell(i.instructor ?? 'Qademy'), amount(i.priceMinor), amount(i.taxMinor), i.sharePct ?? '', amount(i.instructorShareMinor), amount(i.platformShareMinor)] : ['', '', '', '', '', '', ''])].join(','),
+        [...order, ...(i ? [csvCell(i.course), csvCell(i.instructor ?? 'Qademy'), amount(i.priceMinor), amount(i.discountMinor), amount(i.taxMinor), i.sharePct ?? '', amount(i.instructorShareMinor), amount(i.platformShareMinor)] : ['', '', '', '', '', '', '', ''])].join(','),
       );
     });
     return `\uFEFF${[head.map(csvCell).join(','), ...lines].join('\r\n')}\r\n`;

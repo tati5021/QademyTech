@@ -1,14 +1,39 @@
-import { ArrayMaxSize, ArrayUnique, IsArray, IsIn, IsInt, IsString, Matches, Min, ValidateIf } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsInt, IsOptional, IsString, Matches, Min, ValidateIf } from 'class-validator';
 import { CARD_TYPES, CART_LIMIT, NETBANKING_BANKS, UPI_APPS } from '@qademy/shared';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ID = /^[A-Za-z0-9_]{1,64}$/;
 
-/** POST /api/payments/checkout and POST /api/cart */
+/** POST /api/cart */
 export class CheckoutDto {
   @IsString()
   @Matches(SLUG, { message: 'slug is not a course address' })
   slug!: string;
+}
+
+/** A coupon code as typed: the API checks it (FR-PAY-005). */
+const COUPON = /^\s*[A-Za-z0-9-]{1,40}\s*$/;
+
+/** POST /api/payments/checkout { slug, coupon? } */
+export class BuyDto extends CheckoutDto {
+  @IsOptional()
+  @IsString()
+  @Matches(COUPON, { message: 'coupon is not a coupon code' })
+  coupon?: string | null;
+}
+
+/** POST /api/payments/coupon { code, slugs }: what a coupon takes off the courses being bought. */
+export class CouponCheckDto {
+  @IsString()
+  @Matches(COUPON, { message: 'That isn’t a coupon code. Check it and try again.' })
+  code!: string;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(CART_LIMIT)
+  @ArrayUnique()
+  @Matches(SLUG, { each: true, message: 'slugs has something that is not a course address' })
+  slugs!: string[];
 }
 
 /** POST /api/cart/checkout: the courses and total the learner saw. */
@@ -22,6 +47,11 @@ export class CartCheckoutDto {
   @IsInt()
   @Min(0)
   totalMinor!: number;
+
+  @IsOptional()
+  @IsString()
+  @Matches(COUPON, { message: 'coupon is not a coupon code' })
+  coupon?: string | null;
 }
 
 /** POST /api/payments/verify: Razorpay Checkout's reply, passed on by the browser. */

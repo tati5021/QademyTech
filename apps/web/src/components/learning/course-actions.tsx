@@ -30,6 +30,7 @@ export function CourseActions({
   priceLabel,
   gateway,
   inCart,
+  coupon = '',
 }: {
   slug: string;
   state: CourseLearningState | null;
@@ -38,6 +39,8 @@ export function CourseActions({
   gateway: CheckoutGateway | null;
   /** The learner has put it in their cart. */
   inCart: boolean;
+  /** A coupon code from a shared link (?coupon=), applied at checkout (FR-PAY-005). */
+  coupon?: string;
 }) {
   const previews = state?.previewPageIds.length ?? 0;
   const preview = previews > 0 && (
@@ -82,7 +85,7 @@ export function CourseActions({
     );
   }
 
-  const next = encodeURIComponent(`/courses/${slug}`);
+  const next = encodeURIComponent(`/courses/${slug}${coupon ? `?coupon=${encodeURIComponent(coupon)}` : ''}`);
   return (
     <div className="flex flex-col gap-3">
       {!gateway ? (
@@ -90,7 +93,7 @@ export function CourseActions({
           Buy for {priceLabel}
         </button>
       ) : state?.signedIn ? (
-        <BuyButton slug={slug} className="w-full">
+        <BuyButton slug={slug} className="w-full" coupons initialCoupon={coupon}>
           Buy for {priceLabel}
         </BuyButton>
       ) : (

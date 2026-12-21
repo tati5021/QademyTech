@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Req, Res, UnauthorizedException, BadRequestException } from '@nestjs/common';
 import type { PaymentsConfig, SessionUser } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
-import { CheckoutDto, SandboxDto, VerifyDto } from './commerce.dto';
+import { BuyDto, CouponCheckDto, SandboxDto, VerifyDto } from './commerce.dto';
 import { CommerceService } from './commerce.service';
 
 /** Checkout, payment confirmation, the Razorpay webhook and the purchase history (FR-PAY-001, FR-PAY-002). */
@@ -27,8 +27,15 @@ export class CommerceController {
   /** POST /api/payments/checkout { slug }: an order for a paid course, ready to pay. */
   @Post('checkout')
   @HttpCode(HttpStatus.OK)
-  async checkout(@Body() body: CheckoutDto, @Req() req: HttpRequest) {
-    return this.commerce.checkout(await this.requireUser(req), body.slug);
+  async checkout(@Body() body: BuyDto, @Req() req: HttpRequest) {
+    return this.commerce.checkout(await this.requireUser(req), body.slug, body.coupon);
+  }
+
+  /** POST /api/payments/coupon { code, slugs }: what a coupon takes off these courses, or why it can't be used (FR-PAY-005). */
+  @Post('coupon')
+  @HttpCode(HttpStatus.OK)
+  async coupon(@Body() body: CouponCheckDto, @Req() req: HttpRequest) {
+    return this.commerce.couponCheck(await this.requireUser(req), body.code, body.slugs);
   }
 
   /** POST /api/payments/verify: Razorpay Checkout's reply; enrols the learner when the signature is valid. */

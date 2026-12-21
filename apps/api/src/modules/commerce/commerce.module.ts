@@ -5,6 +5,8 @@ import { CartController } from './cart.controller';
 import { CartService } from './cart.service';
 import { CommerceController } from './commerce.controller';
 import { CommerceService } from './commerce.service';
+import { CouponsController } from './coupons.controller';
+import { CouponsService } from './coupons.service';
 import { DashboardController } from './dashboard.controller';
 import { DashboardService } from './dashboard.service';
 import { EarningsController } from './earnings.controller';
@@ -18,8 +20,8 @@ import { RevenueShareService } from './revenue-share.service';
 
 @Module({
   imports: [AuthModule, NotificationsModule],
-  controllers: [CommerceController, CartController, RevenueShareController, EarningsController, PayoutsController, TransactionsController, PayoutWebhookController, PriceTiersController, DashboardController],
-  providers: [CommerceService, CartService, RevenueShareService, EarningsService, PayoutsService, PriceTiersService, DashboardService],
+  controllers: [CommerceController, CartController, RevenueShareController, EarningsController, PayoutsController, TransactionsController, PayoutWebhookController, PriceTiersController, DashboardController, CouponsController],
+  providers: [CommerceService, CartService, RevenueShareService, EarningsService, PayoutsService, PriceTiersService, DashboardService, CouponsService],
   exports: [CommerceService],
 })
 export class CommerceModule {}

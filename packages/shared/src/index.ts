@@ -31,3 +31,4 @@ export * from './instructor-dashboard';
 export * from './qa';
 export * from './assignments';
 export * from './quiz-marking';
+export * from './coupons';

@@ -9,15 +9,16 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { prisma, type Prisma } from '@qademy/db';
-import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutGateway, type CheckoutReply, type OrderSummary, type PaymentResult, type SandboxPayment, type SessionUser, type InvoiceSnapshot, invoicePayment } from '@qademy/shared';
+import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutGateway, type CheckoutReply, type CouponCheck, type OrderSummary, type PaymentResult, type SandboxPayment, type SessionUser, type InvoiceSnapshot, invoicePayment } from '@qademy/shared';
 import { NotificationsService } from '../notifications/notifications.service';
 import { issueInvoice } from './invoice';
 import { recordSplits } from './revenue-share.service';
 import { invoicePdf } from './invoice-pdf';
+import { applyCoupon, lockCoupon, REUSE_PENDING_MS, type AppliedCoupon } from './coupon-rules';
 import { checkoutGateway, createRazorpayOrder, describePayment, fetchRazorpayPayment, isValidPaymentSignature, isValidWebhookSignature } from './razorpay';
 
 /** What an invoice needs from an order. */
-const invoiceInclude = { user: { select: { name: true, email: true } }, items: { include: { course: { select: { title: true } } } } } as const;
+const invoiceInclude = { user: { select: { name: true, email: true } }, coupon: { select: { code: true } }, items: { include: { course: { select: { title: true } } } } } as const;
 
 /** A published, paid course its buyer doesn't have yet. */
 export interface SellableCourse {
@@ -26,6 +27,16 @@ export interface SellableCourse {
   title: string;
   priceMinor: number;
   currency: string;
+  /** Who teaches it: a coupon can't be used on one's own course. */
+  instructorId: string;
+}
+
+/** The courses of a checkout with what a coupon takes off each. */
+interface Priced {
+  courses: (SellableCourse & { discountMinor: number })[];
+  coupon: AppliedCoupon | null;
+  discountMinor: number;
+  totalMinor: number;
 }
 
 /** How an order was paid, as stored on it. */
@@ -39,8 +50,6 @@ const appUrl = () => (process.env.APP_URL ?? process.env.CORS_ORIGIN ?? 'http://
 const money = (minor: number, currency: string) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, minimumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100);
 
-/** A checkout that is still open is reused for this long instead of starting another order. */
-const REUSE_PENDING_MS = 30 * 60 * 1000;
 
 /**
  * Buying courses (FR-PAY-001, FR-PAY-002 for Razorpay): an order for one course or a whole cart, paid in one payment
@@ -63,7 +72,7 @@ export class CommerceService {
   async sellable(user: SessionUser, slug: string): Promise<SellableCourse> {
     const course = await prisma.course.findFirst({
       where: { slug, status: 'PUBLISHED' },
-      select: { id: true, slug: true, title: true, priceMinor: true, currency: true },
+      select: { id: true, slug: true, title: true, priceMinor: true, currency: true, instructorId: true },
     });
     if (!course) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no published course at this address.' });
     if (course.priceMinor <= 0) throw new BadRequestException({ code: 'FREE_COURSE', message: 'This course is free: enrol in it instead.' });
@@ -72,10 +81,32 @@ export class CommerceService {
     return course;
   }
 
-  /** Buy one course straight from its page. */
-  async checkout(user: SessionUser, slug: string): Promise<CheckoutReply> {
+  /** Buy one course straight from its page, with a coupon if one is given (FR-PAY-005). */
+  async checkout(user: SessionUser, slug: string, coupon?: string | null): Promise<CheckoutReply> {
     this.requireGateway();
-    return this.start(user, [await this.sellable(user, slug)]);
+    return this.start(user, [await this.sellable(user, slug)], { coupon });
+  }
+
+  /** What a coupon would take off the courses being bought (POST /api/payments/coupon), or why it can't be used. */
+  async couponCheck(user: SessionUser, code: string, slugs: string[]): Promise<CouponCheck> {
+    const courses = await Promise.all(slugs.map((slug) => this.sellable(user, slug)));
+    const priced = await this.price(prisma, user, courses, code);
+    return {
+      code: priced.coupon!.code,
+      label: priced.coupon!.label,
+      courses: priced.courses.map(({ slug, title, priceMinor, discountMinor }) => ({ slug, title, priceMinor, discountMinor })),
+      discountMinor: priced.discountMinor,
+      totalMinor: priced.totalMinor,
+      currency: courses[0].currency,
+    };
+  }
+
+  /** The courses with what the coupon (if any) takes off each, and the total to pay. */
+  async price(db: Prisma.TransactionClient, user: SessionUser, courses: SellableCourse[], code?: string | null): Promise<Priced> {
+    const coupon = code ? await applyCoupon(db, user, code, courses) : null;
+    const priced = courses.map((c) => ({ ...c, discountMinor: coupon?.discounts.get(c.id) ?? 0 }));
+    const discountMinor = priced.reduce((sum, c) => sum + c.discountMinor, 0);
+    return { courses: priced, coupon, discountMinor, totalMinor: priced.reduce((sum, c) => sum + c.priceMinor, 0) - discountMinor };
   }
 
   private requireGateway(): CheckoutGateway {
@@ -84,43 +115,70 @@ export class CommerceService {
     return gateway;
   }
 
-  /** Start buying courses the learner can buy: one pending order at their current prices, and the gateway order to pay it. */
-  async start(user: SessionUser, courses: SellableCourse[]): Promise<CheckoutReply> {
+  /**
+   * Start buying courses the learner can buy: one pending order at their current prices, less a coupon's discount
+   * (FR-PAY-005), and the gateway order to pay it. With `expectTotalMinor` (the cart), nothing starts unless the total is
+   * the one the learner saw.
+   */
+  async start(user: SessionUser, courses: SellableCourse[], opts: { coupon?: string | null; expectTotalMinor?: number } = {}): Promise<CheckoutReply> {
     const gateway = this.requireGateway();
-    const totalMinor = courses.reduce((sum, c) => sum + c.priceMinor, 0);
     const { currency } = courses[0];
-    const reply = (order: { id: string; gatewayOrderRef: string | null }): CheckoutReply => ({
-      orderId: order.id,
+    const changed = () => new ConflictException({ code: 'CART_CHANGED', message: 'Your cart has changed. Check the courses and the total, then try again.' });
+
+    // The coupon is checked, and the order made, while its lock is held, so its last use can't go to two learners.
+    const { order, priced, reused } = await prisma.$transaction(async (tx) => {
+      if (opts.coupon) await lockCoupon(tx, opts.coupon);
+      const priced = await this.price(tx, user, courses, opts.coupon);
+      if (opts.expectTotalMinor !== undefined && priced.totalMinor !== opts.expectTotalMinor) throw changed();
+      const couponId = priced.coupon?.id ?? null;
+
+      // An open checkout for the same courses, prices and coupon (e.g. the learner closed the payment window) is reused.
+      const what = (items: { courseId: string; priceMinor: number }[]) => items.map((i) => `${i.courseId}:${i.priceMinor}`).sort().join();
+      const wanted = what(priced.courses.map((c) => ({ courseId: c.id, priceMinor: c.priceMinor - c.discountMinor })));
+      const pending = await tx.order.findMany({
+        where: { userId: user.id, status: 'PENDING', gateway, couponId, totalMinor: priced.totalMinor, currency, gatewayOrderRef: { not: null }, createdAt: { gt: new Date(Date.now() - REUSE_PENDING_MS) } },
+        orderBy: { createdAt: 'desc' },
+        include: { items: true },
+      });
+      const open = pending.find((o) => what(o.items) === wanted);
+      if (open) return { order: open, priced, reused: true };
+
+      const order = await tx.order.create({
+        data: {
+          userId: user.id,
+          gateway,
+          subtotalMinor: priced.totalMinor + priced.discountMinor,
+          discountMinor: priced.discountMinor,
+          totalMinor: priced.totalMinor,
+          currency,
+          couponId,
+          // The split is worked out when the order is paid; a course bought with its instructor's coupon is split as such.
+          items: {
+            create: priced.courses.map((c) => ({
+              courseId: c.id,
+              priceMinor: c.priceMinor - c.discountMinor,
+              discountMinor: c.discountMinor,
+              saleKind: priced.coupon?.discounts.has(c.id) ? ('INSTRUCTOR_COUPON' as const) : ('STANDARD' as const),
+              instructorShareMinor: 0,
+              platformShareMinor: c.priceMinor - c.discountMinor,
+            })),
+          },
+        },
+      });
+      return { order, priced, reused: false };
+    });
+    const totalMinor = priced.totalMinor;
+    const reply = (o: { id: string; gatewayOrderRef: string | null }): CheckoutReply => ({
+      orderId: o.id,
       gateway,
       amountMinor: totalMinor,
       currency,
-      courses: courses.map(({ slug, title, priceMinor }) => ({ slug, title, priceMinor })),
-      razorpay: gateway === 'RAZORPAY' ? { keyId: process.env.RAZORPAY_KEY_ID!, orderId: order.gatewayOrderRef! } : undefined,
+      courses: priced.courses.map(({ slug, title, priceMinor, discountMinor }) => ({ slug, title, priceMinor: priceMinor - discountMinor, discountMinor })),
+      coupon: priced.coupon ? { code: priced.coupon.code, discountMinor: priced.discountMinor } : null,
+      razorpay: gateway === 'RAZORPAY' ? { keyId: process.env.RAZORPAY_KEY_ID!, orderId: o.gatewayOrderRef! } : undefined,
       prefill: { name: user.name, email: user.email },
     });
-
-    // An open checkout for the same courses and prices (e.g. the learner closed the payment window) is reused.
-    const what = (items: { courseId: string; priceMinor: number }[]) => items.map((i) => `${i.courseId}:${i.priceMinor}`).sort().join();
-    const wanted = what(courses.map((c) => ({ courseId: c.id, priceMinor: c.priceMinor })));
-    const pending = await prisma.order.findMany({
-      where: { userId: user.id, status: 'PENDING', gateway, totalMinor, currency, gatewayOrderRef: { not: null }, createdAt: { gt: new Date(Date.now() - REUSE_PENDING_MS) } },
-      orderBy: { createdAt: 'desc' },
-      include: { items: true },
-    });
-    const open = pending.find((o) => what(o.items) === wanted);
-    if (open) return reply(open);
-
-    const order = await prisma.order.create({
-      data: {
-        userId: user.id,
-        gateway,
-        subtotalMinor: totalMinor,
-        totalMinor,
-        currency,
-        // The split is worked out when the order is paid.
-        items: { create: courses.map((c) => ({ courseId: c.id, priceMinor: c.priceMinor, instructorShareMinor: 0, platformShareMinor: c.priceMinor })) },
-      },
-    });
+    if (reused) return reply(order);
 
     let gatewayOrderRef: string;
     if (gateway === 'RAZORPAY') {
@@ -130,7 +188,7 @@ export class CommerceService {
           currency,
           receipt: order.id,
           // Razorpay keeps up to 256 characters per note.
-          notes: { orderId: order.id, courses: courses.map((c) => c.slug).join(' ').slice(0, 256) },
+          notes: { orderId: order.id, courses: courses.map((c) => c.slug).join(' ').slice(0, 256), ...(priced.coupon ? { coupon: priced.coupon.code } : {}) },
         });
         gatewayOrderRef = rzp.id;
       } catch (err) {
@@ -223,7 +281,7 @@ export class CommerceService {
       where: { userId: user.id },
       orderBy: { createdAt: 'desc' },
       take: 100,
-      include: { items: { include: { course: { select: { slug: true, title: true } } } } },
+      include: { coupon: { select: { code: true } }, items: { include: { course: { select: { slug: true, title: true } } } } },
     });
     return rows.map((o) => ({
       id: o.id,
@@ -235,7 +293,8 @@ export class CommerceService {
       paymentDetail: o.paymentDetail,
       createdAt: o.createdAt.toISOString(),
       paidAt: o.paidAt?.toISOString() ?? null,
-      items: o.items.map((i) => ({ slug: i.course.slug, title: i.course.title, priceMinor: i.priceMinor })),
+      items: o.items.map((i) => ({ slug: i.course.slug, title: i.course.title, priceMinor: i.priceMinor, discountMinor: i.discountMinor })),
+      coupon: o.coupon ? { code: o.coupon.code, discountMinor: o.discountMinor } : null,
       taxMinor: o.taxMinor,
       invoiceKind: o.status === 'PAID' || o.status === 'PARTIALLY_REFUNDED' ? ((o.invoice as InvoiceSnapshot | null)?.kind ?? 'receipt') : null,
     }));
@@ -298,6 +357,9 @@ export class CommerceService {
       await tx.order.update({ where: { id: orderId }, data: { invoice: invoice as unknown as Prisma.InputJsonValue, taxMinor: invoice.totals.cgstMinor + invoice.totals.sgstMinor } });
       // The invoice has a line for each item, in the same order.
       await recordSplits(tx, paid.items, invoice.lines.map((l) => l.cgstMinor + l.sgstMinor));
+      // A coupon's use counts once its order is paid. A payment already taken is never refused, so a checkout started
+      // more than 30 minutes before (no longer holding a use) can take it past its limit.
+      if (order.couponId) await tx.coupon.update({ where: { id: order.couponId }, data: { usedCount: { increment: 1 } } });
       for (const item of order.items) {
         const existing = await tx.enrollment.findUnique({ where: { userId_courseId: { userId: order.userId, courseId: item.courseId } } });
         if (!existing) {
@@ -325,7 +387,7 @@ export class CommerceService {
   private async sendReceipt(orderId: string) {
     const order = await prisma.order.findUniqueOrThrow({
       where: { id: orderId },
-      include: { user: { select: { name: true, email: true, timeZone: true } }, items: { include: { course: { select: { slug: true, title: true } } } } },
+      include: { user: { select: { name: true, email: true, timeZone: true } }, coupon: { select: { code: true } }, items: { include: { course: { select: { slug: true, title: true } } } } },
     });
     const first = order.items[0]?.course;
     const invoice = await this.invoiceOf(orderId);
@@ -349,6 +411,7 @@ export class CommerceService {
         total: money(order.totalMinor, order.currency),
         paidWith: order.paymentDetail,
         items: order.items.map((i) => ({ title: i.course.title, price: money(i.priceMinor, order.currency) })),
+        coupon: order.coupon ? { code: order.coupon.code, discount: money(order.discountMinor, order.currency) } : null,
         learnUrl: first && order.items.length === 1 ? `${appUrl()}/learn/${first.slug}` : `${appUrl()}/my-learning`,
         ordersUrl: `${appUrl()}/purchases`,
       },

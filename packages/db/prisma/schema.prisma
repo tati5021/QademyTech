@@ -192,6 +192,7 @@ model User {
   enrollments         Enrollment[]
   orders              Order[]
   salesEarned OrderItem[] @relation("SalesEarned")
+  couponsMade Coupon[]    @relation("CouponsMade")
   payouts     Payout[]
   reviews             Review[]
   questions           Question[]
@@ -915,7 +916,10 @@ model OrderItem {
   id                   String @id @default(cuid())
   orderId              String
   courseId             String
+  /// What is paid for the course, after any coupon.
   priceMinor           Int
+  /// What the order's coupon took off this course (FR-PAY-005).
+  discountMinor        Int      @default(0)
   /// FR-PAY-007: filled in when the order is paid. taxMinor + instructorShareMinor + platformShareMinor = priceMinor.
   taxMinor             Int      @default(0)
   instructorShareMinor Int
@@ -939,18 +943,29 @@ model RevenueShareRate {
   updatedAt     DateTime @updatedAt
 }
 
+/// FR-INS-011, FR-PAY-005: a code that takes a percentage or an amount off a course at checkout. `code` is kept in capitals.
 model Coupon {
   id             String    @id @default(cuid())
   code           String    @unique
   percentOff     Int?
   amountOffMinor Int?
-  courseId       String? // null = platform-wide (FR-ADM-007)
+  courseId       String? // null = platform-wide (FR-ADM-007, not built)
   maxUses        Int?
+  /// Paid orders that used it.
   usedCount      Int       @default(0)
+  /// The end of its last day, India time.
   expiresAt      DateTime?
+  /// The instructor who made it (null once their account is gone).
+  createdById    String?
+  /// Set when its instructor ends it early.
+  endedAt        DateTime?
   createdAt      DateTime  @default(now())
   course         Course?   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdBy      User?     @relation("CouponsMade", fields: [createdById], references: [id], onDelete: SetNull)
   orders         Order[]
+
+  @@index([createdById])
+  @@index([courseId])
 }
 
 model Refund {

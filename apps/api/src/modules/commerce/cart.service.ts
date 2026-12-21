@@ -65,20 +65,18 @@ export class CartService {
    * Pay for every course in the cart that can be bought, in one payment. The browser says which courses and total the
    * learner saw: when a price or the cart has changed since, nothing is started and they see the new cart first.
    */
-  async checkout(user: SessionUser, seen: { slugs: string[]; totalMinor: number }): Promise<CheckoutReply> {
+  async checkout(user: SessionUser, seen: { slugs: string[]; totalMinor: number; coupon?: string | null }): Promise<CheckoutReply> {
     const cart = await this.read(user);
     const buy = cart.items.filter((i) => i.state === 'buy');
-    const same = seen.totalMinor === cart.totalMinor && [...seen.slugs].sort().join() === buy.map((i) => i.slug).sort().join();
+    // With a coupon the learner saw a lower total; start() checks it against the coupon's discount.
+    const same = (seen.coupon || seen.totalMinor === cart.totalMinor) && [...seen.slugs].sort().join() === buy.map((i) => i.slug).sort().join();
     if (!same) throw new ConflictException({ code: 'CART_CHANGED', message: 'Your cart has changed. Check the courses and the total, then try again.' });
     if (!buy.length) throw new BadRequestException({ code: 'CART_EMPTY', message: 'There is nothing to buy in your cart.' });
     if (new Set(buy.map((i) => i.currency)).size > 1) {
       throw new BadRequestException({ code: 'CART_CURRENCIES', message: 'These courses are sold in different currencies. Buy them one at a time.' });
     }
     const courses = await Promise.all(buy.map((i) => this.commerce.sellable(user, i.slug)));
-    // Read again just above: a price changed in this very moment must not be charged unseen.
-    if (courses.reduce((sum, c) => sum + c.priceMinor, 0) !== seen.totalMinor) {
-      throw new ConflictException({ code: 'CART_CHANGED', message: 'Your cart has changed. Check the courses and the total, then try again.' });
-    }
-    return this.commerce.start(user, courses);
+    // Read again just above, and with the coupon's discount: a price changed in this very moment must not be charged unseen.
+    return this.commerce.start(user, courses, { coupon: seen.coupon, expectTotalMinor: seen.totalMinor });
   }
 }

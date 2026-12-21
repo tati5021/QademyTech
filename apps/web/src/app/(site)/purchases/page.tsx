@@ -70,6 +70,11 @@ export default async function PurchasesPage() {
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
                     {money(o.totalMinor, o.currency)}
+                    {o.coupon && (
+                      <span className="block text-caption text-success-600">
+                        {money(o.coupon.discountMinor, o.currency)} off with {o.coupon.code}
+                      </span>
+                    )}
                     {o.taxMinor > 0 && <span className="block text-caption text-text-secondary">incl. GST {money(o.taxMinor, o.currency)}</span>}
                   </td>
                   <td className="px-4 py-3">{o.paymentDetail ?? '—'}</td>

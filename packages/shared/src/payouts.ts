@@ -186,13 +186,16 @@ export interface AdminTransaction {
   paymentDetail: string | null;
   currency: string;
   subtotalMinor: number;
+  /** What the coupon took off, and its code (FR-PAY-005). */
   discountMinor: number;
+  coupon: string | null;
   taxMinor: number;
   totalMinor: number;
   /** Split between instructors and Qademy (FR-PAY-007), for paid orders. */
   instructorsMinor: number;
   platformMinor: number;
-  items: { course: string; instructor: string | null; priceMinor: number; taxMinor: number; sharePct: number | null; instructorShareMinor: number; platformShareMinor: number }[];
+  /** `priceMinor` is what was paid, after any coupon (`discountMinor`). */
+  items: { course: string; instructor: string | null; priceMinor: number; discountMinor: number; taxMinor: number; sharePct: number | null; instructorShareMinor: number; platformShareMinor: number }[];
 }
 
 export const TRANSACTION_STATUSES = ['PAID', 'PENDING', 'FAILED', 'REFUNDED', 'PARTIALLY_REFUNDED'] as const;

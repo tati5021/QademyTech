@@ -29,8 +29,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return { title: course.title, description: course.subtitle ?? undefined };
 }
 
-export default async function CoursePage({ params }: { params: Params }) {
+export default async function CoursePage({ params, searchParams }: { params: Params; searchParams: Promise<{ coupon?: string | string[] }> }) {
   const course = await load((await params).slug);
+  // A coupon code from a shared link (FR-PAY-005): only its shape is checked here; the API checks the rest.
+  const sharedCoupon = (await searchParams).coupon;
+  const coupon = typeof sharedCoupon === 'string' && /^[A-Za-z0-9-]{1,20}$/.test(sharedCoupon) ? sharedCoupon.toUpperCase() : '';
   if (course === null) notFound();
   if (course === 'unavailable') {
     return (
@@ -107,7 +110,7 @@ export default async function CoursePage({ params }: { params: Params }) {
           <div className="p-5">
             <p className="text-h2 font-bold">{formatCoursePrice(course.priceMinor, course.currency)}</p>
             <div className="mt-4">
-              <CourseActions slug={course.slug} state={state} priceLabel={formatCoursePrice(course.priceMinor, course.currency)} gateway={payments?.gateway ?? null} inCart={!!cart?.items.some((i) => i.slug === course.slug)} />
+              <CourseActions slug={course.slug} state={state} priceLabel={formatCoursePrice(course.priceMinor, course.currency)} gateway={payments?.gateway ?? null} inCart={!!cart?.items.some((i) => i.slug === course.slug)} coupon={coupon} />
             </div>
             {stats && (
               <>

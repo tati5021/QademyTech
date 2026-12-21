@@ -1,13 +1,32 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import type { CheckoutReply } from '@qademy/shared';
+import { useState } from 'react';
+import type { CheckoutReply, CouponCheck } from '@qademy/shared';
 import { ApiError, apiPost } from '@/lib/api';
+import { money } from '@/lib/money';
 import { useCheckout } from './checkout';
+import { CouponField } from './coupon-field';
 
-/** Buy one paid course straight away: collects the payment, then opens the course. */
-export function BuyButton({ slug, className = '', children }: { slug: string; className?: string; children: React.ReactNode }) {
+/**
+ * Buy one paid course straight away: collects the payment, then opens the course. With `coupons`, the learner can
+ * apply a coupon code first (FR-PAY-005); `initialCoupon` comes from a shared ?coupon= link.
+ */
+export function BuyButton({
+  slug,
+  className = '',
+  children,
+  coupons = false,
+  initialCoupon = '',
+}: {
+  slug: string;
+  className?: string;
+  children: React.ReactNode;
+  coupons?: boolean;
+  initialCoupon?: string;
+}) {
   const router = useRouter();
+  const [coupon, setCoupon] = useState<CouponCheck | null>(null);
   const open = () => {
     router.push(`/learn/${slug}`);
     router.refresh();
@@ -25,14 +44,37 @@ export function BuyButton({ slug, className = '', children }: { slug: string; cl
 
   return (
     <>
+      {coupons && (
+        <div className="mb-3">
+          <CouponField
+            slugs={[slug]}
+            initialCode={initialCoupon}
+            disabled={busy}
+            onChange={setCoupon}
+            onUnauthorized={() => router.push(`/login?next=${encodeURIComponent(`/courses/${slug}`)}`)}
+          />
+        </div>
+      )}
       <button
         type="button"
-        onClick={() => pay(() => apiPost<CheckoutReply>('/payments/checkout', { slug }))}
+        onClick={() => pay(() => apiPost<CheckoutReply>('/payments/checkout', { slug, ...(coupon ? { coupon: coupon.code } : {}) }))}
         disabled={busy}
         aria-busy={busy}
         className={`rounded-md bg-primary px-4 py-3 text-button text-on-primary transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70 ${className}`}
       >
-        {busy ? 'Opening checkout…' : children}
+        {busy ? (
+          'Opening checkout…'
+        ) : coupon ? (
+          <>
+            Buy for {money(coupon.totalMinor, coupon.currency)}{' '}
+            <s className="font-normal opacity-80">
+              <span className="sr-only">instead of </span>
+              {money(coupon.totalMinor + coupon.discountMinor, coupon.currency)}
+            </s>
+          </>
+        ) : (
+          children
+        )}
       </button>
       {error && (
         <p role="alert" className="mt-2 text-body-sm text-danger-600">

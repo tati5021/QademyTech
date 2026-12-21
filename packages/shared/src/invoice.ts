@@ -18,8 +18,10 @@ export interface InvoiceParty {
 export interface InvoiceLine {
   description: string;
   sac: string | null;
-  /** What the learner paid for this line, GST included. */
+  /** What the learner paid for this line, GST included (after any coupon). */
   amountMinor: number;
+  /** What a coupon took off the price (FR-PAY-005); missing on invoices issued before coupons. */
+  discountMinor?: number;
   taxableMinor: number;
   cgstMinor: number;
   sgstMinor: number;

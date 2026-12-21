@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import type { Cart, CheckoutGateway, CheckoutReply, PaymentResult } from '@qademy/shared';
+import type { Cart, CheckoutGateway, CheckoutReply, CouponCheck, PaymentResult } from '@qademy/shared';
 import { CourseImage } from '@/components/catalog/course-image';
 import { ApiError, apiPost, apiSend } from '@/lib/api';
 import { useCheckout } from './checkout';
+import { CouponField } from './coupon-field';
 import { money } from '@/lib/money';
 
 const plural = (n: number) => `${n} ${n === 1 ? 'course' : 'courses'}`;
@@ -23,6 +24,7 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [bought, setBought] = useState<PaymentResult | null>(null);
+  const [coupon, setCoupon] = useState<CouponCheck | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
   // The page was refreshed from the server (after a change, or coming back to it): show that cart.
@@ -68,6 +70,7 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
         toLogin();
         return true;
       }
+      if ((err.body.code ?? '').startsWith('COUPON_')) setCoupon(null);
       if (['CART_CHANGED', 'CART_EMPTY', 'ALREADY_ENROLLED', 'COURSE_NOT_FOUND', 'FREE_COURSE'].includes(err.body.code ?? '')) {
         apiSend<Cart>('GET', '/cart').then(show, () => undefined);
       }
@@ -208,13 +211,39 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
           <h2 id="summary" className="text-label text-text-secondary">
             Total{buy.length !== cart.count ? ` for ${plural(buy.length)}` : ''}
           </h2>
-          <p className="mt-1 text-h2 font-bold">{money(cart.totalMinor, cart.currency)}</p>
+          {/* The coupon's total only while it was worked out for this cart's total. */}
+          {coupon && coupon.totalMinor + coupon.discountMinor === cart.totalMinor ? (
+            <>
+              <p className="mt-1 text-h2 font-bold">{money(coupon.totalMinor, coupon.currency)}</p>
+              <p className="text-body-sm text-text-secondary">
+                <s>
+                  <span className="sr-only">Was </span>
+                  {money(cart.totalMinor, cart.currency)}
+                </s>{' '}
+                with {coupon.code}
+              </p>
+            </>
+          ) : (
+            <p className="mt-1 text-h2 font-bold">{money(cart.totalMinor, cart.currency)}</p>
+          )}
           <p className="text-caption text-text-secondary">Including GST</p>
+          {gateway && buy.length > 0 && (
+            <div className="mt-4">
+              <CouponField slugs={buy.map((i) => i.slug)} disabled={checkout.busy} onChange={setCoupon} onUnauthorized={toLogin} />
+            </div>
+          )}
           <button
             type="button"
             onClick={() => {
               setStatus('');
-              void checkout.pay(() => apiPost<CheckoutReply>('/cart/checkout', { slugs: buy.map((i) => i.slug), totalMinor: cart.totalMinor }));
+              const withCoupon = coupon && coupon.totalMinor + coupon.discountMinor === cart.totalMinor ? coupon : null;
+              void checkout.pay(() =>
+                apiPost<CheckoutReply>('/cart/checkout', {
+                  slugs: buy.map((i) => i.slug),
+                  totalMinor: withCoupon ? withCoupon.totalMinor : cart.totalMinor,
+                  ...(withCoupon ? { coupon: withCoupon.code } : {}),
+                }),
+              );
             }}
             disabled={!gateway || !buy.length || checkout.busy || removing !== null}
             aria-busy={checkout.busy}
