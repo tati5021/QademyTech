@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, NotFoundException, Param, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
 import type { SessionUser } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
-import { EnrollDto, isCourseSlug, PositionDto, ProgressDto } from './learning.dto';
+import { EnrollDto, isCourseSlug, PositionDto, ProgressDto, QuizStartDto, QuizSubmitDto } from './learning.dto';
 import { LearningService } from './learning.service';
 import { PlayerService, sendResource, type PlayerFile } from './player.service';
 
@@ -69,6 +69,20 @@ export class LearningController {
     return this.learning.recordProgress(await this.requireUser(req), this.slug(slug), body.pageId, { scorePct: body.scorePct, complete: body.complete });
   }
 
+  /** POST /api/learning/player/:slug/quiz/start { pageId }: a try at a quiz starts; its time limit counts from now (FR-LRN-007). */
+  @Post('player/:slug/quiz/start')
+  @HttpCode(HttpStatus.OK)
+  async startQuiz(@Param('slug') slug: string, @Body() body: QuizStartDto, @Req() req: HttpRequest) {
+    return this.learning.startQuiz(await this.requireUser(req), this.slug(slug), body.pageId);
+  }
+
+  /** POST /api/learning/player/:slug/quiz/submit { pageId, answers }: mark a try at a quiz and record its score (FR-LRN-007). */
+  @Post('player/:slug/quiz/submit')
+  @HttpCode(HttpStatus.OK)
+  async submitQuiz(@Param('slug') slug: string, @Body() body: QuizSubmitDto, @Req() req: HttpRequest) {
+    return this.learning.submitQuiz(await this.requireUser(req), this.slug(slug), body.pageId, body.answers);
+  }
+
   /**
    * POST /api/learning/player/:slug/position { pageId, seconds, watched? }: where an enrolled learner is in a page's
    * video (FR-LRN-002) and the parts they have played; the page completes at 90% watched (FR-LRN-003).
@@ -109,6 +123,8 @@ export class LearningController {
         videoPageIds: state.videoPageIds,
         watched: state.watched,
         resumePageId: state.resumePageId,
+        // Quizzes are marked on the server for an enrolled learner (FR-LRN-007): their questions come without answers.
+        markOnServer: state.enrolled,
       }, inr.format(course.priceMinor / 100));
     } else out = this.player.staticFile(course.dir, file);
 

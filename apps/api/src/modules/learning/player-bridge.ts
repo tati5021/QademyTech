@@ -8,10 +8,13 @@
  *    hears of a quiz passed on the server. For an enrolled learner, its ticks and its module and course percentages are
  *    redrawn from the pages that are complete, so they agree with the bar of the /learn page around it.
  *  - Resume: with no #page in the address, the player opens the page the learner was last on.
- *  - Progress: for an enrolled learner, each page opened is reported to POST progress (next to this file), and a quiz
- *    score is reported whenever the best score the player keeps for it ('qademy:best:<page id>') is better than the
- *    best score the server has (S.best). So scores from before the learner enrolled, or from before progress was kept
- *    on the server, are sent when the course opens, and a quiz passed in this browser always counts.
+ *  - Progress: for an enrolled learner, each page opened is reported to POST progress (next to this file).
+ *  - Quizzes (FR-LRN-007): for an enrolled learner they are marked on the server (finding F-12). The questions come
+ *    without their answers; js/player.js, as the site serves it (player-quiz.ts), calls window.__qademyQuiz when a try
+ *    starts (POST quiz/start, so the server counts the time limit) and when it is submitted (POST quiz/submit). The
+ *    server marks the answers and records the score; the result, and the right answers and explanations for the answer
+ *    review, are what it returns. The best score the player shows ('qademy:best:<page id>') is the server's (S.best),
+ *    and a score kept only in the browser is never sent.
  *  - Durations (FR-LRN-004): the contents list shows each page's length, and the total of each lesson and module.
  *  - Assignments (FR-LRN-008): an assignment page is not complete when opened, only once the work handed in passes.
  *  - Videos (FR-LRN-003): a page with a video (S.videos) is not complete when opened. qademy-video.js reports what was
@@ -139,19 +142,15 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
     const others = read("visited", []).filter((id) => !byId.has(id));
     write("visited", others.concat(S.completed || []));
   }
-  // Best quiz scores: the browser keeps one per quiz, whoever took it. For an enrolled learner, a score this browser
-  // kept for someone else is dropped (the first learner to open the course here after this check came in keeps theirs),
-  // and the server's best score is shown when it is higher, so the score is the same on every device.
-  if (S.enrolled && S.learner) {
-    const ownerKey = "best-owner:" + S.slug, owner = read(ownerKey, null), mine = owner === null || owner === S.learner;
-    quizIds.forEach((id) => {
-      const local = mine ? read("best:" + id, null) : null, server = (S.best || {})[id];
-      const top = [local, server].filter((v) => typeof v === "number");
-      if (top.length) write("best:" + id, Math.max(...top));
-      else { try { localStorage.removeItem("qademy:best:" + id); } catch (e) { /* storage blocked */ } }
-    });
-    write(ownerKey, S.learner);
-  }
+  // Best quiz scores (FR-LRN-007): for an enrolled learner, the best score the server has recorded, so the score is the
+  // same on every device; one kept only in this browser (from a preview, or from before quizzes were marked on the
+  // server) is dropped.
+  const showBest = (id, pct) => {
+    if (typeof pct === "number") write("best:" + id, pct);
+    else { try { localStorage.removeItem("qademy:best:" + id); } catch (e) { /* storage blocked */ } }
+  };
+  if (S.enrolled && S.markOnServer) quizIds.forEach((id) => showBest(id, (S.best || {})[id]));
+
   // Resume where the learner left off, unless the address names a page.
   if (!byId.has(decodeURIComponent(location.hash.slice(1))) && S.resume && byId.has(S.resume)) {
     history.replaceState(null, "", "#" + encodeURIComponent(S.resume));
@@ -182,11 +181,6 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
   });
 
   const tell = (msg) => { if (window.parent !== window) window.parent.postMessage(msg, location.origin); };
-
-  // The best score the server has for each quiz; a better one kept in this browser is sent (on load and after each try).
-  const best = S.best || {};
-  const reported = {};
-  quizIds.forEach((id) => { reported[id] = typeof best[id] === "number" ? best[id] : null; });
 
   // The player's ticks and progress bars, from the pages that are complete: the server's list, each page without a quiz,
   // an assignment or a video as it opens, and the others once the server says they are passed, graded as a pass or watched. js/player.js keeps its own list, which can't be
@@ -252,6 +246,62 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
     };
   }
 
+  // Quizzes marked on the server (FR-LRN-007), for js/player.js as the site serves it (player-quiz.ts).
+  if (S.enrolled && S.markOnServer) {
+    const post = (path, body) =>
+      fetch(path, { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify(body) })
+        .then((r) => r.json().catch(() => ({})).then((d) => (r.ok ? d : Promise.reject(d))));
+    /** A short note in the quiz, under its top bar or in the result. */
+    const note = (where, text, cls) => {
+      const old = document.querySelector("#quiz-view .qademy-quiz-note");
+      if (old) old.remove();
+      const box = document.querySelector(where);
+      if (!box) return;
+      const p = document.createElement("p");
+      p.className = "qademy-quiz-note " + cls;
+      p.setAttribute("role", cls === "fail" ? "alert" : "status");
+      p.textContent = text;
+      box.appendChild(p);
+    };
+    window.__qademyQuiz = {
+      // A try starts: the server counts the time limit from now. If this fails, handing in says the time is unknown.
+      start: (page) => { post("quiz/start", { pageId: page.id }).catch(() => { /* offline: the try is marked late */ }); },
+      // The answers are marked on the server; T is the player's quiz state, render shows it if it is still on screen.
+      submit: (T, render) => {
+        if (T.marking) return;
+        T.marking = true;
+        const qs = T.p.quiz.questions;
+        const button = document.getElementById("q-submit");
+        const label = button && button.textContent;
+        if (button) { button.disabled = true; button.textContent = "Marking\u2026"; }
+        post("quiz/submit", { pageId: T.p.id, answers: qs.map((_, i) => T.ans[i] || []) })
+          .then((d) => {
+            T.marking = false;
+            // The right answers and explanations, for the answer review.
+            d.questions.forEach((k, i) => {
+              const q = qs[i];
+              if (!q) return;
+              q.answer = k.answer;
+              if (k.accept) q.accept = k.accept;
+              if (k.explain) q.explain = k.explain; else delete q.explain;
+            });
+            T.result = { correct: d.correct, pct: d.scorePct, pass: d.passed };
+            T.step = "done";
+            showBest(T.p.id, d.bestPct);
+            render();
+            if (d.late) note("#quiz-view .quiz-splash > div", "Time ran out before your answers reached us, so this try scores 0%.", "fail");
+            apply(T.p.id, d);
+          })
+          .catch((e) => {
+            T.marking = false;
+            if (button) { button.disabled = false; button.textContent = label; }
+            const why = e && e.message ? e.message : "Your answers could not be sent. Check your connection and submit again.";
+            note("#quiz-view .quiz-head", why, "fail");
+          });
+      },
+    };
+  }
+
   let shown = null;
   const onPage = () => {
     const id = decodeURIComponent(location.hash.slice(1));
@@ -261,18 +311,8 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
     tell({ type: "qademy:page", pageId: id, title: page.title });
     if (!locked.has(id)) send({ pageId: id });
   };
-  const checkScores = () => {
-    quizIds.forEach((id) => {
-      const mine = read("best:" + id, null);
-      if (typeof mine === "number" && (reported[id] === null || mine > reported[id])) { reported[id] = mine; send({ pageId: id, scorePct: mine }); }
-    });
-  };
-
   window.addEventListener("hashchange", () => setTimeout(onPage, 0));
-  window.addEventListener("load", () => { markLocked(); onPage(); checkScores(); });
+  window.addEventListener("load", () => { markLocked(); onPage(); });
   window.addEventListener("hashchange", () => setTimeout(markLocked, 0));
-  let timer;
-  document.addEventListener("click", () => { clearTimeout(timer); timer = setTimeout(checkScores, 300); }, true);
-  window.addEventListener("pagehide", checkScores);
 })();
 `;

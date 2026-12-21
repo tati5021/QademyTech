@@ -206,6 +206,7 @@ model User {
   cart                CartItem[]
   notifications       Notification[]
   quizAttempts        QuizAttempt[]
+  quizStarts          QuizStart[]
   reports             Report[]
   auditLogs           AuditLog[]
   videos              VideoAsset[]
@@ -658,6 +659,7 @@ model Quiz {
   lecture   Lecture        @relation(fields: [lectureId], references: [id], onDelete: Cascade)
   questions QuizQuestion[]
   attempts  QuizAttempt[]
+  starts    QuizStart[]
 }
 
 model QuizQuestion {
@@ -681,6 +683,19 @@ model QuizAttempt {
   createdAt DateTime @default(now())
   quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// When a learner last started a try at a quiz (FR-LRN-007): its time limit is counted on the server from here.
+/// Removed when the try is handed in, so each start allows one try.
+model QuizStart {
+  id        String   @id @default(cuid())
+  quizId    String
+  userId    String
+  startedAt DateTime @default(now())
+  quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([quizId, userId])
 }
 
 // ---------- Community (FR-COM) ----------

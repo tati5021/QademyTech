@@ -37,6 +37,7 @@ export async function eraseAccount(
     prisma.cartItem.deleteMany({ where: { userId: id } }),
     prisma.notification.deleteMany({ where: { userId: id } }),
     prisma.quizAttempt.deleteMany({ where: { userId: id } }),
+    prisma.quizStart.deleteMany({ where: { userId: id } }),
     prisma.lectureProgress.deleteMany({ where: { userId: id } }),
     prisma.enrollment.deleteMany({ where: { userId: id } }), // and their certificates (cascade)
     ...enrolled.map((e) => prisma.course.update({ where: { id: e.courseId }, data: { enrollmentCount: { decrement: 1 } } })),

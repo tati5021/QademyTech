@@ -30,3 +30,4 @@ export * from './price-tiers';
 export * from './instructor-dashboard';
 export * from './qa';
 export * from './assignments';
+export * from './quiz-marking';

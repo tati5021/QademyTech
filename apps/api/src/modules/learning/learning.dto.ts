@@ -1,6 +1,6 @@
 import { WATCHED_PARTS_MAX, type WatchedPart } from '@qademy/shared';
 import { Type } from 'class-transformer';
-import { Equals, IsInt, IsNumber, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateBy, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, Equals, IsArray, IsInt, IsNumber, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateBy, ValidateNested } from 'class-validator';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const isCourseSlug = (s: string) => SLUG.test(s) && s.length <= 120;
@@ -14,7 +14,7 @@ export class EnrollDto {
 export class ProgressDto {
   /** The package's page id (letters, digits, dashes and underscores). */
   @IsString() @Matches(/^[A-Za-z0-9_-]{1,120}$/) pageId!: string;
-  /** A quiz score in percent, sent when the player records a new best score. */
+  /** No longer taken: quizzes are marked on the server (FR-LRN-007). Sent by players loaded before then; refused with 400. */
   @IsOptional() @IsInt() @Min(0) @Max(100) scorePct?: number;
   /** The learner marks the page complete (FR-LRN-003). */
   @IsOptional() @Equals(true) complete?: true;
@@ -45,4 +45,18 @@ export class PositionDto {
   /** Whole seconds into the page's video; 0 once it has been watched to the end. */
   @IsInt() @Min(0) @Max(DAY) seconds!: number;
   @IsOptional() @ValidateNested() @Type(() => WatchedDto) watched?: WatchedDto;
+}
+
+/** POST /api/learning/player/:slug/quiz/start, sent by the player when a try at a quiz starts (FR-LRN-007). */
+export class QuizStartDto {
+  @IsString() @Matches(/^[A-Za-z0-9_-]{1,120}$/) pageId!: string;
+}
+
+/**
+ * POST /api/learning/player/:slug/quiz/submit: the learner's answers, one list per question (the numbers of the options
+ * chosen, or the typed text); checked against the quiz itself by the service (FR-LRN-007).
+ */
+export class QuizSubmitDto {
+  @IsString() @Matches(/^[A-Za-z0-9_-]{1,120}$/) pageId!: string;
+  @IsArray() @ArrayMaxSize(500) answers!: unknown[];
 }

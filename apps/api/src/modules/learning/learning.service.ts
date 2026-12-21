@@ -1,6 +1,6 @@
-import { BadRequestException, ForbiddenException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, prisma, type Enrollment } from '@qademy/db';
-import { joinWatched, LECTURE_COMPLETE_THRESHOLD, watchedShare, type CourseLearningState, type MyCourse, type ProgressReply, type SessionUser, type WatchedVideo } from '@qademy/shared';
+import { checkQuizAnswers, joinWatched, LECTURE_COMPLETE_THRESHOLD, markQuiz, QUIZ_LIMITS, quizKey, watchedShare, type CourseLearningState, type MarkableQuestion, type QuizAnswer, type QuizResultReply, type QuizStartReply, type MyCourse, type ProgressReply, type SessionUser, type WatchedVideo } from '@qademy/shared';
 import { CertificatesService } from '../certificates/certificates.service';
 import { PlayerService } from './player.service';
 
@@ -15,7 +15,7 @@ const pageIdOf = (sourceKey: string | null, slug: string) => (sourceKey?.startsW
  * FR-LRN-002 (the place in each video), FR-LRN-003 (videos complete at 90% watched, or by hand), FR-DSH-001 (enrolled courses with progress), FR-DSH-002 (Continue opens the last page).
  *
  * A page counts as complete when the learner opens it; a page with a video when they have watched 90% of it or mark it
- * complete; a quiz page when they score at least its pass mark.
+ * complete; a quiz page when they score at least its pass mark. Quizzes are marked here, not in the browser (FR-LRN-007).
  * The course is complete when every page is.
  */
 @Injectable()
@@ -187,20 +187,91 @@ export class LearningService {
   }
 
   /**
-   * Record that an enrolled learner opened a page, scored on a quiz page, or marked a page complete (FR-LRN-003);
-   * returns the course progress. A quiz page can't be marked complete: it has to be passed.
+   * Record that an enrolled learner opened a page or marked a page complete (FR-LRN-003); returns the course progress.
+   * A quiz page can't be marked complete: it has to be passed, and a score from the browser isn't taken (submitQuiz).
    */
   async recordProgress(user: SessionUser, slug: string, pageId: string, { scorePct, complete }: { scorePct?: number; complete?: boolean } = {}): Promise<ProgressReply> {
+    if (scorePct !== undefined) {
+      throw new BadRequestException({ code: 'QUIZ_MARKED_ON_SERVER', message: 'Quizzes are marked on the server: reload the course to hand in your answers.' });
+    }
     const { course, enrollment, lecture } = await this.enrolledPage(user, slug, pageId);
     if (lecture.quiz && complete) throw new BadRequestException({ code: 'QUIZ_NOT_PASSED', message: 'A quiz is complete once you pass it.' });
     if (lecture.assignment && complete) throw new BadRequestException({ code: 'ASSIGNMENT_NOT_PASSED', message: 'An assignment is complete once your work passes.' });
     // An assignment page completes when the work handed in for it passes (completePage), not when opened.
-    let completes = !lecture.quiz && !lecture.assignment && (complete || !this.player.videoPageIds(course.contentPath).has(pageId));
-    if (lecture.quiz && scorePct !== undefined) {
-      await prisma.quizAttempt.create({ data: { quizId: lecture.quiz.id, userId: user.id, scorePct, answers: { source: 'player' } } });
-      completes = scorePct >= lecture.quiz.passPct;
-    }
+    const completes = !lecture.quiz && !lecture.assignment && (complete || !this.player.videoPageIds(course.contentPath).has(pageId));
     return this.updateCourse(user, course.id, enrollment, lecture.id, { completes, opened: true });
+  }
+
+  /** A quiz page of a course the learner is enrolled in, with its questions and answers from the course's package. */
+  private async enrolledQuiz(user: SessionUser, slug: string, pageId: string) {
+    const found = await this.enrolledPage(user, slug, pageId);
+    const quiz = found.lecture.quiz;
+    const content = quiz ? this.player.quizOf(found.course.contentPath, pageId) : null;
+    if (!quiz || !content) throw new BadRequestException({ code: 'NOT_A_QUIZ', message: 'This page has no quiz.' });
+    const minutes = typeof content.minutes === 'number' && content.minutes > 0 ? content.minutes : 0;
+    return { ...found, quiz, minutes, questions: content.questions as MarkableQuestion[] };
+  }
+
+  /**
+   * An enrolled learner starts a try at a quiz (FR-LRN-007): its time limit, if it has one, is counted from now. Starting
+   * again starts a new try.
+   */
+  async startQuiz(user: SessionUser, slug: string, pageId: string): Promise<QuizStartReply> {
+    const { quiz, minutes } = await this.enrolledQuiz(user, slug, pageId);
+    const startedAt = new Date();
+    await prisma.quizStart.upsert({
+      where: { quizId_userId: { quizId: quiz.id, userId: user.id } },
+      update: { startedAt },
+      create: { quizId: quiz.id, userId: user.id, startedAt },
+    });
+    return { startedAt: startedAt.toISOString(), endsAt: minutes ? new Date(startedAt.getTime() + minutes * 60_000).toISOString() : null };
+  }
+
+  /**
+   * Mark an enrolled learner's answers to a quiz against the course's package and record the score (FR-LRN-007, finding
+   * F-12). A quiz with a time limit needs a try started (startQuiz) no longer ago than its limit, with a short grace for
+   * the answers to arrive; later answers are still marked for the review, but the try scores 0. The page completes when
+   * the score reaches the pass mark. Returns the result with the right answers and explanations, for the answer review.
+   */
+  async submitQuiz(user: SessionUser, slug: string, pageId: string, answers: unknown): Promise<QuizResultReply> {
+    const { course, enrollment, lecture, quiz, minutes, questions } = await this.enrolledQuiz(user, slug, pageId);
+    if (!Array.isArray(answers) || answers.length !== questions.length) {
+      throw new ConflictException({ code: 'QUIZ_CHANGED', message: 'This quiz has changed since the page was opened. Reload the course and try again.' });
+    }
+    const problem = checkQuizAnswers(questions, answers);
+    if (problem) throw new BadRequestException({ code: 'INVALID_ANSWERS', message: problem });
+
+    let late = false;
+    if (minutes) {
+      // Each start allows one try: it is used up here, whether the answers are in time or not.
+      const start = await prisma.quizStart.findUnique({ where: { quizId_userId: { quizId: quiz.id, userId: user.id } } });
+      if (start) await prisma.quizStart.deleteMany({ where: { id: start.id } });
+      late = !start || Date.now() - start.startedAt.getTime() > (minutes * 60 + QUIZ_LIMITS.graceSeconds) * 1000;
+    }
+    const marked = markQuiz(questions, answers as QuizAnswer[]);
+    const scorePct = late ? 0 : marked.pct;
+    await prisma.quizAttempt.create({
+      data: {
+        quizId: quiz.id,
+        userId: user.id,
+        scorePct,
+        answers: { source: 'server', given: answers as Prisma.InputJsonValue, right: marked.right, correct: marked.correct, total: marked.total, late },
+      },
+    });
+    const passed = scorePct >= quiz.passPct;
+    const progress = await this.updateCourse(user, course.id, enrollment, lecture.id, { completes: passed });
+    const best = await prisma.quizAttempt.aggregate({ where: { quizId: quiz.id, userId: user.id }, _max: { scorePct: true } });
+    return {
+      correct: marked.correct,
+      total: marked.total,
+      scorePct,
+      passPct: quiz.passPct,
+      passed,
+      late,
+      bestPct: best._max.scorePct ?? scorePct,
+      questions: questions.map(quizKey),
+      ...progress,
+    };
   }
 
   /**

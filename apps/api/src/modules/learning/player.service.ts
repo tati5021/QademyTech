@@ -2,10 +2,11 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { contentScripts, contentVersion, loadCoursePackage, minutesFor, packageDir, packagePages, pageIdOf, prisma, videoLengths, type PackageCourse, type PackagePage } from '@qademy/db';
-import { extensionOf, formatBytes, formatDuration, hasLessonVideo, RESOURCE_FILE, RESOURCE_TYPES, type CourseLearningState } from '@qademy/shared';
+import { contentScripts, contentVersion, loadCoursePackage, minutesFor, packageDir, packagePages, pageIdOf, prisma, videoLengths, type PackageCourse, type PackagePage, type PackageQuiz } from '@qademy/db';
+import { extensionOf, formatBytes, formatDuration, hasLessonVideo, hideQuizAnswers, RESOURCE_FILE, RESOURCE_TYPES, type CourseLearningState, type MarkableQuestion } from '@qademy/shared';
 import { resourcePath } from '../media/media-store';
 import { BRAND_LINKS, brandFileFor } from './player-brand';
+import { patchPlayerQuiz } from './player-quiz';
 import { PLAYER_BRIDGE } from './player-bridge';
 import { PLAYER_VIDEO } from './player-video';
 
@@ -54,6 +55,11 @@ export interface ContentAccess {
   /** Each page's length in seconds, for the contents list (FR-LRN-004). */
   durations?: Record<string, number>;
   resumePageId: string | null;
+  /**
+   * Quizzes are marked on the server (FR-LRN-007): the questions come without their answers and explanations, and the
+   * player sends the learner's answers to be marked. Only for an enrolled learner; a preview marks in the browser.
+   */
+  markOnServer?: boolean;
 }
 
 /**
@@ -89,6 +95,14 @@ export class PlayerService {
     const course = loadCoursePackage(dir);
     this.cache.set(dir, { version, course });
     return course;
+  }
+
+  /** A page's quiz as the course's package has it, with its answers: for marking on the server (FR-LRN-007). */
+  quizOf(contentPath: string | null, pageId: string): PackageQuiz | null {
+    const dir = contentPath ? packageDir(contentPath) : null;
+    if (!dir) return null;
+    const found = packagePages(this.course(dir)).find(({ page, mi, si, pi }) => pageIdOf(page, mi, si, pi) === pageId);
+    return found?.page.quiz && Array.isArray(found.page.quiz.questions) ? found.page.quiz : null;
   }
 
   /** The ids of the pages that show a video (FR-LRN-003), read from the course's package; quiz pages never count. */
@@ -145,7 +159,12 @@ export class PlayerService {
       if (open && !open.has(id)) {
         locked.push(id);
         lockPage(page, slug, pages.length, access, priceLabel);
-      } else addDownloads(page);
+      } else {
+        addDownloads(page);
+        if (access.markOnServer && page.quiz && Array.isArray(page.quiz.questions)) {
+          page.quiz.questions = (page.quiz.questions as MarkableQuestion[]).map((q) => (q && typeof q === 'object' ? hideQuizAnswers(q) : q));
+        }
+      }
     }
     const site = {
       slug,
@@ -156,6 +175,7 @@ export class PlayerService {
       completed: access.completedPageIds,
       best: access.quizBest ?? {},
       learner: access.enrolled ? (access.learnerId ?? null) : null,
+      markOnServer: !!access.markOnServer,
       resume: access.resumePageId,
       positions: access.videoPositions ?? {},
       videos: access.videoPageIds ?? [],
@@ -210,6 +230,8 @@ export class PlayerService {
     if (inside.startsWith('..') || isAbsolute(inside) || !existsSync(file) || !statSync(file).isFile()) throw notFound();
     const contentType = TYPES[extname(file).toLowerCase()];
     if (!contentType) throw notFound();
+    // The package's player sends quiz answers to the server to be marked (FR-LRN-007), when the bridge says so.
+    if (rel === 'js/player.js') return { body: patchPlayerQuiz(readFileSync(file, 'utf8')), contentType, cacheControl: STATIC_CACHE };
     return { body: readFileSync(file), contentType, cacheControl: STATIC_CACHE };
   }
 }
