@@ -4,8 +4,8 @@ import logo from '@qademy/brand/logos/qademy-logo.svg';
 import logoReversed from '@qademy/brand/logos/qademy-logo-reversed.svg';
 import { getSessionUser } from '@/lib/session';
 import { getCategories } from '@/lib/catalog';
-import { getCart } from '@/lib/learning';
-import { AccountMenu, BusinessMenu, CartMenu, ExploreMenu, TeachMenu } from './header-menus';
+import { getCart, getUnreadCount } from '@/lib/learning';
+import { AccountMenu, BusinessMenu, CartMenu, ExploreMenu, NotificationsMenu, TeachMenu } from './header-menus';
 import { headerIconItem as iconButton, headerItem } from './header-styles';
 import { GlobeIcon, SearchIcon } from './icons';
 import { ThemeSwitch } from './theme-switch';
@@ -14,10 +14,10 @@ const button = 'h-10 items-center rounded-md px-4 text-button transition-colors'
 
 export async function SiteHeader() {
   // The live categories go into the Explore menu; without the API the menu keeps its built-in entries.
-  const [user, categories, cart] = await Promise.all([getSessionUser(), getCategories().catch(() => []), getCart()]);
+  const [user, categories, cart, unread] = await Promise.all([getSessionUser(), getCategories().catch(() => []), getCart(), getUnreadCount()]);
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg">
-      <nav aria-label="Main" className="mx-auto flex h-16 max-w-page items-center gap-3 px-4 md:h-18 md:gap-3 md:px-6">
+      <nav aria-label="Main" className="mx-auto flex h-16 max-w-page items-center gap-2 px-4 sm:gap-3 md:h-18 md:px-6">
         <Link href="/" className="shrink-0" aria-label="Qademy home">
           <Image src={logo} alt="Qademy" className="h-7 w-auto md:h-8 dark:hidden" priority />
           <Image src={logoReversed} alt="Qademy" className="hidden h-7 w-auto md:h-8 dark:block" priority />
@@ -43,13 +43,15 @@ export async function SiteHeader() {
           </label>
         </form>
 
-        <div className="ml-auto flex items-center gap-1 sm:gap-2 md:ml-0">
+        {/* Tight on phones, so a signed-in header (search, cart, bell, account) fits in 320 px. */}
+        <div className="ml-auto flex items-center gap-0.5 sm:gap-2 md:ml-0">
           <BusinessMenu />
           <TeachMenu />
           <Link href="/courses" className={`${iconButton} md:hidden`} aria-label="Search courses">
             <SearchIcon />
           </Link>
           <CartMenu cart={cart} />
+          {user && <NotificationsMenu initialUnread={unread?.unread ?? 0} />}
           {user ? (
             <AccountMenu user={user} />
           ) : (

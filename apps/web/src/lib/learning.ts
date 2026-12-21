@@ -1,7 +1,7 @@
 /** Server-side reads of the learning API for the signed-in learner (the session cookie is passed along). */
 import { cache } from 'react';
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type Cart, type CourseAnnouncements, type CourseLearningState, type CourseReviews, type MyCourse, type OrderSummary, type PaymentsConfig } from '@qademy/shared';
+import { SESSION_COOKIE, type Cart, type CourseAnnouncements, type NotificationList, type UnreadCount, type CourseLearningState, type CourseReviews, type MyCourse, type OrderSummary, type PaymentsConfig } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -30,6 +30,12 @@ export const getPaymentsConfig = () => get<PaymentsConfig>('/payments/config');
 
 /** The signed-in learner's cart (the header and the page share one read), or null when signed out or the API is down. */
 export const getCart = cache(async () => ((await cookies()).get(SESSION_COOKIE) ? get<Cart>('/cart') : null));
+
+/** How many of the signed-in person's notifications are unread, for the bell in the header (FR-NOT-003); null when signed out. */
+export const getUnreadCount = cache(async () => ((await cookies()).get(SESSION_COOKIE) ? get<UnreadCount>('/notifications/unread-count') : null));
+
+/** The signed-in person's notifications, newest first (FR-NOT-003); null when signed out or the API is down. */
+export const getNotifications = (unreadOnly = false) => get<NotificationList>(`/notifications${unreadOnly ? '?unread=1' : ''}`);
 
 /** The signed-in learner's orders, newest first, or null when signed out or the API is down. */
 export const getOrders = () => get<OrderSummary[]>('/payments/orders');

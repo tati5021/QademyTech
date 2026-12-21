@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { Cart, CategoryNode, SessionUser } from '@qademy/shared';
+import { formatInZone, INBOX_LIMITS, unreadBadge, type Cart, type CategoryNode, type InAppNotification, type NotificationList, type SessionUser, type UnreadCount } from '@qademy/shared';
 import { businessMenu, exploreCategories as staticCategories, exploreGoals, teachCard, withLiveCategories, type MenuNode } from '@/content/navigation';
-import { apiPost } from '@/lib/api';
+import { apiPost, apiSend } from '@/lib/api';
 import { headerIconItem, headerItem } from './header-styles';
-import { CartIcon, ChevronRightIcon } from './icons';
+import { BellIcon, CartIcon, ChevronRightIcon } from './icons';
+import { useTimeZone } from './time-zone';
 
 
 const CLOSE_DELAY = 150;
@@ -300,6 +302,146 @@ export function CartMenu({ cart }: { cart: Cart | null }) {
   );
 }
 
+// ---------------------------------------------------------------- Notifications (FR-NOT-003)
+
+/** The event the Notifications page sends when it changes what is read, so the bell's count follows. */
+export const UNREAD_EVENT = 'qademy:unread';
+export const announceUnread = (unread: number) => window.dispatchEvent(new CustomEvent<number>(UNREAD_EVENT, { detail: unread }));
+
+const unreadLabel = (n: number) => (n ? `Notifications, ${n} unread` : 'Notifications');
+
+/**
+ * The bell: how many notifications are unread, asked for once a minute while the tab is visible and when the person
+ * comes back to it. Hovering or focusing it shows the latest five; opening one marks it read and goes where it leads.
+ */
+export function NotificationsMenu({ initialUnread }: { initialUnread: number }) {
+  const { open, close, rootProps } = useHoverMenu();
+  const id = useId();
+  const router = useRouter();
+  const timeZone = useTimeZone();
+  const [unread, setUnread] = useState(initialUnread);
+  const [latest, setLatest] = useState<InAppNotification[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => setUnread(initialUnread), [initialUnread]);
+
+  // The count: every minute while the tab is visible, at once when it becomes visible again, and from the page.
+  useEffect(() => {
+    let stopped = false;
+    const check = async () => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const r = await apiSend<UnreadCount>('GET', '/notifications/unread-count');
+        if (!stopped) setUnread(r.unread);
+      } catch {
+        // Signed out or offline: keep the last count.
+      }
+    };
+    const timer = setInterval(check, INBOX_LIMITS.pollMs);
+    const onVisible = () => void check();
+    const onEvent = (e: Event) => setUnread((e as CustomEvent<number>).detail);
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener(UNREAD_EVENT, onEvent);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener(UNREAD_EVENT, onEvent);
+    };
+  }, []);
+
+  // The latest few, each time the panel opens.
+  useEffect(() => {
+    if (!open) return;
+    let stopped = false;
+    setFailed(false);
+    apiSend<NotificationList>('GET', '/notifications')
+      .then((r) => {
+        if (stopped) return;
+        setLatest(r.notifications.slice(0, INBOX_LIMITS.panelSize));
+        setUnread(r.unread);
+      })
+      .catch(() => !stopped && setFailed(true));
+    return () => {
+      stopped = true;
+    };
+  }, [open]);
+
+  const openOne = async (e: React.MouseEvent, n: InAppNotification) => {
+    e.preventDefault();
+    close();
+    if (!n.read) {
+      try {
+        setUnread((await apiSend<UnreadCount>('POST', `/notifications/${encodeURIComponent(n.id)}/read`)).unread);
+      } catch {
+        // Still go there.
+      }
+    }
+    router.push(n.link ?? '/notifications');
+  };
+
+  const readAll = async () => {
+    try {
+      setUnread((await apiSend<UnreadCount>('POST', '/notifications/read-all')).unread);
+      setLatest((l) => l?.map((n) => ({ ...n, read: true })) ?? null);
+    } catch {
+      setFailed(true);
+    }
+  };
+
+  return (
+    <div className="relative" {...rootProps}>
+      <Link href="/notifications" data-menu-trigger data-open={open} aria-expanded={open} aria-controls={id} className={`${headerIconItem} relative`} aria-label={unreadLabel(unread)}>
+        <BellIcon />
+        {unread > 0 && (
+          <span aria-hidden="true" className="absolute top-0 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-caption font-bold text-on-primary">
+            {unreadBadge(unread)}
+          </span>
+        )}
+      </Link>
+      <Panel open={open} id={id} align="right">
+        <div className="w-88 max-w-[calc(100vw-2rem)] p-2">
+          <div className="flex items-center justify-between gap-2 border-b border-border px-3 pt-2 pb-3">
+            <p className="font-display text-h4">Notifications</p>
+            {unread > 0 && (
+              <button type="button" onClick={readAll} className="rounded-md px-2 py-1 text-label text-primary hover:bg-bg-muted hover:underline">
+                Mark all as read
+              </button>
+            )}
+          </div>
+          {failed ? (
+            <p className="px-3 py-4 text-body-sm text-text-secondary">We couldn’t load your notifications just now.</p>
+          ) : latest === null ? (
+            <p className="px-3 py-4 text-body-sm text-text-secondary">Loading…</p>
+          ) : latest.length === 0 ? (
+            <p className="px-3 py-4 text-body-sm text-text-secondary">No notifications yet. Answers, grades and announcements will show here.</p>
+          ) : (
+            <ul className="py-1">
+              {latest.map((n) => (
+                <li key={n.id}>
+                  <Link href={n.link ?? '/notifications'} onClick={(e) => void openOne(e, n)} className="flex gap-2 rounded-md px-3 py-2 transition-colors hover:bg-bg-muted">
+                    <span aria-hidden="true" className={`mt-2 size-2 shrink-0 rounded-full ${n.read ? '' : 'bg-primary'}`} />
+                    <span className="min-w-0">
+                      <span className={`block text-body-sm break-words ${n.read ? 'text-text-secondary' : 'font-semibold text-text'}`}>
+                        {!n.read && <span className="sr-only">Unread: </span>}
+                        {n.title}
+                      </span>
+                      <span className="block text-caption text-text-secondary">{formatInZone(n.createdAt, 'dateTime', timeZone)}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link href="/notifications" onClick={close} className="mt-1 block rounded-md border-t border-border px-3 py-3 text-center text-label text-primary hover:bg-bg-muted hover:underline">
+            See all notifications
+          </Link>
+        </div>
+      </Panel>
+    </div>
+  );
+}
+
 /** Signed-in account: initials avatar opening a card with the name, email, links and Log out. */
 export function AccountMenu({ user }: { user: SessionUser }) {
   const { open, close, rootProps } = useHoverMenu();
@@ -318,7 +460,7 @@ export function AccountMenu({ user }: { user: SessionUser }) {
 
   const item = 'block rounded-md px-3 py-2 text-body-sm text-text transition-colors hover:bg-bg-muted hover:text-primary';
   return (
-    <div className="relative ml-1" {...rootProps}>
+    <div className="relative sm:ml-1" {...rootProps}>
       <Link
         href="/my-learning"
         data-menu-trigger
@@ -361,6 +503,9 @@ export function AccountMenu({ user }: { user: SessionUser }) {
             </Link>
             <Link href="/purchases" onClick={close} className={item}>
               Purchases
+            </Link>
+            <Link href="/notifications" onClick={close} className={item}>
+              Notifications
             </Link>
             <Link href="/account" onClick={close} className={item}>
               Account

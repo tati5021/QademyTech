@@ -4,6 +4,8 @@ export const QueueName = {
   EMAIL: 'email',
   CERTIFICATE: 'certificate',
   SEARCH_INDEX: 'search-index',
+  /** Daily clean-ups the worker schedules itself, such as deleting old read notifications (FR-NOT-003). */
+  HOUSEKEEPING: 'housekeeping',
 } as const;
 export type QueueName = (typeof QueueName)[keyof typeof QueueName];
 

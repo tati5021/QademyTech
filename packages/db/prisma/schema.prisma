@@ -1116,6 +1116,8 @@ model Notification {
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, readAt])
+  /// The bell and the Notifications page list a person's newest first (FR-NOT-003).
+  @@index([userId, createdAt])
 }
 
 // ---------- Admin (FR-ADM-012) ----------
