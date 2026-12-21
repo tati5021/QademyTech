@@ -35,6 +35,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | See own dashboard: enrolments, earnings and ratings per course and period | — | ✅ | — | — | — |
 | See own earnings and payouts, download statements | — | ✅ | — | — | — |
 | Make coupon codes for own published paid courses | — | ✅ | — | — | — |
+| Send announcements to the learners of own courses | — | ✅ | — | — | — |
 | Pay instructors: run, hold and release payouts; see every transaction | — | — | — | — | ✅ |
 | Add or remove price tiers | — | — | — | — | ✅ |
 | Make platform coupons and set up timed sales | — | — | — | — | ✅ |
@@ -70,6 +71,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - learn in the course player: reading pages, code pages that run in the browser, videos and quizzes (marked by Qademy when handed in);
   - pick up where they left off from My learning;
   - ask questions on a page of a course in the Q&A panel beside the player, answer others' questions and upvote helpful ones; report a review, question or answer as inappropriate;
+  - get the announcements of the courses they are enrolled in, on Qademy and by email as they choose, and read them on the course page;
   - hand in work for assignments beside the player, see the grade and feedback, and grade other learners' work when an assignment is graded by peers;
   - get a PDF certificate with a public verification link when they finish a course;
   - apply to teach once their email address is verified.
@@ -90,6 +92,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - **Payout details** (`/instructor/payout`): see where payouts go, masked, and change it; each change is emailed. It also shows their share of each sale.
   - **Q&A:** answer learners' questions in the player's Q&A panel, marked Instructor, or in Instructor › Q&A, where the questions waiting for them come first; mark one answer to each question as the accepted one.
   - **Coupons** (`/instructor/coupons`): make coupon codes for their published paid courses, with a percentage or an amount off, a last day and a usage limit; share a coupon's link, see its uses and end it early. Sales with their coupons earn the instructor-coupon share.
+  - **Announcements** (`/instructor/announcements`): send an announcement to every learner enrolled in one of their courses, on Qademy and by email, up to 3 per course in any 7 days; see those sent and delete one, which takes it off the course page.
   - **Assignments** (`/instructor/submissions`): grade the work learners hand in with points and written feedback, or send it back for changes.
   - **Dashboard** (`/instructor/dashboard`): enrolments, earnings and ratings for the period they choose, in total, per day or month and per course.
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, and every sale and payout; download monthly statements. Payouts come on the 15th, once at least ₹1,000 is owed, less 0.1% TDS, with an email each time.

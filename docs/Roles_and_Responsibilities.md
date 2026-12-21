@@ -57,6 +57,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | See and change own payout details | — | — | ✅ | — | — | — | — |
 | See own dashboard: enrolments, earnings and ratings per course and period | — | — | ✅ | — | — | — | — |
 | See own earnings and payouts, download statements | — | — | ✅ | — | — | — | — |
+| Send announcements to the learners of own courses, and delete them | — | — | ✅ | — | — | — | — |
 | Give own identity and tax details (PAN, GSTIN, PAN card) | — | — | ✅ | — | — | — | — |
 | Build courses, submit them for review | — | — | ✅ | — | — | — | — |
 | Change a published course (as a new version, reviewed) | — | — | Own courses | — | — | — | — |
@@ -133,12 +134,13 @@ Notes:
     - pick up where they left off from My learning;
     - rate a course they are enrolled in (1 to 5 stars) and review it, and change or delete their review;
     - ask questions on a page of a course they are enrolled in (Q&A beside the player), answer other learners' questions and upvote helpful ones, and change or delete what they wrote; report a review, question or answer as inappropriate, with a reason (FR-COM-006); they are told of each answer to their questions, and when the instructor accepts one of their answers (FR-COM-001, FR-INS-013);
+    - get the announcements the instructor of a course they are enrolled in sends, on Qademy and by email as they choose ("Announcements from your courses" on the Account page), and read them on the course page, newest first (FR-COM-003);
     - hand in work for an assignment page (a written answer, a link or files, as it asks) with the Assignment button beside the player, change it until it is graded, and hand it in again if the instructor sends it back; see the grade and feedback, and are told of them; a pass completes the page (FR-LRN-008);
     - grade other learners' work, without names, for an assignment graded by peers, once they have handed in their own (FR-LRN-008);
     - get a PDF certificate with a public verification link when they finish a course.
 - **Planned:**
   - **Learning:** notes and bookmarks (FR-LRN-009); transcripts (FR-LRN-010).
-  - **Community:** announcements, study groups and badges (FR-COM-003 to FR-COM-005); sharing a certificate to LinkedIn (FR-CRT-003).
+  - **Community:** study groups and badges (FR-COM-004, FR-COM-005); sharing a certificate to LinkedIn (FR-CRT-003).
   - **Dashboard:** learning goals and archiving courses (FR-DSH-004, FR-DSH-005).
   - **Later phases:** subscriptions and gifts (FR-PAY-008 to FR-PAY-010).
 
@@ -159,6 +161,7 @@ Notes:
   - **Payout details** (`/instructor/payout`): see where payouts go (masked, such as "Bank account ••••6543 (HDFC0001234)") and change them; each change is emailed. Someone an admin made an instructor is asked here to accept the terms and add details. It also shows their share of each sale, and they are emailed when an admin changes it for them (FR-PAY-007).
   - **Q&A:** answer learners' questions in the Q&A panel of their course's player, marked Instructor, and upvote helpful answers (FR-COM-001); in Instructor › Q&A (/instructor/questions) find the questions on all their courses, those waiting for them first, answer them and mark one answer to each as the accepted one, shown first; they are told of each new question (FR-INS-013).
   - **Coupons** (`/instructor/coupons`): make coupon codes for their published paid courses, with a percentage or an amount off, a last day and a usage limit; see each one's uses, share its link and end it early. Sales with their coupons earn the instructor-coupon share (FR-INS-011, FR-PAY-007).
+  - **Announcements** (`/instructor/announcements`): choose one of their courses and send an announcement, a title and a plain-text message, to every learner enrolled in it, on Qademy and by email (as each learner chooses); up to 3 per course in any 7 days, deleted ones counted. See those sent, with how many learners each went to, and delete one, which takes it off the course page; announcements can't be edited (FR-INS-015).
   - **Assignments** (`/instructor/submissions`): see the work learners hand in for their courses' assignments, to grade first; grade it with points and written feedback, change a grade, or send it back saying what to change; they are told when work is handed in (FR-INS-016).
   - **Dashboard** (`/instructor/dashboard`): see enrolments, earnings and new reviews with their average rating, for the last 7, 30 or 90 days, 12 months, all time or chosen dates; as totals, charts per day or month, a table, and per course; narrow it to one course (FR-INS-017).
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, every sale (never who bought) and every payout; download a statement for each month as a PDF or CSV file (FR-INS-019). It says when the next payout is: on the 15th, Qademy pays what they earned up to the end of the month before, once it is at least ₹1,000, less 0.1% TDS; they are emailed when a payout is sent, held or refused (FR-INS-020, FR-NOT-002).
@@ -184,7 +187,7 @@ Notes:
 - **Planned:**
   - **Course content:** captions (FR-INS-008); version history (FR-INS-009).
   - **Selling:** platform-wide sales (FR-INS-012).
-  - **Working with students:** review replies and announcements (FR-INS-014, FR-INS-015).
+  - **Working with students:** review replies (FR-INS-014).
   - **Analytics:** completion rates, drop-off points and quiz results (FR-INS-018).
 
 ### Content moderator

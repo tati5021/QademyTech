@@ -287,6 +287,32 @@ person and post.
 - **Audit log:** `content.hide`, `content.restore`, `content.remove` and `reports.dismiss`, on the `Review`, `Question`
   or `Answer`.
 
+## Course announcements
+
+Instructors send announcements to the learners of a course (FR-INS-015), who get them and read them on the course page
+(FR-COM-003). The rules are in `packages/shared/src/announcements.ts` (`checkAnnouncement`, `nextAnnouncementAt`,
+`ANNOUNCEMENT_LIMITS`); the API in `apps/api/src/modules/community/announcements.service.ts` and
+`announcements.controller.ts`; the instructor page in `apps/web/src/components/instructor/announcements-manager.tsx`
+(`/instructor/announcements`); the course page section in `apps/web/src/components/catalog/course-announcements.tsx`. The
+migration `20261222180000_announcements` adds `authorId`, `recipients` and `deletedAt` to `Announcement`, with an index
+on the course and date.
+
+- **Sending:** `GET /api/studio/announcements` lists the instructor's published and unpublished courses with their
+  learners; `GET /api/studio/announcements/:slug` a course's announcements and `nextAllowedAt`; `POST
+  /api/studio/announcements/:slug { title, body }` sends one to every learner enrolled at that moment, and `DELETE
+  /api/studio/announcements/:slug/:id` takes one off the course (it sets `deletedAt`). Only the course's own instructor
+  (`COURSE_NOT_FOUND` for others). The title is one line of 5 to 120 characters, the message plain text of 10 to 5,000
+  (`ANNOUNCEMENT_INVALID`, with `fields`). Announcements are never edited.
+- **The limit:** 3 per course in any 7 days, deleted ones counted, checked under a Postgres advisory lock on the course
+  so two sent at once can't both pass. Past it, `TOO_MANY_ANNOUNCEMENTS` (403) with `nextAllowedAt`: 7 days after the
+  oldest of the last three.
+- **Delivery:** `course.announcement` notifications to each learner, topic `course-announcements` ("Announcements from
+  your courses", for everyone, on by default for email and Qademy, FR-NOT-007), so the email carries the one-click
+  unsubscribe. The notice is titled `<course>: <title>` and links to `/courses/<slug>#announcements`.
+- **Reading:** `GET /api/learning/courses/:slug/announcements?cursor=`, newest first, 10 at a time, for learners enrolled
+  in the course, its instructor and course reviewers (`NOT_ENROLLED` for others). The course page shows the section to
+  enrolled learners. Learners who enrol later see the earlier announcements too.
+
 ## Assignments
 
 An **Assignment** page in the course builder (FR-INS-007; `AssignmentEditor` in
