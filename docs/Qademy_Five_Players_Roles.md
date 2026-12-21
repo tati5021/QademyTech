@@ -85,7 +85,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
 - **Can do now:**
   - **Become an instructor:** accept the Instructor Terms (`/instructor/terms`) and give payout details, an Indian bank account or a UPI ID. The account becomes an instructor at once, with a welcome email.
   - **Payout details** (`/instructor/payout`): see where payouts go, masked, and change it; each change is emailed. It also shows their share of each sale.
-  - **Q&A:** answer learners' questions in the player's Q&A panel, marked Instructor.
+  - **Q&A:** answer learners' questions in the player's Q&A panel, marked Instructor, or in Instructor › Q&A, where the questions waiting for them come first; mark one answer to each question as the accepted one.
   - **Assignments** (`/instructor/submissions`): grade the work learners hand in with points and written feedback, or send it back for changes.
   - **Dashboard** (`/instructor/dashboard`): enrolments, earnings and ratings for the period they choose, in total, per day or month and per course.
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, and every sale and payout; download monthly statements. Payouts come on the 15th, once at least ₹1,000 is owed, less 0.1% TDS, with an email each time.

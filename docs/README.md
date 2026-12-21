@@ -181,6 +181,19 @@ beside the page. The API is `apps/api/src/modules/community/qa.service.ts`, unde
   your questions", FR-NOT-007), linking to `/learn/<course>?page=<page>&question=<id>`, which opens the panel on it.
 - **Deleting an account** removes the person's answers and upvotes (taking the votes off the counts); their questions stay
   as "Deleted user", because others' answers belong to them.
+- **Accepted answers (FR-INS-013):** the course's instructor marks one answer to a question as accepted
+  (`PUT /api/learning/courses/:slug/answers/:id/accept`, and `DELETE` to take the mark back; anyone else gets 403
+  NOT_INSTRUCTOR). Accepting another answer moves the mark, so a question has at most one (`Answer.isAccepted`). The
+  accepted answer is listed first, marked Accepted answer, and the question shows "✓ Accepted answer" in the list
+  (`hasAccepted`). Its author is told (`qa.accepted`, topic `qa-replies`), once and never for the instructor's own answer.
+  The data download says which answers were accepted.
+- **Instructor › Q&A (FR-INS-013):** `/instructor/questions` (`apps/web/src/app/(site)/instructor/questions/`) lists the
+  questions on all the instructor's courses from `GET /api/studio/questions?filter=open|answered|all&course=&cursor=`
+  (`QaService.inbox`). A question waits for the instructor (`open`, oldest first) until they answer it or accept an
+  answer; `answered` and `all` are newest first, 20 at a time, with the count in each. `/instructor/questions/:id` shows
+  one (`GET /api/studio/questions/:id`, 404 for others' courses) in the player's own question view (`QuestionView`), where
+  the instructor answers and accepts through the routes above. Each new question tells the instructor (`qa.question`,
+  topic `qa-questions`, "Questions on your courses", for instructors), linking there.
 
 ## Assignments
 

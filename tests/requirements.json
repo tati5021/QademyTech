@@ -566,8 +566,8 @@
       "text": "Instructors can answer Q&A threads and mark an answer as the accepted one.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Instructors answer questions in the Q&A beside the course player (FR-COM-001), marked Instructor, and in Instructor › Q&A (/instructor/questions), which lists the questions on all their courses: those waiting for them (no answer from them and none accepted) oldest first, those answered, or all, by course; each opens to answer it. The course's instructor marks one answer to each question as the accepted one, or takes the mark back: it is shown first, marked Accepted answer, and the question counts as answered in the player and in Instructor › Q&A. The answer's author is told, on Qademy and by email; instructors are told of each new question on their courses (topic “Questions on your courses”), as they choose."
     },
     {
       "id": "FR-INS-014",

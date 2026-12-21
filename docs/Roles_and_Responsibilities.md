@@ -128,7 +128,7 @@ Notes:
     - download the files attached to a page;
     - pick up where they left off from My learning;
     - rate a course they are enrolled in (1 to 5 stars) and review it, and change or delete their review;
-    - ask questions on a page of a course they are enrolled in (Q&A beside the player), answer other learners' questions and upvote helpful ones, and change or delete what they wrote; they are told of each answer to their questions (FR-COM-001);
+    - ask questions on a page of a course they are enrolled in (Q&A beside the player), answer other learners' questions and upvote helpful ones, and change or delete what they wrote; they are told of each answer to their questions, and when the instructor accepts one of their answers (FR-COM-001, FR-INS-013);
     - hand in work for an assignment page (a written answer, a link or files, as it asks) with the Assignment button beside the player, change it until it is graded, and hand it in again if the instructor sends it back; see the grade and feedback, and are told of them; a pass completes the page (FR-LRN-008);
     - grade other learners' work, without names, for an assignment graded by peers, once they have handed in their own (FR-LRN-008);
     - get a PDF certificate with a public verification link when they finish a course.
@@ -154,7 +154,7 @@ Notes:
     - give payout details: an Indian bank account (name, account number typed twice, IFSC) or a UPI ID;
     - the account becomes an instructor account at once, with a welcome email.
   - **Payout details** (`/instructor/payout`): see where payouts go (masked, such as "Bank account ••••6543 (HDFC0001234)") and change them; each change is emailed. Someone an admin made an instructor is asked here to accept the terms and add details. It also shows their share of each sale, and they are emailed when an admin changes it for them (FR-PAY-007).
-  - **Q&A:** answer learners' questions in the Q&A panel of their course's player, marked Instructor, and upvote helpful answers (FR-COM-001).
+  - **Q&A:** answer learners' questions in the Q&A panel of their course's player, marked Instructor, and upvote helpful answers (FR-COM-001); in Instructor › Q&A (/instructor/questions) find the questions on all their courses, those waiting for them first, answer them and mark one answer to each as the accepted one, shown first; they are told of each new question (FR-INS-013).
   - **Assignments** (`/instructor/submissions`): see the work learners hand in for their courses' assignments, to grade first; grade it with points and written feedback, change a grade, or send it back saying what to change; they are told when work is handed in (FR-INS-016).
   - **Dashboard** (`/instructor/dashboard`): see enrolments, earnings and new reviews with their average rating, for the last 7, 30 or 90 days, 12 months, all time or chosen dates; as totals, charts per day or month, a table, and per course; narrow it to one course (FR-INS-017).
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, every sale (never who bought) and every payout; download a statement for each month as a PDF or CSV file (FR-INS-019). It says when the next payout is: on the 15th, Qademy pays what they earned up to the end of the month before, once it is at least ₹1,000, less 0.1% TDS; they are emailed when a payout is sent, held or refused (FR-INS-020, FR-NOT-002).
@@ -180,7 +180,7 @@ Notes:
 - **Planned:**
   - **Course content:** captions (FR-INS-008); version history (FR-INS-009).
   - **Selling:** coupons and sales (FR-INS-011, FR-INS-012).
-  - **Working with students:** accepted answers in Q&A, review replies and announcements (FR-INS-013 to FR-INS-015).
+  - **Working with students:** review replies and announcements (FR-INS-014, FR-INS-015).
   - **Analytics:** completion rates, drop-off points and quiz results (FR-INS-018).
 
 ### Content moderator

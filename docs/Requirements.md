@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 64 | 0 | 64 |
+| Built | 65 | 0 | 65 |
 | Partly built | 3 | 5 | 8 |
-| Not started | 45 | 11 | 56 |
+| Not started | 44 | 11 | 55 |
 | **Total** | **112** | **16** | **128** |
 
 Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (288 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (293 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -307,6 +307,11 @@ Every commit on `main` from the first to the latest (288 commits, merges left ou
 | 286 | 2026-12-21 | `46fb2da` | Feature | Quizzes are marked on the server: an enrolled learner's player gets the questions without their answers, hands in the answers to be marked and recorded, the time limit is counted on the server, and the right answers and explanations come back for the review; a score from the browser is refused (finding F-12) | FR-LRN-007, FR-CRT-001 |
 | 287 | 2026-12-21 | `877420d` | Tests | Tests: quizzes marked on the server (API-QZM-01 to 04, UI-96, UT-QZM-01 and 02); API-LRN-07 hands in answers, and UI-22 shows scores kept only in the browser don't count while passing the quizzes earns the certificate | FR-LRN-007, FR-CRT-001 |
 | 288 | 2026-12-21 | `6a80aa2` | Tests | Test reports and screenshots: 454 of 455 pass, 1 skipped, with FR-LRN-007 built | FR-LRN-007 |
+| 289 | 2026-12-21 | `744f83b` | Documentation | Documents: FR-LRN-007 is built in 46fb2da, quizzes are marked on the server and finding F-12 is fixed; 64 built, 8 partly built; FRD and requirements page history up to 6a80aa2, 288 commits | FR-LRN-007 |
+| 290 | 2026-12-21 | `56c9148` | Documentation | Traceability matrix: FR-LRN-007 is built in 46fb2da, with its new tests; 454 of 455 pass | FR-LRN-007 |
+| 291 | 2026-12-21 | `f4d0fa0` | Feature | Instructors accept answers and have a Q&A page: the course's instructor marks one answer to a question as the accepted one, shown first; Instructor › Q&A lists the questions on their courses, those waiting for them first, to answer and accept; instructors are told of new questions, and learners when their answer is accepted | FR-INS-013, FR-COM-001, FR-NOT-007 |
+| 292 | 2026-12-21 | `27ca210` | Tests | Tests: the instructor accepts an answer, Instructor › Q&A and the notifications about new questions and accepted answers (API-QA-06 to 08, UI-97); the notification choices include "Questions on your courses" | FR-INS-013, FR-NOT-007 |
+| 293 | 2026-12-21 | `807938d` | Tests | Test reports and screenshots: 458 of 459 pass, 1 skipped, with FR-INS-013 built | FR-INS-013 |
 
 ## All requirements
 
@@ -436,7 +441,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
-| FR-INS-013 | Instructors can answer Q&A threads and mark an answer as the accepted one. | Should | P2 | Not started | — | — |
+| FR-INS-013 | Instructors can answer Q&A threads and mark an answer as the accepted one. | Should | P2 | Built | Instructors answer questions in the Q&A beside the course player (FR-COM-001), marked Instructor, and in Instructor › Q&A (/instructor/questions), which lists the questions on all their courses: those waiting for them (no answer from them and none accepted) oldest first, those answered, or all, by course; each opens to answer it. The course's instructor marks one answer to each question as the accepted one, or takes the mark back: it is shown first, marked Accepted answer, and the question counts as answered in the player and in Instructor › Q&A. The answer's author is told, on Qademy and by email; instructors are told of each new question on their courses (topic “Questions on your courses”), as they choose. | `d29b254`, `f4d0fa0` |
 | FR-INS-014 | Instructors can reply publicly to reviews. | Should | P2 | Not started | — | — |
 | FR-INS-015 | Instructors can send announcements and bulk emails to all students in a course. | Should | P2 | Not started | — | — |
 | FR-INS-016 | Instructors can grade assignments and give written feedback. | Should | P2 | Built | Instructor › Assignments lists the work handed in for the assignments of the instructor's courses: to grade (oldest first), sent back, graded or all, by course, with counts. Opening one shows the work, its files, the grading guide and any peer grades; the instructor gives a whole number of points with written feedback (up to 5,000 characters) or sends it back saying what to change, and can change a grade or grade peer-graded work instead. A pass completes the page for the learner. Instructors are told of work handed in (topic “Assignments handed in”); learners of the grade or the changes asked for. | `5b57157` |
