@@ -162,9 +162,9 @@ Instructors make coupon codes for their own published paid courses (FR-INS-011),
   End now sets `endedAt`. A coupon on a course handed to another instructor goes with the course.
 - **Discount:** `couponDiscountMinor`. A percentage is rounded down to whole rupees, and at least ₹1 is always paid.
   It comes off its own course only.
-- **Checking a code** (`applyCoupon`): it must exist and be for a course (platform-wide coupons, with no course, are
-  FR-ADM-007, not built), not ended or expired, for a course being bought, not one the learner teaches, not used by them
-  before in a paid order, and have a use left. Each refusal has its own code (`COUPON_NOT_FOUND`, `COUPON_EXPIRED`,
+- **Checking a code** (`applyCoupon`): it must exist, not be ended or expired, be for a course being bought (a platform
+  coupon, with no course, is for every paid course but those the learner teaches), not for one the learner teaches, not
+  used by them before in a paid order, and have a use left. Each refusal has its own code (`COUPON_NOT_FOUND`, `COUPON_EXPIRED`,
   `COUPON_USED_UP` and so on) and message. `POST /api/payments/coupon { code, slugs }` answers what it takes off each
   course; the course page and the cart call it when the learner presses Apply. A link `/courses/<slug>?coupon=CODE`
   applies it on the course page.
@@ -176,7 +176,34 @@ Instructors make coupon codes for their own published paid courses (FR-INS-011),
   minutes old, holds a use, so the last one can't be sold twice. A payment already taken is never refused, so a checkout
   older than that can take a coupon past its limit.
 - **Shown:** the invoice line says "(with coupon CODE)" and keeps `discountMinor`; the receipt email has a coupon line;
-  Purchases, the data download and Admin › Transactions (with Coupon and Coupon discount columns in the CSV) show it.
+  Purchases, the data download and Admin › Transactions (with Coupon, Discount and Sale columns in the CSV) show it.
+
+## Platform coupons and sales
+
+Finance and super admins make platform coupons and timed sales (FR-ADM-007) in Admin › Coupons and sales
+(`/admin/coupons`). The rules are in `packages/shared/src/coupons.ts` (`saleProblems`, `saleFor`, `bestOffer`); the
+admin side in `apps/api/src/modules/commerce/promotions.service.ts` and `promotions.controller.ts`; the running sales in
+`sales.ts` beside them; the page in `apps/web/src/components/admin/coupons-and-sales.tsx`. The migration
+`20261222120000_sales` adds the `Sale` table and `OrderItem.saleId` and `qademyFundedMinor`.
+
+- **Routes** (finance and super admins): `GET /api/admin/coupons` (coupons, sales and the top-level categories),
+  `POST /api/admin/coupons`, `POST /api/admin/coupons/:id/end`, `POST /api/admin/sales`, `POST /api/admin/sales/:id/end`.
+  Each replies with the whole page and writes `coupon.create`, `coupon.end`, `sale.create` or `sale.end` to the audit log.
+- **Platform coupon:** a coupon with no course, made with the same checks as an instructor's (`couponProblems`); its
+  discount comes off every paid course in the order but those the learner teaches. Up to 100 running.
+- **Sale:** a name (3 to 60 characters), a whole percentage from 1 to 90, a first day from today to a year ahead and a
+  last day at most 90 days on, from midnight to midnight India time (`startsAt`, `endsAt`), and up to 20 top-level
+  categories, or none for every paid course. A course is in a category's sale through its subcategory too. Up to 50 not
+  yet over. End now sets `endedAt`; an upcoming sale can be called off the same way.
+- **Price:** `activeSales` loads the running sales; a course gets the biggest that covers it (`saleFor`). The catalog's
+  `CourseSummary.sale`, the cart's `CartItem.sale` and the player's `salePriceMinor` carry the sale price. At checkout
+  `bestOffer` gives each course the lower of its sale and coupon prices, never both; a tie goes to the sale. A coupon
+  lower on no course is refused with `COUPON_NOT_BETTER`.
+- **Who pays:** Qademy. An item bought in a sale, or with a platform coupon, keeps the discount in `qademyFundedMinor`
+  and is split by `splitFundedSale`: the instructor's share is of the full price (after its GST), and Qademy's part is
+  what is left of the price paid, which can be below nothing. An instructor's own coupon is split as before.
+- **Shown:** the invoice line says "(in the <sale>)"; the receipt email has a line per sale; Admin › Transactions and
+  its CSV name the sale.
 
 ## Instructor dashboard
 

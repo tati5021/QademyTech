@@ -549,7 +549,7 @@
       "priority": "Should",
       "phase": "P2",
       "build": "implemented",
-      "buildNote": "Instructor › Coupons (/instructor/coupons) makes coupon codes for the instructor's own published paid courses: a code of 4 to 20 letters, digits and hyphens, unique across Qademy and kept in capitals; a percentage off (1 to 90%) or an amount off in whole rupees, always leaving at least ₹1 to pay; the last day it can be used (until midnight India time, at most 365 days ahead); and a usage limit (1 to 10,000 paid orders, once per learner). Each coupon is listed with what learners pay, its uses and whether it is running, used up, expired or ended; its link opens the course with the coupon applied, and End now stops it at once. An instructor can have up to 100 coupons running. Sales with an instructor's coupon are split at the instructor-coupon share (70% to start, FR-PAY-007). Platform-wide coupons are FR-ADM-007, not built. Tested by UT-CPN-01 to 03, API-CPN-01, API-CPN-05 and UI-98, in e2e/47-coupons.test.mjs."
+      "buildNote": "Instructor › Coupons (/instructor/coupons) makes coupon codes for the instructor's own published paid courses: a code of 4 to 20 letters, digits and hyphens, unique across Qademy and kept in capitals; a percentage off (1 to 90%) or an amount off in whole rupees, always leaving at least ₹1 to pay; the last day it can be used (until midnight India time, at most 365 days ahead); and a usage limit (1 to 10,000 paid orders, once per learner). Each coupon is listed with what learners pay, its uses and whether it is running, used up, expired or ended; its link opens the course with the coupon applied, and End now stops it at once. An instructor can have up to 100 coupons running. Sales with an instructor's coupon are split at the instructor-coupon share (70% to start, FR-PAY-007). Finance and super admins also make platform-wide coupons (FR-ADM-007). Tested by UT-CPN-01 to 03, API-CPN-01, API-CPN-05 and UI-98, in e2e/47-coupons.test.mjs."
     },
     {
       "id": "FR-INS-012",
@@ -752,8 +752,8 @@
       "text": "Admins can create platform-wide coupons and timed sales campaigns.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Admin › Coupons and sales (/admin/coupons), for finance and super admins only (API-SAL-01). A platform coupon has a code unique across Qademy, a percentage (1 to 90%) or an amount off in whole rupees, a last day and a usage limit; its discount comes off every paid course in the order but those the learner teaches (API-SAL-04). A sale has a name, a whole percentage off from 1 to 90, a first and last day from midnight to midnight India time (at most 90 days) and all paid courses or chosen top-level categories; while it runs, the catalog, course page, cart and player show the sale price beside the full price, and courses are bought at it (API-SAL-02, UI-101). A course gets the lower of its sale price and its coupon price, never both (a tie goes to the sale); a coupon lower on no course is refused (API-SAL-03, UT-SAL-03). Qademy pays for sales and platform coupons: the instructor's share is of the full price. The invoice, receipt and Admin › Transactions name the sale. Either can be ended early, and each change is audit-logged (API-SAL-05, UI-100). Tested by UT-SAL-01 to 03, API-SAL-01 to 05, UI-100 and UI-101, in e2e/48-sales.test.mjs."
     },
     {
       "id": "FR-ADM-008",

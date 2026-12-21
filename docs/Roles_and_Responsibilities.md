@@ -30,7 +30,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Instructor | A learner who builds and teaches courses | Applies at Teach on Qademy: accepts the Instructor Terms and gives payout details (FR-INS-001); or a super admin or support admin ticks Instructor | Build accurate, original, complete courses; submit them for review; fix what review sends back; keep published courses current; keep payout details correct; give true identity and tax details | Teach on Qademy (`/instructor`), the course builder, Payout details, Identity and tax details |
 | Content moderator | Staff who look after course quality | Given by a super admin | Review every submitted course before it is published; keep the catalog's categories tidy; unpublish courses that break the rules | Admin › Course review, Admin › Courses and instructors |
 | Support admin | Staff who look after accounts | Given by a super admin | Help people with their accounts; suspend, reactivate or delete accounts with a reason; make people instructors | Admin › Users |
-| Finance admin | Staff who look after money | Given by a super admin | Check instructors’ identity and tax details before their first payout; set the revenue share and the price tiers; the monthly payouts and every transaction | Admin › Instructor verification, Admin › Revenue share, Admin › Price tiers, Admin › Payouts, Admin › Transactions |
+| Finance admin | Staff who look after money | Given by a super admin | Check instructors’ identity and tax details before their first payout; set the revenue share and the price tiers; the monthly payouts and every transaction; platform coupons and sales | Admin › Instructor verification, Admin › Revenue share, Admin › Price tiers, Admin › Payouts, Admin › Transactions, Admin › Coupons and sales |
 | Super admin | Staff in charge of the platform | Given by another super admin (the first one is seeded) | Everything the other staff do, plus staff accounts, staff roles and the audit log | Every admin screen |
 | Business admin | A company buying seats for its employees | Phase 3 (FR-PAY-012); the role exists but has no screens | Buy seats, assign courses, track team progress | Planned team dashboard |
 | Subscriber, gift buyer, affiliate partner | Learners or partners in later phases | Phase 3 (FR-PAY-008 to FR-PAY-011) | — | Planned |
@@ -74,6 +74,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Set the revenue share, for everyone or one instructor; see how sales were split | — | — | — | — | — | Not their own | Not their own |
 | Add or remove the price tiers courses choose from | — | — | — | — | — | ✅ | ✅ |
 | See every transaction, download them as CSV | — | — | — | — | — | ✅ | ✅ |
+| Make platform coupons and set up sales; end them early | — | — | — | — | — | ✅ | ✅ |
 | Set the payout rules (minimum, TDS, payout day); start a month's payout run | — | — | — | — | — | ✅ | ✅ |
 | Hold or release a payout or an instructor's payouts; pay an instructor now | — | — | — | — | — | Not their own | Not their own |
 | Browse and export the audit log | — | — | — | — | — | — | ✅ |
@@ -246,7 +247,8 @@ Notes:
   - checking instructors' identity and tax details before their first payout (FR-ADM-009);
   - the revenue share: how each sale is split between instructors and Qademy (FR-PAY-007);
   - the price tiers a paid course chooses from (FR-INS-010);
-  - paying instructors every month, and every transaction (FR-INS-020, FR-ADM-006).
+  - paying instructors every month, and every transaction (FR-INS-020, FR-ADM-006);
+  - platform coupons and timed sales, which Qademy pays for (FR-ADM-007).
 - **Can do now:**
   - open Admin › Instructor verification: the details waiting (oldest first), verified and sent back, each with the masked PAN, the PAN check's result and a flag when the same PAN is on another account;
   - open one instructor's details: the full PAN and GSTIN beside their PAN card (opening them is audit-logged);
@@ -257,10 +259,9 @@ Notes:
   - open Admin › Payouts: what is owed, being sent, on hold and paid (with TDS); each instructor with what they are owed and why the next run wouldn't pay them; every payout; each run and who it didn't pay;
   - set the minimum payout, the TDS rate and the payout day; start a month's run once the month is over (it also starts by itself on the payout day in production);
   - hold a payout not yet sent, or all of an instructor's, with a reason the instructor isn't told; release it to send it; pay an instructor everything owed now; never their own;
-  - open Admin › Transactions: every order with its buyer, courses, payment and split, filtered by status, search and dates, with totals, and download them as CSV.
+  - open Admin › Transactions: every order with its buyer, courses, payment and split, filtered by status, search and dates, with totals, and download them as CSV;
+  - open Admin › Coupons and sales: make a platform coupon for every paid course, with a percentage or an amount off, a last day and a usage limit; set up a sale with a name, a percentage off, its first and last day (India time, at most 90 days) and all paid courses or chosen categories; see each one's state, a sale's courses sold and a coupon's uses; end either early. A course gets the lower of its sale and coupon prices, never both, and the instructor's share is of the full price.
 - **Cannot:** review courses, manage accounts or see the audit log.
-- **Planned:**
-  - coupons and sales campaigns (FR-ADM-007).
 
 ### Super admin
 

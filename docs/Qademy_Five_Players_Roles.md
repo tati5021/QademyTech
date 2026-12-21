@@ -37,6 +37,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Make coupon codes for own published paid courses | — | ✅ | — | — | — |
 | Pay instructors: run, hold and release payouts; see every transaction | — | — | — | — | ✅ |
 | Add or remove price tiers | — | — | — | — | ✅ |
+| Make platform coupons and set up timed sales | — | — | — | — | ✅ |
 | Build courses and submit them for review | — | ✅ | — | — | — |
 | Change a published course (as a new, reviewed version) | — | Own courses | — | — | — |
 | Review courses: approve, or send back with a reason | — | — | ✅ | — | ✅ |
@@ -145,6 +146,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - give or take away the staff roles (super admin, content moderator, finance, support), after a confirm step;
   - set the revenue share (`/admin/revenue-share`): how each sale is split between instructors and Qademy, for everyone or one instructor (not themselves);
   - keep the price tiers (`/admin/price-tiers`): the prices a paid course chooses from; a course on a removed tier keeps its price until it is next changed;
+  - make platform coupons and timed sales (`/admin/coupons`): a coupon for every paid course, or a sale on all paid courses or chosen categories for up to 90 days; Qademy pays for the discount, and a course gets the lower of its sale and coupon prices;
   - pay instructors (`/admin/payouts`): set the minimum, TDS and payout day, start a month's run, hold or release payouts with a reason (not their own); see every transaction (`/admin/transactions`) and download them as CSV;
   - browse the audit log (`/admin/audit`): filter by action, who did it, what it was done to and a date range; open an entry to see the reason and the values before and after; download entries as CSV (up to 5000).
 - **Cannot:** act on their own account from Admin › Users; they change it from their own account settings.
