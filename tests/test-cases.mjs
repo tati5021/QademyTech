@@ -36,6 +36,7 @@ export const suites = {
   'UT-REV': 'Course reviews: the rating and text rules, and reviewers\' names (unit)',
   'UT-QA': 'Lecture Q&A: what a question and an answer may contain, and how the list is sorted (unit)',
   'UT-ASG': 'Assignments: what is handed in, grades, passes and peer grades; assignment pages and true-or-false questions in the builder (unit)',
+  'UT-QZM': 'Quizzes marked on the server: the marking rules, questions without answers, and the course players (unit)',
   'UT-ADM': 'Who manages accounts, and the reason rule (unit)',
   'UT-TCH': 'Instructor Terms and payout details rules (unit)',
   'UT-VER': 'Instructor verification: identity and tax details, and the PAN check (unit)',
@@ -70,6 +71,7 @@ export const suites = {
   'API-REV': 'Course reviews and ratings (API)',
   'API-QA': 'Lecture Q&A: questions, answers and upvotes (API)',
   'API-ASG': 'Assignments: handing in work, grading it with feedback, and peer grading (API)',
+  'API-QZM': 'Quizzes marked on the server: answers kept back, marking, scores and the time limit (API)',
   'API-FLT': 'Catalog filters and sorts (API)',
   'API-SRC': 'Course search: typo tolerance, descriptions and syllabus (API)',
   'API-VER': 'Instructor verification: giving, checking and deciding identity and tax details (API)',
@@ -684,8 +686,8 @@ export const testCases = [
   {
     id: 'API-LRN-07', title: 'A quiz page completes only with a passing score, and every score is kept', requirements: ['FR-LRN-007', 'FR-LRN-003', 'FR-LRN-004'],
     level: 'API', type: 'Positive',
-    steps: 'POST progress for a quiz page with no score, marking it complete by hand, with a score below its pass mark, then with a passing score.',
-    expected: 'Not complete when opened; marking it complete is refused (400); not complete after the low score, complete after the passing score; two quiz attempts are stored with their scores.',
+    steps: 'POST progress for a quiz page with no score, marking it complete by hand, and with a score of 100; then hand in the quiz (quiz/start and quiz/submit) with every answer wrong, then every answer right.',
+    expected: 'Not complete when opened; marking it complete is refused (400) and so is a score from the browser (400 QUIZ_MARKED_ON_SERVER); not complete after the wrong answers, complete after the right ones; two quiz attempts are stored with the scores the server worked out, 0 and 100.',
   },
   {
     id: 'API-LRN-08', title: 'Progress cannot be recorded without enrolment, or for pages and scores that are not valid', requirements: ['FR-LRN-004'],
@@ -1535,10 +1537,10 @@ export const testCases = [
     expected: 'The page says the certificate is valid, with the learner, course and code, and a Download PDF link that serves the PDF; unknown codes are 404; My learning links to the certificate.',
   },
   {
-    id: 'UI-22', title: 'Quiz scores kept in the browser count: opening the course sends them, completes it and issues the certificate', requirements: ['FR-CRT-001', 'FR-LRN-007', 'FR-DSH-001'],
+    id: 'UI-22', title: 'Quiz scores kept only in the browser don’t count; passing the quizzes, marked on the server, completes the course and issues the certificate', requirements: ['FR-CRT-001', 'FR-LRN-007', 'FR-DSH-001'],
     level: 'Browser', type: 'Positive',
-    steps: 'Enrol a learner in Python Essentials 1 with every lesson done and its quizzes passed only in the browser; open My learning, then the course, then the course again; open it as another learner in the same browser.',
-    expected: 'My learning says how many quizzes and tests are left; opening the course sends each saved score once, completes the course, issues the certificate and emails it; the other learner gets none of those scores. The player’s own progress bar says 100% and every page is ticked at once, without a reload; opening a quiz without passing it ticks nothing.',
+    steps: 'Enrol a learner in Python Essentials 1 with every lesson done and 90% kept in the browser for each quiz; open My learning, then the last quiz. Pass the other quizzes, then take the last one in the player with every answer right. Open the course as another learner in the same browser.',
+    expected: 'My learning says how many quizzes and tests are left; opening the course sends none of the browser’s scores and the quiz shows no best score. Passing the last quiz in the player completes the course, issues the certificate and emails it; the player’s own progress bar says 100% and every page is ticked at once, without a reload. The other learner gets none of those scores and no certificate; opening a page ticks only it.',
   },
   {
     id: 'API-OAU-01', title: 'Google, LinkedIn and GitHub are offered, and starting a sign-in ties it to the browser', requirements: ['FR-ACC-002'],
@@ -2496,6 +2498,42 @@ export const testCases = [
     expected: 'Settings are kept as given; loose ones fall back (instructor grading, 2 peer grades, nothing handed in); out-of-range ones are refused. The empty assignment has two problems: write the brief, choose what learners hand in. True-or-false questions get the choices True and False; answers other than one of them are refused, and no answer is a problem to fix.',
   },
   {
+    id: 'UT-QZM-01', title: 'Quizzes are marked as the player marks them; answers are checked first; a learner’s player gets the questions without their answers, and the right answers and explanations once marked', requirements: ['FR-LRN-007'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Mark multiple-choice (one and two right), picked-blank and typed-blank questions (letter case ignored, and kept) with right, wrong, partial, too many and no answers; check answers that are not lists, one too few, options out of range, negative, fractions, twice, text for a choice, two or a number typed, and 501 characters typed. Hide the answers of each kind, and give their key.',
+    expected: 'Right answers score 100% and wrong ones 0%; a partial or excess choice is wrong; any accepted typed answer counts, with spaces and letter case ignored unless the question keeps case; scores are rounded. Every malformed answer list is refused, unanswered questions and 500 characters are fine. Hidden questions keep their text and options with -1 for each right answer and no explanation or accepted answers; the key has the right answers, accepted answers and explanation.',
+  },
+  {
+    id: 'UT-QZM-02', title: 'Every course player can hand its answers to the server: the change applies to each template, published course and draft, and marks in the browser when the bridge doesn’t ask', requirements: ['FR-LRN-007'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Patch every js/player.js under the course templates, published courses and drafts; parse each. Patch a file without the quiz functions. Run a small player patched, with and without window.__qademyQuiz.',
+    expected: 'Every player can be patched, starts and submits through window.__qademyQuiz, and still parses; a file without the functions is left as it is. Without the bridge the player marks in the browser as before; with it, the answers go to the server instead.',
+  },
+  {
+    id: 'API-QZM-01', title: 'An enrolled learner’s player gets every quiz question without its answers and explanation, and a player and bridge that hand the answers to the server', requirements: ['FR-LRN-007'],
+    level: 'API', type: 'Security',
+    steps: 'As a learner enrolled in C Essentials 1, GET content.js, js/player.js and qademy-site.js through /learn-player.',
+    expected: 'content.js says markOnServer; each quiz question keeps its text and how many options to choose, with no right answers, accepted typed answers or explanations, and no explanation appears anywhere in the file. player.js calls window.__qademyQuiz to start and submit; the bridge posts quiz/submit and never sends a score.',
+  },
+  {
+    id: 'API-QZM-02', title: 'A learner hands in a quiz: the server marks it against the course, records the score, completes the page on a pass, and returns the right answers and explanations', requirements: ['FR-LRN-007', 'FR-LRN-003'],
+    level: 'API', type: 'Positive',
+    steps: 'Start and hand in the first quiz of C Essentials 1 with every answer wrong, every answer right, half right, and typed answers in capitals with extra spaces; then GET content.js.',
+    expected: 'Wrong: 0 correct, 0%, not passed, the page not complete, with every right answer, accepted answer and explanation for the review. Right: 100%, passed, best 100%, the pass mark and the course progress, and the page complete. Half right: recorded, best still 100%, the page still complete. Each try is stored with the server’s score, source server and the answers given; typed answers match in any case. content.js has the best score, 100.',
+  },
+  {
+    id: 'API-QZM-03', title: 'A score from the browser is refused, and so are answers from someone not signed in or enrolled, to a page that is not a quiz, or that don’t fit the quiz', requirements: ['FR-LRN-007'],
+    level: 'API', type: 'Negative',
+    steps: 'POST progress with a score of 100. Hand in a quiz signed out, not enrolled, for no such page, for a lesson page, with one answer too few and too many, not a list, an option that is not there, an option twice, text for a choice, a typed answer of 501 characters and two typed answers. Start a quiz for no such page and when not enrolled.',
+    expected: '400 QUIZ_MARKED_ON_SERVER for the score; 401, 403, 404, 400 NOT_A_QUIZ, 409 QUIZ_CHANGED (twice), 400, and 400 INVALID_ANSWERS for each bad answer; starting gives 404 and 403. Nothing is recorded and the quiz is not complete.',
+  },
+  {
+    id: 'API-QZM-04', title: 'The time limit is counted on the server: answers after it, or without a start, score 0; each start allows one try', requirements: ['FR-LRN-007'],
+    level: 'API', type: 'Negative',
+    steps: 'Start a timed quiz; set its start to just past the limit and its 30-second grace, and hand in every right answer; hand them in again without starting; start again, set the start to within the grace, and hand them in.',
+    expected: 'The start ends after the quiz’s minutes. Past the grace: marked (every answer right, with the review) but late, scoring 0 and not passed, and the start is used up. Without a start: late, 0. Within the grace: on time, 100%, passed and the page complete. The tries are stored as 0 late, 0 late and 100.',
+  },
+  {
     id: 'API-ASG-01', title: 'An instructor builds a course with an assignment they grade, one graded by peers, and a true-or-false question; once published, the assignments are stored and the player shows how to hand in', requirements: ['FR-INS-007'],
     level: 'API', type: 'Positive',
     steps: 'As the test instructor, save a draft whose assignment takes nothing and submit it; fix it and submit; the moderator approves. Read the assignments, the course stats, the player’s pages and an enrolled learner’s state.',
@@ -2548,6 +2586,12 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'In Chrome, as the test instructor, open a draft in the builder; change a text page to Assignment. Give 20 points and a pass mark of 50%; untick written answer and files, then tick a link; choose other learners, 3 grades each. Open the quiz page, make its question true or false and choose False.',
     expected: 'The page text becomes the brief and the assignment settings appear. The pass mark shows "10 of 20 points passes"; with nothing ticked it says to choose at least one. The changes save by themselves, and the draft holds the assignment as set and a true-or-false question with False right. No accessibility problems.',
+  },
+  {
+    id: 'UI-96', title: 'A learner takes a quiz in the player: the server marks it, and the answer review shows the right answers and explanations it sent back', requirements: ['FR-LRN-007'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In Chrome, as a learner enrolled in C Essentials 1, open its last quiz; start it and answer every question, the first one wrong, and submit; review the answers; try again with every answer right.',
+    expected: 'The player has the questions without their answers. The result says one fewer than all correct, with the score, and the server recorded that score; the review marks one question wrong and the rest right, with the right answer and explanation. Trying again with every answer right says Passed and 100%, and ticks the page in the contents list.',
   },
   {
     id: 'UI-45', title: 'An enrolled learner rates and reviews a course on its page, changes the review and deletes it', requirements: ['FR-COM-002', 'FR-DSC-004'],

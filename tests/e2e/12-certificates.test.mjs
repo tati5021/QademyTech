@@ -1,8 +1,8 @@
 /**
  * Certificates (suite API-CRT, WEB-27 and UI-22).
  *
- * A learner completes a free course and gets a certificate with a public page, a PDF and an email; quiz scores kept in
- * the browser complete a course too.
+ * A learner completes a free course and gets a certificate with a public page, a PDF and an email; in UI-22 a learner
+ * completes a course by passing its quizzes, marked on the server (scores kept only in the browser don't count).
  *
  * Uses the seeded test instructor and moderator to publish a course, and throwaway learners. Everything it creates
  * is named tb-cr… (drafts, courses, categories, folders under COURSES_DIR) and is deleted afterwards.
@@ -16,6 +16,7 @@ import { CERTIFICATE_CODE } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
 import { closeBrowser, journey, playerFrame, saveEvidence } from './browser.mjs';
 import { ALL_OK, API, api, assertStackUp, cleanUp, createAccount, inbox, login, page, prisma, waitForMail, WEB } from './helpers.mjs';
+import { quizzesOf, rightAnswers, takeQuiz } from './quiz.mjs';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
 const PREVIEWS_DIR = process.env.COURSE_PREVIEWS_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'previews'));
@@ -211,21 +212,32 @@ tc('WEB-27', async () => {
 });
 
 tc('UI-22', async () => {
-  // Quizzes passed in the browser before the server had the scores: opening the course sends them, and completes it.
+  // Quizzes are marked on the server (FR-LRN-007): scores kept only in the browser are not sent, and passing the
+  // quizzes in the player completes the course and earns its certificate.
   const me = await createAccount('cr-quiz');
   const course = await prisma.course.findUnique({ where: { slug: 'python-essentials-1' }, select: { id: true } });
   await prisma.enrollment.create({ data: { userId: me.user.id, courseId: course.id } });
   const lectures = await prisma.lecture.findMany({ where: { section: { courseId: course.id } }, select: { id: true, sourceKey: true, quiz: { select: { id: true } } } });
   const lessons = lectures.filter((l) => !l.quiz);
-  const quizPages = lectures.filter((l) => l.quiz).map((l) => l.sourceKey.split('/')[1]);
+  const quizzes = await quizzesOf('python-essentials-1');
+  const quizPages = quizzes.map((q) => q.pageId);
   assert.ok(quizPages.length > 0, 'the course has quizzes');
   await prisma.lectureProgress.createMany({ data: lessons.map((l) => ({ userId: me.user.id, lectureId: l.id, completedAt: new Date() })) });
   const other = await createAccount('cr-quiz2');
   await prisma.enrollment.create({ data: { userId: other.user.id, courseId: course.id } });
+  /** Pass a quiz through the player's own routes (start, then hand in every right answer). */
+  const pass = async (quiz) => {
+    const headers = { cookie: `qademy_session=${encodeURIComponent(me.session)}`, 'content-type': 'application/json' };
+    const at = (what, body) => fetch(`${WEB}/learn-player/python-essentials-1/quiz/${what}`, { method: 'POST', headers, body: JSON.stringify(body) });
+    assert.equal((await at('start', { pageId: quiz.pageId })).status, 200);
+    const res = await at('submit', { pageId: quiz.pageId, answers: rightAnswers(quiz.questions) });
+    assert.equal((await res.json()).passed, true, `${quiz.pageId} is passed`);
+  };
 
   const j = await journey('UI-22', { session: me.session });
   try {
     const { page: p, context } = j;
+    // Scores kept in this browser from before quizzes were marked on the server.
     await context.addInitScript((ids) => {
       if (!localStorage.getItem('qademy:seeded')) {
         ids.forEach((id) => localStorage.setItem('qademy:best:' + id, '90'));
@@ -236,25 +248,38 @@ tc('UI-22', async () => {
       await context.clearCookies();
       await context.addCookies([{ name: 'qademy_session', value: session, url: WEB }]);
     };
-    const openCourse = async () => {
-      await j.go('/learn/python-essentials-1');
-      await p.waitForTimeout(2000); // the player sends the saved scores once it has loaded
+    const openCourse = async (pageId) => {
+      await j.go(`/learn/python-essentials-1${pageId ? `?page=${pageId}` : ''}`);
+      await p.waitForTimeout(2000); // time for anything the player would send once it has loaded
     };
     await j.go('/my-learning');
     await p.getByText(`Pass the ${quizPages.length} quizzes and tests still open`).waitFor();
     await j.step('My learning: every lesson is done, and it says how many quizzes and tests are left');
 
-    await openCourse();
-    assert.equal(await prisma.quizAttempt.count({ where: { userId: me.user.id } }), quizPages.length, 'every saved score is sent');
+    const last = quizzes[quizzes.length - 1];
+    await openCourse(last.pageId);
+    assert.equal(await prisma.quizAttempt.count({ where: { userId: me.user.id } }), 0, 'no score kept in the browser is sent');
+    let player = await playerFrame(p);
+    await player.locator('#q-start').waitFor();
+    assert.match(await player.locator('.quiz-splash').innerText(), /Your best score\s*–/, 'the browser’s own score is not shown');
+    assert.equal((await prisma.enrollment.findUnique({ where: { userId_courseId: { userId: me.user.id, courseId: course.id } } })).completedAt, null);
+    await j.step('Opening the course sends none of the scores kept in this browser: the best score is the server’s, none yet');
+
+    for (const quiz of quizzes.slice(0, -1)) await pass(quiz);
+    await openCourse(last.pageId);
+    player = await playerFrame(p);
+    await takeQuiz(player, rightAnswers(last.questions));
+    await player.locator('.quiz-splash').getByText('Passed').waitFor();
     const done = await prisma.enrollment.findUnique({ where: { userId_courseId: { userId: me.user.id, courseId: course.id } }, include: { certificate: true } });
     assert.ok(done.completedAt, 'the course is complete');
     assert.match(done.certificate?.verifyCode ?? '', CERTIFICATE_CODE, 'with a certificate');
+    assert.equal(await prisma.quizAttempt.count({ where: { userId: me.user.id } }), quizPages.length, 'one marked try per quiz');
     await waitForMail(me.email, { subject: 'Your certificate for Python Essentials 1' });
     // The player's own bar and ticks follow at once, without a reload, and agree with the bar above it.
-    const player = await playerFrame(p);
+    await player.locator('#course-label', { hasText: /100%/ }).waitFor();
     assert.equal(await player.locator('#course-label').innerText().then((x) => x.toLowerCase()), 'course · 100%');
     assert.equal(await player.locator('.toc-page .tick', { hasText: '✓' }).count(), lectures.length, 'every page is ticked');
-    await j.step('Opening the course sends the quiz scores kept in this browser: the course is complete, and its bar says 100%');
+    await j.step('Pass the last quiz in the player, marked on the server: the course is complete, and its bar says 100%');
 
     await j.go('/my-learning');
     await p.getByRole('link', { name: 'View certificate' }).waitFor();
@@ -262,9 +287,6 @@ tc('UI-22', async () => {
     await p.getByRole('link', { name: 'View certificate' }).click();
     await p.waitForURL((u) => u.pathname === `/certificates/${done.certificate.verifyCode}`);
     await j.step('The certificate for Python Essentials 1');
-
-    await openCourse();
-    assert.equal(await prisma.quizAttempt.count({ where: { userId: me.user.id } }), quizPages.length, 'not sent again');
 
     // Someone else using the same browser does not get these scores.
     await signInAs(other.session);

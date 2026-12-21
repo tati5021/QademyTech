@@ -3,6 +3,7 @@ import { after, before } from 'node:test';
 import { formatDuration, SESSION_COOKIE } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
 import { WEB, api, assertStackUp, cleanUp, createAccount, makeFree, page, prisma } from './helpers.mjs';
+import { quizzesOf, rightAnswers, wrongAnswers } from './quiz.mjs';
 
 // Every catalog course has a price, so these two are made free while this file runs.
 const FREE = 'c-essentials-1';
@@ -168,13 +169,24 @@ tc('API-LRN-07', async () => {
   assert.equal(viewed.body.pageCompleted, false, 'opening a quiz does not complete it');
   const byHand = await progress(FREE, { pageId: quizPage.pageId, complete: true });
   assert.deepEqual([byHand.status, byHand.body.code], [400, 'QUIZ_NOT_PASSED'], 'a quiz cannot be marked complete by hand');
-  const failed = await progress(FREE, { pageId: quizPage.pageId, scorePct: pass - 10 });
+  const sent = await progress(FREE, { pageId: quizPage.pageId, scorePct: 100 });
+  assert.deepEqual([sent.status, sent.body.code], [400, 'QUIZ_MARKED_ON_SERVER'], 'a score from the browser is refused');
+
+  // Quizzes are marked on the server (FR-LRN-007): a try with every answer wrong, then one with every answer right.
+  const quiz = (await quizzesOf(FREE)).find((q) => q.pageId === quizPage.pageId);
+  const hand = async (answers) => {
+    await viaWeb('POST', `/learn-player/${FREE}/quiz/start`, { session: learner.session, body: { pageId: quiz.pageId } });
+    return viaWeb('POST', `/learn-player/${FREE}/quiz/submit`, { session: learner.session, body: { pageId: quiz.pageId, answers } });
+  };
+  const failed = await hand(wrongAnswers(quiz.questions));
   assert.equal(failed.body.pageCompleted, false, 'a failing score does not complete it');
-  const passed = await progress(FREE, { pageId: quizPage.pageId, scorePct: pass });
+  const passed = await hand(rightAnswers(quiz.questions));
+  assert.equal(passed.body.scorePct, 100);
+  assert.ok(passed.body.scorePct >= pass);
   assert.equal(passed.body.pageCompleted, true, 'the pass mark completes it');
 
   const attempts = await prisma.quizAttempt.findMany({ where: { quizId: lecture.quiz.id, userId: await userId() }, orderBy: { createdAt: 'asc' } });
-  assert.deepEqual(attempts.map((a) => a.scorePct), [pass - 10, pass]);
+  assert.deepEqual(attempts.map((a) => a.scorePct), [0, 100]);
 });
 
 tc('API-LRN-08', async () => {

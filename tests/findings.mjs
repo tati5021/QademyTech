@@ -88,17 +88,6 @@ export const findings = [
       'not measured. The subtitles in the same file are drafts for review.',
   },
   {
-    id: 'F-12', severity: 'High', requirements: ['FR-LRN-007', 'FR-CRT-001'],
-    title: 'Quiz scores are worked out in the learner’s browser',
-    detail:
-      'The packages’ player marks quizzes and tests in the browser, and an enrolled learner’s content includes the correct ' +
-      'answers. The site records the score the player reports (POST /learning/player/:slug/progress), so a learner could ' +
-      'report a pass without taking a quiz. This is acceptable for progress ticks, but certificates (FR-CRT-001) should not ' +
-      'rely on it. Certificates are now built and are earned by completing every page, quiz pages included, so a learner ' +
-      'who fakes quiz passes can earn a certificate. Before certificates are relied on (by employers, for example), keep the ' +
-      'answers on the server and mark quizzes and the final test there.',
-  },
-  {
     id: 'F-13', severity: 'Info', requirements: ['FR-LRN-003', 'FR-LRN-011'],
     title: 'Labs count as complete when they are opened',
     detail:

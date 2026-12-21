@@ -275,6 +275,7 @@ export async function removeLearning(where) {
   await prisma.submissionFile.deleteMany({ where: { userId: { in: ids } } });
   await prisma.submission.deleteMany({ where: { userId: { in: ids } } });
   await prisma.quizAttempt.deleteMany({ where: { userId: { in: ids } } });
+  await prisma.quizStart.deleteMany({ where: { userId: { in: ids } } });
   await prisma.lectureProgress.deleteMany({ where: { userId: { in: ids } } });
   await prisma.enrollment.deleteMany({ where: { userId: { in: ids } } });
   for (const id of courseIds) {
