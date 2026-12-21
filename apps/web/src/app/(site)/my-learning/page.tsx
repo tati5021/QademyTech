@@ -2,20 +2,28 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { MyCourse } from '@qademy/shared';
 import { CourseImage } from '@/components/catalog/course-image';
+import { ArchiveButton, ArchiveNotice } from '@/components/learning/archive-button';
 import { ProgressBar } from '@/components/learning/course-actions';
 import { formatMonth } from '@/lib/catalog';
-import { getMyCourses } from '@/lib/learning';
+import { getArchivedCount, getMyCourses } from '@/lib/learning';
 import { getSessionUser } from '@/lib/session';
 
 export const metadata = { title: 'My learning' };
 
-/** The learner's enrolled courses with progress, and Continue to the last page they were on (FR-DSH-001, FR-DSH-002). */
-export default async function MyLearningPage() {
+const tab = 'inline-flex h-11 items-center border-b-2 px-1 text-label';
+
+/**
+ * The learner's enrolled courses with progress, and Continue to the last page they were on (FR-DSH-001, FR-DSH-002);
+ * under Archived, the courses they archived to tidy the list, to move back (FR-DSH-005).
+ */
+export default async function MyLearningPage({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
   const user = await getSessionUser();
   if (!user) redirect('/login?next=/my-learning');
-  const courses = await getMyCourses();
+  const archived = (await searchParams).view === 'archived';
+  const [courses, count] = await Promise.all([getMyCourses(archived), getArchivedCount()]);
+  const archivedCount = count?.archivedCount ?? 0;
   // "Welcome back" only once there is something to come back to: a new account has no courses yet.
-  const greeting = courses?.length ? 'Welcome back' : 'Welcome';
+  const greeting = courses?.length || archivedCount ? 'Welcome back' : 'Welcome';
 
   return (
     <section className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
@@ -24,8 +32,34 @@ export default async function MyLearningPage() {
         {greeting}, {user.name.split(' ')[0]}.
       </p>
 
+      {(archived || archivedCount > 0) && (
+        <nav aria-label="My learning" className="mt-6 flex gap-6 border-b border-border">
+          <Link href="/my-learning" aria-current={archived ? undefined : 'page'} className={`${tab} ${archived ? 'border-transparent text-text-secondary hover:text-text' : 'border-text text-text'}`}>
+            Courses
+          </Link>
+          <Link href="/my-learning?view=archived" aria-current={archived ? 'page' : undefined} className={`${tab} ${archived ? 'border-text text-text' : 'border-transparent text-text-secondary hover:text-text'}`}>
+            Archived ({archivedCount.toLocaleString('en-IN')})
+          </Link>
+        </nav>
+      )}
+      <ArchiveNotice />
+
       {courses === null ? (
         <p className="mt-8 text-body text-text-secondary">We couldn’t load your courses just now. Please try again in a moment.</p>
+      ) : archived && courses.length === 0 ? (
+        <p className="mt-8 text-body text-text-secondary">No archived courses. Archive a course from its card to take it out of your list; it keeps its progress and certificate.</p>
+      ) : courses.length === 0 && archivedCount > 0 ? (
+        <p className="mt-8 text-body text-text-secondary">
+          All your courses are archived.{' '}
+          <Link href="/my-learning?view=archived" className="font-semibold text-primary underline underline-offset-2">
+            See them under Archived
+          </Link>
+          , or{' '}
+          <Link href="/courses" className="font-semibold text-primary underline underline-offset-2">
+            browse courses
+          </Link>
+          .
+        </p>
       ) : courses.length === 0 ? (
         <div className="mt-8 rounded-xl border border-border bg-bg-subtle p-8 text-center">
           <p className="font-display text-h4">You haven&apos;t started a course yet</p>
@@ -70,9 +104,14 @@ function EnrolledCourseCard({ course }: { course: MyCourse }) {
           <p className="flex flex-wrap items-center gap-x-2 text-caption">
             <span className="font-semibold text-success-600">Completed {formatMonth(course.completedAt)}</span>
             {course.certificateCode && (
-              <Link href={`/certificates/${course.certificateCode}`} className="font-semibold text-primary hover:underline">
-                View certificate
-              </Link>
+              <>
+                <Link href={`/certificates/${course.certificateCode}`} className="font-semibold text-primary hover:underline">
+                  View certificate
+                </Link>
+                <Link href={`/certificates/${course.certificateCode}#share`} className="font-semibold text-primary hover:underline">
+                  Share on LinkedIn
+                </Link>
+              </>
             )}
           </p>
         ) : (
@@ -100,9 +139,12 @@ function EnrolledCourseCard({ course }: { course: MyCourse }) {
         {started && course.resumePageTitle && !course.completedAt && (
           <p className="line-clamp-1 text-caption text-text-secondary">Last page: {course.resumePageTitle}</p>
         )}
-        <Link href={href} className="mt-auto inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 text-button text-on-primary hover:bg-primary-hover">
-          {course.completedAt ? 'Review' : started ? 'Continue' : 'Start'}
-        </Link>
+        <div className="mt-auto flex flex-wrap items-center gap-2">
+          <Link href={href} className="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-primary px-4 text-button text-on-primary hover:bg-primary-hover">
+            {course.completedAt ? 'Review' : started ? 'Continue' : 'Start'}
+          </Link>
+          <ArchiveButton slug={course.slug} title={course.title} archived={!!course.archivedAt} />
+        </div>
       </div>
     </article>
   );

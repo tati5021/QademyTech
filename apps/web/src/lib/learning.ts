@@ -1,7 +1,7 @@
 /** Server-side reads of the learning API for the signed-in learner (the session cookie is passed along). */
 import { cache } from 'react';
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type Cart, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseReviews, type MyCourse, type OrderSummary, type PaymentsConfig } from '@qademy/shared';
+import { SESSION_COOKIE, type Cart, type CertificateView, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseReviews, type MyCourse, type OrderSummary, type PaymentsConfig } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -23,7 +23,13 @@ async function get<T>(path: string): Promise<T | null> {
 export const getCourseState = (slug: string) => get<CourseLearningState>(`/learning/courses/${encodeURIComponent(slug)}/state`);
 
 /** The signed-in learner's courses, or null when signed out or the API is down. */
-export const getMyCourses = () => get<MyCourse[]>('/learning/my-courses');
+export const getMyCourses = (archived = false) => get<MyCourse[]>(`/learning/my-courses${archived ? '?archived=1' : ''}`);
+
+/** How many courses the learner archived (FR-DSH-005). */
+export const getArchivedCount = () => get<{ archivedCount: number }>('/learning/my-courses/archived-count');
+
+/** A certificate as the signed-in person sees it: its owner also gets the LinkedIn links (FR-CRT-003). */
+export const getCertificateForViewer = (code: string) => get<CertificateView>(`/certificates/${encodeURIComponent(code)}`);
 
 /** Which checkout the site uses (Razorpay, the local sandbox, or none); null when the API is down. */
 export const getPaymentsConfig = () => get<PaymentsConfig>('/payments/config');

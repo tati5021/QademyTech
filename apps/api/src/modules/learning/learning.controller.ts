@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, NotFoundException, Param, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Post, Query, Req, Res, UnauthorizedException } from '@nestjs/common';
 import type { SessionUser } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
 import { EnrollDto, isCourseSlug, PositionDto, ProgressDto, QuizStartDto, QuizSubmitDto } from './learning.dto';
@@ -43,10 +43,32 @@ export class LearningController {
     return slug;
   }
 
-  /** GET /api/learning/my-courses: the learner's enrolled courses with progress (FR-DSH-001, FR-DSH-002). */
+  /**
+   * GET /api/learning/my-courses?archived=1: the learner's enrolled courses with progress (FR-DSH-001, FR-DSH-002);
+   * with archived=1, the ones they archived (FR-DSH-005).
+   */
   @Get('my-courses')
-  async myCourses(@Req() req: HttpRequest) {
-    return this.learning.myCourses(await this.requireUser(req));
+  async myCourses(@Query('archived') archived: string | undefined, @Req() req: HttpRequest) {
+    return this.learning.myCourses(await this.requireUser(req), archived === '1');
+  }
+
+  /** GET /api/learning/my-courses/archived-count: how many courses the learner archived (FR-DSH-005). */
+  @Get('my-courses/archived-count')
+  async archivedCount(@Req() req: HttpRequest) {
+    return { archivedCount: await this.learning.archivedCount(await this.requireUser(req)) };
+  }
+
+  /** POST /api/learning/courses/:slug/archive: take a course out of My learning's main list (FR-DSH-005). */
+  @Post('courses/:slug/archive')
+  @HttpCode(HttpStatus.OK)
+  async archive(@Param('slug') slug: string, @Req() req: HttpRequest) {
+    return this.learning.archive(await this.requireUser(req), this.slug(slug), true);
+  }
+
+  /** DELETE /api/learning/courses/:slug/archive: move an archived course back to My learning. */
+  @Delete('courses/:slug/archive')
+  async unarchive(@Param('slug') slug: string, @Req() req: HttpRequest) {
+    return this.learning.archive(await this.requireUser(req), this.slug(slug), false);
   }
 
   /** GET /api/learning/courses/:slug/state: enrolment, progress and preview pages; guests get the preview view. */

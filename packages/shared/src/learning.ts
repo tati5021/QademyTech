@@ -60,6 +60,15 @@ export interface MyCourse {
   completedAt: string | null;
   /** The certificate of a completed course (its public code, FR-CRT-002); null until the course is completed. */
   certificateCode: string | null;
+  /** When the learner archived it (FR-DSH-005): it shows under Archived in My learning; null when it doesn't. */
+  archivedAt: string | null;
+}
+
+/** POST and DELETE /api/learning/courses/:slug/archive (FR-DSH-005): whether the course is archived now. */
+export interface ArchiveState {
+  archived: boolean;
+  /** How many of the learner's courses are archived now. */
+  archivedCount: number;
 }
 
 /** Reply to a progress report from the player. POST /api/learning/player/:slug/progress and …/position */

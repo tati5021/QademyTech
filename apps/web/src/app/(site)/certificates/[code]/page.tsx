@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CERTIFICATE_CODE } from '@qademy/shared';
+import { LinkedInMark } from '@/components/icons';
 import { getCertificate } from '@/lib/catalog';
+import { getCertificateForViewer } from '@/lib/learning';
 
 type Params = Promise<{ code: string }>;
 
@@ -9,7 +11,15 @@ const longDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { da
 
 export async function generateMetadata({ params }: { params: Params }) {
   const cert = await getCertificate((await params).code.toUpperCase());
-  return { title: cert ? `Certificate: ${cert.courseTitle}` : 'Certificate not found', robots: { index: false } };
+  if (!cert) return { title: 'Certificate not found', robots: { index: false } };
+  // What LinkedIn and others show when the page is shared (FR-CRT-003).
+  const description = `${cert.learnerName} completed ${cert.courseTitle} on Qademy, taught by ${cert.instructorName}, on ${longDate(cert.issuedAt)}. Certificate ID ${cert.code}.`;
+  return {
+    title: `Certificate: ${cert.courseTitle}`,
+    description,
+    robots: { index: false },
+    openGraph: { type: 'website', siteName: 'Qademy', title: `${cert.learnerName} earned a certificate in ${cert.courseTitle}`, description },
+  };
 }
 
 /**
@@ -19,7 +29,8 @@ export async function generateMetadata({ params }: { params: Params }) {
 export default async function CertificatePage({ params }: { params: Params }) {
   const code = (await params).code.toUpperCase();
   if (!CERTIFICATE_CODE.test(code)) notFound();
-  const cert = await getCertificate(code);
+  // As the signed-in person sees it: its owner also gets the LinkedIn buttons (FR-CRT-003).
+  const cert = await getCertificateForViewer(code);
   if (!cert) notFound();
 
   return (
@@ -70,6 +81,35 @@ export default async function CertificatePage({ params }: { params: Params }) {
         </a>
         <p className="text-body-sm text-text-secondary">Share this page’s address to let others check the certificate.</p>
       </div>
+
+      {cert.mine && cert.linkedIn && (
+        <section id="share" aria-labelledby="share-h" className="mt-8 scroll-mt-24 rounded-lg border border-border p-5">
+          <h2 id="share-h" className="font-display text-h4">
+            Share it on LinkedIn
+          </h2>
+          <p className="mt-1 text-body-sm text-text-secondary">
+            Add it to your profile’s Licenses &amp; certifications, filled in with the course, Qademy, the date, the ID and this page, or share it in a post. Only you see these buttons. LinkedIn opens in a new tab.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <a
+              href={cert.linkedIn.addToProfile}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-5 text-button text-on-primary hover:bg-primary-hover"
+            >
+              <LinkedInMark size={18} /> Add to LinkedIn profile<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            <a
+              href={cert.linkedIn.share}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 items-center gap-2 rounded-md border border-border-strong px-5 text-button text-text hover:bg-bg-subtle"
+            >
+              Share in a post<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </div>
+        </section>
+      )}
     </section>
   );
 }

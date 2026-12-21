@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, prisma, type Enrollment } from '@qademy/db';
-import { checkQuizAnswers, joinWatched, LECTURE_COMPLETE_THRESHOLD, markQuiz, QUIZ_LIMITS, quizKey, watchedShare, type CourseLearningState, type MarkableQuestion, type QuizAnswer, type QuizResultReply, type QuizStartReply, type MyCourse, type ProgressReply, type SessionUser, type WatchedVideo } from '@qademy/shared';
+import { checkQuizAnswers, joinWatched, LECTURE_COMPLETE_THRESHOLD, markQuiz, QUIZ_LIMITS, quizKey, watchedShare, type CourseLearningState, type MarkableQuestion, type QuizAnswer, type QuizResultReply, type QuizStartReply, type MyCourse, type ArchiveState, type ProgressReply, type SessionUser, type WatchedVideo } from '@qademy/shared';
 import { CertificatesService } from '../certificates/certificates.service';
 import { PlayerService } from './player.service';
 import { activeSales, categoryForSale, courseSale, topCategoryOf } from '../commerce/sales';
@@ -311,13 +311,15 @@ export class LearningService {
   }
 
   /** The learner's courses, most recently used first. */
-  async myCourses(user: SessionUser): Promise<MyCourse[]> {
+  /** My learning's courses, or with `archived` the ones the learner archived (FR-DSH-005), last archived first. */
+  async myCourses(user: SessionUser, archived = false): Promise<MyCourse[]> {
     await this.certificates.issueMissing(user.id);
     const enrollments = await prisma.enrollment.findMany({
       // Unpublished courses stay here for those enrolled in them.
-      where: { userId: user.id, archivedAt: null, course: { status: { in: ['PUBLISHED', 'UNPUBLISHED'] } } },
+      where: { userId: user.id, archivedAt: archived ? { not: null } : null, course: { status: { in: ['PUBLISHED', 'UNPUBLISHED'] } } },
       select: {
         createdAt: true,
+        archivedAt: true,
         progressPct: true,
         completedAt: true,
         lastLectureId: true,
@@ -358,10 +360,33 @@ export class LearningService {
           lastActiveAt: lastActive?.toISOString() ?? null,
           completedAt: e.completedAt?.toISOString() ?? null,
           certificateCode: e.certificate?.verifyCode ?? null,
+          archivedAt: e.archivedAt?.toISOString() ?? null,
         };
       }),
     );
-    const at = (c: MyCourse) => Date.parse(c.lastActiveAt ?? c.enrolledAt);
-    return list.sort((a, b) => at(b) - at(a));
+    const at = (c: MyCourse) => Date.parse((archived ? c.archivedAt : null) ?? c.lastActiveAt ?? c.enrolledAt);
+    return list.sort((a, b) => at(b) - at(a) || a.title.localeCompare(b.title));
+  }
+
+  /**
+   * Archive a course the learner is enrolled in, or move it back (FR-DSH-005). An archived course keeps its progress
+   * and certificate and still opens in the player; it only leaves My learning's main list. Archiving twice keeps the
+   * first date. Enrolling or buying again moves it back too.
+   */
+  async archive(user: SessionUser, slug: string, on: boolean): Promise<ArchiveState> {
+    const enrollment = await prisma.enrollment.findFirst({
+      where: { userId: user.id, course: { slug, status: { in: ['PUBLISHED', 'UNPUBLISHED'] } } },
+      select: { id: true, archivedAt: true },
+    });
+    if (!enrollment) throw new ForbiddenException({ code: 'NOT_ENROLLED', message: 'You aren’t enrolled in this course.' });
+    if (on !== !!enrollment.archivedAt)
+      await prisma.enrollment.update({ where: { id: enrollment.id }, data: { archivedAt: on ? new Date() : null } });
+    const archivedCount = await this.archivedCount(user);
+    return { archived: on, archivedCount };
+  }
+
+  /** How many of the learner's courses are archived. */
+  async archivedCount(user: SessionUser): Promise<number> {
+    return prisma.enrollment.count({ where: { userId: user.id, archivedAt: { not: null }, course: { status: { in: ['PUBLISHED', 'UNPUBLISHED'] } } } });
   }
 }

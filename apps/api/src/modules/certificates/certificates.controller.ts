@@ -24,10 +24,10 @@ export class CertificatesController {
     return this.certificates.mine(user);
   }
 
-  /** GET /api/certificates/:code: who completed what, and when (public). */
+  /** GET /api/certificates/:code: who completed what, and when (public); its owner also gets the LinkedIn links. */
   @Get(':code')
-  view(@Param('code') code: string) {
-    return this.certificates.view(code);
+  async view(@Param('code') code: string, @Req() req: HttpRequest) {
+    return this.certificates.view(code, await this.sessions.current(req));
   }
 
   /** GET /api/certificates/:code/pdf: the certificate as a PDF (public, like the page). */

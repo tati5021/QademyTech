@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { prisma } from '@qademy/db';
-import { CERTIFICATE_ALPHABET, CERTIFICATE_CODE, type CertificateView, type MyCertificate, type SessionUser } from '@qademy/shared';
+import { CERTIFICATE_ALPHABET, CERTIFICATE_CODE, linkedInLinks, type CertificateView, type MyCertificate, type SessionUser } from '@qademy/shared';
 import { NotificationsService } from '../notifications/notifications.service';
 import { certificatePdf } from './certificate-pdf';
 
@@ -64,7 +64,8 @@ export class CertificatesService {
   }
 
   /** What anyone can see of a certificate (public verification, FR-CRT-002). */
-  async view(rawCode: string): Promise<CertificateView> {
+  /** A certificate as anyone sees it; its owner (`viewer`) also gets the LinkedIn links (FR-CRT-003). */
+  async view(rawCode: string, viewer: SessionUser | null = null): Promise<CertificateView> {
     const code = rawCode.trim().toUpperCase();
     if (!CERTIFICATE_CODE.test(code)) throw notFound();
     const cert = await prisma.certificate.findUnique({
@@ -74,6 +75,7 @@ export class CertificatesService {
         issuedAt: true,
         enrollment: {
           select: {
+            userId: true,
             user: { select: { name: true } },
             course: { select: { title: true, slug: true, status: true, instructor: { select: { name: true } } } },
           },
@@ -81,7 +83,8 @@ export class CertificatesService {
       },
     });
     if (!cert) throw notFound();
-    const { user, course } = cert.enrollment;
+    const { user, course, userId } = cert.enrollment;
+    const mine = !!viewer && viewer.id === userId;
     return {
       code: cert.verifyCode,
       learnerName: user.name,
@@ -89,6 +92,8 @@ export class CertificatesService {
       courseSlug: course.status === 'PUBLISHED' ? course.slug : null,
       instructorName: course.instructor.name,
       issuedAt: cert.issuedAt.toISOString(),
+      mine,
+      linkedIn: mine ? linkedInLinks({ code: cert.verifyCode, courseTitle: course.title, issuedAt: cert.issuedAt }, appUrl()) : null,
     };
   }
 
