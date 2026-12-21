@@ -608,7 +608,7 @@ Qademy`,
     const paragraphs = body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
     return {
       subject: title,
-      text: `Hi ${name},\n\n${title}\n\n${paragraphs.join('\n\n')}${url ? `\n\n${cta}: ${url}` : ''}\n\n--\n${reason}\nStop getting "${topic}" emails: ${unsubscribeUrl}\nChoose all your notifications: ${settingsUrl}\n\nQademy`,
+      text: `Hi ${name},\n\n${title}\n\n${paragraphs.join('\n\n')}${url ? `\n\n${d.ctaLabel ? cta : 'Open it on Qademy'}: ${url}` : ''}\n\n--\n${reason}\nStop getting "${topic}" emails: ${unsubscribeUrl}\nChoose all your notifications: ${settingsUrl}\n\nQademy`,
       html: layout(
         title,
         [`Hi ${escape(name)},`, ...paragraphs.map((p) => escape(p).replace(/\n/g, '<br>'))],
