@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
 import { formatInZone, MODERATION_REASON_TEXT, REVIEW_LIMITS, type CourseReview, type CourseReviews as Reviews } from '@qademy/shared';
 import { ReportButton } from '@/components/community/report-button';
+import { ReviewReply } from '@/components/community/review-reply';
 import { Stars } from '@/components/home/course-card';
 import { ApiError, apiSend } from '@/lib/api';
 import { primaryButton } from '../auth/form-parts';
@@ -21,7 +22,8 @@ const errorText = (err: unknown) =>
 const RATING_WORDS = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
 /**
  * The Reviews section of a course page (FR-COM-002, FR-DSC-004): the rating, how many reviews give each number of
- * stars, the learner's own review (to write, change or delete), and everyone else's, newest first.
+ * stars, the learner's own review (to write, change or delete), and everyone else's, newest first. Under each review is
+ * the instructor's reply, which the course's instructor writes, changes or deletes here (FR-INS-014).
  */
 export function CourseReviews({ slug, initial }: { slug: string; initial: Reviews }) {
   const router = useRouter();
@@ -90,7 +92,7 @@ export function CourseReviews({ slug, initial }: { slug: string; initial: Review
           aria-label="Reviews from learners"
         >
           {others.map((r) => (
-            <li key={r.id} className="py-5">
+            <li key={r.id} id={`review-${r.id}`} className="scroll-mt-20 py-5">
               <ReviewView review={r} />
               {/* Anyone signed in can report someone else's review (FR-COM-006). */}
               {data.blocker !== 'sign-in' && (
@@ -98,6 +100,9 @@ export function CourseReviews({ slug, initial }: { slug: string; initial: Review
                   <ReportButton path={`${base}/${encodeURIComponent(r.id)}/report`} what={`review by ${r.author.name}`} />
                 </div>
               )}
+              <div className="pl-13">
+                <ReviewReply base={base} review={r} canReply={data.canReply} canReport={data.blocker !== 'sign-in'} onSaved={updated} />
+              </div>
             </li>
           ))}
         </ul>
@@ -265,6 +270,9 @@ function MyReview({
         </p>
       )}
       <ReviewView review={review} own />
+      <div className="pl-13">
+        <ReviewReply base={base} review={review} canReply={false} canReport onSaved={onSaved} />
+      </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {confirming ? (
           <>

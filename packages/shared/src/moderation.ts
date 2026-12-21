@@ -4,10 +4,11 @@
  * (which can be undone), remove it for good, or dismiss the reports. The author is told of each, with the reason.
  */
 
-export const REPORT_TARGETS = ['review', 'question', 'answer'] as const;
+/** What can be reported: a review, an instructor's reply to one (FR-INS-014), a question or an answer. */
+export const REPORT_TARGETS = ['review', 'reply', 'question', 'answer'] as const;
 export type ReportTarget = (typeof REPORT_TARGETS)[number];
 
-export const REPORT_TARGET_LABEL: Record<ReportTarget, string> = { review: 'Review', question: 'Question', answer: 'Answer' };
+export const REPORT_TARGET_LABEL: Record<ReportTarget, string> = { review: 'Review', reply: 'Instructor’s reply', question: 'Question', answer: 'Answer' };
 
 export const REPORT_REASONS = ['spam', 'abuse', 'inappropriate', 'off-topic', 'other'] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];

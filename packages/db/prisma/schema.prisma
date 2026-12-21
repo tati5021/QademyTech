@@ -195,6 +195,7 @@ model User {
   couponsMade Coupon[]    @relation("CouponsMade")
   reportsResolved Report[] @relation("ReportsResolved")
   announcementsSent Announcement[] @relation("AnnouncementsSent")
+  reviewReplies     Review[]       @relation("ReviewReplies")
   salesSetUp  Sale[]      @relation("SalesSetUp")
   payouts     Payout[]
   reviews             Review[]
@@ -788,7 +789,14 @@ model Review {
   courseId        String
   rating          Int // 1 to 5
   body            String?
+  /// The course instructor's public reply (FR-INS-014), who wrote it and when; edited when changed afterwards.
   instructorReply String?
+  replyAuthorId   String?
+  repliedAt       DateTime?
+  replyEditedAt   DateTime?
+  /// Set while a moderator has hidden the reply (FR-ADM-005), with the reason its author was told.
+  replyHiddenAt     DateTime?
+  replyHiddenReason String?
   /// Set while a moderator has hidden it (FR-ADM-005), with the reason its author was told.
   hiddenAt        DateTime?
   hiddenReason    String?
@@ -797,6 +805,7 @@ model Review {
   editedAt        DateTime?
   user            User      @relation(fields: [userId], references: [id])
   course          Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  replyAuthor     User?     @relation("ReviewReplies", fields: [replyAuthorId], references: [id], onDelete: SetNull)
 
   @@unique([userId, courseId])
   @@index([courseId, createdAt])

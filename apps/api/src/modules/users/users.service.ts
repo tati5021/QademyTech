@@ -198,6 +198,11 @@ export class UsersService {
         prisma.payout.findMany({ where: { instructorId: id }, orderBy: { createdAt: 'asc' } }),
       ]);
     // Assignments (FR-LRN-008): the work they handed in, with its grade, and the grades they gave other learners' work.
+    // Replies they wrote to reviews of their courses (FR-INS-014).
+    const replies = await prisma.review.findMany({
+      where: { replyAuthorId: id, instructorReply: { not: null } },
+      select: { instructorReply: true, repliedAt: true, replyEditedAt: true, course: { select: { slug: true } } },
+    });
     const [submissions, peerGradesGiven] = await Promise.all([
       prisma.submission.findMany({
         where: { userId: id },
@@ -270,6 +275,7 @@ export class UsersService {
         reviews: reviews.map((r) => ({ course: r.course.slug, rating: r.rating, review: r.body, createdAt: iso(r.createdAt) })),
         questions: questions.map((q) => ({ title: q.title, question: q.body, createdAt: iso(q.createdAt) })),
         answers: answers.map((a) => ({ answer: a.body, accepted: a.isAccepted, createdAt: iso(a.createdAt) })),
+        repliesToReviews: replies.map((r) => ({ course: r.course.slug, reply: r.instructorReply, createdAt: iso(r.repliedAt), editedAt: iso(r.replyEditedAt) })),
       },
       assignments: {
         handedIn: submissions.map((s) => ({

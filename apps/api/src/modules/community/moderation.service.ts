@@ -7,6 +7,7 @@ import {
   MODERATION_REASON_TEXT,
   ModerationErrorCode,
   REPORT_REASONS,
+  reviewerName,
   type ModerationItem,
   type ModerationQueue,
   type ReportReason,
@@ -24,6 +25,18 @@ const pageIdOf = (lecture: { id: string; sourceKey: string | null }, slug: strin
 const person = { select: { id: true, name: true, email: true, deletedAt: true } } as const;
 const lectureOf = { select: { id: true, sourceKey: true, section: { select: { course: { select: { id: true, slug: true, title: true } } } } } } as const;
 const reviewSelect = { id: true, userId: true, rating: true, body: true, createdAt: true, hiddenAt: true, hiddenReason: true, user: person, course: { select: { id: true, slug: true, title: true } } } satisfies Prisma.ReviewSelect;
+const replySelect = {
+  id: true,
+  rating: true,
+  instructorReply: true,
+  repliedAt: true,
+  replyAuthorId: true,
+  replyHiddenAt: true,
+  replyHiddenReason: true,
+  replyAuthor: person,
+  user: { select: { name: true } },
+  course: { select: { id: true, slug: true, title: true, instructorId: true } },
+} satisfies Prisma.ReviewSelect;
 const questionSelect = { id: true, userId: true, title: true, body: true, createdAt: true, hiddenAt: true, hiddenReason: true, user: person, lecture: lectureOf } satisfies Prisma.QuestionSelect;
 const answerSelect = { id: true, userId: true, body: true, createdAt: true, hiddenAt: true, hiddenReason: true, user: person, question: { select: { id: true, title: true, lecture: lectureOf } } } satisfies Prisma.AnswerSelect;
 
@@ -62,6 +75,21 @@ const fromReview = (r: Prisma.ReviewGetPayload<{ select: typeof reviewSelect }>)
   hiddenReason: r.hiddenReason,
   link: `/courses/${r.course.slug}#reviews`,
   what: `your review of “${r.course.title}”`,
+});
+const fromReply = (r: Prisma.ReviewGetPayload<{ select: typeof replySelect }>): Post => ({
+  type: 'reply',
+  id: r.id,
+  authorId: r.replyAuthorId ?? '',
+  author: r.replyAuthor ? { name: r.replyAuthor.name, email: r.replyAuthor.email, deleted: !!r.replyAuthor.deletedAt } : { name: '', email: '', deleted: true },
+  course: { id: r.course.id, slug: r.course.slug, title: r.course.title },
+  title: `Reply to ${reviewerName(r.user.name)}’s ${r.rating}-star review`,
+  body: r.instructorReply,
+  rating: null,
+  createdAt: r.repliedAt ?? new Date(0),
+  hiddenAt: r.replyHiddenAt,
+  hiddenReason: r.replyHiddenReason,
+  link: `/courses/${r.course.slug}#review-${r.id}`,
+  what: `your reply to a review of “${r.course.title}”`,
 });
 const fromQuestion = (q: Prisma.QuestionGetPayload<{ select: typeof questionSelect }>): Post => {
   const course = q.lecture.section.course;
@@ -102,10 +130,12 @@ const fromAnswer = (a: Prisma.AnswerGetPayload<{ select: typeof answerSelect }>)
 
 const notFound = () => new NotFoundException({ code: ModerationErrorCode.NOT_FOUND, message: 'There is no such post, or it has been taken down.' });
 const asReason = (r: string | null): ReportReason | null => ((REPORT_REASONS as readonly string[]).includes(r ?? '') ? (r as ReportReason) : null);
-const AUDIT_TYPE: Record<ReportTarget, string> = { review: 'Review', question: 'Question', answer: 'Answer' };
+const AUDIT_TYPE: Record<ReportTarget, string> = { review: 'Review', reply: 'ReviewReply', question: 'Question', answer: 'Answer' };
+const KINDS = ['review', 'reply', 'question', 'answer'] as const;
 
 /**
- * Reporting (FR-COM-006) and moderation (FR-ADM-005). Who may report a post is checked by the service that shows it
+ * Reporting (FR-COM-006) and moderation (FR-ADM-005), of reviews, instructors' replies to them (FR-INS-014), questions
+ * and answers. Who may report a post is checked by the service that shows it
  * (reviews here; questions and answers in QaService); this files the report, once per person and post, never on their
  * own. Content moderators and super admins see the reports and hide the post (it can be restored), remove it for good,
  * or dismiss the reports; each is audit-logged, and the author is told with the reason, always (not a topic they can
@@ -143,12 +173,32 @@ export class ModerationService {
     return this.file(user, 'review', r.id, r.userId, body);
   }
 
+  /** Report the instructor's visible reply to a visible review of a published course (FR-INS-014): anyone signed in. */
+  async reportReply(user: SessionUser | null, slug: string, id: string, body: unknown) {
+    if (!user) throw new UnauthorizedException({ code: 'NOT_SIGNED_IN', message: 'Log in to report a reply.' });
+    const r = await prisma.review.findFirst({
+      where: { id, hiddenAt: null, instructorReply: { not: null }, replyHiddenAt: null, course: { slug, status: 'PUBLISHED' } },
+      select: { id: true, replyAuthorId: true, course: { select: { instructorId: true } } },
+    });
+    if (!r) throw notFound();
+    return this.file(user, 'reply', r.id, r.replyAuthorId ?? r.course.instructorId, body);
+  }
+
   // ------------------------------------------------------------------------------------------------ the queue
 
   private async load(type: ReportTarget, where: { id?: { in: string[] } | string; hidden?: boolean }, take?: number): Promise<Post[]> {
     const w = { ...(where.id !== undefined ? { id: where.id } : {}), ...(where.hidden !== undefined ? { hiddenAt: where.hidden ? { not: null } : null } : {}) };
     const order = where.hidden ? { hiddenAt: 'desc' as const } : undefined;
     if (type === 'review') return (await prisma.review.findMany({ where: w, select: reviewSelect, orderBy: order, take })).map(fromReview);
+    if (type === 'reply') {
+      // A reply is a part of its review: there while it has text; hidden on its own; out of sight with a hidden review.
+      const rw: Prisma.ReviewWhereInput = {
+        ...(where.id !== undefined ? { id: where.id } : {}),
+        instructorReply: { not: null },
+        ...(where.hidden === true ? { replyHiddenAt: { not: null } } : where.hidden === false ? { replyHiddenAt: null, hiddenAt: null } : {}),
+      };
+      return (await prisma.review.findMany({ where: rw, select: replySelect, orderBy: where.hidden ? { replyHiddenAt: 'desc' } : undefined, take })).map(fromReply);
+    }
     if (type === 'question') return (await prisma.question.findMany({ where: w, select: questionSelect, orderBy: order, take })).map(fromQuestion);
     // An answer to a hidden question is out of sight too, so not in the open list (its reports wait for the question).
     const aw = where.hidden === false ? { ...w, question: { hiddenAt: null } } : w;
@@ -206,14 +256,20 @@ export class ModerationService {
   async queue(): Promise<ModerationQueue> {
     const groups = await prisma.report.groupBy({ by: ['targetType', 'targetId'], where: { status: 'OPEN' } });
     const ids = (t: ReportTarget) => groups.filter((g) => g.targetType === t).map((g) => g.targetId);
-    const live = (await Promise.all((['review', 'question', 'answer'] as const).map((t) => this.load(t, { id: { in: ids(t) }, hidden: false })))).flat();
+    const live = (await Promise.all(KINDS.map((t) => this.load(t, { id: { in: ids(t) }, hidden: false })))).flat();
     // Reports of posts their authors have since deleted are closed.
-    const [reviews, questions, answers] = await Promise.all([
+    const [reviews, replies, questions, answers] = await Promise.all([
       prisma.review.findMany({ where: { id: { in: ids('review') } }, select: { id: true } }),
+      prisma.review.findMany({ where: { id: { in: ids('reply') }, instructorReply: { not: null } }, select: { id: true } }),
       prisma.question.findMany({ where: { id: { in: ids('question') } }, select: { id: true } }),
       prisma.answer.findMany({ where: { id: { in: ids('answer') } }, select: { id: true } }),
     ]);
-    const exists = new Set([...reviews.map((r) => `review:${r.id}`), ...questions.map((q) => `question:${q.id}`), ...answers.map((a) => `answer:${a.id}`)]);
+    const exists = new Set([
+      ...reviews.map((r) => `review:${r.id}`),
+      ...replies.map((r) => `reply:${r.id}`),
+      ...questions.map((q) => `question:${q.id}`),
+      ...answers.map((a) => `answer:${a.id}`),
+    ]);
     const gone = groups.filter((g) => !exists.has(`${g.targetType}:${g.targetId}`));
     if (gone.length)
       await prisma.report.updateMany({
@@ -225,22 +281,23 @@ export class ModerationService {
       .map((p) => this.item(p, openReports.get(`${p.type}:${p.id}`)))
       .sort((a, b) => b.reports.total - a.reports.total || (a.reports.firstAt ?? '').localeCompare(b.reports.firstAt ?? ''));
 
-    const hiddenPosts = (await Promise.all((['review', 'question', 'answer'] as const).map((t) => this.load(t, { hidden: true }, MODERATION_LIMITS.pageSize)))).flat();
+    const hiddenPosts = (await Promise.all(KINDS.map((t) => this.load(t, { hidden: true }, MODERATION_LIMITS.pageSize)))).flat();
     const hiddenReports = await this.reportsOf(hiddenPosts, ['ACTIONED']);
     const hidden = hiddenPosts.map((p) => this.item(p, hiddenReports.get(`${p.type}:${p.id}`))).sort((a, b) => (b.hiddenAt ?? '').localeCompare(a.hiddenAt ?? ''));
-    const [hr, hq, ha] = await Promise.all([
+    const [hr, hp, hq, ha] = await Promise.all([
       prisma.review.count({ where: { hiddenAt: { not: null } } }),
+      prisma.review.count({ where: { replyHiddenAt: { not: null }, instructorReply: { not: null } } }),
       prisma.question.count({ where: { hiddenAt: { not: null } } }),
       prisma.answer.count({ where: { hiddenAt: { not: null } } }),
     ]);
-    return { open: open.slice(0, MODERATION_LIMITS.pageSize), hidden: hidden.slice(0, MODERATION_LIMITS.pageSize), counts: { open: open.length, hidden: hr + hq + ha } };
+    return { open: open.slice(0, MODERATION_LIMITS.pageSize), hidden: hidden.slice(0, MODERATION_LIMITS.pageSize), counts: { open: open.length, hidden: hr + hp + hq + ha } };
   }
 
   // ------------------------------------------------------------------------------------------------ acting
 
   /** Hide, remove or restore a post, or dismiss its reports; replies with the page as it is now. */
   async act(admin: SessionUser, type: string, id: string, body: unknown): Promise<ModerationQueue> {
-    if (!(['review', 'question', 'answer'] as string[]).includes(type) || !/^[A-Za-z0-9_-]{1,64}$/.test(id)) throw notFound();
+    if (!(KINDS as readonly string[]).includes(type) || !/^[A-Za-z0-9_-]{1,64}$/.test(id)) throw notFound();
     const t = type as ReportTarget;
     const checked = checkModeration(body);
     if (!checked.ok) throw new BadRequestException({ code: ModerationErrorCode.BAD_ACTION, message: checked.message, field: checked.field });
@@ -259,7 +316,13 @@ export class ModerationService {
       const audit = (action: string, before: object | null, after: object | null) =>
         tx.auditLog.create({ data: { actorId: admin.id, action, targetType: AUDIT_TYPE[t], targetId: id, before: before ?? Prisma.JsonNull, after: after ?? Prisma.JsonNull } });
       const setHidden = (data: { hiddenAt: Date | null; hiddenReason: string | null }) =>
-        t === 'review' ? tx.review.update({ where: { id }, data }) : t === 'question' ? tx.question.update({ where: { id }, data }) : tx.answer.update({ where: { id }, data });
+        t === 'review'
+          ? tx.review.update({ where: { id }, data })
+          : t === 'reply'
+            ? tx.review.update({ where: { id }, data: { replyHiddenAt: data.hiddenAt, replyHiddenReason: data.hiddenReason } })
+            : t === 'question'
+              ? tx.question.update({ where: { id }, data })
+              : tx.answer.update({ where: { id }, data });
       if (action === 'dismiss') {
         const { count } = await tx.report.updateMany({ where: { ...target, status: 'OPEN' }, data: { status: 'DISMISSED', ...resolved } });
         if (!count) throw refuse('It has no open reports.');
@@ -279,6 +342,11 @@ export class ModerationService {
           data: { status: 'ACTIONED', ...resolved },
         });
         if (t === 'review') await tx.review.delete({ where: { id } });
+        else if (t === 'reply')
+          await tx.review.update({
+            where: { id },
+            data: { instructorReply: null, replyAuthorId: null, repliedAt: null, replyEditedAt: null, replyHiddenAt: null, replyHiddenReason: null },
+          });
         else if (t === 'question') await tx.question.delete({ where: { id } });
         else await tx.answer.delete({ where: { id } });
         await audit('content.remove', snapshot, { removed: true, reason, note, answers: answerIds.length || undefined });
@@ -301,7 +369,7 @@ export class ModerationService {
         action === 'restore'
           ? 'Everyone can see it again.'
           : `${action === 'hide' ? 'Others can’t see it now.' : 'It has been deleted.'} It was found to be ${because}.${note ? `\n\n${note}` : ''}`;
-      const link = action === 'remove' ? (post.type === 'review' ? `/courses/${post.course.slug}#reviews` : `/learn/${post.course.slug}`) : post.link;
+      const link = action === 'remove' ? (post.type === 'review' || post.type === 'reply' ? `/courses/${post.course.slug}#reviews` : `/learn/${post.course.slug}`) : post.link;
       await prisma.notification.create({ data: { userId: post.authorId, type: `content.${action}`, title, body, link } });
       await this.notifications.sendEmail({
         to: post.author.email,

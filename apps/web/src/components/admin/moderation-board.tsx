@@ -115,6 +115,7 @@ function ItemCard({ item, onDone }: { item: ModerationItem; onDone: (q: Moderati
 
       <blockquote className="mt-3 border-l-4 border-border-strong pl-4">
         {item.type === 'answer' && item.title && <p className="text-caption text-text-secondary">On the question “{item.title}”</p>}
+        {item.type === 'reply' && item.title && <p className="text-caption text-text-secondary">{item.title}</p>}
         {item.type === 'question' && item.title && <p className="font-semibold break-words">{item.title}</p>}
         {item.rating !== null && <p className="text-body-sm text-text-secondary">{plural(item.rating, 'star')} out of 5</p>}
         {item.body ? <p className="mt-1 text-body break-words whitespace-pre-wrap">{item.body}</p> : item.type === 'review' ? <p className="text-body-sm text-text-secondary">(Stars only, no written review.)</p> : null}
