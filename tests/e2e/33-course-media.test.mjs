@@ -282,10 +282,12 @@ tc('UI-70', async (t) => {
     // A visitor who isn't signed in.
     await p.context().clearCookies();
     await j.go('/courses?category=tb-med-topic');
-    const card = p.locator('main a[href="/courses/tb-med-ui"]').first();
+    // The card's title is its link, stretched over the card (FR-DSC-006 put a wishlist heart on it).
+    const link = p.locator('main a[href="/courses/tb-med-ui"]').first();
+    const card = p.locator('main article').filter({ has: p.locator('a[href="/courses/tb-med-ui"]') }).first();
     assert.equal(await loaded(card.locator('img')), 1280);
     await j.step('A visitor finds the course in the catalog: its card has the picture');
-    await card.click();
+    await link.click();
     await p.waitForURL('**/courses/tb-med-ui');
     await settle(p);
     const play = p.getByRole('button', { name: 'Watch the promo video of TB Media Course' });

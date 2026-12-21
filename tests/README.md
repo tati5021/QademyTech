@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 511 test cases: 108 unit tests in
-`unit/`, and 403 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 521 test cases: 111 unit tests in
+`unit/`, and 410 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -92,6 +92,7 @@ From the repository root:
 | `e2e/50-announcements.test.mjs` | Course announcements: only a course's own instructor sends them, checked, at most 3 per course in any 7 days, deleted ones counted; every enrolled learner gets each on Qademy and by email as they chose, with an unsubscribe link; enrolled learners, the instructor and course reviewers read them on the course page, newest first (API-ANN-01 to 04, UI-104, UI-105, FR-INS-015, FR-COM-003) |
 | `e2e/51-notifications.test.mjs` | In-app notifications: each person's own, newest first, 20 at a time, with the unread count; opening one reads it, deleting and marking all read, never someone else's; links off the site never followed; an announcement listed unless turned off on Qademy; the worker's 90-day clean-up of read ones; the bell in the header and the Notifications page (API-INB-01 to 04, UI-106, UI-107, FR-NOT-003) |
 | `e2e/52-review-replies.test.mjs` | Instructors' public replies to reviews: only the course's own instructor replies, changes (marked edited) or deletes; everyone sees the reply with the instructor's name, and the reviewer is told; Instructor › Reviews lists those without a reply first; anyone signed in reports a reply, and moderators hide, restore or remove it; replies in the data download (API-RPL-01 to 04, UI-108, UI-109, FR-INS-014) |
+| `e2e/53-wishlist-home.test.mjs` | The wishlist and the home page's rows of real courses: adding and removing courses, newest first, leaving the wishlist on enrolling or buying, the 200-course limit; Trending, Bestsellers, New courses and the skill tabs, and the Bestseller badge; the hearts, the course page button and the Wishlist page in Chrome (API-WSH-01 to 03, API-HOM-01, API-HOM-02, UI-110, UI-111, FR-DSC-006, FR-DSC-007) |
 | `e2e/quiz.mjs` | A course's quizzes with their answers, read from its package, and taking a quiz in the player |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |

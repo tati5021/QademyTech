@@ -125,8 +125,8 @@
       "text": "Users can add courses to a wishlist.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Signed-in people add published courses to their wishlist with the heart on any course card (catalog, home page and related courses) or the Add to wishlist button on the course page, and take them off the same way. The Wishlist page (/wishlist, from the heart in the header and the account menu) lists them newest first, with Add to cart (or Enrol for free) and Remove. Guests are sent to log in. A course leaves the wishlist when the learner enrols in it or buys it; an unpublished course drops out of sight until it is published again. At most 200 courses. The wishlist is in the data download and is deleted with the account."
     },
     {
       "id": "FR-DSC-007",
@@ -134,8 +134,8 @@
       "text": "The home page shows trending, bestseller and new-course sections.",
       "priority": "Should",
       "phase": "P2",
-      "build": "partial",
-      "buildNote": "The home page shows a Trending courses section and other bands with fixed sample content; bestseller and new-course sections, and real course data, are not built."
+      "build": "implemented",
+      "buildNote": "The home page's course rows are made from real courses: Trending courses (the most new enrolments in the last 30 days), Bestsellers (the most paid purchases, at least 3, refunds not counted) and New courses (first published in the last 90 days, newest first), up to 10 each; a row with no courses is left out. The best-selling courses (at most 10) carry a Bestseller badge on their cards and course pages. The skill tabs show the 6 top-level categories with the most published courses, each with its courses, most learners first, and a link to the category. The sample testimonials are gone."
     },
     {
       "id": "FR-DSC-008",

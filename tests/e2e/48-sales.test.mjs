@@ -313,7 +313,8 @@ tc('UI-101', async (t) => {
     const { page: p } = j;
     const main = p.getByRole('main');
     await j.go('/courses?category=tb-sal-topic');
-    const card = main.getByRole('link').filter({ hasText: 'TB Sale ui' });
+    // The card's title is its link, stretched over the card (FR-DSC-006 put a wishlist heart on it).
+    const card = main.getByRole('article').filter({ has: p.getByRole('link', { name: 'TB Sale ui', exact: true }) });
     await card.waitFor();
     assert.match(await card.innerText(), new RegExp(`₹600[\\s\\S]*₹800[\\s\\S]*25% off[\\s\\S]*${saleName('ui')}, ends`));
     await settle(p);
@@ -322,7 +323,7 @@ tc('UI-101', async (t) => {
     let violations = await axeViolations(p);
     assert.deepEqual(violations, [], describeViolations(violations));
 
-    await card.click();
+    await card.getByRole('link', { name: 'TB Sale ui', exact: true }).click();
     await main.getByRole('heading', { name: 'TB Sale ui', level: 1 }).waitFor();
     await main.getByText(`${saleName('ui')}, ends`).first().waitFor();
     const buy = main.getByRole('button', { name: 'Buy for ₹600' });
