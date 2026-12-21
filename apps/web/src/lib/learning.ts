@@ -1,7 +1,7 @@
 /** Server-side reads of the learning API for the signed-in learner (the session cookie is passed along). */
 import { cache } from 'react';
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type Cart, type CourseLearningState, type CourseReviews, type MyCourse, type OrderSummary, type PaymentsConfig } from '@qademy/shared';
+import { SESSION_COOKIE, type Cart, type CourseAnnouncements, type CourseLearningState, type CourseReviews, type MyCourse, type OrderSummary, type PaymentsConfig } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -35,4 +35,6 @@ export const getCart = cache(async () => ((await cookies()).get(SESSION_COOKIE) 
 export const getOrders = () => get<OrderSummary[]>('/payments/orders');
 
 /** A course's rating and first page of reviews, with the signed-in learner's own review (FR-COM-002); null if unavailable. */
+/** What the instructor announced to the course's learners (FR-COM-003); null for those not enrolled. */
+export const getCourseAnnouncements = (slug: string) => get<CourseAnnouncements>(`/learning/courses/${encodeURIComponent(slug)}/announcements`);
 export const getCourseReviews = (slug: string) => get<CourseReviews>(`/catalog/courses/${encodeURIComponent(slug)}/reviews`);

@@ -1,6 +1,6 @@
 /** Server-side reads for the course builder and course review (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type CouponsAndSales, type ModerationQueue, type InstructorCoupons, type InstructorDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse } from '@qademy/shared';
+import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type AnnouncementCourse, type CouponsAndSales, type InstructorAnnouncements, type ModerationQueue, type InstructorCoupons, type InstructorDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -28,6 +28,10 @@ export const getCategories = () => get<CategoryOption[]>('/studio/categories');
 
 /** Courses waiting for review (oldest first), or recently decided ones. */
 export const getReviewBoard = () => get<ReviewBoard>('/admin/review/board');
+/** Instructor › Announcements (FR-INS-015). */
+export const getAnnouncementCourses = () => get<AnnouncementCourse[]>('/studio/announcements');
+export const getInstructorAnnouncements = (slug: string) => get<InstructorAnnouncements>(`/studio/announcements/${encodeURIComponent(slug)}`);
+
 /** Admin › Reported content (FR-ADM-005). */
 export const getModerationQueue = () => get<ModerationQueue>('/admin/moderation');
 

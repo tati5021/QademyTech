@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { COURSE_LEVEL_LABEL, type CourseDetail, type LectureOutline } from '@qademy/shared';
 import { CatalogCourseCard, RatingOrNew } from '@/components/catalog/catalog-course-card';
+import { CourseAnnouncementsList } from '@/components/catalog/course-announcements';
 import { CourseReviews } from '@/components/catalog/course-reviews';
 import { CourseImage } from '@/components/catalog/course-image';
 import { CoursePrice } from '@/components/catalog/course-price';
@@ -10,7 +11,7 @@ import { levelBars } from '@/components/catalog/language-thumb';
 import { PromoVideo } from '@/components/catalog/promo-video';
 import { CheckIcon } from '@/components/icons';
 import { CourseActions } from '@/components/learning/course-actions';
-import { getCart, getCourseReviews, getCourseState, getPaymentsConfig } from '@/lib/learning';
+import { getCart, getCourseAnnouncements, getCourseReviews, getCourseState, getPaymentsConfig } from '@/lib/learning';
 import { CatalogUnavailable, formatCoursePrice, formatDuration, formatHours, formatMonth, getCourse, languageName, plural } from '@/lib/catalog';
 
 type Params = Promise<{ slug: string }>;
@@ -46,6 +47,8 @@ export default async function CoursePage({ params, searchParams }: { params: Par
   }
 
   const [state, payments, reviews, cart] = await Promise.all([getCourseState(course.slug), getPaymentsConfig(), getCourseReviews(course.slug), getCart()]);
+  // FR-COM-003: the instructor's announcements, for learners enrolled in the course.
+  const announcements = state?.enrolled ? await getCourseAnnouncements(course.slug) : null;
   const previews = new Set(state?.enrolled ? [] : (state?.previewPageIds ?? []));
   const { stats } = course;
   const updated = formatMonth(course.updatedAt);
@@ -209,6 +212,7 @@ export default async function CoursePage({ params, searchParams }: { params: Par
             </div>
           </section>
 
+          {announcements && <CourseAnnouncementsList slug={course.slug} initial={announcements} />}
           {reviews && <CourseReviews slug={course.slug} initial={reviews} />}
         </div>
       </div>

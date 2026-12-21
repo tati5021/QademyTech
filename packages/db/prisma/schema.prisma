@@ -194,6 +194,7 @@ model User {
   salesEarned OrderItem[] @relation("SalesEarned")
   couponsMade Coupon[]    @relation("CouponsMade")
   reportsResolved Report[] @relation("ReportsResolved")
+  announcementsSent Announcement[] @relation("AnnouncementsSent")
   salesSetUp  Sale[]      @relation("SalesSetUp")
   payouts     Payout[]
   reviews             Review[]
@@ -858,13 +859,22 @@ model QaVote {
   @@unique([userId, answerId])
 }
 
+/// An instructor's announcement to the learners of a course (FR-INS-015, FR-COM-003). Never edited; deleting it sets
+/// deletedAt, which takes it off the course and still counts it towards the limit of 3 a week.
 model Announcement {
-  id        String   @id @default(cuid())
-  courseId  String
-  title     String
-  body      String
-  createdAt DateTime @default(now())
-  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  id         String    @id @default(cuid())
+  courseId   String
+  authorId   String?
+  title      String
+  body       String
+  /// How many learners it was sent to.
+  recipients Int       @default(0)
+  createdAt  DateTime  @default(now())
+  deletedAt  DateTime?
+  course     Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  author     User?     @relation("AnnouncementsSent", fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([courseId, createdAt])
 }
 
 /// One person's report of a review, question or answer (FR-COM-006), until a moderator acts on it (FR-ADM-005):

@@ -33,3 +33,4 @@ export * from './assignments';
 export * from './quiz-marking';
 export * from './coupons';
 export * from './moderation';
+export * from './announcements';
