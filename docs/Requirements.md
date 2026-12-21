@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (306 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (308 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -325,6 +325,8 @@ Every commit on `main` from the first to the latest (306 commits, merges left ou
 | 304 | 2026-12-21 | `680bbea` | Feature | Coupons: instructors make coupon codes for their published paid courses in Instructor › Coupons, with a discount, a last day and a usage limit; learners apply one at checkout, on the course page, in the cart or by its link; the sale is split at the instructor-coupon share, and invoices, receipts, Purchases and Admin › Transactions show it | FR-INS-011, FR-PAY-005, FR-PAY-007 |
 | 305 | 2026-12-21 | `9dd0dc8` | Tests | Tests: coupons (UT-CPN-01 to 03, API-CPN-01 to 06, UI-98, UI-99); payments and transactions tests expect the coupon fields | FR-INS-011, FR-PAY-005 |
 | 306 | 2026-12-21 | `5e8d1da` | Tests | Test reports and screenshots: 469 of 470 pass, 1 skipped, with FR-INS-011 and FR-PAY-005 built | FR-INS-011, FR-PAY-005 |
+| 307 | 2026-12-21 | `10de97c` | Documentation | Documents: FR-INS-011 and FR-PAY-005 are built in 680bbea, instructor coupons and one coupon at checkout; 67 built, 8 partly built; FRD and requirements page history up to 5e8d1da, 306 commits | FR-INS-011, FR-PAY-005 |
+| 308 | 2026-12-21 | `6413abc` | Documentation | Traceability matrix: FR-INS-011 and FR-PAY-005 are built in 680bbea, with their new tests; 469 of 470 pass | FR-INS-011, FR-PAY-005 |
 
 ## All requirements
 
