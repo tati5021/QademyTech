@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (293 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (295 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -312,6 +312,8 @@ Every commit on `main` from the first to the latest (293 commits, merges left ou
 | 291 | 2026-12-21 | `f4d0fa0` | Feature | Instructors accept answers and have a Q&A page: the course's instructor marks one answer to a question as the accepted one, shown first; Instructor › Q&A lists the questions on their courses, those waiting for them first, to answer and accept; instructors are told of new questions, and learners when their answer is accepted | FR-INS-013, FR-COM-001, FR-NOT-007 |
 | 292 | 2026-12-21 | `27ca210` | Tests | Tests: the instructor accepts an answer, Instructor › Q&A and the notifications about new questions and accepted answers (API-QA-06 to 08, UI-97); the notification choices include "Questions on your courses" | FR-INS-013, FR-NOT-007 |
 | 293 | 2026-12-21 | `807938d` | Tests | Test reports and screenshots: 458 of 459 pass, 1 skipped, with FR-INS-013 built | FR-INS-013 |
+| 294 | 2026-12-21 | `8274fd7` | Documentation | Documents: FR-INS-013 is built in f4d0fa0, instructors accept answers and have Instructor › Q&A; 65 built, 8 partly built; FRD and requirements page history up to 807938d | FR-INS-013 |
+| 295 | 2026-12-21 | `b357096` | Documentation | Traceability matrix: FR-INS-013 is built in f4d0fa0, with its new tests; 458 of 459 pass | FR-INS-013 |
 
 ## All requirements
 
