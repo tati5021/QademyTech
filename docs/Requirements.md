@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (348 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (350 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -367,6 +367,8 @@ Every commit on `main` from the first to the latest (348 commits, merges left ou
 | 346 | 2026-12-22 | `0b26920` | Feature | Instructor › Analytics: each course's completion rate, where learners stop page by page and quiz results with the hardest questions; Admin › Dashboard: new users, active learners, enrolments, revenue and top courses for a period; a daily record of learning | FR-INS-018, FR-ADM-008 |
 | 347 | 2026-12-22 | `4ad91a8` | Tests | Tests for FR-INS-018 and FR-ADM-008: UT-ANL-01, UT-ANL-02, API-ACT-01, API-ANL-01, API-ANL-02, API-ADB-01, API-ADB-02, UI-114, UI-115; 536 test cases | FR-INS-018, FR-ADM-008 |
 | 348 | 2026-12-22 | `02cbadd` | Tests | Test reports and screenshots: 535 of 536 pass, 1 skipped, with FR-INS-018 and FR-ADM-008 built | FR-INS-018, FR-ADM-008 |
+| 349 | 2026-12-22 | `839fa53` | Documentation | Documents: FR-INS-018 and FR-ADM-008 are built in 0b26920, learning analytics and the admin dashboard; 80 built, 7 partly built; FRD and requirements page history up to 02cbadd, 348 commits | FR-INS-018, FR-ADM-008 |
+| 350 | 2026-12-22 | `1ab67ae` | Documentation | Traceability matrix: FR-INS-018 and FR-ADM-008 are built in 0b26920, with their new tests; 535 of 536 pass | FR-INS-018, FR-ADM-008 |
 
 ## All requirements
 
