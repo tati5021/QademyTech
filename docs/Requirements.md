@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (311 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (314 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -330,6 +330,9 @@ Every commit on `main` from the first to the latest (311 commits, merges left ou
 | 309 | 2026-12-21 | `1f089a7` | Feature | Coupons and sales: finance and super admins make platform coupons for every paid course and timed sales on all courses or chosen categories in Admin › Coupons and sales; Qademy pays for the discount | FR-ADM-007, FR-PAY-005, FR-PAY-007, FR-ADM-012 |
 | 310 | 2026-12-21 | `c326840` | Tests | Tests for coupons and sales: UT-SAL-01 to 03, API-SAL-01 to 05, UI-100 and UI-101; 480 test cases | FR-ADM-007 |
 | 311 | 2026-12-21 | `aabea38` | Tests | Test reports and screenshots: 479 of 480 pass, 1 skipped, with FR-ADM-007 built | FR-ADM-007 |
+| 312 | 2026-12-21 | `2fe7177` | Documentation | Documents: FR-ADM-007 is built in 1f089a7, platform coupons and timed sales that Qademy pays for; 68 built, 8 partly built; FRD and requirements page history up to aabea38, 311 commits | FR-ADM-007 |
+| 313 | 2026-12-21 | `757049f` | Tests | Test reports: FR-ADM-007 shown as built, from the same 479-of-480 run | FR-ADM-007 |
+| 314 | 2026-12-21 | `8485891` | Documentation | Traceability matrix: FR-ADM-007 is built in 1f089a7, with its new tests; 479 of 480 pass | FR-ADM-007 |
 
 ## All requirements
 
