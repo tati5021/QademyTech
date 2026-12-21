@@ -7,6 +7,8 @@ import {
   SALE_KINDS,
   sharePctFor,
   sharePctProblem,
+  gstFromInclusive,
+  splitFundedSale,
   splitSale,
   type RevenueShareSettings,
   type SessionUser,
@@ -27,9 +29,16 @@ export async function shareRates(db: Prisma.TransactionClient = prisma): Promise
 
 /**
  * Split each course of an order that is being paid, in the same transaction (FR-PAY-007). `tax` gives the GST in each
- * item's price, from the invoice. Who taught the course is kept too: it can be handed to someone else later.
+ * item's price, from the invoice, at `ratePct`. Who taught the course is kept too: it can be handed to someone else
+ * later. A discount Qademy pays (a sale or a platform coupon, FR-ADM-007) doesn't lower the instructor's share: it is
+ * worked out on the full price.
  */
-export async function recordSplits(tx: Prisma.TransactionClient, items: { id: string; courseId: string; priceMinor: number; saleKind: keyof ShareRates }[], tax: number[]): Promise<void> {
+export async function recordSplits(
+  tx: Prisma.TransactionClient,
+  items: { id: string; courseId: string; priceMinor: number; saleKind: keyof ShareRates; qademyFundedMinor?: number }[],
+  tax: number[],
+  ratePct = 0,
+): Promise<void> {
   const rates = await shareRates(tx);
   for (const [i, item] of items.entries()) {
     const { instructor } = await tx.course.findUniqueOrThrow({
@@ -38,7 +47,11 @@ export async function recordSplits(tx: Prisma.TransactionClient, items: { id: st
     });
     const house = instructor.email === HOUSE_INSTRUCTOR_EMAIL;
     const sharePct = house ? 0 : sharePctFor(item.saleKind, rates, instructor.instructorProfile?.revenueSharePct ?? null);
-    await tx.orderItem.update({ where: { id: item.id }, data: { instructorId: house ? null : instructor.id, sharePct, ...splitSale(item.priceMinor, tax[i], sharePct) } });
+    const funded = item.qademyFundedMinor ?? 0;
+    const full = item.priceMinor + funded;
+    const fullTax = tax[i] ? (({ cgstMinor, sgstMinor }) => cgstMinor + sgstMinor)(gstFromInclusive(full, ratePct)) : 0;
+    const split = funded > 0 ? splitFundedSale(item.priceMinor, tax[i], sharePct, full, fullTax) : splitSale(item.priceMinor, tax[i], sharePct);
+    await tx.orderItem.update({ where: { id: item.id }, data: { instructorId: house ? null : instructor.id, sharePct, ...split } });
   }
 }
 

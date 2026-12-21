@@ -3,6 +3,7 @@ import { Prisma, prisma, type Enrollment } from '@qademy/db';
 import { checkQuizAnswers, joinWatched, LECTURE_COMPLETE_THRESHOLD, markQuiz, QUIZ_LIMITS, quizKey, watchedShare, type CourseLearningState, type MarkableQuestion, type QuizAnswer, type QuizResultReply, type QuizStartReply, type MyCourse, type ProgressReply, type SessionUser, type WatchedVideo } from '@qademy/shared';
 import { CertificatesService } from '../certificates/certificates.service';
 import { PlayerService } from './player.service';
+import { activeSales, categoryForSale, courseSale, topCategoryOf } from '../commerce/sales';
 
 const courseNotFound = () => new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no published course at this address.' });
 
@@ -32,7 +33,7 @@ export class LearningService {
   private async openCourse(slug: string, user: SessionUser | null) {
     const course = await prisma.course.findFirst({
       where: { slug, status: { in: ['PUBLISHED', 'UNPUBLISHED'] } },
-      select: { id: true, slug: true, title: true, priceMinor: true, currency: true, status: true, contentPath: true },
+      select: { id: true, slug: true, title: true, priceMinor: true, currency: true, status: true, contentPath: true, category: categoryForSale },
     });
     if (!course) throw courseNotFound();
     if (course.status !== 'PUBLISHED' && !(user && (await this.enrollment(user.id, course.id)))) throw courseNotFound();
@@ -99,6 +100,8 @@ export class LearningService {
       slug: course.slug,
       title: course.title,
       priceMinor: course.priceMinor,
+      // During a sale (FR-ADM-007), the price it is bought at.
+      salePriceMinor: course.priceMinor > 0 ? (courseSale({ priceMinor: course.priceMinor, topCategoryId: topCategoryOf(course.category) }, await activeSales())?.priceMinor ?? null) : null,
       currency: course.currency,
       published: course.status === 'PUBLISHED',
       signedIn: !!user,

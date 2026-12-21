@@ -5,6 +5,9 @@ import { COUPON_LIMITS, type CouponCheck } from '@qademy/shared';
 import { ApiError, apiPost } from '@/lib/api';
 import { money } from '@/lib/money';
 
+/** What the coupon itself takes off, without the sales that beat it on some courses (FR-ADM-007). */
+const couponSaves = (c: CouponCheck) => c.courses.reduce((n, x) => n + (x.by === 'coupon' ? x.discountMinor : 0), 0);
+
 /**
  * Apply one coupon code to what is being bought (FR-PAY-005). The API says what it takes off, or why it can't be
  * used; `onChange` gets the applied coupon, or null. When the courses change (the cart), an applied coupon is checked
@@ -88,7 +91,8 @@ export function CouponField({
       {applied ? (
         <div className="rounded-md border border-success-600/40 bg-success-50 px-3 py-2">
           <p className="text-body-sm text-success-600">
-            <span className="font-mono font-bold">{applied.code}</span> applied: {applied.label}, you save {money(applied.discountMinor, applied.currency)}.
+            <span className="font-mono font-bold">{applied.code}</span> applied: {applied.label}, you save {money(couponSaves(applied), applied.currency)}.
+            {applied.courses.some((c) => c.by === 'sale') && ' Courses whose sale price is lower keep it.'}
           </p>
           <button
             type="button"

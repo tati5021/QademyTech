@@ -155,12 +155,16 @@ export interface InstructorCoupons {
   courses: { slug: string; title: string; priceMinor: number; currency: string }[];
 }
 
-/** POST /api/payments/coupon { code, slugs }: what a coupon takes off the courses being bought. */
+/** POST /api/payments/coupon { code, slugs }: what a coupon takes off the courses being bought, with any sale. */
 export interface CouponCheck {
   code: string;
   label: string;
-  /** Each course being bought, with what the coupon takes off it (0 for courses it isn't for). */
-  courses: { slug: string; title: string; priceMinor: number; discountMinor: number }[];
+  /**
+   * Each course being bought, at its full price, with what is taken off it and by what: the coupon, or a sale whose
+   * price is lower (FR-ADM-007).
+   */
+  courses: { slug: string; title: string; priceMinor: number; discountMinor: number; by: 'coupon' | 'sale' | null }[];
+  /** All that comes off, by the coupon and any sales. */
   discountMinor: number;
   /** What is paid with the coupon. */
   totalMinor: number;
@@ -180,4 +184,171 @@ export const CouponErrorCode = {
   INVALID: 'COUPON_INVALID',
   TOO_MANY: 'COUPON_TOO_MANY',
   COURSE_NOT_YOURS: 'COUPON_COURSE_NOT_YOURS',
+  /** The sale price is already as low or lower on every course it would apply to. */
+  NOT_BETTER: 'COUPON_NOT_BETTER',
+} as const;
+
+// ---------------------------------------------------------------------------------------------------------------
+// Platform-wide coupons and timed sales (FR-ADM-007). Finance and super admins make them in Admin › Coupons and sales.
+// A platform coupon has no course: it takes its discount off every paid course in the order. A sale takes a percentage
+// off all paid courses, or those in chosen categories, from its first day to its last (India time). Qademy pays for
+// both: the instructor's share is worked out on the full price. A course gets the lower of its sale price and its
+// coupon price, never both.
+
+export const SALE_LIMITS = {
+  nameMin: 3,
+  nameMax: 60,
+  percentMin: 1,
+  percentMax: 90,
+  /** A sale starts at most this many days ahead, and lasts at most this many days. */
+  maxDaysAhead: 365,
+  maxDays: 90,
+  /** Categories a sale can be limited to. */
+  maxCategories: 20,
+} as const;
+
+/** The start of a day (YYYY-MM-DD) in India. */
+export function indiaDayStart(date: string): Date | null {
+  const end = couponEndsAt(date);
+  return end ? new Date(end.getTime() - 86_400_000) : null;
+}
+
+/** Days from one YYYY-MM-DD to another (0 for the same day). */
+const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+
+export interface NewSale {
+  name: string;
+  percentOff: number;
+  /** The first and last days of the sale, YYYY-MM-DD (India time). */
+  firstDay: string;
+  lastDay: string;
+  /** Top-level category slugs; empty for every paid course. */
+  categories: string[];
+}
+
+export type SaleField = 'name' | 'percentOff' | 'firstDay' | 'lastDay' | 'categories';
+
+/** What is wrong with a new sale, by field. `known` is the top-level category slugs that exist. */
+export function saleProblems(s: NewSale, known: string[], now = new Date()): Partial<Record<SaleField, string>> {
+  const p: Partial<Record<SaleField, string>> = {};
+  const L = SALE_LIMITS;
+  const name = typeof s.name === 'string' ? s.name.trim() : '';
+  if (name.length < L.nameMin || name.length > L.nameMax) p.name = `A name of ${L.nameMin} to ${L.nameMax} characters, such as Diwali sale.`;
+  if (!Number.isInteger(s.percentOff) || s.percentOff < L.percentMin || s.percentOff > L.percentMax) p.percentOff = `A percentage from ${L.percentMin} to ${L.percentMax}.`;
+  const today = indiaToday(now);
+  const first = typeof s.firstDay === 'string' && couponEndsAt(s.firstDay) ? s.firstDay : null;
+  const last = typeof s.lastDay === 'string' && couponEndsAt(s.lastDay) ? s.lastDay : null;
+  if (!first) p.firstDay = 'Choose the first day of the sale.';
+  else if (first < today) p.firstDay = 'The first day can’t be in the past.';
+  else if (daysBetween(today, first) > L.maxDaysAhead) p.firstDay = `A sale starts at most ${L.maxDaysAhead} days ahead.`;
+  if (!last) p.lastDay = 'Choose the last day of the sale.';
+  else if (first && last < first) p.lastDay = 'The last day can’t be before the first.';
+  else if (first && daysBetween(first, last) + 1 > L.maxDays) p.lastDay = `A sale lasts at most ${L.maxDays} days.`;
+  if (!Array.isArray(s.categories) || s.categories.length > L.maxCategories || new Set(s.categories).size !== s.categories.length) {
+    p.categories = 'Choose all courses, or some categories.';
+  } else if (s.categories.some((c) => !known.includes(c))) p.categories = 'Choose categories from the list.';
+  return p;
+}
+
+/** A sale as checkout and the catalog use it. */
+export interface ActiveSale {
+  id: string;
+  name: string;
+  percentOff: number;
+  /** Top-level category ids; empty for every paid course. */
+  categoryIds: string[];
+  endsAt: Date;
+}
+
+/** The sale on a course: the one with the biggest discount of those that cover it, or null. */
+export function saleFor<S extends ActiveSale>(course: { priceMinor: number; topCategoryId: string | null }, sales: S[]): S | null {
+  if (course.priceMinor <= 0) return null;
+  let best: S | null = null;
+  for (const s of sales) {
+    if (s.categoryIds.length && (!course.topCategoryId || !s.categoryIds.includes(course.topCategoryId))) continue;
+    if (!best || s.percentOff > best.percentOff || (s.percentOff === best.percentOff && s.endsAt > best.endsAt)) best = s;
+  }
+  return best;
+}
+
+/**
+ * What a course costs with a sale and a coupon: the lower of the two prices, never both. A tie goes to the sale, so a
+ * coupon's use isn't spent for nothing.
+ */
+export function bestOffer(priceMinor: number, salePct: number | null, coupon: { percentOff?: number | null; amountOffMinor?: number | null } | null): { by: 'sale' | 'coupon' | null; discountMinor: number } {
+  const sale = salePct ? couponDiscountMinor(priceMinor, { percentOff: salePct }) : 0;
+  const off = coupon ? couponDiscountMinor(priceMinor, coupon) : 0;
+  if (off > sale) return { by: 'coupon', discountMinor: off };
+  if (sale > 0) return { by: 'sale', discountMinor: sale };
+  return { by: null, discountMinor: 0 };
+}
+
+/** A sale shown with a course price (the catalog, the course page and the cart). */
+export interface CourseSale {
+  name: string;
+  percentOff: number;
+  /** The price during the sale. */
+  priceMinor: number;
+  /** When it ends. */
+  endsAt: string;
+}
+
+/** A platform-wide coupon in Admin › Coupons and sales. */
+export interface PlatformCoupon {
+  id: string;
+  code: string;
+  percentOff: number | null;
+  amountOffMinor: number | null;
+  lastDay: string;
+  maxUses: number;
+  usedCount: number;
+  state: CouponState;
+  createdBy: string | null;
+  createdAt: string;
+}
+
+export interface NewPlatformCoupon {
+  code: string;
+  percentOff?: number | null;
+  amountOffMinor?: number | null;
+  lastDay: string;
+  maxUses: number;
+}
+
+export type SaleState = 'upcoming' | 'running' | 'over' | 'ended';
+export const SALE_STATE_LABEL: Record<SaleState, string> = { upcoming: 'Upcoming', running: 'Running', over: 'Over', ended: 'Ended early' };
+
+export function saleState(s: { startsAt: Date; endsAt: Date; endedAt: Date | null }, now = new Date()): SaleState {
+  if (s.endedAt && s.endedAt < s.endsAt) return 'ended';
+  if (s.endsAt <= now) return 'over';
+  if (s.startsAt > now) return 'upcoming';
+  return 'running';
+}
+
+/** A sale in Admin › Coupons and sales. */
+export interface AdminSale {
+  id: string;
+  name: string;
+  percentOff: number;
+  firstDay: string;
+  lastDay: string;
+  /** Categories it covers; empty for every paid course. */
+  categories: { slug: string; name: string }[];
+  state: SaleState;
+  /** Paid courses sold at the sale price. */
+  sold: number;
+  createdBy: string | null;
+}
+
+/** GET /api/admin/coupons: platform coupons, sales and the categories a sale can cover. */
+export interface CouponsAndSales {
+  coupons: PlatformCoupon[];
+  sales: AdminSale[];
+  categories: { slug: string; name: string }[];
+}
+
+export const SaleErrorCode = {
+  INVALID: 'SALE_INVALID',
+  NOT_FOUND: 'SALE_NOT_FOUND',
+  TOO_MANY: 'SALE_TOO_MANY',
 } as const;

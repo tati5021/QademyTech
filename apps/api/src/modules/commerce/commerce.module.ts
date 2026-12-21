@@ -15,13 +15,15 @@ import { PayoutsController, PayoutWebhookController, TransactionsController } fr
 import { PayoutsService } from './payouts.service';
 import { PriceTiersController } from './price-tiers.controller';
 import { PriceTiersService } from './price-tiers.service';
+import { PromotionsController } from './promotions.controller';
+import { PromotionsService } from './promotions.service';
 import { RevenueShareController } from './revenue-share.controller';
 import { RevenueShareService } from './revenue-share.service';
 
 @Module({
   imports: [AuthModule, NotificationsModule],
-  controllers: [CommerceController, CartController, RevenueShareController, EarningsController, PayoutsController, TransactionsController, PayoutWebhookController, PriceTiersController, DashboardController, CouponsController],
-  providers: [CommerceService, CartService, RevenueShareService, EarningsService, PayoutsService, PriceTiersService, DashboardService, CouponsService],
+  controllers: [CommerceController, CartController, RevenueShareController, EarningsController, PayoutsController, TransactionsController, PayoutWebhookController, PriceTiersController, DashboardController, CouponsController, PromotionsController],
+  providers: [CommerceService, CartService, RevenueShareService, EarningsService, PayoutsService, PriceTiersService, DashboardService, CouponsService, PromotionsService],
   exports: [CommerceService],
 })
 export class CommerceModule {}

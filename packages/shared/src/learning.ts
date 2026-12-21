@@ -5,6 +5,8 @@ export interface CourseLearningState {
   slug: string;
   title: string;
   priceMinor: number;
+  /** The price during a sale (FR-ADM-007), or null. */
+  salePriceMinor: number | null;
   currency: string;
   /** False for a course taken out of the catalog: only learners already enrolled get here, and they keep learning. */
   published: boolean;

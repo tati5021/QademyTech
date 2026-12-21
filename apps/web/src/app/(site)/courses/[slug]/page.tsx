@@ -5,6 +5,7 @@ import { COURSE_LEVEL_LABEL, type CourseDetail, type LectureOutline } from '@qad
 import { CatalogCourseCard, RatingOrNew } from '@/components/catalog/catalog-course-card';
 import { CourseReviews } from '@/components/catalog/course-reviews';
 import { CourseImage } from '@/components/catalog/course-image';
+import { CoursePrice } from '@/components/catalog/course-price';
 import { levelBars } from '@/components/catalog/language-thumb';
 import { PromoVideo } from '@/components/catalog/promo-video';
 import { CheckIcon } from '@/components/icons';
@@ -108,9 +109,9 @@ export default async function CoursePage({ params, searchParams }: { params: Par
             )}
           </div>
           <div className="p-5">
-            <p className="text-h2 font-bold">{formatCoursePrice(course.priceMinor, course.currency)}</p>
+            <CoursePrice priceMinor={course.priceMinor} currency={course.currency} sale={course.sale} size="page" />
             <div className="mt-4">
-              <CourseActions slug={course.slug} state={state} priceLabel={formatCoursePrice(course.priceMinor, course.currency)} gateway={payments?.gateway ?? null} inCart={!!cart?.items.some((i) => i.slug === course.slug)} coupon={coupon} />
+              <CourseActions slug={course.slug} state={state} priceLabel={formatCoursePrice(course.sale?.priceMinor ?? course.priceMinor, course.currency)} gateway={payments?.gateway ?? null} inCart={!!cart?.items.some((i) => i.slug === course.slug)} coupon={coupon} />
             </div>
             {stats && (
               <>

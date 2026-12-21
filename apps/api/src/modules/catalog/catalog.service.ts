@@ -18,8 +18,10 @@ import {
   type DurationFilter,
   type PriceFilter,
   type RatingFilter,
+  type ActiveSale,
 } from '@qademy/shared';
 import { CourseSearch, databaseSearchWhere } from './course-search';
+import { activeSales, courseSale, topCategoryOf } from '../commerce/sales';
 
 /** The course fields a catalog card needs. */
 const summarySelect = {
@@ -39,14 +41,15 @@ const summarySelect = {
   contentUpdatedAt: true,
   updatedAt: true,
   instructor: { select: { name: true } },
-  category: { select: { slug: true, name: true } },
+  category: { select: { slug: true, name: true, id: true, parentId: true } },
 } satisfies Prisma.CourseSelect;
 
 type SummaryRow = Prisma.CourseGetPayload<{ select: typeof summarySelect }>;
 /** What the importer keeps in Course.stats besides the counts. */
 type StoredStats = CourseStats & { position?: number; prerequisites?: string[] };
 
-function toSummary(row: SummaryRow): CourseSummary {
+/** A catalog card. `sales` are the sales running now (FR-ADM-007): a course in one shows its sale price. */
+function toSummary(row: SummaryRow, sales: ActiveSale[] = []): CourseSummary {
   const stored = row.stats as StoredStats | null;
   const stats: CourseStats | null = stored
     ? {
@@ -71,7 +74,8 @@ function toSummary(row: SummaryRow): CourseSummary {
     ratingCount: row.ratingCount,
     enrollmentCount: row.enrollmentCount,
     instructor: row.instructor.name,
-    category: row.category,
+    category: row.category && { slug: row.category.slug, name: row.category.name },
+    sale: courseSale({ priceMinor: row.priceMinor, topCategoryId: topCategoryOf(row.category) }, sales),
     stats,
     updatedAt: (row.contentUpdatedAt ?? row.updatedAt).toISOString(),
     language: row.language,
@@ -275,7 +279,8 @@ export class CatalogService {
       );
     else if (sort === 'price-low') rows.sort((a, b) => a.priceMinor - b.priceMinor);
     else if (sort === 'price-high') rows.sort((a, b) => b.priceMinor - a.priceMinor);
-    return { total: rows.length, courses: rows.map(toSummary), facets };
+    const sales = await activeSales();
+    return { total: rows.length, courses: rows.map((r) => toSummary(r, sales)), facets };
   }
 
   /** Everything the course page shows. Only published courses are found. */
@@ -291,7 +296,7 @@ export class CatalogService {
         categoryId: true,
         instructor: { select: { name: true, headline: true, bio: true, avatarUrl: true } },
         category: {
-          select: { slug: true, name: true, parent: { select: { slug: true, name: true } } },
+          select: { id: true, parentId: true, slug: true, name: true, parent: { select: { slug: true, name: true } } },
         },
         sections: {
           orderBy: { position: 'asc' },
@@ -337,12 +342,16 @@ export class CatalogService {
     relatedRows.sort((a, b) => position(a) - position(b));
 
     const { category } = row;
+    const sales = await activeSales();
     return {
-      ...toSummary({
-        ...row,
-        instructor: { name: row.instructor.name },
-        category: category && { slug: category.slug, name: category.name },
-      }),
+      ...toSummary(
+        {
+          ...row,
+          instructor: { name: row.instructor.name },
+          category: category && { slug: category.slug, name: category.name, id: category.id, parentId: category.parentId },
+        },
+        sales,
+      ),
       description: row.description,
       promoVideoUrl: row.promoVideoUrl,
       outcomes: row.outcomes,
@@ -365,7 +374,7 @@ export class CatalogService {
       prerequisites: prerequisiteSlugs
         .map((p) => prerequisites.find((c) => c.slug === p))
         .filter((c): c is { slug: string; title: string } => !!c),
-      related: relatedRows.map(toSummary),
+      related: relatedRows.map((r) => toSummary(r, sales)),
     };
   }
 }

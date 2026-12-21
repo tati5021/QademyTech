@@ -9,16 +9,17 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { prisma, type Prisma } from '@qademy/db';
-import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutGateway, type CheckoutReply, type CouponCheck, type OrderSummary, type PaymentResult, type SandboxPayment, type SessionUser, type InvoiceSnapshot, invoicePayment } from '@qademy/shared';
+import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutGateway, type CheckoutReply, type CouponCheck, CouponErrorCode, bestOffer, saleFor, type ActiveSale, type OrderSummary, type PaymentResult, type SandboxPayment, type SessionUser, type InvoiceSnapshot, invoicePayment } from '@qademy/shared';
 import { NotificationsService } from '../notifications/notifications.service';
 import { issueInvoice } from './invoice';
 import { recordSplits } from './revenue-share.service';
 import { invoicePdf } from './invoice-pdf';
 import { applyCoupon, lockCoupon, REUSE_PENDING_MS, type AppliedCoupon } from './coupon-rules';
+import { activeSales, categoryForSale, topCategoryOf } from './sales';
 import { checkoutGateway, createRazorpayOrder, describePayment, fetchRazorpayPayment, isValidPaymentSignature, isValidWebhookSignature } from './razorpay';
 
 /** What an invoice needs from an order. */
-const invoiceInclude = { user: { select: { name: true, email: true } }, coupon: { select: { code: true } }, items: { include: { course: { select: { title: true } } } } } as const;
+const invoiceInclude = { user: { select: { name: true, email: true } }, coupon: { select: { code: true } }, items: { include: { course: { select: { title: true } }, sale: { select: { name: true } } } } } as const;
 
 /** A published, paid course its buyer doesn't have yet. */
 export interface SellableCourse {
@@ -29,15 +30,25 @@ export interface SellableCourse {
   currency: string;
   /** Who teaches it: a coupon can't be used on one's own course. */
   instructorId: string;
+  /** Its top-level category, for sales (FR-ADM-007). */
+  topCategoryId: string | null;
 }
 
-/** The courses of a checkout with what a coupon takes off each. */
+/** A course of a checkout with what comes off it, and by what: the coupon, or a sale (the lower price wins). */
+type PricedCourse = SellableCourse & { discountMinor: number; by: 'coupon' | 'sale' | null; sale: ActiveSale | null; qademyFundedMinor: number };
+
+/** The courses of a checkout with what a coupon or a sale takes off each. */
 interface Priced {
-  courses: (SellableCourse & { discountMinor: number })[];
+  courses: PricedCourse[];
   coupon: AppliedCoupon | null;
   discountMinor: number;
   totalMinor: number;
 }
+
+/** What took a sold course's discount off: a sale (FR-ADM-007), the order's coupon, or nothing. */
+const discountBy = (i: { discountMinor: number; saleId: string | null }): 'coupon' | 'sale' | null => (i.saleId ? 'sale' : i.discountMinor > 0 ? 'coupon' : null);
+/** What the coupon took off, without the sales. */
+const couponPart = (items: { discountMinor: number; by: 'coupon' | 'sale' | null }[]) => items.reduce((n, i) => n + (i.by === 'coupon' ? i.discountMinor : 0), 0);
 
 /** How an order was paid, as stored on it. */
 interface PaidWith {
@@ -72,13 +83,14 @@ export class CommerceService {
   async sellable(user: SessionUser, slug: string): Promise<SellableCourse> {
     const course = await prisma.course.findFirst({
       where: { slug, status: 'PUBLISHED' },
-      select: { id: true, slug: true, title: true, priceMinor: true, currency: true, instructorId: true },
+      select: { id: true, slug: true, title: true, priceMinor: true, currency: true, instructorId: true, category: categoryForSale },
     });
     if (!course) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no published course at this address.' });
     if (course.priceMinor <= 0) throw new BadRequestException({ code: 'FREE_COURSE', message: 'This course is free: enrol in it instead.' });
     const enrolled = await prisma.enrollment.findUnique({ where: { userId_courseId: { userId: user.id, courseId: course.id } } });
     if (enrolled) throw new ConflictException({ code: 'ALREADY_ENROLLED', message: 'You already have this course.' });
-    return course;
+    const { category, ...rest } = course;
+    return { ...rest, topCategoryId: topCategoryOf(category) };
   }
 
   /** Buy one course straight from its page, with a coupon if one is given (FR-PAY-005). */
@@ -94,17 +106,39 @@ export class CommerceService {
     return {
       code: priced.coupon!.code,
       label: priced.coupon!.label,
-      courses: priced.courses.map(({ slug, title, priceMinor, discountMinor }) => ({ slug, title, priceMinor, discountMinor })),
+      courses: priced.courses.map(({ slug, title, priceMinor, discountMinor, by }) => ({ slug, title, priceMinor, discountMinor, by })),
       discountMinor: priced.discountMinor,
       totalMinor: priced.totalMinor,
       currency: courses[0].currency,
     };
   }
 
-  /** The courses with what the coupon (if any) takes off each, and the total to pay. */
+  /**
+   * The courses with what comes off each, and the total to pay: a course on sale (FR-ADM-007) gets the lower of its sale
+   * price and its price with the coupon, never both. A coupon that lowers no course's price is refused, so none of its
+   * uses is spent for nothing.
+   */
   async price(db: Prisma.TransactionClient, user: SessionUser, courses: SellableCourse[], code?: string | null): Promise<Priced> {
     const coupon = code ? await applyCoupon(db, user, code, courses) : null;
-    const priced = courses.map((c) => ({ ...c, discountMinor: coupon?.discounts.get(c.id) ?? 0 }));
+    const sales = await activeSales(db);
+    const priced: PricedCourse[] = courses.map((c) => {
+      const sale = saleFor(c, sales);
+      const offer = coupon?.discounts.has(c.id)
+        ? bestOffer(c.priceMinor, sale?.percentOff ?? null, { amountOffMinor: coupon.discounts.get(c.id)! })
+        : bestOffer(c.priceMinor, sale?.percentOff ?? null, null);
+      // Qademy pays for a sale and for a platform coupon; an instructor's coupon is theirs.
+      const qademyFundedMinor = offer.by === 'sale' || (offer.by === 'coupon' && coupon?.platform) ? offer.discountMinor : 0;
+      return { ...c, discountMinor: offer.discountMinor, by: offer.by, sale: offer.by === 'sale' ? sale : null, qademyFundedMinor };
+    });
+    if (coupon && !priced.some((c) => c.by === 'coupon')) {
+      const onSale = priced.find((c) => c.by === 'sale');
+      throw new ConflictException({
+        code: CouponErrorCode.NOT_BETTER,
+        message: onSale
+          ? `The sale price is already lower than coupon ${coupon.code} would make it, so you don’t need the coupon.`
+          : `Coupon ${coupon.code} takes nothing off these courses.`,
+      });
+    }
     const discountMinor = priced.reduce((sum, c) => sum + c.discountMinor, 0);
     return { courses: priced, coupon, discountMinor, totalMinor: priced.reduce((sum, c) => sum + c.priceMinor, 0) - discountMinor };
   }
@@ -158,7 +192,10 @@ export class CommerceService {
               courseId: c.id,
               priceMinor: c.priceMinor - c.discountMinor,
               discountMinor: c.discountMinor,
-              saleKind: priced.coupon?.discounts.has(c.id) ? ('INSTRUCTOR_COUPON' as const) : ('STANDARD' as const),
+              qademyFundedMinor: c.qademyFundedMinor,
+              saleId: c.sale?.id ?? null,
+              // An instructor's own coupon has its own share; a sale or a platform coupon is a standard sale that Qademy pays for.
+              saleKind: c.by === 'coupon' && !priced.coupon?.platform ? ('INSTRUCTOR_COUPON' as const) : ('STANDARD' as const),
               instructorShareMinor: 0,
               platformShareMinor: c.priceMinor - c.discountMinor,
             })),
@@ -173,8 +210,8 @@ export class CommerceService {
       gateway,
       amountMinor: totalMinor,
       currency,
-      courses: priced.courses.map(({ slug, title, priceMinor, discountMinor }) => ({ slug, title, priceMinor: priceMinor - discountMinor, discountMinor })),
-      coupon: priced.coupon ? { code: priced.coupon.code, discountMinor: priced.discountMinor } : null,
+      courses: priced.courses.map(({ slug, title, priceMinor, discountMinor, by }) => ({ slug, title, priceMinor: priceMinor - discountMinor, discountMinor, by })),
+      coupon: priced.coupon ? { code: priced.coupon.code, discountMinor: couponPart(priced.courses) } : null,
       razorpay: gateway === 'RAZORPAY' ? { keyId: process.env.RAZORPAY_KEY_ID!, orderId: o.gatewayOrderRef! } : undefined,
       prefill: { name: user.name, email: user.email },
     });
@@ -293,8 +330,8 @@ export class CommerceService {
       paymentDetail: o.paymentDetail,
       createdAt: o.createdAt.toISOString(),
       paidAt: o.paidAt?.toISOString() ?? null,
-      items: o.items.map((i) => ({ slug: i.course.slug, title: i.course.title, priceMinor: i.priceMinor, discountMinor: i.discountMinor })),
-      coupon: o.coupon ? { code: o.coupon.code, discountMinor: o.discountMinor } : null,
+      items: o.items.map((i) => ({ slug: i.course.slug, title: i.course.title, priceMinor: i.priceMinor, discountMinor: i.discountMinor, by: discountBy(i) })),
+      coupon: o.coupon ? { code: o.coupon.code, discountMinor: couponPart(o.items.map((i) => ({ ...i, by: discountBy(i) }))) } : null,
       taxMinor: o.taxMinor,
       invoiceKind: o.status === 'PAID' || o.status === 'PARTIALLY_REFUNDED' ? ((o.invoice as InvoiceSnapshot | null)?.kind ?? 'receipt') : null,
     }));
@@ -356,7 +393,7 @@ export class CommerceService {
       const invoice = await issueInvoice(tx, paid);
       await tx.order.update({ where: { id: orderId }, data: { invoice: invoice as unknown as Prisma.InputJsonValue, taxMinor: invoice.totals.cgstMinor + invoice.totals.sgstMinor } });
       // The invoice has a line for each item, in the same order.
-      await recordSplits(tx, paid.items, invoice.lines.map((l) => l.cgstMinor + l.sgstMinor));
+      await recordSplits(tx, paid.items, invoice.lines.map((l) => l.cgstMinor + l.sgstMinor), invoice.ratePct);
       // A coupon's use counts once its order is paid. A payment already taken is never refused, so a checkout started
       // more than 30 minutes before (no longer holding a use) can take it past its limit.
       if (order.couponId) await tx.coupon.update({ where: { id: order.couponId }, data: { usedCount: { increment: 1 } } });
@@ -387,7 +424,7 @@ export class CommerceService {
   private async sendReceipt(orderId: string) {
     const order = await prisma.order.findUniqueOrThrow({
       where: { id: orderId },
-      include: { user: { select: { name: true, email: true, timeZone: true } }, coupon: { select: { code: true } }, items: { include: { course: { select: { slug: true, title: true } } } } },
+      include: { user: { select: { name: true, email: true, timeZone: true } }, coupon: { select: { code: true } }, items: { include: { course: { select: { slug: true, title: true } }, sale: { select: { name: true } } } } },
     });
     const first = order.items[0]?.course;
     const invoice = await this.invoiceOf(orderId);
@@ -411,7 +448,12 @@ export class CommerceService {
         total: money(order.totalMinor, order.currency),
         paidWith: order.paymentDetail,
         items: order.items.map((i) => ({ title: i.course.title, price: money(i.priceMinor, order.currency) })),
-        coupon: order.coupon ? { code: order.coupon.code, discount: money(order.discountMinor, order.currency) } : null,
+        coupon: order.coupon ? { code: order.coupon.code, discount: money(couponPart(order.items.map((i) => ({ ...i, by: discountBy(i) }))), order.currency) } : null,
+        // FR-ADM-007: what sales took off, one line for each sale.
+        sales: [...new Set(order.items.filter((i) => i.sale).map((i) => i.sale!.name))].map((name) => ({
+          name,
+          discount: money(order.items.filter((i) => i.sale?.name === name).reduce((n, i) => n + i.discountMinor, 0), order.currency),
+        })),
         learnUrl: first && order.items.length === 1 ? `${appUrl()}/learn/${first.slug}` : `${appUrl()}/my-learning`,
         ordersUrl: `${appUrl()}/purchases`,
       },

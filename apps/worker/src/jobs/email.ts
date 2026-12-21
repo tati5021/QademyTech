@@ -120,6 +120,8 @@ Qademy`,
     // FR-PAY-005: the coupon used, and what it took off (the course prices above are after it).
     const coupon = d.coupon && typeof d.coupon === 'object' ? (d.coupon as { code: string; discount: string }) : null;
     const couponLabel = coupon ? `Coupon ${coupon.code}` : '';
+    // FR-ADM-007: what each sale took off.
+    const sales = (Array.isArray(d.sales) ? d.sales : []) as { name: string; discount: string }[];
     const paidWith = d.paidWith ? String(d.paidWith) : '';
     const learnUrl = String(d.learnUrl);
     const ordersUrl = String(d.ordersUrl);
@@ -134,6 +136,7 @@ Qademy`,
     const table =
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:22px;color:#16191d">${rows}` +
       (coupon ? `<tr><td style="padding:8px 0 0;color:#5b616b">${escape(couponLabel)} (included above)</td><td style="padding:8px 0 0;text-align:right;color:#5b616b">−${escape(coupon.discount)}</td></tr>` : '') +
+      sales.map((x) => `<tr><td style="padding:8px 0 0;color:#5b616b">${escape(x.name)} (included above)</td><td style="padding:8px 0 0;text-align:right;color:#5b616b">−${escape(x.discount)}</td></tr>`).join('') +
       `<tr><td style="padding:12px 0 0;font-weight:700">Total paid</td><td style="padding:12px 0 0;text-align:right;font-weight:700">${escape(total)}</td></tr>` +
       (gst ? `<tr><td style="padding:4px 0 0;color:#5b616b">${escape(gstLabel)}</td><td style="padding:4px 0 0;text-align:right;color:#5b616b">${escape(gst)}</td></tr>` : '') +
       (paidWith ? `<tr><td style="padding:4px 0 0;color:#5b616b">Paid with</td><td style="padding:4px 0 0;text-align:right;color:#5b616b">${escape(paidWith)}</td></tr>` : '') +
@@ -146,7 +149,8 @@ Thank you for your purchase. You now have full access to ${what}.
 
 Receipt ${invoice}${paidOn ? `, paid on ${paidOn}` : ''}
 ${items.map((i) => `${i.title}: ${i.price}`).join('\n')}${coupon ? `
-${couponLabel} (included above): −${coupon.discount}` : ''}
+${couponLabel} (included above): −${coupon.discount}` : ''}${sales.map((x) => `
+${x.name} (included above): −${x.discount}`).join('')}
 Total paid: ${total}${gst ? `
 ${gstLabel}: ${gst}` : ''}${paidWith ? `
 Paid with: ${paidWith}` : ''}

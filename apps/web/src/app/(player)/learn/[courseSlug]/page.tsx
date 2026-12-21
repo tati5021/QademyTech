@@ -35,5 +35,5 @@ export default async function LearnPage({ params, searchParams }: { params: Para
   const question = typeof search.question === 'string' && PAGE_ID.test(search.question) ? search.question : null;
   const src = `/learn-player/${encodeURIComponent(state.slug)}/index.html${page ? `#${page}` : ''}`;
 
-  return <PlayerFrame slug={state.slug} title={state.title} src={src} state={state} priceLabel={formatCoursePrice(state.priceMinor, state.currency)} page={page} question={question} assignment={search.assignment === '1'} />;
+  return <PlayerFrame slug={state.slug} title={state.title} src={src} state={state} priceLabel={formatCoursePrice(state.salePriceMinor ?? state.priceMinor, state.currency)} page={page} question={question} assignment={search.assignment === '1'} />;
 }

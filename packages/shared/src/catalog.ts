@@ -32,6 +32,8 @@ export interface CourseSummary {
   /** Price in the currency's minor unit (paise for INR); 0 means free. */
   priceMinor: number;
   currency: string;
+  /** A sale on it now (FR-ADM-007), with the price during it. */
+  sale: import('./coupons').CourseSale | null;
   ratingAvg: number;
   ratingCount: number;
   enrollmentCount: number;

@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable } from '@nestjs/comm
 import { prisma } from '@qademy/db';
 import { CART_LIMIT, type Cart, type CartItem, type CheckoutReply, type SessionUser } from '@qademy/shared';
 import { CommerceService } from './commerce.service';
+import { activeSales, courseSale, topCategoryOf } from './sales';
 
 /**
  * The learner's cart (FR-PAY-001): paid courses to buy together in one payment. Prices are always the courses' current
@@ -19,10 +20,11 @@ export class CartService {
       orderBy: { createdAt: 'asc' },
       include: {
         course: {
-          select: { slug: true, title: true, status: true, priceMinor: true, currency: true, level: true, thumbnailUrl: true, instructor: { select: { name: true } }, category: { select: { slug: true } } },
+          select: { slug: true, title: true, status: true, priceMinor: true, currency: true, level: true, thumbnailUrl: true, instructor: { select: { name: true } }, category: { select: { slug: true, id: true, parentId: true } } },
         },
       },
     });
+    const sales = await activeSales();
     const items: CartItem[] = rows.map(({ course: c, priceMinor }) => {
       const state = c.status !== 'PUBLISHED' ? 'unavailable' : c.priceMinor <= 0 ? 'free' : 'buy';
       return {
@@ -36,10 +38,12 @@ export class CartService {
         priceMinor: c.priceMinor,
         currency: c.currency,
         previousPriceMinor: state === 'buy' && priceMinor !== c.priceMinor ? priceMinor : null,
+        sale: state === 'buy' ? courseSale({ priceMinor: c.priceMinor, topCategoryId: topCategoryOf(c.category) }, sales) : null,
       };
     });
     const buy = items.filter((i) => i.state === 'buy');
-    return { items, count: items.length, totalMinor: buy.reduce((sum, i) => sum + i.priceMinor, 0), currency: buy[0]?.currency ?? 'INR' };
+    // During a sale (FR-ADM-007) the total is at the sale prices.
+    return { items, count: items.length, totalMinor: buy.reduce((sum, i) => sum + (i.sale?.priceMinor ?? i.priceMinor), 0), currency: buy[0]?.currency ?? 'INR' };
   }
 
   /** Put a paid course in the cart. Adding it again changes nothing. */

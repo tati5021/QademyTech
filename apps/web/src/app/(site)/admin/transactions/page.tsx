@@ -158,7 +158,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                               {i.course}
                               <span className="block text-caption text-text-secondary">
                                 {i.instructor ?? 'Qademy’s own course'} · {money(i.priceMinor, o.currency)}
-                                {i.discountMinor > 0 && ` (${money(i.discountMinor, o.currency)} off with ${o.coupon ?? 'a coupon'})`}
+                                {i.discountMinor > 0 && ` (${money(i.discountMinor, o.currency)} off ${i.sale ? `in the ${i.sale}` : `with ${o.coupon ?? 'a coupon'}`})`}
                                 {i.sharePct !== null && ` · ${i.sharePct}% to the instructor`}
                               </span>
                             </li>

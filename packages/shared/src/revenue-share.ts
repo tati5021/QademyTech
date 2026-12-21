@@ -39,6 +39,23 @@ export function splitSale(priceMinor: number, taxMinor: number, instructorPct: n
   return { taxMinor, instructorShareMinor, platformShareMinor: net - instructorShareMinor };
 }
 
+/**
+ * The split of a sale whose discount Qademy pays (a platform coupon or a sale, FR-ADM-007): the instructor gets their
+ * share of the full price, after the GST the full price would have carried, and Qademy keeps the rest of what was paid,
+ * which can be less than nothing.
+ */
+export function splitFundedSale(
+  priceMinor: number,
+  taxMinor: number,
+  instructorPct: number,
+  fullPriceMinor: number,
+  fullTaxMinor: number,
+): { taxMinor: number; instructorShareMinor: number; platformShareMinor: number } {
+  if (fullPriceMinor <= priceMinor) return splitSale(priceMinor, taxMinor, instructorPct);
+  const instructorShareMinor = Math.round(((fullPriceMinor - fullTaxMinor) * instructorPct) / 100);
+  return { taxMinor, instructorShareMinor, platformShareMinor: priceMinor - taxMinor - instructorShareMinor };
+}
+
 /** An instructor on Admin › Revenue share. */
 export interface InstructorShare {
   id: string;

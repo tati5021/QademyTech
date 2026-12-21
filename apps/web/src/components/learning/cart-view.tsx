@@ -131,6 +131,13 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
   }
 
   const buy = cart.items.filter((i) => i.state === 'buy');
+  // A coupon checked for exactly these courses at these full prices (a sale's price is in the check too).
+  const withCoupon =
+    coupon &&
+    coupon.courses.map((c) => c.slug).sort().join() === buy.map((i) => i.slug).sort().join() &&
+    coupon.courses.reduce((n, c) => n + c.priceMinor, 0) === buy.reduce((n, i) => n + i.priceMinor, 0)
+      ? coupon
+      : null;
   const message = (
     <>
       <p role="status" className={status ? 'mt-3 text-body-sm text-success-600' : 'sr-only'}>
@@ -201,7 +208,23 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
                     {removing === i.slug ? 'Removing…' : 'Remove'}
                   </button>
                 </div>
-                <p className="shrink-0 font-semibold">{i.state === 'buy' ? money(i.priceMinor, i.currency) : i.state === 'free' ? 'Free' : '—'}</p>
+                {i.state === 'buy' && i.sale ? (
+                  <div className="shrink-0 text-right">
+                    <p className="font-semibold">
+                      <span className="sr-only">Sale price </span>
+                      {money(i.sale.priceMinor, i.currency)}
+                    </p>
+                    <p className="text-body-sm text-text-secondary">
+                      <s>
+                        <span className="sr-only">Full price </span>
+                        {money(i.priceMinor, i.currency)}
+                      </s>{' '}
+                      · {i.sale.percentOff}% off in the {i.sale.name}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="shrink-0 font-semibold">{i.state === 'buy' ? money(i.priceMinor, i.currency) : i.state === 'free' ? 'Free' : '—'}</p>
+                )}
               </div>
             </li>
           ))}
@@ -211,16 +234,16 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
           <h2 id="summary" className="text-label text-text-secondary">
             Total{buy.length !== cart.count ? ` for ${plural(buy.length)}` : ''}
           </h2>
-          {/* The coupon's total only while it was worked out for this cart's total. */}
-          {coupon && coupon.totalMinor + coupon.discountMinor === cart.totalMinor ? (
+          {/* The coupon's total only while it was worked out for these courses at these prices. */}
+          {withCoupon ? (
             <>
-              <p className="mt-1 text-h2 font-bold">{money(coupon.totalMinor, coupon.currency)}</p>
+              <p className="mt-1 text-h2 font-bold">{money(withCoupon.totalMinor, withCoupon.currency)}</p>
               <p className="text-body-sm text-text-secondary">
                 <s>
                   <span className="sr-only">Was </span>
                   {money(cart.totalMinor, cart.currency)}
                 </s>{' '}
-                with {coupon.code}
+                with {withCoupon.code}
               </p>
             </>
           ) : (
@@ -236,7 +259,6 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
             type="button"
             onClick={() => {
               setStatus('');
-              const withCoupon = coupon && coupon.totalMinor + coupon.discountMinor === cart.totalMinor ? coupon : null;
               void checkout.pay(() =>
                 apiPost<CheckoutReply>('/cart/checkout', {
                   slugs: buy.map((i) => i.slug),

@@ -71,6 +71,12 @@ export default async function AdminPage() {
           </Link>
         )}
         {user.canVerifyInstructors && (
+          <Link href="/admin/coupons" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+            <span className="font-display text-h4">Coupons and sales</span>
+            <span className="mt-1 block text-body-sm text-text-secondary">Coupons for every course, and timed sales on all courses or some categories. Qademy pays for the discounts.</span>
+          </Link>
+        )}
+        {user.canVerifyInstructors && (
           <Link href="/admin/payouts" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
             <span className="font-display text-h4">Payouts</span>
             <span className="mt-1 block text-body-sm text-text-secondary">The monthly payouts to instructors: run them, hold or release them, and set the minimum, TDS and payout day.</span>

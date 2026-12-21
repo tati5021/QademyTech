@@ -195,7 +195,7 @@ export interface AdminTransaction {
   instructorsMinor: number;
   platformMinor: number;
   /** `priceMinor` is what was paid, after any coupon (`discountMinor`). */
-  items: { course: string; instructor: string | null; priceMinor: number; discountMinor: number; taxMinor: number; sharePct: number | null; instructorShareMinor: number; platformShareMinor: number }[];
+  items: { course: string; instructor: string | null; priceMinor: number; discountMinor: number; sale: string | null; taxMinor: number; sharePct: number | null; instructorShareMinor: number; platformShareMinor: number }[];
 }
 
 export const TRANSACTION_STATUSES = ['PAID', 'PENDING', 'FAILED', 'REFUNDED', 'PARTIALLY_REFUNDED'] as const;

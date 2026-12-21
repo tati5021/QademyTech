@@ -193,6 +193,7 @@ model User {
   orders              Order[]
   salesEarned OrderItem[] @relation("SalesEarned")
   couponsMade Coupon[]    @relation("CouponsMade")
+  salesSetUp  Sale[]      @relation("SalesSetUp")
   payouts     Payout[]
   reviews             Review[]
   questions           Question[]
@@ -918,8 +919,13 @@ model OrderItem {
   courseId             String
   /// What is paid for the course, after any coupon.
   priceMinor           Int
-  /// What the order's coupon took off this course (FR-PAY-005).
+  /// What the order's coupon, or a sale, took off this course (FR-PAY-005, FR-ADM-007).
   discountMinor        Int      @default(0)
+  /// The part of the discount Qademy pays (a platform coupon or a sale): the instructor's share is of the full price.
+  qademyFundedMinor    Int      @default(0)
+  /// The sale it was bought in, if the sale price was lower than any coupon's (FR-ADM-007).
+  saleId               String?
+  sale                 Sale?    @relation(fields: [saleId], references: [id], onDelete: SetNull)
   /// FR-PAY-007: filled in when the order is paid. taxMinor + instructorShareMinor + platformShareMinor = priceMinor.
   taxMinor             Int      @default(0)
   instructorShareMinor Int
@@ -941,6 +947,27 @@ model RevenueShareRate {
   kind          SaleKind @id
   instructorPct Int
   updatedAt     DateTime @updatedAt
+}
+
+/// FR-ADM-007: a timed sale, a percentage off every paid course or those in some top-level categories, set up by a
+/// finance or super admin. Qademy pays for the discount.
+model Sale {
+  id          String      @id @default(cuid())
+  name        String
+  percentOff  Int
+  /// The start of its first day and the end of its last day, India time.
+  startsAt    DateTime
+  endsAt      DateTime
+  /// Top-level category ids; empty for every paid course.
+  categoryIds String[]
+  /// Set when it is ended early.
+  endedAt     DateTime?
+  createdById String?
+  createdAt   DateTime    @default(now())
+  createdBy   User?       @relation("SalesSetUp", fields: [createdById], references: [id], onDelete: SetNull)
+  items       OrderItem[]
+
+  @@index([endsAt])
 }
 
 /// FR-INS-011, FR-PAY-005: a code that takes a percentage or an amount off a course at checkout. `code` is kept in capitals.

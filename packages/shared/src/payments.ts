@@ -20,18 +20,20 @@ export interface CartItem {
   subcategory: string | null;
   thumbnailUrl: string | null;
   state: 'buy' | 'free' | 'unavailable';
-  /** The price now. */
+  /** The price now (the full price: a sale is in `sale`). */
   priceMinor: number;
   currency: string;
   /** The price when it was added, if it has changed since. */
   previousPriceMinor: number | null;
+  /** A sale on it now (FR-ADM-007). */
+  sale: import('./coupons').CourseSale | null;
 }
 
 /** GET /api/cart, and the reply to every change of it. */
 export interface Cart {
   items: CartItem[];
   count: number;
-  /** For the courses that can be bought. */
+  /** For the courses that can be bought, at their sale prices. */
   totalMinor: number;
   currency: string;
 }
@@ -43,7 +45,7 @@ export interface CheckoutReply {
   amountMinor: number;
   currency: string;
   /** What is being bought: one course, or the courses of a cart. `priceMinor` is what is paid for it, after any coupon. */
-  courses: { slug: string; title: string; priceMinor: number; discountMinor: number }[];
+  courses: { slug: string; title: string; priceMinor: number; discountMinor: number; by: 'coupon' | 'sale' | null }[];
   /** The coupon applied (FR-PAY-005), with what it takes off in all. */
   coupon: { code: string; discountMinor: number } | null;
   /** For Razorpay Checkout (checkout.razorpay.com): the public key id and the Razorpay order to pay. */
@@ -74,7 +76,7 @@ export interface OrderSummary {
   createdAt: string;
   paidAt: string | null;
   /** `priceMinor` is what was paid for each course, after any coupon. */
-  items: { slug: string; title: string; priceMinor: number; discountMinor: number }[];
+  items: { slug: string; title: string; priceMinor: number; discountMinor: number; by: 'coupon' | 'sale' | null }[];
   /** The coupon used (FR-PAY-005), with what it took off in all. */
   coupon: { code: string; discountMinor: number } | null;
   /** GST included in the total (0 on receipts). */

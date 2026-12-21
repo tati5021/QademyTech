@@ -13,12 +13,16 @@ export interface PricedCourse {
   priceMinor: number;
   currency: string;
   instructorId: string;
+  /** Its top-level category, for sales (FR-ADM-007). */
+  topCategoryId: string | null;
 }
 
 export interface AppliedCoupon {
   id: string;
   code: string;
   label: string;
+  /** A platform-wide coupon (FR-ADM-007): for every course, and Qademy pays for it. */
+  platform: boolean;
   /** What it takes off each course, by course id (only the courses it is for). */
   discounts: Map<string, number>;
 }
@@ -37,15 +41,16 @@ export async function applyCoupon(db: Prisma.TransactionClient, user: SessionUse
   const code = normalizeCouponCode(raw);
   if (!isCouponCode(code)) throw new BadRequestException({ code: CouponErrorCode.BAD_CODE, message: 'That isn’t a coupon code. Check it and try again.' });
   const coupon = await db.coupon.findUnique({ where: { code }, include: { course: { select: { id: true, title: true } } } });
-  // Platform-wide coupons (no course, FR-ADM-007) are not built.
-  if (!coupon || !coupon.course) throw new NotFoundException({ code: CouponErrorCode.NOT_FOUND, message: `There is no coupon ${code}. Check the code and try again.` });
+  // A coupon with no course is platform-wide (FR-ADM-007); one whose course is gone is no coupon.
+  if (!coupon || (coupon.courseId && !coupon.course)) throw new NotFoundException({ code: CouponErrorCode.NOT_FOUND, message: `There is no coupon ${code}. Check the code and try again.` });
   if (coupon.endedAt) throw new ConflictException({ code: CouponErrorCode.ENDED, message: `Coupon ${code} has ended.` });
   if (coupon.expiresAt && coupon.expiresAt <= now) {
     throw new ConflictException({ code: CouponErrorCode.EXPIRED, message: `Coupon ${code} expired on ${longDate(couponLastDay(coupon.expiresAt))}.` });
   }
-  const course = courses.find((c) => c.id === coupon.courseId);
-  if (!course) throw new ConflictException({ code: CouponErrorCode.NOT_FOR_COURSES, message: `Coupon ${code} is for “${coupon.course.title}”, which you aren’t buying.` });
-  if (course.instructorId === user.id) throw new ForbiddenException({ code: CouponErrorCode.OWN_COURSE, message: 'You can’t use a coupon on a course you teach.' });
+  const platform = !coupon.course;
+  const course = platform ? null : courses.find((c) => c.id === coupon.courseId);
+  if (coupon.course && !course) throw new ConflictException({ code: CouponErrorCode.NOT_FOR_COURSES, message: `Coupon ${code} is for “${coupon.course.title}”, which you aren’t buying.` });
+  if (course && course.instructorId === user.id) throw new ForbiddenException({ code: CouponErrorCode.OWN_COURSE, message: 'You can’t use a coupon on a course you teach.' });
   const mine = await db.order.count({ where: { couponId: coupon.id, userId: user.id, status: { in: ['PAID', 'PARTIALLY_REFUNDED'] } } });
   if (mine) throw new ConflictException({ code: CouponErrorCode.ALREADY_USED, message: `You have already used coupon ${code}.` });
   if (coupon.maxUses !== null) {
@@ -54,11 +59,13 @@ export async function applyCoupon(db: Prisma.TransactionClient, user: SessionUse
     });
     if (coupon.usedCount + held >= coupon.maxUses) throw new ConflictException({ code: CouponErrorCode.USED_UP, message: `Coupon ${code} has been used up.` });
   }
+  const covered = course ? [course] : courses.filter((c) => c.instructorId !== user.id);
   return {
     id: coupon.id,
     code,
-    label: couponDiscountLabel(coupon, course.currency),
-    discounts: new Map([[course.id, couponDiscountMinor(course.priceMinor, coupon)]]),
+    label: couponDiscountLabel(coupon, courses[0]?.currency),
+    platform,
+    discounts: new Map(covered.map((c) => [c.id, couponDiscountMinor(c.priceMinor, coupon)])),
   };
 }
 

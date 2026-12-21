@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { COURSE_LEVEL_LABEL, type CourseSummary } from '@qademy/shared';
 import { Rating } from '@/components/home/course-card';
-import { formatCoursePrice, formatHours, plural } from '@/lib/catalog';
+import { formatHours, plural } from '@/lib/catalog';
+import { CoursePrice } from './course-price';
 import { CourseImage } from './course-image';
 import { levelBars } from './language-thumb';
 
@@ -36,7 +37,9 @@ export function CatalogCourseCard({ course }: { course: CourseSummary }) {
           {formatHours(stats.minutes)} · {plural(stats.pages, 'page')} · {plural(stats.labs, 'lab')} · {COURSE_LEVEL_LABEL[course.level]}
         </p>
       )}
-      <p className="mt-auto pt-1 text-[18px] leading-6 font-bold">{formatCoursePrice(course.priceMinor, course.currency)}</p>
+      <div className="mt-auto pt-1">
+        <CoursePrice priceMinor={course.priceMinor} currency={course.currency} sale={course.sale} />
+      </div>
     </Link>
   );
 }
