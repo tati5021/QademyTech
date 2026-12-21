@@ -115,6 +115,7 @@ export const ALWAYS_SENT_NOTIFICATIONS = [
   'Certificates you earn',
   'For instructors: payouts sent to you, held or refused',
   'Changes an admin makes to your account, such as suspending or reactivating it',
+  'Notices that a moderator hid, removed or restored something you wrote',
 ];
 
 export const notificationTopic = (key: string): NotificationTopic | undefined =>

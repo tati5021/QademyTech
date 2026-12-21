@@ -3,7 +3,10 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
+  Post,
   Put,
   Query,
   Req,
@@ -11,12 +14,14 @@ import {
 } from '@nestjs/common';
 import { SessionService, type HttpRequest } from '../auth/session.service';
 import { CommunityService } from './community.service';
+import { ModerationService } from './moderation.service';
 
 /** Course reviews (FR-COM-002): anyone can read them; enrolled learners write, change and delete their own. */
 @Controller('catalog/courses/:slug/reviews')
 export class CommunityController {
   constructor(
     private readonly community: CommunityService,
+    private readonly moderation: ModerationService,
     private readonly sessions: SessionService,
   ) {}
 
@@ -48,5 +53,12 @@ export class CommunityController {
   @Delete('mine')
   async remove(@Param('slug') slug: string, @Req() req: HttpRequest) {
     return this.community.remove(await this.me(req), slug);
+  }
+
+  /** { reason, details? }: report someone's review as inappropriate (FR-COM-006). */
+  @Post(':id/report')
+  @HttpCode(HttpStatus.OK)
+  async report(@Param('slug') slug: string, @Param('id') id: string, @Body() body: unknown, @Req() req: HttpRequest) {
+    return this.moderation.reportReview(await this.sessions.current(req), slug, id, body);
   }
 }

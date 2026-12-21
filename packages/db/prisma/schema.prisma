@@ -193,6 +193,7 @@ model User {
   orders              Order[]
   salesEarned OrderItem[] @relation("SalesEarned")
   couponsMade Coupon[]    @relation("CouponsMade")
+  reportsResolved Report[] @relation("ReportsResolved")
   salesSetUp  Sale[]      @relation("SalesSetUp")
   payouts     Payout[]
   reviews             Review[]
@@ -787,7 +788,9 @@ model Review {
   rating          Int // 1 to 5
   body            String?
   instructorReply String?
+  /// Set while a moderator has hidden it (FR-ADM-005), with the reason its author was told.
   hiddenAt        DateTime?
+  hiddenReason    String?
   createdAt       DateTime  @default(now())
   /// Set when the learner changes their review after writing it (FR-COM-002).
   editedAt        DateTime?
@@ -807,6 +810,7 @@ model Question {
   body      String
   upvotes   Int       @default(0)
   hiddenAt  DateTime?
+  hiddenReason String?
   createdAt DateTime  @default(now())
   /// Set when the author changes the question after asking it.
   editedAt  DateTime?
@@ -828,6 +832,7 @@ model Answer {
   isAccepted Boolean   @default(false)
   upvotes    Int       @default(0)
   hiddenAt   DateTime?
+  hiddenReason String?
   createdAt  DateTime  @default(now())
   /// Set when the author changes the answer after writing it.
   editedAt   DateTime?
@@ -862,15 +867,24 @@ model Announcement {
   course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 }
 
+/// One person's report of a review, question or answer (FR-COM-006), until a moderator acts on it (FR-ADM-005):
+/// ACTIONED when the post is hidden or removed, DISMISSED when nothing is wrong with it or it is gone.
 model Report {
-  id         String       @id @default(cuid())
-  reporterId String
-  targetType String // "review" | "question" | "answer"
-  targetId   String
-  reason     String
-  status     ReportStatus @default(OPEN)
-  createdAt  DateTime     @default(now())
-  reporter   User         @relation(fields: [reporterId], references: [id])
+  id           String       @id @default(cuid())
+  reporterId   String
+  targetType   String // "review" | "question" | "answer"
+  targetId     String
+  reason       String // a REPORT_REASONS key
+  details      String?
+  status       ReportStatus @default(OPEN)
+  createdAt    DateTime     @default(now())
+  resolvedAt   DateTime?
+  resolvedById String?
+  reporter     User         @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  resolvedBy   User?        @relation("ReportsResolved", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@unique([reporterId, targetType, targetId])
+  @@index([status, targetType, targetId])
 }
 
 // ---------- Commerce (FR-PAY) ----------

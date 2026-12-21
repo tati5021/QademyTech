@@ -12,6 +12,7 @@ import {
   type QaQuestionSummary,
   type QaSort,
 } from '@qademy/shared';
+import { ReportButton } from '@/components/community/report-button';
 import { ApiError, apiSend } from '@/lib/api';
 import { primaryButton } from '../auth/form-parts';
 import { useTimeZone } from '../time-zone';
@@ -596,6 +597,11 @@ export function QuestionView({
                     <Avatar author={q.author} />
                     <Byline author={q.author} createdAt={q.createdAt} editedAt={q.editedAt} />
                   </div>
+                  {takesPart && !q.own && (
+                    <div className="mt-1 -ml-3">
+                      <ReportButton path={`${qPath}/report`} what="question" />
+                    </div>
+                  )}
                   {q.own && (
                     <div className="mt-1 -ml-3 flex flex-wrap items-center">
                       <button
@@ -764,6 +770,11 @@ function AnswerView({
           </form>
         ) : (
           <p className="mt-1 text-body break-words whitespace-pre-wrap">{a.body}</p>
+        )}
+        {takesPart && !a.own && !editing && (
+          <div className="mt-1 -ml-3">
+            <ReportButton path={`${path}/report`} what={`answer by ${a.author.name}`} />
+          </div>
         )}
         {(a.own || canAccept) && !editing && (
           <div className="mt-1 -ml-3 flex flex-wrap items-center">

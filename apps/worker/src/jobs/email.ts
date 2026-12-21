@@ -419,6 +419,36 @@ Qademy`,
     };
   },
   /** FR-ADM-006: finance is checking a payout before sending it. The reason is never given. */
+  // FR-ADM-005: a moderator hid, removed or restored something the person wrote. Always sent.
+  'content-moderated': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const action = String(d.action);
+    const what = String(d.what ?? 'something you wrote');
+    const reason = String(d.reason ?? '');
+    const note = d.note ? String(d.note) : '';
+    const quoted = String(d.text ?? '').slice(0, 300);
+    const url = String(d.url);
+    const done = action === 'remove' ? 'removed' : action === 'restore' ? 'restored' : 'hid';
+    const subject = action === 'restore' ? 'Your post on Qademy is visible again' : action === 'remove' ? 'A moderator removed your post on Qademy' : 'A moderator hid your post on Qademy';
+    const lead = action === 'restore' ? `A moderator restored ${what}. Everyone can see it again.` : `A moderator ${done} ${what}${action === 'hide' ? ', so others can’t see it' : ''}. It was found to be ${reason}.`;
+    const after = action === 'restore' ? '' : 'Please keep to Qademy’s community rules: be kind, stay on the course, and don’t advertise. If you think this was a mistake, reply to this email.';
+    return {
+      subject,
+      text: `Hi ${name},
+
+${lead}
+${quoted ? `\n“${quoted}”\n` : ''}${note ? `\nFrom the moderator: ${note}\n` : ''}${after ? `\n${after}\n` : ''}
+${url}
+
+Qademy`,
+      html: layout(
+        subject.replace(' on Qademy', ''),
+        [`Hi ${escape(name)},`, escape(lead), ...(quoted ? [`<i>“${escape(quoted)}”</i>`] : []), ...(note ? [`From the moderator: ${escape(note)}`] : []), ...(after ? [escape(after)] : [])],
+        { label: action === 'remove' ? 'Open the course' : 'See it', url },
+      ),
+    };
+  },
+
   'payout-held': (d) => {
     const name = String(d.name ?? '').split(' ')[0] || 'there';
     const [net, url] = [d.net, d.url].map(String);

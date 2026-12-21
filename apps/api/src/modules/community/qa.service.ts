@@ -26,6 +26,7 @@ import {
   type SessionUser,
 } from '@qademy/shared';
 import { NotificationsService } from '../notifications/notifications.service';
+import { ModerationService } from './moderation.service';
 
 /** A lecture's page id inside its course: its source key without the "<course slug>/" prefix, or its own id. */
 const pageIdOf = (lecture: { id: string; sourceKey: string | null }, slug: string) =>
@@ -86,7 +87,10 @@ const answerNotFound = () =>
 export class QaService {
   private readonly logger = new Logger(QaService.name);
 
-  constructor(private readonly notifications: NotificationsService) {}
+  constructor(
+    private readonly notifications: NotificationsService,
+    private readonly moderation: ModerationService,
+  ) {}
 
   // ------------------------------------------------------------------------------------------------ access
 
@@ -155,6 +159,17 @@ export class QaService {
     });
     if (!ans) throw answerNotFound();
     return ans;
+  }
+
+  /**
+   * Report a question or answer as inappropriate (FR-COM-006): learners enrolled in the course and its instructor, once
+   * each, never their own. Moderators act on reports in Admin › Reported content (FR-ADM-005).
+   */
+  async report(user: SessionUser | null, slug: string, type: 'question' | 'answer', id: string, body: unknown) {
+    const a = await this.access(user, slug);
+    this.takePart(a);
+    const post = type === 'question' ? await this.question(a, id) : await this.answer(a, id);
+    return this.moderation.file(a.user, type, post.id, post.userId, body);
   }
 
   private own(a: Access, authorId: string, what: 'question' | 'answer') {

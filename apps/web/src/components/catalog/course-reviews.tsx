@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
-import { formatInZone, REVIEW_LIMITS, type CourseReview, type CourseReviews as Reviews } from '@qademy/shared';
+import { formatInZone, MODERATION_REASON_TEXT, REVIEW_LIMITS, type CourseReview, type CourseReviews as Reviews } from '@qademy/shared';
+import { ReportButton } from '@/components/community/report-button';
 import { Stars } from '@/components/home/course-card';
 import { ApiError, apiSend } from '@/lib/api';
 import { primaryButton } from '../auth/form-parts';
@@ -91,6 +92,12 @@ export function CourseReviews({ slug, initial }: { slug: string; initial: Review
           {others.map((r) => (
             <li key={r.id} className="py-5">
               <ReviewView review={r} />
+              {/* Anyone signed in can report someone else's review (FR-COM-006). */}
+              {data.blocker !== 'sign-in' && (
+                <div className="mt-1 pl-10">
+                  <ReportButton path={`${base}/${encodeURIComponent(r.id)}/report`} what={`review by ${r.author.name}`} />
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -251,6 +258,12 @@ function MyReview({
 
   return (
     <div className="rounded-lg border border-border bg-bg-subtle p-4">
+      {review.hidden && (
+        <p className="mb-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-body-sm text-amber-900">
+          A moderator hid your review: it was found to be {MODERATION_REASON_TEXT[review.hidden.reason]}. Others can’t see it, and it doesn’t count in the
+          course’s rating. You can still change or delete it.
+        </p>
+      )}
       <ReviewView review={review} own />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {confirming ? (

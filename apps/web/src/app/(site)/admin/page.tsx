@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/lib/session';
-import { getReviewQueue, getVerifications } from '@/lib/studio';
+import { getModerationQueue, getReviewQueue, getVerifications } from '@/lib/studio';
 
 export const metadata = { title: 'Admin' };
 
@@ -17,6 +17,7 @@ export default async function AdminPage() {
     );
   }
   const waiting = user.canReview ? await getReviewQueue('IN_REVIEW') : null;
+  const reported = user.canReview ? await getModerationQueue() : null;
   const verifications = user.canVerifyInstructors ? await getVerifications('IN_REVIEW') : null;
   return (
     <section className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
@@ -28,6 +29,16 @@ export default async function AdminPage() {
           <span className="font-display text-h4">Course review</span>
           <span className="mt-1 block text-body-sm text-text-secondary">
             {waiting === null ? 'Approve or send back submitted courses.' : waiting.length ? `${waiting.length} course${waiting.length === 1 ? '' : 's'} waiting.` : 'Nothing waiting.'}
+          </span>
+        </Link>
+        <Link href="/admin/moderation" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+          <span className="font-display text-h4">Reported content</span>
+          <span className="mt-1 block text-body-sm text-text-secondary">
+            {reported === null
+              ? 'Reviews, questions and answers people reported: hide, remove or keep them.'
+              : reported.counts.open
+                ? `${reported.counts.open} reported post${reported.counts.open === 1 ? '' : 's'} waiting.`
+                : 'Nothing reported.'}
           </span>
         </Link>
         <Link href="/admin/courses" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">

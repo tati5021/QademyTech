@@ -401,6 +401,11 @@ export function AccountMenu({ user }: { user: SessionUser }) {
               </Link>
             )}
             {user.canReview && (
+              <Link href="/admin/moderation" onClick={close} className={item}>
+                Reported content
+              </Link>
+            )}
+            {user.canReview && (
               <Link href="/admin/courses" onClick={close} className={item}>
                 Courses and instructors
               </Link>

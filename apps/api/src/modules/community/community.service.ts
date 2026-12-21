@@ -8,7 +8,9 @@ import {
 import { prisma, type Prisma } from '@qademy/db';
 import {
   checkReview,
+  REPORT_REASONS,
   REVIEW_LIMITS,
+  type ReportReason,
   reviewerName,
   type CourseReview,
   type CourseReviews,
@@ -24,6 +26,8 @@ const reviewSelect = {
   body: true,
   createdAt: true,
   editedAt: true,
+  hiddenAt: true,
+  hiddenReason: true,
   user: { select: { name: true, avatarUrl: true } },
 } satisfies Prisma.ReviewSelect;
 type ReviewRow = Prisma.ReviewGetPayload<{ select: typeof reviewSelect }>;
@@ -35,6 +39,8 @@ const toReview = (r: ReviewRow): CourseReview => ({
   createdAt: r.createdAt.toISOString(),
   editedAt: r.editedAt?.toISOString() ?? null,
   author: { name: reviewerName(r.user.name), avatarUrl: r.user.avatarUrl },
+  // Only the author's own review can be hidden here: the others shown are all visible (FR-ADM-005).
+  hidden: r.hiddenAt ? { reason: (REPORT_REASONS as readonly string[]).includes(r.hiddenReason ?? '') ? (r.hiddenReason as ReportReason) : 'other' } : null,
 });
 
 const stars = (n: number) => `${n} star${n === 1 ? '' : 's'}`;

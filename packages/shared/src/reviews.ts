@@ -59,6 +59,8 @@ export interface CourseReview {
   /** Set when the review was changed after it was first written. */
   editedAt: string | null;
   author: { name: string; avatarUrl: string | null };
+  /** Only on the person's own review, when a moderator hid it (FR-ADM-005): why. Others don't see it. */
+  hidden?: { reason: import('./moderation').ReportReason } | null;
 }
 
 /** Why someone can't review a course: not logged in, not enrolled, or it's their own course. */

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Put, Query, Req } from '@nestjs/common';
 import { parseQaInboxFilter, parseQaSort } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
 import { requireTeacher } from '../auth/staff';
@@ -14,6 +14,7 @@ import { QaService } from './qa.service';
  *   POST   /learning/courses/:slug/questions/:id/answers { body }                                 answer
  *   PATCH  /learning/courses/:slug/answers/:id { body }             DELETE …/answers/:id          the author's own
  *   PUT | DELETE  …/questions/:id/vote   and   …/answers/:id/vote                                upvote, or take it back
+ *   POST   …/questions/:id/report  and  …/answers/:id/report { reason, details? }                report it (FR-COM-006)
  *   PUT | DELETE  /learning/courses/:slug/answers/:id/accept                                    the instructor marks the
  *                                                                                               accepted answer (FR-INS-013)
  */
@@ -45,6 +46,19 @@ export class QaController {
   @Post('questions')
   async ask(@Param('slug') slug: string, @Body() body: unknown, @Req() req: HttpRequest) {
     return this.qa.ask(await this.me(req), slug, body);
+  }
+
+  /** Report a question or answer as inappropriate (FR-COM-006). */
+  @Post('questions/:id/report')
+  @HttpCode(HttpStatus.OK)
+  async reportQuestion(@Param('slug') slug: string, @Param('id') id: string, @Body() body: unknown, @Req() req: HttpRequest) {
+    return this.qa.report(await this.me(req), slug, 'question', id, body);
+  }
+
+  @Post('answers/:id/report')
+  @HttpCode(HttpStatus.OK)
+  async reportAnswer(@Param('slug') slug: string, @Param('id') id: string, @Body() body: unknown, @Req() req: HttpRequest) {
+    return this.qa.report(await this.me(req), slug, 'answer', id, body);
   }
 
   @Get('questions/:id')
