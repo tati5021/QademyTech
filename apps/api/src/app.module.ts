@@ -6,6 +6,7 @@ import { CatalogModule } from './modules/catalog/catalog.module';
 import { CoursesModule } from './modules/courses/courses.module';
 import { LearningModule } from './modules/learning/learning.module';
 import { CommunityModule } from './modules/community/community.module';
+import { AssignmentsModule } from './modules/assignments/assignments.module';
 import { CertificatesModule } from './modules/certificates/certificates.module';
 import { CommerceModule } from './modules/commerce/commerce.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
@@ -22,6 +23,7 @@ import { MediaModule } from './modules/media/media.module';
     CoursesModule,
     LearningModule,
     CommunityModule,
+    AssignmentsModule,
     CertificatesModule,
     CommerceModule,
     NotificationsModule,

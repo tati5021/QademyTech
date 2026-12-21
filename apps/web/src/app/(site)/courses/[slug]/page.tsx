@@ -118,6 +118,7 @@ export default async function CoursePage({ params }: { params: Params }) {
                   <Include>{plural(stats.codePages, 'code example')} you can edit and run</Include>
                   {stats.labs > 0 && <Include>{plural(stats.labs, 'hands-on lab')} with hints and solutions</Include>}
                   <Include>{stats.quizzes} quizzes and tests ({plural(stats.questions, 'question')})</Include>
+                  {!!stats.assignments && <Include>{plural(stats.assignments, 'graded assignment')} with feedback</Include>}
                   <Include>Runs in your browser, nothing to install</Include>
                 </ul>
               </>

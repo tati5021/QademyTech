@@ -47,3 +47,20 @@ export async function saveResource(ext: string, data: Buffer): Promise<string> {
   await writeFile(resourcePath(file), data);
   return file;
 }
+
+// ------------------------------------------------------------------------------------------------ handed-in work
+
+/**
+ * Files learners hand in for assignments (FR-LRN-008), under UPLOADS_DIR/submissions, each under a new random name
+ * (SUBMISSION_FILE). Who may download one is decided by the work it belongs to.
+ */
+export const submissionPath = (file: string) => join(uploadsDir(), 'submissions', file);
+
+export async function saveSubmissionFile(ext: string, data: Buffer): Promise<string> {
+  const file = `${randomBytes(12).toString('hex')}.${ext}`;
+  await mkdir(join(uploadsDir(), 'submissions'), { recursive: true });
+  await writeFile(submissionPath(file), data);
+  return file;
+}
+
+export const removeSubmissionFiles = (files: string[]) => Promise.all(files.map((f) => rm(submissionPath(f), { force: true })));

@@ -140,6 +140,7 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
     labs: pages.filter((p) => p.kind === 'lab').length,
     quizzes: pages.filter((p) => p.kind === 'quiz').length,
     questions: pages.reduce((n, p) => n + (p.quiz?.questions.length ?? 0), 0),
+    assignments: pages.filter((p) => p.kind === 'assignment').length,
   };
 
   const act = async (kind: 'approve' | 'reject') => {
@@ -285,7 +286,7 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
               <dd>{CODE_LANGUAGES.find((l) => l.value === draft.codeLanguage)?.label}</dd>
               <dt className="text-text-secondary">Pages</dt>
               <dd>
-                {pages.length} ({counts.code} code, {plural(counts.labs, 'lab')}, {plural(counts.quizzes, 'quiz', 'quizzes')} with {plural(counts.questions, 'question')})
+                {pages.length} ({counts.code} code, {plural(counts.labs, 'lab')}, {plural(counts.quizzes, 'quiz', 'quizzes')} with {plural(counts.questions, 'question')}, {plural(counts.assignments, 'assignment')})
               </dd>
               <dt className="text-text-secondary">Free preview</dt>
               <dd>

@@ -33,6 +33,8 @@ const nextConfig = {
       // An instructor's monthly statements (FR-INS-019), downloaded the same way.
       { source: '/instructor/statements/:month/:format(pdf|csv)', destination: `${API}/instructor/earnings/statements/:month/:format` },
       { source: '/purchases/:id/invoice', destination: `${API}/payments/orders/:id/invoice` },
+      // Files learners hand in for assignments (FR-LRN-008), for them, their graders and the course's instructor.
+      { source: '/submission-files/:file', destination: `${API}/learning/submission-files/:file` },
     ];
   },
 };

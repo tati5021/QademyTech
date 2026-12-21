@@ -44,7 +44,7 @@ export class LearningService {
     const rows = await prisma.lecture.findMany({
       where: { section: { courseId } },
       orderBy: [{ section: { position: 'asc' } }, { position: 'asc' }],
-      select: { id: true, title: true, sourceKey: true, isFreePreview: true, durationSeconds: true },
+      select: { id: true, title: true, sourceKey: true, isFreePreview: true, durationSeconds: true, assignment: { select: { id: true } } },
     });
     return rows.map((r) => ({ ...r, pageId: pageIdOf(r.sourceKey, slug) ?? r.id }));
   }
@@ -113,6 +113,7 @@ export class LearningService {
       videoPageIds: lectures.filter((l) => videos.has(l.pageId)).map((l) => l.pageId),
       watched,
       previewPageIds,
+      assignmentPageIds: lectures.filter((l) => l.assignment).map((l) => l.pageId),
       completedAt: enrollment?.completedAt?.toISOString() ?? null,
     };
   }
@@ -153,7 +154,7 @@ export class LearningService {
     if (!enrollment) throw new ForbiddenException({ code: 'NOT_ENROLLED', message: 'Enrol in this course to keep track of your progress.' });
     const lecture = await prisma.lecture.findUnique({
       where: { sourceKey: `${slug}/${pageId}` },
-      select: { id: true, section: { select: { courseId: true } }, quiz: { select: { id: true, passPct: true } } },
+      select: { id: true, section: { select: { courseId: true } }, quiz: { select: { id: true, passPct: true } }, assignment: { select: { id: true } } },
     });
     if (!lecture || lecture.section.courseId !== course.id) throw new NotFoundException({ code: 'PAGE_NOT_FOUND', message: 'This course has no such page.' });
     return { course, enrollment, lecture };
@@ -192,7 +193,9 @@ export class LearningService {
   async recordProgress(user: SessionUser, slug: string, pageId: string, { scorePct, complete }: { scorePct?: number; complete?: boolean } = {}): Promise<ProgressReply> {
     const { course, enrollment, lecture } = await this.enrolledPage(user, slug, pageId);
     if (lecture.quiz && complete) throw new BadRequestException({ code: 'QUIZ_NOT_PASSED', message: 'A quiz is complete once you pass it.' });
-    let completes = !lecture.quiz && (complete || !this.player.videoPageIds(course.contentPath).has(pageId));
+    if (lecture.assignment && complete) throw new BadRequestException({ code: 'ASSIGNMENT_NOT_PASSED', message: 'An assignment is complete once your work passes.' });
+    // An assignment page completes when the work handed in for it passes (completePage), not when opened.
+    let completes = !lecture.quiz && !lecture.assignment && (complete || !this.player.videoPageIds(course.contentPath).has(pageId));
     if (lecture.quiz && scorePct !== undefined) {
       await prisma.quizAttempt.create({ data: { quizId: lecture.quiz.id, userId: user.id, scorePct, answers: { source: 'player' } } });
       completes = scorePct >= lecture.quiz.passPct;
@@ -200,8 +203,20 @@ export class LearningService {
     return this.updateCourse(user, course.id, enrollment, lecture.id, { completes, opened: true });
   }
 
+  /**
+   * Complete a page for a learner without them opening it: an assignment whose work passed (FR-LRN-008). Updates their
+   * course progress, and issues the certificate if that completes the course. Does nothing if they are not enrolled.
+   */
+  async completePage(userId: string, lectureId: string): Promise<void> {
+    const lecture = await prisma.lecture.findUnique({ where: { id: lectureId }, select: { section: { select: { courseId: true } } } });
+    if (!lecture) return;
+    const enrollment = await this.enrollment(userId, lecture.section.courseId);
+    if (!enrollment) return;
+    await this.updateCourse({ id: userId }, lecture.section.courseId, enrollment, lectureId, { completes: true });
+  }
+
   /** Touch a page's progress, completing it when `completes`, and bring the enrolment up to date with it. */
-  private async updateCourse(user: SessionUser, courseId: string, enrollment: Enrollment, lectureId: string, { completes, opened }: { completes: boolean; opened?: boolean }): Promise<ProgressReply> {
+  private async updateCourse(user: Pick<SessionUser, 'id'>, courseId: string, enrollment: Enrollment, lectureId: string, { completes, opened }: { completes: boolean; opened?: boolean }): Promise<ProgressReply> {
     const key = { userId_lectureId: { userId: user.id, lectureId } };
     await prisma.lectureProgress.upsert({ where: key, update: { updatedAt: new Date() }, create: { userId: user.id, lectureId } });
     // Only ever set here, and only once: the first completion keeps its date. The parts watched are not needed after it.

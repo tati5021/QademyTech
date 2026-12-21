@@ -12,7 +12,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeF
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { InternalServerErrorException } from '@nestjs/common';
 import type { PackageCourse, PackagePage } from '@qademy/db';
-import { HTML_EXTRAS, questionType, renderInlineMarkdown, renderLessonMarkdown, renderPageHtml, escapeHtml, type CodeLanguage, type DraftContent, type DraftPage } from '@qademy/shared';
+import { HTML_EXTRAS, questionType, TRUE_FALSE_OPTIONS, type DraftAssignment, renderInlineMarkdown, renderLessonMarkdown, renderPageHtml, escapeHtml, type CodeLanguage, type DraftContent, type DraftPage } from '@qademy/shared';
 import { sanitizeLessonHtml } from './course-import';
 
 const notConfigured = () =>
@@ -61,6 +61,25 @@ function withGap(text: string, render: (s: string) => string): string {
   return render(text.replace(/_{3,}/, GAP_TOKEN)).replace(GAP_TOKEN, '<span class="gap"></span>');
 }
 
+/**
+ * Under an assignment's brief: what it is worth, what to hand in and where, who grades it, and the grading guide. The
+ * work is handed in in the Assignment panel beside the player (FR-LRN-008).
+ */
+function assignmentBox(a: DraftAssignment, rubricHtml: string | null): string {
+  const forms = [a.accepts.text && 'your written answer', a.accepts.link && 'a link', a.accepts.files && 'files'].filter(Boolean) as string[];
+  const what = forms.length > 1 ? `${forms.slice(0, -1).join(', ')} or ${forms.at(-1)}` : (forms[0] ?? 'your work');
+  const passPoints = Math.ceil((a.pass * a.points) / 100);
+  const by = a.reviewer === 'peers' ? `${a.peerReviews} other ${a.peerReviews === 1 ? 'learner grades' : 'learners grade'} it, and your grade is their average` : 'the instructor grades it, with feedback';
+  return (
+    `\n<div class="qademy-assignment" style="margin-top:1.5em;padding:1em 1.25em;border:1px solid #0d6b63;border-radius:10px">` +
+    `<h3 style="margin-top:0">Hand in your work</h3>` +
+    `<p>This assignment is worth <strong>${a.points} points</strong>; you pass with ${a.pass}% (${passPoints} ${passPoints === 1 ? 'point' : 'points'}), which completes this page. ` +
+    `Hand in ${escapeHtml(what)} with the <strong>Assignment</strong> button above the player: ${escapeHtml(by)}.</p>` +
+    (rubricHtml ? `<h4>How your work is graded</h4>${rubricHtml}` : '') +
+    `</div>\n`
+  );
+}
+
 /** A draft page as a player page. */
 function toPackagePage(page: DraftPage): PackagePage {
   const extra = extrasOf(page.extra);
@@ -86,6 +105,8 @@ function toPackagePage(page: DraftPage): PackagePage {
           const { gap: _gap, ...rest } = extrasOf(q.extra);
           const explain = q.explain ? { explain: block(q.explain) } : {};
           if (type === 'choice') return { q: block(q.q), ...rest, options: q.options.map(inline), answer: q.answer, ...explain };
+          // True or false: a choice between the two, one of them right.
+          if (type === 'true-false') return { q: block(q.q), ...rest, options: [...TRUE_FALSE_OPTIONS], answer: q.answer.slice(0, 1), ...explain };
           // A blank: its ___ becomes the player's gap, which shows the picked or typed answer.
           const text = withGap(q.q, block);
           if (type === 'blank-choice') return { q: text, ...rest, gap: true, options: q.options.map(inline), answer: q.answer.slice(0, 1), ...explain };
@@ -102,6 +123,19 @@ function toPackagePage(page: DraftPage): PackagePage {
         }),
       },
     };
+  }
+  if (page.kind === 'assignment' && page.assignment) {
+    const a = page.assignment;
+    const rubricHtml = a.rubric?.trim() ? renderLessonMarkdown(a.rubric) : null;
+    const out: PackagePage = {
+      id: page.id,
+      title: page.title,
+      ...extra,
+      html: renderPageHtml(page) + assignmentBox(a, rubricHtml),
+      assignment: { points: a.points, pass: a.pass, accepts: a.accepts, reviewer: a.reviewer, peerReviews: a.peerReviews, rubricHtml },
+    };
+    if (page.resources?.length) out.resources = page.resources.map(({ id, name, file, size }) => ({ id, name, file, size }));
+    return out;
   }
   const html =
     page.format === 'html'

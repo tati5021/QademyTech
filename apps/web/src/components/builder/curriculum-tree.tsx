@@ -9,7 +9,7 @@ import { GripIcon, LockIcon, MinusIcon, PlusIcon, TrashIcon, UnlockIcon } from '
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-const KIND_MARK: Record<DraftPage['kind'], string> = { text: '¶', code: '</>', lab: 'LAB', quiz: '?' };
+const KIND_MARK: Record<DraftPage['kind'], string> = { text: '¶', code: '</>', lab: 'LAB', quiz: '?', assignment: '✎' };
 
 export const newPage = (title = 'New page'): DraftPage => ({ id: newItemId(), title, kind: 'text', markdown: '' });
 

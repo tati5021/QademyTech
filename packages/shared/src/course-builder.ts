@@ -29,17 +29,25 @@ export const COURSE_LEVELS: { value: CourseLevelValue; label: string }[] = [
 
 export type DraftStatus = 'DRAFT' | 'IN_REVIEW' | 'APPROVED' | 'REJECTED';
 
-/** text: reading. code: reading with a code editor beside it. lab: an exercise with a sample solution. quiz: questions. */
-export type DraftPageKind = 'text' | 'code' | 'lab' | 'quiz';
+/**
+ * text: reading. code: reading with a code editor beside it. lab: an exercise with a sample solution. quiz: questions.
+ * assignment: a brief for work learners hand in, graded by the instructor or by other learners (FR-INS-007, FR-LRN-008).
+ */
+export type DraftPageKind = 'text' | 'code' | 'lab' | 'quiz' | 'assignment';
 
 /**
- * Kinds of quiz question: multiple choice (one or more right choices), a blank the learner fills by picking a choice,
- * or a blank the learner fills by typing the answer.
+ * Kinds of quiz question: multiple choice (one or more right choices), true or false (the choices are always True and
+ * False, one of them right), a blank the learner fills by picking a choice, or a blank the learner fills by typing the
+ * answer.
  */
-export type QuestionType = 'choice' | 'blank-choice' | 'blank-typed';
+export type QuestionType = 'choice' | 'true-false' | 'blank-choice' | 'blank-typed';
+
+/** The two choices of a true-or-false question, in this order. */
+export const TRUE_FALSE_OPTIONS = ['True', 'False'] as const;
 
 export const QUESTION_TYPES: { value: QuestionType; label: string }[] = [
   { value: 'choice', label: 'Multiple choice' },
+  { value: 'true-false', label: 'True or false' },
   { value: 'blank-choice', label: 'Fill in the blank: pick a choice' },
   { value: 'blank-typed', label: 'Fill in the blank: type the answer' },
 ];
@@ -81,6 +89,41 @@ export interface DraftQuiz {
   questions: DraftQuestion[];
 }
 
+/** Who grades the work handed in for an assignment: the course's instructor, or other learners on the course. */
+export type AssignmentReviewer = 'instructor' | 'peers';
+
+/** What learners hand in for an assignment: at least one of written text, a link and files. */
+export interface AssignmentAccepts {
+  text: boolean;
+  link: boolean;
+  files: boolean;
+}
+
+/** An assignment page's settings (FR-INS-007); its brief is the page's text. */
+export interface DraftAssignment {
+  /** The most points the work can get, 1 to 1000. */
+  points: number;
+  /** Pass mark, in percent of the points: a pass completes the page. */
+  pass: number;
+  accepts: AssignmentAccepts;
+  reviewer: AssignmentReviewer;
+  /** Peer grading: how many other learners grade each piece of work, 1 to 5; the grade is their average. */
+  peerReviews: number;
+  /** How the work is graded, in lesson Markdown: shown to learners with the brief, and to whoever grades it. */
+  rubric?: string;
+}
+
+export const ASSIGNMENT_LIMITS = { points: 1000, peerReviews: 5, rubric: 10_000 } as const;
+
+export const newAssignment = (): DraftAssignment => ({
+  points: 100,
+  pass: 60,
+  accepts: { text: true, link: false, files: true },
+  reviewer: 'instructor',
+  peerReviews: 2,
+  rubric: '',
+});
+
 export interface DraftPage {
   id: string;
   title: string;
@@ -100,6 +143,8 @@ export interface DraftPage {
   code?: string;
   solution?: string;
   quiz?: DraftQuiz;
+  /** assignment pages: what is handed in and how it is graded; the brief is `markdown`. */
+  assignment?: DraftAssignment;
   /** Files learners download from this page: PDFs, code, slides (FR-LRN-005). Not on quiz pages. */
   resources?: DraftResource[];
   /** Player settings kept from an imported course that the builder doesn't edit (PAGE_EXTRAS): hints, input, files… */
@@ -471,7 +516,7 @@ export function parseDraftContent(input: unknown): DraftContent {
             const p = obj(pv, `${where} page ${pi + 1}`);
             const at = `${where} page ${pi + 1}`;
             const kind = p.kind;
-            if (kind !== 'text' && kind !== 'code' && kind !== 'lab' && kind !== 'quiz') fail(`${at} has an unknown kind`);
+            if (kind !== 'text' && kind !== 'code' && kind !== 'lab' && kind !== 'quiz' && kind !== 'assignment') fail(`${at} has an unknown kind`);
             const page: DraftPage = {
               id: unique(id(p.id, `${at} id`)),
               title: str(p.title, `${at} title`, LIMITS.title),
@@ -526,6 +571,18 @@ export function parseDraftContent(input: unknown): DraftContent {
               const solution = str(p.solution, `${at} solution`, LIMITS.code, true);
               if (kind === 'lab' || (solution && p.format === 'html')) page.solution = solution;
             }
+            if (kind === 'assignment') {
+              const a = obj(p.assignment, `${at} assignment`);
+              const accepts = obj(a.accepts, `${at} assignment: what learners hand in`);
+              page.assignment = {
+                points: int(a.points, `${at} points`, 1, ASSIGNMENT_LIMITS.points),
+                pass: int(a.pass, `${at} pass mark`, 1, 100),
+                accepts: { text: accepts.text === true, link: accepts.link === true, files: accepts.files === true },
+                reviewer: a.reviewer === 'peers' ? 'peers' : 'instructor',
+                peerReviews: int(a.peerReviews ?? 2, `${at} number of peer grades`, 1, ASSIGNMENT_LIMITS.peerReviews),
+                rubric: str(a.rubric, `${at} grading guide`, ASSIGNMENT_LIMITS.rubric, true) || undefined,
+              };
+            }
             if (kind === 'quiz') {
               const q = obj(p.quiz, `${at} quiz`);
               page.quiz = {
@@ -550,6 +607,18 @@ export function parseDraftContent(input: unknown): DraftContent {
                       answer: [],
                       accept,
                       ...(qq.matchCase === true ? { matchCase: true } : {}),
+                      explain: str(qq.explain, `${at} question ${qi + 1} explanation`, 10_000, true) || undefined,
+                      ...withExtra(extras(qq.extra, `${at} question ${qi + 1} settings`, QUESTION_EXTRAS, 2000)),
+                    };
+                  }
+                  if (type === 'true-false') {
+                    // The choices are always True and False; one of them is right.
+                    const right = arr(qq.answer, `${at} question ${qi + 1} answers`, 1).map((a) => int(a, `${at} question ${qi + 1} answer`, 0, 1));
+                    return {
+                      type,
+                      q: str(qq.q, `${at} question ${qi + 1}`, 10_000),
+                      options: [...TRUE_FALSE_OPTIONS],
+                      answer: right.length ? [right[0]!] : [],
                       explain: str(qq.explain, `${at} question ${qi + 1} explanation`, 10_000, true) || undefined,
                       ...withExtra(extras(qq.extra, `${at} question ${qi + 1} settings`, QUESTION_EXTRAS, 2000)),
                     };
@@ -617,7 +686,11 @@ export function draftProblems(details: DraftDetails, content: DraftContent): str
         const at = `${where} › ${p.title.trim() || `page ${pi + 1}`}`;
         const add = (problem: string) => out.push(problem + lock);
         if (!p.title.trim()) add(`${at}: the page has no title.`);
-        if (p.kind !== 'quiz' && !p.markdown.trim() && !p.videoUrl) add(`${at}: the page is empty.`);
+        if (p.kind === 'assignment') {
+          if (!p.markdown.trim()) add(`${at}: write the brief: what learners should do and hand in.`);
+          const a = p.assignment;
+          if (!a || !(a.accepts.text || a.accepts.link || a.accepts.files)) add(`${at}: choose what learners hand in: text, a link or files.`);
+        } else if (p.kind !== 'quiz' && !p.markdown.trim() && !p.videoUrl) add(`${at}: the page is empty.`);
         if (p.captions?.length) {
           if (!p.videoUrl || VIDEO_URL.test(p.videoUrl) || !videoFileKind(p.videoUrl)) add(`${at}: captions need a hosted video file or stream (YouTube and Vimeo show their own).`);
           for (const problem of captionProblems(p.captions, at)) add(`${problem}.`);
@@ -634,9 +707,11 @@ export function draftProblems(details: DraftDetails, content: DraftContent): str
             const type = questionType(q);
             const where = `${at}, question ${qi + 1}`;
             if (!q.q.trim()) add(`${where}: write the question.`);
-            else if (type !== 'choice' && !BLANK_MARK.test(q.q)) add(`${where}: mark the blank with ___ (three underscores).`);
+            else if ((type === 'blank-choice' || type === 'blank-typed') && !BLANK_MARK.test(q.q)) add(`${where}: mark the blank with ___ (three underscores).`);
             if (type === 'blank-typed') {
               if (!(q.accept ?? []).some((a) => a.trim())) add(`${where}: give at least one accepted answer.`);
+            } else if (type === 'true-false') {
+              if (q.answer.length !== 1) add(`${where}: say whether the statement is true or false.`);
             } else {
               if (q.options.filter((o) => o.trim()).length < 2 || q.options.some((o) => !o.trim())) add(`${where}: give at least two choices, none of them empty.`);
               if (!q.answer.length) add(`${where}: mark the right answer.`);

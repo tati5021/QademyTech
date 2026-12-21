@@ -1,6 +1,6 @@
 /** Server-side reads for the course builder and course review (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type InstructorDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type RevenueShareSettings, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse } from '@qademy/shared';
+import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type InstructorDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type RevenueShareSettings, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -43,6 +43,10 @@ export const getAdminCategories = () => get<AdminCategory[]>('/admin/categories'
 /** Instructor › Earnings (FR-INS-019): the balance, months, payouts and a page of sales. */
 /** Instructor › Dashboard (FR-INS-017): `query` is the period, dates and course. */
 export const getDashboard = (query: string) => get<InstructorDashboard>(`/instructor/dashboard${query ? `?${query}` : ''}`);
+
+/** Instructor › Assignments (FR-INS-016): work handed in for their courses' assignments; `query` is filter, course and cursor. */
+export const getSubmissions = (query: string) => get<SubmissionList>(`/studio/submissions${query ? `?${query}` : ''}`);
+export const getSubmission = (id: string) => get<SubmissionDetail>(`/studio/submissions/${encodeURIComponent(id)}`);
 
 export const getEarnings = (page?: string) => get<EarningsOverview>(`/instructor/earnings${page ? `?page=${encodeURIComponent(page)}` : ''}`);
 

@@ -13,6 +13,7 @@
  *    best score the server has (S.best). So scores from before the learner enrolled, or from before progress was kept
  *    on the server, are sent when the course opens, and a quiz passed in this browser always counts.
  *  - Durations (FR-LRN-004): the contents list shows each page's length, and the total of each lesson and module.
+ *  - Assignments (FR-LRN-008): an assignment page is not complete when opened, only once the work handed in passes.
  *  - Videos (FR-LRN-003): a page with a video (S.videos) is not complete when opened. qademy-video.js reports what was
  *    watched and offers Mark as complete, through window.__qademyProgress.
  *  - The /learn page around the player hears about each page and the course progress through postMessage
@@ -187,8 +188,8 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
   const reported = {};
   quizIds.forEach((id) => { reported[id] = typeof best[id] === "number" ? best[id] : null; });
 
-  // The player's ticks and progress bars, from the pages that are complete: the server's list, each page without a quiz
-  // or a video as it opens, and the others once the server says they are passed or watched. js/player.js keeps its own list, which can't be
+  // The player's ticks and progress bars, from the pages that are complete: the server's list, each page without a quiz,
+  // an assignment or a video as it opens, and the others once the server says they are passed, graded as a pass or watched. js/player.js keeps its own list, which can't be
   // reached from here, so what it draws is corrected as soon as it draws it (before the browser shows it).
   const done = new Set(S.completed || []);
   const videos = new Set(S.videos || []);
@@ -213,7 +214,7 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
     new MutationObserver(() => {
       const now = document.querySelector(".toc-page.current[data-id]");
       const page = now && byId.get(now.dataset.id);
-      if (page && page.type !== "quiz" && !videos.has(page.id)) done.add(page.id);
+      if (page && page.type !== "quiz" && !page.assignment && !videos.has(page.id)) done.add(page.id);
       drawProgress();
     }).observe(courseLabel, { childList: true });
   }

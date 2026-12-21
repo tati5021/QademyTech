@@ -56,6 +56,7 @@ function toSummary(row: SummaryRow): CourseSummary {
         codePages: stored.codePages,
         quizzes: stored.quizzes,
         questions: stored.questions,
+        assignments: stored.assignments ?? 0,
         minutes: stored.minutes,
       }
     : null;

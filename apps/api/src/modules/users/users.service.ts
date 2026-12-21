@@ -195,6 +195,14 @@ export class UsersService {
         }),
         prisma.payout.findMany({ where: { instructorId: id }, orderBy: { createdAt: 'asc' } }),
       ]);
+    // Assignments (FR-LRN-008): the work they handed in, with its grade, and the grades they gave other learners' work.
+    const [submissions, peerGradesGiven] = await Promise.all([
+      prisma.submission.findMany({
+        where: { userId: id },
+        select: { text: true, link: true, status: true, submittedAt: true, score: true, feedback: true, gradedAt: true, files: { select: { name: true, size: true } }, assignment: { select: { points: true, lecture: { select: { title: true, section: { select: { course: { select: { slug: true } } } } } } } } },
+      }),
+      prisma.peerGrade.findMany({ where: { reviewerId: id }, select: { score: true, feedback: true, createdAt: true } }),
+    ]);
     const courseOf = (l: { section: { course: { slug: string } } }) => l.section.course.slug;
     return {
       about:
@@ -259,6 +267,22 @@ export class UsersService {
         reviews: reviews.map((r) => ({ course: r.course.slug, rating: r.rating, review: r.body, createdAt: iso(r.createdAt) })),
         questions: questions.map((q) => ({ title: q.title, question: q.body, createdAt: iso(q.createdAt) })),
         answers: answers.map((a) => ({ answer: a.body, createdAt: iso(a.createdAt) })),
+      },
+      assignments: {
+        handedIn: submissions.map((s) => ({
+          course: s.assignment.lecture.section.course.slug,
+          assignment: s.assignment.lecture.title,
+          text: s.text,
+          link: s.link,
+          files: s.files.map((f) => ({ name: f.name, size: f.size })),
+          status: s.status,
+          handedInAt: iso(s.submittedAt),
+          score: s.score,
+          outOf: s.assignment.points,
+          feedback: s.feedback,
+          gradedAt: iso(s.gradedAt),
+        })),
+        gradesGivenToOthers: peerGradesGiven.map((g) => ({ score: g.score, feedback: g.feedback, createdAt: iso(g.createdAt) })),
       },
       teaching: {
         courses: taught.map((c) => ({ course: c.slug, title: c.title, status: c.status, publishedAt: iso(c.publishedAt) })),

@@ -17,6 +17,8 @@ export interface CourseStats {
   codePages: number;
   quizzes: number;
   questions: number;
+  /** Assignments, graded by the instructor or by peers (FR-INS-007); 0 for courses published before they existed. */
+  assignments?: number;
   /** Estimated study time in minutes. */
   minutes: number;
 }

@@ -46,10 +46,11 @@ export function minutesFor(page: PackagePage, videos: VideoLengths = new Map()):
   for (const id of uploadedVideos(page)) minutes += (videos.get(id) ?? 0) / 60;
   if (page.code !== undefined) minutes += 3;
   if (page.lab) minutes += 12;
+  if (page.assignment) minutes += 30;
   return Math.max(1, Math.round(minutes));
 }
 
-const lectureType = (page: PackagePage): LectureType => (page.quiz ? 'QUIZ' : page.lab ? 'ASSIGNMENT' : 'ARTICLE');
+const lectureType = (page: PackagePage): LectureType => (page.quiz ? 'QUIZ' : page.lab || page.assignment ? 'ASSIGNMENT' : 'ARTICLE');
 
 /** The counts shown on the course page. `modules` counts the package's modules whose title starts with "Module" unless allModules is set. */
 export function packageStats(pkg: PackageCourse, allModules = false, videos: VideoLengths = new Map()) {
@@ -61,6 +62,7 @@ export function packageStats(pkg: PackageCourse, allModules = false, videos: Vid
     labs: pages.filter((p) => p.lab).length,
     codePages: pages.filter((p) => p.code !== undefined).length,
     quizzes: quizzes.length,
+    assignments: pages.filter((p) => p.assignment).length,
     questions: quizzes.reduce((n, p) => n + (p.quiz?.questions?.length ?? 0), 0),
     minutes: pages.reduce((n, p) => n + minutesFor(p, videos), 0),
   };
@@ -106,6 +108,23 @@ export async function syncCurriculum(tx: Prisma.TransactionClient, args: { cours
           await tx.quiz.upsert({ where: { lectureId: lecture.id }, update: { passPct }, create: { lectureId: lecture.id, passPct } });
         } else {
           await tx.quiz.deleteMany({ where: { lectureId: lecture.id } });
+        }
+        // An assignment's settings (FR-INS-007), so the API can take and grade the work handed in for it.
+        const a = page.assignment;
+        if (a) {
+          const data = {
+            points: a.points,
+            passPct: a.pass,
+            acceptsText: a.accepts.text,
+            acceptsLink: a.accepts.link,
+            acceptsFiles: a.accepts.files,
+            reviewer: a.reviewer,
+            peerReviews: a.peerReviews,
+            rubricHtml: a.rubricHtml ?? null,
+          };
+          await tx.assignment.upsert({ where: { lectureId: lecture.id }, update: data, create: { lectureId: lecture.id, ...data } });
+        } else {
+          await tx.assignment.deleteMany({ where: { lectureId: lecture.id } });
         }
         // Its downloads (FR-LRN-005), as the package lists them: replaced as a whole, the files themselves stay stored.
         await tx.resource.deleteMany({ where: { lectureId: lecture.id } });

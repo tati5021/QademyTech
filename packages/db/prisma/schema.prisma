@@ -197,6 +197,10 @@ model User {
   questions           Question[]
   answers             Answer[]
   qaVotes             QaVote[]
+  submissions         Submission[]         @relation("SubmissionAuthor")
+  submissionsGraded   Submission[]         @relation("SubmissionGrader")
+  submissionFiles     SubmissionFile[]
+  peerGrades          PeerGrade[]
   notes               Note[]
   wishlist            WishlistItem[]
   cart                CartItem[]
@@ -526,6 +530,7 @@ model Lecture {
   questions       Question[]
   notes           Note[]
   quiz            Quiz?
+  assignment      Assignment?
 
   @@index([sectionId, position])
 }
@@ -681,6 +686,83 @@ model QuizAttempt {
 // ---------- Community (FR-COM) ----------
 
 /// A learner's rating (1 to 5 stars) and optional review of a course they are enrolled in (FR-COM-002).
+/// An assignment page's settings (FR-INS-007), kept from the course package when it is published.
+model Assignment {
+  id          String       @id @default(cuid())
+  lectureId   String       @unique
+  points      Int
+  passPct     Int
+  /// What learners hand in.
+  acceptsText  Boolean     @default(true)
+  acceptsLink  Boolean     @default(false)
+  acceptsFiles Boolean     @default(true)
+  /// "instructor" or "peers".
+  reviewer    String       @default("instructor")
+  /// Peer grading: grades each piece of work needs.
+  peerReviews Int          @default(2)
+  /// The grading guide, as rendered HTML.
+  rubricHtml  String?
+  lecture     Lecture      @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+  submissions Submission[]
+}
+
+/// A learner's work for an assignment (FR-LRN-008), and its grade (FR-INS-016). One per learner and assignment.
+model Submission {
+  id           String           @id @default(cuid())
+  assignmentId String
+  userId       String
+  text         String?
+  link         String?
+  /// SUBMITTED, GRADED or RETURNED (see packages/shared/src/assignments.ts).
+  status       String           @default("SUBMITTED")
+  submittedAt  DateTime         @default(now())
+  score        Int?
+  feedback     String?
+  gradedAt     DateTime?
+  /// The instructor who graded it, or null when peers did (or it isn't graded).
+  gradedById   String?
+  createdAt    DateTime         @default(now())
+  assignment   Assignment       @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  user         User             @relation("SubmissionAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  gradedBy     User?            @relation("SubmissionGrader", fields: [gradedById], references: [id], onDelete: SetNull)
+  files        SubmissionFile[]
+  peerGrades   PeerGrade[]
+
+  @@unique([assignmentId, userId])
+  @@index([status, submittedAt])
+}
+
+/// A file a learner uploaded for an assignment: kept apart until the work is handed in with it (submissionId).
+model SubmissionFile {
+  id           String      @id @default(cuid())
+  /// The stored name under UPLOADS_DIR/submissions: 24 hex characters and the extension.
+  file         String      @unique
+  name         String
+  size         Int
+  userId       String
+  assignmentId String
+  submissionId String?
+  createdAt    DateTime    @default(now())
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  submission   Submission? @relation(fields: [submissionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, assignmentId])
+}
+
+/// One learner's grade of another's work, for an assignment graded by peers (FR-LRN-008).
+model PeerGrade {
+  id           String     @id @default(cuid())
+  submissionId String
+  reviewerId   String
+  score        Int
+  feedback     String
+  createdAt    DateTime   @default(now())
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  reviewer     User       @relation(fields: [reviewerId], references: [id], onDelete: Cascade)
+
+  @@unique([submissionId, reviewerId])
+}
+
 model Review {
   id              String    @id @default(cuid())
   userId          String

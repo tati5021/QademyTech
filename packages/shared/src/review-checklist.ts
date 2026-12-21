@@ -14,7 +14,7 @@ export const REVIEW_ITEMS = [
   { key: 'structure', title: 'Structure', help: 'Modules and lessons build on each other in a sensible order, with titles that say what is in them.' },
   { key: 'language', title: 'Clear writing', help: 'The text is easy to follow in the course’s language, without distracting spelling or grammar mistakes.' },
   { key: 'media', title: 'Pictures, videos and files', help: 'Pictures and text are readable, videos play with clear sound, and links and downloads open.' },
-  { key: 'practice', title: 'Code, labs and quizzes', help: 'Examples and sample solutions run, and quiz questions are clear and marked with the right answers.' },
+  { key: 'practice', title: 'Code, labs and quizzes', help: 'Examples and sample solutions run, quiz questions are clear and marked with the right answers, and assignments say what to hand in and how it is graded.' },
   { key: 'offer', title: 'Price and free previews', help: 'The price suits the length and depth of the course, and the free pages give a fair idea of it.' },
   { key: 'rights', title: 'Original work', help: 'The content is the instructor’s own or used with permission: nothing copied from books, sites or other courses.' },
   { key: 'safety', title: 'Safe and respectful', help: 'Nothing offensive, misleading or illegal, no advertising, and no one’s personal details or passwords.' },

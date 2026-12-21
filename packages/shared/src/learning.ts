@@ -29,6 +29,8 @@ export interface CourseLearningState {
   watched: Record<string, WatchedVideo>;
   /** Pages anyone can open without enrolling (FR-DSC-005). */
   previewPageIds: string[];
+  /** Assignment pages (FR-LRN-008): complete once the work handed in passes, not when opened. */
+  assignmentPageIds: string[];
   completedAt: string | null;
 }
 

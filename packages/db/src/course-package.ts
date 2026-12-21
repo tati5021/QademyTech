@@ -25,7 +25,17 @@ export interface PackagePage {
   lab?: boolean;
   type?: string;
   quiz?: PackageQuiz;
+  /** An assignment page (written by the course builder, FR-INS-007): its brief is `html`. */
+  assignment?: PackageAssignment;
   [key: string]: unknown;
+}
+export interface PackageAssignment {
+  points: number;
+  pass: number;
+  accepts: { text: boolean; link: boolean; files: boolean };
+  reviewer: 'instructor' | 'peers';
+  peerReviews: number;
+  rubricHtml: string | null;
 }
 export interface PackageModule {
   id?: string;

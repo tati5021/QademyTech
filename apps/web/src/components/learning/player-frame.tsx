@@ -9,6 +9,7 @@ import type { CourseLearningState, PlayerMessage } from '@qademy/shared';
 import { BuyButton } from './buy-button';
 import { ThemeSwitch } from '../theme-switch';
 import { EnrolButton } from './enrol-button';
+import { AssignmentPanel } from './assignment-panel';
 import { QaPanel } from './qa-panel';
 
 const barButton = 'inline-flex h-9 items-center rounded-md px-3 text-body-sm font-semibold transition-colors';
@@ -26,6 +27,7 @@ export function PlayerFrame({
   priceLabel,
   page,
   question,
+  assignment,
 }: {
   slug: string;
   title: string;
@@ -36,6 +38,8 @@ export function PlayerFrame({
   page: string | null;
   /** A question to open in the Q&A panel, from ?question= (FR-COM-001). */
   question: string | null;
+  /** ?assignment=1: open the Assignment panel (the link in a grade notification, FR-LRN-008). */
+  assignment?: boolean;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [pct, setPct] = useState(state.progressPct);
@@ -45,7 +49,11 @@ export function PlayerFrame({
     const id = page ?? state.resumePageId;
     return id ? { pageId: id, title: null } : null;
   });
-  const [qaOpen, setQaOpen] = useState(!!question && state.signedIn);
+  // One panel beside the player at a time: Q&A (FR-COM-001) or the page's assignment (FR-LRN-008).
+  const [side, setSide] = useState<'qa' | 'assignment' | null>(() => (!state.signedIn ? null : question ? 'qa' : assignment ? 'assignment' : null));
+  const qaOpen = side === 'qa';
+  const onAssignment = !!current && state.assignmentPageIds.includes(current.pageId);
+  const assignmentOpen = side === 'assignment' && onAssignment;
 
   useEffect(() => {
     const onMessage = (e: MessageEvent<PlayerMessage>) => {
@@ -57,6 +65,7 @@ export function PlayerFrame({
         const url = new URL(window.location.href);
         url.searchParams.set('page', e.data.pageId);
         url.searchParams.delete('question');
+        url.searchParams.delete('assignment');
         window.history.replaceState(window.history.state, '', url);
         setCurrent({ pageId: e.data.pageId, title: e.data.title || null });
       }
@@ -85,12 +94,23 @@ export function PlayerFrame({
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <ThemeSwitch />
+          {state.signedIn && onAssignment && (
+            <button
+              type="button"
+              aria-expanded={assignmentOpen}
+              aria-controls="assignment-panel"
+              onClick={() => setSide((s) => (s === 'assignment' ? null : 'assignment'))}
+              className={`${barButton} ${assignmentOpen ? 'bg-bg-muted text-text' : 'text-primary hover:bg-bg-muted'}`}
+            >
+              Assignment
+            </button>
+          )}
           {state.signedIn && (
             <button
               type="button"
               aria-expanded={qaOpen}
               aria-controls="qa-panel"
-              onClick={() => setQaOpen((o) => !o)}
+              onClick={() => setSide((s) => (s === 'qa' ? null : 'qa'))}
               className={`${barButton} ${qaOpen ? 'bg-bg-muted text-text' : 'text-text hover:bg-bg-muted'}`}
             >
               Q&amp;A
@@ -150,7 +170,19 @@ export function PlayerFrame({
               pageId={current?.pageId ?? null}
               pageTitle={current?.title ?? null}
               openQuestion={question}
-              onClose={() => setQaOpen(false)}
+              onClose={() => setSide(null)}
+            />
+          </div>
+        )}
+        {assignmentOpen && current && (
+          <div id="assignment-panel" className="contents">
+            <AssignmentPanel
+              key={`${state.enrolled}-${current.pageId}`}
+              slug={slug}
+              pageId={current.pageId}
+              pageTitle={current.title}
+              enrolled={state.enrolled}
+              onClose={() => setSide(null)}
             />
           </div>
         )}

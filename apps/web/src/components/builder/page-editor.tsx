@@ -3,6 +3,10 @@
 import { useMemo, useRef, useState } from 'react';
 import {
   QUESTION_TYPES,
+  ASSIGNMENT_LIMITS,
+  newAssignment,
+  TRUE_FALSE_OPTIONS,
+  type DraftAssignment,
   captionProblems,
   isVideoAddress,
   questionType,
@@ -39,6 +43,11 @@ export const KINDS: { value: DraftPageKind; label: string; help: string }[] = [
     label: 'Quiz or test',
     help: 'Multiple-choice questions with a time limit and a pass mark.',
   },
+  {
+    value: 'assignment',
+    label: 'Assignment',
+    help: 'Work learners hand in (text, a link or files), graded by you or by other learners, with feedback. A pass completes the page.',
+  },
 ];
 
 const EXT: Record<CodeLanguage, string> = {
@@ -73,6 +82,14 @@ function setQuestionType(q: DraftQuestion, type: QuestionType) {
   }
   delete q.accept;
   delete q.matchCase;
+  if (type === 'true-false') {
+    q.type = type;
+    q.options = [...TRUE_FALSE_OPTIONS];
+    q.answer = [q.answer[0] === 1 ? 1 : 0];
+    return;
+  }
+  // From true or false: its two choices become the first two, to be rewritten.
+  if (q.type === 'true-false') q.options = ['', ''];
   if (type === 'choice') delete q.type;
   else q.type = type;
   if (q.options.length < 2) {
@@ -362,6 +379,7 @@ export function PageEditor({
     change((p) => {
       p.kind = kind;
       if (kind === 'quiz' && !p.quiz) p.quiz = newQuiz();
+      if (kind === 'assignment' && !p.assignment) p.assignment = newAssignment();
       if ((kind === 'code' || kind === 'lab') && p.code === undefined) p.code = '';
       if (kind === 'lab' && p.solution === undefined) p.solution = '';
     });
@@ -435,7 +453,7 @@ export function PageEditor({
           )}
           <div>
             <span className={label}>
-              {page.kind === 'lab' ? 'Instructions' : 'Text'}
+              {page.kind === 'lab' ? 'Instructions' : page.kind === 'assignment' ? 'Brief: what learners should do and hand in' : 'Text'}
               {page.format === 'html' && <span className="ml-2 font-normal text-text-secondary">HTML, as written in the original course</span>}
             </span>
             <div className="mt-1.5">
@@ -504,6 +522,15 @@ export function PageEditor({
                 </Field>
               )}
             </div>
+          )}
+          {page.kind === 'assignment' && (
+            <AssignmentEditor
+              assignment={page.assignment ?? newAssignment()}
+              pageId={page.id}
+              language={language}
+              disabled={disabled}
+              change={(fn) => change((p) => fn((p.assignment ??= newAssignment())))}
+            />
           )}
           <ResourcesField draftId={draftId} page={page} disabled={disabled} change={change} />
         </>
@@ -608,7 +635,7 @@ function QuizEditor({
         {quiz.questions.map((question, qi) => {
           const multi = question.answer.length > 1;
           const type = questionType(question);
-          const blank = type !== 'choice';
+          const blank = type === 'blank-choice' || type === 'blank-typed';
           const textId = `qq-${pageId}-${qi}`;
           // Put ___ where the cursor is in the question (at the end when it isn't in the question box).
           const insertBlank = () => {
@@ -691,6 +718,25 @@ function QuizEditor({
               {question.extra && <KeptSettings extra={question.extra} />}
               {type === 'blank-typed' ? (
                 <AcceptedAnswers question={question} qi={qi} disabled={disabled} change={change} />
+              ) : type === 'true-false' ? (
+                <fieldset className="mt-3">
+                  <legend className="text-caption text-text-secondary">Write a statement above; is it true or false?</legend>
+                  <div className="mt-1.5 flex gap-5">
+                    {TRUE_FALSE_OPTIONS.map((option, oi) => (
+                      <label key={option} className="inline-flex items-center gap-2 text-body-sm font-semibold">
+                        <input
+                          type="radio"
+                          name={`tf-${pageId}-${qi}`}
+                          className="size-4 accent-[var(--primary)]"
+                          checked={question.answer[0] === oi}
+                          disabled={disabled}
+                          onChange={() => change((q) => void (q.questions[qi].answer = [oi]))}
+                        />
+                        {option}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
               ) : (
                 <fieldset className="mt-3">
                   <legend className="text-caption text-text-secondary">
@@ -770,6 +816,148 @@ function QuizEditor({
           + Add a question
         </button>
       )}
+    </div>
+  );
+}
+
+/**
+ * An assignment's settings (FR-INS-007): what it is worth and the pass mark, what learners hand in, who grades it,
+ * and the grading guide shown to learners and graders. The brief is the page's text above.
+ */
+function AssignmentEditor({
+  assignment,
+  pageId,
+  language,
+  disabled,
+  change,
+}: {
+  assignment: DraftAssignment;
+  pageId: string;
+  language: CodeLanguage;
+  disabled: boolean;
+  change: (fn: (a: DraftAssignment) => void) => void;
+}) {
+  const num = (v: string, min: number, max: number) => Math.min(max, Math.max(min, Math.round(Number(v) || min)));
+  const forms = [
+    ['text', 'Written answer', 'Typed in, up to 20,000 characters'],
+    ['link', 'A link', 'Such as a repository, a notebook or a shared document'],
+    ['files', 'Files', 'Up to 5, 20 MB each: documents, code, data, a ZIP or images'],
+  ] as const;
+  const none = !assignment.accepts.text && !assignment.accepts.link && !assignment.accepts.files;
+  const passPoints = Math.ceil((assignment.pass * assignment.points) / 100);
+  return (
+    <div className="flex flex-col gap-5 rounded-md border border-border p-4">
+      <h3 className="text-label">Assignment settings</h3>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field id={`ap-${pageId}`} title="Points" help={`What the work can get at most (1 to ${ASSIGNMENT_LIMITS.points}).`}>
+          <input
+            id={`ap-${pageId}`}
+            type="number"
+            min={1}
+            max={ASSIGNMENT_LIMITS.points}
+            className={input}
+            value={assignment.points}
+            disabled={disabled}
+            onChange={(e) => change((a) => void (a.points = num(e.target.value, 1, ASSIGNMENT_LIMITS.points)))}
+          />
+        </Field>
+        <Field id={`apass-${pageId}`} title="Pass mark (%)" help={`${passPoints} of ${assignment.points} points passes and completes the page.`}>
+          <input
+            id={`apass-${pageId}`}
+            type="number"
+            min={1}
+            max={100}
+            className={input}
+            value={assignment.pass}
+            disabled={disabled}
+            onChange={(e) => change((a) => void (a.pass = num(e.target.value, 1, 100)))}
+          />
+        </Field>
+      </div>
+      <fieldset>
+        <legend className={label}>What learners hand in</legend>
+        <div className="mt-1.5 flex flex-col gap-2">
+          {forms.map(([key, title, help]) => (
+            <label key={key} className="flex items-start gap-2 text-body-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 accent-primary"
+                checked={assignment.accepts[key]}
+                disabled={disabled}
+                onChange={(e) => change((a) => void (a.accepts[key] = e.target.checked))}
+              />
+              <span>
+                <span className="font-semibold">{title}</span>
+                <span className="block text-caption text-text-secondary">{help}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        {none && <p className="mt-1 text-caption text-danger-600">Choose at least one.</p>}
+      </fieldset>
+      <fieldset>
+        <legend className={label}>Who grades it</legend>
+        <div className="mt-1.5 flex flex-col gap-2 text-body-sm">
+          <label className="flex items-start gap-2">
+            <input
+              type="radio"
+              name={`ar-${pageId}`}
+              className="mt-0.5 size-4 accent-primary"
+              checked={assignment.reviewer === 'instructor'}
+              disabled={disabled}
+              onChange={() => change((a) => void (a.reviewer = 'instructor'))}
+            />
+            <span>
+              <span className="font-semibold">You</span>
+              <span className="block text-caption text-text-secondary">Work handed in waits for you in Instructor › Assignments, where you grade it or send it back for changes.</span>
+            </span>
+          </label>
+          <label className="flex items-start gap-2">
+            <input
+              type="radio"
+              name={`ar-${pageId}`}
+              className="mt-0.5 size-4 accent-primary"
+              checked={assignment.reviewer === 'peers'}
+              disabled={disabled}
+              onChange={() => change((a) => void (a.reviewer = 'peers'))}
+            />
+            <span>
+              <span className="font-semibold">Other learners</span>
+              <span className="block text-caption text-text-secondary">Learners who have handed in their own work grade others’, without names; the grade is their average. You can still grade any of it yourself.</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+      {assignment.reviewer === 'peers' && (
+        <Field id={`apr-${pageId}`} title="Grades for each piece of work" help={`How many learners grade each piece of work (1 to ${ASSIGNMENT_LIMITS.peerReviews}).`}>
+          <input
+            id={`apr-${pageId}`}
+            type="number"
+            min={1}
+            max={ASSIGNMENT_LIMITS.peerReviews}
+            className={`${input} max-w-32`}
+            value={assignment.peerReviews}
+            disabled={disabled}
+            onChange={(e) => change((a) => void (a.peerReviews = num(e.target.value, 1, ASSIGNMENT_LIMITS.peerReviews)))}
+          />
+        </Field>
+      )}
+      <div>
+        <span className={label}>
+          Grading guide <span className="font-normal text-text-secondary">(optional)</span>
+        </span>
+        <p className="mt-0.5 text-caption text-text-secondary">How the points are given. Learners see it under the brief, and graders beside the work.</p>
+        <div className="mt-1.5">
+          <MarkdownEditor
+            id={`rubric-${pageId}`}
+            language={language}
+            value={assignment.rubric ?? ''}
+            title="Grading guide"
+            disabled={disabled}
+            onChange={(v) => change((a) => void (a.rubric = v))}
+          />
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,14 +1,14 @@
 import { Prisma, prisma } from '@qademy/db';
 import type { InvoiceSnapshot } from '@qademy/shared';
 import { refreshCourseRatings } from '../community/ratings';
-import { removeMedia, uploadsDir } from '../media/media-store';
+import { removeMedia, removeSubmissionFiles, uploadsDir } from '../media/media-store';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 /**
  * Remove an account's personal data (FR-ACC-008, and FR-ADM-001 when an admin deletes it): sessions, linked sign-ins,
  * password history and reset links, learning (enrolments, page progress, quiz attempts, certificates, notes), wishlist, cart,
- * notifications, reviews, answers and Q&A upvotes, reports, the instructor profile, and identity and tax details (FR-ADM-009, with any PAN card waiting for review); course drafts that were never published
+ * notifications, reviews, answers and Q&A upvotes, assignment work and peer grades, reports, the instructor profile, and identity and tax details (FR-ADM-009, with any PAN card waiting for review); course drafts that were never published
  * when `drafts` is set. The record stays as an anonymous "Deleted user" (deletedAt), because orders must be kept for
  * tax and the audit log keeps who did what. Invoices keep their amounts and numbers but lose the buyer's name and email.
  * The caller checks that the account may be deleted (no courses it teaches, not staff) before calling this.
@@ -20,6 +20,7 @@ export async function eraseAccount(
   const id = user.id;
   const enrolled = await prisma.enrollment.findMany({ where: { userId: id }, select: { courseId: true } });
   const reviewed = await prisma.review.findMany({ where: { userId: id }, select: { courseId: true } });
+  const handedIn = await prisma.submissionFile.findMany({ where: { userId: id }, select: { file: true } });
   const votes = await prisma.qaVote.findMany({ where: { userId: id }, select: { questionId: true, answerId: true } });
   const orders = await prisma.order.count({ where: { userId: id } });
   const invoiced = await prisma.order.findMany({ where: { userId: id, invoice: { not: Prisma.AnyNull } }, select: { id: true, invoice: true } });
@@ -50,6 +51,10 @@ export async function eraseAccount(
     prisma.qaVote.deleteMany({ where: { userId: id } }),
     prisma.answer.deleteMany({ where: { userId: id } }),
     prisma.review.deleteMany({ where: { userId: id } }),
+    // Assignments (FR-LRN-008): their work and its files, and the grades they gave others' work.
+    prisma.submissionFile.deleteMany({ where: { userId: id } }),
+    prisma.submission.deleteMany({ where: { userId: id } }),
+    prisma.peerGrade.deleteMany({ where: { reviewerId: id } }),
     prisma.report.deleteMany({ where: { reporterId: id } }),
     prisma.instructorProfile.deleteMany({ where: { userId: id } }),
     prisma.instructorVerification.deleteMany({ where: { userId: id } }),
@@ -95,6 +100,7 @@ export async function eraseAccount(
   // The courses they reviewed no longer count their ratings (FR-COM-002, FR-DSC-004).
   await refreshCourseRatings(reviewed.map((r) => r.courseId));
   await removeMedia(user.avatarUrl).catch(() => undefined);
+  await removeSubmissionFiles(handedIn.map((f) => f.file)).catch(() => undefined);
   if (verification?.documentFile && /^[a-f0-9]{24}\.(jpg|png|pdf)$/.test(verification.documentFile))
     await rm(join(uploadsDir(), 'verification', verification.documentFile), { force: true }).catch(() => undefined);
   return { ordersKept: orders, coursesLeft: enrolled.length };

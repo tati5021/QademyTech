@@ -23,6 +23,8 @@ export type NotificationTopicKey =
   | 'course-reviews'
   | 'review-queue'
   | 'qa-replies'
+  | 'assignment-submissions'
+  | 'assignment-results'
   | 'marketing';
 
 export interface NotificationTopic {
@@ -70,6 +72,22 @@ export const NOTIFICATION_TOPICS: NotificationTopic[] = [
     audience: 'everyone',
     defaults: { email: true, inApp: true },
     reason: 'You get this email because you asked a question in a course on Qademy.',
+  },
+  {
+    key: 'assignment-submissions',
+    label: 'Assignments handed in',
+    description: 'A learner hands in work, or hands it in again, for an assignment in one of your courses.',
+    audience: 'teachers',
+    defaults: { email: true, inApp: true },
+    reason: 'You get this email because you teach on Qademy and learners hand in work for your assignments.',
+  },
+  {
+    key: 'assignment-results',
+    label: 'Grades and feedback',
+    description: 'Work you handed in for an assignment is graded, or sent back for changes.',
+    audience: 'everyone',
+    defaults: { email: true, inApp: true },
+    reason: 'You get this email because you handed in work for an assignment on Qademy.',
   },
   {
     key: 'marketing',
@@ -133,6 +151,8 @@ export function topicOfNotificationType(type: string): NotificationTopicKey | nu
   if (type === 'course.submitted') return 'review-queue';
   if (type === 'review.new') return 'course-reviews';
   if (type.startsWith('qa.')) return 'qa-replies';
+  if (type === 'assignment.submitted') return 'assignment-submissions';
+  if (type.startsWith('assignment.')) return 'assignment-results';
   if (type.startsWith('course.')) return 'course-updates';
   return null;
 }
