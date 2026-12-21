@@ -950,8 +950,8 @@
       "text": "Users see in-app notifications for Q&A replies, announcements and grading results, with an unread count.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "A bell in the site header, for anyone signed in, shows how many notifications are unread (up to 99, then 99+), checked once a minute while the tab is visible and when the person comes back to it. Hovering or focusing it shows the latest five, the unread ones marked, with Mark all as read and See all notifications. The Notifications page (/notifications, also in the account menu) lists them all or only the unread ones, newest first, 20 at a time, each with its title, date and message: opening one marks it read and goes where it leads; each can be marked read or deleted, and all marked read at once. They include answers to questions, accepted answers, grades and returned work, course announcements, course reviews, review results, payouts and moderation notices, each as the person chose in Account › Notifications. Seeing the list reads nothing. A link that leads off the site is never followed. Read notifications are deleted 90 days after they were made by the worker's daily clean-up; unread ones stay."
     },
     {
       "id": "FR-NOT-004",
