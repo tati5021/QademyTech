@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 80 | 0 | 80 |
+| Built | 81 | 0 | 81 |
 | Partly built | 2 | 5 | 7 |
-| Not started | 30 | 11 | 41 |
+| Not started | 29 | 11 | 40 |
 | **Total** | **112** | **16** | **128** |
 
 Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (350 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (356 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -369,6 +369,12 @@ Every commit on `main` from the first to the latest (350 commits, merges left ou
 | 348 | 2026-12-22 | `02cbadd` | Tests | Test reports and screenshots: 535 of 536 pass, 1 skipped, with FR-INS-018 and FR-ADM-008 built | FR-INS-018, FR-ADM-008 |
 | 349 | 2026-12-22 | `839fa53` | Documentation | Documents: FR-INS-018 and FR-ADM-008 are built in 0b26920, learning analytics and the admin dashboard; 80 built, 7 partly built; FRD and requirements page history up to 02cbadd, 348 commits | FR-INS-018, FR-ADM-008 |
 | 350 | 2026-12-22 | `1ab67ae` | Documentation | Traceability matrix: FR-INS-018 and FR-ADM-008 are built in 0b26920, with their new tests; 535 of 536 pass | FR-INS-018, FR-ADM-008 |
+| 351 | 2026-12-22 | `c28c3c3` | Documentation | FRD history up to 1ab67ae, 350 commits | — |
+| 352 | 2026-12-22 | `177b418` | Documentation | Requirements page history up to 1ab67ae, 350 commits | — |
+| 353 | 2026-12-22 | `b7f8dbb` | Feature | Learning reminders: an email to learners with an unfinished course after 7 days without learning, one last one after 30 days, a Learning reminders choice in Account › Notifications, and a daily run | FR-NOT-004 |
+| 354 | 2026-12-22 | `1ab8a9f` | Tests | Tests for FR-NOT-004: UT-REM-01, UT-REM-02, API-REM-01, API-REM-02, API-REM-03; 541 test cases | FR-NOT-004 |
+| 355 | 2026-12-22 | `d515340` | Feature | Notification emails keep "Open it on Qademy" in their text when no button label is given | FR-NOT-004 |
+| 356 | 2026-12-22 | `b32f01a` | Tests | Test reports and screenshots: 539 of 541 pass, 1 failed, 1 skipped, with FR-NOT-004 built | FR-NOT-004 |
 
 ## All requirements
 
@@ -563,7 +569,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-NOT-001 | The system sends transactional emails: welcome, email verification, password reset, purchase receipt and certificate issued. | Must | P1 | Built | Sign-up code (email verification), welcome, account-exists, password reset, password changed, purchase receipt and certificate issued emails are sent through the worker. | `0a63185`, `1c63f8d`, `549be04`, `3c1e3fc`, `8e08a4b`, `b6ceafc` |
 | FR-NOT-002 | Instructors get emails for course approval or rejection, new reviews and payouts sent. | Must | P1 | Built | Instructors are emailed and notified on Qademy when a reviewer publishes their course or sends it back with changes (with the reviewer's note); when an admin unpublishes, deletes or hands them a course; and when a learner reviews one of their courses (the stars, the reviewer's name and the review, linking to it; changes to a review are not sent). Each kind of email can be turned off (FR-NOT-007), "Your courses" and "Reviews of your courses" separately. When a payout is sent they are emailed ("Qademy sent you ₹1,648.35", with the earnings, the TDS withheld and what was sent) and notified on Qademy; also when one is held (without the reason) or refused by the bank. Payout emails are always sent. Tested by API-NPF-02, API-NPF-04, API-REV-03, API-REV-04, API-POUT-02, API-POUT-04 and API-POUT-05. | `4c75104`, `88adc53` |
 | FR-NOT-003 | Users see in-app notifications for Q&A replies, announcements and grading results, with an unread count. | Should | P2 | Built | A bell in the site header, for anyone signed in, shows how many notifications are unread (checked once a minute while the tab is visible) and the latest five. The Notifications page (/notifications) lists them all or the unread ones, newest first, 20 at a time: opening one marks it read and goes where it leads; each can be marked read or deleted, and all marked read at once. Seeing the list reads nothing. They are the Qademy notifications each person chose in Account › Notifications: answers, grades, announcements, reviews, course review results, payouts and moderation notices. Links off the site are never followed. Read notifications are deleted after 90 days by the worker's daily clean-up. | `66f027f` |
-| FR-NOT-004 | The system sends learning reminders and re-engagement emails to learners inactive for 7 days. | Should | P2 | Not started | — | — |
+| FR-NOT-004 | The system sends learning reminders and re-engagement emails to learners inactive for 7 days. | Should | P2 | Built | Once a day, from 10 am India time, a learner with an unfinished, unarchived enrolment in a published course who hasn't learned for 7 days (in any course, or since enrolling; India time) is emailed "Pick up where you left off in …", about the course learned in most recently, with their progress, the days away, how many other courses wait, and Continue learning to the course player; after 30 days, one last "Your course is waiting: …"; then nothing until they learn again. Nobody away over 90 days is emailed. Learning reminders are a choice in Account › Notifications (email only, on by default), with the one-click unsubscribe link and headers (FR-NOT-007). Each email is recorded before it is queued, so a repeated or overlapping run sends nothing twice. The run starts by itself in production (LEARNING_REMINDERS_AUTO_RUN; off in development), and super and support admins can start it, audit-logged. Tested by UT-REM-01, UT-REM-02 and API-REM-01 to API-REM-03. | `b7f8dbb` |
 | FR-NOT-005 | Admins can send newsletters and marketing emails to chosen user segments. | Could | P3 | Not started | — | — |
 | FR-NOT-006 | The mobile app sends push notifications for reminders and replies. | Should | P3 | Not started | — | — |
 | FR-NOT-007 | Users can choose which notification types they get on each channel; marketing emails include a one-click unsubscribe link. | Must | P1 | Built | People choose in Account › Notifications which optional notifications they get, by email and on Qademy (in-app), each saved as soon as it changes: "Your courses" for instructors, "Courses waiting for review" for reviewers, and "Offers and news" (email only; it is the sign-up opt-in) for everyone. The page lists what is always sent (sign-up codes and passwords, receipts, certificates, changes an admin makes to the account). Every optional email names why it was sent and carries a signed unsubscribe link that works without logging in: opening it unsubscribes from that one kind, with undo, and mail apps' Unsubscribe button works through the List-Unsubscribe and List-Unsubscribe-Post headers (RFC 8058). Tested by UT-NOT-01, API-NPF-01 to 04 and UI-44, in e2e/25-notification-prefs.test.mjs. Qademy sends no marketing emails yet (FR-NOT-005); when it does, they go through the same choices and links. | `4c75104` |

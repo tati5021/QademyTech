@@ -17,7 +17,7 @@
 | Instructor (FR-INS) | `courses`, `analytics` | `instructor`, `instructor/analytics` |
 | Admin (FR-ADM) | `admin`, `analytics` (the dashboard) | `admin`, `admin/dashboard` |
 | Payments (FR-PAY) | `commerce` | `cart` |
-| Notifications (FR-NOT) | `notifications`, `users` | `account` (Notifications), `notifications`, `unsubscribe`; the bell in the header |
+| Notifications (FR-NOT) | `notifications`, `users`, `reminders` (learning reminders) | `account` (Notifications), `notifications`, `unsubscribe`; the bell in the header |
 
 Background jobs (video transcoding, email, certificates) run in `apps/worker`.
 
@@ -467,6 +467,30 @@ such as moderation notices and payouts). The rules are in `packages/shared/src/i
   once a day however many workers there are) and deletes read notifications over 90 days old
   (`apps/worker/src/jobs/housekeeping.ts`). Unread ones stay. The migration `20261222210000_notification_list` adds an
   index on the person and date.
+
+## Learning reminders
+
+Emails to learners who stopped learning (FR-NOT-004). The rules are in `packages/shared/src/learning-reminders.ts`
+(`LEARNING_REMINDER_RULES`, `learningReminderDue`, `pickReminderCourse`, `learningReminderText`); the run in
+`apps/api/src/modules/reminders/learning-reminders.service.ts`.
+
+- **Who:** a verified, active account with an unfinished, unarchived enrolment in a published course. Their last
+  learning day is the latest of their `LearnerActivity` days, the day they last enrolled, and their last page progress
+  (`LectureProgress.updatedAt`, which covers learning from before `LearnerActivity` was kept), in India time.
+- **What:** after 7 days away, "Pick up where you left off in …", about the course learned in most recently (then the
+  one furthest along), with the progress and a Continue learning button to the player, which opens at the page they were
+  on; after 30 days, "Your course is waiting: …", the last one. Then nothing until they learn again, which starts a new
+  spell. Nobody away over 90 days is emailed, so turning reminders on doesn't email long-gone accounts.
+- **Choice:** the "Learning reminders" topic, email only and on by default, in Account › Notifications. The email
+  carries the one-click unsubscribe link and headers, like every optional email (`NotificationsService.notify()`).
+  Someone who has it off is skipped and nothing is recorded, so turning it back on works at once.
+- **Once only:** each email is a `LearningReminder` row (unique on person, kind and the spell's last learning day),
+  written before the email is queued, so runs that overlap or repeat send nothing twice. Erasing an account deletes its
+  rows; the data download lists them.
+- **When:** with `LEARNING_REMINDERS_AUTO_RUN=on` (the default in production, off elsewhere) the API checks every 30
+  minutes and runs once a day from 10 am India time. Super admins and support admins can start today's run with
+  `POST /api/admin/learning-reminders/runs`, which replies with how many learners were away and what was sent, and is
+  audit-logged (`learning-reminders.run`).
 
 ## Assignments
 

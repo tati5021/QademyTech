@@ -50,6 +50,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Choose the languages they learn in | ✅ (kept on the device) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Set own time zone for dates, times and emails | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See own notifications (the bell and the Notifications page), mark them read, delete them | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Get learning reminders after a week away, and turn them off | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep a wishlist of courses | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Archive courses in My learning, and move them back | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Share own certificate on LinkedIn | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -141,6 +142,7 @@ Notes:
     - learn in the course player: reading pages, code pages that run in the browser, videos (speed, quality, captions, full screen) and quizzes, which Qademy marks when they are handed in, showing the right answers and explanations afterwards (FR-LRN-007);
     - download the files attached to a page;
     - pick up where they left off from My learning;
+    - get an email reminder to pick up where they left off when they haven’t learned for 7 days in an unfinished course, and one last one after 30 days; turn these off with Learning reminders in Account › Notifications or from the email (FR-NOT-004);
     - archive courses in My learning to take them out of the list, and see them under Archived, with their progress and certificates kept, to move back (FR-DSH-005);
     - save courses to their wishlist with the heart on a course card or on the course page, and see them on the Wishlist page (`/wishlist`), newest first, to add to the cart, enrol or remove; a course leaves it when they enrol or buy it (FR-DSC-006);
     - rate a course they are enrolled in (1 to 5 stars) and review it, and change or delete their review; read the instructor's reply under a review, and are told when the instructor replies to theirs (FR-INS-014);
