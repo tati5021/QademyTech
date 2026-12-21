@@ -259,7 +259,7 @@ export async function cleanUp() {
 }
 
 /**
- * Delete the orders, enrolments, page progress, quiz attempts, course reviews and Q&A posts of the users matching `where`, and put
+ * Delete the orders, enrolments, page progress, quiz attempts, assignment work, course reviews and Q&A posts of the users matching `where`, and put
  * the affected courses' learner counts and ratings back to what the remaining enrolments and reviews give.
  */
 export async function removeLearning(where) {
@@ -270,6 +270,10 @@ export async function removeLearning(where) {
   // Lecture Q&A (FR-COM-001): their answers, and their questions with everyone's answers to them; votes go with the user.
   await prisma.answer.deleteMany({ where: { userId: { in: ids } } });
   await prisma.question.deleteMany({ where: { userId: { in: ids } } });
+  // Assignments (FR-LRN-008): their work (its files' rows go with it) and the grades they gave.
+  await prisma.peerGrade.deleteMany({ where: { reviewerId: { in: ids } } });
+  await prisma.submissionFile.deleteMany({ where: { userId: { in: ids } } });
+  await prisma.submission.deleteMany({ where: { userId: { in: ids } } });
   await prisma.quizAttempt.deleteMany({ where: { userId: { in: ids } } });
   await prisma.lectureProgress.deleteMany({ where: { userId: { in: ids } } });
   await prisma.enrollment.deleteMany({ where: { userId: { in: ids } } });

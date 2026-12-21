@@ -47,6 +47,8 @@ tc('UT-NOT-01', async () => {
     'course-reviews': { email: true, inApp: true },
     'review-queue': { email: true, inApp: true },
     'qa-replies': { email: true, inApp: true },
+    'assignment-submissions': { email: true, inApp: true },
+    'assignment-results': { email: true, inApp: true },
     marketing: { email: false },
   });
   assert.equal(wantsNotification({}, false, 'course-updates', 'email'), true);
@@ -84,6 +86,9 @@ tc('UT-NOT-01', async () => {
   }
   assert.equal(topicOfNotificationType('review.new'), 'course-reviews');
   assert.equal(topicOfNotificationType('qa.answer'), 'qa-replies');
+  assert.equal(topicOfNotificationType('assignment.submitted'), 'assignment-submissions');
+  assert.equal(topicOfNotificationType('assignment.graded'), 'assignment-results');
+  assert.equal(topicOfNotificationType('assignment.returned'), 'assignment-results');
   assert.equal(topicOfNotificationType('order.paid'), null);
 
   // The unsubscribe page shows the address with its name hidden.
