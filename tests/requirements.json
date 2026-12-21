@@ -959,8 +959,8 @@
       "text": "The system sends learning reminders and re-engagement emails to learners inactive for 7 days.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Once a day, from 10 am India time, a learner with an unfinished, unarchived enrolment in a published course who hasn't learned for 7 days (in any course, or since enrolling; India time) is emailed \"Pick up where you left off in …\", about the course learned in most recently, with their progress, the days away, how many other courses wait, and Continue learning to the course player; after 30 days, one last \"Your course is waiting: …\"; then nothing until they learn again. Nobody away over 90 days is emailed. Learning reminders are a choice in Account › Notifications (email only, on by default), with the one-click unsubscribe link and headers (FR-NOT-007). Each email is recorded before it is queued, so a repeated or overlapping run sends nothing twice. The run starts by itself in production (LEARNING_REMINDERS_AUTO_RUN; off in development), and super and support admins can start it, audit-logged. Tested by UT-REM-01, UT-REM-02 and API-REM-01 to API-REM-03."
     },
     {
       "id": "FR-NOT-005",
