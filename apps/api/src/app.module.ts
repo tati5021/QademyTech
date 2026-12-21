@@ -14,6 +14,7 @@ import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { InstructorsModule } from './modules/instructors/instructors.module';
 import { MediaModule } from './modules/media/media.module';
+import { RemindersModule } from './modules/reminders/reminders.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { MediaModule } from './modules/media/media.module';
     CommerceModule,
     NotificationsModule,
     AnalyticsModule,
+    RemindersModule,
     AdminModule,
     InstructorsModule,
     MediaModule,

@@ -600,6 +600,7 @@ Qademy`,
     const title = String(d.title ?? 'A notification from Qademy');
     const body = String(d.body ?? '');
     const url = d.url ? String(d.url) : null;
+    const cta = d.ctaLabel ? String(d.ctaLabel) : 'Open on Qademy';
     const unsubscribeUrl = String(d.unsubscribeUrl);
     const settingsUrl = String(d.settingsUrl);
     const topic = String(d.topic ?? 'these');
@@ -607,11 +608,11 @@ Qademy`,
     const paragraphs = body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
     return {
       subject: title,
-      text: `Hi ${name},\n\n${title}\n\n${paragraphs.join('\n\n')}${url ? `\n\nOpen it on Qademy: ${url}` : ''}\n\n--\n${reason}\nStop getting "${topic}" emails: ${unsubscribeUrl}\nChoose all your notifications: ${settingsUrl}\n\nQademy`,
+      text: `Hi ${name},\n\n${title}\n\n${paragraphs.join('\n\n')}${url ? `\n\n${cta}: ${url}` : ''}\n\n--\n${reason}\nStop getting "${topic}" emails: ${unsubscribeUrl}\nChoose all your notifications: ${settingsUrl}\n\nQademy`,
       html: layout(
         title,
         [`Hi ${escape(name)},`, ...paragraphs.map((p) => escape(p).replace(/\n/g, '<br>'))],
-        url ? { label: 'Open on Qademy', url } : undefined,
+        url ? { label: cta, url } : undefined,
         `${escape(reason)}<br><a href="${escape(unsubscribeUrl)}" style="color:#0d6b63">Unsubscribe from “${escape(topic)}” emails</a> · <a href="${escape(settingsUrl)}" style="color:#0d6b63">Choose your notifications</a>`,
       ),
     };

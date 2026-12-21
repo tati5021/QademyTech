@@ -32,6 +32,8 @@ export interface NotificationItem {
   title: string;
   body?: string | null;
   link?: string | null;
+  /** The email's button, when not "Open on Qademy". */
+  ctaLabel?: string | null;
 }
 
 /**
@@ -114,6 +116,7 @@ export class NotificationsService implements OnModuleDestroy {
         title: item.title,
         body: item.body ?? '',
         url: item.link ? new URL(item.link, `${appUrl()}/`).toString() : null,
+        ctaLabel: item.ctaLabel ?? null,
         topic: t.label,
         reason: t.reason,
         unsubscribeUrl,

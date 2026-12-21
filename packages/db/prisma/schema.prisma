@@ -209,6 +209,7 @@ model User {
   notes               Note[]
   wishlist            WishlistItem[]
   activity            LearnerActivity[]
+  learningReminders   LearningReminder[]
   cart                CartItem[]
   notifications       Notification[]
   quizAttempts        QuizAttempt[]
@@ -647,6 +648,26 @@ model LearnerActivity {
   @@id([userId, courseId, day])
   @@index([day])
   @@index([courseId, day])
+}
+
+/// A learning reminder emailed to a learner who stopped learning (FR-NOT-004). One of each kind per spell away, the
+/// spell named by its last learning day (India time), so the daily run never sends one twice.
+model LearningReminder {
+  id            String               @id @default(cuid())
+  userId        String
+  kind          LearningReminderKind
+  lastActiveDay DateTime             @db.Date
+  courseId      String?
+  sentAt        DateTime             @default(now())
+  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kind, lastActiveDay])
+  @@index([sentAt])
+}
+
+enum LearningReminderKind {
+  REMINDER
+  COMEBACK
 }
 
 model WishlistItem {

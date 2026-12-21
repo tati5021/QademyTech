@@ -38,3 +38,4 @@ export * from './inbox';
 export * from './home';
 export * from './wishlist';
 export * from './analytics';
+export * from './learning-reminders';
