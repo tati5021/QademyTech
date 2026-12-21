@@ -60,6 +60,9 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Apply to teach (Instructor Terms and payout details) | — | With a verified email | — | ✅ | ✅ | ✅ | ✅ |
 | See and change own payout details | — | — | ✅ | — | — | — | — |
 | See own dashboard: enrolments, earnings and ratings per course and period | — | — | ✅ | — | — | — | — |
+| See own analytics: completion, where learners stop, quiz results | — | — | ✅ | — | — | — | — |
+| See the admin dashboard: new users, active learners, enrolments, top courses | — | — | — | ✅ | ✅ | ✅ | ✅ |
+| See revenue on the admin dashboard | — | — | — | — | — | ✅ | ✅ |
 | See own earnings and payouts, download statements | — | — | ✅ | — | — | — | — |
 | Send announcements to the learners of own courses, and delete them | — | — | ✅ | — | — | — | — |
 | Reply publicly to reviews of own courses, change or delete the reply | — | — | ✅ | — | — | — | — |
@@ -173,6 +176,7 @@ Notes:
   - **Reviews** (`/instructor/reviews`): read the reviews of their published courses, those without a reply first, with how many are left, and reply to one publicly; the reply shows under the review on the course page with their name, and the learner is told. Change it (marked edited) or delete it, here or on the course page. A reply a moderator hid shows them why, and can only be deleted (FR-INS-014).
   - **Assignments** (`/instructor/submissions`): see the work learners hand in for their courses' assignments, to grade first; grade it with points and written feedback, change a grade, or send it back saying what to change; they are told when work is handed in (FR-INS-016).
   - **Dashboard** (`/instructor/dashboard`): see enrolments, earnings and new reviews with their average rating, for the last 7, 30 or 90 days, 12 months, all time or chosen dates; as totals, charts per day or month, a table, and per course; narrow it to one course (FR-INS-017).
+  - **Analytics** (`/instructor/analytics`): for the learners who enrolled in a period, each course's completion rate, average progress and active learners; for one course, how many reached and completed each page, with the biggest drops marked, and each quiz's pass rate, first and best scores and hardest questions (FR-INS-018).
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, every sale (never who bought) and every payout; download a statement for each month as a PDF or CSV file (FR-INS-019). It says when the next payout is: on the 15th, Qademy pays what they earned up to the end of the month before, once it is at least ₹1,000, less 0.1% TDS; they are emailed when a payout is sent, held or refused (FR-INS-020, FR-NOT-002).
   - **Building courses:**
     - create course drafts in the course builder: modules and pages (reading, code with a live editor, labs, quizzes with multiple choice, true or false and fill in the blank, a pass mark and an optional time limit, assignments with points, a pass mark, what to hand in, a grading guide and grading by the instructor or by other learners (FR-INS-007), lesson videos by link or uploaded);
@@ -196,8 +200,6 @@ Notes:
 - **Planned:**
   - **Course content:** captions (FR-INS-008); version history (FR-INS-009).
   - **Selling:** platform-wide sales (FR-INS-012).
-  - **Working with students:** review replies (FR-INS-014).
-  - **Analytics:** completion rates, drop-off points and quiz results (FR-INS-018).
 
 ### Content moderator
 
@@ -207,6 +209,7 @@ Notes:
   - a course that breaks the rules is taken down, with the reason given to its instructor;
   - reviews, instructors' replies, questions and answers people report (FR-ADM-005).
 - **Can do now:**
+  - **Dashboard** (Admin › Dashboard, `/admin/dashboard`): new users, active learners, enrolments and the top 10 courses for a period they choose, as totals, a chart per day or month and a table; without the money, which is for finance and super admins (FR-ADM-008).
   - **Review** (Admin › Course review):
     - see courses grouped as under review, awaiting review, awaiting the instructor and published;
     - open a submitted course in the player;
@@ -236,7 +239,7 @@ Notes:
   - helping learners and instructors with their accounts;
   - acting on abuse or fraud by suspending or deleting accounts, always with a reason the person is told;
   - making people instructors when Qademy agrees they can teach.
-- **Can do now** (Admin › Users):
+- **Can do now** (Admin › Users, and Admin › Dashboard):
   - search accounts by name, email or account id, and filter them by status and role;
   - open an account to see its roles, sign-in methods, last log-in, devices, enrolments, certificates, orders, amount paid, courses taught and history.
   - **Suspend:**
@@ -254,6 +257,7 @@ Notes:
   - **Bulk:** tick up to 100 accounts and suspend, reactivate or delete them together; each one is checked as if done alone.
   - **Teaching:** see whether an instructor accepted the Instructor Terms (and which version) and where payouts go, masked.
   - **Turn off two-step sign-in** for a learner or instructor who can reach neither their email nor a backup code, after checking who they are: needs a reason of at least 10 characters, kept in the audit log and emailed to the person.
+  - **Dashboard** (Admin › Dashboard, `/admin/dashboard`): new users, active learners, enrolments and the top 10 courses for a period they choose, as totals, a chart per day or month and a table; without the money, which is for finance and super admins (FR-ADM-008).
 - **Cannot:**
   - act on staff accounts or their own account;
   - give staff roles;
@@ -269,6 +273,7 @@ Notes:
   - paying instructors every month, and every transaction (FR-INS-020, FR-ADM-006);
   - platform coupons and timed sales, which Qademy pays for (FR-ADM-007).
 - **Can do now:**
+  - open Admin › Dashboard (`/admin/dashboard`): new users, active learners, enrolments and the top courses for a period, with the money: revenue (what learners paid, with the GST), Qademy's share, refunds, and each top course's sales and revenue (FR-ADM-008);
   - open Admin › Instructor verification: the details waiting (oldest first), verified and sent back, each with the masked PAN, the PAN check's result and a flag when the same PAN is on another account;
   - open one instructor's details: the full PAN and GSTIN beside their PAN card (opening them is audit-logged);
   - approve them (with a note when the PAN is registered to another name or wasn't checked; never a PAN not in the register), or send them back with a reason the instructor is emailed;
@@ -294,7 +299,6 @@ Notes:
   - give or take away the staff roles (super admin, content moderator, finance, support), after a confirm step;
   - browse the whole audit log (Admin › Audit log): filter it by action, who did it, what it was done to and a date range; open an entry to see the reason and the values before and after; download the entries as CSV (up to 5000).
 - **Planned:**
-  - the admin dashboard and reports (FR-ADM-008);
   - editing home-page banners and landing pages (FR-ADM-010);
   - learning paths (FR-CRT-004);
   - newsletters (FR-NOT-005);

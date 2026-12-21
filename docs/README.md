@@ -14,8 +14,8 @@
 | Learning (FR-LRN, FR-DSH) | `learning` | `learn/[courseSlug]`, `my-learning` |
 | Community (FR-COM) | `community` | inside course and learn pages |
 | Certificates (FR-CRT) | `certificates` | `certificates/[code]` |
-| Instructor (FR-INS) | `courses`, `analytics` | `instructor` |
-| Admin (FR-ADM) | `admin` | `admin` |
+| Instructor (FR-INS) | `courses`, `analytics` | `instructor`, `instructor/analytics` |
+| Admin (FR-ADM) | `admin`, `analytics` (the dashboard) | `admin`, `admin/dashboard` |
 | Payments (FR-PAY) | `commerce` | `cart` |
 | Notifications (FR-NOT) | `notifications`, `users` | `account` (Notifications), `notifications`, `unsubscribe`; the bell in the header |
 
@@ -292,6 +292,38 @@ period, from `GET /api/instructor/dashboard?period=&from=&to=&course=`. The peri
 - **The page:** a period and course form that works without scripts, three totals, a bar chart of each measure (each has
   its own scale; hover, or focus and use the arrow keys, to read a bar), a table view of every day or month, and the
   course table.
+
+## Learning analytics and the admin dashboard
+
+Instructor › Analytics (`/instructor/analytics`, FR-INS-018) and Admin › Dashboard (`/admin/dashboard`, FR-ADM-008) use
+the instructor dashboard's periods and buckets, in the viewer's time zone. The rules and types are in
+`packages/shared/src/analytics.ts`; the figures come from `apps/api/src/modules/analytics/analytics.service.ts`, served by
+`analytics.controller.ts`.
+
+- **Learning activity:** the `LearnerActivity` table (migration `20261224090000_learner_activity`; run it before the new
+  API starts) keeps one row per learner, course and day, the day in India time. `recordActivity` in
+  `apps/api/src/modules/analytics/activity.ts` writes it, at most once a day per learner and course in each API process,
+  from every page action of an enrolled learner (`LearningService.enrolledPage`: opening or completing a page, video
+  positions, quizzes) and from assignments (`AssignmentsService.enrolledAssignment`: handing in and grading work). It never
+  fails the request. Days before the table's first row are estimated from each page's latest progress, quiz tries and work
+  handed in, which undercounts them; the replies give `estimatedBefore` and the pages say so. The rows are in the data
+  download (`learningDays`) and are deleted with the account.
+- **Instructor analytics** (`GET /api/instructor/analytics?period=&from=&to=`, and `/api/instructor/analytics/:slug`), for
+  instructors only (`NOT_INSTRUCTOR`, 403), and only their own courses (`ANALYTICS_UNKNOWN_COURSE`, 404): the learners are
+  those who enrolled in the period (not the instructor). Each course has its learners, how many completed it, their average
+  progress and its active learners. One course adds each page's reach (learners with a progress row for it, which opening
+  the page makes) and completions, the drop since the page before with the three biggest marked (`markDrops`), and each
+  quiz's learners, tries, pass rate from each learner's best try, average first and best scores, and the three questions
+  fewest got right on the first try (`hardestQuestions`, from each attempt's `answers.right`; the text from the course
+  package's `q`, as plain text).
+- **Admin dashboard** (`GET /api/admin/dashboard?period=&from=&to=`), for any staff role with two-step sign-in on
+  (`requireStaff`; `NOT_STAFF`, 403): new users (not deleted), active learners (each counted once per day or month, and
+  once over the period), enrolments, and the 10 courses with the most enrolments, then the most revenue. Finance and super
+  admins (`canVerifyInstructors`) also get paid orders, revenue (`totalMinor`, GST included), GST, Qademy's share and
+  processed refunds, by the day paid, as on Admin › Transactions; for other staff these are null.
+- **The pages:** the period form (`DashboardFilters`, with `action` and an optional course list), totals, a bar chart per
+  measure (`DashboardChart`), a table view, and the course tables. The admin home and the account menu link to the
+  dashboard for every staff role; My courses and the account menu link to Analytics.
 
 ## Lecture Q&A
 

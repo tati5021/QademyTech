@@ -36,6 +36,9 @@ This document covers the five people who use the Qademy site today: the learner,
 | Apply to teach | With a verified email | — | ✅ | ✅ | ✅ |
 | See and change own payout details | — | ✅ | — | — | — |
 | See own dashboard: enrolments, earnings and ratings per course and period | — | ✅ | — | — | — |
+| See own analytics: completion, where learners stop, quiz results | — | ✅ | — | — | — |
+| See the admin dashboard: new users, active learners, enrolments, top courses | — | — | ✅ | ✅ | ✅ |
+| See revenue on the admin dashboard | — | — | — | — | ✅ |
 | See own earnings and payouts, download statements | — | ✅ | — | — | — |
 | Make coupon codes for own published paid courses | — | ✅ | — | — | — |
 | Send announcements to the learners of own courses | — | ✅ | — | — | — |
@@ -103,6 +106,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - **Reviews** (`/instructor/reviews`): read the reviews of their published courses, those without a reply first, and reply publicly; the reply shows under the review with their name, and the learner is told. Change or delete it, here or on the course page.
   - **Assignments** (`/instructor/submissions`): grade the work learners hand in with points and written feedback, or send it back for changes.
   - **Dashboard** (`/instructor/dashboard`): enrolments, earnings and ratings for the period they choose, in total, per day or month and per course.
+  - **Analytics** (`/instructor/analytics`): how many of a period's learners completed each course, where they stopped page by page, and how they did in each quiz, with its hardest questions.
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, and every sale and payout; download monthly statements. Payouts come on the 15th, once at least ₹1,000 is owed, less 0.1% TDS, with an email each time.
   - **Build courses** in the course builder: modules and pages (reading, code with a live editor, labs, quizzes, assignments, lesson videos by link), free preview pages, course details and price (Free or one of Qademy's price tiers); propose a new category or subcategory.
   - **Review:** submit a course, withdraw it or delete a draft; see each course by stage (being built, waiting for review, sent back, published) and read the moderator's note.
@@ -122,6 +126,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - taking down a course that breaks the rules, with the reason given to its instructor;
   - reviews, instructors' replies, questions and answers people report.
 - **Can do now:**
+  - **Dashboard** (`/admin/dashboard`): new users, active learners, enrolments and the top courses for the period they choose, without the money.
   - **Course review** (`/admin/review`): see courses under review, awaiting review, awaiting the instructor and published; open a submitted course in the player; go through the quality checklist; approve it into a subcategory, adding a category or subcategory if needed; or send it back with what to change.
   - **Courses and instructors** (`/admin/courses`): see every course with its instructor, status, learners and orders; assign a course to another instructor; unpublish a course with a reason (enrolled learners keep it); publish it again; delete an unpublished course nobody enrolled in or bought.
   - **Reported content** (`/admin/moderation`): the reported reviews, instructors' replies, questions and answers, most reported first; hide one (it can be restored), remove it for good, or keep it; the author is told the reason.
@@ -135,7 +140,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - helping learners and instructors with their accounts;
   - acting on abuse or fraud by suspending or deleting accounts, always with a reason the person is told;
   - making people instructors when Qademy agrees they can teach.
-- **Can do now** (`/admin/users`):
+- **Can do now** (`/admin/users`, and `/admin/dashboard`):
   - search accounts by name, email or account id, and filter them by status and role;
   - open an account to see its roles, sign-in methods, last log-in, devices, enrolments, certificates, orders, courses taught and history;
   - **suspend** an account with a reason of at least 10 characters, which is emailed to the person; they are signed out everywhere;
@@ -144,6 +149,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - **edit** the name and email, and give or take away the Instructor role;
   - act on up to 100 accounts at once (suspend, reactivate or delete);
   - see whether an instructor accepted the Instructor Terms and where payouts go, masked.
+  - **Dashboard** (`/admin/dashboard`): new users, active learners, enrolments and the top courses for the period they choose, without the money.
 - **Cannot:** act on staff accounts or their own account, give staff roles, review courses, or see the audit log.
 
 ## 5. Super admin
@@ -156,6 +162,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - looking into what happened, through the audit log.
 - **Can do now:**
   - everything the content moderator and the support admin can do;
+  - see the admin dashboard with the money (`/admin/dashboard`): revenue, GST, Qademy's share, refunds and each top course's sales;
   - act on staff accounts: edit, suspend, reactivate or delete them;
   - give or take away the staff roles (super admin, content moderator, finance, support), after a confirm step;
   - set the revenue share (`/admin/revenue-share`): how each sale is split between instructors and Qademy, for everyone or one instructor (not themselves);
