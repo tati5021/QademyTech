@@ -34,6 +34,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Keep notes and bookmarks at video times in courses they’re enrolled in | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Read and search a lesson video’s transcript, and play from a line | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep a wishlist of courses | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Choose the currency shown beside rupee prices | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Archive courses in My learning, share own certificate on LinkedIn | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Delete own account | ✅ | Only while teaching no course | — | — | — |
 | Apply to teach | With a verified email | — | ✅ | ✅ | ✅ |
@@ -87,6 +88,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - keep their own notes and bookmarks in a course with the Notes button beside the player, each at a time in the page’s video, play the video from a note’s time, and download their notes;
   - read the transcript of a lesson video that has captions beside the player, search it, and play the video from a line;
   - save courses to their wishlist with the heart on a course card or the course page, and add them to the cart or enrol from the Wishlist page;
+  - see about how much courses cost in their own currency beside the rupee price, and choose the currency in Account or from the footer; they always pay in rupees;
   - ask questions on a page of a course in the Q&A panel beside the player, answer others' questions and upvote helpful ones; report a review, an instructor's reply, a question or an answer as inappropriate;
   - read the instructor's replies under reviews, and are told when the instructor replies to theirs;
   - get the announcements of the courses they are enrolled in, on Qademy and by email as they choose, and read them on the course page;

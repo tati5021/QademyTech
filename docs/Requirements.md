@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 85 | 0 | 85 |
+| Built | 86 | 0 | 86 |
 | Partly built | 1 | 5 | 6 |
-| Not started | 26 | 11 | 37 |
+| Not started | 25 | 11 | 36 |
 | **Total** | **112** | **16** | **128** |
 
-Phase 1 (launch): all 53 functional requirements built.
+Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (390 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (395 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -409,6 +409,11 @@ Every commit on `main` from the first to the latest (390 commits, merges left ou
 | 388 | 2026-12-22 | `9fe570c` | Tests | Test reports and screenshots: 560 of 562 pass, 1 failed, 1 skipped, with FR-ADM-010 built | FR-ADM-010 |
 | 389 | 2026-12-22 | `3e3a226` | Documentation | Documents: FR-ADM-010 is built in 09a2d03, site content; 85 built, 6 partly built; FRD and requirements page history up to 9fe570c, 388 commits | FR-ADM-010 |
 | 390 | 2026-12-22 | `a9f6ed2` | Documentation | Traceability matrix: FR-ADM-010 is built in 09a2d03, with its new tests; 560 of 562 pass | FR-ADM-010 |
+| 391 | 2026-12-22 | `c126cae` | Documentation | FRD history up to a9f6ed2, 390 commits | — |
+| 392 | 2026-12-22 | `fe6e7fa` | Documentation | Requirements page history up to a9f6ed2, 390 commits | — |
+| 393 | 2026-12-22 | `72479f7` | Feature | Local prices: about how much a price is in the learner’s currency, beside the rupee price; courses are still sold in rupees | FR-PAY-003 |
+| 394 | 2026-12-22 | `3e8d6df` | Tests | Tests for FR-PAY-003: UT-CUR-01, UT-CUR-02, API-CUR-01 to 03, UI-121, UI-122; 569 test cases | FR-PAY-003 |
+| 395 | 2026-12-22 | `cc7fa53` | Tests | Test reports and screenshots: 568 of 569 pass, 1 skipped, with FR-PAY-003 built | FR-PAY-003 |
 
 ## All requirements
 
@@ -577,13 +582,13 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 6. Payments and monetization
 
-5 of 12 built or partly built.
+6 of 12 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
 | FR-PAY-001 | Learners can add courses to a cart and check out one or more courses in a single payment. The cart keeps up to 20 paid courses per learner and always sells at the current price: if a price or the cart has changed since the learner saw it, they are shown the new cart before anything is charged. | Must | P1 | Built | Add to cart on a course page puts the course in the learner's cart (/cart), counted in the header (API-PAY-10, UI-79); a visitor logs in first and finds it there (UI-80). Buying the cart is one order and one payment, with one receipt and one invoice listing every course, and enrols the learner in all of them (API-PAY-11); long invoices go on over more pages (UT-INV-05). A cart that changed meanwhile is shown again before paying, and courses that became free or were unpublished are marked and left out of the total (API-PAY-12). A course leaves the cart when the learner gets it in any way (API-PAY-13). A single course can still be bought straight from its page, and orders are listed under Purchases. | `be9eee0`, `3c1e3fc`, `d936d07` |
 | FR-PAY-002 | Checkout supports UPI, cards and net banking through Razorpay. | Must | P1 | Built | Checkout uses Razorpay when its keys are set: UPI (Google Pay, PhonePe, Paytm, BHIM and other UPI apps), credit and debit cards, net banking and wallets. The payment is accepted only with a valid Razorpay signature, from the browser or the webhook, and the order records how it was paid. Without keys, development uses a test checkout that offers the same methods. | `be9eee0`, `04011fc`, `3c1e3fc` |
-| FR-PAY-003 | Prices show in the learner's local currency where supported. | Should | P2 | Not started | — | — |
+| FR-PAY-003 | Prices show in the learner's local currency where supported. | Should | P2 | Built | Course cards, course pages and the cart show about how much a price is in the learner’s currency beside the rupee price, such as ₹750 ≈ US$9.38. It is for information only: checkout, orders, invoices and refunds are in rupees, and the pages say so. 33 currencies, at the European Central Bank’s daily reference rates (the UAE dirham, Saudi and Qatari riyals and Nepalese rupee at their fixed rates), fetched every 6 hours; with rates over 10 days old, prices show in rupees only. The currency is the one chosen in Account › Preferences or, for guests too, at `/currency` from the footer; otherwise that of the sign-up country, or for guests the country a content network reports. The course player’s bar shows rupees only. Lower prices for chosen countries are FR-PAY-013, not built. Tested by UT-CUR-01, UT-CUR-02, API-CUR-01 to API-CUR-03, UI-121 and UI-122. | `72479f7` |
 | FR-PAY-004 | The system creates a tax invoice (including GST for India) for each purchase and emails it. | Must | P1 | Built | Each paid order is issued a GST tax invoice when it is paid (prices include GST; CGST and SGST in the seller's state; numbered QA/<year>/<serial> per financial year), stored as issued and emailed as a PDF with the receipt. Without the seller's GSTIN set, orders get receipts with no GST. See finding F-16 for the place of supply. | `be9eee0`, `04011fc`, `08593ac`, `fbba83e`, `3c1e3fc` |
 | FR-PAY-005 | Learners can apply one coupon code at checkout; the system checks validity, expiry and usage limits. | Should | P2 | Built | A learner applies one coupon code on the course page or in the cart, or opens a coupon link. It is checked when applied and when the checkout starts: it must exist, not be ended or expired, have uses left, be for a course being bought, not one they teach, and not used by them before; each refusal says why. The discount comes off its course only; the invoice, receipt, Purchases, data download and Admin › Transactions show it. A use counts when paid; an open checkout holds one for 30 minutes. | `680bbea` |
 | FR-PAY-007 | Each sale is split between instructor and platform by the agreed revenue share; affiliate and instructor-coupon sales can use different shares. | Must | P1 | Built | When an order is paid, GST comes off each course's price and the rest is split between its instructor and Qademy, to the paisa; the split, the percentage and who earned it are kept with the sale, so later changes and hand-overs never alter it (API-SHR-01, API-SHR-03, UT-SHR-01, UT-SHR-03); a failed payment is not split, and one confirmed twice is split once (API-SHR-06, API-SHR-07). Finance and super admins set the share of standard, instructor-coupon and affiliate sales at Admin › Revenue share, can agree another standard share with one instructor (never with themselves), and see the latest splits; changes are in the audit log and the instructor is emailed (API-SHR-04, UI-81). The starting figures are 33, 70 and 50% (API-SHR-05, UT-SHR-02, UT-SHR-04). Instructors see their share under Payout details (UI-82). Sales of Qademy's own courses are all Qademy's. Sales with an instructor's coupon use the instructor-coupon share (FR-INS-011, API-CPN-02); the affiliate share is ready (API-SHR-02) but applies to no sale until affiliates (FR-PAY-011) are built. | `24c05c6`, `680bbea` |

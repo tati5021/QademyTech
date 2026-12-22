@@ -236,6 +236,26 @@ which the migration `20261221100000_price_tiers` fills with ₹250, 500, 600, 75
 - Courses imported from packages take their price from `packages/db/catalog/*.json`, which the importer doesn't check
   against the tiers.
 
+## Local prices
+
+Course cards, course pages and the cart show about how much a price is in the learner's currency beside the rupee price
+(FR-PAY-003). It is for information only: checkout, orders, invoices, refunds and payouts are in rupees, and so are the buy
+buttons. The currencies, countries and arithmetic are in `packages/shared/src/local-prices.ts` (`LOCAL_CURRENCIES`,
+`localPrice`); migration `20261228090000_local_prices` adds the tables; run it before the new API starts.
+
+- **Rates:** `ExchangeRatesService` (in the `catalog` module) fetches the European Central Bank's free daily feed, no key
+  needed, when its rates are 6 hours old, and keeps the latest in `ExchangeRate`. `EXCHANGE_RATES_URL` names another address
+  with the same XML, or `off`. The bank doesn't list the UAE dirham, the Saudi and Qatari riyals or the Nepalese rupee; they
+  follow their fixed rates to the dollar or the rupee (`PEGGED`), to be changed there if a central bank changes one.
+- **Old rates:** `GET /api/catalog/currencies` leaves out rates over 10 days old (`MAX_RATE_AGE_DAYS`), and pages then show
+  rupees only. A failed fetch is logged as a warning by the API.
+- **Which currency** (`apps/web/src/lib/currency.ts`): the one chosen in Account › Preferences (`User.currency`), then the one
+  chosen on this device at `/currency`, from the footer (the `qademy_currency` cookie), then that of the sign-up country. For
+  guests, the country is the one a content network reports (`cf-ipcountry`, `cloudfront-viewer-country` or
+  `x-vercel-ip-country`); without one they see rupees until they choose.
+- **Showing a price:** `<LocalPrice priceMinor={…} />` beside the rupee price, and `<LocalPriceNote>` where people decide to
+  buy, in `apps/web/src/components/local-price.tsx`. The course player's bar shows rupees only.
+
 ## Coupons
 
 Instructors make coupon codes for their own published paid courses (FR-INS-011), and a learner applies one at checkout
