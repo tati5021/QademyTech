@@ -585,7 +585,7 @@
       "priority": "Should",
       "phase": "P2",
       "build": "implemented",
-      "buildNote": "Instructor › Announcements: the instructor chooses one of their courses (published or taken out of the catalog), writes a title (5 to 120 characters) and a plain-text message (10 to 5,000), and sends it to every learner enrolled at that moment, on Qademy and by email. A course can have 3 announcements in any 7 days, deleted ones counted; at the limit the form is replaced by when the next can be sent. Sent announcements are listed with how many learners each went to; they can't be edited, only deleted, which takes them off the course page (emails already sent stay sent). Only the course's own instructor sends or deletes them."
+      "buildNote": "Instructor › Announcements: the instructor chooses one of their courses (published or taken out of the catalog), writes a title (5 to 120 characters) and a plain-text message (10 to 5,000), and sends it to every learner enrolled at that moment, on Qademy and by email. A course can have 3 announcements in any 7 days, deleted ones counted; at the limit the form is replaced by when the next can be sent. Sent announcements are listed with how many learners each went to, long ones cut to 4 lines with Read all to show the rest; they can't be edited, only deleted, which takes them off the course page (emails already sent stay sent). Only the course's own instructor sends or deletes them."
     },
     {
       "id": "FR-INS-016",
@@ -708,7 +708,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "implemented",
-      "buildNote": "Admin › Categories (/admin/categories) lists every category and subcategory (two levels) with its courses, for admins and content moderators: add one, rename it, move a subcategory under another category, and put them in order with the arrows (API-ADM-10, API-ADM-11, UI-75). Names are unique, and the address is set when a category is added and then stays, so old links and course folders keep working. The Explore menu, the catalog and search follow straight away (API-ADM-13, UI-76), and every change is in the audit log (API-ADM-12). Reviewers can also still add categories while approving a course, including a subcategory the instructor proposed. There is no way to delete a category; one without published courses is not shown to learners."
+      "buildNote": "Admin › Categories (/admin/categories) lists every category and subcategory (two levels) with its courses, for admins and content moderators: add one, rename it, move a subcategory under another category, and put them in order with the arrows (API-ADM-10, API-ADM-11, UI-75). Each category collapses to hide its subcategories and expands again, one at a time or all at once (UI-124). Names are unique, and the address is set when a category is added and then stays, so old links and course folders keep working. The Explore menu, the catalog and search follow straight away (API-ADM-13, UI-76), and every change is in the audit log (API-ADM-12). Reviewers can also still add categories while approving a course, including a subcategory the instructor proposed. There is no way to delete a category; one without published courses is not shown to learners."
     },
     {
       "id": "FR-ADM-003",

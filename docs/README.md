@@ -529,7 +529,8 @@ on the course and date.
   /api/studio/announcements/:slug { title, body }` sends one to every learner enrolled at that moment, and `DELETE
   /api/studio/announcements/:slug/:id` takes one off the course (it sets `deletedAt`). Only the course's own instructor
   (`COURSE_NOT_FOUND` for others). The title is one line of 5 to 120 characters, the message plain text of 10 to 5,000
-  (`ANNOUNCEMENT_INVALID`, with `fields`). Announcements are never edited.
+  (`ANNOUNCEMENT_INVALID`, with `fields`). Announcements are never edited. The page lists those sent, cut to 4 lines;
+  "Read all" shows the rest of a longer one.
 - **The limit:** 3 per course in any 7 days, deleted ones counted, checked under a Postgres advisory lock on the course
   so two sent at once can't both pass. Past it, `TOO_MANY_ANNOUNCEMENTS` (403) with `nextAllowedAt`: 7 days after the
   oldest of the last three.
@@ -716,7 +717,9 @@ Each action is written to the audit log and the course's instructor gets a notif
 
 Admins and content moderators manage the catalog's categories at `/admin/categories` (FR-ADM-002): add categories and
 subcategories (two levels), rename them, move a subcategory under another category, and put them in order with the
-arrows. Each change is saved at once and written to the audit log.
+arrows. Each change is saved at once and written to the audit log. Each category collapses and expands (+ / −), and
+"Expand all" and "Collapse all" do every one; all are open when the page loads
+(`apps/web/src/components/admin/category-manager.tsx`).
 
 - The order is the one learners see in the Explore menu and the catalog. In the menu, categories with published courses
   come first, in this order, and the built-in entries (`apps/web/src/content/navigation.ts`) after them.
