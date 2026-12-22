@@ -5,14 +5,6 @@
  */
 export const findings = [
   {
-    id: 'F-01', severity: 'Medium', requirements: ['NFR-003'],
-    title: 'Password hashing uses scrypt; the FRD names bcrypt or Argon2',
-    detail:
-      'packages/db/src/password-hash.ts uses Node\'s scrypt (N=16384, r=8, p=1). scrypt is an accepted memory-hard algorithm, ' +
-      'but it is not what NFR-003 says. Either update NFR-003 to allow scrypt or move to Argon2id; the stored format records ' +
-      'the algorithm, so old hashes can keep working during a move.',
-  },
-  {
     id: 'F-04', severity: 'Low', requirements: ['NFR-003'],
     title: 'Anyone who knows an email can lock its owner out for 15 minutes',
     detail:

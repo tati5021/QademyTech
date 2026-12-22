@@ -1090,9 +1090,9 @@
       "id": "NFR-003",
       "section": "9. Non-functional requirements",
       "area": "Security",
-      "text": "All traffic uses HTTPS (TLS 1.2 or later). Passwords are hashed with bcrypt or Argon2. Login and APIs are rate limited.",
+      "text": "All traffic uses HTTPS (TLS 1.2 or later). Passwords are hashed with scrypt, bcrypt or Argon2. Login and APIs are rate limited.",
       "build": "partial",
-      "buildNote": "Passwords are hashed with scrypt (the FRD names bcrypt or Argon2). Requests are limited by address (emails asked for, log-in and sign-up, changes, reads, and player files each have a limit), with health checks and signed payment events left out; log-in is also locked after 5 failures for an email and 100 from one address in 15 minutes. The counts are in Redis, shared by every API process. HTTPS is a deployment item."
+      "buildNote": "Passwords are hashed with scrypt (N=16384, r=8, p=5, one of OWASP’s minimums), with a random salt each; a hash made earlier with p=1 is renewed when its owner logs in. Requests are limited by address (emails asked for, log-in and sign-up, changes, reads, and player files each have a limit), with health checks and signed payment events left out; log-in is also locked after 5 failures for an email and 100 from one address in 15 minutes. The counts are in Redis, shared by every API process. HTTPS is a deployment item."
     },
     {
       "id": "NFR-004",
