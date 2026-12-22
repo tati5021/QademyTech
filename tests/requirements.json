@@ -233,8 +233,8 @@
       "text": "Learners can take notes and bookmarks linked to video timestamps.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "A Notes button in the course player, for learners enrolled in the course, opens their own notes and bookmarks. A note is kept at the time the page’s video was at when they started writing it (the video pauses meanwhile), a bookmark at the time now; on a page without a video they are on the page. Pressing a note’s time plays the video from there, opening its page first when it is another; this works for Qademy’s own player, YouTube and Vimeo. The notes show for the page or the whole course, page by page and by time; they can be changed, deleted and downloaded as Markdown, and are in the learner’s data download. Tested by UT-NTE-01, UT-NTE-02, API-NTE-01, API-NTE-02 and UI-117."
     },
     {
       "id": "FR-LRN-010",
