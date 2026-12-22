@@ -32,6 +32,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | See own notifications (the bell and the Notifications page) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Get learning reminders after a week away, and turn them off | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep notes and bookmarks at video times in courses they’re enrolled in | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Read and search a lesson video’s transcript, and play from a line | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep a wishlist of courses | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Archive courses in My learning, share own certificate on LinkedIn | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Delete own account | ✅ | Only while teaching no course | — | — | — |
@@ -83,6 +84,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - pick up where they left off from My learning, and archive courses they no longer want in the list, to move back later;
   - get an email reminder to pick up where they left off when they haven’t learned for 7 days in an unfinished course, and one last one after 30 days; turn these off with Learning reminders in Account › Notifications or from the email;
   - keep their own notes and bookmarks in a course with the Notes button beside the player, each at a time in the page’s video, play the video from a note’s time, and download their notes;
+  - read the transcript of a lesson video that has captions beside the player, search it, and play the video from a line;
   - save courses to their wishlist with the heart on a course card or the course page, and add them to the cart or enrol from the Wishlist page;
   - ask questions on a page of a course in the Q&A panel beside the player, answer others' questions and upvote helpful ones; report a review, an instructor's reply, a question or an answer as inappropriate;
   - read the instructor's replies under reviews, and are told when the instructor replies to theirs;

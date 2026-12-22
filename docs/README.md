@@ -345,6 +345,24 @@ under `/api/learning/courses/:slug/notes`; the rules are in `packages/shared/src
   saves it as Markdown (`notesMarkdown`). Notes are in the learner's data download and are erased with the account; a
   page removed from the course takes its notes with it.
 
+## Transcripts
+
+A page whose video has captions has a **Transcript** button in the course player's bar
+(`apps/web/src/components/learning/transcript-panel.tsx`, FR-LRN-010), for anyone who can open the page. There is no API:
+when the video script (`player-video.ts`) sets up a video file, it posts `qademy:captions` to the `/learn` page with the
+page's WebVTT files (none when it has no captions), and the panel fetches the file itself, with the same CORS the
+player's `<track>` already needs. The page sends `qademy:hello` once it listens and whenever the frame loads, and the
+player answers again, so a player that loaded first is not missed.
+
+- **Reading the file:** `parseVtt` in `packages/shared/src/transcript.ts` keeps each cue's start, end and plain text
+  (tags and entities taken out), skips notes, styles and regions, keeps a line repeated by the next cue once, and reads
+  at most 2 MB and 10,000 lines. A file that is not WebVTT shows a message instead.
+- **Following and searching:** the line being spoken is marked (`activeLine`, from the times `qademy:video` sends about
+  every 0.4 seconds) and kept in view while "Follow the video" is on. The search shows the lines with every word typed,
+  ignoring case and accents (`searchTranscript`), with the words marked. A line posts `qademy:seek` to play from it.
+- **Limits:** only hosted video files and streams with captions have a transcript; YouTube and Vimeo show their own.
+  Captions made automatically are FR-INS-008, not built.
+
 ## Lecture Q&A
 
 The **Q&A** button in the course player's bar (`apps/web/src/components/learning/qa-panel.tsx`, FR-COM-001) opens a panel
