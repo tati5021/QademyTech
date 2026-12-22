@@ -188,6 +188,11 @@ export function CourseAssignments({ userId, initialCourses, instructors }: { use
                   ) : (
                     <span className="font-semibold">{c.title}</span>
                   )}
+                  <p className="mt-0.5 text-caption">
+                    <Link href={`/admin/courses/${encodeURIComponent(c.slug)}/versions`} className="text-primary underline underline-offset-2">
+                      Versions<span className="sr-only"> of {c.title}</span>
+                    </Link>
+                  </p>
                   {c.openDraft &&
                     (c.openDraft.status === 'IN_REVIEW' ? (
                       <p className="mt-0.5 text-caption">

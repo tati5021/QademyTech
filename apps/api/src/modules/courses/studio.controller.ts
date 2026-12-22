@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Post, Put, Req, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Post, Put, Query, Req, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { RESOURCE_LIMITS, THUMBNAIL } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
@@ -6,6 +6,7 @@ import { requireBuilder, requireSignedIn, requireTeacher } from '../auth/staff';
 import { PlayerService, sendResource, type PlayerFile } from '../learning/player.service';
 import { CreateDraftDto, SaveDraftDto } from './courses.dto';
 import { DraftsService } from './drafts.service';
+import { VersionsService } from './versions.service';
 import { priceTiers } from '../commerce/price-tiers.service';
 
 /** A file from the multipart upload (multer, kept in memory). */
@@ -30,6 +31,7 @@ interface FileResponse {
 export class StudioController {
   constructor(
     private readonly drafts: DraftsService,
+    private readonly versions: VersionsService,
     private readonly player: PlayerService,
     private readonly sessions: SessionService,
   ) {}
@@ -127,6 +129,18 @@ export class StudioController {
   @Get('courses')
   async taught(@Req() req: HttpRequest) {
     return this.drafts.taught(await requireTeacher(this.sessions, req));
+  }
+
+  /** GET /api/studio/courses/:slug/versions: the course's versions (FR-INS-009), for its instructor and reviewers. */
+  @Get('courses/:slug/versions')
+  async versionList(@Param('slug') slug: string, @Req() req: HttpRequest) {
+    return this.versions.list(await requireSignedIn(this.sessions, req), slug);
+  }
+
+  /** GET /api/studio/courses/:slug/versions/compare?from=&to=: what changed between two versions (FR-INS-009). */
+  @Get('courses/:slug/versions/compare')
+  async versionCompare(@Param('slug') slug: string, @Req() req: HttpRequest, @Query('from') from?: string, @Query('to') to?: string) {
+    return this.versions.compare(await requireSignedIn(this.sessions, req), slug, from || undefined, to || undefined);
   }
 
   /** POST /api/studio/courses/:slug/edit: start changing a published course (or reopen the change in progress). */

@@ -1,6 +1,6 @@
 /** Server-side reads for the course builder and course review (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type AnnouncementCourse, type CouponsAndSales, type InstructorReviews, type InstructorAnnouncements, type ModerationQueue, type InstructorCoupons, type InstructorDashboard, type InstructorAnalytics, type CourseAnalytics, type AdminDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse } from '@qademy/shared';
+import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type AnnouncementCourse, type CouponsAndSales, type InstructorReviews, type InstructorAnnouncements, type ModerationQueue, type InstructorCoupons, type InstructorDashboard, type InstructorAnalytics, type CourseAnalytics, type AdminDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse, type CourseVersions, type VersionComparison } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -39,6 +39,30 @@ export const getInstructorAnnouncements = (slug: string) => get<InstructorAnnoun
 export const getModerationQueue = () => get<ModerationQueue>('/admin/moderation');
 
 export const getReviewQueue = (status: 'IN_REVIEW' | 'DONE') => get<DraftSummary[]>(`/admin/review/drafts?status=${status}`);
+
+/** A course's versions (FR-INS-009), for its instructor and reviewers; null when it isn't there for this user. */
+export const getCourseVersions = (slug: string) => get<CourseVersions>(`/studio/courses/${encodeURIComponent(slug)}/versions`);
+
+/** What changed between two versions (both left out: the newest and the one before), or why they can't be compared. */
+export async function compareCourseVersions(slug: string, from?: string, to?: string): Promise<{ comparison: VersionComparison | null; problem: string | null }> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const q = new URLSearchParams();
+  if (from) q.set('from', from);
+  if (to) q.set('to', to);
+  try {
+    const res = await fetch(`${API_URL}/studio/courses/${encodeURIComponent(slug)}/versions/compare${q.size ? `?${q}` : ''}`, {
+      headers: token ? { cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` } : {},
+      cache: 'no-store',
+    });
+    const body = (await res.json().catch(() => null)) as (VersionComparison & { message?: string; code?: string }) | null;
+    if (res.ok && body) return { comparison: body, problem: null };
+    // Only one version yet is no problem to show: the list says so.
+    if (body?.code === 'VERSIONS_NOTHING_TO_COMPARE' && !from && !to) return { comparison: null, problem: null };
+    return { comparison: null, problem: body?.message ?? 'We couldn’t compare these versions just now. Please try again in a moment.' };
+  } catch {
+    return { comparison: null, problem: 'We couldn’t compare these versions just now. Please try again in a moment.' };
+  }
+}
 
 /** Published courses the signed-in instructor teaches (built in the builder or assigned by an admin). */
 export const getTaughtCourses = () => get<TaughtCourse[]>('/studio/courses');

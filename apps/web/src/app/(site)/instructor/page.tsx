@@ -244,6 +244,11 @@ function PublishedRows({ courses, approvedAt, timeZone }: { courses: TaughtCours
                 View in catalog
               </Link>
             )}
+            {c.builtHere && (
+              <Link href={`/instructor/versions/${encodeURIComponent(c.slug)}`} className="text-body-sm text-primary hover:underline">
+                Versions<span className="sr-only"> of {c.title}</span>
+              </Link>
+            )}
             <EditPublishedButton slug={c.slug} />
           </div>
         </li>

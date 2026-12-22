@@ -13,7 +13,7 @@ export async function requireSignedIn(sessions: SessionService, req: HttpRequest
  * FR-ACC-006: staff must turn on two-step sign-in before using the admin screens. Their own account settings, where
  * they turn it on, stay open to them.
  */
-function requireTwoStep(user: SessionUser): SessionUser {
+export function requireTwoStep(user: SessionUser): SessionUser {
   if (user.mustTurnOnTwoStep) {
     throw new ForbiddenException({ code: TwoStepErrorCode.REQUIRED, message: 'Turn on two-step sign-in (Account › Signing in) to use the admin screens.' });
   }

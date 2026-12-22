@@ -225,6 +225,15 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
             </Link>
           </>
         )}
+        {draft.isUpdate && draft.courseSlug && (
+          <>
+            {' '}
+            ·{' '}
+            <Link className="text-primary underline" href={`/admin/courses/${encodeURIComponent(draft.courseSlug)}/versions?to=${encodeURIComponent(draft.id)}`}>
+              What this change changes
+            </Link>
+          </>
+        )}
       </p>
 
       {draft.status === 'APPROVED' && (
