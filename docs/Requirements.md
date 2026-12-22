@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (427 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (429 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -446,6 +446,8 @@ Every commit on `main` from the first to the latest (427 commits; merges, and 16
 | 425 | 2026-12-23 | `95ced8b` | Tests | Test for collapsing and expanding categories: UI-124; 587 test cases | FR-ADM-002 |
 | 426 | 2026-12-23 | `7313699` | Feature | Instructor › Announcements: Read all shows a long announcement in full | FR-INS-015 |
 | 427 | 2026-12-23 | `c193375` | Tests | Test for reading a long announcement and deleting it: UI-125; 588 test cases | FR-INS-015 |
+| 428 | 2026-12-23 | `96448fb` | Documentation | Documents: collapsing categories (a9a2a32) and reading long announcements (7313699); 587 of 588 pass; FRD and requirements page history up to c193375, 427 commits | FR-ADM-002, FR-INS-015 |
+| 429 | 2026-12-23 | `b28a48c` | Documentation | Test reports, screenshots and traceability matrix: 587 of 588 pass, 1 skipped, with UI-124 and UI-125 | FR-ADM-002, FR-INS-015 |
 
 ## All requirements
 
