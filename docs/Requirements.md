@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (419 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (421 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -438,6 +438,8 @@ Every commit on `main` from the first to the latest (419 commits; merges, and 16
 | 417 | 2026-12-23 | `032dbcc` | Tests | Tests for the password hash cost: UT-HSH-05 and API-LOG-11; UI-09 waits for the Purchases page itself; 586 test cases | NFR-003 |
 | 418 | 2026-12-23 | `cae3581` | Documentation | NFR-003 accepts scrypt next to bcrypt and Argon2; finding F-01 is closed | NFR-003 |
 | 419 | 2026-12-23 | `f385881` | Tests | Test reports and screenshots: 585 of 586 pass, 1 skipped, with the stronger password hashes | NFR-003 |
+| 420 | 2026-12-23 | `2cec779` | Documentation | Documents: stronger password hashes (57258b8); 585 of 586 pass; FRD and requirements page history up to f385881, 419 commits | NFR-003 |
+| 421 | 2026-12-23 | `c9e0aa5` | Documentation | Traceability matrix: NFR-003 with the stronger password hashes (57258b8); 585 of 586 pass | NFR-003 |
 
 ## All requirements
 
