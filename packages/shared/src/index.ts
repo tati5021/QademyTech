@@ -41,3 +41,4 @@ export * from './analytics';
 export * from './learning-reminders';
 export * from './course-versions';
 export * from './notes';
+export * from './transcript';

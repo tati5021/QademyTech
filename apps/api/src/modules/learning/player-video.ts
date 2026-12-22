@@ -26,6 +26,8 @@ import { LECTURE_COMPLETE_THRESHOLD, WATCHED_PARTS_MAX } from '@qademy/shared';
  * second while it plays, and at once when it stops or jumps), so a note is kept at that time. It can ask for a time
  * ('qademy:seek'): on another page of the course, the player opens that page and its video starts there. It can also
  * pause the video ('qademy:pause') while the learner writes. Only the page around the player, on the same origin, is heard.
+ * Transcripts (FR-LRN-010): when a video file is set up, the page around the player is told its captions files
+ * ('qademy:captions', none when it has no captions), and shows the text with the time it follows from 'qademy:video'.
  *
  * HLS plays through hls.js (served next to this file as qademy-hls.js) wherever Media Source Extensions work, for the
  * quality menu; elsewhere (Safari on iPhone) the browser plays the stream itself.
@@ -127,7 +129,7 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
   /** Tell the page around the player where the video is: at most about once a second, unless it stopped or jumped. */
   const report = (place, now, duration, playing, urgent) => {
     if (!host || !place.page || !isFinite(now)) return;
-    if (!urgent && Date.now() - told < 900) return;
+    if (!urgent && Date.now() - told < 400) return; // often enough for the transcript to follow the words
     told = Date.now();
     host.postMessage({ type: "qademy:video", pageId: place.page, seconds: Math.max(0, now), duration: isFinite(duration) ? duration : 0, playing: !!playing }, location.origin);
   };
@@ -137,6 +139,7 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
     const m = e.data;
     const here = live.filter((p) => p.node.isConnected && p.page === pageNow());
     if (m.type === "qademy:pause") here.forEach((p) => p.pause && p.pause());
+    else if (m.type === "qademy:hello") here.forEach((p) => p.tellCaptions && p.tellCaptions());
     else if (m.type === "qademy:seek" && typeof m.pageId === "string" && typeof m.seconds === "number" && isFinite(m.seconds)) {
       const to = here.find((p) => p.page === m.pageId && p.seek);
       if (to && pageNow() === m.pageId) return to.seek(Math.max(0, m.seconds));
@@ -183,6 +186,7 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
       wanted: wanted,
       seek: null, // set by the player: put the video at a time and play
       pause: null,
+      tellCaptions: null, // set by the player of a video file: list its captions files to the page around
       tick(now, duration) {
         if (!isFinite(now) || !isFinite(duration) || duration <= 0) return;
         t = now;
@@ -376,6 +380,15 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
     const place = placeIn(fig, src);
     place.seek = (t) => { jump(t); video.play().catch(() => {}); report(place, video.currentTime, video.duration, !video.paused, true); };
     place.pause = () => video.pause();
+    // The captions files, for the transcript beside the player (FR-LRN-010).
+    place.tellCaptions = () => {
+      if (!host || !place.page) return;
+      const files = Array.from(video.querySelectorAll("track"))
+        .filter((t) => (t.kind === "subtitles" || t.kind === "captions") && t.src)
+        .map((t) => ({ lang: t.srclang || "", label: t.label || t.srclang || "Captions", url: t.src }));
+      host.postMessage({ type: "qademy:captions", pageId: place.page, tracks: files }, location.origin);
+    };
+    place.tellCaptions();
     video.addEventListener("timeupdate", () => report(place, video.currentTime, video.duration, !video.paused && !video.ended, false));
     ["pause", "seeked", "loadedmetadata"].forEach((ev) => video.addEventListener(ev, () => report(place, video.currentTime, video.duration, !video.paused && !video.ended, true)));
     let started = false; // nothing is kept before the video is at its starting place

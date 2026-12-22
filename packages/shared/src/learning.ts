@@ -115,11 +115,15 @@ export type PlayerMessage =
   | { type: 'qademy:page'; pageId: string; title: string }
   | { type: 'qademy:progress'; progressPct: number; completedAt: string | null }
   /** The video on the page (FR-LRN-009): where it is, about once a second while it plays and when it stops or jumps. */
-  | { type: 'qademy:video'; pageId: string; seconds: number; duration: number; playing: boolean };
+  | { type: 'qademy:video'; pageId: string; seconds: number; duration: number; playing: boolean }
+  /** The captions files of the video on the page (FR-LRN-010), for its transcript: sent when the video is set up. */
+  | { type: 'qademy:captions'; pageId: string; tracks: { lang: string; label: string; url: string }[] };
 
 /** Messages the /learn page sends to the course player in its iframe (FR-LRN-009, the Notes panel). */
 export type HostMessage =
   /** Open the page (when another is shown) and put its video at this time. */
   | { type: 'qademy:seek'; pageId: string; seconds: number }
   /** Pause the video on the page, while the learner writes a note. */
-  | { type: 'qademy:pause' };
+  | { type: 'qademy:pause' }
+  /** The page is listening (it may start after the player has loaded): the player says again what the page's video has. */
+  | { type: 'qademy:hello' };
