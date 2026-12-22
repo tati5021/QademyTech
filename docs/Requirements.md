@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (370 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (372 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -389,6 +389,8 @@ Every commit on `main` from the first to the latest (370 commits, merges left ou
 | 368 | 2026-12-22 | `26681ef` | Feature | Notes and bookmarks: a Notes panel in the course player keeps learners’ notes and bookmarks at times in the page’s video, plays from them (also on another page) and downloads them as Markdown | FR-LRN-009 |
 | 369 | 2026-12-22 | `6844fee` | Tests | Tests for FR-LRN-009: UT-NTE-01, UT-NTE-02, API-NTE-01, API-NTE-02, UI-117; 551 test cases | FR-LRN-009 |
 | 370 | 2026-12-22 | `a1a87e0` | Tests | Test reports and screenshots: 550 of 551 pass, 1 skipped, with FR-LRN-009 built | FR-LRN-009 |
+| 371 | 2026-12-22 | `a04f184` | Documentation | Documents: FR-LRN-009 is built in 26681ef, notes and bookmarks; 83 built, 6 partly built; FRD and requirements page history up to a1a87e0, 370 commits | FR-LRN-009 |
+| 372 | 2026-12-22 | `cface42` | Documentation | Traceability matrix: FR-LRN-009 is built in 26681ef, with its new tests; 550 of 551 pass | FR-LRN-009 |
 
 ## All requirements
 
