@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   ANNOUNCEMENT_LIMITS,
   checkAnnouncement,
@@ -205,7 +205,7 @@ export function AnnouncementsManager({ courses, initial }: { courses: Announceme
                       <p className="text-caption text-text-secondary">
                         {when(a.createdAt)} · sent to {plural(a.recipients, 'learner')}
                       </p>
-                      <p className="mt-2 line-clamp-4 text-body-sm break-words whitespace-pre-line">{a.body}</p>
+                      <SentText title={a.title} body={a.body} />
                       <div className="mt-2 -ml-3 flex flex-wrap items-center gap-2">
                         {confirming === a.id ? (
                           <>
@@ -230,6 +230,43 @@ export function AnnouncementsManager({ courses, initial }: { courses: Announceme
             )}
           </section>
         </div>
+      )}
+    </>
+  );
+}
+
+/** A sent announcement's text: its first 4 lines, and all of it on request when there is more. */
+function SentText({ title, body }: { title: string; body: string }) {
+  const id = useId();
+  const text = useRef<HTMLParagraphElement>(null);
+  const [open, setOpen] = useState(false);
+  const [long, setLong] = useState(false);
+
+  // Whether anything is cut off depends on the width, so it is measured again when that changes.
+  useEffect(() => {
+    const el = text.current;
+    if (!el || open) return;
+    const watch = new ResizeObserver(() => setLong(el.scrollHeight > el.clientHeight + 1));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [open, body]);
+
+  return (
+    <>
+      <p ref={text} id={id} className={`mt-2 text-body-sm break-words whitespace-pre-line ${open ? '' : 'line-clamp-4'}`}>
+        {body}
+      </p>
+      {(long || open) && (
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-controls={id}
+          aria-label={`${open ? 'Show less' : 'Read all'}: ${title}`}
+          className="-ml-3 inline-flex h-11 items-center rounded-md px-3 text-button text-primary hover:bg-bg-subtle"
+        >
+          {open ? 'Show less' : 'Read all'}
+        </button>
       )}
     </>
   );
