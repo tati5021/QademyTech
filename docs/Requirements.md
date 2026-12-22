@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (409 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (411 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -428,6 +428,8 @@ Every commit on `main` from the first to the latest (409 commits, merges left ou
 | 407 | 2026-12-22 | `d0e5250` | Feature | Signed, expiring addresses for uploaded videos, given only to those who may watch | NFR-002 |
 | 408 | 2026-12-22 | `9c696a1` | Tests | Tests for signed video addresses: UT-SIG-01, API-SIG-01 to 03, UI-123; 584 test cases; finding F-20 narrowed to videos on other sites (Low) | NFR-002 |
 | 409 | 2026-12-22 | `ab64e0b` | Tests | Test reports and screenshots: 583 of 584 pass, 1 skipped, with signed video addresses | NFR-002 |
+| 410 | 2026-12-22 | `9795580` | Documentation | Documents: NFR-002 is partly built in d0e5250, signed video addresses; 86 built, 7 partly built; FRD and requirements page history up to ab64e0b, 409 commits | NFR-002 |
+| 411 | 2026-12-22 | `775eaaf` | Documentation | Traceability matrix: NFR-002 is partly built in d0e5250, with its new tests; 583 of 584 pass | NFR-002 |
 
 ## All requirements
 
