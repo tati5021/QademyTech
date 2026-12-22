@@ -817,7 +817,7 @@ are remembered in the browser. The page markup comes from `videoFileHtml` in `@q
 (`video.ts` has the address and captions rules).
 
 Streams and captions on another site must send CORS headers (`Access-Control-Allow-Origin`); a plain `.mp4` or `.webm`
-without captions does not need them. Addresses of hosted videos are not signed (finding F-20).
+without captions does not need them. Addresses of videos on another site are not signed (finding F-20).
 
 **The place in each video (FR-LRN-002).** For an enrolled learner it is kept on the server (`LectureProgress.positionSeconds`),
 so a video carries on where they stopped on any device. The player sends it to `POST /api/learning/player/<slug>/position`
@@ -842,8 +842,19 @@ replaced by the instructor starts from nothing. The API finds the pages with a v
 Instructors can also upload a video (FR-INS-003): the builder sends it in 8 MB pieces to `/api/studio/videos/:id/content`
 (`apps/api/src/modules/media/videos.service.ts`), and the worker converts it with ffmpeg (`FFMPEG_PATH`, or `ffmpeg` on
 the PATH) to HLS at 360p, 720p and 1080p, never above the source's height (`apps/worker/src/jobs/video-transcode.ts`).
-Pages refer to the stream as `/media/videos/<id>/master.m3u8`; files are under `UPLOADS_DIR/videos/<id>/hls/`. Stream
-addresses are random but not signed either (NFR-002).
+Pages refer to the stream as `/media/videos/<id>/master.m3u8`; files are under `UPLOADS_DIR/videos/<id>/hls/`.
+
+**Signed addresses (NFR-002).** That address only names an uploaded video; asked for, it is a 404. The video plays at
+`/media/videos/<id>/<key>/master.m3u8`, where the key holds when it ends and a signature (`AUTH_SECRET`), made in
+`apps/api/src/modules/media/video-address.ts`. It works until the end of the next hour, so one to two hours, and then gives 403
+`VIDEO_ADDRESS_EXPIRED`. Whoever may watch gets one, checked each time:
+
+- the course player, from `videos/<id>` next to it: for a page the learner may open (enrolled, or a free preview page);
+- the builder's preview, and `GET /api/studio/drafts/:id/videos/:videoId/address`: for the draft's author and reviewers;
+- `GET /api/catalog/courses/:slug/promo-video`: for anyone, for a published course's promo video.
+
+Players ask again a minute before an address ends (`signedSource` in `player-video.ts`, `signedVideoSource` in
+`apps/web/src/lib/signed-video.ts`), so a long lesson plays on. A copied address works for others until it ends.
 
 **Thumbnail, promo video and course language (FR-INS-005).** All three are in the builder's Course details, and are
 published with the course when it is approved. `POST /api/studio/drafts/:id/thumbnail` (multipart, field `image`) takes a
