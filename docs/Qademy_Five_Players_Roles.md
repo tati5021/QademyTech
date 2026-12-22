@@ -40,7 +40,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | See and change own payout details | — | ✅ | — | — | — |
 | See own dashboard: enrolments, earnings and ratings per course and period | — | ✅ | — | — | — |
 | See own analytics: completion, where learners stop, quiz results | — | ✅ | — | — | — |
-| See the admin dashboard: new users, active learners, enrolments, top courses | — | — | ✅ | ✅ | ✅ |
+| See the admin dashboard: new users, active learners, enrolments, reviews, top courses | — | — | ✅ | ✅ | ✅ |
 | See revenue on the admin dashboard | — | — | — | — | ✅ |
 | See own earnings and payouts, download statements | — | ✅ | — | — | — |
 | Make coupon codes for own published paid courses | — | ✅ | — | — | — |
@@ -55,6 +55,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Review courses: approve, or send back with a reason | — | — | ✅ | — | ✅ |
 | Hide, restore, remove or keep reported reviews, replies, questions and answers | — | — | ✅ | — | ✅ |
 | Add categories and subcategories while approving | — | — | ✅ | — | ✅ |
+| Change the home page’s banners and featured courses, and landing pages for search engines | — | — | ✅ | — | ✅ |
 | Assign a course to an instructor | — | — | ✅ | — | ✅ |
 | Unpublish, publish again, delete an unused unpublished course | — | — | ✅ | — | ✅ |
 | Find and view accounts | — | — | — | ✅ | ✅ |
@@ -133,10 +134,11 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - taking down a course that breaks the rules, with the reason given to its instructor;
   - reviews, instructors' replies, questions and answers people report.
 - **Can do now:**
-  - **Dashboard** (`/admin/dashboard`): new users, active learners, enrolments and the top courses for the period they choose, without the money.
+  - **Dashboard** (`/admin/dashboard`): new users, active learners, enrolments, reviews and the top courses for the period they choose, without the money.
   - **Course review** (`/admin/review`): see courses under review, awaiting review, awaiting the instructor and published; open a submitted course in the player; go through the quality checklist; approve it into a subcategory, adding a category or subcategory if needed; or send it back with what to change.
   - **Courses and instructors** (`/admin/courses`): see every course with its instructor, status, learners and orders; assign a course to another instructor; open a course’s versions and compare any two, or a version with a change waiting for review; unpublish a course with a reason (enrolled learners keep it); publish it again; delete an unpublished course nobody enrolled in or bought.
   - **Reported content** (`/admin/moderation`): the reported reviews, instructors' replies, questions and answers, most reported first; hide one (it can be restored), remove it for good, or keep it; the author is told the reason.
+  - **Site content** (`/admin/site-content`): add, change, order, hide and delete the home page’s banners; choose its featured courses; write landing pages for search engines, preview them and publish them.
 - **Cannot:** manage accounts, change roles, or see the audit log.
 
 ## 4. Support admin
@@ -156,7 +158,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - **edit** the name and email, and give or take away the Instructor role;
   - act on up to 100 accounts at once (suspend, reactivate or delete);
   - see whether an instructor accepted the Instructor Terms and where payouts go, masked.
-  - **Dashboard** (`/admin/dashboard`): new users, active learners, enrolments and the top courses for the period they choose, without the money.
+  - **Dashboard** (`/admin/dashboard`): new users, active learners, enrolments, reviews and the top courses for the period they choose, without the money.
 - **Cannot:** act on staff accounts or their own account, give staff roles, review courses, or see the audit log.
 
 ## 5. Super admin

@@ -42,8 +42,28 @@ shows the rest of the page if the API is down.
 - **Skill tabs:** the 6 top-level categories with the most published courses (in them or their subcategories), each with
   its courses, most learners first, and a link to the category. The tabs follow the ARIA tabs pattern (arrow keys, Home,
   End).
-- `apps/web/src/content/home.ts` keeps only the hand-written bands (hero, skills, certifications, popular skills, AI) and
+- `apps/web/src/content/home.ts` keeps only the hand-written bands (skills, certifications, popular skills, AI) and
   the placeholder partner names (finding F-17).
+
+## Site content
+
+Admin › Site content (`/admin/site-content`, FR-ADM-010) changes the home page and landing pages without a code release,
+for super admins and content moderators (`requireReviewer`). The rules, limits and types are in
+`packages/shared/src/site-content.ts`; the API is `/api/admin/site-content` (`site-content.service.ts` in the `catalog`
+module), where every change replies with all of it as it is now and is in the audit log with the values before. Migration
+`20261227090000_site_content` adds the tables and the three banners the page had before; run it before the new API starts.
+
+- **Banners** (`HomeBanner`): at most 8, each with a title, text, a button and one of three drawn pictures. A button goes
+  only to a page of the site (`isSitePath`). The last banner showing can be neither hidden nor deleted, since it carries the
+  page's main heading; changes run one at a time (an advisory lock), so that holds for two people at once. The built-in
+  banner in `apps/web/src/content/home.ts` shows only when the API is down.
+- **Featured courses** (`FeaturedCourse`): at most 10 published courses in order, the first row of the home page. One
+  unpublished later keeps its place but isn't shown.
+- **Landing pages** (`LandingPage`) at `/topics/<address>`: `GET /api/catalog/pages/:slug` gives a published page, its
+  chosen courses and then its category's, most learners first, 24 in all. The text is plain (`landingBlocks`: blank lines
+  part paragraphs, `## ` makes a heading), never HTML. An unpublished page is a 404, except to the staff who can edit it, who
+  see it with a notice and `noindex`. The address can't be changed. The canonical address uses the web app's `APP_URL`, and is
+  left out without it. There is no sitemap yet (NFR-011), so link to a landing page from a banner or elsewhere.
 
 ## Wishlist
 
@@ -318,7 +338,8 @@ the instructor dashboard's periods and buckets, in the viewer's time zone. The r
   package's `q`, as plain text).
 - **Admin dashboard** (`GET /api/admin/dashboard?period=&from=&to=`), for any staff role with two-step sign-in on
   (`requireStaff`; `NOT_STAFF`, 403): new users (not deleted), active learners (each counted once per day or month, and
-  once over the period), enrolments, and the 10 courses with the most enrolments, then the most revenue. Finance and super
+  once over the period), enrolments, reviews written with the sum of their stars (not those moderators have hidden), and
+  the 10 courses with the most enrolments, then the most revenue. Finance and super
   admins (`canVerifyInstructors`) also get paid orders, revenue (`totalMinor`, GST included), GST, Qademy's share and
   processed refunds, by the day paid, as on Admin › Transactions; for other staff these are null.
 - **The pages:** the period form (`DashboardFilters`, with `action` and an optional course list), totals, a bar chart per

@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 84 | 0 | 84 |
+| Built | 85 | 0 | 85 |
 | Partly built | 1 | 5 | 6 |
-| Not started | 27 | 11 | 38 |
+| Not started | 26 | 11 | 37 |
 | **Total** | **112** | **16** | **128** |
 
 Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (379 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (388 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -398,6 +398,15 @@ Every commit on `main` from the first to the latest (379 commits, merges left ou
 | 377 | 2026-12-22 | `192043c` | Tests | Test reports and screenshots: 552 of 554 pass, 1 failed, 1 skipped, with FR-LRN-010 built | FR-LRN-010 |
 | 378 | 2026-12-22 | `5fb3c1a` | Documentation | Documents: FR-LRN-010 is built in 3b9c21b, transcripts; 84 built, 6 partly built; FRD and requirements page history up to 192043c, 377 commits | FR-LRN-010 |
 | 379 | 2026-12-22 | `de5a48e` | Documentation | Traceability matrix: FR-LRN-010 is built in 3b9c21b, with its new tests; 552 of 554 pass | FR-LRN-010 |
+| 380 | 2026-12-22 | `eac55be` | Documentation | FRD history up to de5a48e, 379 commits | — |
+| 381 | 2026-12-22 | `334be6e` | Documentation | Requirements page history up to de5a48e, 379 commits | — |
+| 382 | 2026-12-22 | `f24ebc3` | Feature | A menu-scroll style: a list that scrolls inside its box with a thin scrollbar, without scrolling the page behind | — |
+| 383 | 2026-12-22 | `aa52376` | Feature | Account menu fits the window: the name and Log out stay in view and the links scroll inside the box | — |
+| 384 | 2026-12-22 | `d5ca490` | Feature | Course player: tell the page around it the lesson's title again when it says hello, so the transcript is never without it | FR-LRN-010 |
+| 385 | 2026-12-22 | `9400214` | Feature | New reviews and their average rating on the admin dashboard | FR-ADM-008 |
+| 386 | 2026-12-22 | `09a2d03` | Feature | Site content: home page banners, featured courses and landing pages for search engines, edited by staff without a code release | FR-ADM-010 |
+| 387 | 2026-12-22 | `f511db9` | Tests | Tests for FR-ADM-010 and the dashboard's reviews: UT-STC-01, UT-STC-02, API-STC-01 to 04, UI-119, UI-120; 562 test cases | FR-ADM-010, FR-ADM-008 |
+| 388 | 2026-12-22 | `9fe570c` | Tests | Test reports and screenshots: 560 of 562 pass, 1 failed, 1 skipped, with FR-ADM-010 built | FR-ADM-010 |
 
 ## All requirements
 
@@ -405,7 +414,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 3.1 Account and profile
 
-6 of 8 built or partly built.
+8 of 8 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -420,7 +429,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 3.2 Course discovery
 
-7 of 9 built or partly built.
+8 of 9 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -436,7 +445,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 3.3 Learning experience
 
-10 of 14 built or partly built.
+13 of 14 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -457,7 +466,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 3.4 Engagement and community
 
-1 of 6 built or partly built.
+4 of 6 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -470,7 +479,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 3.5 Certificates and learning paths
 
-2 of 4 built or partly built.
+3 of 4 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -481,7 +490,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 3.6 My Learning dashboard
 
-3 of 5 built or partly built.
+4 of 5 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -513,7 +522,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 4.2 Pricing and promotion
 
-1 of 3 built or partly built.
+2 of 3 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -523,7 +532,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 4.3 Student engagement
 
-0 of 4 built or partly built.
+4 of 4 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -534,7 +543,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 4.4 Analytics and payouts
 
-0 of 4 built or partly built.
+4 of 4 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -545,7 +554,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 5. Admin requirements
 
-8 of 14 built or partly built.
+14 of 14 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -556,9 +565,9 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-ADM-005 | Admins can review reported reviews, questions and answers, and hide or remove them. | Should | P2 | Built | Admin › Reported content (/admin/moderation), for content moderators and super admins: the reported posts, most reported first, with the reasons and details, never who reported them, and the hidden ones. Hide (out of sight and out of the rating; can be restored), remove for good (a question with its answers; the audit log keeps the text) or keep it, dismissing the reports. The author is told the reason, with an optional note, on Qademy and by email. Each action is audit-logged. | `93eacd3` |
 | FR-ADM-006 | Admins can view all transactions and hold or release payouts. | Must | P1 | Built | Finance and super admins only (API-POUT-01). Admin › Transactions (/admin/transactions) lists every order, newest first, with the buyer, each course with its instructor and share, how it was paid and its gateway reference, filtered by status, a search (receipt, buyer, course or payment id) and dates in India time, with totals of the paid ones (taken, GST, instructors' and Qademy's shares), and downloads as CSV, one line per course, with formulas defused (API-TRX-01 to API-TRX-03, UI-87). Admin › Payouts (/admin/payouts) shows what is owed, being sent, on hold and paid (with TDS); each instructor with what they are owed and what the next run would do and why; every payout by status; and each run with who was not paid and why (API-POUT-08, UI-86). A payout not yet sent can be held with a reason (10 to 500 characters) and released, which sends it at once; holding an instructor holds their unsent payouts and makes the next ones on hold until they are released. The instructor is told a payout is on hold, never why. Finance can also pay one instructor everything owed now. Nobody holds, releases or pays their own payouts. Each action is audit-logged with the reason (API-POUT-05, API-POUT-06, UI-86). | `88adc53` |
 | FR-ADM-007 | Admins can create platform-wide coupons and timed sales campaigns. | Should | P2 | Built | Admin › Coupons and sales (/admin/coupons), for finance and super admins: platform coupons, which come off every paid course in the order, and timed sales, with a percentage off (1 to 90%), first and last days in India time (at most 90 days) and all paid courses or chosen categories. During a sale the catalog, course page, cart and player show the sale price. A course gets the lower of its sale and coupon prices, never both. Qademy pays for the discount: the instructor's share is of the full price. Either can be ended early; each change is audit-logged. | `1f089a7` |
-| FR-ADM-008 | The admin dashboard shows revenue, new users, active learners, enrollments and top courses for a chosen period. | Should | P2 | Built | Admin › Dashboard (`/admin/dashboard`), for every staff role, for the period chosen: new users, active learners, enrolments and the 10 courses with the most enrolments, as totals, a chart per day or month and a table. Finance and super admins also see revenue (what learners paid, with the GST), Qademy's share and refunds; other staff see the counts. Active learners come from a record of each day a learner learns in a course (opening or completing a page, playing a video, a quiz, handing in or grading work), kept from when it was added; before then they are estimated from each learner's latest activity, and the page says so. The record is in the data download and is deleted with the account. Tested by API-ACT-01, API-ADB-01, API-ADB-02 and UI-115. | `0b26920` |
+| FR-ADM-008 | The admin dashboard shows revenue, new users, active learners, enrollments and top courses for a chosen period. | Should | P2 | Built | Admin › Dashboard (`/admin/dashboard`), for every staff role, for the period chosen: new users, active learners, enrolments, new reviews with their average rating (hidden ones not counted) and the 10 courses with the most enrolments, as totals, a chart per day or month and a table. Finance and super admins also see revenue (what learners paid, with the GST), Qademy's share and refunds; other staff see the counts. Active learners come from a record of each day a learner learns in a course (opening or completing a page, playing a video, a quiz, handing in or grading work), kept from when it was added; before then they are estimated from each learner's latest activity, and the page says so. The record is in the data download and is deleted with the account. Tested by API-ACT-01, API-ADB-01, API-ADB-02 and UI-115. | `0b26920`, `9400214` |
 | FR-ADM-009 | Admins can verify instructors (identity and tax details) before their first payout. | Must | P1 | Built | Instructors give their identity and tax details at /instructor/verification (linked from My courses and Payout details): the name on their PAN card, their PAN, a GSTIN if they have one (its check character and PAN are checked) and a photo or PDF of the PAN card (JPEG, PNG or PDF by its bytes, up to 5 MB). The PAN is checked at once against the PAN register (PAN_CHECK_PROVIDER; a local sandbox in development), then a finance admin or super admin opens Admin › Instructor verification, compares the full PAN and GSTIN with the card, and approves (a name mismatch or an unchecked PAN needs a note; a PAN not in the register can't be approved) or sends the details back with a reason. The decision sets verifiedAt for payouts, deletes the card, and is emailed and notified to the instructor; the same PAN on two accounts is flagged. Qademy keeps the PAN encrypted (AES-256-GCM, DATA_ENCRYPTION_KEY) and shows it masked (ABCPE••••F), as is the GSTIN, in the instructor's pages, Admin › Users, the data download and the audit log; each step and each opening of the details is audit-logged, and deleting the account deletes the details and any card. No real PAN verification provider is connected yet (F-25). Payouts (FR-INS-020) are made only to verified instructors. | `5078547` |
-| FR-ADM-010 | Admins can edit home-page banners, featured courses and SEO landing pages without a code release. | Should | P2 | Not started | — | — |
+| FR-ADM-010 | Admins can edit home-page banners, featured courses and SEO landing pages without a code release. | Should | P2 | Built | Admin › Site content (`/admin/site-content`), for super admins and content moderators. Home page banners: up to 8, each with a title, text, a button to a page of the site and one of three drawn pictures; added, changed, put in order, hidden and deleted, and one always shows. Featured courses: the home page’s first row, up to 10 published courses in the order chosen; one unpublished later keeps its place unseen, and with none the row is left out. Landing pages at `/topics/<address>`: a heading, a title and description for search engines, plain text with headings, chosen courses and then a category’s, up to 24; staff preview a page before it is published, and its address never changes. Changes show on the site at once and are in the audit log. Pictures can’t be uploaded for banners, and landing pages are not in a sitemap (NFR-011). Tested by UT-STC-01, UT-STC-02, API-STC-01 to API-STC-04, UI-119 and UI-120. | `09a2d03` |
 | FR-ADM-011 | Admin access uses roles (super admin, content moderator, finance, support) with different permissions. | Must | P1 | Built | Roles decide what each admin sees and does. Course review: admins and content moderators. Accounts (FR-ADM-001): super admins and support admins; only super admins change staff accounts and give or take away admin roles (super admin, content moderator, finance, support), in Admin › Users, and a change takes effect on open sessions at once. The audit log: super admins only. Instructor verification, the revenue share, payouts and transactions: finance admins and super admins. | `d4d0eee`, `3c1e3fc`, `8e08a4b`, `03c1c69`, `da5cd62` |
 | FR-ADM-012 | The system keeps an audit log of admin actions: who, what, when and the before and after values. | Must | P1 | Built | Every admin action on courses and accounts is written to the audit log with who did it, when, the reason or note given, and the values before and after: approving a course or a change, sending it back, assigning it to an instructor, unpublishing, publishing again and deleting; suspending, reactivating, editing (name, email, roles) and deleting an account, and people deleting their own. Super admins browse it at /admin/audit, filtered by action, who did it, what it was done to and a date range, open an entry to see before and after, and download the filtered entries as CSV (up to 5000, with spreadsheet formulas defused). Admin actions on payments and categories will be logged when those consoles are built. | `d4d0eee`, `edbbb2a`, `8e08a4b`, `da5cd62`, `b6ceafc` |
 | FR-ADM-013 | Unpublishing a course needs a reason. An unpublished course leaves the catalog, search and its course page, and nobody new can enrol in it or buy it; learners already enrolled keep it, with their progress. Admins can publish it again directly. Only an unpublished course that nobody enrolled in or bought can be deleted, and its files are archived, not erased. | Must | P1 | Built | Admin › Courses shows each course's status, learners and orders, with Unpublish (a reason of at least 10 characters), Publish again and Delete. Enrolled learners keep the course in My learning and the player. Delete is refused for a published course or one with learners or orders, and moves the folder to COURSE_ARCHIVE_DIR/deleted/. Every action is audited and the instructor notified. | `edbbb2a`, `21bcb17`, `3c1e3fc` |
@@ -566,7 +575,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 6. Payments and monetization
 
-3 of 12 built or partly built.
+5 of 12 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -585,7 +594,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 7. Communication and notifications
 
-3 of 7 built or partly built.
+5 of 7 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
