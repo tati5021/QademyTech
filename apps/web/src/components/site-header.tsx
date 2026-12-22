@@ -17,7 +17,7 @@ export async function SiteHeader() {
   const [user, categories, cart, unread] = await Promise.all([getSessionUser(), getCategories().catch(() => []), getCart(), getUnreadCount()]);
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg">
-      <nav aria-label="Main" className="mx-auto flex h-16 max-w-page items-center gap-2 px-4 sm:gap-3 md:h-18 md:px-6">
+      <nav aria-label="Main" className="mx-auto flex h-16 max-w-page items-center gap-2 px-4 max-[339px]:gap-1 max-[339px]:px-2 sm:gap-3 md:h-18 md:px-6">
         <Link href="/" className="shrink-0" aria-label="Qademy home">
           <Image src={logo} alt="Qademy" className="h-7 w-auto md:h-8 dark:hidden" priority />
           <Image src={logoReversed} alt="Qademy" className="hidden h-7 w-auto md:h-8 dark:block" priority />
@@ -43,8 +43,8 @@ export async function SiteHeader() {
           </label>
         </form>
 
-        {/* Tight on phones, so a signed-in header (search, cart, bell, account) fits in 320 px. */}
-        <div className="ml-auto flex items-center gap-0.5 sm:gap-2 md:ml-0">
+        {/* Tight on phones, so a signed-in header (search, cart, bell, account) fits in 320 px, also with a scrollbar in it. */}
+        <div className="ml-auto flex items-center gap-0.5 max-[339px]:gap-0 sm:gap-2 md:ml-0">
           <BusinessMenu />
           <TeachMenu />
           <Link href="/courses" className={`${iconButton} md:hidden`} aria-label="Search courses">
