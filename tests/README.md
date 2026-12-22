@@ -1,7 +1,7 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 563 test cases: 125 unit tests in
+and the tools that turn a run into the test report in `docs/testing/`. There are 562 test cases: 124 unit tests in
 `unit/`, and 438 API, web page and browser tests in `e2e/`.
 
 ## Run it
