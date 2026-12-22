@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (411 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (419 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -430,6 +430,14 @@ Every commit on `main` from the first to the latest (411 commits, merges left ou
 | 409 | 2026-12-22 | `ab64e0b` | Tests | Test reports and screenshots: 583 of 584 pass, 1 skipped, with signed video addresses | NFR-002 |
 | 410 | 2026-12-22 | `9795580` | Documentation | Documents: NFR-002 is partly built in d0e5250, signed video addresses; 86 built, 7 partly built; FRD and requirements page history up to ab64e0b, 409 commits | NFR-002 |
 | 411 | 2026-12-22 | `775eaaf` | Documentation | Traceability matrix: NFR-002 is partly built in d0e5250, with its new tests; 583 of 584 pass | NFR-002 |
+| 412 | 2026-12-22 | `77a9ea0` | Documentation | FRD history up to 775eaaf, 411 commits | NFR-002 |
+| 413 | 2026-12-22 | `7faac35` | Documentation | Requirements page history up to 775eaaf, 411 commits | NFR-002 |
+| 414 | 2026-12-22 | `1eff06b` | Feature | The signed-in header fits a 320 px window with a scrollbar in it, so pages don't scroll sideways | NFR-013 |
+| 415 | 2026-12-22 | `92f0a83` | Tests | UI-42 also leaves room for a desktop scrollbar when it checks for sideways scrolling at 320 px | NFR-013 |
+| 416 | 2026-12-23 | `57258b8` | Feature | Passwords are hashed with scrypt at p=5, an OWASP minimum, and older hashes are renewed at log-in | NFR-003 |
+| 417 | 2026-12-23 | `032dbcc` | Tests | Tests for the password hash cost: UT-HSH-05 and API-LOG-11; UI-09 waits for the Purchases page itself; 586 test cases | NFR-003 |
+| 418 | 2026-12-23 | `cae3581` | Documentation | NFR-003 accepts scrypt next to bcrypt and Argon2; finding F-01 is closed | NFR-003 |
+| 419 | 2026-12-23 | `f385881` | Tests | Test reports and screenshots: 585 of 586 pass, 1 skipped, with the stronger password hashes | NFR-003 |
 
 ## All requirements
 
@@ -653,7 +661,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | --- | --- | --- | --- | --- | --- |
 | NFR-001 | Video | Videos stream through a CDN with adaptive bitrate (HLS). Playback starts within 3 seconds on a 10 Mbps connection. | Not started | — | — |
 | NFR-002 | Content protection | Video URLs are signed and expire; paid content is served only to enrolled users. DRM is added in Phase 3. | Partly built | Uploaded videos play only at signed addresses, which end within two hours; the API gives one only to someone who may open the page the video is on (enrolled learners, or anyone for free preview pages and promo videos), and to a draft's author and reviewers. Players renew it while a video plays. The text, code and answers of pages a visitor may not open never leave the server. Videos hosted on another site are not signed, and DRM (Phase 3) is not built. | `d0e5250` |
-| NFR-003 | Security | All traffic uses HTTPS (TLS 1.2 or later). Passwords are hashed with scrypt, bcrypt or Argon2. Login and APIs are rate limited. | Partly built | Passwords are hashed with scrypt (N=16384, r=8, p=5, one of OWASP’s minimums), with a random salt each; a hash made earlier with p=1 is renewed when its owner logs in. Requests are limited by address (emails asked for, log-in and sign-up, changes, reads, and player files each have a limit), with health checks and signed payment events left out; log-in is also locked after 5 failures for an email and 100 from one address in 15 minutes. The counts are in Redis, shared by every API process. HTTPS is a deployment item. | `0a63185`, `1c63f8d`, `47c3ac4` |
+| NFR-003 | Security | All traffic uses HTTPS (TLS 1.2 or later). Passwords are hashed with scrypt, bcrypt or Argon2. Login and APIs are rate limited. | Partly built | Passwords are hashed with scrypt (N=16384, r=8, p=5, one of OWASP’s minimums), with a random salt each; a hash made earlier with p=1 is renewed when its owner logs in. Requests are limited by address (emails asked for, log-in and sign-up, changes, reads, and player files each have a limit), with health checks and signed payment events left out; log-in is also locked after 5 failures for an email and 100 from one address in 15 minutes. The counts are in Redis, shared by every API process. HTTPS is a deployment item. | `0a63185`, `1c63f8d`, `47c3ac4`, `57258b8` |
 | NFR-004 | Security | The application is tested against the OWASP Top 10 before each major release. | Not started | — | `89b6627` |
 | NFR-005 | Privacy | The platform complies with GDPR and India's DPDP Act: consent, data export and account deletion. | Partly built | Terms consent and marketing opt-in are recorded at sign-up, and people can download their data and delete their account (FR-ACC-008). Not built yet: cookie consent, records of processing, retention rules and a legal review. | `1c63f8d`, `2447729`, `3c1e3fc` |
 | NFR-006 | Payments | Card data is handled only by the payment gateway, keeping Qademy within PCI DSS SAQ-A scope. | Not started | — | — |
