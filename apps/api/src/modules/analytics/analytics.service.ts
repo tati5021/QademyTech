@@ -279,11 +279,13 @@ export class AnalyticsService {
     type Count = { key: string; n: number };
     type Money = { key: string; orders: number; total: bigint; tax: bigint };
 
-    const [users, enrolments, activeBy, [activeAll], orders, platform, refunds, top] = await Promise.all([
+    const [users, enrolments, reviews, activeBy, [activeAll], orders, platform, refunds, top] = await Promise.all([
       prisma.$queryRaw<Count[]>`SELECT ${key(day(Prisma.sql`u."createdAt"`))} AS "key", COUNT(*)::int AS "n" FROM "User" u
         WHERE u."deletedAt" IS NULL AND ${within(day(Prisma.sql`u."createdAt"`))} GROUP BY 1`,
       prisma.$queryRaw<Count[]>`SELECT ${key(day(Prisma.sql`e."createdAt"`))} AS "key", COUNT(*)::int AS "n" FROM "Enrollment" e
         WHERE ${within(day(Prisma.sql`e."createdAt"`))} GROUP BY 1`,
+      prisma.$queryRaw<(Count & { stars: number })[]>`SELECT ${key(day(Prisma.sql`r."createdAt"`))} AS "key", COUNT(*)::int AS "n", SUM(r."rating")::int AS "stars" FROM "Review" r
+        WHERE r."hiddenAt" IS NULL AND ${within(day(Prisma.sql`r."createdAt"`))} GROUP BY 1`,
       prisma.$queryRaw<Count[]>`SELECT ${key(Prisma.sql`t."d"`)} AS "key", COUNT(DISTINCT t."userId")::int AS "n" FROM (${this.activity(tz, since)}) t
         WHERE ${within(Prisma.sql`t."d"`)} GROUP BY 1`,
       prisma.$queryRaw<{ n: number }[]>`SELECT COUNT(DISTINCT t."userId")::int AS "n" FROM (${this.activity(tz, since)}) t WHERE ${within(Prisma.sql`t."d"`)}`,
@@ -312,6 +314,8 @@ export class AnalyticsService {
       newUsers: 0,
       activeLearners: 0,
       enrolments: 0,
+      reviews: 0,
+      ratingSum: 0,
       orders: money ? 0 : null,
       revenueMinor: money ? 0 : null,
       taxMinor: money ? 0 : null,
@@ -327,6 +331,10 @@ export class AnalyticsService {
     };
     add(users, (b, r: Count) => (b.newUsers += r.n));
     add(enrolments, (b, r: Count) => (b.enrolments += r.n));
+    add(reviews, (b, r: Count & { stars: number }) => {
+      b.reviews += r.n;
+      b.ratingSum += r.stars;
+    });
     add(activeBy, (b, r: Count) => (b.activeLearners += r.n));
     add(orders, (b, r: Money) => {
       b.orders! += r.orders;

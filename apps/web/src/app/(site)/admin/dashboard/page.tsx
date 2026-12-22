@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { bucketLabel, DASHBOARD_PERIOD_LABEL, DASHBOARD_PERIODS, DEFAULT_DASHBOARD_PERIOD, resolvePeriod, timeZoneLabel, todayIn, type DashboardPeriod } from '@qademy/shared';
+import { bucketLabel, DASHBOARD_PERIOD_LABEL, DASHBOARD_PERIODS, DEFAULT_DASHBOARD_PERIOD, ratingLabel, resolvePeriod, timeZoneLabel, todayIn, type DashboardPeriod } from '@qademy/shared';
 import { cell, count, EstimatedNote, num, Table, Tile } from '@/components/analytics/parts';
 import { DashboardChart } from '@/components/instructor/dashboard-chart';
 import { DashboardFilters } from '@/components/instructor/dashboard-filters';
@@ -13,7 +13,7 @@ export const metadata = { title: 'Admin dashboard' };
 type Search = Promise<{ period?: string; from?: string; to?: string }>;
 
 /**
- * Admin › Dashboard (FR-ADM-008): new users, active learners, enrolments, revenue and the top courses for a period.
+ * Admin › Dashboard (FR-ADM-008): new users, active learners, enrolments, reviews, revenue and the top courses for a period.
  * Every staff member sees it; the money only finance and super admins.
  */
 export default async function AdminDashboardPage({ searchParams }: { searchParams: Search }) {
@@ -37,7 +37,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
       </Link>
       <h1 className="mt-2 font-display text-h1">Dashboard</h1>
       <p className="mt-2 max-w-3xl text-body text-text-secondary">
-        New users, active learners, enrolments{user.canVerifyInstructors ? ', revenue' : ''} and the top courses, for the period you choose. Days are in your time zone, {timeZoneLabel(user.timeZone)}.
+        New users, active learners, enrolments, reviews{user.canVerifyInstructors ? ', revenue' : ''} and the top courses, for the period you choose. Days are in your time zone, {timeZoneLabel(user.timeZone)}.
       </p>
 
       <DashboardFilters key={q.toString()} action="/admin/dashboard" period={period} from={data?.from ?? sp.from ?? ''} to={data?.to ?? sp.to ?? ''} />
@@ -53,10 +53,11 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
           <h2 className="mt-8 font-display text-h3">
             {DASHBOARD_PERIOD_LABEL[data.period]}: {bucketLabel(data.from)} to {bucketLabel(data.to)}
           </h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Tile title="New users" value={t.newUsers.toLocaleString('en-IN')} note="Accounts made, not counting deleted ones." />
             <Tile title="Active learners" value={t.activeLearners.toLocaleString('en-IN')} note="Learners who opened or completed a page, played a video, tried a quiz or handed in work." />
             <Tile title="Enrolments" value={t.enrolments.toLocaleString('en-IN')} note="In any course, free or paid." />
+            <Tile title="New reviews" value={t.reviews.toLocaleString('en-IN')} note={t.reviews ? `${ratingLabel(t.ratingSum, t.reviews)} ★ on average. Hidden reviews aren’t counted.` : 'No new reviews.'} />
           </div>
           {data.money ? (
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
@@ -74,10 +75,11 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
           <EstimatedNote before={data.estimatedBefore} />
 
           <h2 className="sr-only">Over the period</h2>
-          <div className={`mt-6 grid gap-4 ${data.money ? 'lg:grid-cols-2' : 'lg:grid-cols-3'}`}>
+          <div className={`mt-6 grid gap-4 ${data.money ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
             <DashboardChart title={`New users per ${by}`} measure="newUsers" series={data.series} currency={data.currency} />
             <DashboardChart title={`Active learners per ${by}`} measure="activeLearners" series={data.series} currency={data.currency} />
             <DashboardChart title={`Enrolments per ${by}`} measure="enrolments" series={data.series} currency={data.currency} />
+            <DashboardChart title={`New reviews per ${by}`} measure="reviews" series={data.series} currency={data.currency} />
             {data.money && <DashboardChart title={`Revenue per ${by}`} measure="revenueMinor" series={data.series} currency={data.currency} />}
           </div>
           <details className="mt-4">
@@ -89,6 +91,8 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                 { text: 'New users', right: true },
                 { text: 'Active learners', right: true },
                 { text: 'Enrolments', right: true },
+                { text: 'New reviews', right: true },
+                { text: 'Average rating', right: true },
                 ...(data.money ? [{ text: 'Paid orders', right: true }, { text: 'Revenue', right: true }, { text: 'Qademy’s share', right: true }] : []),
               ]}
             >
@@ -98,6 +102,8 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                   <td className={num}>{b.newUsers}</td>
                   <td className={num}>{b.activeLearners}</td>
                   <td className={num}>{b.enrolments}</td>
+                  <td className={num}>{b.reviews}</td>
+                  <td className={num}>{ratingLabel(b.ratingSum, b.reviews)}</td>
                   {data.money && (
                     <>
                       <td className={num}>{b.orders}</td>

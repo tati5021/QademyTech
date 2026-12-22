@@ -180,6 +180,9 @@ export interface AdminFigures {
   activeLearners: number;
   /** Enrolments, free or paid. */
   enrolments: number;
+  /** Reviews written, without those moderators have hidden, and the sum of their stars (average = ratingSum / reviews). */
+  reviews: number;
+  ratingSum: number;
   /** Paid orders, what learners paid (GST included), the GST, Qademy's share and refunds; null without the money. */
   orders: number | null;
   revenueMinor: number | null;
