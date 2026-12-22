@@ -49,6 +49,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Make platform coupons and set up timed sales | — | — | — | — | ✅ |
 | Build courses and submit them for review | — | ✅ | — | — | — |
 | Change a published course (as a new, reviewed version) | — | Own courses | — | — | — |
+| See a course’s versions and compare any two | — | Own courses | ✅ | — | ✅ |
 | Review courses: approve, or send back with a reason | — | — | ✅ | — | ✅ |
 | Hide, restore, remove or keep reported reviews, replies, questions and answers | — | — | ✅ | — | ✅ |
 | Add categories and subcategories while approving | — | — | ✅ | — | ✅ |
@@ -112,7 +113,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, and every sale and payout; download monthly statements. Payouts come on the 15th, once at least ₹1,000 is owed, less 0.1% TDS, with an email each time.
   - **Build courses** in the course builder: modules and pages (reading, code with a live editor, labs, quizzes, assignments, lesson videos by link), free preview pages, course details and price (Free or one of Qademy's price tiers); propose a new category or subcategory.
   - **Review:** submit a course, withdraw it or delete a draft; see each course by stage (being built, waiting for review, sent back, published) and read the moderator's note.
-  - **Published courses:** change one as a new version that is reviewed before it goes live.
+  - **Published courses:** change one as a new version that is reviewed before it goes live. See its versions and compare any two, to see what changed (Versions in My courses).
 - **Limits:**
   - A course needs at least one page before it can be submitted.
   - While they teach a published course, the Instructor role can't be taken away and the account can't be deleted.
@@ -130,7 +131,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
 - **Can do now:**
   - **Dashboard** (`/admin/dashboard`): new users, active learners, enrolments and the top courses for the period they choose, without the money.
   - **Course review** (`/admin/review`): see courses under review, awaiting review, awaiting the instructor and published; open a submitted course in the player; go through the quality checklist; approve it into a subcategory, adding a category or subcategory if needed; or send it back with what to change.
-  - **Courses and instructors** (`/admin/courses`): see every course with its instructor, status, learners and orders; assign a course to another instructor; unpublish a course with a reason (enrolled learners keep it); publish it again; delete an unpublished course nobody enrolled in or bought.
+  - **Courses and instructors** (`/admin/courses`): see every course with its instructor, status, learners and orders; assign a course to another instructor; open a course’s versions and compare any two, or a version with a change waiting for review; unpublish a course with a reason (enrolled learners keep it); publish it again; delete an unpublished course nobody enrolled in or bought.
   - **Reported content** (`/admin/moderation`): the reported reviews, instructors' replies, questions and answers, most reported first; hide one (it can be restored), remove it for good, or keep it; the author is told the reason.
 - **Cannot:** manage accounts, change roles, or see the audit log.
 

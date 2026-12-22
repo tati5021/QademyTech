@@ -579,6 +579,17 @@ not, and what one arrow-key step does); `curriculum-tree.tsx` handles the draggi
 A move that would give a locked module or lesson another number is refused. Locks are kept by the builder only: the API
 saves the outline it is sent.
 
+**Course versions (FR-INS-009).** Each approved `CourseDraft` is kept as it was published, so a course's versions are its
+approved drafts, numbered from the first approval (`apps/api/src/modules/courses/versions.service.ts`). Instructors open
+them from My courses (`/instructor/versions/<course>`) and reviewers from Admin › Courses (`/admin/courses/<course>/versions`)
+or from a submitted change on the review page. Any two can be compared, and so can a change not yet approved (the
+instructor's own; for reviewers, one submitted for review): the course details and price, the outcomes and requirements,
+and the modules, lessons and pages added, removed, renamed, moved or changed, with the changed lines of page text
+(`compareVersions` in `packages/shared/src/course-versions.ts`, which matches items by the ids they keep from one version
+to the next). Routes: `GET /api/studio/courses/:slug/versions` and `GET /api/studio/courses/:slug/versions/compare?from=&to=`
+(left out: the newest and the one before it). Courses imported from a package have no versions until their first change
+is approved in the builder.
+
 ### Editing, unpublishing and deleting courses
 
 At `/admin/courses`, admins and content moderators can:

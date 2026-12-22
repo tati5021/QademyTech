@@ -6,8 +6,8 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 81 | 0 | 81 |
-| Partly built | 2 | 5 | 7 |
+| Built | 82 | 0 | 82 |
+| Partly built | 1 | 5 | 6 |
 | Not started | 29 | 11 | 40 |
 | **Total** | **112** | **16** | **128** |
 
@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (358 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (363 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -377,6 +377,11 @@ Every commit on `main` from the first to the latest (358 commits, merges left ou
 | 356 | 2026-12-22 | `b32f01a` | Tests | Test reports and screenshots: 539 of 541 pass, 1 failed, 1 skipped, with FR-NOT-004 built | FR-NOT-004 |
 | 357 | 2026-12-22 | `7039252` | Documentation | Documents: FR-NOT-004 is built in b7f8dbb, learning reminders; 81 built, 7 partly built; FRD and requirements page history up to b32f01a, 356 commits | FR-NOT-004 |
 | 358 | 2026-12-22 | `2106012` | Documentation | Traceability matrix: FR-NOT-004 is built in b7f8dbb, with its new tests; 539 of 541 pass | FR-NOT-004 |
+| 359 | 2026-12-22 | `816fb30` | Documentation | FRD history up to 2106012, 358 commits | — |
+| 360 | 2026-12-22 | `49c777f` | Documentation | Requirements page history up to 2106012, 358 commits | — |
+| 361 | 2026-12-22 | `9fb5931` | Feature | Course versions: every approved change to a course kept as a numbered version, and comparing any two (details, price, outcomes, curriculum and page text), for instructors and reviewers | FR-INS-009 |
+| 362 | 2026-12-22 | `53d1d58` | Tests | Tests for FR-INS-009: UT-CVR-01, UT-CVR-02, API-CVR-01, API-CVR-02, UI-116; 546 test cases | FR-INS-009 |
+| 363 | 2026-12-22 | `23f476a` | Tests | Test reports and screenshots: 544 of 546 pass, 1 failed, 1 skipped, with FR-INS-009 built | FR-INS-009 |
 
 ## All requirements
 
@@ -484,7 +489,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-INS-006 | Courses are saved as drafts and submitted for review; instructors see the review status and any rejection reason. Instructors see their courses grouped by status: being built, awaiting the moderator, waiting for the instructor, and published. | Must | P1 | Built | Drafts are saved as the instructor types and submitted whole for review; the builder shows the status and the reviewer's reason. My courses groups the courses: Building under progress, Awaiting moderator’s response, Moderator waiting for my response and Published. | `d4d0eee`, `89b6627`, `3c1e3fc` |
 | FR-INS-007 | Instructors can build quizzes and assignments in the course builder. For each question they choose its kind, can add code in any programming language, set the accepted answers of a typed blank (optionally case-sensitive), and write the explanation with the lesson editor; a quiz has a time limit or none. | Should | P2 | Built | In the course builder a quiz or test has multiple-choice (one or several right answers), true-or-false and fill-in-the-blank questions (pick a choice or type the answer, with accepted answers and a letter-case rule), code in any language in the question, a time limit or no limit, a pass mark, and explanations written with the lesson editor (code, output, tip boxes); labs have a sample solution. An Assignment page has a brief written with the lesson editor, points (1 to 1,000), a pass mark, what learners hand in (written answer, a link, files: at least one), who grades it (the instructor, or 1 to 5 other learners) and an optional grading guide; a course can't be submitted for review with an assignment that has no brief or nothing to hand in. Published assignments are kept as Assignment rows; the player shows the brief with the points, the pass mark and the grading guide (FR-LRN-008). | `d4d0eee`, `32dd9a1`, `621a40d`, `5b57157` |
 | FR-INS-008 | The system generates captions automatically; instructors can edit them. | Could | P3 | Not started | — | — |
-| FR-INS-009 | Instructors can update a published course; changes to price or syllabus keep a version history. | Should | P2 | Partly built | Changing a published course opens a new draft; learners keep the approved version until the change is approved. Every approved draft is kept, but there is no screen to compare versions. | `d4d0eee`, `bfe464c` |
+| FR-INS-009 | Instructors can update a published course; changes to price or syllabus keep a version history. | Should | P2 | Built | Changing a published course opens a new draft; learners keep the approved version until the change is approved. Every approved draft is kept as a version, numbered from the first approval. Instructors open a course’s versions from My courses (/instructor/versions/<course>), and reviewers from Admin › Courses or from a submitted change on the review page (/admin/courses/<course>/versions): each version with when it was published and who approved it, its title, price and pages, the live one marked, and a change not yet approved at the top (the instructor’s own; for reviewers, one submitted for review). Any two can be compared: the course details and price before and after, the outcomes and requirements added or removed, and the modules, lessons and pages added, removed, renamed, moved or changed (text, video, code, quiz, assignment, downloads, free preview), with the changed lines of page text. Tested by UT-CVR-01, UT-CVR-02, API-CVR-01, API-CVR-02 and UI-116. | `d4d0eee`, `bfe464c`, `9fb5931` |
 | FR-INS-021 | A course needs at least one page to be submitted for review, and admins and content moderators cannot approve a course without one. | Must | P1 | Built | The builder lists "A course needs at least one page." until a page exists; the API refuses to approve a course with no pages (TOO_FEW_PAGES) and the review page says why and disables Approve and publish. | `32dd9a1`, `621a40d` |
 | FR-INS-022 | When an admin or content moderator unpublishes a course, it goes back to its instructor with the reason, marked as unpublished, to check, change and submit again. Approving the resubmitted course publishes it again; the review list marks it as an unpublished course coming back. | Must | P1 | Built | Unpublishing sends the course to its instructor as a sent-back change with the reason: My courses (Moderator waiting for my response, marked Unpublished), a notification and a builder banner. On resubmission the review page marks it "Unpublished · resubmitted", Admin › Courses links to the review, and Approve and publish again puts it back in the catalog. A course the builder cannot open is still unpublished, and its instructor is told why. | `edbbb2a`, `21bcb17`, `3c1e3fc` |
 | FR-INS-023 | The course player labels each module with the title the instructor gives it in the course builder, for courses built there and for imported ones. | Must | P1 | Built | The module label in the player's breadcrumb and progress bar is always the module's title; an imported package's own short label ("Module 1") is no longer used. Previews are rebuilt (preview format 3). | `7158f7b`, `edbbb2a`, `21bcb17` |

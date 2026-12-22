@@ -70,6 +70,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Give own identity and tax details (PAN, GSTIN, PAN card) | — | — | ✅ | — | — | — | — |
 | Build courses, submit them for review | — | — | ✅ | — | — | — | — |
 | Change a published course (as a new version, reviewed) | — | — | Own courses | — | — | — | — |
+| See a course’s versions and compare any two | — | — | Own courses | ✅ | — | — | ✅ |
 | Review courses against the quality checklist: approve, or send back with a reason | — | — | — | ✅ | — | — | ✅ |
 | Add categories and subcategories while approving | — | — | — | ✅ | — | — | ✅ |
 | Add, rename, move and reorder categories | — | — | — | ✅ | — | — | ✅ |
@@ -195,12 +196,13 @@ Notes:
     - get an email and a Qademy notification when a course is published or sent back, and when a learner reviews one of their courses (FR-NOT-002).
   - **Published courses:**
     - change a published course: the change is a new version, reviewed before it goes live;
+    - see a course’s versions and compare any two: the details and price, outcomes, curriculum and page text that changed (FR-INS-009);
     - get back a course an admin unpublished, with the reason, to check and resubmit.
 - **Limits:**
   - A course needs at least one page before it can be submitted.
   - The Instructor role can't be taken away, and the account can't be deleted, while they teach a published course. Their courses are handed on first.
 - **Planned:**
-  - **Course content:** captions (FR-INS-008); version history (FR-INS-009).
+  - **Course content:** captions (FR-INS-008).
   - **Selling:** platform-wide sales (FR-INS-012).
 
 ### Content moderator
@@ -221,6 +223,7 @@ Notes:
   - **Courses** (Admin › Courses and instructors):
     - see every course with its instructor, status, learners and orders;
     - assign a course to another instructor;
+    - open a course’s versions and compare any two, or a version with a change waiting for review (FR-INS-009);
     - edit a course they don't teach in the course builder and publish it, with a note to its instructor (FR-ADM-003);
     - unpublish a course with a reason (enrolled learners keep it);
     - publish it again;
