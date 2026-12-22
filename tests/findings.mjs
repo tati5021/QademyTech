@@ -13,26 +13,12 @@ export const findings = [
       'the algorithm, so old hashes can keep working during a move.',
   },
   {
-    id: 'F-02', severity: 'Medium', requirements: ['NFR-003'],
-    title: 'There is no general API rate limit',
-    detail:
-      'NFR-003 asks for rate limits on log-in and the APIs. Today only log-in (5 failures per email), sign-up codes ' +
-      '(60 s apart, 5 an hour) and reset emails (60 s apart) are limited, each per email. Nothing limits requests per IP ' +
-      'address, so one client can try many emails quickly. Add a global throttle (for example @nestjs/throttler backed by Redis).',
-  },
-  {
-    id: 'F-03', severity: 'Medium', requirements: ['NFR-003', 'NFR-009'],
-    title: 'Log-in lockout counts live in one API process\'s memory',
-    detail:
-      'AuthService keeps failure counts in a Map, so they are lost when the API restarts and are not shared when more than ' +
-      'one API process runs (NFR-009 asks for horizontal scaling). The code already notes this as a TODO; move the counts to Redis.',
-  },
-  {
     id: 'F-04', severity: 'Low', requirements: ['NFR-003'],
     title: 'Anyone who knows an email can lock its owner out for 15 minutes',
     detail:
       'Five wrong passwords lock the email, whoever sends them (API-LOG-05). This is the usual trade-off of per-account lockout. ' +
-      'Once per-IP limits exist (F-02), consider a challenge such as a CAPTCHA instead of a hard lock.',
+      'Setting a new password from the emailed link ends the lock at once (API-LIM-06), and requests are limited by address ' +
+      '(API-LIM-01), but five tries are still enough. Consider a challenge such as a CAPTCHA instead of a hard lock.',
   },
   {
     id: 'F-05', severity: 'Low', requirements: ['FR-ACC-001'],
