@@ -1,6 +1,6 @@
 /**
  * Categories and subcategories (FR-ADM-002): adding, renaming, moving and ordering them, and what learners then see in
- * the catalog, search and the Explore menu (API-ADM-10 to API-ADM-13, UI-75, UI-76).
+ * the catalog, search and the Explore menu (API-ADM-10 to API-ADM-13, UI-75, UI-76, UI-124).
  *
  * Uses the seeded test instructor and moderator. Categories and courses are named Tb Cat… / tb-cat… and are removed
  * afterwards; the order of the other categories is put back as it was.
@@ -11,6 +11,7 @@ import { join, resolve } from 'node:path';
 import { after, before } from 'node:test';
 import { TEST_INSTRUCTOR, TEST_MODERATOR, TEST_SUPER_ADMIN } from '@qademy/db/dist/test-fixtures.js';
 import { tc } from '../scripts/tc.mjs';
+import { axeViolations } from './a11y.mjs';
 import { closeBrowser, journey, saveEvidence, settle } from './browser.mjs';
 import { ALL_OK, api, assertStackUp, cleanUp, createAccount, login, prisma, WEB } from './helpers.mjs';
 
@@ -279,6 +280,58 @@ tc('UI-75', async () => {
     await p.reload();
     await settle(p);
     assert.deepEqual(await subs('Tb Cat Screens'), ['Tb Cat Blue', 'Tb Cat Green'], 'saved');
+  });
+});
+
+tc('UI-124', async () => {
+  const one = await add('Tb Cat Fold One');
+  await add('Tb Cat Fold Two');
+  await add('Tb Cat Fold Pear', one.id);
+  await add('Tb Cat Fold Plum', one.id);
+  await run('UI-124', { session: s.admin }, async (j) => {
+    const { page: p } = j;
+    const sub = (name) => p.getByRole('heading', { name, exact: true });
+    const toggle = (name) => p.getByRole('button', { name: new RegExp(`^(Collapse|Expand) ${name}$`) });
+    const state = (name) => toggle(name).getAttribute('aria-expanded');
+    await j.go('/admin/categories');
+    assert.equal(await state('Tb Cat Fold One'), 'true', 'open to start with');
+    await toggle('Tb Cat Fold One').scrollIntoViewIfNeeded();
+    await j.step('Every category is open, with a − button');
+
+    // With the keyboard: the button keeps the focus, so it can be pressed again.
+    await toggle('Tb Cat Fold One').focus();
+    await p.keyboard.press('Enter');
+    await sub('Tb Cat Fold Pear').waitFor({ state: 'hidden' });
+    assert.equal(await state('Tb Cat Fold One'), 'false');
+    assert.equal(await state('Tb Cat Fold Two'), 'true', 'the others stay as they are');
+    await p.getByText(/address: tb-cat-fold-one · 2 subcategories/).waitFor();
+    assert.equal(await p.getByRole('button', { name: 'Add a subcategory to Tb Cat Fold One' }).count(), 0);
+    await j.step('Collapse one: its subcategories are hidden and counted; the others stay open');
+    await p.keyboard.press('Enter');
+    await sub('Tb Cat Fold Pear').waitFor();
+
+    await p.getByRole('button', { name: 'Collapse all' }).click();
+    const tops = p.getByRole('list', { name: 'Categories' }).getByRole('button', { expanded: true });
+    assert.equal(await tops.count(), 0);
+    await toggle('Tb Cat Fold One').scrollIntoViewIfNeeded();
+    await j.step('Collapse all: only the categories show');
+    assert.deepEqual((await axeViolations(p)).map((v) => v.id), []);
+
+    // Moving a subcategory under a closed category opens it, so the subcategory doesn't vanish.
+    await toggle('Tb Cat Fold One').click();
+    await p.getByRole('button', { name: 'Edit Tb Cat Fold Pear' }).click();
+    await p.getByRole('combobox', { name: 'Under' }).selectOption({ label: 'Tb Cat Fold Two' });
+    await p.getByRole('button', { name: 'Save' }).click();
+    await p.getByRole('list', { name: 'Subcategories of Tb Cat Fold Two' }).getByRole('heading', { name: 'Tb Cat Fold Pear' }).waitFor();
+    assert.equal(await state('Tb Cat Fold Two'), 'true');
+    await j.step('Move a subcategory under a closed category: that category opens');
+
+    await p.getByRole('button', { name: 'Expand all' }).click();
+    assert.equal(await p.getByRole('list', { name: 'Categories' }).getByRole('button', { expanded: false }).count(), 0);
+    await p.setViewportSize({ width: 360, height: 760 });
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'no sideways scrolling on a phone');
+    await toggle('Tb Cat Fold One').scrollIntoViewIfNeeded();
+    await j.step('Expand all, on a phone');
   });
 });
 

@@ -2269,6 +2269,12 @@ export const testCases = [
     expected: 'Each change is saved at once and confirmed; the arrow keeps the focus and stops at the top; a name in use is refused with the reason; after reloading, the order, names and places are as left.',
   },
   {
+    id: 'UI-124', title: 'Each category on Admin › Categories opens and closes, one at a time or all at once', requirements: ['FR-ADM-002'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Open Categories with two test categories; close and open one with the keyboard; Collapse all; run axe-core; move a subcategory under a closed category; Expand all at 360 px wide.',
+    expected: 'All are open to start with. A closed category hides its subcategories and says how many it has; the others stay as they are, and the button keeps the focus. Collapse all and Expand all do every category. The category moved to opens. No accessibility problems and no sideways scrolling.',
+  },
+  {
     id: 'UI-76', title: 'The Explore menu follows the admins\' category names and order', requirements: ['FR-ADM-002', 'FR-DSC-001'],
     level: 'Browser', type: 'Positive',
     steps: 'As a visitor, open a category in the Explore menu; as a moderator, rename one of its subcategories, reorder them and put the category first; open the menu again and choose the renamed one.',
