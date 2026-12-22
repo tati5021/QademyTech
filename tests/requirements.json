@@ -762,7 +762,7 @@
       "priority": "Should",
       "phase": "P2",
       "build": "implemented",
-      "buildNote": "Built: Admin › Dashboard (/admin/dashboard) for every staff role, for a period: new users, active learners (from a daily activity record, estimated before it began), enrolments and the top courses, day by day or month by month; finance and super admins also see revenue, GST, Qademy's share and refunds."
+      "buildNote": "Built: Admin › Dashboard (/admin/dashboard) for every staff role, for a period: new users, active learners (from a daily activity record, estimated before it began), enrolments, new reviews with their average rating, and the top courses, day by day or month by month; finance and super admins also see revenue, GST, Qademy's share and refunds."
     },
     {
       "id": "FR-ADM-009",
@@ -779,8 +779,8 @@
       "text": "Admins can edit home-page banners, featured courses and SEO landing pages without a code release.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Built: Admin › Site content (/admin/site-content) for super admins and content moderators: up to 8 home page banners (words, a button to a page of the site, one of three drawn pictures), added, ordered, hidden and deleted, one always showing; the home page's Featured courses row, up to 10 in order; and landing pages at /topics/<address> with a title and description for search engines, text, chosen courses and a category's courses, previewed by staff before they are published. Changes show at once and are in the audit log."
     },
     {
       "id": "FR-ADM-011",

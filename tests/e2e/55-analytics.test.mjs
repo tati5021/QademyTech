@@ -107,6 +107,14 @@ before(async () => {
       { userId: people.old3, courseId: ids[OLD_B], createdAt: at('2018-05-10') },
     ],
   });
+  // Two reviews of 3 and 4 stars, and one a moderator has hidden.
+  await prisma.review.createMany({
+    data: [
+      { userId: people.old1, courseId: ids[OLD_A], rating: 3, createdAt: at('2018-05-03') },
+      { userId: people.old2, courseId: ids[OLD_A], rating: 4, createdAt: at('2018-05-10') },
+      { userId: people.old3, courseId: ids[OLD_B], rating: 1, createdAt: at('2018-05-10'), hiddenAt: new Date(), hiddenReason: 'Made by the tests' },
+    ],
+  });
   await prisma.learnerActivity.createMany({
     data: [
       { userId: people.old1, courseId: ids[OLD_A], day: new Date('2018-05-02') },
@@ -190,9 +198,10 @@ tc('API-ADB-01', async () => {
   assert.equal((await call('teacher', 'GET', '/admin/dashboard')).body.code, 'NOT_STAFF');
   const d = await ok('finance', 'GET', `/admin/dashboard?${MAY}`);
   assert.deepEqual([d.from, d.to, d.unit, d.money, d.series.length], ['2018-05-01', '2018-05-31', 'day', true, 31]);
-  assert.deepEqual(d.totals, { newUsers: 3, activeLearners: 2, enrolments: 3, orders: 1, revenueMinor: 118000, taxMinor: 18000, platformMinor: 30000, refundedMinor: 0 });
+  assert.deepEqual(d.totals, { newUsers: 3, activeLearners: 2, enrolments: 3, reviews: 2, ratingSum: 7, orders: 1, revenueMinor: 118000, taxMinor: 18000, platformMinor: 30000, refundedMinor: 0 });
   const day = (k) => d.series.find((b) => b.key === k);
   assert.deepEqual([day('2018-05-02').newUsers, day('2018-05-02').enrolments, day('2018-05-02').activeLearners, day('2018-05-03').activeLearners, day('2018-05-10').revenueMinor], [2, 2, 2, 1, 118000]);
+  assert.deepEqual([day('2018-05-03').reviews, day('2018-05-10').reviews, day('2018-05-10').ratingSum], [1, 1, 4], 'the hidden one is not counted');
   assert.deepEqual(
     d.topCourses.map((c) => [c.slug, c.enrolments, c.sales, c.revenueMinor, c.instructor]),
     [[OLD_A, 2, 0, 0, 'TB Analytics Teacher'], [OLD_B, 1, 1, 118000, 'TB Analytics Teacher']],
@@ -206,7 +215,7 @@ tc('API-ADB-02', async () => {
   // A content moderator sees the counts without the money.
   const d = await ok('mod', 'GET', `/admin/dashboard?${MAY}`);
   assert.equal(d.money, false);
-  assert.deepEqual([d.totals.newUsers, d.totals.activeLearners, d.totals.enrolments, d.totals.revenueMinor, d.totals.orders], [3, 2, 3, null, null]);
+  assert.deepEqual([d.totals.newUsers, d.totals.activeLearners, d.totals.enrolments, d.totals.reviews, d.totals.revenueMinor, d.totals.orders], [3, 2, 3, 2, null, null]);
   assert.ok(d.series.every((b) => b.revenueMinor === null && b.platformMinor === null));
   assert.deepEqual(d.topCourses.map((c) => [c.slug, c.sales, c.revenueMinor]), [[OLD_A, null, null], [OLD_B, null, null]]);
   // A year is shown month by month; a bad period is refused.
@@ -289,6 +298,8 @@ tc('UI-115', async () => {
     await main.getByText('What learners paid for 1 order', { exact: false }).waitFor();
     await main.getByRole('region', { name: 'Top courses' }).getByRole('link', { name: 'TB Analytics Old A' }).waitFor();
     await main.getByRole('figure', { name: 'Revenue per day' }).waitFor();
+    await main.getByRole('figure', { name: 'New reviews per day' }).waitFor();
+    await main.getByText('3.5 ★ on average.', { exact: false }).waitFor();
     await settle(p);
     const found = await axeViolations(p);
     assert.deepEqual(found, [], describeViolations(found));
