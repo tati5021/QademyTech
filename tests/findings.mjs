@@ -136,14 +136,13 @@ export const findings = [
       'production build (next build && next start) before release to check speed (NFR-007) and the final look.',
   },
   {
-    id: 'F-20', severity: 'Medium', requirements: ['NFR-002', 'FR-LRN-001'],
-    title: 'Hosted lesson videos are loaded from their own address, which is neither signed nor limited to enrolled learners',
+    id: 'F-20', severity: 'Low', requirements: ['NFR-002', 'FR-LRN-001'],
+    title: 'Lesson videos kept on another site are not signed',
     detail:
-      'Pages that learners may not open are replaced before they leave the server, so the video address of a locked page ' +
-      'never reaches them. But an enrolled learner can copy the address of a video (or HLS stream) and share it, and ' +
-      'anyone with it can watch, because the address does not expire. NFR-002 asks for signed, expiring video URLs; ' +
-      'they come with uploading and converting videos (FR-INS-003), when Qademy hosts the files itself. Until then, ' +
-      'instructors should use a host that can sign addresses, or accept the risk for free or preview content.',
+      'Videos uploaded to Qademy play only at signed addresses that end within two hours, given to people who may open the ' +
+      'page (API-SIG-01, API-SIG-02). A video an instructor hosts elsewhere (an .m3u8, .mp4 or .webm address) is loaded ' +
+      'from that address as it is, so an enrolled learner can copy and share it. For paid content, instructors should upload ' +
+      'the video. A copied signed address also works for others until it ends, and there is no DRM, which NFR-002 puts in Phase 3.',
   },
   {
     id: 'F-22', severity: 'Medium', requirements: ['FR-INS-001'],

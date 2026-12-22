@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 579 test cases: 129 unit tests in
-`unit/`, and 450 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 584 test cases: 130 unit tests in
+`unit/`, and 454 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -95,6 +95,7 @@ From the repository root:
 | `e2e/53-wishlist-home.test.mjs` | The wishlist and the home page's rows of real courses: adding and removing courses, newest first, leaving the wishlist on enrolling or buying, the 200-course limit; Trending, Bestsellers, New courses and the skill tabs, and the Bestseller badge; the hearts, the course page button and the Wishlist page in Chrome (API-WSH-01 to 03, API-HOM-01, API-HOM-02, UI-110, UI-111, FR-DSC-006, FR-DSC-007) |
 | `e2e/60-site-content.test.mjs` | Admin › Site content: who may change it; the home page's banners added, ordered, hidden and deleted, one always showing; the featured courses in order; landing pages previewed, published with their title and description for search engines, and deleted; the audit log; both screens in Chrome. The site's own banners and featured courses are put back afterwards (API-STC-01 to 04, UI-119, UI-120, FR-ADM-010) |
 | `e2e/62-rate-limits.test.mjs` | Rate limits by address, and the log-in lockout in Redis (API-LIM, NFR-003, NFR-009) |
+| `e2e/63-signed-videos.test.mjs` | Signed, expiring addresses of uploaded videos: who gets one, and playing on when one ends (API-SIG, UI-123, NFR-002); needs ffmpeg |
 | `e2e/quiz.mjs` | A course's quizzes with their answers, read from its package, and taking a quiz in the player |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |

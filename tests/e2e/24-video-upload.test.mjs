@@ -70,6 +70,13 @@ async function settled(id, timeoutMs = 120_000) {
   }
 }
 
+/** Where a draft's video plays from (NFR-002), up to the file name. */
+const streamOf = async (draftId, id) => {
+  const r = await call('teacher', 'GET', `/studio/drafts/${draftId}/videos/${id}/address`);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  return `${WEB}${r.body.url.replace(/master\.m3u8$/, '')}`;
+};
+
 const newDraft = async (title) => {
   const d = await call('teacher', 'POST', '/studio/drafts', { title });
   assert.equal(d.status, 201, JSON.stringify(d.body));
@@ -177,7 +184,7 @@ tc('API-UPL-01', async () => {
   const source = join(UPLOADS_DIR, 'videos', v.id, 'source.mp4');
   if (existsSync(source)) assert.equal(statSync(source).size, data.length);
   // The stream is not served before it is ready.
-  assert.equal((await fetch(`${WEB}/media/videos/${v.id}/master.m3u8`)).status, 404);
+  assert.equal((await fetch(`${await streamOf(draft.id, v.id)}master.m3u8`)).status, 404);
 });
 
 tc('API-UPL-02', async () => {
@@ -235,19 +242,20 @@ tc('API-UPL-03', async () => {
   assert.ok(!existsSync(join(UPLOADS_DIR, 'videos', video.id, 'source.mp4')), 'the upload is removed once transcoded');
 
   // The stream, through the site's own address, as the player loads it.
-  const master = await fetch(`${WEB}/media/videos/${video.id}/master.m3u8`);
+  const stream = await streamOf(draft.id, video.id);
+  const master = await fetch(`${stream}master.m3u8`);
   assert.equal(master.status, 200);
   assert.match(master.headers.get('content-type'), /mpegurl/i);
   const text = await master.text();
   for (const h of ['360p', '720p', '1080p']) assert.match(text, new RegExp(`^${h}\\.m3u8$`, 'm'));
   assert.match(text, /RESOLUTION=1920x1080/);
-  const playlist = await (await fetch(`${WEB}/media/videos/${video.id}/720p.m3u8`)).text();
+  const playlist = await (await fetch(`${stream}720p.m3u8`)).text();
   assert.match(playlist, /#EXT-X-PLAYLIST-TYPE:VOD/);
   const segment = /^(720p_\d{5}\.ts)$/m.exec(playlist)?.[1];
   assert.ok(segment, playlist);
-  const seg = await fetch(`${WEB}/media/videos/${video.id}/${segment}`);
+  const seg = await fetch(`${stream}${segment}`);
   assert.deepEqual([seg.status, seg.headers.get('content-type')], [200, 'video/mp2t']);
-  assert.match(seg.headers.get('cache-control'), /immutable/);
+  assert.match(seg.headers.get('cache-control'), /^public, max-age=\d+$/);
 
   // The preview plays it in Qademy's player, and the course can now be submitted.
   const js = await (await fetch(`${WEB}/course-preview/${draft.id}/content.js`, { headers: cookie('teacher') })).text();

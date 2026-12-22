@@ -48,6 +48,7 @@ export const suites = {
   'UT-LNK': 'Sharing a certificate on LinkedIn: the profile and share links (unit)',
   'UT-CUR': 'Local prices: amounts, countries and reading the exchange rates (unit)',
   'UT-LIM': 'Rate limits: which limit a request counts towards, who a visitor is, and counting without Redis (unit)',
+  'UT-SIG': 'Signed video addresses: how long they work, and for which video (unit)',
   'UT-STC': 'Site content: banner links, landing page addresses and text (unit)',
   'UT-ANL': 'Learning analytics and the admin dashboard: shares, drops and hardest questions (unit)',
   'UT-REM': 'Learning reminders: when one is due, which course it is about, and what it says (unit)',
@@ -103,6 +104,7 @@ export const suites = {
   'API-ANL': 'Learning analytics for instructors: completion, where learners stop, quiz results (API)',
   'API-CUR': 'Local prices: exchange rates, the currency chosen, and orders in rupees (API)',
   'API-LIM': 'Rate limits by address, and the log-in lockout shared by every API process (API)',
+  'API-SIG': 'Signed video addresses: who gets one, and that they expire (API)',
   'API-STC': 'Site content: home page banners, featured courses and landing pages (API)',
   'API-ADB': 'The admin dashboard: users, active learners, enrolments, reviews, revenue and top courses (API)',
   'API-REM': 'Learning reminders and re-engagement emails to learners away for 7 and 30 days (API)',
@@ -2410,8 +2412,8 @@ export const testCases = [
   {
     id: 'API-UPL-03', title: 'The worker transcodes an upload to HLS at 360p, 720p and 1080p (never above the source), and the page plays it', requirements: ['FR-INS-003', 'FR-LRN-001', 'NFR-001'],
     level: 'API', type: 'Positive',
-    steps: 'Make a 4-second 1080p MP4 with sound and a 3-second 480p MOV without (ffmpeg). Upload both; save a reading page with the 1080p video; wait for the worker. Fetch the master playlist, the 720p playlist and a segment through the site; open the preview\'s content.js; submit the course; try to remove the ready video.',
-    expected: 'The 1080p video is READY with 360p, 720p and 1080p, 100% and 4 seconds; the 480p one with 360p only. The upload is removed. The master playlist (application/vnd.apple.mpegurl) lists the three qualities with 1920x1080; the 720p playlist is VOD; segments come as video/mp2t, cached as immutable. The preview page shows the video in Qademy\'s player (data-kind="hls"). The course is submitted. Removing a ready video gets 409. Skipped when ffmpeg is not installed.',
+    steps: 'Make a 4-second 1080p MP4 with sound and a 3-second 480p MOV without (ffmpeg). Upload both; save a reading page with the 1080p video; wait for the worker. Fetch the master playlist, the 720p playlist and a segment through the site, at the signed address; open the preview\'s content.js; submit the course; try to remove the ready video.',
+    expected: 'The 1080p video is READY with 360p, 720p and 1080p, 100% and 4 seconds; the 480p one with 360p only. The upload is removed. The master playlist (application/vnd.apple.mpegurl) lists the three qualities with 1920x1080; the 720p playlist is VOD; segments come as video/mp2t, cached while the address works. The preview page shows the video in Qademy\'s player (data-kind="hls"). The course is submitted. Removing a ready video gets 409. Skipped when ffmpeg is not installed.',
   },
   {
     id: 'API-UPL-04', title: 'A file that is not a video fails with a reason, and a course can\'t be submitted while a video is failed, unfinished or unknown', requirements: ['FR-INS-003', 'FR-INS-006'],
@@ -3632,6 +3634,36 @@ export const testCases = [
     level: 'API', type: 'Negative',
     steps: 'Start an API that can’t reach Redis; read the catalog’s currencies; fail 6 log-ins.',
     expected: 'The read works, the 6th log-in gets 429, and nothing waits for Redis.',
+  },
+  {
+    id: 'UT-SIG-01', title: 'A signed video address works until the end of the next hour, for its own video only', requirements: ['NFR-002'],
+    level: 'Unit', type: 'Security',
+    steps: 'Sign a video’s address at set times; read its key before and after it ends, for another video, with a later end, and with the signature changed.',
+    expected: 'The address is the same within an hour and works for one to two hours. Expired, changed and other videos’ keys are refused.',
+  },
+  {
+    id: 'API-SIG-01', title: 'Uploaded videos play only at signed addresses, which expire', requirements: ['NFR-002', 'FR-INS-003'],
+    level: 'API', type: 'Security',
+    steps: 'Ask for a video at the address its page keeps; at a signed one, with its playlist and a piece; at an expired one, one for another video and a changed one.',
+    expected: 'The page’s address is 404 for everyone. The signed one plays through the site, and its pieces are cached no longer than it works. The others get 403 VIDEO_ADDRESS_EXPIRED.',
+  },
+  {
+    id: 'API-SIG-02', title: 'Only someone who may open a page gets its video’s address', requirements: ['NFR-002', 'FR-DSC-005', 'FR-LRN-001'],
+    level: 'API', type: 'Security',
+    steps: 'As a guest, a learner who is not enrolled and an enrolled one, ask the player for the video of the free page, of another page, the promo video and one on no page; end the enrolment and ask again.',
+    expected: 'Guests and learners not enrolled get the free page’s only; the enrolled learner gets both pages’, until the enrolment ends. A guest is never sent the other video’s id.',
+  },
+  {
+    id: 'API-SIG-03', title: 'A promo video plays for anyone, and a draft’s videos for its author and reviewers', requirements: ['NFR-002', 'FR-INS-005', 'FR-INS-006'],
+    level: 'API', type: 'Security',
+    steps: 'Ask for a published course’s promo video as a visitor; for a draft’s videos as its author, a moderator, learners and a visitor; for someone else’s video written into a draft.',
+    expected: 'The promo video plays for the visitor. The author and moderator get the draft’s videos; learners and visitors don’t. Someone else’s video is 404.',
+  },
+  {
+    id: 'UI-123', title: 'A learner’s video plays on when its address ends, and a visitor plays the promo video', requirements: ['NFR-002', 'FR-LRN-001', 'FR-LRN-002', 'FR-INS-005'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In Chrome, as an enrolled learner, play an uploaded lesson video whose first address ends within seconds; skip ahead. Signed out, play the promo video on the course page.',
+    expected: 'The player asks for a new address and the video plays on. Only signed addresses are loaded, and the learner’s place is kept. The promo video plays.',
   },
 ];
 
