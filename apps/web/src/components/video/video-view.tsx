@@ -1,14 +1,16 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { videoEmbedUrl, videoFileKind } from '@qademy/shared';
+import { uploadedVideoId, videoEmbedUrl, videoFileKind } from '@qademy/shared';
+import { signedVideoSource } from '@/lib/signed-video';
 
 /**
  * A video at any address a course can use (isVideoAddress), filling its 16:9 box: YouTube and Vimeo in their own
  * embedded players, a file or an HLS stream (hosted or uploaded) in the browser's. Streams play through hls.js, loaded
  * only when one is shown, except where the browser plays them itself (Safari). Nothing is shown for any other address.
+ * An uploaded video plays from a signed address (NFR-002), which the API gives at `addressPath` to those who may watch.
  */
-export function VideoView({ url, title, autoPlay = false }: { url: string; title: string; autoPlay?: boolean }) {
+export function VideoView({ url, title, addressPath, autoPlay = false }: { url: string; title: string; addressPath: string; autoPlay?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
   const embed = videoEmbedUrl(url);
@@ -20,14 +22,16 @@ export function VideoView({ url, title, autoPlay = false }: { url: string; title
     if (kind !== 'hls' || !el) return;
     let stop = false;
     let close: (() => void) | undefined;
+    const signed = uploadedVideoId(url) ? signedVideoSource(addressPath) : null;
     void import('hls.js')
-      .then(({ default: Hls }) => {
+      .then(async ({ default: Hls }) => {
         if (stop) return;
         if (!Hls.isSupported()) {
-          el.src = url;
+          const src = signed ? await signed() : url;
+          if (!stop) el.src = src;
           return;
         }
-        const hls = new Hls();
+        const hls = new Hls(signed ? { xhrSetup: async (xhr, at) => xhr.open('GET', (await signed()).replace(/[^/]*$/, at.split('/').pop()!), true) } : {});
         hls.on(Hls.Events.ERROR, (_, data) => {
           if (data.fatal) setFailed(true);
         });
@@ -40,7 +44,7 @@ export function VideoView({ url, title, autoPlay = false }: { url: string; title
       stop = true;
       close?.();
     };
-  }, [url, kind]);
+  }, [url, kind, addressPath]);
 
   if (embed) {
     return (

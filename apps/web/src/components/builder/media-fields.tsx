@@ -101,7 +101,7 @@ export function PromoVideoField({ draftId, value, title, disabled, onChange }: {
   const valid = isVideoAddress(url);
   const player = valid && (
     <div className="mt-2 max-w-md overflow-hidden rounded-md">
-      <VideoView url={url} title={`Promo video: ${title}`} />
+      <VideoView url={url} addressPath={`/studio/drafts/${encodeURIComponent(draftId)}/videos/${uploadedVideoId(url)}/address`} title={`Promo video: ${title}`} />
     </div>
   );
   return (

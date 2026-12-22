@@ -311,6 +311,25 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
     return hlsLoad;
   }
 
+  /**
+   * The signed address of an uploaded video (NFR-002), asked for next to this file, where the server checks that this
+   * person may watch it. It works for an hour or two; called for every request, this asks for a new one before that ends,
+   * so a long lesson or a break doesn't stop the video. Null for a video on another site.
+   */
+  function signedSource(src) {
+    const id = (/^\/media\/videos\/([a-f0-9]{24})\/master\.m3u8$/.exec(src) || [])[1];
+    if (!id) return null;
+    let has = null, asking = null;
+    return () => {
+      if (has && Date.now() < has.until) return Promise.resolve(has.url);
+      asking = asking || fetch("videos/" + id, { credentials: "same-origin" })
+        .then((r) => { if (!r.ok) throw new Error("No address for this video (" + r.status + ")"); return r.json(); })
+        .then((a) => { has = { url: a.url, until: Date.now() + a.expiresInSeconds * 1000 - 60000 }; asking = null; return a.url; })
+        .catch((e) => { asking = null; throw e; });
+      return asking;
+    };
+  }
+
   function mount(fig) {
     if (fig.dataset.ready) return;
     fig.dataset.ready = "1";
@@ -517,17 +536,39 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
       fig.dataset.levels = levels.map((l) => l.h + "p").join(",");
     };
     const failed = () => say("The video could not be loaded. Check your connection and reload the page.");
-    video.addEventListener("error", failed);
+    const signed = signedSource(src);
+    if (!signed) video.addEventListener("error", failed);
 
     // HLS goes through hls.js wherever Media Source Extensions work (every current desktop browser and Android), so the
     // quality menu is there too; browsers that play HLS themselves (Chrome 141+, Safari) give no say over the quality.
     // Where hls.js can't run (Safari on iPhone), the browser plays the stream itself.
-    const native = () => (video.canPlayType("application/vnd.apple.mpegurl") ? video.load() : say("This browser cannot play this video."));
+    const native = () => {
+      if (!video.canPlayType("application/vnd.apple.mpegurl")) return say("This browser cannot play this video.");
+      if (!signed) return video.load();
+      let url = "";
+      const load = () => signed().then((u) => { url = u; video.src = u; }).catch(failed);
+      // Playing on after the address ended: go on from the same place at a new one, once for each address.
+      video.addEventListener("error", () => {
+        const at = video.currentTime, going = !video.paused, was = url;
+        signed().then((u) => {
+          if (u === was) return failed();
+          url = u;
+          video.src = u;
+          video.addEventListener("loadedmetadata", () => { video.currentTime = at; if (going) video.play().catch(() => {}); }, { once: true });
+        }).catch(failed);
+      });
+      return load();
+    };
     if (kind === "hls") {
       loadHls().then((Hls) => {
         if (!Hls.isSupported()) return native();
         video.querySelectorAll("source").forEach((s) => s.remove());
-        const hls = new Hls({ capLevelToPlayerSize: false });
+        const hls = new Hls({
+          capLevelToPlayerSize: false,
+          // Each playlist and piece of an uploaded video is asked for at the address that works now.
+          ...(signed ? { xhrSetup: (xhr, url) => signed().then((now) => xhr.open("GET", now.replace(/[^/]*$/, url.split("/").pop()), true)) } : {}),
+        });
+        if (signed) video.addEventListener("error", failed);
         fig.__hls = hls;
         hls.on(Hls.Events.MANIFEST_PARSED, () => { offerLevels(hls); showTime(); });
         hls.on(Hls.Events.LEVEL_SWITCHED, (_, d) => {

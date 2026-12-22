@@ -7,7 +7,7 @@ import { VideoView } from '../video/video-view';
  * The course picture with a play button that opens the promo video in a dialog (FR-INS-005). Nothing is loaded from
  * YouTube or Vimeo before the button is pressed; closing the dialog (×, Esc or a click beside it) stops the video.
  */
-export function PromoVideo({ url, title, children }: { url: string; title: string; children: React.ReactNode }) {
+export function PromoVideo({ slug, url, title, children }: { slug: string; url: string; title: string; children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -42,7 +42,7 @@ export function PromoVideo({ url, title, children }: { url: string; title: strin
               ×
             </button>
           </div>
-          <VideoView url={url} title={`Promo video: ${title}`} autoPlay />
+          <VideoView url={url} title={`Promo video: ${title}`} addressPath={`/catalog/courses/${encodeURIComponent(slug)}/promo-video`} autoPlay />
         </dialog>
       )}
     </>

@@ -35,7 +35,7 @@ import {
 } from '@qademy/shared';
 import { isStaffEdit, mayChangeDraft } from '../auth/staff';
 import { mediaPath, saveMedia, saveResource } from '../media/media-store';
-import { uploadedVideoProblems } from '../media/videos.service';
+import { draftVideoAddress, uploadedVideoProblems } from '../media/videos.service';
 import { priceTiers } from '../commerce/price-tiers.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { builtByBuilder, draftToPackage, inside, previewsDir, writePackage } from './course-folders';
@@ -577,6 +577,11 @@ export class DraftsService {
       writeFileSync(stampFile, stamp);
     }
     return { dir, row };
+  }
+
+  /** Where an uploaded video of a draft plays from, for whoever may open the draft (NFR-002). */
+  async videoAddress(user: SessionUser, id: string, videoId: string) {
+    return draftVideoAddress(await this.find(user, id), videoId);
   }
 
   /** Page ids of a draft, in order (all of them are open in a preview). */

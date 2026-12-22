@@ -14,6 +14,7 @@ import {
   VIDEO_UPLOAD,
   type DraftContent,
   type SessionUser,
+  type SignedVideo,
   type UploadedVideo,
   type VideoTranscodeJob,
 } from '@qademy/shared';
@@ -21,6 +22,7 @@ import { Queue } from 'bullmq';
 import IORedis from 'ioredis';
 import { mayChangeDraft } from '../auth/staff';
 import { uploadsDir } from './media-store';
+import { signedVideo } from './video-address';
 
 /**
  * Videos instructors upload in the course builder (FR-INS-003).
@@ -31,7 +33,7 @@ import { uploadsDir } from './media-store';
  * and 1080p (apps/worker/src/jobs/video-transcode.ts) and records the result on the VideoAsset row.
  *
  * Files: UPLOADS_DIR/videos/<id>/source.<ext> (the upload, removed once transcoded) and UPLOADS_DIR/videos/<id>/hls/
- * (the stream, which only exists once it is complete), served at /api/media/videos/<id>/<file>.
+ * (the stream, which only exists once it is complete), served at /api/media/videos/<id>/<key>/<file> (video-address.ts).
  */
 export const videoDir = (id: string) => join(uploadsDir(), 'videos', id);
 export const videoHlsDir = (id: string) => join(videoDir(id), 'hls');
@@ -58,12 +60,32 @@ export function toUploadedVideo(row: VideoAsset): UploadedVideo {
   };
 }
 
+type DraftOwner = { id: string; authorId: string; courseId: string | null };
+
+/** Which of these videos a draft may use: its author's, and those uploaded to it or to another version of its course. */
+async function draftVideos(draft: DraftOwner, rows: VideoAsset[]): Promise<Set<string>> {
+  const others = rows.filter((r) => r.ownerId !== draft.authorId && r.draftId).map((r) => r.draftId!);
+  const ofCourse = new Set(
+    others.length
+      ? (await prisma.courseDraft.findMany({ where: { id: { in: others }, OR: [{ id: draft.id }, ...(draft.courseId ? [{ courseId: draft.courseId }] : [])] }, select: { id: true } })).map((d) => d.id)
+      : [],
+  );
+  return new Set(rows.filter((r) => r.ownerId === draft.authorId || (r.draftId && ofCourse.has(r.draftId))).map((r) => r.id));
+}
+
+/** Where a draft's uploaded video plays from, for someone who may open the draft (the caller checks that). */
+export async function draftVideoAddress(draft: DraftOwner, id: string): Promise<SignedVideo> {
+  const row = VIDEO_ID.test(id) ? await prisma.videoAsset.findUnique({ where: { id } }) : null;
+  if (!row || !(await draftVideos(draft, [row])).has(id)) throw notFound();
+  return signedVideo(id);
+}
+
 /**
  * Problems with a draft's uploaded videos, for its submission (FR-INS-006): the promo video and each page's uploaded video must be
  * transcoded, and belong to the author or to this course (uploaded to this draft or another version of the course, by
  * an earlier instructor or a reviewer editing it directly). Worded like the builder's other checks (draftProblems).
  */
-export async function uploadedVideoProblems(draft: { id: string; authorId: string; courseId: string | null }, content: DraftContent, promoVideoUrl?: string | null): Promise<string[]> {
+export async function uploadedVideoProblems(draft: DraftOwner, content: DraftContent, promoVideoUrl?: string | null): Promise<string[]> {
   const uses: { at: string; id: string }[] = [];
   const promo = uploadedVideoId(promoVideoUrl);
   if (promo) uses.push({ id: promo, at: 'Promo video' });
@@ -78,15 +100,10 @@ export async function uploadedVideoProblems(draft: { id: string; authorId: strin
   if (!uses.length) return [];
   const rows = await prisma.videoAsset.findMany({ where: { id: { in: uses.map((u) => u.id) } } });
   const byId = new Map(rows.map((r) => [r.id, r]));
-  const others = rows.filter((r) => r.ownerId !== draft.authorId && r.draftId).map((r) => r.draftId!);
-  const ofCourse = new Set(
-    others.length
-      ? (await prisma.courseDraft.findMany({ where: { id: { in: others }, OR: [{ id: draft.id }, ...(draft.courseId ? [{ courseId: draft.courseId }] : [])] }, select: { id: true } })).map((d) => d.id)
-      : [],
-  );
+  const allowed = await draftVideos(draft, rows);
   return uses.flatMap(({ id, at }) => {
     const row = byId.get(id);
-    if (!row || (row.ownerId !== draft.authorId && !(row.draftId && ofCourse.has(row.draftId)))) return [`${at}: the uploaded video was not found. Upload it again.`];
+    if (!row || !allowed.has(id)) return [`${at}: the uploaded video was not found. Upload it again.`];
     if (row.status === 'UPLOADING') return [`${at}: the video has not finished uploading. Upload it again.`];
     if (row.status === 'PROCESSING') return [`${at}: the video is still being processed (${row.progress}%). Submit the course when it is ready.`];
     if (row.status === 'FAILED') return [`${at}: the video could not be processed${row.error ? ` (${row.error})` : ''}. Upload another file.`];

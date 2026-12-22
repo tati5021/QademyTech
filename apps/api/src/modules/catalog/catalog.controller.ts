@@ -1,4 +1,4 @@
-import { Controller, Get, NotFoundException, Param, Query } from '@nestjs/common';
+import { Controller, Get, Header, NotFoundException, Param, Query } from '@nestjs/common';
 import { CatalogService } from './catalog.service';
 import { CourseListQuery, isCourseSlug } from './catalog.dto';
 import { ExchangeRatesService } from './exchange-rates.service';
@@ -41,6 +41,14 @@ export class CatalogController {
   @Get('courses')
   courses(@Query() query: CourseListQuery) {
     return this.catalog.courses(query);
+  }
+
+  /** GET /api/catalog/courses/:slug/promo-video: where an uploaded promo video plays from, for anyone (FR-INS-005, NFR-002). */
+  @Get('courses/:slug/promo-video')
+  @Header('Cache-Control', 'no-store')
+  promoVideo(@Param('slug') slug: string) {
+    if (!isCourseSlug(slug)) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no published course at this address.' });
+    return this.catalog.promoVideo(slug);
   }
 
   /** GET /api/catalog/courses/:slug: one published course with its syllabus. */

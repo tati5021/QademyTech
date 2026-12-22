@@ -24,7 +24,10 @@ import {
   type HomeSections,
   type BannerArt,
   type HomeBanner,
+  type SignedVideo,
+  uploadedVideoId,
 } from '@qademy/shared';
+import { signedVideo } from '../media/video-address';
 import { CourseSearch, databaseSearchWhere } from './course-search';
 import { activeSales, courseSale, topCategoryOf } from '../commerce/sales';
 
@@ -319,6 +322,13 @@ export class CatalogService {
   }
 
   /** Everything the course page shows. Only published courses are found. */
+  async promoVideo(slug: string): Promise<SignedVideo> {
+    const row = await prisma.course.findFirst({ where: { slug, status: 'PUBLISHED' }, select: { promoVideoUrl: true } });
+    const id = uploadedVideoId(row?.promoVideoUrl);
+    if (!id) throw new NotFoundException({ code: 'VIDEO_NOT_FOUND', message: 'This course has no uploaded promo video.' });
+    return signedVideo(id);
+  }
+
   async course(slug: string): Promise<CourseDetail> {
     const row = await prisma.course.findFirst({
       where: { slug, status: 'PUBLISHED' },

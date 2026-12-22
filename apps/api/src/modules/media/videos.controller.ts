@@ -1,9 +1,10 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Post, Put, Query, Req, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, ForbiddenException, NotFoundException, Param, Post, Put, Query, Req, Res } from '@nestjs/common';
 import { VIDEO_ID } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
 import { requireBuilder } from '../auth/staff';
+import { videoKeySeconds } from './video-address';
 import { HLS_FILE, videoHlsDir, VideosService } from './videos.service';
 
 interface FileResponse {
@@ -20,7 +21,8 @@ type StreamRequest = HttpRequest & AsyncIterable<Buffer>;
  *  - PUT    /api/studio/videos/:id/content?offset=N        one piece of the file (application/octet-stream)
  *  - GET    /api/studio/videos/:id                         where it is: uploading, processing (with %), ready or failed
  *  - DELETE /api/studio/videos/:id                         cancel an upload, or remove one that failed
- *  - GET    /api/media/videos/:id/:file                     the stream (reached through the site as /media/videos/…)
+ *  - GET    /api/media/videos/:id/:key/:file                the stream, at a signed address (video-address.ts; reached
+ *                                                          through the site as /media/videos/…)
  */
 @Controller()
 export class VideosController {
@@ -53,16 +55,19 @@ export class VideosController {
 
   /**
    * A file of a transcoded stream. The stream folder only exists once transcoding has finished, and its files never
-   * change, so segments are cached for good. Ids are random (96 bits), like the other uploaded files' names.
+   * change, so they may be cached for as long as the address works. The address is what gives access: the course player,
+   * the course page (a promo video) and the course builder hand it out to whoever may watch.
    */
-  @Get('media/videos/:id/:file')
-  stream(@Param('id') id: string, @Param('file') file: string, @Res() res: FileResponse) {
+  @Get('media/videos/:id/:key/:file')
+  stream(@Param('id') id: string, @Param('key') key: string, @Param('file') file: string, @Res() res: FileResponse) {
     if (!VIDEO_ID.test(id) || !HLS_FILE.test(file)) throw new NotFoundException();
+    const seconds = videoKeySeconds(id, key);
+    if (!seconds) throw new ForbiddenException({ code: 'VIDEO_ADDRESS_EXPIRED', message: 'This video address has expired. Open the lesson again to watch the video.' });
     const path = join(videoHlsDir(id), file);
     if (!existsSync(path)) throw new NotFoundException();
     const playlist = file.endsWith('.m3u8');
     res.setHeader('Content-Type', playlist ? 'application/vnd.apple.mpegurl' : 'video/mp2t');
-    res.setHeader('Cache-Control', playlist ? 'public, max-age=3600' : 'public, max-age=31536000, immutable');
+    res.setHeader('Cache-Control', `public, max-age=${seconds}`);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.sendFile(path);
   }

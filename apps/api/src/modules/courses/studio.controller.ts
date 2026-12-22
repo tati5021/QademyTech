@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Post, Put, Query, Req, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Header, HttpCode, HttpStatus, NotFoundException, Param, Post, Put, Query, Req, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { RESOURCE_LIMITS, THUMBNAIL } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
@@ -150,12 +150,26 @@ export class StudioController {
     return this.drafts.editPublished(await requireTeacher(this.sessions, req), slug);
   }
 
+  /** GET /api/studio/drafts/:id/videos/:videoId/address: where the draft's uploaded video plays from, for an hour or two (NFR-002). */
+  @Get('drafts/:id/videos/:videoId/address')
+  @Header('Cache-Control', 'private, no-store')
+  async videoAddress(@Param('id') id: string, @Param('videoId') videoId: string, @Req() req: HttpRequest) {
+    return this.drafts.videoAddress(await requireSignedIn(this.sessions, req), id, videoId);
+  }
+
   /** GET /api/studio/drafts/:id/preview/<file>: the draft in the course player, every page open, nothing recorded. */
   @Get('drafts/:id/preview/*path')
   async preview(@Param('id') id: string, @Param('path') path: string | string[], @Req() req: HttpRequest, @Res() res: FileResponse) {
     const user = await requireSignedIn(this.sessions, req);
-    const { dir, row } = await this.drafts.previewDir(user, id);
     const file = Array.isArray(path) ? path.join('/') : path;
+    // Where an uploaded video plays from, as the player asks (NFR-002).
+    if (file.startsWith('videos/')) {
+      const address = await this.drafts.videoAddress(user, id, file.slice('videos/'.length));
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'private, no-store');
+      return res.send(JSON.stringify(address));
+    }
+    const { dir, row } = await this.drafts.previewDir(user, id);
     // A download from any page of the draft: the preview opens every page.
     if (file.startsWith('resources/')) {
       const found = this.player.resource(dir, file.slice('resources/'.length), null);

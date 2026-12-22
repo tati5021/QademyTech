@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { CODE_LANGUAGES, COURSE_LEVELS, allPages, checklistProblem, freePageIds, isVideoAddress, languageList, pageCountProblem, previewSummary, rejectionProblem, slugify, type CategoryOption, type DraftDetail, type ReviewChecklist } from '@qademy/shared';
+import { CODE_LANGUAGES, COURSE_LEVELS, allPages, checklistProblem, freePageIds, isVideoAddress, languageList, pageCountProblem, previewSummary, rejectionProblem, slugify, uploadedVideoId, type CategoryOption, type DraftDetail, type ReviewChecklist } from '@qademy/shared';
 import { useTimeZone } from '@/components/time-zone';
 import { Field, formatDate, input, primaryBtn, secondaryBtn, smallBtn, StatusBadge, dangerBtn } from '@/components/builder/ui';
 import { messageOf, studioRequest } from '@/lib/studio-client';
@@ -320,7 +320,7 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
               <>
                 <p className="mt-3 text-label">Promo video</p>
                 <div className="mt-1 overflow-hidden rounded-md">
-                  <VideoView url={draft.promoVideoUrl} title={`Promo video: ${draft.title}`} />
+                  <VideoView url={draft.promoVideoUrl} addressPath={`/studio/drafts/${encodeURIComponent(draft.id)}/videos/${uploadedVideoId(draft.promoVideoUrl)}/address`} title={`Promo video: ${draft.title}`} />
                 </div>
               </>
             )}

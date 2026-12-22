@@ -21,8 +21,8 @@ const nextConfig = {
       { source: '/unsubscribe/one-click', destination: `${API}/notifications/unsubscribe/one-click` },
       // Uploaded files such as profile photos (FR-ACC-005).
       { source: '/media/:kind/:file', destination: `${API}/media/:kind/:file` },
-      // The HLS streams of videos instructors upload (FR-INS-003): pages refer to /media/videos/<id>/master.m3u8.
-      { source: '/media/videos/:id/:file', destination: `${API}/media/videos/:id/:file` },
+      // The HLS streams of videos instructors upload (FR-INS-003), at the signed addresses the API gives out (NFR-002).
+      { source: '/media/videos/:id/:key/:file', destination: `${API}/media/videos/:id/:key/:file` },
       // Invoice PDFs of paid orders (FR-DSH-003), downloaded from the site's own address with the session cookie.
       // The audit log as CSV (FR-ADM-012), downloaded from the site's own address with the session cookie.
       { source: '/admin/audit/export', destination: `${API}/admin/audit/export` },

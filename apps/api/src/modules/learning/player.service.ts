@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { contentScripts, contentVersion, loadCoursePackage, minutesFor, packageDir, packagePages, pageIdOf, prisma, videoLengths, type PackageCourse, type PackagePage, type PackageQuiz } from '@qademy/db';
-import { extensionOf, formatBytes, formatDuration, hasLessonVideo, hideQuizAnswers, RESOURCE_FILE, RESOURCE_TYPES, type CourseLearningState, type MarkableQuestion } from '@qademy/shared';
+import { extensionOf, formatBytes, formatDuration, hasLessonVideo, hideQuizAnswers, RESOURCE_FILE, RESOURCE_TYPES, uploadedVideoUrl, VIDEO_ID, type CourseLearningState, type MarkableQuestion } from '@qademy/shared';
 import { resourcePath } from '../media/media-store';
 import { BRAND_LINKS, brandFileFor } from './player-brand';
 import { patchPlayerQuiz } from './player-quiz';
@@ -34,7 +34,7 @@ const TYPES: Record<string, string> = {
   '.woff2': 'font/woff2',
   '.json': 'application/json; charset=utf-8',
 };
-const PRIVATE = 'private, no-store';
+export const PRIVATE = 'private, no-store';
 const STATIC_CACHE = 'public, max-age=3600';
 
 /** Who is asking for a course's content: everything for an enrolled learner, otherwise only the preview pages. */
@@ -161,6 +161,8 @@ export class PlayerService {
         lockPage(page, slug, pages.length, access, priceLabel);
       } else {
         addDownloads(page);
+        // An uploaded video's own address plays nothing (NFR-002): its player asks for a signed one.
+        if (typeof page.html === 'string') page.html = page.html.replace(/<source src="\/media\/videos\/[^>]*>/g, '');
         if (access.markOnServer && page.quiz && Array.isArray(page.quiz.questions)) {
           page.quiz.questions = (page.quiz.questions as MarkableQuestion[]).map((q) => (q && typeof q === 'object' ? hideQuizAnswers(q) : q));
         }
@@ -202,6 +204,13 @@ export class PlayerService {
       return { path, name: found.name, contentType: RESOURCE_TYPES[extensionOf(file)] ?? 'application/octet-stream' };
     }
     return null;
+  }
+
+  /** Whether an uploaded video is on a page this learner may open: any page when `openPageIds` is null, otherwise only those. */
+  hasVideo(dir: string, videoId: string, openPageIds: Set<string> | null): boolean {
+    if (!VIDEO_ID.test(videoId)) return false;
+    const src = `data-src="${uploadedVideoUrl(videoId)}"`;
+    return packagePages(this.course(dir)).some(({ page, mi, si, pi }) => (!openPageIds || openPageIds.has(pageIdOf(page, mi, si, pi))) && typeof page.html === 'string' && page.html.includes(src));
   }
 
   bridgeJs(): PlayerFile {

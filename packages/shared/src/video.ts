@@ -121,11 +121,17 @@ export function renditionsFor(sourceHeight: number): (typeof VIDEO_RENDITIONS)[n
 export const VIDEO_ID = /^[a-f0-9]{24}$/;
 const UPLOADED_VIDEO = /^\/media\/videos\/([a-f0-9]{24})\/master\.m3u8$/;
 
-/** The address a page uses for an uploaded video's stream. */
+/** The address a page keeps for an uploaded video. It names the video and never changes; it plays through a signed one (SignedVideo). */
 export const uploadedVideoUrl = (id: string) => `/media/videos/${id}/master.m3u8`;
 
 /** The id of the uploaded video at `url`, or null when `url` is not one. */
 export const uploadedVideoId = (url: string | undefined | null): string | null => UPLOADED_VIDEO.exec(url ?? '')?.[1] ?? null;
+
+/** Where an uploaded video plays from, for someone who may watch it: a signed address, and how long it works (NFR-002). */
+export interface SignedVideo {
+  url: string;
+  expiresInSeconds: number;
+}
 
 /** Whether a file name has an extension the transcoder accepts. */
 export function isVideoUploadType(name: string): boolean {

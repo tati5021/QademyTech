@@ -107,7 +107,7 @@ export default async function CoursePage({ params, searchParams }: { params: Par
         <aside className="self-start overflow-hidden rounded-lg border border-border bg-bg text-text shadow-lg lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:-mt-56">
           <div className="aspect-video">
             {course.promoVideoUrl ? (
-              <PromoVideo url={course.promoVideoUrl} title={course.title}>
+              <PromoVideo slug={course.slug} url={course.promoVideoUrl} title={course.title}>
                 {image}
               </PromoVideo>
             ) : (
