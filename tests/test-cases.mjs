@@ -48,6 +48,7 @@ export const suites = {
   'UT-LNK': 'Sharing a certificate on LinkedIn: the profile and share links (unit)',
   'UT-ANL': 'Learning analytics and the admin dashboard: shares, drops and hardest questions (unit)',
   'UT-REM': 'Learning reminders: when one is due, which course it is about, and what it says (unit)',
+  'UT-TRN': 'Transcripts: reading a video’s captions file, searching its lines and the line being spoken (unit)',
   'UT-NTE': 'Notes and bookmarks: what a note may hold, its time, the order of notes and the Markdown download (unit)',
   'UT-CVR': 'Course versions: what changed in the details, outcomes and curriculum, and in page text (unit)',
   'UT-ADM': 'Who manages accounts, and the reason rule (unit)',
@@ -3089,6 +3090,24 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'In Chrome, as an enrolled learner, open the video page of a course and its Notes; play the video, start a note (the video pauses) and save it; bookmark the time now. Open the next page, write a note there, choose All pages and press the first note’s time.',
     expected: 'The note is kept at the time the video was at when writing began, the bookmark at its own time. On the page without a video the note is on the page. From All pages, pressing the time opens the video page and the video is at that time. No accessibility problems.',
+  },
+  {
+    id: 'UT-TRN-01', title: 'A WebVTT captions file becomes transcript lines with their times; notes, styles, tags and repeated lines are left out', requirements: ['FR-LRN-010'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Read a WebVTT file with a header, a note, a style, a cue with an id and settings, a voice tag, a line repeated by the next cue, a comma in a time, two lines with an inner time tag, an hour-long time with entities, and a cue with no text; then an SRT file, a near-WebVTT header, an empty file, cues out of order and a file over 10,000 cues.',
+    expected: 'Three lines: “Hello & welcome” from 0.5 to 4 seconds (kept once), “Café loops second line” and “Late été <tag>” at 1:02:03. The SRT file and the wrong header are not read; the empty file has no lines; lines come in time order, and at most 10,000 are kept.',
+  },
+  {
+    id: 'UT-TRN-02', title: 'A transcript search finds the lines with every word, ignoring case and accents, and the line being spoken follows the time', requirements: ['FR-LRN-010'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Search four lines for one word in capitals, two words with extra spaces and without an accent, two words in another order, a word no line has and only spaces; find the line being spoken before the start, at and between line starts and after the end.',
+    expected: 'The two lines about loops; the café line; the line with both words; nothing for a missing word or spaces. No line before the first starts, then the last line started at each time.',
+  },
+  {
+    id: 'UI-118', title: 'A learner opens a lesson video’s transcript, plays from a line, searches it, and finds no transcript on a page without captions', requirements: ['FR-LRN-010', 'NFR-013'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In Chrome, as an enrolled learner, open a page whose video has captions and its Transcript; press the line at 0:03; search for “cafe”; clear the search; open a page without a video.',
+    expected: 'The four lines with their times; pressing 0:03 puts the video at 0:03 and marks that line as the one spoken; the search finds 1 line with “Café” marked; the Transcript button is not on the page without a video. No accessibility problems.',
   },
   {
     id: 'UT-ASG-01', title: 'Work handed in needs text, a link or files, only those the assignment takes, within their limits; a grade is a whole number of points; a pass is the pass mark’s share of the points; peer grades average', requirements: ['FR-LRN-008', 'FR-INS-016'],

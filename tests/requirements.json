@@ -242,8 +242,8 @@
       "text": "Lectures show a searchable transcript that jumps to the matching time.",
       "priority": "Could",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "A page whose lesson video has captions has a Transcript button in the course player: the video’s lines from its WebVTT captions file, each with its time, the line being spoken marked and kept in view while it plays, a search that finds the lines with every word typed (ignoring case and accents) with the words marked, and pressing a line plays the video from its time. Videos with several captions languages choose the language. Only hosted video files and streams with captions have one; YouTube and Vimeo show their own, and automatic captions (FR-INS-008) are not built. Tested by UT-TRN-01, UT-TRN-02 and UI-118."
     },
     {
       "id": "FR-LRN-011",
