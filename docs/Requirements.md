@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 82 | 0 | 82 |
+| Built | 83 | 0 | 83 |
 | Partly built | 1 | 5 | 6 |
-| Not started | 29 | 11 | 40 |
+| Not started | 28 | 11 | 39 |
 | **Total** | **112** | **16** | **128** |
 
 Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (365 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (370 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -384,6 +384,11 @@ Every commit on `main` from the first to the latest (365 commits, merges left ou
 | 363 | 2026-12-22 | `23f476a` | Tests | Test reports and screenshots: 544 of 546 pass, 1 failed, 1 skipped, with FR-INS-009 built | FR-INS-009 |
 | 364 | 2026-12-22 | `242a543` | Documentation | Documents: FR-INS-009 is built in 9fb5931, course versions; 82 built, 6 partly built; FRD and requirements page history up to 23f476a, 363 commits | FR-INS-009 |
 | 365 | 2026-12-22 | `9b94601` | Documentation | Traceability matrix: FR-INS-009 is built in 9fb5931, with its new tests; 544 of 546 pass | FR-INS-009 |
+| 366 | 2026-12-22 | `825c70b` | Documentation | FRD history up to 9b94601, 365 commits | — |
+| 367 | 2026-12-22 | `3f6e7ea` | Documentation | Requirements page history up to 9b94601, 365 commits | — |
+| 368 | 2026-12-22 | `26681ef` | Feature | Notes and bookmarks: a Notes panel in the course player keeps learners’ notes and bookmarks at times in the page’s video, plays from them (also on another page) and downloads them as Markdown | FR-LRN-009 |
+| 369 | 2026-12-22 | `6844fee` | Tests | Tests for FR-LRN-009: UT-NTE-01, UT-NTE-02, API-NTE-01, API-NTE-02, UI-117; 551 test cases | FR-LRN-009 |
+| 370 | 2026-12-22 | `a1a87e0` | Tests | Test reports and screenshots: 550 of 551 pass, 1 skipped, with FR-LRN-009 built | FR-LRN-009 |
 
 ## All requirements
 
@@ -434,7 +439,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-LRN-006 | Courses can include text articles as lectures. | Must | P1 | Built | Courses are made of text lesson pages (imported from the course packages) shown in the course player. | `148a8ac`, `3c1e3fc` |
 | FR-LRN-007 | Courses can include quizzes with multiple choice (one or more right answers), true/false and fill-in-the-blank questions (the learner picks or types the missing part, which can be inside code), with an optional time limit, scores and explanations. Explanations are shown when the learner reviews the answers and can include code examples, program output and tips. | Should | P2 | Built | Course quizzes and tests have multiple-choice (one or several right answers), true-or-false (the choices True and False, one of them right) and fill-in-the-blank questions, where the blank is filled by picking a choice or by typing the answer (with accepted answers and an optional letter-case rule). In the course builder each quiz has a pass mark and a time limit of 1 to 240 minutes, or none; the player counts the time down and hands the answers in when it runs out. Quizzes are marked on the server: an enrolled learner's player gets the questions without their answers and explanations, sends the answers when they submit, and the server marks them against the course, records the score (QuizAttempt, with the answers given) and completes the page on a pass. The time limit is counted on the server from when the try starts, with 30 seconds' grace for the answers to arrive; later answers score 0. Only then does the player get the right answers and explanations, for the answer review; the explanations can teach with code, program output and tip boxes (their examples run: FR-LRN-014). A score sent by the browser is refused, so a quiz can't be passed, nor a certificate earned, without answering it. | `148a8ac`, `32dd9a1`, `549be04`, `5b57157`, `46fb2da` |
 | FR-LRN-008 | Learners can submit assignments and projects for instructor or peer review. | Should | P2 | Built | On an assignment page of a course they are enrolled in, learners press Assignment beside the player and hand in a written answer (up to 20,000 characters), a web link and up to 5 files of 20 MB each (the types allowed for course downloads), as the assignment takes. They can change their work until it is graded, and hand it in again when the instructor sends it back with what to change. The page is completed when the work passes (opening it doesn't complete it), which counts towards course progress and the certificate. For an assignment graded by peers, learners who have handed in their own work grade other learners' work, without names, with points and written feedback; once it has the grades it needs, its grade is their average. Handed-in files can be downloaded only by their author, the course's instructor, reviewers and learners grading that assignment. Learners are told of grades and work sent back, on Qademy and by email (topic “Grades and feedback”); their work and the grades they gave are in their data download and are deleted with their account. | `5b57157` |
-| FR-LRN-009 | Learners can take notes and bookmarks linked to video timestamps. | Should | P2 | Not started | — | — |
+| FR-LRN-009 | Learners can take notes and bookmarks linked to video timestamps. | Should | P2 | Built | A Notes button in the course player, for learners enrolled in the course, opens their own notes and bookmarks. A note is kept at the time the page’s video was at when they started writing it (the video pauses meanwhile), a bookmark at the time now; on a page without a video they are on the page. Pressing a note’s time plays the video from there, opening its page first when it is another; this works for Qademy’s own player, YouTube and Vimeo. The notes show for the page or the whole course, page by page and by time; they can be changed, deleted and downloaded as Markdown, and are in the learner’s data download. Tested by UT-NTE-01, UT-NTE-02, API-NTE-01, API-NTE-02 and UI-117. | `26681ef` |
 | FR-LRN-010 | Lectures show a searchable transcript that jumps to the matching time. | Could | P2 | Not started | — | — |
 | FR-LRN-011 | Courses can include coding exercises with an in-browser editor and automatic test checks. | Could | P4 | Partly built | Code pages and labs have an in-browser editor that runs Python, C, C++ and JavaScript, with hints and sample solutions. There are no automatic test checks of the learner’s code. | `148a8ac` |
 | FR-LRN-012 | The mobile app lets learners download lectures for offline viewing. | Should | P3 | Not started | — | — |

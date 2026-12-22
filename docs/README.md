@@ -325,6 +325,26 @@ the instructor dashboard's periods and buckets, in the viewer's time zone. The r
   measure (`DashboardChart`), a table view, and the course tables. The admin home and the account menu link to the
   dashboard for every staff role; My courses and the account menu link to Analytics.
 
+## Notes and bookmarks
+
+The **Notes** button in the course player's bar (`apps/web/src/components/learning/notes-panel.tsx`, FR-LRN-009) opens a
+panel beside the page for learners enrolled in the course. The API is `apps/api/src/modules/learning/notes.service.ts`,
+under `/api/learning/courses/:slug/notes`; the rules are in `packages/shared/src/notes.ts`.
+
+- **What is kept:** a `Note` row per note or bookmark (`kind` NOTE or BOOKMARK), on a page of the course
+  (`Note.lectureId`, found from the player's page id), at a time in its video in whole seconds (`timestampSeconds`), or
+  none on a page without a video. A note has 1 to 2,000 characters of plain text; a bookmark an optional label of up to
+  120. A learner keeps up to 1,000 in a course (409 NOTES_FULL). Only their author sees them: anyone else gets 404
+  NOTE_NOT_FOUND, a learner not enrolled 403 NOTES_NOT_ENROLLED, a guest 401. Changing a note changes its text only.
+- **The time:** the video script (`player-video.ts`) posts `qademy:video` to the `/learn` page (same origin only) about once
+  a second while a video plays and at once when it pauses or jumps, for Qademy's player, YouTube and Vimeo alike. A note
+  takes the time from when the learner starts writing it, and the video pauses (`qademy:pause`); a bookmark takes the
+  time now. Pressing a note's time posts `qademy:seek`: the video jumps there, or the player opens the note's page and
+  starts its video there.
+- **The list** is for the page shown or the whole course, page by page in the course's order, then by time. **Download**
+  saves it as Markdown (`notesMarkdown`). Notes are in the learner's data download and are erased with the account; a
+  page removed from the course takes its notes with it.
+
 ## Lecture Q&A
 
 The **Q&A** button in the course player's bar (`apps/web/src/components/learning/qa-panel.tsx`, FR-COM-001) opens a panel
