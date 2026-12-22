@@ -328,7 +328,11 @@ tc('UI-42', () =>
     assert.equal(problems.length, 0, `WCAG 2.1 A and AA problems:\n${problems.join('\n\n')}`);
 
     // Reflow: nothing scrolls sideways at 320 px (a 1280 px window zoomed to 400 %).
+    // A desktop window has a 15 px scrollbar in it, which leaves 305 px; Chrome without a window has none, so it gets 305.
     await p.setViewportSize({ width: 320, height: 640 });
+    await as(j, null, null);
+    await j.go('/');
+    if ((await p.evaluate(() => document.documentElement.clientWidth)) === 320) await p.setViewportSize({ width: 305, height: 640 });
     const wide = [];
     for (const [who, path] of pages) {
       await as(j, who, null);

@@ -2373,8 +2373,8 @@ export const testCases = [
   {
     id: 'UI-42', title: 'No WCAG 2.1 A or AA problems (axe-core) on the main pages of every role in both themes, and no sideways scrolling at 320 px', requirements: ['FR-LRN-013', 'NFR-013', 'FR-ACC-007'],
     level: 'Browser', type: 'Positive',
-    steps: 'In the light and the dark theme, run axe-core (WCAG 2.0 and 2.1, A and AA) on 18 pages: the home, catalog, course, log-in, sign-up, forgot-password and course-languages pages; the learner\'s My learning, account, purchases and cart; the instructor\'s dashboard, payout details and a draft in the builder; the moderator\'s review, courses, users and a user\'s account; with the theme, Explore and account menus and the checkout open; and inside the course player. Then open the 18 pages 320 px wide.',
-    expected: 'axe-core finds no problem anywhere, in either theme (contrast, names and labels, roles, landmarks and the rest). At 320 px no page scrolls sideways; wide tables scroll in their own box.',
+    steps: 'In the light and the dark theme, run axe-core (WCAG 2.0 and 2.1, A and AA) on 18 pages: the home, catalog, course, log-in, sign-up, forgot-password and course-languages pages; the learner\'s My learning, account, purchases and cart; the instructor\'s dashboard, payout details and a draft in the builder; the moderator\'s review, courses, users and a user\'s account; with the theme, Explore and account menus and the checkout open; and inside the course player. Then open the 18 pages 320 px wide, less the 15 px of a desktop scrollbar.',
+    expected: 'axe-core finds no problem anywhere, in either theme (contrast, names and labels, roles, landmarks and the rest). At 320 px, also with a scrollbar, no page scrolls sideways; wide tables scroll in their own box.',
   },
 
   // ------------------------------------------------------------------ end-to-end journeys across features and roles
