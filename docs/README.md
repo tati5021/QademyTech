@@ -126,6 +126,23 @@ issuer, the issue year and month (India time), the certificate ID and its page; 
 - **Requirements mapped to their test cases and back:** `testing/Requirement_Traceability.md`
 - **Traceability matrix (Word), with the commits that built each requirement:** `testing/Qademy_Requirements_Traceability_Matrix.docx`
 
+## Rate limits
+
+Requests are limited by the visitor's address (NFR-003), in `apps/api/src/modules/limits`. `RATE_LIMITS` in
+`rate-limit.ts` holds the limits: 100 emails asked for in 15 minutes, and each minute 120 log-in and sign-up requests, 600
+other changes, 3,000 reads and 6,000 player files. They are set for many people behind one address, such as a college, and
+have not been load-tested. Over a limit the reply is 429 `RATE_LIMITED` with `Retry-After`. Health checks and the payment
+providers' webhooks have no limit, and private addresses are not counted.
+
+- **Log-in** (`auth.service.ts`): 5 failures for an email, or 100 from one address, in 15 minutes. A right password, or
+  setting a new one from the emailed link, clears the email's count.
+- **Counts** (`attempt-store.ts`) are in Redis under `qademy:limit:*`, shared by every API process; emails are hashed. While
+  Redis can't be reached each process counts in its own memory, so nothing waits and the limits stay on.
+- **Whose address:** the web server passes the visitor's on with every request (`apiFetch` in `apps/web/src/lib/api-server.ts`;
+  use it for new server-side calls). The API believes `X-Forwarded-For` only from proxies on its own network, or those named
+  in `TRUST_PROXY`. The web app must be behind a proxy that adds the visitor's address, or visitors could make one up.
+- `RATE_LIMIT=off` turns the limits by address off, for a load test; the lockout by email stays on.
+
 ## The cart
 
 A learner's cart (FR-PAY-001) is kept in `CartItem`, one row per paid course, at most `CART_LIMIT` (20). The code is in

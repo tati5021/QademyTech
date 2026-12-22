@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (397 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (402 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -416,6 +416,11 @@ Every commit on `main` from the first to the latest (397 commits, merges left ou
 | 395 | 2026-12-22 | `cc7fa53` | Tests | Test reports and screenshots: 568 of 569 pass, 1 skipped, with FR-PAY-003 built | FR-PAY-003 |
 | 396 | 2026-12-22 | `55ccf74` | Documentation | Documents: FR-PAY-003 is built in 72479f7, local prices; 86 built, 6 partly built; FRD and requirements page history up to cc7fa53, 395 commits | FR-PAY-003 |
 | 397 | 2026-12-22 | `5d0ab33` | Documentation | Traceability matrix: FR-PAY-003 is built in 72479f7, with its new tests; 568 of 569 pass | FR-PAY-003 |
+| 398 | 2026-12-22 | `ebe9177` | Documentation | FRD history up to 5d0ab33, 397 commits | FR-PAY-003 |
+| 399 | 2026-12-22 | `f357e3d` | Documentation | Requirements page history up to 5d0ab33, 397 commits | FR-PAY-003 |
+| 400 | 2026-12-22 | `47c3ac4` | Feature | Rate limits by visitor address, and the log-in lockout counted in Redis | NFR-003, NFR-009 |
+| 401 | 2026-12-22 | `6b6f07d` | Tests | Tests for the rate limits and the log-in lockout: UT-LIM-01 to 03, API-LIM-01 to 07; findings F-02 and F-03 are fixed | NFR-003, NFR-009 |
+| 402 | 2026-12-22 | `1a6b85f` | Tests | Test reports and screenshots: 578 of 579 pass, 1 skipped, with the rate limits and log-in lockout | NFR-003, NFR-009 |
 
 ## All requirements
 
@@ -639,13 +644,13 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | --- | --- | --- | --- | --- | --- |
 | NFR-001 | Video | Videos stream through a CDN with adaptive bitrate (HLS). Playback starts within 3 seconds on a 10 Mbps connection. | Not started | — | — |
 | NFR-002 | Content protection | Video URLs are signed and expire; paid content is served only to enrolled users. DRM is added in Phase 3. | Not started | — | — |
-| NFR-003 | Security | All traffic uses HTTPS (TLS 1.2 or later). Passwords are hashed with bcrypt or Argon2. Login and APIs are rate limited. | Partly built | Passwords are hashed with scrypt (the FRD names bcrypt or Argon2). Log-in lockout and sign-up code limits exist; there is no general API rate limit; HTTPS is a deployment item. | `0a63185`, `1c63f8d` |
+| NFR-003 | Security | All traffic uses HTTPS (TLS 1.2 or later). Passwords are hashed with bcrypt or Argon2. Login and APIs are rate limited. | Partly built | Passwords are hashed with scrypt (the FRD names bcrypt or Argon2). Requests are limited by address (emails asked for, log-in and sign-up, changes, reads, and player files each have a limit), with health checks and signed payment events left out; log-in is also locked after 5 failures for an email and 100 from one address in 15 minutes. The counts are in Redis, shared by every API process. HTTPS is a deployment item. | `0a63185`, `1c63f8d`, `47c3ac4` |
 | NFR-004 | Security | The application is tested against the OWASP Top 10 before each major release. | Not started | — | `89b6627` |
 | NFR-005 | Privacy | The platform complies with GDPR and India's DPDP Act: consent, data export and account deletion. | Partly built | Terms consent and marketing opt-in are recorded at sign-up, and people can download their data and delete their account (FR-ACC-008). Not built yet: cookie consent, records of processing, retention rules and a legal review. | `1c63f8d`, `2447729`, `3c1e3fc` |
 | NFR-006 | Payments | Card data is handled only by the payment gateway, keeping Qademy within PCI DSS SAQ-A scope. | Not started | — | — |
 | NFR-007 | Performance | Catalog and course pages load in under 2.5 seconds (Largest Contentful Paint) at the 75th percentile. | Not started | — | — |
 | NFR-008 | Performance | Search returns results in under 300 ms at the 95th percentile. | Not started | — | — |
-| NFR-009 | Scalability | The system supports 10,000 concurrent learners at launch and scales horizontally. Transcoding and emails run on background job queues. | Partly built | Emails are sent, and uploaded videos transcoded, through the Redis queue and worker. Load targets are not tested. | `8512db6`, `d28df10` |
+| NFR-009 | Scalability | The system supports 10,000 concurrent learners at launch and scales horizontally. Transcoding and emails run on background job queues. | Partly built | Emails are sent, and uploaded videos transcoded, through the Redis queue and worker. Log-in and rate limit counts are in Redis, so the API can run as several processes. Load targets are not tested. | `8512db6`, `d28df10`, `47c3ac4` |
 | NFR-010 | Availability | Uptime is at least 99.9% per month, with daily backups and a recovery point objective of 24 hours. | Not started | — | — |
 | NFR-011 | SEO | Course and category pages are rendered on the server, with a sitemap and structured data (schema.org Course). | Partly built | The home and account pages are rendered on the server. Course and category pages, the sitemap and structured data are not built. | `1c63f8d`, `3720a07` |
 | NFR-012 | Accessibility | Pages meet WCAG 2.1 AA. | Partly built | Basic checks only: page language, titles and form labels. A full WCAG 2.1 AA audit is not done. | `1e702a0`, `5362f38`, `1c63f8d` |
