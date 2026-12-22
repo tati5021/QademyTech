@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (363 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (365 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -382,6 +382,8 @@ Every commit on `main` from the first to the latest (363 commits, merges left ou
 | 361 | 2026-12-22 | `9fb5931` | Feature | Course versions: every approved change to a course kept as a numbered version, and comparing any two (details, price, outcomes, curriculum and page text), for instructors and reviewers | FR-INS-009 |
 | 362 | 2026-12-22 | `53d1d58` | Tests | Tests for FR-INS-009: UT-CVR-01, UT-CVR-02, API-CVR-01, API-CVR-02, UI-116; 546 test cases | FR-INS-009 |
 | 363 | 2026-12-22 | `23f476a` | Tests | Test reports and screenshots: 544 of 546 pass, 1 failed, 1 skipped, with FR-INS-009 built | FR-INS-009 |
+| 364 | 2026-12-22 | `242a543` | Documentation | Documents: FR-INS-009 is built in 9fb5931, course versions; 82 built, 6 partly built; FRD and requirements page history up to 23f476a, 363 commits | FR-INS-009 |
+| 365 | 2026-12-22 | `9b94601` | Documentation | Traceability matrix: FR-INS-009 is built in 9fb5931, with its new tests; 544 of 546 pass | FR-INS-009 |
 
 ## All requirements
 
