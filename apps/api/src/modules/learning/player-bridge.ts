@@ -312,6 +312,12 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
     if (!locked.has(id)) send({ pageId: id });
   };
   window.addEventListener("hashchange", () => setTimeout(onPage, 0));
+  // The page around may start listening after the player loaded: it says hello, and is told the page it missed.
+  window.addEventListener("message", (e) => {
+    if (e.source !== window.parent || e.origin !== location.origin || !e.data || e.data.type !== "qademy:hello") return;
+    const page = byId.get(shown);
+    if (page) tell({ type: "qademy:page", pageId: shown, title: page.title });
+  });
   window.addEventListener("load", () => { markLocked(); onPage(); });
   window.addEventListener("hashchange", () => setTimeout(markLocked, 0));
 })();
