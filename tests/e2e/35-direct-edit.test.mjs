@@ -330,7 +330,7 @@ tc('UI-73', async (t) => {
     await p.getByRole('link', { name: '← Courses' }).click();
     await p.waitForURL('**/admin/courses');
     await p.getByPlaceholder('Find a course, instructor or category').fill('TB Edit Screens');
-    await line.getByRole('link', { name: 'TB Edit Screens, corrected' }).waitFor();
+    await line.getByRole('link', { name: 'TB Edit Screens, corrected', exact: true }).waitFor();
     assert.equal(await line.getByRole('combobox').inputValue(), users.teacher.id);
     await j.step('The course has its new title and the same instructor');
   });

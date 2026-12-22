@@ -494,8 +494,8 @@
       "text": "Instructors can update a published course; changes to price or syllabus keep a version history.",
       "priority": "Should",
       "phase": "P2",
-      "build": "partial",
-      "buildNote": "Changing a published course opens a new draft; learners keep the approved version until the change is approved. Every approved draft is kept, but there is no screen to compare versions."
+      "build": "implemented",
+      "buildNote": "Changing a published course opens a new draft; learners keep the approved version until the change is approved. Every approved draft is kept as a version, numbered from the first approval. Instructors open a course’s versions from My courses (/instructor/versions/<course>), and reviewers from Admin › Courses or from a submitted change on the review page (/admin/courses/<course>/versions): each version with when it was published and who approved it, its title, price and pages, the live one marked, and a change not yet approved at the top (the instructor’s own; for reviewers, one submitted for review). Any two can be compared: the course details and price before and after, the outcomes and requirements added or removed, and the modules, lessons and pages added, removed, renamed, moved or changed (text, video, code, quiz, assignment, downloads, free preview), with the changed lines of page text. Tested by UT-CVR-01, UT-CVR-02, API-CVR-01, API-CVR-02 and UI-116."
     },
     {
       "id": "FR-INS-021",
