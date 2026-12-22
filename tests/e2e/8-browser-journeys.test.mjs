@@ -329,7 +329,8 @@ tc('UI-09', () =>
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await page.getByLabel('Password', { exact: true }).fill(acct.password);
     await page.getByRole('button', { name: /^Log in/ }).click();
-    await page.waitForURL('**/purchases');
+    // Not a '**/purchases' pattern: the log-in page's own address, /login?next=/purchases, matches that already.
+    await page.waitForURL((url) => url.pathname === '/purchases');
     await settle(page);
     assert.match(await text(page.locator('main')), /Courses you buy will show up here/);
     await j.step('Log in: back on Purchases, which is empty for a new account');

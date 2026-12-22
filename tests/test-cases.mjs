@@ -171,7 +171,7 @@ export const testCases = [
     id: 'UT-HSH-01', title: 'Stored hashes use scrypt with parameters and salt recorded', requirements: ['NFR-003'],
     level: 'Unit', type: 'Security',
     steps: 'Hash a password and split the stored string.',
-    expected: 'Format scrypt$16384$8$1$<salt>$<hash>, with a 16-byte salt and 64-byte hash.',
+    expected: 'Format scrypt$16384$8$5$<salt>$<hash>, with a 16-byte salt and 64-byte hash.',
   },
   {
     id: 'UT-HSH-02', title: 'The same password hashes differently each time', requirements: ['NFR-003'],
@@ -190,6 +190,12 @@ export const testCases = [
     level: 'Unit', type: 'Security',
     steps: 'Verify against an empty string, a bcrypt-style value and a hash with a changed character.',
     expected: 'False each time, without throwing.',
+  },
+  {
+    id: 'UT-HSH-05', title: 'Hashes made with the older, cheaper settings still verify, are marked for renewal, and take as long on a wrong password', requirements: ['NFR-003'],
+    level: 'Unit', type: 'Security',
+    steps: 'Make a hash with p=1; verify the right and a wrong password; ask needsRehash about it and a new hash; time a wrong password on both, 5 times each.',
+    expected: 'The right password verifies and the wrong one does not; only the old hash needs renewing; the fastest times are within a factor of 1.7.',
   },
 
   // ------------------------------------------------------------------ course builder rules (packages/shared course-builder.ts)
@@ -473,6 +479,12 @@ export const testCases = [
     level: 'API', type: 'Security',
     steps: 'POST /auth/logout with the cookie; replay the old cookie on /auth/me.',
     expected: '200 and the cookie is cleared; the replayed cookie returns { user: null }.',
+  },
+  {
+    id: 'API-LOG-11', title: 'Logging in renews a password hash made with older settings', requirements: ['NFR-003'],
+    level: 'API', type: 'Security',
+    steps: 'Give an account a p=1 hash, also in its password history after an earlier password; log in with a wrong password, then twice with the right one.',
+    expected: 'The wrong password changes nothing. The first right one replaces the hash with a p=5 one in both places and leaves the earlier password alone; the second works and changes nothing.',
   },
 
   // ------------------------------------------------------------------ forgot and reset password

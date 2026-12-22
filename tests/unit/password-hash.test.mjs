@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { scryptSync } from 'node:crypto';
 // Import the hashing module directly: the package entry point also creates a database client.
-import { hashPassword, verifyPassword } from '@qademy/db/dist/password-hash.js';
+import { hashPassword, needsRehash, verifyPassword } from '@qademy/db/dist/password-hash.js';
 import { tc } from '../scripts/tc.mjs';
 
 // Throwaway values made up for these tests; they are not any account's password.
@@ -40,4 +41,26 @@ tc('UT-HSH-04', async () => {
   for (const bad of ['', 'plain-text', '$2b$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ01234', parts.join('$'), 'scrypt$16384$8$1$$']) {
     assert.equal(await verifyPassword(SAMPLE, bad), false, `"${bad.slice(0, 20)}…" must not verify`);
   }
+});
+
+tc('UT-HSH-05', async () => {
+  const salt = Buffer.from('0123456789abcdef');
+  const old = ['scrypt', 16384, 8, 1, salt.toString('base64url'), scryptSync(SAMPLE, salt, 64, { N: 16384, r: 8, p: 1 }).toString('base64url')].join('$');
+  assert.equal(await verifyPassword(SAMPLE, old), true, 'the old hash still verifies');
+  assert.equal(await verifyPassword('Sample#2027', old), false);
+  assert.equal(needsRehash(old), true);
+  assert.equal(needsRehash(await hashPassword(SAMPLE)), false);
+
+  // A wrong password takes about as long on both: without the extra passes the old hash would take a fifth of the time.
+  const current = await hashPassword(SAMPLE);
+  const times = { old: [], current: [] };
+  for (let i = 0; i < 5; i++) {
+    for (const [name, stored] of [['old', old], ['current', current]]) {
+      const from = performance.now();
+      await verifyPassword('Sample#2027', stored);
+      times[name].push(performance.now() - from);
+    }
+  }
+  const ratio = Math.min(...times.old) / Math.min(...times.current);
+  assert.ok(ratio > 0.6 && ratio < 1.7, `old ${Math.min(...times.old).toFixed(0)} ms, current ${Math.min(...times.current).toFixed(0)} ms`);
 });

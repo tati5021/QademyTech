@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomBytes, scryptSync } from 'node:crypto';
 import { after, before } from 'node:test';
 import { tc } from '../scripts/tc.mjs';
 import { api, assertStackUp, cleanUp, createAccount, login, prisma, reseed, sha256, TEST_LEARNER, uniqueEmail } from './helpers.mjs';
@@ -113,4 +114,33 @@ tc('API-LOG-10', async () => {
   assert.match(cleared, /Expires=Thu, 01 Jan 1970/);
   assert.deepEqual((await api('GET', '/auth/me', { session: session.value })).body, { user: null }, 'the old cookie no longer works');
   assert.equal(await prisma.session.count({ where: { refreshTokenHash: sha256(session.value) } }), 0);
+});
+
+tc('API-LOG-11', async () => {
+  const user = await prisma.user.findUnique({ where: { email: account.email }, select: { id: true } });
+  const hashes = async () => ({
+    current: (await prisma.user.findUnique({ where: { id: user.id }, select: { passwordHash: true } })).passwordHash,
+    history: (await prisma.passwordHistory.findMany({ where: { userId: user.id }, orderBy: { createdAt: 'asc' } })).map((h) => h.passwordHash),
+  });
+  const oldHash = (password) => {
+    const salt = randomBytes(16);
+    return ['scrypt', 16384, 8, 1, salt.toString('base64url'), scryptSync(password, salt, 64, { N: 16384, r: 8, p: 1 }).toString('base64url')].join('$');
+  };
+  const old = oldHash(account.password);
+  const earlier = oldHash('Earlier#1');
+  await prisma.user.update({ where: { id: user.id }, data: { passwordHash: old } });
+  await prisma.passwordHistory.deleteMany({ where: { userId: user.id } });
+  await prisma.passwordHistory.create({ data: { userId: user.id, passwordHash: earlier, createdAt: new Date(Date.now() - 86_400_000) } });
+  await prisma.passwordHistory.create({ data: { userId: user.id, passwordHash: old, createdAt: new Date() } });
+
+  assert.equal((await login(account.email, `${account.password}x`)).status, 401);
+  assert.deepEqual(await hashes(), { current: old, history: [earlier, old] }, 'a wrong password changes nothing');
+
+  assert.equal((await login(account.email, account.password)).status, 200);
+  const after = await hashes();
+  assert.match(after.current, /^scrypt\$16384\$8\$5\$/);
+  assert.deepEqual(after.history, [earlier, after.current], 'the history keeps the new hash, and earlier passwords as they were');
+
+  assert.equal((await login(account.email, account.password)).status, 200, 'the same password still works');
+  assert.deepEqual(await hashes(), after, 'a hash with the present settings is left alone');
 });
