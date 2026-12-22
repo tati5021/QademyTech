@@ -479,8 +479,10 @@ export function AccountMenu({ user }: { user: SessionUser }) {
         )}
       </Link>
       <Panel open={open} id={id} align="right">
-        <div className="w-72 p-2">
-          <div className="flex items-center gap-3 border-b border-border px-3 pt-2 pb-4">
+        {/* Never taller than the window (the header stays put, so the page can't scroll to the rest): the name and Log out
+            stay in view, and a long list of links (staff have many) scrolls inside the box. */}
+        <div className="flex max-h-[calc(100dvh-7rem)] w-72 flex-col p-2">
+          <div className="flex shrink-0 items-center gap-3 border-b border-border px-3 pt-2 pb-4">
             <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-text font-display text-h4 text-bg" aria-hidden="true">
               {user.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- a small square photo already sized by the API
@@ -494,7 +496,7 @@ export function AccountMenu({ user }: { user: SessionUser }) {
               <span className="block truncate text-body-sm text-text-secondary">{user.email}</span>
             </span>
           </div>
-          <nav aria-label="Account" className="flex flex-col py-2">
+          <nav aria-label="Account" className="menu-scroll -mx-1 flex min-h-0 flex-1 flex-col px-1 py-2">
             <Link href="/my-learning" onClick={close} className={item}>
               My learning
             </Link>
@@ -624,7 +626,7 @@ export function AccountMenu({ user }: { user: SessionUser }) {
               </Link>
             )}
           </nav>
-          <div className="border-t border-border pt-2">
+          <div className="shrink-0 border-t border-border pt-2">
             <button type="button" onClick={logOut} disabled={busy} className={`${item} w-full text-left disabled:cursor-wait disabled:opacity-60`}>
               {busy ? 'Logging out…' : 'Log out'}
             </button>
