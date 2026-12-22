@@ -10,7 +10,7 @@ tc('UT-HSH-01', async () => {
   const stored = await hashPassword(SAMPLE);
   const [scheme, n, r, p, salt, hash, ...rest] = stored.split('$');
   assert.equal(scheme, 'scrypt');
-  assert.deepEqual([n, r, p], ['16384', '8', '1']);
+  assert.deepEqual([n, r, p], ['16384', '8', '5']);
   assert.equal(Buffer.from(salt, 'base64url').length, 16, 'salt is 16 bytes');
   assert.equal(Buffer.from(hash, 'base64url').length, 64, 'hash is 64 bytes');
   assert.equal(rest.length, 0);

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { ForbiddenException, HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
-import { hashPassword, prisma, verifyPassword } from '@qademy/db';
+import { ForbiddenException, HttpException, HttpStatus, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { hashPassword, needsRehash, prisma, verifyPassword } from '@qademy/db';
 import { AuthErrorCode } from '@qademy/shared';
 import { AttemptStore } from '../limits/attempt-store';
 import { rateLimitsOn, visitorKey, waitText } from '../limits/rate-limit';
@@ -22,6 +22,7 @@ const emailKey = (email: string) => `login:email:${createHash('sha256').update(e
  */
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
   private dummyHash?: Promise<string>;
 
   constructor(private readonly attempts: AttemptStore) {}
@@ -63,12 +64,29 @@ export class AuthService {
     if (user.suspendedAt) {
       throw new ForbiddenException({ code: AuthErrorCode.ACCOUNT_SUSPENDED, message: 'This account is suspended. Check your email for the reason, or contact Qademy support.' });
     }
+    if (needsRehash(user.passwordHash)) await this.rehash(user.id, password, user.passwordHash);
     return { id: user.id, name: user.name, email: user.email, avatarUrl: user.avatarUrl, roles: user.roles, adminRole: user.adminRole, timeZone: user.timeZone, courseLanguages: user.courseLanguages, currency: user.currency, country: user.country, twoStepEnabledAt: user.twoStepEnabledAt };
   }
 
   /** Let an email log in again at once: its owner has set a new password from the emailed link (FR-ACC-004). */
   async unlock(email: string): Promise<void> {
     await this.attempts.clear(emailKey(email));
+  }
+
+  /**
+   * Replace a hash made with older settings, now that the password is known, also where the password history keeps it.
+   * Only the hash just checked is replaced, so a password changed meanwhile stays. The log-in goes on if this fails.
+   */
+  private async rehash(userId: string, password: string, old: string): Promise<void> {
+    try {
+      const passwordHash = await hashPassword(password);
+      await prisma.$transaction([
+        prisma.user.updateMany({ where: { id: userId, passwordHash: old }, data: { passwordHash } }),
+        prisma.passwordHistory.updateMany({ where: { userId, passwordHash: old }, data: { passwordHash } }),
+      ]);
+    } catch (err) {
+      this.logger.warn(`Could not renew a password hash: ${err instanceof Error ? err.message : err}`);
+    }
   }
 
   private async count(key: string, max: number, message: (wait: string) => string) {
