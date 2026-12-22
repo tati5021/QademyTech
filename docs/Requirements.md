@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (395 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (397 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -414,6 +414,8 @@ Every commit on `main` from the first to the latest (395 commits, merges left ou
 | 393 | 2026-12-22 | `72479f7` | Feature | Local prices: about how much a price is in the learner’s currency, beside the rupee price; courses are still sold in rupees | FR-PAY-003 |
 | 394 | 2026-12-22 | `3e8d6df` | Tests | Tests for FR-PAY-003: UT-CUR-01, UT-CUR-02, API-CUR-01 to 03, UI-121, UI-122; 569 test cases | FR-PAY-003 |
 | 395 | 2026-12-22 | `cc7fa53` | Tests | Test reports and screenshots: 568 of 569 pass, 1 skipped, with FR-PAY-003 built | FR-PAY-003 |
+| 396 | 2026-12-22 | `55ccf74` | Documentation | Documents: FR-PAY-003 is built in 72479f7, local prices; 86 built, 6 partly built; FRD and requirements page history up to cc7fa53, 395 commits | FR-PAY-003 |
+| 397 | 2026-12-22 | `5d0ab33` | Documentation | Traceability matrix: FR-PAY-003 is built in 72479f7, with its new tests; 568 of 569 pass | FR-PAY-003 |
 
 ## All requirements
 
