@@ -1,4 +1,5 @@
 import type { CourseSummary } from './catalog';
+import type { HomeBanner } from './site-content';
 
 /**
  * The home page's course rows (FR-DSC-007), made from real courses: Trending (the most new enrolments lately),
@@ -28,6 +29,9 @@ export interface HomeCategoryRow {
 
 /** GET /api/catalog/home. A row with no courses is empty, and the page leaves it out. */
 export interface HomeSections {
+  /** The banners at the top and the Featured courses, both chosen by staff (FR-ADM-010). */
+  banners: HomeBanner[];
+  featured: CourseSummary[];
   trending: CourseSummary[];
   bestsellers: CourseSummary[];
   newest: CourseSummary[];

@@ -1,9 +1,11 @@
 /**
  * Home page content.
  *
- * The course rows and skill tabs come from the catalog (FR-DSC-007: GET /api/catalog/home). The partner names below
+ * The course rows and skill tabs come from the catalog (FR-DSC-007: GET /api/catalog/home), and
+ * the banners and featured courses from Admin › Site content (FR-ADM-010). The partner names below
  * are SAMPLE placeholders: replace them with real, permissioned partner logos before launch.
  */
+import type { HomeBanner } from '@qademy/shared';
 import type { ThumbArt } from '@/components/home/course-thumb';
 
 export interface LinkItem {
@@ -16,24 +18,15 @@ export interface LinkGroup {
   links: LinkItem[];
 }
 
-export const heroSlides = [
+/** Shown only when the API can't be reached: the page's banners are kept at Admin › Site content. */
+export const fallbackBanners: HomeBanner[] = [
   {
+    id: 'fallback',
     title: 'Learn skills that move you forward',
     body: 'Practical video courses from working professionals. Learn at your pace, on any device, with lifetime access.',
-    cta: { label: 'Explore courses', href: '/courses' },
-    art: 'learn' as const,
-  },
-  {
-    title: 'Earn a certificate for every course',
-    body: 'Finish a course and get a verifiable certificate you can add to your CV and LinkedIn profile.',
-    cta: { label: 'See how it works', href: '/courses' },
-    art: 'certificate' as const,
-  },
-  {
-    title: 'Teach what you know',
-    body: 'Turn your expertise into a course. Qademy gives you the tools to record, publish and earn.',
-    cta: { label: 'Become an instructor', href: '/instructor' },
-    art: 'teach' as const,
+    buttonLabel: 'Explore courses',
+    link: '/courses',
+    art: 'learn',
   },
 ];
 

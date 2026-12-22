@@ -22,6 +22,8 @@ import {
   HOME_LIMITS,
   pickBestsellers,
   type HomeSections,
+  type BannerArt,
+  type HomeBanner,
 } from '@qademy/shared';
 import { CourseSearch, databaseSearchWhere } from './course-search';
 import { activeSales, courseSale, topCategoryOf } from '../commerce/sales';
@@ -67,6 +69,12 @@ export async function bestsellerIds(): Promise<string[]> {
   const learners = await prisma.course.findMany({ where: { id: { in: counted.map((s) => s.courseId) } }, select: { id: true, enrollmentCount: true } });
   const of = new Map(learners.map((c) => [c.id, c.enrollmentCount]));
   return pickBestsellers(counted.map((s) => ({ courseId: s.courseId, sold: s._count._all, learners: of.get(s.courseId) ?? 0 })));
+}
+
+/** The banners the home page shows, in order. */
+async function visibleBanners(): Promise<HomeBanner[]> {
+  const rows = await prisma.homeBanner.findMany({ where: { visible: true }, orderBy: [{ position: 'asc' }, { id: 'asc' }] });
+  return rows.map(({ id, title, body, buttonLabel, link, art }) => ({ id, title, body, buttonLabel, link, art: art as BannerArt }));
 }
 
 /**
@@ -411,12 +419,13 @@ export class CatalogService {
    * The home page's rows (FR-DSC-007), from the published courses: Trending, those with the most enrolments in the last
    * HOME_LIMITS.trendingDays days; Bestsellers, those with the badge, best-selling first; New courses, those first
    * published in the last HOME_LIMITS.newDays days, newest first; and for the skill tabs the top-level categories with
-   * the most published courses, each with its courses, most learners first.
+   * the most published courses, each with its courses, most learners first. Above them the banners and the Featured
+   * courses, which staff choose (FR-ADM-010).
    */
   async home(): Promise<HomeSections> {
     const now = Date.now();
     const since = new Date(now - HOME_LIMITS.trendingDays * 86_400_000);
-    const [rows, sales, best, recent, tops] = await Promise.all([
+    const [rows, sales, best, recent, tops, banners, chosen] = await Promise.all([
       prisma.course.findMany({ where: { status: 'PUBLISHED' }, select: summarySelect }),
       activeSales(),
       bestsellerIds(),
@@ -426,6 +435,8 @@ export class CatalogService {
         _count: { _all: true },
       }),
       prisma.category.findMany({ where: { parentId: null }, select: { id: true, slug: true, name: true, position: true } }),
+      visibleBanners(),
+      prisma.featuredCourse.findMany({ orderBy: { position: 'asc' }, select: { courseId: true } }),
     ]);
     const bestSet = new Set(best);
     const byId = new Map(rows.map((r) => [r.id, r]));
@@ -433,6 +444,7 @@ export class CatalogService {
     const take = <T>(list: T[]) => list.slice(0, HOME_LIMITS.perRow);
     const popular = (a: SummaryRow, b: SummaryRow) => b.enrollmentCount - a.enrollmentCount || position(a) - position(b) || a.title.localeCompare(b.title);
 
+    const featured = chosen.filter((f) => byId.has(f.courseId)).map((f) => card(byId.get(f.courseId)!));
     const trending = take(
       recent
         .filter((e) => byId.has(e.courseId))
@@ -457,6 +469,6 @@ export class CatalogService {
       .slice(0, HOME_LIMITS.tabs)
       .map((c) => ({ slug: c.slug, name: c.name, courses: take([...inTop.get(c.id)!].sort(popular)).map(card) }));
 
-    return { trending, bestsellers, newest, categories };
+    return { banners, featured, trending, bestsellers, newest, categories };
   }
 }

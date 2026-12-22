@@ -1,11 +1,15 @@
 import { Controller, Get, NotFoundException, Param, Query } from '@nestjs/common';
 import { CatalogService } from './catalog.service';
 import { CourseListQuery, isCourseSlug } from './catalog.dto';
+import { SiteContentService } from './site-content.service';
 
 /** Public catalog: no sign-in needed (FR-DSC-001..004). */
 @Controller('catalog')
 export class CatalogController {
-  constructor(private readonly catalog: CatalogService) {}
+  constructor(
+    private readonly catalog: CatalogService,
+    private readonly content: SiteContentService,
+  ) {}
 
   /** GET /api/catalog/categories: the category tree with published-course counts. */
   @Get('categories')
@@ -13,10 +17,16 @@ export class CatalogController {
     return this.catalog.categories();
   }
 
-  /** GET /api/catalog/home: the home page's rows of courses (FR-DSC-007). */
+  /** GET /api/catalog/home: the home page's banners (FR-ADM-010) and rows of courses (FR-DSC-007). */
   @Get('home')
   home() {
     return this.catalog.home();
+  }
+
+  /** GET /api/catalog/pages/:slug: a published landing page with its courses (FR-ADM-010). */
+  @Get('pages/:slug')
+  page(@Param('slug') slug: string) {
+    return this.content.page(slug);
   }
 
   /** GET /api/catalog/courses?category=&sub=&level=&q=&sort=: published courses. */

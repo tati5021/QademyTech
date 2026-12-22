@@ -1,11 +1,15 @@
 import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
 import { CatalogController } from './catalog.controller';
 import { CatalogService } from './catalog.service';
 import { CourseSearch } from './course-search';
+import { SiteContentController } from './site-content.controller';
+import { SiteContentService } from './site-content.service';
 
 @Module({
-  controllers: [CatalogController],
-  providers: [CatalogService, CourseSearch],
+  imports: [AuthModule],
+  controllers: [CatalogController, SiteContentController],
+  providers: [CatalogService, CourseSearch, SiteContentService],
   exports: [CatalogService],
 })
 export class CatalogModule {}

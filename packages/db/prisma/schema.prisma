@@ -396,6 +396,7 @@ model Category {
   children Category[] @relation("CategoryTree")
   courses  Course[]
   drafts   CourseDraft[]
+  landingPages LandingPage[]
 }
 
 model Course {
@@ -443,6 +444,8 @@ model Course {
   inCarts       CartItem[]
   announcements Announcement[]
   drafts        CourseDraft[]
+  featured      FeaturedCourse?
+  onPages       LandingPageCourse[]
 
   @@index([status, categoryId])
 }
@@ -1176,6 +1179,57 @@ model Notification {
   @@index([userId, readAt])
   /// The bell and the Notifications page list a person's newest first (FR-NOT-003).
   @@index([userId, createdAt])
+}
+
+// ---------- Site content (FR-ADM-010) ----------
+
+/// A banner at the top of the home page, edited at Admin › Site content.
+model HomeBanner {
+  id          String   @id @default(cuid())
+  title       String
+  body        String
+  buttonLabel String
+  /// A page of this site, such as /courses.
+  link        String
+  /// The drawn picture beside the words: learn, certificate or teach.
+  art         String
+  position    Int
+  visible     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+/// The home page's row of featured courses, chosen by staff. An unpublished course keeps its place but doesn't show.
+model FeaturedCourse {
+  courseId String @id
+  position Int
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}
+
+/// A page for search engines at /topics/<slug>: its words, then the chosen courses and those of its category.
+model LandingPage {
+  id             String              @id @default(cuid())
+  slug           String              @unique
+  heading        String
+  seoTitle       String
+  seoDescription String
+  /// Plain text: a blank line starts a paragraph, "## " a heading.
+  body           String
+  categoryId     String?
+  published      Boolean             @default(false)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  category       Category?           @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  courses        LandingPageCourse[]
+}
+
+model LandingPageCourse {
+  pageId   String
+  courseId String
+  position Int
+  page     LandingPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  course   Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([pageId, courseId])
 }
 
 // ---------- Admin (FR-ADM-012) ----------

@@ -85,13 +85,17 @@ export class AuditService {
   /** Name each target: accounts by name, courses by title, drafts by title; with a link where there is a page. */
   private async entries(rows: Row[]): Promise<AuditEntry[]> {
     const ids = (type: string) => [...new Set(rows.filter((r) => r.targetType === type).map((r) => r.targetId))];
-    const [users, courses, drafts, categories, payouts] = await Promise.all([
+    const [users, courses, drafts, categories, payouts, banners, pages] = await Promise.all([
       prisma.user.findMany({ where: { id: { in: ids('user') } }, select: { id: true, name: true, email: true } }),
       prisma.course.findMany({ where: { id: { in: ids('Course') } }, select: { id: true, title: true, slug: true, status: true } }),
       prisma.courseDraft.findMany({ where: { id: { in: ids('CourseDraft') } }, select: { id: true, title: true } }),
       prisma.category.findMany({ where: { id: { in: ids('Category') } }, select: { id: true, name: true } }),
       prisma.payout.findMany({ where: { id: { in: ids('Payout') } }, select: { id: true, amountMinor: true, instructor: { select: { name: true } } } }),
+      prisma.homeBanner.findMany({ where: { id: { in: ids('HomeBanner') } }, select: { id: true, title: true } }),
+      prisma.landingPage.findMany({ where: { id: { in: ids('LandingPage') } }, select: { id: true, heading: true } }),
     ]);
+    const banner = new Map(banners.map((b) => [b.id, b.title]));
+    const page = new Map(pages.map((p) => [p.id, p.heading]));
     const payout = new Map(payouts.map((p) => [p.id, p]));
     const user = new Map(users.map((u) => [u.id, u]));
     const course = new Map(courses.map((c) => [c.id, c]));
@@ -132,6 +136,15 @@ export class AuditService {
       } else if (r.targetType === 'PriceTier') {
         label = `Price tier ₹${(Number(r.targetId) / 100).toLocaleString('en-IN')}`;
         href = '/admin/price-tiers';
+      } else if (r.targetType === 'HomeBanner') {
+        label = r.targetId === 'all' ? 'Home page banners' : (banner.get(r.targetId) ?? (typeof before.title === 'string' ? `${before.title} (deleted)` : 'A banner no longer here'));
+        href = '/admin/site-content';
+      } else if (r.targetType === 'FeaturedCourses') {
+        label = 'Featured courses on the home page';
+        href = '/admin/site-content';
+      } else if (r.targetType === 'LandingPage') {
+        label = page.get(r.targetId) ?? (typeof before.heading === 'string' ? `${before.heading} (deleted)` : 'A page no longer here');
+        href = '/admin/site-content';
       }
       return {
         id: r.id,
@@ -139,7 +152,7 @@ export class AuditService {
         action: r.action,
         label: auditActionLabel(r.action),
         actor: r.actor,
-        target: { type: r.targetType === 'user' ? 'Account' : r.targetType === 'CourseDraft' ? 'Course draft' : r.targetType === 'RevenueShare' ? 'Revenue share' : r.targetType === 'PayoutRun' ? 'Payout run' : r.targetType === 'PayoutSettings' ? 'Payout rules' : r.targetType === 'PriceTier' ? 'Price tier' : r.targetType, id: r.targetId, label, href },
+        target: { type: r.targetType === 'user' ? 'Account' : r.targetType === 'CourseDraft' ? 'Course draft' : r.targetType === 'RevenueShare' ? 'Revenue share' : r.targetType === 'PayoutRun' ? 'Payout run' : r.targetType === 'PayoutSettings' ? 'Payout rules' : r.targetType === 'PriceTier' ? 'Price tier' : r.targetType === 'HomeBanner' ? 'Home banner' : r.targetType === 'FeaturedCourses' ? 'Featured courses' : r.targetType === 'LandingPage' ? 'Landing page' : r.targetType, id: r.targetId, label, href },
         reason: reasonOf(r.after),
         before: r.before ?? null,
         after: r.after ?? null,

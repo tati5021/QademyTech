@@ -26,7 +26,7 @@ export default async function AdminPage() {
         <Link href="/admin/dashboard" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
           <span className="font-display text-h4">Dashboard</span>
           <span className="mt-1 block text-body-sm text-text-secondary">
-            New users, active learners, enrolments{user.canVerifyInstructors ? ', revenue' : ''} and the top courses, for the period you choose.
+            New users, active learners, enrolments, reviews{user.canVerifyInstructors ? ', revenue' : ''} and the top courses, for the period you choose.
           </span>
         </Link>
         {user.canReview && (
@@ -54,6 +54,10 @@ export default async function AdminPage() {
         <Link href="/admin/categories" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
           <span className="font-display text-h4">Categories</span>
           <span className="mt-1 block text-body-sm text-text-secondary">Add, rename and move categories and subcategories, and choose their order.</span>
+        </Link>
+        <Link href="/admin/site-content" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+          <span className="font-display text-h4">Site content</span>
+          <span className="mt-1 block text-body-sm text-text-secondary">The home page’s banners and featured courses, and landing pages for search engines.</span>
         </Link>
         </>
         )}

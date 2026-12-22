@@ -2,16 +2,16 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { heroSlides } from '@/content/home';
+import type { HomeBanner } from '@qademy/shared';
 import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
 import { HeroArtwork } from './course-thumb';
 
-/** Hero banner with a text card over an illustration; arrows and dots move between slides. */
-export function HeroCarousel() {
+/** The home page's banners (FR-ADM-010): a text card over an illustration; with several, arrows and dots move between them. */
+export function HeroCarousel({ banners }: { banners: HomeBanner[] }) {
   const [index, setIndex] = useState(0);
-  const count = heroSlides.length;
+  const count = banners.length;
   const go = (i: number) => setIndex((i + count) % count);
-  const slide = heroSlides[index];
+  const slide = banners[index] ?? banners[0];
 
   return (
     <section aria-roledescription="carousel" aria-label="Highlights" className="mx-auto max-w-page px-4 pt-4 md:px-6 md:pt-6">
@@ -23,13 +23,13 @@ export function HeroCarousel() {
         >
           <div className="order-2 flex items-center p-4 md:order-1 md:px-12 md:py-10">
             <div className="max-w-[440px] rounded-lg bg-bg p-6 shadow-lg md:p-8">
-              <h1 className="font-display text-h2 md:text-h1">{slide.title}</h1>
+              <h1 className="font-display text-h2 break-words md:text-h1">{slide.title}</h1>
               <p className="mt-3 text-body text-text-secondary md:text-body-lg">{slide.body}</p>
               <Link
-                href={slide.cta.href}
+                href={slide.link}
                 className="mt-6 inline-flex h-11 items-center rounded-md bg-primary px-5 text-button text-on-primary transition-colors hover:bg-primary-hover"
               >
-                {slide.cta.label}
+                {slide.buttonLabel}
               </Link>
             </div>
           </div>
@@ -38,6 +38,8 @@ export function HeroCarousel() {
           </div>
         </div>
 
+        {count > 1 && (
+        <>
         <button
           type="button"
           onClick={() => go(index - 1)}
@@ -54,12 +56,15 @@ export function HeroCarousel() {
         >
           <ChevronRightIcon size={24} />
         </button>
+        </>
+        )}
       </div>
 
+      {count > 1 && (
       <div className="mt-4 flex justify-center gap-2">
-        {heroSlides.map((s, i) => (
+        {banners.map((s, i) => (
           <button
-            key={s.title}
+            key={s.id}
             type="button"
             onClick={() => go(i)}
             className={`h-2 rounded-full transition-all ${i === index ? 'w-6 bg-primary' : 'w-2 bg-gray-300 hover:bg-gray-400'}`}
@@ -68,6 +73,7 @@ export function HeroCarousel() {
           />
         ))}
       </div>
+      )}
     </section>
   );
 }

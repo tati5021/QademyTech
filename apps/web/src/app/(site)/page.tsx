@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { CourseSummary, HomeSections } from '@qademy/shared';
-import { aiBand, certifications, essentialSkills, partners, popularSkills } from '@/content/home';
+import { aiBand, certifications, essentialSkills, fallbackBanners, partners, popularSkills } from '@/content/home';
 import { ArrowRightIcon, AwardIcon, CheckIcon } from '@/components/icons';
 import { CourseCarousel } from '@/components/home/course-carousel';
 import { CourseThumb, HeroArtwork } from '@/components/home/course-thumb';
@@ -14,7 +14,7 @@ const primaryButton =
 const secondaryButton =
   'inline-flex h-11 items-center gap-2 rounded-md border border-text bg-bg px-5 text-button text-text transition-colors hover:bg-bg-muted';
 
-const EMPTY: HomeSections = { trending: [], bestsellers: [], newest: [], categories: [] };
+const EMPTY: HomeSections = { banners: [], featured: [], trending: [], bestsellers: [], newest: [], categories: [] };
 
 /** A row of real courses (FR-DSC-007), left out when it has none. */
 function CourseRow({ id, title, courses, more }: { id: string; title: string; courses: CourseSummary[]; more: { href: string; label: string } }) {
@@ -39,7 +39,7 @@ export default async function HomePage() {
   const home = (await getHome().catch(() => null)) ?? EMPTY;
   return (
     <>
-      <HeroCarousel />
+      <HeroCarousel banners={home.banners.length ? home.banners : fallbackBanners} />
 
       {/* Learn essential career and life skills */}
       <section className={`${container} py-12 md:py-16`}>
@@ -66,6 +66,7 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <CourseRow id="featured-heading" title="Featured courses" courses={home.featured} more={{ href: '/courses', label: 'See all courses' }} />
       <CourseRow id="trending-heading" title="Trending courses" courses={home.trending} more={{ href: '/courses', label: 'See all courses' }} />
       <CourseRow id="bestsellers-heading" title="Bestsellers" courses={home.bestsellers} more={{ href: '/courses?sort=rating', label: 'See top-rated courses' }} />
       <CourseRow id="new-heading" title="New courses" courses={home.newest} more={{ href: '/courses?sort=newest', label: 'See the newest courses' }} />

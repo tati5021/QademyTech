@@ -23,6 +23,9 @@ export const getCategories = async () => (await get<CategoryNode[]>('/catalog/ca
 /** The home page's rows of real courses (FR-DSC-007). */
 export const getHome = () => get<import('@qademy/shared').HomeSections>('/catalog/home');
 
+/** A published landing page (FR-ADM-010); null when there is none at this address. */
+export const getLandingPage = (slug: string) => get<import('@qademy/shared').LandingPage>(`/catalog/pages/${encodeURIComponent(slug)}`);
+
 export interface CourseFilters {
   category?: string;
   sub?: string;
