@@ -202,3 +202,43 @@ tc('UI-105', async () => {
     await j.step('A learner opens the course from the email: its announcements, newest first');
   });
 });
+
+tc('UI-125', async () => {
+  const course = await prisma.course.findUnique({ where: { slug: SLUG }, select: { id: true } });
+  const body = Array.from({ length: 12 }, (_, i) => `Line ${i + 1} of the plan for next month.`).join('\n');
+  await prisma.announcement.create({ data: { courseId: course.id, title: 'The plan for next month', body, recipients: 3, createdAt: new Date(Date.now() - 10 * 86_400_000) } });
+  await run('UI-125', { session: s.teacher }, async (j) => {
+    const { page: p } = j;
+    const main = p.getByRole('main');
+    const plan = main.getByRole('article', { name: 'The plan for next month' });
+    await j.go(`/instructor/announcements?course=${SLUG}`);
+    const text = plan.getByText('Line 1 of the plan', { exact: false });
+    const cut = () => text.evaluate((e) => e.scrollHeight > e.clientHeight + 1);
+    await plan.getByRole('button', { name: 'Read all: The plan for next month' }).waitFor();
+    assert.equal(await cut(), true, 'only the first lines show');
+    assert.equal(await main.getByRole('article', { name: 'Live session on Friday' }).getByRole('button', { name: /^Read all/ }).count(), 0, 'a short one shows whole');
+    await plan.scrollIntoViewIfNeeded();
+    await j.step('A long announcement shows its first 4 lines, with Read all');
+
+    await plan.getByRole('button', { name: /^Read all/ }).click();
+    const less = plan.getByRole('button', { name: 'Show less: The plan for next month' });
+    await less.waitFor();
+    assert.equal(await cut(), false, 'all 12 lines show');
+    assert.equal(await less.getAttribute('aria-expanded'), 'true');
+    const found = await axeViolations(p);
+    assert.deepEqual(found, [], describeViolations(found));
+    await j.step('Read all shows the whole announcement');
+
+    await plan.getByRole('button', { name: 'Delete: The plan for next month' }).click();
+    await plan.getByRole('button', { name: 'Keep it' }).click();
+    await plan.getByRole('button', { name: 'Delete: The plan for next month' }).click();
+    await j.step('Delete asks first');
+    await plan.getByRole('button', { name: 'Yes, delete it' }).click();
+    await main.getByText('“The plan for next month” is deleted: learners no longer see it on the course page.').waitFor();
+    assert.equal(await plan.count(), 0);
+    await j.step('Deleted: it leaves the list; the others stay');
+    await j.go(`/instructor/announcements?course=${SLUG}`);
+    await main.getByRole('article', { name: 'Live session on Friday' }).waitFor();
+    assert.equal(await plan.count(), 0, 'still gone after a reload');
+  });
+});

@@ -2788,6 +2788,12 @@ export const testCases = [
     expected: 'The course, its learners and the week\'s count are shown; the short title and message are refused, saying why; the announcement is sent, listed, and the week\'s limit is shown. No accessibility problems.',
   },
   {
+    id: 'UI-125', title: 'An instructor reads a long announcement in full and deletes it in Instructor › Announcements', requirements: ['FR-INS-015', 'NFR-013'],
+    level: 'Browser', type: 'Positive',
+    steps: 'As the instructor, open the course\'s announcements with a 12-line one among them; Read all; Delete, Keep it, then Delete and confirm; reload.',
+    expected: 'The long one shows 4 lines and Read all, which shows every line; short ones have no such button. Deleting asks first, says it is done, and the announcement is gone, also after a reload; the others stay. No accessibility problems.',
+  },
+  {
     id: 'UI-105', title: 'A learner reads the course\'s announcements on its page', requirements: ['FR-COM-003', 'NFR-013'],
     level: 'Browser', type: 'Positive',
     steps: 'In Chrome, as an enrolled learner, open the course page at #announcements.',
