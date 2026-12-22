@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (402 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (404 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -421,6 +421,8 @@ Every commit on `main` from the first to the latest (402 commits, merges left ou
 | 400 | 2026-12-22 | `47c3ac4` | Feature | Rate limits by visitor address, and the log-in lockout counted in Redis | NFR-003, NFR-009 |
 | 401 | 2026-12-22 | `6b6f07d` | Tests | Tests for the rate limits and the log-in lockout: UT-LIM-01 to 03, API-LIM-01 to 07; findings F-02 and F-03 are fixed | NFR-003, NFR-009 |
 | 402 | 2026-12-22 | `1a6b85f` | Tests | Test reports and screenshots: 578 of 579 pass, 1 skipped, with the rate limits and log-in lockout | NFR-003, NFR-009 |
+| 403 | 2026-12-22 | `99c30a1` | Documentation | Documents: rate limits and the log-in lockout in Redis (47c3ac4); NFR-003 and NFR-009 stay partly built; FRD and requirements page history up to 1a6b85f, 402 commits | NFR-003, NFR-009 |
+| 404 | 2026-12-22 | `b345f35` | Documentation | Traceability matrix: NFR-003 and NFR-009 with the rate limits (47c3ac4) and their new tests; 578 of 579 pass | NFR-003, NFR-009 |
 
 ## All requirements
 
