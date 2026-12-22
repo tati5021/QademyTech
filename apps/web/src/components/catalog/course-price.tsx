@@ -1,4 +1,5 @@
 import type { CourseSale } from '@qademy/shared';
+import { LocalPrice } from '@/components/local-price';
 import { formatCoursePrice } from '@/lib/catalog';
 
 /** "Ends 31 Dec", in India time like every sale's dates. */
@@ -6,11 +7,17 @@ const ends = (iso: string) => new Date(new Date(iso).getTime() - 1).toLocaleDate
 
 /**
  * A course's price, or during a sale (FR-ADM-007) the sale price with the full price struck through, the percentage
- * off and when the sale ends. `size` is the card's or the course page's.
+ * off and when the sale ends. What the learner would pay also shows in their own currency (FR-PAY-003). `size` is the card's or the course page's.
  */
 export function CoursePrice({ priceMinor, currency, sale, size = 'card' }: { priceMinor: number; currency: string; sale: CourseSale | null; size?: 'card' | 'page' }) {
   const big = size === 'page' ? 'text-h2' : 'text-[18px] leading-6';
-  if (!sale) return <p className={`${big} font-bold`}>{formatCoursePrice(priceMinor, currency)}</p>;
+  if (!sale)
+    return (
+      <p className="flex flex-wrap items-baseline gap-x-2">
+        <span className={`${big} font-bold`}>{formatCoursePrice(priceMinor, currency)}</span>
+        <LocalPrice priceMinor={priceMinor} />
+      </p>
+    );
   return (
     <div>
       <p className="flex flex-wrap items-baseline gap-x-2">
@@ -18,6 +25,7 @@ export function CoursePrice({ priceMinor, currency, sale, size = 'card' }: { pri
           <span className="sr-only">Sale price </span>
           {formatCoursePrice(sale.priceMinor, currency)}
         </span>
+        <LocalPrice priceMinor={sale.priceMinor} />
         <s className="text-body-sm text-text-secondary">
           <span className="sr-only">Full price </span>
           {formatCoursePrice(priceMinor, currency)}

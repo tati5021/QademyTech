@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { prisma, type AdminRole, type UserRole } from '@qademy/db';
-import { canManageUsers, canReview, canVerifyInstructors, canViewAudit, canTeach, DEFAULT_TIME_ZONE, initialsOf, isTimeZone, SESSION_COOKIE, twoStepRequired, type SessionUser } from '@qademy/shared';
+import { canManageUsers, canReview, canVerifyInstructors, canViewAudit, canTeach, currencyOfCountry, DEFAULT_TIME_ZONE, initialsOf, isDisplayCurrency, isTimeZone, SESSION_COOKIE, twoStepRequired, type SessionUser } from '@qademy/shared';
 
 const SESSION_DAYS = 30;
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -45,7 +45,7 @@ export function readCookie(req: HttpRequest, name: string): string | undefined {
 }
 
 /** The fields of a User that make up a SessionUser (select these wherever a SessionUser is built). */
-export const SESSION_USER_FIELDS = { id: true, name: true, email: true, avatarUrl: true, roles: true, adminRole: true, timeZone: true, courseLanguages: true, twoStepEnabledAt: true } as const;
+export const SESSION_USER_FIELDS = { id: true, name: true, email: true, avatarUrl: true, roles: true, adminRole: true, timeZone: true, courseLanguages: true, currency: true, country: true, twoStepEnabledAt: true } as const;
 
 export const toSessionUser = (u: {
   id: string;
@@ -56,6 +56,8 @@ export const toSessionUser = (u: {
   adminRole: AdminRole | null;
   timeZone: string;
   courseLanguages: string[];
+  currency: string | null;
+  country: string | null;
   twoStepEnabledAt: Date | null;
 }): SessionUser => ({
   id: u.id,
@@ -70,6 +72,8 @@ export const toSessionUser = (u: {
   canVerifyInstructors: canVerifyInstructors(u.roles, u.adminRole),
   timeZone: isTimeZone(u.timeZone) ? u.timeZone : DEFAULT_TIME_ZONE,
   courseLanguages: u.courseLanguages,
+  currency: isDisplayCurrency(u.currency) ? u.currency : null,
+  homeCurrency: currencyOfCountry(u.country),
   twoStep: !!u.twoStepEnabledAt,
   mustTurnOnTwoStep: !u.twoStepEnabledAt && twoStepRequired(u.roles, u.adminRole),
 });

@@ -1,6 +1,7 @@
 import { Controller, Get, NotFoundException, Param, Query } from '@nestjs/common';
 import { CatalogService } from './catalog.service';
 import { CourseListQuery, isCourseSlug } from './catalog.dto';
+import { ExchangeRatesService } from './exchange-rates.service';
 import { SiteContentService } from './site-content.service';
 
 /** Public catalog: no sign-in needed (FR-DSC-001..004). */
@@ -9,6 +10,7 @@ export class CatalogController {
   constructor(
     private readonly catalog: CatalogService,
     private readonly content: SiteContentService,
+    private readonly rates: ExchangeRatesService,
   ) {}
 
   /** GET /api/catalog/categories: the category tree with published-course counts. */
@@ -21,6 +23,12 @@ export class CatalogController {
   @Get('home')
   home() {
     return this.catalog.home();
+  }
+
+  /** GET /api/catalog/currencies: exchange rates for approximate local prices (FR-PAY-003). */
+  @Get('currencies')
+  currencies() {
+    return this.rates.current();
   }
 
   /** GET /api/catalog/pages/:slug: a published landing page with its courses (FR-ADM-010). */

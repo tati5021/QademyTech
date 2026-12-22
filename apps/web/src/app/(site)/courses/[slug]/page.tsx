@@ -11,6 +11,7 @@ import { levelBars } from '@/components/catalog/language-thumb';
 import { PromoVideo } from '@/components/catalog/promo-video';
 import { WishlistButton } from '@/components/catalog/wishlist';
 import { CheckIcon } from '@/components/icons';
+import { LocalPriceNote } from '@/components/local-price';
 import { CourseActions } from '@/components/learning/course-actions';
 import { getCart, getCourseAnnouncements, getCourseReviews, getCourseState, getPaymentsConfig } from '@/lib/learning';
 import { CatalogUnavailable, formatCoursePrice, formatDuration, formatHours, formatMonth, getCourse, languageName, plural } from '@/lib/catalog';
@@ -115,6 +116,7 @@ export default async function CoursePage({ params, searchParams }: { params: Par
           </div>
           <div className="p-5">
             <CoursePrice priceMinor={course.priceMinor} currency={course.currency} sale={course.sale} size="page" />
+            {!state?.enrolled && <LocalPriceNote priceMinor={course.sale?.priceMinor ?? course.priceMinor} className="mt-1" />}
             <div className="mt-4">
               <CourseActions slug={course.slug} state={state} priceLabel={formatCoursePrice(course.sale?.priceMinor ?? course.priceMinor, course.currency)} gateway={payments?.gateway ?? null} inCart={!!cart?.items.some((i) => i.slug === course.slug)} coupon={coupon} />
             </div>

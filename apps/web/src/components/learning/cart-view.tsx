@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { Cart, CheckoutGateway, CheckoutReply, CouponCheck, PaymentResult } from '@qademy/shared';
+import { LocalPrice, LocalPriceNote } from '@/components/local-price';
 import { CourseImage } from '@/components/catalog/course-image';
 import { ApiError, apiPost, apiSend } from '@/lib/api';
 import { useCheckout } from './checkout';
@@ -249,7 +250,9 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
           ) : (
             <p className="mt-1 text-h2 font-bold">{money(cart.totalMinor, cart.currency)}</p>
           )}
+          <LocalPrice priceMinor={(withCoupon ?? cart).totalMinor} className="block text-body text-text-secondary" />
           <p className="text-caption text-text-secondary">Including GST</p>
+          <LocalPriceNote priceMinor={(withCoupon ?? cart).totalMinor} className="mt-1" />
           {gateway && buy.length > 0 && (
             <div className="mt-4">
               <CouponField slugs={buy.map((i) => i.slug)} disabled={checkout.busy} onChange={setCoupon} onUnauthorized={toLogin} />

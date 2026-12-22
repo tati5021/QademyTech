@@ -3,6 +3,7 @@ import Link from 'next/link';
 import logoReversed from '@qademy/brand/logos/qademy-logo-reversed.svg';
 import { languageList } from '@qademy/shared';
 import { businessBand, footerColumns, footerSkillGroups, partners } from '@/content/home';
+import { getCurrencyChoice } from '@/lib/currency';
 import { getCourseLanguages } from '@/lib/preferences';
 import { GlobeIcon } from './icons';
 import { ThemeSwitch } from './theme-switch';
@@ -10,7 +11,7 @@ import { ThemeSwitch } from './theme-switch';
 const footLink = 'text-body-sm text-gray-300 transition-colors hover:text-white hover:underline';
 
 export async function SiteFooter() {
-  const languages = await getCourseLanguages();
+  const [languages, { chosen, automatic }] = await Promise.all([getCourseLanguages(), getCurrencyChoice()]);
   return (
     <footer className="bg-bg-inverse text-white">
       {/* Business band: one line of copy plus partner logos (SAMPLE placeholders until real logos are approved). */}
@@ -97,6 +98,11 @@ export async function SiteFooter() {
                 <span className="sr-only">Course languages: </span>
                 {languages.length ? languageList(languages) : 'All languages'}
               </span>
+            </Link>
+            {/* The currency shown beside rupee prices (FR-PAY-003). */}
+            <Link href="/currency" className="inline-flex h-10 items-center rounded-md border border-gray-300 px-3 text-body-sm text-white hover:bg-gray-700">
+              <span className="sr-only">Currency:&nbsp;</span>
+              {chosen ?? automatic}
             </Link>
             <ThemeSwitch variant="footer" />
           </div>

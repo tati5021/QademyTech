@@ -31,6 +31,12 @@ class PreferencesDto {
   @IsString({ each: true })
   @MaxLength(12, { each: true })
   courseLanguages?: string[];
+
+  /** Null follows the person's country (FR-PAY-003). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(3)
+  currency?: string | null;
 }
 
 /** Shape only; the profile rules themselves (lengths, cleaning) are in @qademy/shared profileErrors. */
@@ -109,13 +115,13 @@ export class UsersController {
     return this.notifications.update(await this.me(req), body);
   }
 
-  /** The time zone dates are shown in, and the languages the person learns in (FR-ACC-007). */
+  /** The time zone dates are shown in and the languages the person learns in (FR-ACC-007), and their currency (FR-PAY-003). */
   @Get('preferences')
   async preferences(@Req() req: HttpRequest) {
     return this.users.preferences(await this.me(req));
   }
 
-  /** Change either or both: { timeZone?: "Asia/Kolkata", courseLanguages?: ["en", "hi"] }. */
+  /** Change any of them: { timeZone?: "Asia/Kolkata", courseLanguages?: ["en", "hi"], currency?: "USD" | null }. */
   @Put('preferences')
   async updatePreferences(@Body() body: PreferencesDto, @Req() req: HttpRequest) {
     return this.users.updatePreferences(await this.me(req), body);

@@ -8,6 +8,7 @@ import { businessMenu, exploreCategories as staticCategories, exploreGoals, teac
 import { apiPost, apiSend } from '@/lib/api';
 import { headerIconItem, headerItem } from './header-styles';
 import { BellIcon, CartIcon, ChevronRightIcon } from './icons';
+import { LocalPrice } from './local-price';
 import { useTimeZone } from './time-zone';
 
 
@@ -283,7 +284,9 @@ export function CartMenu({ cart }: { cart: Cart | null }) {
             {count > 3 && <p className="mt-3 text-body-sm text-text-secondary">and {count - 3} more</p>}
             <p className="mt-4 flex justify-between border-t border-border pt-3 text-label">
               <span>Total</span>
-              <span>{inr(cart.totalMinor, cart.currency)}</span>
+              <span className="text-right">
+                {inr(cart.totalMinor, cart.currency)} <LocalPrice priceMinor={cart.totalMinor} className="block text-body-sm font-normal text-text-secondary" />
+              </span>
             </p>
             <Link href="/cart" onClick={close} className="mt-4 flex h-11 items-center justify-center rounded-md bg-primary text-button text-on-primary transition-colors hover:bg-primary-hover">
               Go to cart

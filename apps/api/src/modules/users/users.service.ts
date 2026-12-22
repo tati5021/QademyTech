@@ -68,10 +68,10 @@ export class UsersService {
   /** The time zone dates are shown in, and the languages the person learns in (FR-ACC-007). */
   async preferences(me: SessionUser): Promise<Preferences> {
     const u = await this.load(me.id);
-    return { timeZone: u.timeZone, courseLanguages: u.courseLanguages };
+    return { timeZone: u.timeZone, courseLanguages: u.courseLanguages, currency: u.currency };
   }
 
-  /** Change the time zone, the course languages, or both; 400 listing every problem. An empty list shows every language. */
+  /** Change the time zone, the course languages or the currency; 400 listing every problem. An empty list shows every language. */
   async updatePreferences(me: SessionUser, update: Partial<Preferences>): Promise<Preferences> {
     await this.load(me.id);
     const problems = preferenceProblems(update);
@@ -81,9 +81,10 @@ export class UsersService {
       data: {
         ...(update.timeZone !== undefined ? { timeZone: currentZoneName(update.timeZone) } : {}),
         ...(update.courseLanguages !== undefined ? { courseLanguages: parseCourseLanguages(update.courseLanguages)! } : {}),
+        ...(update.currency !== undefined ? { currency: update.currency } : {}),
       },
     });
-    return { timeZone: u.timeZone, courseLanguages: u.courseLanguages };
+    return { timeZone: u.timeZone, courseLanguages: u.courseLanguages, currency: u.currency };
   }
 
   /** Save name, headline, bio and interests (FR-ACC-005). Empty headline or bio clears it. */
@@ -227,6 +228,7 @@ export class UsersService {
         locale: user.locale,
         timeZone: user.timeZone,
         courseLanguages: user.courseLanguages,
+        currency: user.currency,
         roles: user.roles,
         marketingEmails: user.marketingOptIn,
         notificationChoices: user.notificationPrefs,

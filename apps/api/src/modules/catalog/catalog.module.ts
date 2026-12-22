@@ -3,13 +3,14 @@ import { AuthModule } from '../auth/auth.module';
 import { CatalogController } from './catalog.controller';
 import { CatalogService } from './catalog.service';
 import { CourseSearch } from './course-search';
+import { ExchangeRatesService } from './exchange-rates.service';
 import { SiteContentController } from './site-content.controller';
 import { SiteContentService } from './site-content.service';
 
 @Module({
   imports: [AuthModule],
   controllers: [CatalogController, SiteContentController],
-  providers: [CatalogService, CourseSearch, SiteContentService],
+  providers: [CatalogService, CourseSearch, ExchangeRatesService, SiteContentService],
   exports: [CatalogService],
 })
 export class CatalogModule {}

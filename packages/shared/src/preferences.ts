@@ -6,6 +6,7 @@
  * catalog and search start filtered to the person's course languages, and they can show every language from there.
  */
 import { LANGUAGE_CODE } from './catalog';
+import { isDisplayCurrency } from './local-prices';
 
 /** Where dates are shown for guests and for anyone who hasn't chosen: India, where Qademy sells. */
 export const DEFAULT_TIME_ZONE = 'Asia/Kolkata';
@@ -128,6 +129,8 @@ export const COURSE_LANGUAGES_COOKIE = 'qademy_course_languages';
 export interface Preferences {
   timeZone: string;
   courseLanguages: string[];
+  /** The currency shown beside rupee prices (FR-PAY-003); null follows the person's country. */
+  currency: string | null;
 }
 
 /** Everything wrong with a preferences change, each a sentence for the person. */
@@ -136,6 +139,7 @@ export function preferenceProblems(p: Partial<Preferences>): string[] {
   if (p.timeZone !== undefined && !isTimeZone(p.timeZone)) problems.push('Choose a time zone from the list, such as Asia/Kolkata.');
   if (p.courseLanguages !== undefined && parseCourseLanguages(p.courseLanguages) === null)
     problems.push(`Choose up to ${MAX_COURSE_LANGUAGES} course languages from the list.`);
+  if (p.currency !== undefined && p.currency !== null && !isDisplayCurrency(p.currency)) problems.push('Choose a currency from the list, such as USD.');
   return problems;
 }
 

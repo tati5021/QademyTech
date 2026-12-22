@@ -82,6 +82,7 @@ export async function eraseAccount(
         avatarUrl: null,
         interests: [],
         country: null,
+        currency: null,
         marketingOptIn: false,
         notificationPrefs: {},
         twoStepEnabledAt: null,

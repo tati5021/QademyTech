@@ -43,3 +43,4 @@ export * from './course-versions';
 export * from './notes';
 export * from './transcript';
 export * from './site-content';
+export * from './local-prices';

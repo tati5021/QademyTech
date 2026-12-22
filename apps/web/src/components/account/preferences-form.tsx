@@ -4,10 +4,14 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useId, useState } from 'react';
 import {
   COURSE_LANGUAGES_COOKIE,
+  CURRENCY_COOKIE,
+  currencyLabel,
   currentZoneName,
   isTimeZone,
   languageList,
+  LOCAL_CURRENCIES,
   MAX_COURSE_LANGUAGES,
+  SELLING_CURRENCY,
   timeZoneLabel,
   type Preferences,
 } from '@qademy/shared';
@@ -230,6 +234,82 @@ export function CourseLanguagesSetting({
       <div>
         <button type="submit" className={`${primaryButton} w-auto px-5`} disabled={busy || tooMany || (same && !afterSave)}>
           {busy ? 'Saving…' : afterSave ? 'Save and show courses' : 'Save course languages'}
+        </button>
+      </div>
+      <Feedback status={status} />
+    </form>
+  );
+}
+
+/** The rupee first, then the rest A–Z by name. */
+const CURRENCIES = [SELLING_CURRENCY, ...Object.keys(LOCAL_CURRENCIES).sort((a, b) => (LOCAL_CURRENCIES[a].name < LOCAL_CURRENCIES[b].name ? -1 : 1))];
+
+/**
+ * The currency shown beside rupee prices (FR-PAY-003). Signed-in people's choice is kept with their account; guests' in
+ * a cookie on this device. "Automatic" follows the person's country.
+ */
+export function CurrencySetting({ initial, automatic, signedIn }: { initial: string | null; automatic: string; signedIn: boolean }) {
+  const router = useRouter();
+  const id = useId();
+  const [saved, setSaved] = useState(initial);
+  const [chosen, setChosen] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<Status>(null);
+
+  const save = async () => {
+    setBusy(true);
+    setStatus(null);
+    try {
+      if (signedIn) await apiSend<Preferences>('PUT', '/account/preferences', { currency: chosen });
+      // The account's choice takes over from one made on this device before logging in.
+      document.cookie =
+        chosen && !signedIn ? `${CURRENCY_COOKIE}=${chosen}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax` : `${CURRENCY_COOKIE}=; path=/; max-age=0; samesite=lax`;
+      setSaved(chosen);
+      const shown = chosen ?? automatic;
+      setStatus({
+        tone: 'success',
+        text: shown === SELLING_CURRENCY ? 'Saved. Prices show in rupees only.' : `Saved. Prices also show in ${currencyLabel(shown)}.`,
+      });
+      router.refresh();
+    } catch (err) {
+      setStatus({ tone: 'error', text: errorOf(err) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      <label htmlFor={`${id}-currency`} className="text-body font-semibold">
+        Currency
+      </label>
+      <p id={`${id}-currency-hint`} className="-mt-2 max-w-2xl text-body-sm text-text-secondary">
+        Course prices also show about how much they are in this currency. You always pay in Indian rupees (₹), and your bank sets its own exchange rate.
+      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <select
+          id={`${id}-currency`}
+          name="currency"
+          className={select}
+          aria-describedby={`${id}-currency-hint`}
+          value={chosen ?? ''}
+          onChange={(e) => setChosen(e.target.value || null)}
+        >
+          <option value="">Automatic, by country: {currencyLabel(automatic)}</option>
+          {CURRENCIES.map((c) => (
+            <option key={c} value={c}>
+              {currencyLabel(c)}
+            </option>
+          ))}
+        </select>
+        <button type="submit" className={`${primaryButton} w-auto px-5`} disabled={busy || chosen === saved}>
+          {busy ? 'Saving…' : 'Save currency'}
         </button>
       </div>
       <Feedback status={status} />

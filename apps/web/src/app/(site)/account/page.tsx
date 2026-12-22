@@ -2,10 +2,11 @@ import { redirect } from 'next/navigation';
 import { formatInZone, OAUTH_PROVIDER_NAMES } from '@qademy/shared';
 import { DeleteAccountForm } from '@/components/account/delete-account-form';
 import { NotificationSettings } from '@/components/account/notification-settings';
-import { CourseLanguagesSetting, TimeZoneSetting } from '@/components/account/preferences-form';
+import { CourseLanguagesSetting, CurrencySetting, TimeZoneSetting } from '@/components/account/preferences-form';
 import { ProfileForm } from '@/components/account/profile-form';
 import { TwoStepSettings } from '@/components/account/two-step-settings';
 import { getAccountSummary, getNotificationSettings } from '@/lib/account';
+import { getCurrencyChoice } from '@/lib/currency';
 import { getCourseLanguageChoices, getTimeZoneChoices } from '@/lib/preferences';
 import { getSessionUser } from '@/lib/session';
 import { getTwoStepStatus } from '@/lib/two-step';
@@ -17,17 +18,18 @@ const longDate = (iso: string, tz: string) => formatInZone(iso, 'longDate', tz);
 
 /**
  * The signed-in person's account: profile (FR-ACC-005), sign-in details, notification choices (FR-NOT-007), time zone
- * and course languages (FR-ACC-007), a download of their data, and deleting the account (FR-ACC-008).
+ * and course languages (FR-ACC-007), currency (FR-PAY-003), a download of their data, and deleting the account (FR-ACC-008).
  */
 export default async function AccountPage() {
   const user = await getSessionUser();
   if (!user) redirect('/login?next=/account');
   const tz = user.timeZone;
-  const [account, notifications, languages, twoStep] = await Promise.all([
+  const [account, notifications, languages, twoStep, currency] = await Promise.all([
     getAccountSummary(),
     getNotificationSettings(),
     getCourseLanguageChoices(user.courseLanguages),
     getTwoStepStatus(),
+    getCurrencyChoice(),
   ]);
   if (!account) redirect('/login?next=/account');
   const signIn = [account.hasPassword ? 'Email and password' : null, ...account.providers.map((p) => OAUTH_PROVIDER_NAMES[p])].filter(Boolean).join(', ');
@@ -62,11 +64,12 @@ export default async function AccountPage() {
         <div>
           <h2 className="font-display text-h3">Preferences</h2>
           <p className="mt-1 max-w-2xl text-body text-text-secondary">
-            Your time zone, and the languages you learn in. What you’re notified about is under Notifications below.
+            Your time zone, the languages you learn in, and the currency you see prices in. What you’re notified about is under Notifications below.
           </p>
         </div>
         <TimeZoneSetting initial={user.timeZone} zones={getTimeZoneChoices(user.timeZone)} />
         <CourseLanguagesSetting initial={user.courseLanguages} offered={languages} signedIn />
+        <CurrencySetting initial={currency.chosen} automatic={currency.automatic} signedIn />
       </div>
 
       {notifications && (

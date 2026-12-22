@@ -166,6 +166,8 @@ model User {
   timeZone        String     @default("Asia/Kolkata")
   /// FR-ACC-007: the languages the person learns in (ISO 639-1 codes); the catalog and search start filtered to them.
   courseLanguages String[]   @default([])
+  /// FR-PAY-003: the currency chosen to show beside rupee prices (ISO 4217); null follows the country.
+  currency        String?
   /// ISO 3166-1 alpha-2 code chosen at sign-up.
   country         String?
   marketingOptIn  Boolean    @default(false)
@@ -1230,6 +1232,17 @@ model LandingPageCourse {
   course   Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@id([pageId, courseId])
+}
+
+/// FR-PAY-003: the latest exchange rates, for approximate local prices only; nothing is charged at them.
+model ExchangeRate {
+  /// ISO 4217, such as USD.
+  currency  String   @id
+  /// How much of it one rupee is worth.
+  perRupee  Float
+  /// The day the European Central Bank set it.
+  asOf      DateTime @db.Date
+  fetchedAt DateTime
 }
 
 // ---------- Admin (FR-ADM-012) ----------

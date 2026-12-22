@@ -38,6 +38,10 @@ export interface SessionUser {
   timeZone: string;
   /** FR-ACC-007: the languages the person learns in; the catalog and search start filtered to them. */
   courseLanguages: string[];
+  /** FR-PAY-003: the currency chosen to show beside rupee prices, or null for that of their country. */
+  currency: string | null;
+  /** The currency of the country they signed up with; the rupee when we don't cover it. */
+  homeCurrency: string;
   /** FR-ACC-006: two-step sign-in is on. */
   twoStep: boolean;
   /** FR-ACC-006: staff who haven't turned on two-step sign-in, which they need before the admin screens. */

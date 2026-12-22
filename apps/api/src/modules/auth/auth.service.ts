@@ -39,7 +39,7 @@ export class AuthService {
       throw new ForbiddenException({ code: AuthErrorCode.ACCOUNT_SUSPENDED, message: 'This account is suspended. Check your email for the reason, or contact Qademy support.' });
     }
     this.failures.delete(email);
-    return { id: user.id, name: user.name, email: user.email, avatarUrl: user.avatarUrl, roles: user.roles, adminRole: user.adminRole, timeZone: user.timeZone, courseLanguages: user.courseLanguages, twoStepEnabledAt: user.twoStepEnabledAt };
+    return { id: user.id, name: user.name, email: user.email, avatarUrl: user.avatarUrl, roles: user.roles, adminRole: user.adminRole, timeZone: user.timeZone, courseLanguages: user.courseLanguages, currency: user.currency, country: user.country, twoStepEnabledAt: user.twoStepEnabledAt };
   }
 
   private assertNotLocked(email: string) {
