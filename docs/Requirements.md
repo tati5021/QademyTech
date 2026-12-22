@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (388 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (390 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -407,6 +407,8 @@ Every commit on `main` from the first to the latest (388 commits, merges left ou
 | 386 | 2026-12-22 | `09a2d03` | Feature | Site content: home page banners, featured courses and landing pages for search engines, edited by staff without a code release | FR-ADM-010 |
 | 387 | 2026-12-22 | `f511db9` | Tests | Tests for FR-ADM-010 and the dashboard's reviews: UT-STC-01, UT-STC-02, API-STC-01 to 04, UI-119, UI-120; 562 test cases | FR-ADM-010, FR-ADM-008 |
 | 388 | 2026-12-22 | `9fe570c` | Tests | Test reports and screenshots: 560 of 562 pass, 1 failed, 1 skipped, with FR-ADM-010 built | FR-ADM-010 |
+| 389 | 2026-12-22 | `3e3a226` | Documentation | Documents: FR-ADM-010 is built in 09a2d03, site content; 85 built, 6 partly built; FRD and requirements page history up to 9fe570c, 388 commits | FR-ADM-010 |
+| 390 | 2026-12-22 | `a9f6ed2` | Documentation | Traceability matrix: FR-ADM-010 is built in 09a2d03, with its new tests; 560 of 562 pass | FR-ADM-010 |
 
 ## All requirements
 
