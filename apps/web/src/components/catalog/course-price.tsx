@@ -1,6 +1,6 @@
 import type { CourseSale } from '@qademy/shared';
 import { LocalPrice } from '@/components/local-price';
-import { formatCoursePrice } from '@/lib/catalog';
+import { formatCoursePrice } from '@/lib/course-format';
 
 /** "Ends 31 Dec", in India time like every sale's dates. */
 const ends = (iso: string) => new Date(new Date(iso).getTime() - 1).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });

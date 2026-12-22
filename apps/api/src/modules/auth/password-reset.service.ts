@@ -3,6 +3,7 @@ import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { hashPassword, prisma, verifyPassword } from '@qademy/db';
 import { failedPasswordRules, PASSWORD_HISTORY_DEPTH, PasswordErrorCode } from '@qademy/shared';
 import { NotificationsService } from '../notifications/notifications.service';
+import { AuthService } from './auth.service';
 
 const TOKEN_TTL_MINUTES = 30;
 /** Ignore repeat requests for the same account within this window (the reply is the same either way). */
@@ -25,7 +26,10 @@ function maskEmail(email: string) {
 export class PasswordResetService {
   private readonly logger = new Logger(PasswordResetService.name);
 
-  constructor(private readonly notifications: NotificationsService) {}
+  constructor(
+    private readonly notifications: NotificationsService,
+    private readonly auth: AuthService,
+  ) {}
 
   async requestReset(rawEmail: string): Promise<void> {
     const email = rawEmail.trim().toLowerCase();
@@ -102,6 +106,8 @@ export class PasswordResetService {
       // Sign out everywhere: whoever had the old password loses access.
       prisma.session.deleteMany({ where: { userId: user.id } }),
     ]);
+    // Wrong tries before the reset no longer keep them out, as the log-in page says.
+    await this.auth.unlock(user.email);
 
     await this.notifications
       .sendEmail({ to: user.email, template: 'password-changed', data: { name: user.name, loginUrl: `${appUrl()}/login` } })

@@ -1,12 +1,11 @@
 import { cookies } from 'next/headers';
 import type { OAuthProviderInfo, SocialSignupPending } from '@qademy/shared';
-
-const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
+import { apiFetch } from './api-server';
 
 /** The social sign-in providers to offer (FR-ACC-002); none if the API cannot be reached. */
 export async function getOAuthProviders(): Promise<OAuthProviderInfo[]> {
   try {
-    const res = await fetch(`${API_URL}/auth/oauth/providers`, { cache: 'no-store' });
+    const res = await apiFetch('/auth/oauth/providers');
     return res.ok ? ((await res.json()) as OAuthProviderInfo[]) : [];
   } catch {
     return [];
@@ -18,7 +17,7 @@ export async function getPendingSocialSignup(): Promise<SocialSignupPending | nu
   const cookie = (await cookies()).get('qademy_oauth_signup')?.value;
   if (!cookie) return null;
   try {
-    const res = await fetch(`${API_URL}/auth/oauth/pending`, { headers: { cookie: `qademy_oauth_signup=${encodeURIComponent(cookie)}` }, cache: 'no-store' });
+    const res = await apiFetch('/auth/oauth/pending', { cookie: `qademy_oauth_signup=${encodeURIComponent(cookie)}` });
     return res.ok ? ((await res.json()) as SocialSignupPending) : null;
   } catch {
     return null;

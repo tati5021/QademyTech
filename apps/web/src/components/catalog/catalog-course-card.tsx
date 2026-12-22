@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { COURSE_LEVEL_LABEL, type CourseSummary } from '@qademy/shared';
 import { Rating } from '@/components/home/course-card';
-import { formatHours, plural } from '@/lib/catalog';
+import { formatHours, plural } from '@/lib/course-format';
 import { CoursePrice } from './course-price';
 import { CourseImage } from './course-image';
 import { WishlistHeart } from './wishlist';

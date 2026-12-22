@@ -2,16 +2,12 @@
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { SESSION_COOKIE, type Cart, type CertificateView, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseReviews, type MyCourse, type OrderSummary, type PaymentsConfig } from '@qademy/shared';
-
-const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
+import { apiFetch } from './api-server';
 
 async function get<T>(path: string): Promise<T | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   try {
-    const res = await fetch(`${API_URL}${path}`, {
-      headers: token ? { cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` } : {},
-      cache: 'no-store',
-    });
+    const res = await apiFetch(path, token ? { cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` } : {});
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch {

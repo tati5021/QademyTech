@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { HealthController } from './health.controller';
+import { LimitsModule } from './modules/limits/limits.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
@@ -18,6 +19,7 @@ import { RemindersModule } from './modules/reminders/reminders.module';
 
 @Module({
   imports: [
+    LimitsModule,
     AuthModule,
     UsersModule,
     CatalogModule,

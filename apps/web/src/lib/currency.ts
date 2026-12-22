@@ -2,8 +2,7 @@ import { cache } from 'react';
 import { cookies, headers } from 'next/headers';
 import { CURRENCY_COOKIE, currencyOfCountry, isDisplayCurrency, SELLING_CURRENCY, type CurrencyRates, type LocalRate } from '@qademy/shared';
 import { getSessionUser } from './session';
-
-const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
+import { apiFetch } from './api-server';
 
 /** The visitor's country, as the common content networks in front of a site report it. It only picks what is shown. */
 const COUNTRY_HEADERS = ['cf-ipcountry', 'cloudfront-viewer-country', 'x-vercel-ip-country'];
@@ -29,7 +28,7 @@ export const getLocalRate = cache(async function getLocalRate(): Promise<LocalRa
   const currency = chosen ?? automatic;
   if (currency === SELLING_CURRENCY) return null;
   try {
-    const res = await fetch(`${API_URL}/catalog/currencies`, { cache: 'no-store' });
+    const res = await apiFetch('/catalog/currencies');
     if (!res.ok) return null;
     const { asOf, rates } = (await res.json()) as CurrencyRates;
     return asOf && rates[currency] ? { currency, perRupee: rates[currency], asOf } : null;

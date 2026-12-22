@@ -33,7 +33,7 @@ export class AuthController {
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Body() body: LoginDto, @Req() req: HttpRequest, @Res({ passthrough: true }) res: HttpResponse) {
-    const user = await this.authService.login(body.email, body.password);
+    const user = await this.authService.login(body.email, body.password, req.ip);
     // FR-ACC-006: with two-step sign-in on, the password alone doesn't sign in; a code is emailed instead.
     if (user.twoStepEnabledAt) return this.twoStep.startSignIn(user.id, null, res);
     await this.sessions.start(user.id, req, res);

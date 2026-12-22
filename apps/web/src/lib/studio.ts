@@ -1,16 +1,12 @@
 /** Server-side reads for the course builder and course review (the session cookie is passed along). */
 import { cookies } from 'next/headers';
 import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type AnnouncementCourse, type CouponsAndSales, type InstructorReviews, type InstructorAnnouncements, type ModerationQueue, type InstructorCoupons, type InstructorDashboard, type InstructorAnalytics, type CourseAnalytics, type AdminDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse, type CourseVersions, type VersionComparison, type SiteContent, type LandingPage } from '@qademy/shared';
-
-const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
+import { apiFetch } from './api-server';
 
 async function get<T>(path: string): Promise<T | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   try {
-    const res = await fetch(`${API_URL}${path}`, {
-      headers: token ? { cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` } : {},
-      cache: 'no-store',
-    });
+    const res = await apiFetch(path, token ? { cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` } : {});
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch {
@@ -50,10 +46,7 @@ export async function compareCourseVersions(slug: string, from?: string, to?: st
   if (from) q.set('from', from);
   if (to) q.set('to', to);
   try {
-    const res = await fetch(`${API_URL}/studio/courses/${encodeURIComponent(slug)}/versions/compare${q.size ? `?${q}` : ''}`, {
-      headers: token ? { cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` } : {},
-      cache: 'no-store',
-    });
+    const res = await apiFetch(`/studio/courses/${encodeURIComponent(slug)}/versions/compare${q.size ? `?${q}` : ''}`, token ? { cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` } : {});
     const body = (await res.json().catch(() => null)) as (VersionComparison & { message?: string; code?: string }) | null;
     if (res.ok && body) return { comparison: body, problem: null };
     // Only one version yet is no problem to show: the list says so.
