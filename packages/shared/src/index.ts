@@ -40,3 +40,4 @@ export * from './wishlist';
 export * from './analytics';
 export * from './learning-reminders';
 export * from './course-versions';
+export * from './notes';

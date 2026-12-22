@@ -625,15 +625,27 @@ model Certificate {
   enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
 }
 
+/// A learner's own note or bookmark on a page of a course (FR-LRN-009), at a time in the page's video when it has one.
 model Note {
   id               String   @id @default(cuid())
   userId           String
   lectureId        String
-  timestampSeconds Int
+  kind             NoteKind @default(NOTE)
+  /// The time in the page's video, in whole seconds; null on a page without a video.
+  timestampSeconds Int?
+  /// The note's text; for a bookmark, an optional label ("" when none).
   body             String
   createdAt        DateTime @default(now())
+  updatedAt        DateTime @default(now()) @updatedAt
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   lecture          Lecture  @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+
+  @@index([userId, lectureId])
+}
+
+enum NoteKind {
+  NOTE
+  BOOKMARK
 }
 
 /// A day a learner learned in a course (FR-ADM-008, FR-INS-018): opened or completed a page, played a video, tried a

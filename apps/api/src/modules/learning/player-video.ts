@@ -22,6 +22,11 @@ import { LECTURE_COMPLETE_THRESHOLD, WATCHED_PARTS_MAX } from '@qademy/shared';
  * are sent with the place, added up over visits and devices, and the server completes the page at 90%. A row under the
  * video shows how much was watched and has Mark as complete, for completing the page by hand.
  *
+ * Notes (FR-LRN-009): the /learn page around the player hears where the video on the page is ('qademy:video', about once a
+ * second while it plays, and at once when it stops or jumps), so a note is kept at that time. It can ask for a time
+ * ('qademy:seek'): on another page of the course, the player opens that page and its video starts there. It can also
+ * pause the video ('qademy:pause') while the learner writes. Only the page around the player, on the same origin, is heard.
+ *
  * HLS plays through hls.js (served next to this file as qademy-hls.js) wherever Media Source Extensions work, for the
  * quality menu; elsewhere (Safari on iPhone) the browser plays the stream itself.
  *
@@ -114,6 +119,31 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
   const pageNow = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; } };
 
   let live = []; // the videos on the page now, to save their places when the learner leaves
+
+  // ---------- the Notes panel around the player (FR-LRN-009) ----------
+  let host = null;
+  try { host = window.parent !== window && window.parent.location.origin === location.origin ? window.parent : null; } catch (e) { /* another origin */ }
+  let told = 0;
+  /** Tell the page around the player where the video is: at most about once a second, unless it stopped or jumped. */
+  const report = (place, now, duration, playing, urgent) => {
+    if (!host || !place.page || !isFinite(now)) return;
+    if (!urgent && Date.now() - told < 900) return;
+    told = Date.now();
+    host.postMessage({ type: "qademy:video", pageId: place.page, seconds: Math.max(0, now), duration: isFinite(duration) ? duration : 0, playing: !!playing }, location.origin);
+  };
+  let asked = null; // { pageId, seconds }: a time asked for on a page whose video is not there yet
+  window.addEventListener("message", (e) => {
+    if (!host || e.source !== host || e.origin !== location.origin || !e.data || typeof e.data !== "object") return;
+    const m = e.data;
+    const here = live.filter((p) => p.node.isConnected && p.page === pageNow());
+    if (m.type === "qademy:pause") here.forEach((p) => p.pause && p.pause());
+    else if (m.type === "qademy:seek" && typeof m.pageId === "string" && typeof m.seconds === "number" && isFinite(m.seconds)) {
+      const to = here.find((p) => p.page === m.pageId && p.seek);
+      if (to && pageNow() === m.pageId) return to.seek(Math.max(0, m.seconds));
+      asked = { pageId: m.pageId, seconds: Math.max(0, Math.floor(m.seconds)) };
+      if (pageNow() !== m.pageId) location.hash = encodeURIComponent(m.pageId);
+    }
+  });
   /**
    * Keeps the place in one video, and what was watched of it: "at" is where to start, tick() hears the time as it plays,
    * still() says it stopped or jumped, save() keeps it now, row() puts the completion row under the video.
@@ -127,6 +157,9 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
       drop(local);
       at = known[page] ? known[page].seconds : 0;
     }
+    // A time asked for from the Notes panel wins over the learner's place.
+    let wanted = false;
+    if (asked && asked.pageId === page) { at = asked.seconds; asked = null; wanted = true; }
     let t = null, length = 0, saved = at;
     const counts = remote && progress && progress.isVideo(page);
     if (counts && !(watched[page] && watched[page].video === src)) watched[page] = { video: src, duration: 0, parts: [] };
@@ -145,7 +178,11 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
     };
     const place = {
       node: node,
+      page: page,
       at: at,
+      wanted: wanted,
+      seek: null, // set by the player: put the video at a time and play
+      pause: null,
       tick(now, duration) {
         if (!isFinite(now) || !isFinite(duration) || duration <= 0) return;
         t = now;
@@ -337,12 +374,17 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
 
     // The place in this video, kept so the learner can carry on later.
     const place = placeIn(fig, src);
+    place.seek = (t) => { jump(t); video.play().catch(() => {}); report(place, video.currentTime, video.duration, !video.paused, true); };
+    place.pause = () => video.pause();
+    video.addEventListener("timeupdate", () => report(place, video.currentTime, video.duration, !video.paused && !video.ended, false));
+    ["pause", "seeked", "loadedmetadata"].forEach((ev) => video.addEventListener(ev, () => report(place, video.currentTime, video.duration, !video.paused && !video.ended, true)));
     let started = false; // nothing is kept before the video is at its starting place
     const savePos = () => { if (started) { place.tick(video.currentTime, video.duration); place.still(); place.save(); } };
     place.row(fig);
     video.addEventListener("loadedmetadata", () => {
       const at = place.at;
-      if (at >= 2 && at < video.duration - 2) { video.currentTime = at; fig.dataset.resumed = String(at); }
+      if (place.wanted && at < video.duration) video.currentTime = at;
+      else if (at >= 2 && at < video.duration - 2) { video.currentTime = at; fig.dataset.resumed = String(at); }
       started = true;
       place.length(video.duration);
     }, { once: true });
@@ -501,11 +543,12 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
     const url = new URL(frame.src), vimeo = url.hostname === "player.vimeo.com", src = url.origin + url.pathname;
     const copy = frame.cloneNode(false); // a new frame, not a new address: that would add a step to the Back button
     const place = placeIn(copy, src);
-    if (vimeo) { if (place.at >= 2) url.hash = "t=" + place.at + "s"; }
+    const from = place.wanted || place.at >= 2 ? place.at : 0;
+    if (vimeo) { if (from) url.hash = "t=" + from + "s"; }
     else {
       url.searchParams.set("enablejsapi", "1");
       url.searchParams.set("origin", location.origin);
-      if (place.at >= 2) url.searchParams.set("start", String(place.at));
+      if (from) url.searchParams.set("start", String(from));
     }
     copy.dataset.place = String(place.at);
     copy.src = url.href;
@@ -514,6 +557,11 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
       ? ["timeupdate", "pause", "ended"].forEach((e) => post({ method: "addEventListener", value: e }))
       : post({ event: "listening", id: 1, channel: "widget" }));
     copy.addEventListener("load", hear);
+    place.seek = (t) => {
+      if (vimeo) { post({ method: "setCurrentTime", value: t }); post({ method: "play" }); }
+      else { post({ event: "command", func: "seekTo", args: [t, true] }); post({ event: "command", func: "playVideo", args: [] }); }
+    };
+    place.pause = () => post(vimeo ? { method: "pause" } : { event: "command", func: "pauseVideo", args: [] });
     let length = 0, played = false, state = -1;
     const onMessage = (e) => {
       if (!copy.isConnected) return window.removeEventListener("message", onMessage);
@@ -524,6 +572,7 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
       if (vimeo) {
         if (m.event === "ready") hear();
         else if (m.data && typeof m.data.seconds === "number") {
+          report(place, m.data.seconds, m.data.duration, m.event !== "pause" && m.event !== "ended", m.event !== "timeupdate" && m.event !== "playProgress");
           place.tick(m.data.seconds, m.data.duration);
           if (m.event === "pause" || m.event === "ended") place.still();
           if (m.event === "pause") place.save(); // the others are the time as it plays (playProgress) and the end
@@ -536,6 +585,9 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
       if (typeof info.playerState === "number") state = info.playerState;
       if (info.playerState === 1) played = true; // before it plays, YouTube reports 0, not the starting place
       if (played && typeof info.currentTime === "number") place.tick(info.currentTime, length);
+      // Before it plays, YouTube says 0: the video starts at the place it was given.
+      if (typeof info.currentTime === "number" || typeof info.playerState === "number")
+        report(place, played && typeof info.currentTime === "number" ? info.currentTime : place.at, length, state === 1, typeof info.playerState === "number");
       if (state !== 1) place.still(); // paused, loading or ended: a jump from here was not watched
       if (played && (info.playerState === 2 || info.playerState === 0)) place.save();
     };

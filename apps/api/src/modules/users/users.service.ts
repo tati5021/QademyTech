@@ -178,7 +178,7 @@ export class UsersService {
             items: { select: { priceMinor: true, discountMinor: true, course: { select: { slug: true, title: true } } } },
           },
         }),
-        prisma.note.findMany({ where: { userId: id }, select: { body: true, timestampSeconds: true, createdAt: true, lecture: { select: { title: true } } } }),
+        prisma.note.findMany({ where: { userId: id }, select: { kind: true, body: true, timestampSeconds: true, createdAt: true, updatedAt: true, lecture: { select: { title: true, section: { select: { course: { select: { slug: true } } } } } } } }),
         prisma.wishlistItem.findMany({ where: { userId: id }, select: { createdAt: true, course: { select: { slug: true, title: true } } } }),
         prisma.cartItem.findMany({ where: { userId: id }, orderBy: { createdAt: 'asc' }, select: { createdAt: true, course: { select: { slug: true, title: true } } } }),
         prisma.notification.findMany({ where: { userId: id }, orderBy: { createdAt: 'asc' }, select: { type: true, title: true, body: true, link: true, readAt: true, createdAt: true } }),
@@ -253,7 +253,7 @@ export class UsersService {
         })),
         pages: progress.map((p) => ({ course: courseOf(p.lecture), page: p.lecture.title, completedAt: iso(p.completedAt), lastOpenedAt: iso(p.updatedAt), videoAtSecond: p.positionSeconds, videoWatched: p.watched })),
         quizAttempts: attempts.map((a) => ({ course: courseOf(a.quiz.lecture), quiz: a.quiz.lecture.title, scorePct: a.scorePct, at: iso(a.createdAt) })),
-        notes: notes.map((n) => ({ page: n.lecture.title, atSecond: n.timestampSeconds, note: n.body, createdAt: iso(n.createdAt) })),
+        notes: notes.map((n) => ({ course: courseOf(n.lecture), page: n.lecture.title, kind: n.kind === 'BOOKMARK' ? 'bookmark' : 'note', atSecond: n.timestampSeconds, note: n.body, createdAt: iso(n.createdAt), updatedAt: iso(n.updatedAt) })),
       },
       purchases: orders.map((o) => ({
         receipt: o.invoiceNumber,
