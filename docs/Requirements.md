@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (377 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (379 commits, merges left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -396,6 +396,8 @@ Every commit on `main` from the first to the latest (377 commits, merges left ou
 | 375 | 2026-12-22 | `3b9c21b` | Feature | Transcripts: a page whose video has captions shows its lines with their times beside the course player, follows the video, searches the lines and plays from a line | FR-LRN-010 |
 | 376 | 2026-12-22 | `e432306` | Tests | Tests for FR-LRN-010: UT-TRN-01, UT-TRN-02, UI-118; 554 test cases | FR-LRN-010 |
 | 377 | 2026-12-22 | `192043c` | Tests | Test reports and screenshots: 552 of 554 pass, 1 failed, 1 skipped, with FR-LRN-010 built | FR-LRN-010 |
+| 378 | 2026-12-22 | `5fb3c1a` | Documentation | Documents: FR-LRN-010 is built in 3b9c21b, transcripts; 84 built, 6 partly built; FRD and requirements page history up to 192043c, 377 commits | FR-LRN-010 |
+| 379 | 2026-12-22 | `de5a48e` | Documentation | Traceability matrix: FR-LRN-010 is built in 3b9c21b, with its new tests; 552 of 554 pass | FR-LRN-010 |
 
 ## All requirements
 
