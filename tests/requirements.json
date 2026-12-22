@@ -842,8 +842,8 @@
       "text": "Prices show in the learner's local currency where supported.",
       "priority": "Should",
       "phase": "P2",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Course cards, course pages and the cart show about how much a price is in the learner’s currency beside the rupee price: 33 currencies, at the European Central Bank’s daily rates, left out when the rates are over 10 days old. It is the currency chosen in Account or at /currency (from the footer, for guests too), or that of the country they signed up with. It is for information only: buying, invoices and refunds are in rupees."
     },
     {
       "id": "FR-PAY-004",

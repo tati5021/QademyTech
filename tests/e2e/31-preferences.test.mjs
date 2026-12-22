@@ -68,14 +68,14 @@ after(async () => {
 tc('API-PREF-01', async () => {
   const a = await createAccount('pref');
   // New accounts: India time, every language.
-  assert.deepEqual((await api('GET', '/account/preferences', { session: a.session })).body, { timeZone: 'Asia/Kolkata', courseLanguages: [] });
+  assert.deepEqual((await api('GET', '/account/preferences', { session: a.session })).body, { timeZone: 'Asia/Kolkata', courseLanguages: [], currency: null });
   assert.equal(a.user.timeZone, 'Asia/Kolkata');
   assert.deepEqual(a.user.courseLanguages, []);
 
   // Both at once: repeats dropped, the order kept.
   let res = await setPrefs(a.session, { timeZone: 'Europe/London', courseLanguages: ['hi', 'en', 'hi'] });
   assert.equal(res.status, 200, JSON.stringify(res.body));
-  assert.deepEqual(res.body, { timeZone: 'Europe/London', courseLanguages: ['hi', 'en'] });
+  assert.deepEqual(res.body, { timeZone: 'Europe/London', courseLanguages: ['hi', 'en'], currency: null });
   const row = await prisma.user.findUniqueOrThrow({ where: { id: a.user.id }, select: { timeZone: true, courseLanguages: true } });
   assert.deepEqual(row, { timeZone: 'Europe/London', courseLanguages: ['hi', 'en'] });
 
@@ -86,9 +86,9 @@ tc('API-PREF-01', async () => {
 
   // One at a time leaves the other; an old zone name is saved under its current name.
   res = await setPrefs(a.session, { timeZone: 'Asia/Calcutta' });
-  assert.deepEqual(res.body, { timeZone: 'Asia/Kolkata', courseLanguages: ['hi', 'en'] });
+  assert.deepEqual(res.body, { timeZone: 'Asia/Kolkata', courseLanguages: ['hi', 'en'], currency: null });
   res = await setPrefs(a.session, { courseLanguages: [] });
-  assert.deepEqual(res.body, { timeZone: 'Asia/Kolkata', courseLanguages: [] }, 'an empty list means every language');
+  assert.deepEqual(res.body, { timeZone: 'Asia/Kolkata', courseLanguages: [], currency: null }, 'an empty list means every language');
   await setPrefs(a.session, { timeZone: 'America/New_York', courseLanguages: ['ta'] });
 
   // The data download has them.
@@ -122,7 +122,7 @@ tc('API-PREF-02', async () => {
   assert.equal(both.body.problems.length, 2, 'every problem is listed');
 
   // Nothing changed.
-  assert.deepEqual((await api('GET', '/account/preferences', { session: a.session })).body, { timeZone: 'Europe/Paris', courseLanguages: ['fr'] });
+  assert.deepEqual((await api('GET', '/account/preferences', { session: a.session })).body, { timeZone: 'Europe/Paris', courseLanguages: ['fr'], currency: null });
 });
 
 tc('API-PREF-03', async () => {
