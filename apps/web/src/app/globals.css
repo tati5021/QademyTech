@@ -188,3 +188,12 @@
 .lesson-html .dg-t { font: 600 13px var(--font-sans, sans-serif); fill: #1e1b4b; }
 .lesson-html .dg-s { font: 12px var(--font-sans, sans-serif); fill: #4b5563; }
 .lesson-html .task-list li { margin-bottom: 8px; }
+
+/* A list that scrolls inside its box, such as the account menu's links: a thin scrollbar in the border colour, and
+   scrolling to its end doesn't carry on to the page behind. */
+@utility menu-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
