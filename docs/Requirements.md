@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (481 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (483 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -500,6 +500,8 @@ Every commit on `main` from the first to the latest (481 commits; merges, and 16
 | 479 | 2026-12-24 | `71e3e31` | Documentation | Technical guide: deleting all notifications at once | FR-NOT-003 |
 | 480 | 2026-12-24 | `a1bec3d` | Feature | Course recommendations: Recommended for you on the home page and My learning, from interests, learning, saved courses and what other learners take, each with why | FR-DSC-008 |
 | 481 | 2026-12-24 | `3a0ab0a` | Tests | Tests for course recommendations: UT-REC-01 and 02, API-REC-01 and 02, UI-139; 644 test cases | FR-DSC-008 |
+| 482 | 2026-12-24 | `b2e4e27` | Documentation | Documents: FR-DSC-008 is built in a1bec3d, course recommendations, and deleting all notifications in 8d00307 (FR-NOT-003); 94 built, 8 partly built; 643 of 644 pass; FRD and requirements page history up to 3a0ab0a, 481 commits | — |
+| 483 | 2026-12-24 | `aea85f8` | Documentation | Test reports, screenshots and traceability matrix: 643 of 644 pass, 1 skipped, with FR-DSC-008 built | — |
 
 ## All requirements
 
