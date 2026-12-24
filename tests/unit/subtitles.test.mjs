@@ -1,0 +1,53 @@
+/** Subtitles in several languages (FR-ADV-008): suite UT-SUBT. */
+import assert from 'node:assert/strict';
+import { subtitleCounts } from '@qademy/db/dist/course-sync.js';
+import { captionProblems, inLanguage, isCaptionsAddress, languageOfFile, parseVtt, readSubtitles, searchTranscript, subtitleLabel, uploadedSubtitles, videoFileHtml } from '@qademy/shared';
+import { tc } from '../scripts/tc.mjs';
+
+const FILE = `${'ab12'.repeat(6)}.vtt`;
+const UP = `/media/subtitles/${FILE}`;
+
+tc('UT-SUBT-01', () => {
+  // SubRip, as Windows programs write it: numbers, commas, colours and positions, and signs WebVTT would misread.
+  const srt = '\uFEFF1\r\n00:00:01,000 --> 00:00:02,500\r\n{\\an8}<font color="#ff0">नमस्ते</font> <i>सब</i>\r\n\r\n2\r\n0:01:03,5 --> 0:01:04,25\r\nif a < b && b --> c\r\n\r\n';
+  const made = readSubtitles(srt);
+  assert.equal(made.vtt, 'WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.500\nनमस्ते <i>सब</i>\n\n2\n00:01:03.500 --> 00:01:04.250\nif a &lt; b &amp;&amp; b → c\n');
+  assert.deepEqual([made.lines, made.endSeconds], [2, 64]);
+  assert.deepEqual(parseVtt(made.vtt).map((l) => l.text), ['नमस्ते सब', 'if a < b && b → c']);
+  // WebVTT stays as it is.
+  const vtt = 'WEBVTT - made by hand\n\nNOTE a note\n\n00:01.000 --> 00:02.000 align:start\n<v Asha>Hello</v>\n';
+  assert.deepEqual(readSubtitles(vtt.replaceAll('\n', '\r\n')), { vtt, lines: 1, endSeconds: 2 });
+  for (const [text, problem] of [['', /empty/], [' \n\n', /empty/], ['WEBVTT\n', /no lines/], ['Just some notes', /not a subtitles file/], ['<html></html>', /not a subtitles file/], ['1\n00:00:01,000 --> 00:00:02,000\n\n', /no lines/]])
+    assert.match(readSubtitles(text).problem, problem, JSON.stringify(text));
+
+  for (const [name, lang] of [['loops.hi.srt', 'hi'], ['loops_ta-in.vtt', 'ta-IN'], ['Loops EN.vtt', 'en'], ['Loops Hindi final.vtt', 'hi'], ['te.srt', 'te'], ['lesson.vtt', ''], ['how-to-do-it.vtt', ''], ['loops.zz.vtt', '']])
+    assert.equal(languageOfFile(name), lang, name);
+  assert.deepEqual(['hi', 'en'].map(subtitleLabel), ['हिन्दी', 'English']);
+  // The chosen language, or the same one for another region.
+  const list = [{ lang: 'en' }, { lang: 'ta-IN' }];
+  assert.deepEqual([inLanguage(list, 'ta')?.lang, inLanguage(list, 'en-GB')?.lang, inLanguage(list, 'hi'), inLanguage(list, null)], ['ta-IN', 'en', undefined, undefined]);
+  // Vowel signs count in a search.
+  const lines = ['राम की किताब', 'राम का घर'].map((text, i) => ({ start: i, end: i + 1, text }));
+  assert.deepEqual([searchTranscript(lines, 'की'), searchTranscript(lines, 'राम')], [[0], [0, 1]]);
+});
+
+tc('UT-SUBT-02', () => {
+  assert.equal(uploadedSubtitles(UP), FILE);
+  for (const url of [UP.replace('ab12', 'AB12'), `${UP}?x`, UP.replace('subtitles/', 'subtitles/../'), `https://x.example${UP}`, UP.replace('.vtt', '.srt')]) assert.equal(uploadedSubtitles(url), null, url);
+  assert.ok(isCaptionsAddress(UP));
+  assert.deepEqual(captionProblems([{ lang: 'hi', label: 'हिन्दी', url: UP }], 'P'), []);
+
+  // Uploaded subtitles load from the player's own address and need no CORS; others do.
+  const mp4 = 'https://cdn.example.com/a.mp4';
+  const own = videoFileHtml(mp4, 'V', [{ lang: 'hi', label: 'हिन्दी', url: UP }]);
+  assert.ok(own.includes(`<track kind="subtitles" src="subtitles/${FILE}" srclang="hi" label="हिन्दी"`));
+  assert.ok(!own.includes('crossorigin'));
+  const mixed = videoFileHtml(mp4, 'V', [{ lang: 'hi', label: 'हिन्दी', url: UP }, { lang: 'en', label: 'English', url: 'https://cdn.example.com/en.vtt' }]);
+  assert.ok(mixed.includes('crossorigin="anonymous"'));
+
+  // What a course has: videos, and how many have each language.
+  const pkg = (...pages) => ({ modules: [{ title: 'M', sections: [{ title: 'S', pages: pages.map((html, i) => ({ title: `P${i}`, html })) }] }] });
+  const yt = '<div><iframe src="https://www.youtube-nocookie.com/embed/abcdefgh"></iframe></div>';
+  assert.deepEqual(subtitleCounts(pkg(own, mixed, yt, '<p>srclang="fr"</p>')), { videos: 3, subtitles: [{ lang: 'hi', videos: 2 }, { lang: 'en', videos: 1 }] });
+  assert.deepEqual(subtitleCounts(pkg(yt, videoFileHtml(mp4, 'V'))), {}, 'none: nothing is said');
+});
