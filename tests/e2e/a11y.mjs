@@ -18,6 +18,12 @@ export async function axeViolations(page, { exclude = [] } = {}) {
   if (!(await page.evaluate(() => 'axe' in window))) await page.addScriptTag({ content: AXE });
   return page.evaluate(
     async ({ exclude, tags }) => {
+      // Judge the colours the page ends on: after a change to dark mode, say, links fade to theirs, later on a busy computer.
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      await frame();
+      await frame();
+      const fading = document.getAnimations().filter((a) => a instanceof CSSTransition);
+      await Promise.race([Promise.allSettled(fading.map((a) => a.finished)), new Promise((resolve) => setTimeout(resolve, 3000))]);
       const result = await window.axe.run(
         { include: [document], exclude: exclude.map((s) => [s]) },
         { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'], iframes: false },
