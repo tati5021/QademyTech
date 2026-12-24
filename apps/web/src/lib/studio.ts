@@ -110,6 +110,9 @@ export const getLandingPreview = (slug: string) => get<LandingPage>(`/admin/site
 /** Admin › Price tiers (FR-INS-010). */
 export const getPriceTierBoard = () => get<PriceTiersBoard>('/admin/price-tiers');
 
+/** Admin › Regional prices (FR-PAY-013). */
+export const getRegionalPrices = () => get<import('@qademy/shared').RegionalPricesBoard>('/admin/regional-prices');
+
 /** Admin › Payouts (FR-INS-020, FR-ADM-006): `query` is status and page. */
 export const getPayouts = (query: string) => get<PayoutsBoard>(`/admin/payouts${query ? `?${query}` : ''}`);
 

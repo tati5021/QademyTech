@@ -54,7 +54,7 @@ export class SiteContentController {
   @Get('pages/:slug/preview')
   async preview(@Req() req: HttpRequest, @Param('slug') slug: string) {
     await requireReviewer(this.sessions, req);
-    return this.content.page(slug, true);
+    return this.content.page(slug, { any: true });
   }
 
   @Patch('pages/:id')

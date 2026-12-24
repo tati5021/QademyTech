@@ -11,6 +11,8 @@ export interface PricedCourse {
   slug: string;
   title: string;
   priceMinor: number;
+  /** The usual price, when `priceMinor` is a regional one (FR-PAY-013). */
+  standardPriceMinor: number | null;
   currency: string;
   instructorId: string;
   /** Its top-level category, for sales (FR-ADM-007). */
@@ -59,13 +61,18 @@ export async function applyCoupon(db: Prisma.TransactionClient, user: SessionUse
     });
     if (coupon.usedCount + held >= coupon.maxUses) throw new ConflictException({ code: CouponErrorCode.USED_UP, message: `Coupon ${code} has been used up.` });
   }
+  // An amount off was chosen for the usual price: off a regional one, it takes the same part of it, in whole rupees.
+  const off = (c: PricedCourse) => ({
+    percentOff: coupon.percentOff,
+    amountOffMinor: coupon.amountOffMinor && c.standardPriceMinor ? Math.floor((coupon.amountOffMinor * c.priceMinor) / c.standardPriceMinor / 100) * 100 : coupon.amountOffMinor,
+  });
   const covered = course ? [course] : courses.filter((c) => c.instructorId !== user.id);
   return {
     id: coupon.id,
     code,
-    label: couponDiscountLabel(coupon, courses[0]?.currency),
+    label: couponDiscountLabel(covered[0] && coupon.amountOffMinor ? off(covered[0]) : coupon, courses[0]?.currency),
     platform,
-    discounts: new Map(covered.map((c) => [c.id, couponDiscountMinor(c.priceMinor, coupon)])),
+    discounts: new Map(covered.map((c) => [c.id, couponDiscountMinor(c.priceMinor, off(c))])),
   };
 }
 

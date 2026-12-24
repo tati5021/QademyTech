@@ -14,6 +14,8 @@ import { EarningsService } from './earnings.service';
 import { GiftMailer } from './gift-mailer';
 import { GiftsController } from './gifts.controller';
 import { GiftsService } from './gifts.service';
+import { RegionalPricesController } from './regional-prices.controller';
+import { RegionalPricesService } from './regional-prices.service';
 import { PayoutsController, PayoutWebhookController, TransactionsController } from './payouts.controller';
 import { PayoutsService } from './payouts.service';
 import { PriceTiersController } from './price-tiers.controller';
@@ -30,8 +32,8 @@ import { WishlistService } from './wishlist.service';
 
 @Module({
   imports: [AuthModule, NotificationsModule],
-  controllers: [CommerceController, CartController, RevenueShareController, EarningsController, PayoutsController, TransactionsController, PayoutWebhookController, PriceTiersController, DashboardController, CouponsController, PromotionsController, WishlistController, SubscriptionController, ProgramsController, AdminSubscriptionsController, GiftsController],
-  providers: [CommerceService, CartService, RevenueShareService, EarningsService, PayoutsService, PriceTiersService, DashboardService, CouponsService, PromotionsService, WishlistService, SubscriptionIncomeService, SubscriptionsService, GiftMailer, GiftsService],
+  controllers: [CommerceController, CartController, RevenueShareController, EarningsController, PayoutsController, TransactionsController, PayoutWebhookController, PriceTiersController, DashboardController, CouponsController, PromotionsController, WishlistController, SubscriptionController, ProgramsController, AdminSubscriptionsController, GiftsController, RegionalPricesController],
+  providers: [CommerceService, CartService, RevenueShareService, EarningsService, PayoutsService, PriceTiersService, DashboardService, CouponsService, PromotionsService, WishlistService, SubscriptionIncomeService, SubscriptionsService, GiftMailer, GiftsService, RegionalPricesService],
   exports: [CommerceService],
 })
 export class CommerceModule {}

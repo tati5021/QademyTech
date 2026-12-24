@@ -19,6 +19,7 @@ import { activeSales, categoryForSale, topCategoryOf } from './sales';
 import { extendSubscription, subscriptionRules } from './subscription-rules';
 import { enrolPaid } from './enrol-paid';
 import { GiftMailer } from './gift-mailer';
+import { atRegionalPrice, regionalPrices } from './regional-prices';
 import { checkoutGateway, createRazorpayOrder, describePayment, fetchRazorpayPayment, isValidPaymentSignature, isValidWebhookSignature } from './razorpay';
 
 /** What an invoice needs from an order. */
@@ -29,7 +30,10 @@ export interface SellableCourse {
   id: string;
   slug: string;
   title: string;
+  /** What this buyer pays for it: the regional price of `priceCountry` (FR-PAY-013), or the usual one. */
   priceMinor: number;
+  priceCountry: string | null;
+  standardPriceMinor: number | null;
   currency: string;
   /** Who teaches it: a coupon can't be used on one's own course. */
   instructorId: string;
@@ -99,7 +103,7 @@ export class CommerceService {
     // A subscriber can buy a course to keep it when the subscription ends (FR-PAY-008).
     if (enrolled && !enrolled.viaSubscription) throw new ConflictException({ code: 'ALREADY_ENROLLED', message: 'You already have this course.' });
     const { category, ...rest } = course;
-    return { ...rest, topCategoryId: topCategoryOf(category) };
+    return { ...atRegionalPrice(rest, await regionalPrices(user.priceCountry)), topCategoryId: topCategoryOf(category) };
   }
 
   /** Buy one course straight from its page, with a coupon if one is given (FR-PAY-005). */
@@ -206,12 +210,14 @@ export class CommerceService {
           totalMinor: priced.totalMinor,
           currency,
           couponId,
+          priceCountry: priced.courses.find((c) => c.priceCountry)?.priceCountry ?? null,
           ...(gift ? { gift: { create: gift } } : {}),
           // The split is worked out when the order is paid; a course bought with its instructor's coupon is split as such.
           items: {
             create: priced.courses.map((c) => ({
               courseId: c.id,
               priceMinor: c.priceMinor - c.discountMinor,
+              standardPriceMinor: c.standardPriceMinor,
               discountMinor: c.discountMinor,
               qademyFundedMinor: c.qademyFundedMinor,
               saleId: c.sale?.id ?? null,

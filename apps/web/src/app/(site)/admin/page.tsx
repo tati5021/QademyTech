@@ -92,6 +92,12 @@ export default async function AdminPage() {
           </Link>
         )}
         {user.canVerifyInstructors && (
+          <Link href="/admin/regional-prices" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+            <span className="font-display text-h4">Regional prices</span>
+            <span className="mt-1 block text-body-sm text-text-secondary">Lower prices for learners in chosen countries.</span>
+          </Link>
+        )}
+        {user.canVerifyInstructors && (
           <Link href="/admin/coupons" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
             <span className="font-display text-h4">Coupons and sales</span>
             <span className="mt-1 block text-body-sm text-text-secondary">Coupons for every course, and timed sales on all courses or some categories. Qademy pays for the discounts.</span>

@@ -4,6 +4,7 @@ import { checkQuizAnswers, joinWatched, LECTURE_COMPLETE_THRESHOLD, markQuiz, QU
 import { CertificatesService } from '../certificates/certificates.service';
 import { PlayerService } from './player.service';
 import { activeSales, categoryForSale, courseSale, topCategoryOf } from '../commerce/sales';
+import { atRegionalPrice, regionalPrices } from '../commerce/regional-prices';
 import { subscriptionRules } from '../commerce/subscription-rules';
 import { recordActivity } from '../analytics/activity';
 import { isSubscribed, openEnrolment } from './access';
@@ -64,8 +65,8 @@ export class LearningService {
   }
 
   /** What this learner (or a guest) can do with the course, and where they are in it. */
-  async state(user: SessionUser | null, slug: string): Promise<CourseLearningState> {
-    const course = await this.openCourse(slug, user);
+  async state(user: SessionUser | null, slug: string, country = user?.priceCountry ?? null): Promise<CourseLearningState> {
+    const course = atRegionalPrice(await this.openCourse(slug, user), await regionalPrices(country));
     const lectures = await this.lectures(course.id, slug);
     const enrollment = user ? await this.enrollment(user.id, course.id) : null;
     const active = !!user && (await isSubscribed(user.id));

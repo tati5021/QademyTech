@@ -75,7 +75,7 @@ export class LearningController {
   /** GET /api/learning/courses/:slug/state: enrolment, progress and preview pages; guests get the preview view. */
   @Get('courses/:slug/state')
   async state(@Param('slug') slug: string, @Req() req: HttpRequest) {
-    return this.learning.state(await this.sessions.current(req), this.slug(slug));
+    return this.learning.state(await this.sessions.current(req), this.slug(slug), await this.sessions.priceCountry(req));
   }
 
   /** POST /api/learning/enrollments { slug }: enrol in a free course (402 for a paid one). */
@@ -144,7 +144,7 @@ export class LearningController {
     if (file === 'index.html') out = this.player.indexHtml(course.dir);
     else if (this.player.siteFile(file)) out = this.player.siteFile(file)!;
     else if (file === 'content.js') {
-      const state = await this.learning.state(user, course.slug);
+      const state = await this.learning.state(user, course.slug, await this.sessions.priceCountry(req));
       out = this.player.contentJs(course.dir, course.slug, {
         enrolled: state.enrolled,
         free: state.free,
@@ -159,7 +159,7 @@ export class LearningController {
         resumePageId: state.resumePageId,
         // Quizzes are marked on the server for an enrolled learner (FR-LRN-007): their questions come without answers.
         markOnServer: state.enrolled,
-      }, inr.format(course.priceMinor / 100));
+      }, inr.format(state.priceMinor / 100));
     } else out = this.player.staticFile(course.dir, file);
 
     res.setHeader('Content-Type', out.contentType);

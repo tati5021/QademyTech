@@ -32,6 +32,8 @@ export interface CourseSummary {
   /** Price in the currency's minor unit (paise for INR); 0 means free. */
   priceMinor: number;
   currency: string;
+  /** `priceMinor` is the regional price for this country (FR-PAY-013); null for the usual price. */
+  priceCountry: string | null;
   /** A sale on it now (FR-ADM-007), with the price during it. */
   sale: import('./coupons').CourseSale | null;
   ratingAvg: number;

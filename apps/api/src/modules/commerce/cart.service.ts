@@ -3,6 +3,7 @@ import { prisma } from '@qademy/db';
 import { CART_LIMIT, type Cart, type CartItem, type CheckoutReply, type SessionUser } from '@qademy/shared';
 import { CommerceService } from './commerce.service';
 import { activeSales, courseSale, topCategoryOf } from './sales';
+import { atRegionalPrice, regionalPrices } from './regional-prices';
 
 /**
  * The learner's cart (FR-PAY-001): paid courses to buy together in one payment. Prices are always the courses' current
@@ -24,8 +25,9 @@ export class CartService {
         },
       },
     });
-    const sales = await activeSales();
-    const items: CartItem[] = rows.map(({ course: c, priceMinor }) => {
+    const [sales, regional] = await Promise.all([activeSales(), regionalPrices(user.priceCountry)]);
+    const items: CartItem[] = rows.map(({ course, priceMinor }) => {
+      const c = atRegionalPrice(course, regional);
       const state = c.status !== 'PUBLISHED' ? 'unavailable' : c.priceMinor <= 0 ? 'free' : 'buy';
       return {
         slug: c.slug,

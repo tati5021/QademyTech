@@ -4,6 +4,7 @@ import { openEnrolment } from '../learning/access';
 import { WISHLIST_LIMITS, WishlistErrorCode, type SessionUser, type Wishlist, type WishlistSlugs } from '@qademy/shared';
 import { bestsellerIds, summarySelect, toSummary } from '../catalog/catalog.service';
 import { activeSales } from './sales';
+import { atRegionalPrice, regionalPrices } from './regional-prices';
 
 /**
  * A learner's wishlist (FR-DSC-006): published courses they aren't enrolled in, newest first. A course leaves it when
@@ -13,7 +14,7 @@ import { activeSales } from './sales';
 export class WishlistService {
   /** GET /api/wishlist: the courses, with their cards, newest first. */
   async list(user: SessionUser): Promise<Wishlist> {
-    const [items, cart, sales, best] = await Promise.all([
+    const [items, cart, sales, best, regional] = await Promise.all([
       prisma.wishlistItem.findMany({
         where: { userId: user.id, course: { status: 'PUBLISHED' } },
         orderBy: [{ createdAt: 'desc' }, { courseId: 'asc' }],
@@ -22,11 +23,12 @@ export class WishlistService {
       prisma.cartItem.findMany({ where: { userId: user.id }, select: { courseId: true } }),
       activeSales(),
       bestsellerIds(),
+      regionalPrices(user.priceCountry),
     ]);
     const inCart = new Set(cart.map((c) => c.courseId));
     const bestSet = new Set(best);
     return {
-      courses: items.map((i) => ({ ...toSummary(i.course, sales, bestSet), addedAt: i.createdAt.toISOString(), inCart: inCart.has(i.course.id) })),
+      courses: items.map((i) => ({ ...toSummary(atRegionalPrice(i.course, regional), sales, bestSet), addedAt: i.createdAt.toISOString(), inCart: inCart.has(i.course.id) })),
     };
   }
 

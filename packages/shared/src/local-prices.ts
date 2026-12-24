@@ -6,6 +6,8 @@
 
 /** What Qademy sells in. */
 export const SELLING_CURRENCY = 'INR';
+/** Where Qademy sells from: its usual prices are for this country, and regional prices (FR-PAY-013) never are. */
+export const SELLING_COUNTRY = 'IN';
 
 /** Guests' currency is kept in this cookie ("USD"), as signed-in people's is kept with their account. */
 export const CURRENCY_COOKIE = 'qademy_currency';

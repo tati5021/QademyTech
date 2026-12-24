@@ -198,8 +198,10 @@ export interface AdminTransaction {
   subscription: string | null;
   /** The course was bought as a gift (FR-PAY-010). */
   gift: boolean;
+  /** The country whose regional prices it was bought at (FR-PAY-013); the items then have their usual price. */
+  priceCountry: string | null;
   /** `priceMinor` is what was paid, after any coupon (`discountMinor`). */
-  items: { course: string; instructor: string | null; priceMinor: number; discountMinor: number; sale: string | null; taxMinor: number; sharePct: number | null; instructorShareMinor: number; platformShareMinor: number }[];
+  items: { course: string; instructor: string | null; priceMinor: number; standardPriceMinor: number | null; discountMinor: number; sale: string | null; taxMinor: number; sharePct: number | null; instructorShareMinor: number; platformShareMinor: number }[];
 }
 
 export const TRANSACTION_STATUSES = ['PAID', 'PENDING', 'FAILED', 'REFUNDED', 'PARTIALLY_REFUNDED'] as const;

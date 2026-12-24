@@ -30,6 +30,7 @@ import {
 import { signedVideo } from '../media/video-address';
 import { CourseSearch, databaseSearchWhere } from './course-search';
 import { activeSales, courseSale, topCategoryOf } from '../commerce/sales';
+import { atRegionalPrice, regionalPrices } from '../commerce/regional-prices';
 
 /** The course fields a catalog card needs. */
 export const summarySelect = {
@@ -54,7 +55,8 @@ export const summarySelect = {
   category: { select: { slug: true, name: true, id: true, parentId: true } },
 } satisfies Prisma.CourseSelect;
 
-export type SummaryRow = Prisma.CourseGetPayload<{ select: typeof summarySelect }>;
+/** A course for a card, at the reader's price (`atRegionalPrice`, FR-PAY-013). */
+export type SummaryRow = Prisma.CourseGetPayload<{ select: typeof summarySelect }> & { priceCountry?: string | null };
 /** What the importer keeps in Course.stats besides the counts. */
 type StoredStats = CourseStats & { position?: number; prerequisites?: string[] };
 
@@ -107,6 +109,7 @@ export function toSummary(row: SummaryRow, sales: ActiveSale[] = [], best: Reado
     level: row.level as CourseLevel,
     priceMinor: row.priceMinor,
     currency: row.currency,
+    priceCountry: row.priceCountry ?? null,
     ratingAvg: row.ratingAvg,
     ratingCount: row.ratingCount,
     enrollmentCount: row.enrollmentCount,
@@ -191,7 +194,7 @@ export class CatalogService {
    * Each filter's options come with how many courses they would give with the other filters as they are (facets), so
    * the filter panel can show counts and never offer a choice that leaves nothing.
    */
-  async courses(query: CourseQuery): Promise<CourseList> {
+  async courses(query: CourseQuery, country: string | null = null): Promise<CourseList> {
     const where: Prisma.CourseWhereInput = { status: 'PUBLISHED' };
     const slug = query.sub ?? query.category;
     if (slug) where.category = { OR: [{ slug }, { parent: { slug } }] };
@@ -221,7 +224,9 @@ export class CatalogService {
         { subtitle: { contains: q, mode: 'insensitive' } },
       ];
     }
-    let rows = await prisma.course.findMany({ where, select: summarySelect });
+    const regional = await regionalPrices(country);
+    // From here on at the reader's prices: the price filter and sorts too.
+    let rows: SummaryRow[] = (await prisma.course.findMany({ where, select: summarySelect })).map((r) => atRegionalPrice(r, regional));
     if (query.topic && q && !named) {
       const word = new RegExp(
         `(^|[^\\p{L}\\p{N}])${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\p{N}])`,
@@ -330,8 +335,8 @@ export class CatalogService {
     return signedVideo(id);
   }
 
-  async course(slug: string): Promise<CourseDetail> {
-    const row = await prisma.course.findFirst({
+  async course(slug: string, country: string | null = null): Promise<CourseDetail> {
+    const found = await prisma.course.findFirst({
       where: { slug, status: 'PUBLISHED' },
       select: {
         ...summarySelect,
@@ -364,11 +369,13 @@ export class CatalogService {
         },
       },
     });
-    if (!row)
+    if (!found)
       throw new NotFoundException({
         code: 'COURSE_NOT_FOUND',
         message: 'There is no published course at this address.',
       });
+    const regional = await regionalPrices(country);
+    const row = atRegionalPrice(found, regional);
 
     const prerequisiteSlugs = (row.stats as StoredStats | null)?.prerequisites ?? [];
     const [prerequisites, relatedRows] = await Promise.all([
@@ -422,7 +429,7 @@ export class CatalogService {
       prerequisites: prerequisiteSlugs
         .map((p) => prerequisites.find((c) => c.slug === p))
         .filter((c): c is { slug: string; title: string } => !!c),
-      related: relatedRows.map((r) => toSummary(r, sales, bestSet)),
+      related: relatedRows.map((r) => toSummary(atRegionalPrice(r, regional), sales, bestSet)),
     };
   }
 
@@ -433,10 +440,10 @@ export class CatalogService {
    * the most published courses, each with its courses, most learners first. Above them the banners and the Featured
    * courses, which staff choose (FR-ADM-010).
    */
-  async home(): Promise<HomeSections> {
+  async home(country: string | null = null): Promise<HomeSections> {
     const now = Date.now();
     const since = new Date(now - HOME_LIMITS.trendingDays * 86_400_000);
-    const [rows, sales, best, recent, tops, banners, chosen] = await Promise.all([
+    const [rows, sales, best, recent, tops, banners, chosen, regional] = await Promise.all([
       prisma.course.findMany({ where: { status: 'PUBLISHED' }, select: summarySelect }),
       activeSales(),
       bestsellerIds(),
@@ -448,10 +455,11 @@ export class CatalogService {
       prisma.category.findMany({ where: { parentId: null }, select: { id: true, slug: true, name: true, position: true } }),
       visibleBanners(),
       prisma.featuredCourse.findMany({ orderBy: { position: 'asc' }, select: { courseId: true } }),
+      regionalPrices(country),
     ]);
     const bestSet = new Set(best);
     const byId = new Map(rows.map((r) => [r.id, r]));
-    const card = (r: SummaryRow) => toSummary(r, sales, bestSet);
+    const card = (r: SummaryRow) => toSummary(atRegionalPrice(r, regional), sales, bestSet);
     const take = <T>(list: T[]) => list.slice(0, HOME_LIMITS.perRow);
     const popular = (a: SummaryRow, b: SummaryRow) => b.enrollmentCount - a.enrollmentCount || position(a) - position(b) || a.title.localeCompare(b.title);
 

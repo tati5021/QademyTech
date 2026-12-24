@@ -1012,6 +1012,8 @@ model Order {
   user              User           @relation(fields: [userId], references: [id])
   coupon            Coupon?        @relation(fields: [couponId], references: [id])
   items             OrderItem[]
+  /// The country whose regional prices it was made at (FR-PAY-013); null at the usual prices.
+  priceCountry      String?
   /// For a subscription payment (FR-PAY-008), which has no items.
   subscriptionPeriod SubscriptionPeriod?
   /// For a course bought for someone else (FR-PAY-010).
@@ -1052,6 +1054,8 @@ model OrderItem {
   courseId             String
   /// What is paid for the course, after any coupon.
   priceMinor           Int
+  /// The course's usual price, when it was sold at a regional one (FR-PAY-013), before any coupon or sale.
+  standardPriceMinor   Int?
   /// What the order's coupon, or a sale, took off this course (FR-PAY-005, FR-ADM-007).
   discountMinor        Int      @default(0)
   /// The part of the discount Qademy pays (a platform coupon or a sale): the instructor's share is of the full price.
@@ -1288,6 +1292,28 @@ model PriceTier {
   createdAt   DateTime @default(now())
   /// Who added it; null for the tiers Qademy started with.
   createdById String?
+}
+
+/// FR-PAY-013: countries with lower prices, kept by finance and super admins at Admin › Regional prices. A country is in
+/// one region at most (checked when a region is saved).
+model PriceRegion {
+  id        String          @id @default(cuid())
+  name      String
+  /// ISO 3166-1 alpha-2 codes, as in User.country.
+  countries String[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  prices    RegionalPrice[]
+}
+
+/// What a course at this usual price costs in the region; usual prices without a row stay as they are.
+model RegionalPrice {
+  regionId      String
+  standardMinor Int
+  priceMinor    Int
+  region        PriceRegion @relation(fields: [regionId], references: [id], onDelete: Cascade)
+
+  @@id([regionId, standardMinor])
 }
 
 // ---------- Notifications (FR-NOT) ----------

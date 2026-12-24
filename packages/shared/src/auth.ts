@@ -42,6 +42,8 @@ export interface SessionUser {
   currency: string | null;
   /** The currency of the country they signed up with; the rupee when we don't cover it. */
   homeCurrency: string;
+  /** FR-PAY-013: the country whose regional prices they get, if it has any; null for the usual prices. */
+  priceCountry: string | null;
   /** FR-ACC-006: two-step sign-in is on. */
   twoStep: boolean;
   /** FR-ACC-006: staff who haven't turned on two-step sign-in, which they need before the admin screens. */

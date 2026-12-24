@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { formatInZone, TRANSACTION_STATUS_LABEL, TRANSACTION_STATUSES, TRANSACTIONS_EXPORT_MAX, type AdminTransaction } from '@qademy/shared';
+import { countryName, formatInZone, TRANSACTION_STATUS_LABEL, TRANSACTION_STATUSES, TRANSACTIONS_EXPORT_MAX, type AdminTransaction } from '@qademy/shared';
 import { input, secondaryBtn } from '@/components/builder/ui';
 import { money } from '@/lib/money';
 import { getSessionUser } from '@/lib/session';
@@ -166,6 +166,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                               <span className="block text-caption text-text-secondary">
                                 {i.instructor ?? 'Qademy’s own course'} · {money(i.priceMinor, o.currency)}
                                 {i.discountMinor > 0 && ` (${money(i.discountMinor, o.currency)} off ${i.sale ? `in the ${i.sale}` : `with ${o.coupon ?? 'a coupon'}`})`}
+                                {i.standardPriceMinor !== null && ` (price for ${countryName(o.priceCountry ?? '')}, usually ${money(i.standardPriceMinor, o.currency)})`}
                                 {i.sharePct !== null && ` · ${i.sharePct}% to the instructor`}
                               </span>
                             </li>

@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { prisma, type AdminRole, type UserRole } from '@qademy/db';
-import { canManageUsers, canReview, canVerifyInstructors, canViewAudit, canTeach, currencyOfCountry, DEFAULT_TIME_ZONE, initialsOf, isDisplayCurrency, isTimeZone, SESSION_COOKIE, twoStepRequired, type SessionUser } from '@qademy/shared';
+import { canManageUsers, canReview, canVerifyInstructors, canViewAudit, canTeach, currencyOfCountry, DEFAULT_TIME_ZONE, initialsOf, isDisplayCurrency, isTimeZone, priceCountryOf, SESSION_COOKIE, twoStepRequired, visitorCountry, type SessionUser } from '@qademy/shared';
 
 const SESSION_DAYS = 30;
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -47,6 +47,7 @@ export function readCookie(req: HttpRequest, name: string): string | undefined {
 /** The fields of a User that make up a SessionUser (select these wherever a SessionUser is built). */
 export const SESSION_USER_FIELDS = { id: true, name: true, email: true, avatarUrl: true, roles: true, adminRole: true, timeZone: true, courseLanguages: true, currency: true, country: true, twoStepEnabledAt: true } as const;
 
+/** `seen`: the country the request came from, where the content network says (FR-PAY-013). */
 export const toSessionUser = (u: {
   id: string;
   name: string;
@@ -59,7 +60,7 @@ export const toSessionUser = (u: {
   currency: string | null;
   country: string | null;
   twoStepEnabledAt: Date | null;
-}): SessionUser => ({
+}, seen: string | null = null): SessionUser => ({
   id: u.id,
   name: u.name,
   email: u.email,
@@ -74,6 +75,7 @@ export const toSessionUser = (u: {
   courseLanguages: u.courseLanguages,
   currency: isDisplayCurrency(u.currency) ? u.currency : null,
   homeCurrency: currencyOfCountry(u.country),
+  priceCountry: priceCountryOf(u, seen),
   twoStep: !!u.twoStepEnabledAt,
   mustTurnOnTwoStep: !u.twoStepEnabledAt && twoStepRequired(u.roles, u.adminRole),
 });
@@ -112,7 +114,13 @@ export class SessionService {
       await prisma.session.delete({ where: { id: session.id } }).catch(() => undefined);
       return null;
     }
-    return toSessionUser(session.user);
+    return toSessionUser(session.user, visitorCountry((name) => req.headers[name]));
+  }
+
+  /** The country whose prices to show this visitor (FR-PAY-013), signed in or not; null for the usual prices. */
+  async priceCountry(req: HttpRequest): Promise<string | null> {
+    const user = await this.current(req);
+    return user ? user.priceCountry : priceCountryOf(null, visitorCountry((name) => req.headers[name]));
   }
 
   /** The SessionUser for an account (after a sign-in finishes). */

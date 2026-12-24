@@ -1,16 +1,18 @@
-import { Controller, Get, Header, NotFoundException, Param, Query } from '@nestjs/common';
+import { Controller, Get, Header, NotFoundException, Param, Query, Req } from '@nestjs/common';
+import { SessionService, type HttpRequest } from '../auth/session.service';
 import { CatalogService } from './catalog.service';
 import { CourseListQuery, isCourseSlug } from './catalog.dto';
 import { ExchangeRatesService } from './exchange-rates.service';
 import { SiteContentService } from './site-content.service';
 
-/** Public catalog: no sign-in needed (FR-DSC-001..004). */
+/** Public catalog: no sign-in needed (FR-DSC-001..004). Courses come at the visitor's prices (FR-PAY-013). */
 @Controller('catalog')
 export class CatalogController {
   constructor(
     private readonly catalog: CatalogService,
     private readonly content: SiteContentService,
     private readonly rates: ExchangeRatesService,
+    private readonly sessions: SessionService,
   ) {}
 
   /** GET /api/catalog/categories: the category tree with published-course counts. */
@@ -21,8 +23,8 @@ export class CatalogController {
 
   /** GET /api/catalog/home: the home page's banners (FR-ADM-010) and rows of courses (FR-DSC-007). */
   @Get('home')
-  home() {
-    return this.catalog.home();
+  async home(@Req() req: HttpRequest) {
+    return this.catalog.home(await this.sessions.priceCountry(req));
   }
 
   /** GET /api/catalog/currencies: exchange rates for approximate local prices (FR-PAY-003). */
@@ -33,14 +35,14 @@ export class CatalogController {
 
   /** GET /api/catalog/pages/:slug: a published landing page with its courses (FR-ADM-010). */
   @Get('pages/:slug')
-  page(@Param('slug') slug: string) {
-    return this.content.page(slug);
+  async page(@Param('slug') slug: string, @Req() req: HttpRequest) {
+    return this.content.page(slug, { country: await this.sessions.priceCountry(req) });
   }
 
   /** GET /api/catalog/courses?category=&sub=&level=&q=&sort=: published courses. */
   @Get('courses')
-  courses(@Query() query: CourseListQuery) {
-    return this.catalog.courses(query);
+  async courses(@Query() query: CourseListQuery, @Req() req: HttpRequest) {
+    return this.catalog.courses(query, await this.sessions.priceCountry(req));
   }
 
   /** GET /api/catalog/courses/:slug/promo-video: where an uploaded promo video plays from, for anyone (FR-INS-005, NFR-002). */
@@ -53,8 +55,8 @@ export class CatalogController {
 
   /** GET /api/catalog/courses/:slug: one published course with its syllabus. */
   @Get('courses/:slug')
-  course(@Param('slug') slug: string) {
+  async course(@Param('slug') slug: string, @Req() req: HttpRequest) {
     if (!isCourseSlug(slug)) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no published course at this address.' });
-    return this.catalog.course(slug);
+    return this.catalog.course(slug, await this.sessions.priceCountry(req));
   }
 }

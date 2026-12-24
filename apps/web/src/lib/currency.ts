@@ -1,11 +1,8 @@
 import { cache } from 'react';
 import { cookies, headers } from 'next/headers';
-import { CURRENCY_COOKIE, currencyOfCountry, isDisplayCurrency, SELLING_CURRENCY, type CurrencyRates, type LocalRate } from '@qademy/shared';
+import { CURRENCY_COOKIE, currencyOfCountry, isDisplayCurrency, SELLING_CURRENCY, visitorCountry, type CurrencyRates, type LocalRate } from '@qademy/shared';
 import { getSessionUser } from './session';
 import { apiFetch } from './api-server';
-
-/** The visitor's country, as the common content networks in front of a site report it. It only picks what is shown. */
-const COUNTRY_HEADERS = ['cf-ipcountry', 'cloudfront-viewer-country', 'x-vercel-ip-country'];
 
 /**
  * The currency to show beside rupee prices (FR-PAY-003). `chosen` is the person's own choice: kept with their account,
@@ -19,7 +16,7 @@ export const getCurrencyChoice = cache(async function getCurrencyChoice(): Promi
   const chosen = user?.currency ?? (isDisplayCurrency(kept) ? kept : null);
   if (user) return { chosen, automatic: user.homeCurrency };
   const h = await headers();
-  return { chosen, automatic: currencyOfCountry(COUNTRY_HEADERS.map((n) => h.get(n)).find(Boolean)) };
+  return { chosen, automatic: currencyOfCountry(visitorCountry((name) => h.get(name))) };
 });
 
 /** The local currency with its rate, or null to show rupees only: the person's currency, or no recent rate for it. */

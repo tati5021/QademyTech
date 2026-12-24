@@ -17,6 +17,7 @@ import {
   type SiteContent,
 } from '@qademy/shared';
 import { activeSales } from '../commerce/sales';
+import { atRegionalPrice, regionalPrices } from '../commerce/regional-prices';
 import { bestsellerIds, summarySelect, toSummary } from './catalog.service';
 
 type Tx = Prisma.TransactionClient;
@@ -232,9 +233,9 @@ export class SiteContentService {
 
   /**
    * A landing page for its visitors: its words, the chosen courses in order, then its category's other courses, most
-   * learners first; published courses only. An unpublished page is found only for the staff preview (`any`).
+   * learners first; published courses only. An unpublished page is found only for the staff preview (`any`). Prices are those of `country` (FR-PAY-013).
    */
-  async page(slug: string, any = false): Promise<LandingPage> {
+  async page(slug: string, { any = false, country = null }: { any?: boolean; country?: string | null } = {}): Promise<LandingPage> {
     const row = await prisma.landingPage.findFirst({
       where: { slug, ...(any ? {} : { published: true }) },
       include: {
@@ -256,6 +257,7 @@ export class SiteContentService {
       activeSales(),
       bestsellerIds(),
     ]);
+    const regional = await regionalPrices(country);
     const bestSet = new Set(best);
     return {
       slug: row.slug,
@@ -265,7 +267,7 @@ export class SiteContentService {
       body: row.body,
       published: row.published,
       category: row.category && { slug: row.category.slug, name: row.category.name },
-      courses: [...chosen, ...more].map((c) => toSummary(c, sales, bestSet)),
+      courses: [...chosen, ...more].map((c) => toSummary(atRegionalPrice(c, regional), sales, bestSet)),
     };
   }
 }

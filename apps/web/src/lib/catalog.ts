@@ -1,14 +1,17 @@
 /** Server-side reads of the public catalog API (FR-DSC-001, FR-DSC-004). */
-import type { CategoryNode, CourseDetail, CourseList } from '@qademy/shared';
+import { cookies } from 'next/headers';
+import { SESSION_COOKIE, type CategoryNode, type CourseDetail, type CourseList } from '@qademy/shared';
 import { apiFetch } from './api-server';
 
 /** The catalog couldn't be reached (API down); pages show a friendly message instead of failing. */
 export class CatalogUnavailable extends Error {}
 
+/** With the session cookie, so signed-in people see the prices of their country (FR-PAY-013). */
 async function get<T>(path: string): Promise<T | null> {
   let res: Response;
+  const session = (await cookies()).get(SESSION_COOKIE)?.value;
   try {
-    res = await apiFetch(path);
+    res = await apiFetch(path, session ? { cookie: `${SESSION_COOKIE}=${encodeURIComponent(session)}` } : {});
   } catch {
     throw new CatalogUnavailable(path);
   }

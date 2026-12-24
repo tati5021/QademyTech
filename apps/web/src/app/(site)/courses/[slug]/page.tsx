@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { COURSE_LEVEL_LABEL, type CourseDetail, type LectureOutline } from '@qademy/shared';
+import { countryName, COURSE_LEVEL_LABEL, type CourseDetail, type LectureOutline } from '@qademy/shared';
 import { BestsellerBadge, CatalogCourseCard, RatingOrNew } from '@/components/catalog/catalog-course-card';
 import { CourseAnnouncementsList } from '@/components/catalog/course-announcements';
 import { CourseReviews } from '@/components/catalog/course-reviews';
@@ -116,6 +116,7 @@ export default async function CoursePage({ params, searchParams }: { params: Par
           </div>
           <div className="p-5">
             <CoursePrice priceMinor={course.priceMinor} currency={course.currency} sale={course.sale} size="page" />
+            {!state?.enrolled && course.priceCountry && <p className="mt-1 text-caption text-text-secondary">The price for learners in {countryName(course.priceCountry)}</p>}
             {!state?.enrolled && <LocalPriceNote priceMinor={course.sale?.priceMinor ?? course.priceMinor} className="mt-1" />}
             <div className="mt-4">
               <CourseActions slug={course.slug} state={state} priceLabel={formatCoursePrice(course.sale?.priceMinor ?? course.priceMinor, course.currency)} gateway={payments?.gateway ?? null} inCart={!!cart?.items.some((i) => i.slug === course.slug)} coupon={coupon} />
