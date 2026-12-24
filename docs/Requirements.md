@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (453 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (455 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -472,6 +472,8 @@ Every commit on `main` from the first to the latest (453 commits; merges, and 16
 | 451 | 2026-12-24 | `7a24c15` | Documentation | Requirements page history up to a6f6f5d, 449 commits | — |
 | 452 | 2026-12-24 | `401ed03` | Feature | Regional prices: lower prices for learners in chosen countries, set by finance | FR-PAY-013 |
 | 453 | 2026-12-24 | `03f70c4` | Tests | Tests for regional prices: UT-RGN-01 and 02, API-RGN-01 to 04, UI-131 and UI-132; 621 test cases | FR-PAY-013 |
+| 454 | 2026-12-24 | `bb0d732` | Documentation | Documents: FR-PAY-013 is built in 401ed03, regional prices; 92 built, 7 partly built; 620 of 621 pass; FRD and requirements page history up to 03f70c4, 453 commits | — |
+| 455 | 2026-12-24 | `69db409` | Documentation | Test reports, screenshots and traceability matrix: 620 of 621 pass, 1 skipped, with FR-PAY-013 built | — |
 
 ## All requirements
 
