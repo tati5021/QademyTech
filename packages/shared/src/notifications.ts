@@ -29,6 +29,7 @@ export type NotificationTopicKey =
   | 'course-announcements'
   | 'review-replies'
   | 'learning-reminders'
+  | 'learning-goals'
   | 'marketing';
 
 export interface NotificationTopic {
@@ -126,6 +127,14 @@ export const NOTIFICATION_TOPICS: NotificationTopic[] = [
     reason: 'You get this email because you have an unfinished course on Qademy and haven’t learned for a while.',
   },
   {
+    key: 'learning-goals',
+    label: 'Weekly goal reminders',
+    description: 'You set a weekly learning goal and can still reach it: a reminder at most once a week.',
+    audience: 'everyone',
+    defaults: { email: true, inApp: true },
+    reason: 'You get this email because you set a weekly learning goal on Qademy.',
+  },
+  {
     key: 'marketing',
     label: 'Offers and news',
     description: 'New courses, sales and news from Qademy, now and then.',
@@ -193,6 +202,7 @@ export function topicOfNotificationType(type: string): NotificationTopicKey | nu
   if (type === 'assignment.submitted') return 'assignment-submissions';
   if (type.startsWith('assignment.')) return 'assignment-results';
   if (type === 'course.announcement') return 'course-announcements';
+  if (type.startsWith('goal.')) return 'learning-goals';
   if (type.startsWith('learning.')) return 'learning-reminders';
   if (type.startsWith('course.')) return 'course-updates';
   return null;

@@ -4,8 +4,9 @@ import type { MyCourse } from '@qademy/shared';
 import { CourseImage } from '@/components/catalog/course-image';
 import { ArchiveButton, ArchiveNotice } from '@/components/learning/archive-button';
 import { ProgressBar } from '@/components/learning/course-actions';
+import { WeeklyGoal } from '@/components/learning/weekly-goal';
 import { formatMonth } from '@/lib/catalog';
-import { getArchivedCount, getMyCourses } from '@/lib/learning';
+import { getArchivedCount, getLearningGoal, getMyCourses } from '@/lib/learning';
 import { getSessionUser } from '@/lib/session';
 
 export const metadata = { title: 'My learning' };
@@ -14,13 +15,14 @@ const tab = 'inline-flex h-11 items-center border-b-2 px-1 text-label';
 
 /**
  * The learner's enrolled courses with progress, and Continue to the last page they were on (FR-DSH-001, FR-DSH-002);
- * under Archived, the courses they archived to tidy the list, to move back (FR-DSH-005).
+ * under Archived, the courses they archived to tidy the list, to move back (FR-DSH-005). Above the list, their weekly
+ * goal (FR-DSH-004), once they have a course.
  */
 export default async function MyLearningPage({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
   const user = await getSessionUser();
   if (!user) redirect('/login?next=/my-learning');
   const archived = (await searchParams).view === 'archived';
-  const [courses, count] = await Promise.all([getMyCourses(archived), getArchivedCount()]);
+  const [courses, count, goal] = await Promise.all([getMyCourses(archived), getArchivedCount(), archived ? null : getLearningGoal()]);
   const archivedCount = count?.archivedCount ?? 0;
   // "Welcome back" only once there is something to come back to: a new account has no courses yet.
   const greeting = courses?.length || archivedCount ? 'Welcome back' : 'Welcome';
@@ -31,6 +33,8 @@ export default async function MyLearningPage({ searchParams }: { searchParams: P
       <p className="mt-2 text-body-lg text-text-secondary">
         {greeting}, {user.name.split(' ')[0]}.
       </p>
+
+      {goal && (goal.daysPerWeek !== null || !!courses?.length) && <WeeklyGoal initial={goal} timeZone={user.timeZone} />}
 
       {(archived || archivedCount > 0) && (
         <nav aria-label="My learning" className="mt-6 flex gap-6 border-b border-border">

@@ -78,4 +78,6 @@ export interface LearningReminderRunSummary {
   learners: number;
   reminders: number;
   comebacks: number;
+  /** Reminders of weekly goals (FR-DSH-004), sent in the same run. */
+  goalReminders: number;
 }

@@ -15,6 +15,8 @@ import {
   wantsNotification,
 } from '@qademy/shared';
 import { NotificationsService } from '../notifications/notifications.service';
+import { GoalRemindersService } from './goal-reminders.service';
+import { unfinishedCourses } from './unfinished-courses';
 
 /** How often the API looks whether today's run is due. */
 const CHECK_EVERY_MS = 30 * 60 * 1000;
@@ -44,7 +46,8 @@ interface Candidate {
  * hasn't learned for 7 days is emailed a reminder to pick up where they left off, and after 30 days one last
  * re-engagement email (see LEARNING_REMINDER_RULES in @qademy/shared). They go through notify(), so they follow the
  * learner's "Learning reminders" choice and carry the one-click unsubscribe link. Each email is recorded before it is
- * queued, under a unique key, so runs that overlap or repeat never send one twice.
+ * queued, under a unique key, so runs that overlap or repeat never send one twice. The same run then sends the
+ * reminders of weekly goals (GoalRemindersService, FR-DSH-004).
  */
 @Injectable()
 export class LearningRemindersService implements OnModuleInit, OnModuleDestroy {
@@ -52,7 +55,10 @@ export class LearningRemindersService implements OnModuleInit, OnModuleDestroy {
   private timer?: NodeJS.Timeout;
   private lastRunDay = '';
 
-  constructor(private readonly notifications: NotificationsService) {}
+  constructor(
+    private readonly notifications: NotificationsService,
+    private readonly goals: GoalRemindersService,
+  ) {}
 
   onModuleInit() {
     if (!learningRemindersAutoRun()) return;
@@ -79,7 +85,7 @@ export class LearningRemindersService implements OnModuleInit, OnModuleDestroy {
   async run(admin: SessionUser | null, now = new Date()): Promise<LearningReminderRunSummary> {
     const today = todayIn(ACTIVITY_TIME_ZONE, now);
     const candidates = await this.candidates(today);
-    const summary: LearningReminderRunSummary = { today, learners: candidates.length, reminders: 0, comebacks: 0 };
+    const summary: LearningReminderRunSummary = { today, learners: candidates.length, reminders: 0, comebacks: 0, goalReminders: 0 };
     for (const c of candidates) {
       try {
         const kind = await this.remind(c, today);
@@ -89,10 +95,12 @@ export class LearningRemindersService implements OnModuleInit, OnModuleDestroy {
         this.logger.warn(`No learning reminder for ${c.userId}: ${(e as Error).message}`);
       }
     }
+    // After the reminders above: whoever got one this week isn't also reminded of their goal (FR-DSH-004).
+    summary.goalReminders = await this.goals.run(today);
     if (admin) {
       await prisma.auditLog.create({ data: { actorId: admin.id, action: 'learning-reminders.run', targetType: 'LearningReminder', targetId: today, after: { ...summary } } });
     }
-    this.logger.log(`Learning reminders for ${today} (${admin ? `started by ${admin.id}` : 'the schedule'}): ${summary.reminders} reminders and ${summary.comebacks} last reminders to ${summary.learners} learners away`);
+    this.logger.log(`Learning reminders for ${today} (${admin ? `started by ${admin.id}` : 'the schedule'}): ${summary.reminders} reminders and ${summary.comebacks} last reminders to ${summary.learners} learners away, and ${summary.goalReminders} goal reminders`);
     return summary;
   }
 
@@ -135,22 +143,8 @@ export class LearningRemindersService implements OnModuleInit, OnModuleDestroy {
     const kind = learningReminderDue(c.lastDay, today, sent.map((s) => s.kind));
     if (!kind) return null;
 
-    const enrolments = await prisma.enrollment.findMany({
-      where: { userId: c.userId, completedAt: null, archivedAt: null, course: { status: 'PUBLISHED' } },
-      select: { courseId: true, progressPct: true, createdAt: true, course: { select: { slug: true, title: true } } },
-    });
-    if (!enrolments.length) return null;
-    const days = await prisma.learnerActivity.groupBy({
-      by: ['courseId'],
-      where: { userId: c.userId, courseId: { in: enrolments.map((e) => e.courseId) } },
-      _max: { day: true },
-    });
-    const lastIn = new Map(days.map((d) => [d.courseId, d._max.day?.toISOString().slice(0, 10) ?? '']));
-    const courses = enrolments.map((e) => {
-      const enrolled = todayIn(ACTIVITY_TIME_ZONE, e.createdAt);
-      const learned = lastIn.get(e.courseId) ?? '';
-      return { courseId: e.courseId, slug: e.course.slug, title: e.course.title, progressPct: e.progressPct, lastDay: learned > enrolled ? learned : enrolled };
-    });
+    const courses = await unfinishedCourses(c.userId);
+    if (!courses.length) return null;
     const course = pickReminderCourse(courses)!;
 
     // Recorded first: if another run got here first, the unique key stops this one.

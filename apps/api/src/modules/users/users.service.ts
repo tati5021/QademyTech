@@ -273,6 +273,8 @@ export class UsersService {
       wishlist: wishlist.map((w) => ({ course: w.course.slug, title: w.course.title, addedAt: iso(w.createdAt) })),
       // The days they learned in each course (FR-ADM-008), India time.
       learningDays: (await prisma.learnerActivity.findMany({ where: { userId: id }, orderBy: [{ day: 'asc' }], select: { day: true, course: { select: { slug: true } } } })).map((a) => ({ course: a.course.slug, day: a.day.toISOString().slice(0, 10) })),
+      // Their weekly learning goal (FR-DSH-004), and the week they were last reminded of it.
+      learningGoal: await prisma.learningGoal.findUnique({ where: { userId: id } }).then((g) => (g ? { daysPerWeek: g.daysPerWeek, setAt: iso(g.setAt), lastRemindedWeekOf: g.remindedWeek?.toISOString().slice(0, 10) ?? null } : null)),
       // Learning reminders emailed to them (FR-NOT-004).
       learningReminders: (await prisma.learningReminder.findMany({ where: { userId: id }, orderBy: [{ sentAt: 'asc' }], select: { kind: true, lastActiveDay: true, sentAt: true } })).map((r) => ({ kind: r.kind, lastLearnedOn: r.lastActiveDay.toISOString().slice(0, 10), sentAt: iso(r.sentAt) })),
       cart: cart.map((c) => ({ course: c.course.slug, title: c.course.title, addedAt: iso(c.createdAt) })),

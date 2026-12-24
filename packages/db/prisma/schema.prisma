@@ -212,6 +212,7 @@ model User {
   wishlist            WishlistItem[]
   activity            LearnerActivity[]
   learningReminders   LearningReminder[]
+  learningGoal        LearningGoal?
   cart                CartItem[]
   notifications       Notification[]
   quizAttempts        QuizAttempt[]
@@ -685,6 +686,17 @@ model LearningReminder {
 enum LearningReminderKind {
   REMINDER
   COMEBACK
+}
+
+/// A learner's weekly goal (FR-DSH-004): on how many days a week, Monday to Sunday in India time, they want to learn.
+model LearningGoal {
+  userId       String    @id
+  daysPerWeek  Int
+  /// When it was set or last changed.
+  setAt        DateTime  @default(now())
+  /// The Monday of the last week a reminder went out; at most one a week.
+  remindedWeek DateTime? @db.Date
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model WishlistItem {
