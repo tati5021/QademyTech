@@ -704,13 +704,16 @@ Qademy`,
   'certificate-issued': (d) => {
     const name = String(d.name ?? '').split(' ')[0] || 'there';
     const course = String(d.courseTitle ?? 'your course');
+    // For a whole learning path (FR-CRT-004).
+    const what = d.path ? 'every course in the learning path ' : '';
+    const kind = d.path ? 'combined certificate' : 'certificate of completion';
     const code = String(d.code ?? '');
     const url = String(d.certificateUrl);
     return {
       subject: `Your certificate for ${course}`,
       text: `Hi ${name},
 
-Congratulations! You have completed ${course}, and your certificate of completion is ready.
+Congratulations! You have completed ${what}${course}, and your ${kind} is ready.
 
 View and download it: ${url}
 Certificate ID: ${code}
@@ -722,7 +725,7 @@ Qademy`,
         'Congratulations, you did it!',
         [
           `Hi ${escape(name)},`,
-          `You have completed <b>${escape(course)}</b>, and your certificate of completion is ready.`,
+          `You have completed ${what}<b>${escape(course)}</b>, and your ${kind} is ready.`,
           `<span style="font-size:13px;color:#5b616b">Certificate ID</span><br><span style="font-size:18px;font-weight:700;letter-spacing:1px">${escape(code)}</span>`,
         ],
         { label: 'View your certificate', url },

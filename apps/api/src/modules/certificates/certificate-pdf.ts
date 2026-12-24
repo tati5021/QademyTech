@@ -16,6 +16,17 @@ function centred(page: PDFPage, text: string, y: number, font: DocFont, size: nu
   font.draw(page, text, { x: (page.getWidth() - width) / 2, y, size: s, color });
 }
 
+/** `text` broken between words into lines no wider than `maxWidth`. */
+function wrap(text: string, font: DocFont, size: number, maxWidth: number): string[] {
+  const lines: string[] = [];
+  for (const word of text.split(' ')) {
+    const longer = lines.length ? `${lines[lines.length - 1]} ${word}` : word;
+    if (lines.length && font.widthOfTextAtSize(longer, size) <= maxWidth) lines[lines.length - 1] = longer;
+    else lines.push(word);
+  }
+  return lines;
+}
+
 /** A certificate of completion, A4 landscape, in the Qademy colours. */
 export async function certificatePdf(c: CertificateView, verifyUrl: string): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
@@ -38,10 +49,20 @@ export async function certificatePdf(c: CertificateView, verifyUrl: string): Pro
   centred(page, 'This certifies that', height - 210, regular, 14, MUTED);
   centred(page, c.learnerName, height - 255, bold, 34);
   page.drawLine({ start: { x: width / 2 - 200, y: height - 268 }, end: { x: width / 2 + 200, y: height - 268 }, thickness: 1, color: LINE });
-  centred(page, 'has successfully completed the course', height - 300, regular, 14, MUTED);
+  centred(page, `has successfully completed the ${c.path ? 'learning path' : 'course'}`, height - 300, regular, 14, MUTED);
   centred(page, c.courseTitle, height - 340, bold, 24);
-  centred(page, `Instructor: ${c.instructorName}`, height - 372, regular, 13, MUTED);
-  centred(page, `Completed on ${issued}`, height - 394, regular, 13, MUTED);
+  if (c.path) {
+    // Not "completed": the courses may have been completed before there was a path.
+    centred(page, `Awarded on ${issued}`, height - 366, regular, 13, MUTED);
+    // Its courses, as large as fits above the footer.
+    const list = `${c.path.courses.length} courses: ${c.path.courses.join(' · ')}`;
+    let size = 12;
+    while (size > 5 && wrap(list, regular, size, width - 180).length * size * 1.35 > 76) size -= 0.5;
+    wrap(list, regular, size, width - 180).forEach((line, i) => centred(page, line, height - 390 - i * size * 1.35, regular, size));
+  } else {
+    centred(page, `Instructor: ${c.instructorName}`, height - 372, regular, 13, MUTED);
+    centred(page, `Completed on ${issued}`, height - 394, regular, 13, MUTED);
+  }
 
   // Footer: the certificate's code and where to check it.
   page.drawLine({ start: { x: 80, y: 118 }, end: { x: width - 80, y: 118 }, thickness: 1, color: LINE });

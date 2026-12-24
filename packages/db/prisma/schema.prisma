@@ -216,6 +216,7 @@ model User {
   learningReminders   LearningReminder[]
   learningGoal        LearningGoal?
   badges              LearnerBadge[]
+  pathCertificates    PathCertificate[]
   subscription        Subscription?
   subscriptionEarnings SubscriptionEarning[]
   giftsAccepted       Gift[]
@@ -461,6 +462,7 @@ model Course {
   drafts        CourseDraft[]
   featured      FeaturedCourse?
   onPages       LandingPageCourse[]
+  learningPaths LearningPathCourse[]
   subscriptionEarnings SubscriptionEarning[]
 
   @@index([status, categoryId])
@@ -644,6 +646,49 @@ model Certificate {
   pdfKey       String?
   issuedAt     DateTime   @default(now())
   enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+}
+
+/// Courses grouped in order by staff (FR-CRT-004): completing all of them earns a combined certificate.
+model LearningPath {
+  id           String               @id @default(cuid())
+  slug         String               @unique
+  title        String
+  summary      String
+  /// Plain text: a blank line starts a paragraph, "## " a heading.
+  body         String
+  published    Boolean              @default(false)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  courses      LearningPathCourse[]
+  certificates PathCertificate[]
+}
+
+model LearningPathCourse {
+  pathId   String
+  courseId String
+  position Int
+  path     LearningPath @relation(fields: [pathId], references: [id], onDelete: Cascade)
+  course   Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([pathId, courseId])
+  @@index([courseId])
+}
+
+/// The certificate for a learning path. It keeps the title and courses it was earned with, whatever happens to the path.
+model PathCertificate {
+  id         String        @id @default(cuid())
+  pathId     String?
+  userId     String
+  verifyCode String        @unique
+  title      String
+  /// The courses' titles, in order.
+  courses    String[]
+  issuedAt   DateTime      @default(now())
+  path       LearningPath? @relation(fields: [pathId], references: [id], onDelete: SetNull)
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([pathId, userId])
+  @@index([userId])
 }
 
 /// A learner's own note or bookmark on a page of a course (FR-LRN-009), at a time in the page's video when it has one.

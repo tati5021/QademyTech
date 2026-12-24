@@ -59,6 +59,10 @@ export default async function AdminPage() {
           <span className="font-display text-h4">Site content</span>
           <span className="mt-1 block text-body-sm text-text-secondary">The home page’s banners and featured courses, and landing pages for search engines.</span>
         </Link>
+        <Link href="/admin/learning-paths" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+          <span className="font-display text-h4">Learning paths</span>
+          <span className="mt-1 block text-body-sm text-text-secondary">Group courses into paths that award one combined certificate.</span>
+        </Link>
         </>
         )}
         {user.canManageUsers && (

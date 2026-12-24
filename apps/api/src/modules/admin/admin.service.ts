@@ -160,7 +160,7 @@ export class AdminService {
     const [sessions, lastSession, certificates, paid, events] = await Promise.all([
       prisma.session.count({ where: { userId: id, expiresAt: { gt: now } } }),
       prisma.session.findFirst({ where: { userId: id }, orderBy: { createdAt: 'desc' }, select: { createdAt: true } }),
-      prisma.certificate.count({ where: { enrollment: { userId: id } } }),
+      Promise.all([prisma.certificate.count({ where: { enrollment: { userId: id } } }), prisma.pathCertificate.count({ where: { userId: id } })]).then(([own, paths]) => own + paths),
       prisma.order.groupBy({ by: ['currency'], where: { userId: id, status: { in: ['PAID', 'PARTIALLY_REFUNDED'] } }, _sum: { totalMinor: true }, _count: true }),
       prisma.auditLog.findMany({ where: { targetType: 'user', targetId: id }, orderBy: { createdAt: 'desc' }, take: 50, include: { actor: { select: { name: true } } } }),
     ]);

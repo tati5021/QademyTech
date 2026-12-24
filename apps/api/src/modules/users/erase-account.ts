@@ -41,6 +41,7 @@ export async function eraseAccount(
     prisma.learningReminder.deleteMany({ where: { userId: id } }),
     prisma.learningGoal.deleteMany({ where: { userId: id } }),
     prisma.learnerBadge.deleteMany({ where: { userId: id } }),
+    prisma.pathCertificate.deleteMany({ where: { userId: id } }),
     prisma.subscription.deleteMany({ where: { userId: id } }), // what was paid for it stays with its orders (FR-PAY-008)
     // Gifts (FR-PAY-010): who they were for. One not accepted yet can still be, with the link that was sent.
     prisma.gift.updateMany({ where: { OR: [{ order: { userId: id } }, { claimedById: id }] }, data: { recipientEmail: null, recipientName: null, message: null } }),

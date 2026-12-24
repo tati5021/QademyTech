@@ -335,7 +335,10 @@ export class LearningService {
     const courseDoneAt = enrollment.completedAt ?? (total > 0 && done >= total ? new Date() : null);
     await prisma.enrollment.update({ where: { id: enrollment.id }, data: { ...(opened ? { lastLectureId: lectureId } : {}), progressPct, completedAt: courseDoneAt } });
     // Completing the whole course for the first time earns its certificate, sent by email (FR-CRT-001).
-    if (courseDoneAt && !enrollment.completedAt) await this.certificates.issue(enrollment.id, { email: true });
+    if (courseDoneAt && !enrollment.completedAt) {
+      await this.certificates.issue(enrollment.id, { email: true });
+      await this.certificates.issuePaths(user.id, { email: true }); // it may be the last of a learning path (FR-CRT-004)
+    }
     if (newlyDone) await this.achievements.award(user.id); // FR-COM-005
     return { progressPct: Math.round(progressPct), pageCompleted: !!page.completedAt, completedAt: courseDoneAt?.toISOString() ?? null };
   }

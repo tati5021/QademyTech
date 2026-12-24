@@ -290,6 +290,8 @@ export class UsersService {
       learningDays: (await prisma.learnerActivity.findMany({ where: { userId: id }, orderBy: [{ day: 'asc' }], select: { day: true, course: { select: { slug: true } } } })).map((a) => ({ course: a.course.slug, day: a.day.toISOString().slice(0, 10) })),
       // Their weekly learning goal (FR-DSH-004), and the week they were last reminded of it.
       learningGoal: await prisma.learningGoal.findUnique({ where: { userId: id } }).then((g) => (g ? { daysPerWeek: g.daysPerWeek, setAt: iso(g.setAt), lastRemindedWeekOf: g.remindedWeek?.toISOString().slice(0, 10) ?? null } : null)),
+      // Their certificates for whole learning paths (FR-CRT-004).
+      learningPathCertificates: (await prisma.pathCertificate.findMany({ where: { userId: id }, orderBy: { issuedAt: 'asc' } })).map((c) => ({ path: c.title, courses: c.courses, code: c.verifyCode, issuedAt: iso(c.issuedAt), url: `${appUrl()}/certificates/${c.verifyCode}` })),
       // Their badges, and whether they are on the weekly leaderboard (FR-COM-005). Points and streaks come from the learning above.
       badges: (await prisma.learnerBadge.findMany({ where: { userId: id }, orderBy: [{ earnedAt: 'asc' }, { key: 'asc' }], select: { key: true, earnedAt: true } })).map((b) => ({ badge: BADGES.find((x) => x.key === b.key)?.name ?? b.key, earnedAt: iso(b.earnedAt) })),
       leaderboardJoinedAt: iso(user.leaderboardJoinedAt),

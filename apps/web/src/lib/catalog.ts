@@ -25,6 +25,10 @@ export const getCategories = async () => (await get<CategoryNode[]>('/catalog/ca
 /** The home page's rows of real courses (FR-DSC-007). */
 export const getHome = () => get<import('@qademy/shared').HomeSections>('/catalog/home');
 
+/** The published learning paths, or those a course is part of, and one of them (FR-CRT-004). */
+export const getLearningPaths = async (course?: string) => (await get<import('@qademy/shared').LearningPathSummary[]>(`/learning-paths${course ? `?course=${encodeURIComponent(course)}` : ''}`)) ?? [];
+export const getLearningPath = (slug: string) => get<import('@qademy/shared').LearningPathView>(`/learning-paths/${encodeURIComponent(slug)}`);
+
 /** A published landing page (FR-ADM-010); null when there is none at this address. */
 export const getLandingPage = (slug: string) => get<import('@qademy/shared').LandingPage>(`/catalog/pages/${encodeURIComponent(slug)}`);
 

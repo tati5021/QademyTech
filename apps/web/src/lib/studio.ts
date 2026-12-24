@@ -1,6 +1,6 @@
 /** Server-side reads for the course builder and course review (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type AnnouncementCourse, type CouponsAndSales, type InstructorReviews, type InstructorAnnouncements, type ModerationQueue, type InstructorCoupons, type InstructorDashboard, type InstructorAnalytics, type CourseAnalytics, type AdminDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse, type CourseVersions, type VersionComparison, type SiteContent, type LandingPage, type InstructorPrograms, type SubscriptionsBoard } from '@qademy/shared';
+import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type AnnouncementCourse, type CouponsAndSales, type InstructorReviews, type InstructorAnnouncements, type ModerationQueue, type InstructorCoupons, type InstructorDashboard, type InstructorAnalytics, type CourseAnalytics, type AdminDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse, type CourseVersions, type VersionComparison, type SiteContent, type LandingPage, type LearningPathBoard, type LearningPathView, type InstructorPrograms, type SubscriptionsBoard } from '@qademy/shared';
 import { apiFetch } from './api-server';
 
 async function get<T>(path: string): Promise<T | null> {
@@ -106,6 +106,10 @@ export const getPriceTiers = () => get<number[]>('/studio/price-tiers');
 /** Admin › Site content (FR-ADM-010), and one landing page as visitors would see it, published or not. */
 export const getSiteContent = () => get<SiteContent>('/admin/site-content');
 export const getLandingPreview = (slug: string) => get<LandingPage>(`/admin/site-content/pages/${encodeURIComponent(slug)}/preview`);
+
+/** Admin › Learning paths (FR-CRT-004), and one path as learners would see it, published or not. */
+export const getLearningPathBoard = () => get<LearningPathBoard>('/admin/learning-paths');
+export const getLearningPathPreview = (slug: string) => get<LearningPathView>(`/admin/learning-paths/${encodeURIComponent(slug)}/preview`);
 
 /** Admin › Price tiers (FR-INS-010). */
 export const getPriceTierBoard = () => get<PriceTiersBoard>('/admin/price-tiers');

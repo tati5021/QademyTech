@@ -45,6 +45,7 @@ export const exploreGoals: MenuNode[] = [
   goal('Learn AI', ['AI fundamentals', 'Generative AI', 'Prompt engineering', 'AI for business', 'Machine learning']),
   goal('Learn Quantum Computing', ['Quantum computing fundamentals','Quantum algorithms', 'Qiskit', 'Quantum machine learning']),
   goal('Launch a new career', ['Data analyst', 'Web developer', 'Cloud engineer', 'Project manager', 'UX designer']),
+  { label: 'Learning paths', href: '/paths' },
   goal('Practice with coding exercises'),
   goal('Qademy community'),
 ];

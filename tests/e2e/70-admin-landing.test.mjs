@@ -13,7 +13,7 @@ import { closeBrowser, journey, saveEvidence, settle } from './browser.mjs';
 import { assertStackUp, cleanUp, codeFrom, createAccount, forgetSignInCodes, prisma, waitForMail } from './helpers.mjs';
 
 const OPTIONS = [
-  'dashboard', 'review', 'moderation', 'courses', 'categories', 'site-content', 'users', 'verifications', 'revenue-share', 'price-tiers',
+  'dashboard', 'review', 'moderation', 'courses', 'categories', 'site-content', 'learning-paths', 'users', 'verifications', 'revenue-share', 'price-tiers',
   'regional-prices', 'coupons', 'subscriptions', 'payouts', 'transactions', 'audit',
 ].map((p) => `/admin/${p}`);
 

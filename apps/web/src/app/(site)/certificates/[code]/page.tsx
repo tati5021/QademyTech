@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Params }) {
   const cert = await getCertificate((await params).code.toUpperCase());
   if (!cert) return { title: 'Certificate not found', robots: { index: false } };
   // What LinkedIn and others show when the page is shared (FR-CRT-003).
-  const description = `${cert.learnerName} completed ${cert.courseTitle} on Qademy, taught by ${cert.instructorName}, on ${longDate(cert.issuedAt)}. Certificate ID ${cert.code}.`;
+  const description = `${cert.learnerName} completed ${cert.path ? `the learning path ${cert.courseTitle} (${cert.path.courses.length} courses)` : cert.courseTitle} on Qademy${cert.path ? '. Awarded' : `, taught by ${cert.instructorName},`} on ${longDate(cert.issuedAt)}. Certificate ID ${cert.code}.`;
   return {
     title: `Certificate: ${cert.courseTitle}`,
     description,
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Params }) {
 
 /**
  * A certificate's public page (FR-CRT-002): anyone with the link (an employer, say) can see that it is genuine, who
- * earned it for which course and when, and download it as a PDF.
+ * earned it for which course or learning path (FR-CRT-004) and when, and download it as a PDF.
  */
 export default async function CertificatePage({ params }: { params: Params }) {
   const code = (await params).code.toUpperCase();
@@ -45,9 +45,13 @@ export default async function CertificatePage({ params }: { params: Params }) {
           <p className="text-label font-bold uppercase tracking-wider text-primary">Certificate of completion</p>
           <p className="mt-5 text-body text-text-secondary">This certifies that</p>
           <h1 className="mt-1 font-display text-h1">{cert.learnerName}</h1>
-          <p className="mt-3 text-body text-text-secondary">has successfully completed the course</p>
+          <p className="mt-3 text-body text-text-secondary">has successfully completed the {cert.path ? 'learning path' : 'course'}</p>
           <p className="mt-1 font-display text-h3">
-            {cert.courseSlug ? (
+            {cert.path?.slug ? (
+              <Link href={`/paths/${cert.path.slug}`} className="hover:underline">
+                {cert.courseTitle}
+              </Link>
+            ) : cert.courseSlug ? (
               <Link href={`/courses/${cert.courseSlug}`} className="hover:underline">
                 {cert.courseTitle}
               </Link>
@@ -56,8 +60,18 @@ export default async function CertificatePage({ params }: { params: Params }) {
             )}
           </p>
           <p className="mt-3 text-body-sm text-text-secondary">
-            Instructor: {cert.instructorName} · Completed on {longDate(cert.issuedAt)}
+            {cert.path ? 'Awarded on' : `Instructor: ${cert.instructorName} · Completed on`} {longDate(cert.issuedAt)}
           </p>
+          {cert.path && (
+            <div className="mx-auto mt-5 max-w-md text-left">
+              <h2 className="text-label">The {cert.path.courses.length} courses completed</h2>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-body-sm">
+                {cert.path.courses.map((title, i) => (
+                  <li key={i}>{title}</li>
+                ))}
+              </ol>
+            </div>
+          )}
         </div>
         <dl className="flex flex-wrap justify-between gap-3 border-t border-border bg-bg-subtle px-6 py-4 text-body-sm">
           <div>
@@ -88,7 +102,7 @@ export default async function CertificatePage({ params }: { params: Params }) {
             Share it on LinkedIn
           </h2>
           <p className="mt-1 text-body-sm text-text-secondary">
-            Add it to your profile’s Licenses &amp; certifications, filled in with the course, Qademy, the date, the ID and this page, or share it in a post. Only you see these buttons. LinkedIn opens in a new tab.
+            Add it to your profile’s Licenses &amp; certifications, filled in with the {cert.path ? 'learning path' : 'course'}, Qademy, the date, the ID and this page, or share it in a post. Only you see these buttons. LinkedIn opens in a new tab.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <a

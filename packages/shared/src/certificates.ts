@@ -1,4 +1,4 @@
-/** Certificates of completion (FR-CRT-001, FR-CRT-002). */
+/** Certificates of completion, for a course (FR-CRT-001, FR-CRT-002) or a whole learning path (FR-CRT-004). */
 
 /** A certificate's public code, e.g. 7K3M-9P2X-WT4R: three groups of four letters and digits, none that look alike. */
 export const CERTIFICATE_CODE = /^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/;
@@ -9,10 +9,14 @@ export const CERTIFICATE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 export interface CertificateView {
   code: string;
   learnerName: string;
+  /** The course's title, or the learning path's. */
   courseTitle: string;
   /** The course's address, or null when it is no longer in the catalog. */
   courseSlug: string | null;
+  /** Empty for a learning path, whose courses may have several. */
   instructorName: string;
+  /** Only on a learning path's certificate: its address, or null when it is no longer there, and its courses when it was earned. */
+  path?: { slug: string | null; courses: string[] };
   issuedAt: string;
   /** True when the signed-in person earned it: only they get the LinkedIn buttons (FR-CRT-003). */
   mine: boolean;
@@ -59,6 +63,7 @@ export function linkedInLinks(cert: { code: string; courseTitle: string; issuedA
 export interface MyCertificate {
   code: string;
   courseTitle: string;
-  courseSlug: string;
+  /** Null for a learning path's certificate. */
+  courseSlug: string | null;
   issuedAt: string;
 }

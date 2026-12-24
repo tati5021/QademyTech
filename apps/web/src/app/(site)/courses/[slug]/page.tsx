@@ -14,7 +14,7 @@ import { CheckIcon } from '@/components/icons';
 import { LocalPriceNote } from '@/components/local-price';
 import { CourseActions } from '@/components/learning/course-actions';
 import { getCart, getCourseAnnouncements, getCourseReviews, getCourseState, getPaymentsConfig } from '@/lib/learning';
-import { CatalogUnavailable, formatCoursePrice, formatDuration, formatHours, formatMonth, getCourse, languageName, plural } from '@/lib/catalog';
+import { CatalogUnavailable, formatCoursePrice, formatDuration, formatHours, formatMonth, getCourse, getLearningPaths, languageName, plural } from '@/lib/catalog';
 
 type Params = Promise<{ slug: string }>;
 
@@ -48,7 +48,7 @@ export default async function CoursePage({ params, searchParams }: { params: Par
     );
   }
 
-  const [state, payments, reviews, cart] = await Promise.all([getCourseState(course.slug), getPaymentsConfig(), getCourseReviews(course.slug), getCart()]);
+  const [state, payments, reviews, cart, paths] = await Promise.all([getCourseState(course.slug), getPaymentsConfig(), getCourseReviews(course.slug), getCart(), getLearningPaths(course.slug).catch(() => [])]);
   // FR-COM-003: the instructor's announcements, for learners enrolled in the course.
   const announcements = state?.enrolled ? await getCourseAnnouncements(course.slug) : null;
   const previews = new Set(state?.enrolled ? [] : (state?.previewPageIds ?? []));
@@ -205,6 +205,21 @@ export default async function CoursePage({ params, searchParams }: { params: Par
                   <p key={p}>{p}</p>
                 ))}
               </div>
+            </section>
+          )}
+
+          {paths.length > 0 && (
+            <section aria-labelledby="paths">
+              <h2 id="paths" className="font-display text-h3">Part of a learning path</h2>
+              <p className="mt-2 text-body-sm text-text-secondary">Complete every course of the path to earn one more certificate, for all of it.</p>
+              <ul className="mt-3 flex flex-col gap-2">
+                {paths.map((p) => (
+                  <li key={p.slug} className="text-body">
+                    <Link href={`/paths/${p.slug}`} className="font-semibold text-primary underline underline-offset-3">{p.title}</Link>{' '}
+                    <span className="text-body-sm text-text-secondary">{plural(p.courses, 'course')}</span>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 
