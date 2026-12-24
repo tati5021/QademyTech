@@ -708,6 +708,25 @@ on the course and date.
   in the course, its instructor and course reviewers (`NOT_ENROLLED` for others). The course page shows the section to
   enrolled learners. Learners who enrol later see the earlier announcements too.
 
+## Course recommendations
+
+"Recommended for you" (FR-DSC-008) on the home page and under the courses on My learning, for signed-in people. The rules
+are in `packages/shared/src/recommendations.ts` (`pickRecommendations`, `RECOMMENDATION_LIMITS`, `recommendationText`);
+`GET /api/catalog/recommendations` (`recommendations.service.ts` in the `catalog` module) reads what they need, and the row
+is `apps/web/src/components/home/recommended-courses.tsx`.
+
+- **How:** plain rules, worked out on each request. Nothing is stored, no outside service or AI is used, and there is no
+  migration. Every reason a course has adds to its score, and its card shows the strongest: the next course after ones
+  taken (all its `prerequisites` in `Course.stats`), an interest from Account › Profile (a category's name, or whole words
+  in the title or subtitle), what learners of the same course also take, the same subcategory as a course they take or
+  saved, or the same top-level category. A course not opened for 180 days counts half. Courses below the level completed in
+  a subcategory, more than a level above it, or whose earlier courses aren't taken, go down; learners and ratings only settle close calls.
+- **How many:** at most 10, with no more than 4 from one subcategory while others have any.
+- **Left out:** courses the person takes (archived too), teaches, or has in the wishlist or cart, and those not in their
+  course languages.
+- **Privacy:** "Learners of X also take this" needs at least 3 other learners of both, so it never tells of one person.
+- **Nothing to go on:** no row. An empty My learning then asks for interests.
+
 ## In-app notifications
 
 The bell in the site header and the Notifications page (FR-NOT-003) show the notifications kept on Qademy, which

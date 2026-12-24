@@ -33,13 +33,14 @@ This document covers the five people who use the Qademy site today: the learner,
 | Buy seats for a company, invite people and see their progress in its courses | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Join a company’s team from an invitation, and leave it | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Edit profile, download own data | ✅ | ✅ | ✅ | ✅ | ✅ |
-| See own notifications (the bell and the Notifications page) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| See own notifications (the bell and the Notifications page), and delete one or all | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Get learning reminders after a week away, and turn them off | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Set a weekly learning goal, and get or turn off its reminders | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep notes and bookmarks at video times in courses they’re enrolled in | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Read and search a lesson video’s transcript, and play from a line | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Watch a lesson video with subtitles in a language it has them in, and find courses by it | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep a wishlist of courses | ✅ | ✅ | ✅ | ✅ | ✅ |
+| See courses recommended to them, with why | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Choose the currency shown beside rupee prices | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Archive courses in My learning, share own certificate on LinkedIn | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Delete own account | ✅ | Only while teaching no course | — | — | — |
@@ -88,7 +89,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - sign up with email (a 6-digit code confirms the address) or with Google, LinkedIn or GitHub;
   - log in, log out and reset a forgotten password;
   - edit their profile, download their data and delete their account;
-  - see their notifications under the bell in the header, with the unread count, and on the Notifications page;
+  - see their notifications under the bell in the header, with the unread count, and on the Notifications page, where they can delete one or all of them;
   - browse and search the catalog, open course pages and try free preview pages;
   - enrol in free courses, or buy one or several courses in one payment through Razorpay (UPI, card, net banking or wallet), with one coupon code if they have one, and get a receipt and GST invoice;
   - subscribe for a month or a year (`/subscribe`), which opens every course in the subscription; be reminded before it ends, as it never renews by itself; cancel at any time and keep the courses open until the paid period ends; their progress is kept, and a course they buy stays theirs;
@@ -102,6 +103,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - read the transcript of a lesson video that has captions beside the player, search it, and play the video from a line;
   - watch lesson videos with subtitles in a language they choose, which Qademy remembers, and find courses by their subtitles;
   - save courses to their wishlist with the heart on a course card or the course page, and add them to the cart or enrol from the Wishlist page;
+  - see courses recommended to them on the home page and in My learning, each with why, from the interests on their profile, the courses they take or saved, and what other learners take;
   - see about how much courses cost in their own currency beside the rupee price, and choose the currency in Account or from the footer; they always pay in rupees;
   - ask questions on a page of a course in the Q&A panel beside the player, answer others' questions and upvote helpful ones; report a review, an instructor's reply, a question or an answer as inappropriate;
   - read the instructor's replies under reviews, and are told when the instructor replies to theirs;

@@ -56,13 +56,14 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Choose the languages they learn in | ✅ (kept on the device) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Set own time zone for dates, times and emails | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Choose the currency shown beside rupee prices | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| See own notifications (the bell and the Notifications page), mark them read, delete them | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| See own notifications (the bell and the Notifications page), mark them read, delete one or all | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Get learning reminders after a week away, and turn them off | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Set a weekly learning goal, and get or turn off its reminders | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep notes and bookmarks at video times in courses they’re enrolled in | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Read and search a lesson video’s transcript, and play from a line | ✅ (free preview pages) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Watch a lesson video with subtitles in a language it has them in, and find courses by it | ✅ (free preview pages) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep a wishlist of courses | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| See courses recommended to them, with why | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Archive courses in My learning, and move them back | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Share own certificate on LinkedIn | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Turn on two-step sign-in (a code by email after the password) | — | ✅ | ✅ | Must | Must | Must | Must |
@@ -126,7 +127,6 @@ Notes:
   - choose the languages they learn in (from the globe in the header or footer), kept on their device: the catalog and search start with courses in those languages;
   - check a certificate on its public verification page;
   - sign up or log in.
-- **Planned:** recommendations (FR-DSC-008).
 
 ### Learner
 
@@ -143,7 +143,7 @@ Notes:
     - download their data;
     - delete their account;
     - choose which optional emails and Qademy notifications they get, and unsubscribe from marketing emails in one click;
-    - see their notifications under the bell in the header, with how many are unread, and on the Notifications page (`/notifications`): open one, which takes them where it leads and marks it read, mark them read or delete them; read ones are deleted after 90 days (FR-NOT-003);
+    - see their notifications under the bell in the header, with how many are unread, and on the Notifications page (`/notifications`): open one, which takes them where it leads and marks it read, mark one or all of them read, or delete one or, after a confirm step, all; read ones are deleted after 90 days (FR-NOT-003);
     - set their time zone, which every date and time on Qademy and in its emails uses (tax invoices and certificates stay in India time), with their device's time zone offered;
     - see about how much courses cost in their own currency beside the rupee price, and choose the currency in Account or from the footer; they always pay in rupees (FR-PAY-003);
     - choose the languages they learn in, which the catalog and search start with;
@@ -169,6 +169,7 @@ Notes:
     - watch lesson videos with subtitles in a language they choose, which Qademy remembers, and find courses by their subtitles (FR-ADV-008);
     - archive courses in My learning to take them out of the list, and see them under Archived, with their progress and certificates kept, to move back (FR-DSH-005);
     - save courses to their wishlist with the heart on a course card or on the course page, and see them on the Wishlist page (`/wishlist`), newest first, to add to the cart, enrol or remove; a course leaves it when they enrol or buy it (FR-DSC-006);
+    - see courses recommended to them on the home page and in My learning, each with why, from the interests on their profile, the courses they take or saved, and what other learners take (FR-DSC-008);
     - rate a course they are enrolled in (1 to 5 stars) and review it, and change or delete their review; read the instructor's reply under a review, and are told when the instructor replies to theirs (FR-INS-014);
     - ask questions on a page of a course they are enrolled in (Q&A beside the player), answer other learners' questions and upvote helpful ones, and change or delete what they wrote; report a review, an instructor's reply, a question or an answer as inappropriate, with a reason (FR-COM-006); they are told of each answer to their questions, and when the instructor accepts one of their answers (FR-COM-001, FR-INS-013);
     - get the announcements the instructor of a course they are enrolled in sends, on Qademy and by email as they choose ("Announcements from your courses" on the Account page), and read them on the course page, newest first (FR-COM-003);

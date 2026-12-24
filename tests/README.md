@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 637 test cases: 144 unit tests in
-`unit/`, and 493 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 644 test cases: 146 unit tests in
+`unit/`, and 498 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -90,7 +90,7 @@ From the repository root:
 | `e2e/48-sales.test.mjs` | Platform coupons and timed sales: only finance and super admins set them up, every field checked, codes unique across all coupons; a running sale lowers prices in the catalog, course page and cart for all courses in sales or chosen categories; Qademy pays the discount and the instructor's share is of the full price; a course gets the lower of its sale and coupon prices; a platform coupon on every course in the order; ending them; the audit log, invoice, receipt and Admin › Transactions (API-SAL-01 to 05, UI-100, UI-101, FR-ADM-007) |
 | `e2e/49-moderation.test.mjs` | Reporting and moderation: anyone signed in reports a review, enrolled learners and the instructor report questions and answers, once each and never their own; only content moderators and super admins see Admin › Reported content, most reported first, never who reported; hiding (out of the rating, restorable), removing (a question with its answers) and keeping; the author's notice and email with the reason; the audit log (API-MOD-01 to 05, UI-102, UI-103, FR-COM-006, FR-ADM-005) |
 | `e2e/50-announcements.test.mjs` | Course announcements: only a course's own instructor sends them, checked, at most 3 per course in any 7 days, deleted ones counted; every enrolled learner gets each on Qademy and by email as they chose, with an unsubscribe link; enrolled learners, the instructor and course reviewers read them on the course page, newest first; an instructor reads a long one in full and deletes it (API-ANN-01 to 04, UI-104, UI-105, UI-125, FR-INS-015, FR-COM-003) |
-| `e2e/51-notifications.test.mjs` | In-app notifications: each person's own, newest first, 20 at a time, with the unread count; opening one reads it, deleting and marking all read, never someone else's; links off the site never followed; an announcement listed unless turned off on Qademy; the worker's 90-day clean-up of read ones; the bell in the header and the Notifications page (API-INB-01 to 04, UI-106, UI-107, FR-NOT-003) |
+| `e2e/51-notifications.test.mjs` | In-app notifications: each person's own, newest first, 20 at a time, with the unread count; opening one reads it, deleting and marking all read, never someone else's; links off the site never followed; an announcement listed unless turned off on Qademy; the worker's 90-day clean-up of read ones; the bell in the header and the Notifications page; deleting all of them at once, in every role (API-INB-01 to 05, UI-106, UI-107, UI-138, FR-NOT-003) |
 | `e2e/52-review-replies.test.mjs` | Instructors' public replies to reviews: only the course's own instructor replies, changes (marked edited) or deletes; everyone sees the reply with the instructor's name, and the reviewer is told; Instructor › Reviews lists those without a reply first; anyone signed in reports a reply, and moderators hide, restore or remove it; replies in the data download (API-RPL-01 to 04, UI-108, UI-109, FR-INS-014) |
 | `e2e/53-wishlist-home.test.mjs` | The wishlist and the home page's rows of real courses: adding and removing courses, newest first, leaving the wishlist on enrolling or buying, the 200-course limit; Trending, Bestsellers, New courses and the skill tabs, and the Bestseller badge; the hearts, the course page button and the Wishlist page in Chrome (API-WSH-01 to 03, API-HOM-01, API-HOM-02, UI-110, UI-111, FR-DSC-006, FR-DSC-007) |
 | `e2e/60-site-content.test.mjs` | Admin › Site content: who may change it; the home page's banners added, ordered, hidden and deleted, one always showing; the featured courses in order; landing pages previewed, published with their title and description for search engines, and deleted; the audit log; both screens in Chrome. The site's own banners and featured courses are put back afterwards (API-STC-01 to 04, UI-119, UI-120, FR-ADM-010) |
@@ -103,6 +103,7 @@ From the repository root:
 | `e2e/68-team-seats.test.mjs` | Seats for teams: buying them, inviting people and joining, giving and taking back seats, progress, leaving, and deleting accounts (API-TEAM-01 to 05, UI-133, UI-134, FR-PAY-012) |
 | `e2e/69-subtitles.test.mjs` | Subtitles in several languages: uploading them, who can read them, the course page and catalog filter, and choosing one in the player (API-SUBT-01 and 02, UI-135, UI-136, FR-ADV-008) |
 | `e2e/70-admin-landing.test.mjs` | Where people land after logging in, and Admin in the account menu (UI-137, FR-ADM-001) |
+| `e2e/71-recommendations.test.mjs` | Course recommendations: by interest, the next course, what other learners take, what is left out, and the rows on the home page and My learning (API-REC-01 and 02, UI-139, FR-DSC-008) |
 | `e2e/quiz.mjs` | A course's quizzes with their answers, read from its package, and taking a quiz in the player |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |

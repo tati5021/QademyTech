@@ -143,8 +143,8 @@
       "text": "The system recommends courses based on interests and learning history.",
       "priority": "Could",
       "phase": "P3",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Signed-in people see Recommended for you, up to 10 courses, on the home page and under their courses on My learning, each card saying why. The reasons: the next course after ones they took; an interest on their profile (Account › Profile); what at least 3 other learners of the same course also take; the subject of a course they take or saved; and the wider category. Every reason adds to a course's place; courses learned long ago count for less, and courses below their level, skipping a level or missing earlier courses go down. At most 4 come from one subcategory while others have any. Courses they take (archived too), teach or saved, and those not in their course languages, are left out. The rules are plain, with no AI and no outside service, and nothing is stored. Someone with nothing to go on gets no row, and an empty My learning asks for their interests. There is no way yet to hide a suggestion. Tested by UT-REC-01, UT-REC-02, API-REC-01, API-REC-02 and UI-139."
     },
     {
       "id": "FR-DSC-009",
@@ -954,7 +954,7 @@
       "priority": "Should",
       "phase": "P2",
       "build": "implemented",
-      "buildNote": "A bell in the site header, for anyone signed in, shows how many notifications are unread (up to 99, then 99+), checked once a minute while the tab is visible and when the person comes back to it. Hovering or focusing it shows the latest five, the unread ones marked, with Mark all as read and See all notifications. The Notifications page (/notifications, also in the account menu) lists them all or only the unread ones, newest first, 20 at a time, each with its title, date and message: opening one marks it read and goes where it leads; each can be marked read or deleted, and all marked read at once. They include answers to questions, accepted answers, grades and returned work, course announcements, course reviews, review results, payouts and moderation notices, each as the person chose in Account › Notifications. Seeing the list reads nothing. A link that leads off the site is never followed. Read notifications are deleted 90 days after they were made by the worker's daily clean-up; unread ones stay."
+      "buildNote": "A bell in the site header, for anyone signed in, shows how many notifications are unread (up to 99, then 99+), checked once a minute while the tab is visible and when the person comes back to it. Hovering or focusing it shows the latest five, the unread ones marked, with Mark all as read and See all notifications. The Notifications page (/notifications, also in the account menu) lists them all or only the unread ones, newest first, 20 at a time, each with its title, date and message: opening one marks it read and goes where it leads; each can be marked read or deleted, and all marked read or, after a confirm step, deleted at once, whatever the person's role. They include answers to questions, accepted answers, grades and returned work, course announcements, course reviews, review results, payouts and moderation notices, each as the person chose in Account › Notifications. Seeing the list reads nothing. A link that leads off the site is never followed. Read notifications are deleted 90 days after they were made by the worker's daily clean-up; unread ones stay."
     },
     {
       "id": "FR-NOT-004",

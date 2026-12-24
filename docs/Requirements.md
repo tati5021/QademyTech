@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 93 | 0 | 93 |
+| Built | 94 | 0 | 94 |
 | Partly built | 2 | 6 | 8 |
-| Not started | 17 | 10 | 27 |
+| Not started | 16 | 10 | 26 |
 | **Total** | **112** | **16** | **128** |
 
-Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 7 of 17 built, 1 partly built.
+Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 8 of 17 built, 1 partly built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (474 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (481 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -493,6 +493,13 @@ Every commit on `main` from the first to the latest (474 commits; merges, and 16
 | 472 | 2026-12-24 | `204fde8` | Documentation | Technical guide: the account menu links to the admin home, which links to the dashboard | — |
 | 473 | 2026-12-24 | `a236b3a` | Documentation | Documents: super admins land on Admin after logging in (FR-ADM-001, 59b5768); 636 of 637 pass; FRD and requirements page history up to 204fde8, 472 commits | — |
 | 474 | 2026-12-24 | `ad38e68` | Documentation | Test reports, screenshots and traceability matrix: 636 of 637 pass, 1 skipped, with UI-137 | — |
+| 475 | 2026-12-24 | `add5f82` | Documentation | FRD history up to ad38e68, 474 commits | — |
+| 476 | 2026-12-24 | `1cf5406` | Documentation | Requirements page history up to ad38e68, 474 commits | — |
+| 477 | 2026-12-24 | `8d00307` | Feature | Delete all on the Notifications page, for every role, after a confirm step | FR-NOT-003 |
+| 478 | 2026-12-24 | `b17ad11` | Tests | Tests for deleting all notifications: API-INB-05 and UI-138; 639 test cases | FR-NOT-003 |
+| 479 | 2026-12-24 | `71e3e31` | Documentation | Technical guide: deleting all notifications at once | FR-NOT-003 |
+| 480 | 2026-12-24 | `a1bec3d` | Feature | Course recommendations: Recommended for you on the home page and My learning, from interests, learning, saved courses and what other learners take, each with why | FR-DSC-008 |
+| 481 | 2026-12-24 | `3a0ab0a` | Tests | Tests for course recommendations: UT-REC-01 and 02, API-REC-01 and 02, UI-139; 644 test cases | FR-DSC-008 |
 
 ## All requirements
 
@@ -515,7 +522,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 3.2 Course discovery
 
-8 of 9 built or partly built.
+9 of 9 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -526,7 +533,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-DSC-005 | Guests can watch preview lectures marked as free by the instructor. | Must | P1 | Built | Anyone, signed in or not, can open a course's free preview pages in the player (/learn/<slug>); the rest of the course is replaced by a locked notice before it leaves the server. Instructors choose in the course builder how many pages at the start are free (any number, or all), and can add or take out single pages (FR-INS-004); imported courses default to the first 5, set in the catalog file. A video on a free preview page plays without an account, and the videos on the other pages are not sent. | `148a8ac`, `32dd9a1`, `8e08a4b` |
 | FR-DSC-006 | Users can add courses to a wishlist. | Should | P2 | Built | Signed-in people add published courses to their wishlist with the heart on any course card (the catalog, the home page's rows, related courses) or Add to wishlist on the course page, and take them off the same way; guests are sent to log in. The Wishlist page (/wishlist, from the heart in the header and the account menu) lists them newest first, with Add to cart (or Enrol for free) and Remove. A course leaves the wishlist when the learner enrols in it or buys it; an unpublished one drops out of sight until it is published again; at most 200 courses. The wishlist is in the data download and is deleted with the account. Tested by UT-WSH-01, API-WSH-01 to API-WSH-03, UI-110 and UI-111. | `3da250d` |
 | FR-DSC-007 | The home page shows trending, bestseller and new-course sections. | Should | P2 | Built | The home page's course rows come from the catalog: Trending courses (the most new enrolments in the last 30 days), Bestsellers (the most paid purchases, at least 3, refunds not counted) and New courses (first published in the last 90 days, newest first), up to 10 each; a row with no courses is left out. The best-selling courses (at most 10) carry a Bestseller badge on their cards and course pages. The skill tabs show the 6 top-level categories with the most published courses, each with its courses, most learners first. The sample courses and testimonials are gone; placeholder partner names remain (finding F-17). Tested by UT-HOM-01, UT-HOM-02, API-HOM-01, API-HOM-02 and UI-111. | `00cd50f`, `3da250d` |
-| FR-DSC-008 | The system recommends courses based on interests and learning history. | Could | P3 | Not started | — | — |
+| FR-DSC-008 | The system recommends courses based on interests and learning history. | Could | P3 | Built | Signed-in people see Recommended for you, up to 10 courses, on the home page and under their courses on My learning, each card saying why. The reasons: the next course after ones they took; an interest on their profile (Account › Profile); what at least 3 other learners of the same course also take; the subject of a course they take or saved; and the wider category. Every reason adds to a course's place; courses learned long ago count for less, and courses below their level, skipping a level or missing earlier courses go down. At most 4 come from one subcategory while others have any. Courses they take (archived too), teach or saved, and those not in their course languages, are left out. The rules are plain, with no AI and no outside service, and nothing is stored. Someone with nothing to go on gets no row, and an empty My learning asks for their interests. There is no way yet to hide a suggestion. Tested by UT-REC-01, UT-REC-02, API-REC-01, API-REC-02 and UI-139. | `a1bec3d` |
 | FR-DSC-009 | The home page's skill and certification links open the courses on that topic, or say Coming soon when the topic has no course yet. | Should | P2 | Built | Each footer skill link opens /courses?topic=…, which lists the courses whose category is that topic or whose title contains it as a whole word, or shows a Coming soon panel with a link to all courses. | `1c377ba`, `621a40d` |
 
 ### 3.3 Learning experience
@@ -686,7 +693,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | --- | --- | --- | --- | --- | --- | --- |
 | FR-NOT-001 | The system sends transactional emails: welcome, email verification, password reset, purchase receipt and certificate issued. | Must | P1 | Built | Sign-up code (email verification), welcome, account-exists, password reset, password changed, purchase receipt and certificate issued emails are sent through the worker. | `0a63185`, `1c63f8d`, `549be04`, `3c1e3fc`, `8e08a4b`, `b6ceafc` |
 | FR-NOT-002 | Instructors get emails for course approval or rejection, new reviews and payouts sent. | Must | P1 | Built | Instructors are emailed and notified on Qademy when a reviewer publishes their course or sends it back with changes (with the reviewer's note); when an admin unpublishes, deletes or hands them a course; and when a learner reviews one of their courses (the stars, the reviewer's name and the review, linking to it; changes to a review are not sent). Each kind of email can be turned off (FR-NOT-007), "Your courses" and "Reviews of your courses" separately. When a payout is sent they are emailed ("Qademy sent you ₹1,648.35", with the earnings, the TDS withheld and what was sent) and notified on Qademy; also when one is held (without the reason) or refused by the bank. Payout emails are always sent. Tested by API-NPF-02, API-NPF-04, API-REV-03, API-REV-04, API-POUT-02, API-POUT-04 and API-POUT-05. | `4c75104`, `88adc53` |
-| FR-NOT-003 | Users see in-app notifications for Q&A replies, announcements and grading results, with an unread count. | Should | P2 | Built | A bell in the site header, for anyone signed in, shows how many notifications are unread (checked once a minute while the tab is visible) and the latest five. The Notifications page (/notifications) lists them all or the unread ones, newest first, 20 at a time: opening one marks it read and goes where it leads; each can be marked read or deleted, and all marked read at once. Seeing the list reads nothing. They are the Qademy notifications each person chose in Account › Notifications: answers, grades, announcements, reviews, course review results, payouts and moderation notices. Links off the site are never followed. Read notifications are deleted after 90 days by the worker's daily clean-up. | `66f027f` |
+| FR-NOT-003 | Users see in-app notifications for Q&A replies, announcements and grading results, with an unread count. | Should | P2 | Built | A bell in the site header, for anyone signed in, shows how many notifications are unread (up to 99, then 99+), checked once a minute while the tab is visible and when the person comes back to it. Hovering or focusing it shows the latest five, the unread ones marked, with Mark all as read and See all notifications. The Notifications page (/notifications, also in the account menu) lists them all or only the unread ones, newest first, 20 at a time, each with its title, date and message: opening one marks it read and goes where it leads; each can be marked read or deleted, and all marked read or, after a confirm step, deleted at once, whatever the person's role. They include answers to questions, accepted answers, grades and returned work, course announcements, course reviews, review results, payouts and moderation notices, each as the person chose in Account › Notifications. Seeing the list reads nothing. A link that leads off the site is never followed. Read notifications are deleted 90 days after they were made by the worker's daily clean-up; unread ones stay. | `66f027f`, `8d00307` |
 | FR-NOT-004 | The system sends learning reminders and re-engagement emails to learners inactive for 7 days. | Should | P2 | Built | Once a day, from 10 am India time, a learner with an unfinished, unarchived enrolment in a published course who hasn't learned for 7 days (in any course, or since enrolling; India time) is emailed "Pick up where you left off in …", about the course learned in most recently, with their progress, the days away, how many other courses wait, and Continue learning to the course player; after 30 days, one last "Your course is waiting: …"; then nothing until they learn again. Nobody away over 90 days is emailed. Learning reminders are a choice in Account › Notifications (email only, on by default), with the one-click unsubscribe link and headers (FR-NOT-007). Each email is recorded before it is queued, so a repeated or overlapping run sends nothing twice. The run starts by itself in production (LEARNING_REMINDERS_AUTO_RUN; off in development), and super and support admins can start it, audit-logged. Tested by UT-REM-01, UT-REM-02 and API-REM-01 to API-REM-03. | `b7f8dbb` |
 | FR-NOT-005 | Admins can send newsletters and marketing emails to chosen user segments. | Could | P3 | Not started | — | — |
 | FR-NOT-006 | The mobile app sends push notifications for reminders and replies. | Should | P3 | Not started | — | — |
