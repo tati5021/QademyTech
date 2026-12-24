@@ -60,6 +60,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Get learning reminders after a week away, and turn them off | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Set a weekly learning goal, and get or turn off its reminders | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See own streak, points and badges, and join or leave the weekly leaderboard | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Follow learning paths, and earn a combined certificate for each one completed | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep notes and bookmarks at video times in courses they’re enrolled in | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Read and search a lesson video’s transcript, and play from a line | ✅ (free preview pages) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Watch a lesson video with subtitles in a language it has them in, and find courses by it | ✅ (free preview pages) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -89,6 +90,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Add categories and subcategories while approving | — | — | — | ✅ | — | — | ✅ |
 | Add, rename, move and reorder categories | — | — | — | ✅ | — | — | ✅ |
 | Change the home page’s banners and featured courses, and landing pages for search engines | — | — | — | ✅ | — | — | ✅ |
+| Make, change, publish and delete learning paths | — | — | — | ✅ | — | — | ✅ |
 | Assign a course to an instructor | — | — | — | ✅ | — | — | ✅ |
 | Edit and publish a course directly, without its instructor | — | — | — | Courses they don't teach | — | — | Courses they don't teach |
 | Unpublish, publish again, delete an unused unpublished course | — | — | — | ✅ | — | — | ✅ |
@@ -166,6 +168,7 @@ Notes:
     - get an email reminder to pick up where they left off when they haven’t learned for 7 days in an unfinished course, and one last one after 30 days; turn these off with Learning reminders in Account › Notifications or from the email (FR-NOT-004);
     - set a weekly learning goal of 1 to 7 days in My learning, see the days they learned this week, and get a reminder at most once a week, by email and on Qademy, while they can still reach it; change or remove the goal at any time, and turn the reminders off with Weekly goal reminders in Account › Notifications (FR-DSH-004);
     - see their streak of days learned in a row, their points and their badges on the Achievements page (`/achievements`), with a notification on Qademy for each new badge unless they turn it off; join the weekly leaderboard, where others who joined see their first name, last initial and points this week, and leave it at any time (FR-COM-005);
+    - follow learning paths (`/paths`): complete every course of a path, in any order, and get one combined certificate by email, besides each course’s own (FR-CRT-004);
     - keep their own notes and bookmarks in a course with the Notes button beside the player, each at a time in the page’s video, play the video from a note’s time, and download their notes (FR-LRN-009);
     - read the transcript of a lesson video that has captions beside the player, search it, and play the video from a line (FR-LRN-010);
     - watch lesson videos with subtitles in a language they choose, which Qademy remembers, and find courses by their subtitles (FR-ADV-008);
@@ -260,6 +263,7 @@ Notes:
     - add, change, reorder, hide and delete the home page's banners (at most 8; one always shows);
     - choose the home page's featured courses and their order (at most 10);
     - write landing pages for search engines at `/topics/<address>`, preview them, publish them and take them down.
+  - **Learning paths** (Admin › Learning paths, FR-CRT-004): group 2 to 20 courses in order, with a title, summary and text; preview a path, publish it, change it or delete it. Certificates already earned stay valid.
   - **Reported content** (Admin › Reported content):
     - see the reported reviews, instructors' replies, questions and answers, most reported first, with the reasons and details, never who reported them;
     - hide one (out of sight, and a review out of the course's rating), and restore it later;
@@ -338,7 +342,6 @@ Notes:
   - give or take away the staff roles (super admin, content moderator, finance, support), after a confirm step;
   - browse the whole audit log (Admin › Audit log): filter it by action, who did it, what it was done to and a date range; open an entry to see the reason and the values before and after; download the entries as CSV (up to 5000).
 - **Planned:**
-  - learning paths (FR-CRT-004);
   - newsletters (FR-NOT-005).
 
 ### Company manager

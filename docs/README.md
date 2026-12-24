@@ -13,7 +13,7 @@
 | Discovery (FR-DSC) | `catalog`, `commerce` (wishlist) | `/`, `courses`, `courses/[slug]`, `wishlist` |
 | Learning (FR-LRN, FR-DSH) | `learning` | `learn/[courseSlug]`, `my-learning` |
 | Community (FR-COM) | `community`, `achievements` | inside course and learn pages, `achievements` |
-| Certificates (FR-CRT) | `certificates` | `certificates/[code]` |
+| Certificates (FR-CRT) | `certificates`, `learning-paths` | `certificates/[code]`, `paths`, `admin/learning-paths` |
 | Instructor (FR-INS) | `courses`, `analytics` | `instructor`, `instructor/analytics` |
 | Admin (FR-ADM) | `admin`, `analytics` (the dashboard) | `admin`, `admin/dashboard` |
 | Payments (FR-PAY) | `commerce` | `cart`, `purchases`, `subscribe`, `gifts`, `courses/[slug]/gift`, `business`, `instructor/programs`, `admin/subscriptions` |
@@ -815,6 +815,26 @@ ranking are in `packages/shared/src/achievements.ts`; the API is the `achievemen
   place; first names and last initials, no ids. Those not on it see nobody, and suspended accounts are left out.
 - **API:** `GET /api/learning/achievements`, `GET /api/learning/leaderboard` and `PUT /api/learning/leaderboard { joined }`.
 
+## Learning paths
+
+Courses grouped in order at Admin › Learning paths (`/admin/learning-paths`, FR-CRT-004), for super admins and content
+moderators, and one combined certificate for completing them all. The rules are in `packages/shared/src/learning-paths.ts`;
+the API is the `learning-paths` module, and `CertificatesService` issues the certificates. Migration
+`20270104090000_learning_paths` adds `LearningPath`, `LearningPathCourse` and `PathCertificate`; run it before the new API
+starts.
+
+- **Paths:** 2 to 20 published courses to be published itself, at most 100 paths. The address (`/paths/<address>`) is
+  chosen once and stays. Every change is in the audit log, before and after. While one of its courses is unpublished a path
+  isn't listed, though its page still opens and says it can't be finished.
+- **Certificate:** `issuePaths()` runs when a course is completed (with an email), and when My learning or a path is
+  opened (without one, for paths published or changed since). A unique key on path and person keeps it to one. There is
+  nothing to join, and courses completed earlier count.
+- **What it keeps:** the title and the courses' titles as they were. Changing or deleting the path doesn't change it. It
+  has the same page, PDF and LinkedIn links as a course's, says "Awarded on", and names no instructor.
+- **Prices:** none for a path; its courses are bought or enrolled in one by one.
+- **API:** `GET /api/learning-paths[?course=]`, `/mine` and `/:slug`; staff: `GET` and `POST /api/admin/learning-paths`,
+  `PATCH` and `DELETE /:id`, and `GET /:slug/preview`.
+
 ## Assignments
 
 An **Assignment** page in the course builder (FR-INS-007; `AssignmentEditor` in
@@ -1126,7 +1146,7 @@ signs the sign-in cookies. Without keys, in development, each provider is a loca
 
 FR-ACC-008. Signed-in people open **Account** from the account menu (`/account`).
 
-- **Download my data** (`/account/download-data`, served by `GET /api/account/export`) gives a JSON file with everything Qademy keeps about the person: account details, signed-in devices, courses, page progress, quiz scores, certificates, badges, notes, purchases, gifts, subscription, wishlist, notifications, reviews, questions and answers, and, for instructors, their courses and drafts. It never includes password hashes, tokens or 2FA secrets.
+- **Download my data** (`/account/download-data`, served by `GET /api/account/export`) gives a JSON file with everything Qademy keeps about the person: account details, signed-in devices, courses, page progress, quiz scores, certificates (learning paths’ too), badges, notes, purchases, gifts, subscription, wishlist, notifications, reviews, questions and answers, and, for instructors, their courses and drafts. It never includes password hashes, tokens or 2FA secrets.
 - **Delete my account** (`POST /api/account/delete`) asks for the password, or for the email address when the account signs in only with Google, LinkedIn or GitHub. It removes sessions, linked sign-ins, password history, learning (enrolments, certificates, progress, quiz scores, notes, badges), wishlist, notifications, reviews, answers, reports and the instructor profile, then sends a confirmation email (`account-deleted`).
 - The account record stays as an anonymous "Deleted user" with `deletedAt`, because orders must be kept for tax and the audit log records who did what. It can no longer sign in, and the email address can sign up again. Questions the person asked stay anonymised, because other people's answers belong to them.
 - Staff accounts, and instructors with courses or drafts, are told to contact support instead: their courses have to be handed over or removed first.

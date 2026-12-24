@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 95 | 0 | 95 |
+| Built | 96 | 0 | 96 |
 | Partly built | 2 | 6 | 8 |
-| Not started | 15 | 10 | 25 |
+| Not started | 14 | 10 | 24 |
 | **Total** | **112** | **16** | **128** |
 
-Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 9 of 17 built, 1 partly built.
+Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 10 of 17 built, 1 partly built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (490 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (494 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -509,6 +509,10 @@ Every commit on `main` from the first to the latest (490 commits; merges, and 16
 | 488 | 2026-12-24 | `446cddb` | Tests | Accessibility checks wait until colours have finished changing, so a fade to dark mode is not reported as low contrast | NFR-013 |
 | 489 | 2026-12-24 | `a965a3e` | Documentation | Documents: FR-COM-005 is built in 11a4292, streaks, badges and points; 95 built, 8 partly built; 651 of 652 pass; FRD and requirements page history up to 446cddb, 488 commits | FR-COM-005 |
 | 490 | 2026-12-24 | `8df9d61` | Documentation | Test reports, screenshots and traceability matrix: 651 of 652 pass, 1 skipped, with FR-COM-005 built | FR-COM-005 |
+| 491 | 2026-12-24 | `2017841` | Documentation | FRD history up to 8df9d61, 490 commits | — |
+| 492 | 2026-12-24 | `8191c2c` | Documentation | Requirements page history up to 8df9d61, 490 commits | — |
+| 493 | 2026-12-24 | `6810fe3` | Feature | Learning paths: courses grouped in order at Admin › Learning paths, with one combined certificate for completing them all | FR-CRT-004 |
+| 494 | 2026-12-24 | `e134233` | Tests | Tests for learning paths: UT-LPA-01 and 02, API-LPA-01 to 04, UI-141 and UI-142; 660 test cases | FR-CRT-004 |
 
 ## All requirements
 
@@ -581,14 +585,14 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 3.5 Certificates and learning paths
 
-3 of 4 built or partly built.
+4 of 4 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
 | FR-CRT-001 | The system issues a PDF certificate when a learner completes 100% of a course. | Must | P1 | Built | Completing all of a course's pages for the first time issues a certificate and emails it ("Your certificate for …"); courses completed earlier get theirs, without an email, when the learner opens My learning. The PDF (A4 landscape, with the learner, course, instructor, date, certificate ID and the address to check it) is drawn when it is downloaded. My learning links to each certificate. | `549be04`, `3c1e3fc` |
 | FR-CRT-002 | Each certificate has a unique ID and a public verification URL. | Must | P1 | Built | Each certificate has a unique ID such as 7K3M-9P2X-WT4R (60 random bits, no look-alike letters) and a public page at /certificates/<ID> that anyone can open to check it, with a Download PDF link (/certificate-pdf/<ID>). | `549be04`, `3c1e3fc` |
 | FR-CRT-003 | Learners can share a certificate to LinkedIn in one click. | Should | P2 | Built | The learner who earned a certificate, signed in, sees Share it on LinkedIn on its page: Add to LinkedIn profile opens LinkedIn's Add license or certification form filled in with the course as its name, Qademy as the issuer, the month and year it was issued (India time), its ID and its public page; Share in a post opens LinkedIn's share box with the page, which LinkedIn previews from the page's Open Graph tags (who earned it in which course). Both open in a new tab. My learning has Share on LinkedIn beside View certificate on completed courses. Anyone else sees the certificate without the buttons. No LinkedIn keys are needed. Tested by UT-LNK-01, API-LNK-01 and UI-113. | `4e4b3f3` |
-| FR-CRT-004 | Admins can group courses into learning paths that award one combined credential. | Could | P3 | Not started | — | — |
+| FR-CRT-004 | Admins can group courses into learning paths that award one combined credential. | Could | P3 | Built | Admins and content moderators group 2 to 20 courses, in order, at Admin › Learning paths, with a title, summary and optional text; a path can be previewed before it is published, its address stays, and every change is in the audit log. Published paths are at /paths (also in the Explore menu); each path's page shows its courses in order with the learner's progress, and course pages name the paths they are part of. There is nothing to join: completing every course, in any order, earns one combined certificate by email, besides the courses' own. It lists the courses and has a public page, PDF and LinkedIn buttons like the others, and My learning shows it with the paths begun. People who had completed the courses before the path was published get it, without an email, when they next open My learning or the path. Certificates earned stay as they are if the path is changed or deleted. While one of its courses is unpublished a path isn't listed, and the admin screen says so. Courses are bought or enrolled in one by one; a path has no price of its own. Tested by UT-LPA-01, UT-LPA-02, API-LPA-01 to API-LPA-04, UI-141 and UI-142. | `6810fe3` |
 
 ### 3.6 My Learning dashboard
 

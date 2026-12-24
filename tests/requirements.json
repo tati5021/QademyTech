@@ -368,8 +368,8 @@
       "text": "Admins can group courses into learning paths that award one combined credential.",
       "priority": "Could",
       "phase": "P3",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Admins and content moderators group 2 to 20 courses, in order, at Admin › Learning paths, with a title, summary and optional text; a path can be previewed before it is published, its address stays, and every change is in the audit log. Published paths are at /paths (also in the Explore menu); each path's page shows its courses in order with the learner's progress, and course pages name the paths they are part of. There is nothing to join: completing every course, in any order, earns one combined certificate by email, besides the courses' own. It lists the courses and has a public page, PDF and LinkedIn buttons like the others, and My learning shows it with the paths begun. People who had completed the courses before the path was published get it, without an email, when they next open My learning or the path. Certificates earned stay as they are if the path is changed or deleted. While one of its courses is unpublished a path isn't listed, and the admin screen says so. Courses are bought or enrolled in one by one; a path has no price of its own. Tested by UT-LPA-01, UT-LPA-02, API-LPA-01 to API-LPA-04, UI-141 and UI-142."
     },
     {
       "id": "FR-DSH-001",
