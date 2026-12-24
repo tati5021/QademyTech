@@ -53,6 +53,7 @@ tc('UT-NOT-01', async () => {
     'course-announcements': { email: true, inApp: true },
     'review-replies': { email: true, inApp: true },
     'learning-reminders': { email: true },
+    'learning-goals': { email: true, inApp: true },
     marketing: { email: false },
   });
   assert.equal(wantsNotification({}, false, 'course-updates', 'email'), true);
@@ -98,6 +99,7 @@ tc('UT-NOT-01', async () => {
   assert.equal(topicOfNotificationType('course.announcement'), 'course-announcements');
   assert.equal(topicOfNotificationType('review.reply'), 'review-replies');
   assert.equal(topicOfNotificationType('learning.reminder'), 'learning-reminders');
+  assert.equal(topicOfNotificationType('goal.reminder'), 'learning-goals');
   // Learning reminders are sent by email only (FR-NOT-004).
   assert.equal(wantsNotification({}, false, 'learning-reminders', 'inApp'), false);
   assert.equal(topicOfNotificationType('review.new'), 'course-reviews');
