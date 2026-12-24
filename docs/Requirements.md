@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (459 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (461 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -478,6 +478,8 @@ Every commit on `main` from the first to the latest (459 commits; merges, and 16
 | 457 | 2026-12-24 | `514cc2a` | Documentation | Requirements page history up to 69db409, 455 commits | — |
 | 458 | 2026-12-24 | `d685aac` | Feature | Seats for teams: a company buys courses for its employees, invites them by email and follows their progress | FR-PAY-012 |
 | 459 | 2026-12-24 | `3e330e3` | Tests | Tests for team seats: UT-TEAM-01 and 02, API-TEAM-01 to 05, UI-133 and UI-134; 630 test cases | FR-PAY-012 |
+| 460 | 2026-12-24 | `520eda4` | Documentation | Documents: FR-PAY-012 is built in d685aac, seats for teams; 93 built, 7 partly built; 629 of 630 pass; FRD and requirements page history up to 3e330e3, 459 commits | — |
+| 461 | 2026-12-24 | `3c2aaa8` | Documentation | Test reports, screenshots and traceability matrix: 629 of 630 pass, 1 skipped, with FR-PAY-012 built | — |
 
 ## All requirements
 
