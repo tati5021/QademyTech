@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (433 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (435 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -452,6 +452,8 @@ Every commit on `main` from the first to the latest (433 commits; merges, and 16
 | 431 | 2026-12-23 | `c2de342` | Documentation | Requirements page history up to b28a48c, 429 commits | FR-ADM-002, FR-INS-015 |
 | 432 | 2026-12-24 | `791a0ed` | Feature | Weekly learning goals: learners choose 1 to 7 days a week in My learning, see how their week is going, and are reminded at most once a week while the goal can still be reached | FR-DSH-004 |
 | 433 | 2026-12-24 | `1707c69` | Tests | Tests for weekly learning goals: UT-GOAL-01 to 03, API-GOAL-01 to 03 and UI-126; the notification tests know the new topic; 595 test cases | FR-DSH-004, FR-NOT-007 |
+| 434 | 2026-12-24 | `af48e6e` | Documentation | Documents: FR-DSH-004 is built in 791a0ed, weekly learning goals; 87 built, 7 partly built; 594 of 595 pass; FRD and requirements page history up to 1707c69, 433 commits | FR-DSH-004 |
+| 435 | 2026-12-24 | `6638e36` | Documentation | Test reports, screenshots and traceability matrix: 594 of 595 pass, 1 skipped, with FR-DSH-004 built | FR-DSH-004 |
 
 ## All requirements
 
