@@ -3364,6 +3364,12 @@ export const testCases = [
     expected: 'The course page lists the languages. The subtitles and the transcript are in Hindi, and the choice is kept from video to video.',
   },
   {
+    id: 'UI-137', title: 'A super admin lands on Admin after logging in, and opens it from the account menu', requirements: ['FR-ADM-001', 'FR-ACC-002', 'FR-ACC-006', 'NFR-013'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In Chrome, log in as a super admin; open Log in again; open the account menu and choose Admin. Log in on the way to Courses, as a support admin, and with LinkedIn as a new super admin.',
+    expected: 'The super admin lands on the Admin page with all its options, and Admin in the menu, in place of Admin dashboard, opens it. The page someone was going to still wins, and other staff land on My learning. A new super admin must turn on two-step sign-in first.',
+  },
+  {
     id: 'UT-CVR-01', title: 'Comparing two versions lists the course details and price that changed and the outcomes and requirements added or removed', requirements: ['FR-INS-009'],
     level: 'Unit', type: 'Positive',
     steps: 'Compare a version with a copy of itself, with one whose title has spaces around it and whose quiz keys are in another order, and with one with a new title, category, level, price, promo video, outcome and no requirements; name versions and prices.',
