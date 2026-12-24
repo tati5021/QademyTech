@@ -1,6 +1,6 @@
 # Qademy roles and responsibilities
 
-Who uses qademy.tech, what each of them is responsible for, and what each can do. The list covers the people, the staff roles and the systems that act on the site. It is recorded as of 15 December 2026 and matches section 2.3 of the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11).
+Who uses qademy.tech, what each of them is responsible for, and what each can do. The list covers the people, the staff roles and the systems that act on the site. It is recorded as of 24 December 2026 and matches section 2.3 of the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11).
 
 **Built** means the site does it today and the test bed checks it. **Planned** means the FRD asks for it but it is not built yet; the requirement ID says where. Build status for every requirement is in [Requirements.md](Requirements.md).
 
@@ -52,6 +52,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Choose the currency shown beside rupee prices | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See own notifications (the bell and the Notifications page), mark them read, delete them | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Get learning reminders after a week away, and turn them off | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Set a weekly learning goal, and get or turn off its reminders | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep notes and bookmarks at video times in courses they’re enrolled in | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Read and search a lesson video’s transcript, and play from a line | ✅ (free preview pages) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep a wishlist of courses | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -149,6 +150,7 @@ Notes:
     - download the files attached to a page;
     - pick up where they left off from My learning;
     - get an email reminder to pick up where they left off when they haven’t learned for 7 days in an unfinished course, and one last one after 30 days; turn these off with Learning reminders in Account › Notifications or from the email (FR-NOT-004);
+    - set a weekly learning goal of 1 to 7 days in My learning, see the days they learned this week, and get a reminder at most once a week, by email and on Qademy, while they can still reach it; change or remove the goal at any time, and turn the reminders off with Weekly goal reminders in Account › Notifications (FR-DSH-004);
     - keep their own notes and bookmarks in a course with the Notes button beside the player, each at a time in the page’s video, play the video from a note’s time, and download their notes (FR-LRN-009);
     - read the transcript of a lesson video that has captions beside the player, search it, and play the video from a line (FR-LRN-010);
     - archive courses in My learning to take them out of the list, and see them under Archived, with their progress and certificates kept, to move back (FR-DSH-005);
@@ -161,7 +163,6 @@ Notes:
     - get a PDF certificate with a public verification link when they finish a course, and add it to their LinkedIn profile or share it in a LinkedIn post from its page (FR-CRT-003).
 - **Planned:**
   - **Community:** study groups and badges (FR-COM-004, FR-COM-005).
-  - **Dashboard:** learning goals (FR-DSH-004).
   - **Later phases:** subscriptions and gifts (FR-PAY-008 to FR-PAY-010).
 
 ### Instructor

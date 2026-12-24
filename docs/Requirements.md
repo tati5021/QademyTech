@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 86 | 0 | 86 |
+| Built | 87 | 0 | 87 |
 | Partly built | 1 | 6 | 7 |
-| Not started | 25 | 10 | 35 |
+| Not started | 24 | 10 | 34 |
 | **Total** | **112** | **16** | **128** |
 
-Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built.
+Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 1 of 17 built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (429 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (433 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -448,6 +448,10 @@ Every commit on `main` from the first to the latest (429 commits; merges, and 16
 | 427 | 2026-12-23 | `c193375` | Tests | Test for reading a long announcement and deleting it: UI-125; 588 test cases | FR-INS-015 |
 | 428 | 2026-12-23 | `96448fb` | Documentation | Documents: collapsing categories (a9a2a32) and reading long announcements (7313699); 587 of 588 pass; FRD and requirements page history up to c193375, 427 commits | FR-ADM-002, FR-INS-015 |
 | 429 | 2026-12-23 | `b28a48c` | Documentation | Test reports, screenshots and traceability matrix: 587 of 588 pass, 1 skipped, with UI-124 and UI-125 | FR-ADM-002, FR-INS-015 |
+| 430 | 2026-12-23 | `806cae0` | Documentation | FRD history up to b28a48c, 429 commits | FR-ADM-002, FR-INS-015 |
+| 431 | 2026-12-23 | `c2de342` | Documentation | Requirements page history up to b28a48c, 429 commits | FR-ADM-002, FR-INS-015 |
+| 432 | 2026-12-24 | `791a0ed` | Feature | Weekly learning goals: learners choose 1 to 7 days a week in My learning, see how their week is going, and are reminded at most once a week while the goal can still be reached | FR-DSH-004 |
+| 433 | 2026-12-24 | `1707c69` | Tests | Tests for weekly learning goals: UT-GOAL-01 to 03, API-GOAL-01 to 03 and UI-126; the notification tests know the new topic; 595 test cases | FR-DSH-004, FR-NOT-007 |
 
 ## All requirements
 
@@ -531,14 +535,14 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 3.6 My Learning dashboard
 
-4 of 5 built or partly built.
+5 of 5 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
 | FR-DSH-001 | The dashboard lists enrolled courses with progress percentage. | Must | P1 | Built | My learning lists the courses the learner is enrolled in with their progress percentage and pages completed (GET /api/learning/my-courses). | `148a8ac`, `ed525de`, `549be04`, `3c1e3fc` |
 | FR-DSH-002 | A Continue button opens the last lecture the learner watched. | Must | P1 | Built | Continue (My learning) and Continue learning (course page) open the last page the learner viewed. | `148a8ac` |
 | FR-DSH-003 | Learners can see purchase history and download invoices. | Must | P1 | Built | Purchases lists every order with its amount (GST included), payment method, receipt number and status, and a PDF download of the tax invoice (or receipt) of each paid order. Orders paid before invoices existed get theirs on first download. | `be9eee0`, `08593ac`, `fbba83e`, `3c1e3fc` |
-| FR-DSH-004 | Learners can set weekly learning goals and get reminders. | Could | P3 | Not started | — | — |
+| FR-DSH-004 | Learners can set weekly learning goals and get reminders. | Could | P3 | Built | My learning has a Weekly goal card for learners with a course: a goal of 1 to 7 learning days a week, set, changed or removed there, with this week's days (Monday to Sunday, India time) and what is left to do. A day counts once they open or complete a page, play a video, try a quiz or hand in work. The daily run (FR-NOT-004) reminds them at most once a week, by email and on Qademy, while the goal can still be reached with no more than one day to spare; not on a day they learned, in a week they got a learning reminder, without an unfinished course, or after four weeks without learning. Weekly goal reminders is a choice in Account › Notifications (FR-NOT-007). Tested by UT-GOAL-01 to 03, API-GOAL-01 to 03 and UI-126. | `791a0ed` |
 | FR-DSH-005 | Learners can archive courses to hide them from the main list. | Could | P2 | Built | Each course card in My learning has Archive; the course leaves the main list for Archived (n), a view beside it (/my-learning?view=archived), last archived first, where Move back returns it. An archived course keeps its progress and certificate, still opens in the player and still gets its announcements; enrolling in it or buying it again also moves it back. Any course can be archived, finished or not, including one taken out of the catalog. Tested by API-ARC-01, API-ARC-02 and UI-112. | `4e4b3f3` |
 
 ### 4.1 Course creation

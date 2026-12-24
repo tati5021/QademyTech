@@ -404,8 +404,8 @@
       "text": "Learners can set weekly learning goals and get reminders.",
       "priority": "Could",
       "phase": "P3",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "My learning has a Weekly goal card for learners with a course: a goal of 1 to 7 learning days a week, set, changed or removed there, with this week's days (Monday to Sunday, India time) and what is left to do. A day counts once they open or complete a page, play a video, try a quiz or hand in work. The daily run (FR-NOT-004) reminds them at most once a week, by email and on Qademy, while the goal can still be reached with no more than one day to spare; not on a day they learned, in a week they got a learning reminder, without an unfinished course, or after four weeks without learning. Weekly goal reminders is a choice in Account › Notifications (FR-NOT-007). Tested by UT-GOAL-01 to 03, API-GOAL-01 to 03 and UI-126."
     },
     {
       "id": "FR-DSH-005",

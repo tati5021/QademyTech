@@ -1,6 +1,6 @@
 # Qademy: roles and responsibilities of the five players
 
-This document covers the five people who use the Qademy site today: the learner, the instructor, the content moderator, the support admin and the super admin. For each one it gives what they are responsible for, what they can do on the site now, what they cannot do, and the local test account to try it with. It is recorded as of 14 December 2026 and follows the full roles document, `docs/Roles_and_Responsibilities.md`, and the FRD (version 1.6).
+This document covers the five people who use the Qademy site today: the learner, the instructor, the content moderator, the support admin and the super admin. For each one it gives what they are responsible for, what they can do on the site now, what they cannot do, and the local test account to try it with. It is recorded as of 24 December 2026 and follows the full roles document, `docs/Roles_and_Responsibilities.md`, and the FRD (version 1.11).
 
 ## How roles work
 
@@ -31,6 +31,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Edit profile, download own data | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See own notifications (the bell and the Notifications page) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Get learning reminders after a week away, and turn them off | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Set a weekly learning goal, and get or turn off its reminders | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep notes and bookmarks at video times in courses they’re enrolled in | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Read and search a lesson video’s transcript, and play from a line | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep a wishlist of courses | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -85,6 +86,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - learn in the course player: reading pages, code pages that run in the browser, videos and quizzes (marked by Qademy when handed in);
   - pick up where they left off from My learning, and archive courses they no longer want in the list, to move back later;
   - get an email reminder to pick up where they left off when they haven’t learned for 7 days in an unfinished course, and one last one after 30 days; turn these off with Learning reminders in Account › Notifications or from the email;
+  - set a weekly learning goal of 1 to 7 days in My learning, see the days they learned this week, and get a reminder at most once a week, by email and on Qademy, while they can still reach it; change or remove the goal at any time, and turn the reminders off with Weekly goal reminders in Account › Notifications;
   - keep their own notes and bookmarks in a course with the Notes button beside the player, each at a time in the page’s video, play the video from a note’s time, and download their notes;
   - read the transcript of a lesson video that has captions beside the player, search it, and play the video from a line;
   - save courses to their wishlist with the heart on a course card or the course page, and add them to the cart or enrol from the Wishlist page;

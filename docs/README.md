@@ -17,7 +17,7 @@
 | Instructor (FR-INS) | `courses`, `analytics` | `instructor`, `instructor/analytics` |
 | Admin (FR-ADM) | `admin`, `analytics` (the dashboard) | `admin`, `admin/dashboard` |
 | Payments (FR-PAY) | `commerce` | `cart` |
-| Notifications (FR-NOT) | `notifications`, `users`, `reminders` (learning reminders) | `account` (Notifications), `notifications`, `unsubscribe`; the bell in the header |
+| Notifications (FR-NOT) | `notifications`, `users`, `reminders` (learning reminders and weekly goals) | `account` (Notifications), `notifications`, `unsubscribe`; the bell in the header |
 
 Background jobs (video transcoding, email, certificates) run in `apps/worker`.
 
@@ -587,7 +587,27 @@ Emails to learners who stopped learning (FR-NOT-004). The rules are in `packages
 - **When:** with `LEARNING_REMINDERS_AUTO_RUN=on` (the default in production, off elsewhere) the API checks every 30
   minutes and runs once a day from 10 am India time. Super admins and support admins can start today's run with
   `POST /api/admin/learning-reminders/runs`, which replies with how many learners were away and what was sent, and is
-  audit-logged (`learning-reminders.run`).
+  audit-logged (`learning-reminders.run`). The same run then sends the reminders of weekly goals (below).
+
+## Weekly learning goals
+
+A learner's goal to learn on 1 to 7 days a week (FR-DSH-004), in a card on My learning
+(`apps/web/src/components/learning/weekly-goal.tsx`) shown once they have a course. The rules, messages and types are in
+`packages/shared/src/learning-goals.ts`. Migration `20261229090000_learning_goals` adds the `LearningGoal` table (the goal,
+when it was set and the last week reminded); run it before the new API starts.
+
+- **What counts:** a day in `LearnerActivity`, in any course: a page opened or completed, a video played, a quiz tried or
+  work handed in. Weeks run from Monday to Sunday and days are in India time; the card says so to people in other time
+  zones. Minutes aren't recorded, so a goal can't be in hours.
+- **API:** `GET`, `PUT { daysPerWeek }` and `DELETE /api/learning/goal`, each replying with the goal, today, the week's
+  Monday and the days learned this week (`goals.controller.ts` in the `learning` module).
+- **Reminder:** `goal-reminders.service.ts` in the `reminders` module, after the learning reminders in the same daily run
+  (`goalReminders` in its reply). At most one a week, while the goal can still be reached with no more than one day to
+  spare: a goal of 3 days with none learned is due from Thursday. None on a day they learned, in a week they got a
+  learning reminder, without an unfinished course, or after 28 days without learning or setting the goal.
+- **Choice:** the "Weekly goal reminders" topic (`learning-goals`), by email and on Qademy, both on by default.
+- **Once only:** `remindedWeek` is set before the reminder is sent, so runs that overlap or repeat send nothing twice.
+  Changing the goal keeps it. Erasing an account deletes the goal; the data download includes it.
 
 ## Assignments
 
