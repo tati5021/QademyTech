@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (439 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (441 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -458,6 +458,8 @@ Every commit on `main` from the first to the latest (439 commits; merges, and 16
 | 437 | 2026-12-24 | `b06d298` | Documentation | Requirements page history up to 6638e36, 435 commits | — |
 | 438 | 2026-12-24 | `2ec2a22` | Feature | Subscriptions: learners pay for a month or a year of every course in the subscription, cancel at any time and keep access until the paid period ends; instructors opt in course by course to it and to platform-wide sales; a share of the income is split each month by subscribers' learning days | FR-PAY-008, FR-PAY-009, FR-INS-012 |
 | 439 | 2026-12-24 | `4958cc4` | Tests | Tests for subscriptions: UT-SUB-01 to 03, API-SUB-01 to 06, UI-127 and UI-128; 606 test cases | FR-PAY-008, FR-PAY-009, FR-INS-012 |
+| 440 | 2026-12-24 | `017835f` | Documentation | Documents: FR-PAY-008, FR-PAY-009 and FR-INS-012 are built in 2ec2a22, subscriptions and opting in; 90 built, 7 partly built; 605 of 606 pass; FRD and requirements page history up to 4958cc4, 439 commits | FR-PAY-008, FR-PAY-009, FR-INS-012 |
+| 441 | 2026-12-24 | `9757574` | Documentation | Test reports, screenshots and traceability matrix: 605 of 606 pass, 1 skipped, with FR-PAY-008, FR-PAY-009 and FR-INS-012 built | FR-PAY-008, FR-PAY-009, FR-INS-012 |
 
 ## All requirements
 
