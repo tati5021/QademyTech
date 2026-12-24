@@ -503,6 +503,9 @@ export function AccountMenu({ user }: { user: SessionUser }) {
             <Link href="/my-learning" onClick={close} className={item}>
               My learning
             </Link>
+            <Link href="/achievements" onClick={close} className={item}>
+              Achievements
+            </Link>
             <Link href="/cart" onClick={close} className={item}>
               My cart
             </Link>

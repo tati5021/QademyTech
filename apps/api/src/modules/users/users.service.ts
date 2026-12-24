@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { Prisma, prisma, verifyPassword, type AdminRole, type UserRole } from '@qademy/db';
 import {
   AccountErrorCode,
+  BADGES,
   cleanLine,
   cleanText,
   normalizeInterests,
@@ -289,6 +290,9 @@ export class UsersService {
       learningDays: (await prisma.learnerActivity.findMany({ where: { userId: id }, orderBy: [{ day: 'asc' }], select: { day: true, course: { select: { slug: true } } } })).map((a) => ({ course: a.course.slug, day: a.day.toISOString().slice(0, 10) })),
       // Their weekly learning goal (FR-DSH-004), and the week they were last reminded of it.
       learningGoal: await prisma.learningGoal.findUnique({ where: { userId: id } }).then((g) => (g ? { daysPerWeek: g.daysPerWeek, setAt: iso(g.setAt), lastRemindedWeekOf: g.remindedWeek?.toISOString().slice(0, 10) ?? null } : null)),
+      // Their badges, and whether they are on the weekly leaderboard (FR-COM-005). Points and streaks come from the learning above.
+      badges: (await prisma.learnerBadge.findMany({ where: { userId: id }, orderBy: [{ earnedAt: 'asc' }, { key: 'asc' }], select: { key: true, earnedAt: true } })).map((b) => ({ badge: BADGES.find((x) => x.key === b.key)?.name ?? b.key, earnedAt: iso(b.earnedAt) })),
+      leaderboardJoinedAt: iso(user.leaderboardJoinedAt),
       // Learning reminders emailed to them (FR-NOT-004).
       learningReminders: (await prisma.learningReminder.findMany({ where: { userId: id }, orderBy: [{ sentAt: 'asc' }], select: { kind: true, lastActiveDay: true, sentAt: true } })).map((r) => ({ kind: r.kind, lastLearnedOn: r.lastActiveDay.toISOString().slice(0, 10), sentAt: iso(r.sentAt) })),
       cart: cart.map((c) => ({ course: c.course.slug, title: c.course.title, addedAt: iso(c.createdAt) })),

@@ -34,6 +34,7 @@ import {
 import { LearningService } from '../learning/learning.service';
 import { removeSubmissionFiles, saveSubmissionFile, submissionPath } from '../media/media-store';
 import { NotificationsService } from '../notifications/notifications.service';
+import { AchievementsService } from '../achievements/achievements.service';
 import { recordActivity } from '../analytics/activity';
 
 /** A lecture's page id inside its course: its source key without the "<course slug>/" prefix, or its own id. */
@@ -112,6 +113,7 @@ export class AssignmentsService {
 
   constructor(
     private readonly learning: LearningService,
+    private readonly achievements: AchievementsService,
     private readonly notifications: NotificationsService,
   ) {}
 
@@ -142,7 +144,7 @@ export class AssignmentsService {
     const found = await this.assignmentAt(user, slug, pageId);
     if (!found.enrolled) throw new ForbiddenException({ code: 'NOT_ENROLLED', message: 'Enrol in this course to hand in work.' });
     // Handing in or grading work is learning (FR-ADM-008, FR-INS-018).
-    await recordActivity(user!.id, found.courseId, found.viaSubscription);
+    if (await recordActivity(user!.id, found.courseId, found.viaSubscription)) await this.achievements.award(user!.id); // a streak's badge (FR-COM-005)
     return found.a;
   }
 

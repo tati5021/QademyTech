@@ -45,6 +45,7 @@ export * from './wishlist';
 export * from './analytics';
 export * from './learning-reminders';
 export * from './learning-goals';
+export * from './achievements';
 export * from './course-versions';
 export * from './notes';
 export * from './transcript';

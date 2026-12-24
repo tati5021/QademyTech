@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AchievementsModule } from '../achievements/achievements.module';
 import { AuthModule } from '../auth/auth.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { CourseAnnouncementsController, StudioAnnouncementsController } from './announcements.controller';
@@ -11,7 +12,7 @@ import { QaController, QaInboxController } from './qa.controller';
 import { QaService } from './qa.service';
 
 @Module({
-  imports: [AuthModule, NotificationsModule],
+  imports: [AchievementsModule, AuthModule, NotificationsModule],
   controllers: [CommunityController, QaController, QaInboxController, ModerationController, StudioAnnouncementsController, CourseAnnouncementsController, StudioReviewsController],
   providers: [CommunityService, QaService, ModerationService, AnnouncementsService],
   exports: [CommunityService],

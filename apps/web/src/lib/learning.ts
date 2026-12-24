@@ -1,7 +1,7 @@
 /** Server-side reads of the learning API for the signed-in learner (the session cookie is passed along). */
 import { cache } from 'react';
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type Cart, type CertificateView, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseReviews, type LearningGoalView, type MyCourse, type OrderSummary, type PaymentsConfig, type Recommendations, type SubscriptionOffer, type GiftView, type SentGift, type BusinessView, type TeamInviteView } from '@qademy/shared';
+import { SESSION_COOKIE, type AchievementsView, type LeaderboardView, type Cart, type CertificateView, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseReviews, type LearningGoalView, type MyCourse, type OrderSummary, type PaymentsConfig, type Recommendations, type SubscriptionOffer, type GiftView, type SentGift, type BusinessView, type TeamInviteView } from '@qademy/shared';
 import { apiFetch } from './api-server';
 
 async function get<T>(path: string): Promise<T | null> {
@@ -50,6 +50,10 @@ export const getRecommendations = () => get<Recommendations>('/catalog/recommend
 
 /** The learner's weekly goal and the days they learned this week (FR-DSH-004). */
 export const getLearningGoal = () => get<LearningGoalView>('/learning/goal');
+
+/** The learner's streak, points and badges, and the weekly leaderboard (FR-COM-005). */
+export const getAchievements = () => get<AchievementsView>('/learning/achievements');
+export const getLeaderboard = () => get<LeaderboardView>('/learning/leaderboard');
 
 /** A certificate as the signed-in person sees it: its owner also gets the LinkedIn links (FR-CRT-003). */
 export const getCertificateForViewer = (code: string) => get<CertificateView>(`/certificates/${encodeURIComponent(code)}`);

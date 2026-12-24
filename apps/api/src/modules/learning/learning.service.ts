@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, prisma, type Enrollment } from '@qademy/db';
 import { checkQuizAnswers, joinWatched, LECTURE_COMPLETE_THRESHOLD, markQuiz, QUIZ_LIMITS, quizKey, watchedShare, type CourseLearningState, type MarkableQuestion, type QuizAnswer, type QuizResultReply, type QuizStartReply, type MyCourse, type ArchiveState, type ProgressReply, type SessionUser, type WatchedVideo } from '@qademy/shared';
+import { AchievementsService } from '../achievements/achievements.service';
 import { CertificatesService } from '../certificates/certificates.service';
 import { PlayerService } from './player.service';
 import { activeSales, categoryForSale, courseSale, topCategoryOf } from '../commerce/sales';
@@ -28,6 +29,7 @@ export class LearningService {
   constructor(
     private readonly certificates: CertificatesService,
     private readonly player: PlayerService,
+    private readonly achievements: AchievementsService,
   ) {}
 
   /**
@@ -186,7 +188,8 @@ export class LearningService {
     });
     if (!lecture || lecture.section.courseId !== course.id) throw new NotFoundException({ code: 'PAGE_NOT_FOUND', message: 'This course has no such page.' });
     // Every page action of an enrolled learner is learning: opening, completing, playing a video, a quiz (FR-ADM-008).
-    await recordActivity(user.id, course.id, enrollment.viaSubscription && course.priceMinor > 0);
+    // A new day can continue a streak, which can earn a badge (FR-COM-005).
+    if (await recordActivity(user.id, course.id, enrollment.viaSubscription && course.priceMinor > 0)) await this.achievements.award(user.id);
     return { course, enrollment, lecture };
   }
 
@@ -321,7 +324,7 @@ export class LearningService {
     const key = { userId_lectureId: { userId: user.id, lectureId } };
     await prisma.lectureProgress.upsert({ where: key, update: { updatedAt: new Date() }, create: { userId: user.id, lectureId } });
     // Only ever set here, and only once: the first completion keeps its date. The parts watched are not needed after it.
-    if (completes) await prisma.lectureProgress.updateMany({ where: { userId: user.id, lectureId, completedAt: null }, data: { completedAt: new Date(), watched: Prisma.DbNull } });
+    const newlyDone = completes && (await prisma.lectureProgress.updateMany({ where: { userId: user.id, lectureId, completedAt: null }, data: { completedAt: new Date(), watched: Prisma.DbNull } })).count > 0;
 
     const [page, total, done] = await Promise.all([
       prisma.lectureProgress.findUniqueOrThrow({ where: key, select: { completedAt: true } }),
@@ -333,6 +336,7 @@ export class LearningService {
     await prisma.enrollment.update({ where: { id: enrollment.id }, data: { ...(opened ? { lastLectureId: lectureId } : {}), progressPct, completedAt: courseDoneAt } });
     // Completing the whole course for the first time earns its certificate, sent by email (FR-CRT-001).
     if (courseDoneAt && !enrollment.completedAt) await this.certificates.issue(enrollment.id, { email: true });
+    if (newlyDone) await this.achievements.award(user.id); // FR-COM-005
     return { progressPct: Math.round(progressPct), pageCompleted: !!page.completedAt, completedAt: courseDoneAt?.toISOString() ?? null };
   }
 

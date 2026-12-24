@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AchievementsModule } from '../achievements/achievements.module';
 import { AuthModule } from '../auth/auth.module';
 import { CertificatesModule } from '../certificates/certificates.module';
 import { GoalsController } from './goals.controller';
@@ -10,7 +11,7 @@ import { NotesService } from './notes.service';
 import { PlayerService } from './player.service';
 
 @Module({
-  imports: [AuthModule, CertificatesModule],
+  imports: [AchievementsModule, AuthModule, CertificatesModule],
   controllers: [LearningController, NotesController, GoalsController],
   providers: [LearningService, PlayerService, NotesService, GoalsService],
   exports: [LearningService, PlayerService],

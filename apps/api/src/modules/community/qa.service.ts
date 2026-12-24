@@ -26,6 +26,7 @@ import {
   type QaSort,
   type SessionUser,
 } from '@qademy/shared';
+import { AchievementsService } from '../achievements/achievements.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { ModerationService } from './moderation.service';
 
@@ -91,6 +92,7 @@ export class QaService {
   constructor(
     private readonly notifications: NotificationsService,
     private readonly moderation: ModerationService,
+    private readonly achievements: AchievementsService,
   ) {}
 
   // ------------------------------------------------------------------------------------------------ access
@@ -430,6 +432,7 @@ export class QaService {
           link: `/learn/${a.course.slug}?page=${encodeURIComponent(pageId)}&question=${encodeURIComponent(q.id)}`,
         },
       ]);
+      await this.achievements.award(ans.userId); // FR-COM-005
     }
     this.logger.log(`${a.user.id} ${on ? 'accepted' : 'unaccepted'} answer ${id} on ${a.course.slug}`);
     return this.read(a, ans.questionId);
