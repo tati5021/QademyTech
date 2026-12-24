@@ -32,7 +32,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Support admin | Staff who look after accounts | Given by a super admin | Help people with their accounts; suspend, reactivate or delete accounts with a reason; make people instructors | Admin › Users |
 | Finance admin | Staff who look after money | Given by a super admin | Check instructors’ identity and tax details before their first payout; set the revenue share, the price tiers and regional prices; the monthly payouts and every transaction; platform coupons and sales; subscriptions | Admin › Instructor verification, Admin › Revenue share, Admin › Price tiers, Admin › Regional prices, Admin › Payouts, Admin › Transactions, Admin › Coupons and sales, Admin › Subscriptions |
 | Super admin | Staff in charge of the platform | Given by another super admin (the first one is seeded) | Everything the other staff do, plus staff accounts, staff roles and the audit log | Every admin screen |
-| Business admin | A company buying seats for its employees | Phase 3 (FR-PAY-012); the role exists but has no screens | Buy seats, assign courses, track team progress | Planned team dashboard |
+| Company manager | Whoever buys seats for a company’s employees (FR-PAY-012) | Sets up a company at Qademy Business; not a role of its own, and one person for each company | Buy seats, invite people, give them courses and follow their progress | Qademy Business, Buy seats, Purchases |
 | Subscriber | A learner who paid for a month or a year of the subscription (FR-PAY-008, FR-PAY-009) | Subscribes at `/subscribe`; not a role of its own | As a learner | Subscribe, My learning |
 | Gift buyer | Anyone with an account who buys a course for someone else (FR-PAY-010) | Chooses Buy as a gift on a course’s page; not a role of its own | Give the right email address | The course page, Gifts, Purchases |
 | Affiliate partner | A partner in a later phase | Phase 3 (FR-PAY-011) | — | Planned |
@@ -50,6 +50,8 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | See Purchases and download invoices | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Subscribe for a month or a year, and cancel | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Buy a course as a gift, and accept one | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Buy seats for a company, invite people and see their progress in its courses | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Join a company’s team from an invitation, and leave it | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Edit profile, download own data | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Choose the languages they learn in | ✅ (kept on the device) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Set own time zone for dates, times and emails | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -152,6 +154,7 @@ Notes:
     - download invoices from Purchases.
     - subscribe for a month or a year (`/subscribe`), which opens every course in the subscription; be reminded before it ends, as it never renews by itself; cancel at any time and keep the courses open until the paid period ends; their progress is kept, and a course they buy stays theirs (FR-PAY-008, FR-PAY-009).
     - buy a paid course as a gift (Buy as a gift on its page): give an email address, and a name and a message if they like, and Qademy emails a private link once it is paid; at Gifts (`/gifts`) see whether it was accepted, and until then send it again or to a corrected address, up to five emails in all; accept a gift from its link and keep the course (FR-PAY-010).
+    - buy seats for a company at Qademy Business (`/business`): give its name, GSTIN and address, choose courses and how many people each is for, and pay once; invite people by email, give them courses, take back a seat whose course wasn’t started, and see and download their progress; or join a company’s team from an invitation, which says what the company will see, and leave it at any time (FR-PAY-012).
   - **Teaching:** apply to teach (Instructor Terms and payout details) once their email address is verified.
   - **Learning:**
     - enrol in free courses;
@@ -331,10 +334,18 @@ Notes:
   - learning paths (FR-CRT-004);
   - newsletters (FR-NOT-005).
 
-### Business admin (Phase 3)
+### Company manager
 
-- **Responsible for:** their company's seats.
-- **Planned:** buy seats, assign courses to employees and see team progress reports (FR-PAY-012). The BUSINESS_ADMIN role exists in the database, but no screen uses it yet.
+- **Responsible for:** their company's seats and the people who have them (FR-PAY-012).
+- **Can do now**, at Qademy Business (`/business`):
+  - set up a company and change its name, GSTIN and address, which its next invoices use;
+  - buy seats, each one course for one person: up to 500 in each of up to 20 courses, at most ₹5,00,000 in one payment;
+  - invite up to 50 people at a time, each with chosen courses, and send an invitation again (five emails for each);
+  - give someone another course, and take back a seat whose course wasn't started;
+  - remove someone: courses they started stay theirs and use up the seat, and their progress is no longer shown;
+  - see who started and finished each course and how far they are, and download it as CSV.
+- **Cannot:** see anything else their people do on Qademy, the address of their account, or progress in courses they had already; see or change another company.
+- **Not a role on the account:** it is whoever set the company up. The BUSINESS_ADMIN role in the database isn't used.
 
 ## Systems that act on the site
 

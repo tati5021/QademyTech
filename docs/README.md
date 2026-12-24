@@ -2,7 +2,7 @@
 
 - **Functional Requirements Document (FRD):** `../Qademy_Functional_Requirements_Document.docx`
   (editable online copy: https://claude.ai/artifact/A4W69G4YHtqQQfGqewVRjd)
-- **Roles and responsibilities:** `Roles_and_Responsibilities.md` (guest, learner, instructor, content moderator, support admin, finance admin, super admin, business admin: what each is responsible for and may do, a permission table, and the safeguards between roles; FRD section 2.3)
+- **Roles and responsibilities:** `Roles_and_Responsibilities.md` (guest, learner, instructor, content moderator, support admin, finance admin, super admin, company manager: what each is responsible for and may do, a permission table, and the safeguards between roles; FRD section 2.3)
 - **Requirements and implementation history:** `Requirements.md` (every feature by commit with its requirement IDs, and the build status of all 128 requirements)
 
 ## Where requirements live in the code
@@ -16,7 +16,7 @@
 | Certificates (FR-CRT) | `certificates` | `certificates/[code]` |
 | Instructor (FR-INS) | `courses`, `analytics` | `instructor`, `instructor/analytics` |
 | Admin (FR-ADM) | `admin`, `analytics` (the dashboard) | `admin`, `admin/dashboard` |
-| Payments (FR-PAY) | `commerce` | `cart`, `purchases`, `subscribe`, `gifts`, `courses/[slug]/gift`, `instructor/programs`, `admin/subscriptions` |
+| Payments (FR-PAY) | `commerce` | `cart`, `purchases`, `subscribe`, `gifts`, `courses/[slug]/gift`, `business`, `instructor/programs`, `admin/subscriptions` |
 | Notifications (FR-NOT) | `notifications`, `users`, `reminders` (learning reminders and weekly goals) | `account` (Notifications), `notifications`, `unsubscribe`; the bell in the header |
 
 Background jobs (video transcoding, email, certificates) run in `apps/worker`.
@@ -439,6 +439,37 @@ email.
 
 API: `POST /api/gifts/checkout { slug, priceMinor, email, name?, message? }`, `GET /api/gifts`,
 `POST /api/gifts/:id/send { email, name?, message? }`, and `GET` and `POST /api/gifts/open/:token` to see and accept one.
+
+## Seats for teams
+
+A company buys seats, each one course for one person, and its manager gives them to employees (FR-PAY-012). The rules, limits
+and types are in `packages/shared/src/business.ts`; the API in `business.controller.ts`, `business.service.ts` and
+`team-seats.ts` in the `commerce` module; the pages are `/business`, `/business/buy` and `/business/join/<token>`. Migration
+`20270102090000_team_seats` adds `Company`, `CompanyMember` and `CompanySeat`; run it before the new API starts, and restart
+the worker, which sends the `team-invite` email.
+
+- **The company** belongs to the account that set it up (`Company.ownerId`), one each. A GSTIN needs an address. Its details
+  go on invoices from then on. The `BUSINESS_ADMIN` role isn't used.
+- **Buying:** an ordinary `Order` with `companyId`, and `seats` on each item, whose `priceMinor` is for all its seats. So
+  sales, the revenue share, the receipt and Transactions work as for any purchase, and dashboards count each seat as a sale.
+  The usual price or a sale; never regional prices or coupons. The buyer isn't enrolled. Limits are in `BUSINESS_LIMITS`.
+- **Seats left** are the seats of paid orders less the `CompanySeat` rows. Every change locks the `Company` row first.
+- **Inviting:** addresses one per line, with names if wanted; all are invited or nobody. The link holds a random token, of
+  which only the SHA-256 hash is kept. Opening the page joins nothing, because mail scanners follow links. Five emails for
+  each invitation and 200 new people a day, so it can't be used to send mail to many.
+- **Joining:** once, with any account. The page says first what the company sees: their name, and when they start and finish
+  its courses and how far they are. The manager sees the address invited, never the account's.
+- **`CompanySeat.had`** is what the person had of the course before: `none`, `subscription`, or `own`, when the seat isn't
+  needed and their progress isn't shown. Taking a seat back restores it.
+- **Used:** once a course is started (`seatProgress`), its seat can't be taken back and the course is the learner's for good,
+  also after they leave, are removed or the company's manager deletes their account.
+- **Deleting an account** (`leaveCompanies`): an employee's unused seats go back and nothing says who they were. A manager's
+  company stays without one: names and addresses go, invitations sent still work, and invoices keep the company's details.
+- **Not built:** more than one manager, volume discounts, company log-in (SSO), refunds of seats, and plans for all courses.
+
+API (`/api/business`): `GET` the company, seats, people and teams joined; `PUT company`; `POST quote` and `checkout`;
+`GET report` (CSV); `POST people`, `POST people/:id/send`, `POST people/:id/courses`, `DELETE people/:id/courses/:slug`,
+`DELETE people/:id`; `DELETE memberships/:id` to leave; `GET` and `POST join/:token`.
 
 ## Instructor dashboard
 
@@ -1044,7 +1075,7 @@ FR-ACC-005. The **Profile** section at the top of **Account** (`/account#profile
 FR-DSH-003 and FR-PAY-004. When an order is paid, its invoice is issued in the same transaction and stored on the order (`Order.invoice`, the `InvoiceSnapshot` type in `@qademy/shared`). It is never changed afterwards, so later changes to the seller settings don't alter old invoices.
 
 - **Tax invoice or receipt:** with a valid `SELLER_GSTIN`, the order gets a GST tax invoice numbered `QA/<financial year>/<serial>` (for example `QA/26-27/00041`, from the `InvoiceCounter` table). Without it, the order gets a receipt with no GST lines, numbered with its receipt number.
-- **GST:** prices include GST at `GST_RATE_PCT` (18%), so each price is split into the taxable value plus CGST and SGST (`gstFromInclusive`). Learners give no state at checkout, so the place of supply is the seller's state. Finding F-16 lists what an accountant should confirm.
+- **GST:** prices include GST at `GST_RATE_PCT` (18%), so each price is split into the taxable value plus CGST and SGST (`gstFromInclusive`). Learners give no state at checkout, so the place of supply is the seller's state. A company's GSTIN gives its state (FR-PAY-012): when it isn't the seller's, the invoice has IGST instead (`igstMinor`; `gstTotal` adds up whichever there is). Finding F-16 lists what an accountant should confirm.
 - **Seller details:** `SELLER_LEGAL_NAME`, `SELLER_ADDRESS` (lines separated by `|`), `SELLER_STATE_NAME`, `SELLER_GSTIN` and `INVOICE_SAC` (999293) go in `.env`.
 - **Look:** the PDF () uses the brand colours: a mint header band with the Qademy mark, the title and a green PAID badge, a teal table header, the total in a tinted box, a faint qademy.tech watermark repeated in staggered diagonal rows across the page, and a thank-you footer.
 - **Payment details:** each PDF has a Payment details section: status, when it was paid (India time), amount, method, payment ID, the gateway's order ID, and who processed it. These are read from the order when the PDF is drawn; they never change once it is paid. The PDF is dated when the invoice was issued, so the same invoice always gives the same file.

@@ -917,8 +917,8 @@
       "text": "Business customers can buy seats, assign courses to employees and see team progress reports.",
       "priority": "Should",
       "phase": "P3",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "At Qademy Business (/business), anyone can set up a company and buy seats, each one course for one person: up to 500 seats in each of up to 20 courses in one payment of at most ₹5,00,000, at the usual or sale price. The invoice is in the company’s name with its GSTIN, with IGST when it is registered in another state than Qademy. The manager invites employees by email; they join with any account after seeing what the company will see, and the courses are theirs once started. The manager sees who started and finished each course and how far they are, downloads it as CSV, and can take back a seat whose course wasn’t started. Instructors earn their usual share of each seat. One manager for each company; no volume discounts, coupons, regional prices or company log-in (SSO). Tested by UT-TEAM-01, UT-TEAM-02, API-TEAM-01 to API-TEAM-05, UI-133 and UI-134."
     },
     {
       "id": "FR-PAY-013",

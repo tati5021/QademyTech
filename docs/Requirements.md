@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 92 | 0 | 92 |
+| Built | 93 | 0 | 93 |
 | Partly built | 1 | 6 | 7 |
-| Not started | 19 | 10 | 29 |
+| Not started | 18 | 10 | 28 |
 | **Total** | **112** | **16** | **128** |
 
-Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 6 of 17 built.
+Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 7 of 17 built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (455 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (459 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -474,6 +474,10 @@ Every commit on `main` from the first to the latest (455 commits; merges, and 16
 | 453 | 2026-12-24 | `03f70c4` | Tests | Tests for regional prices: UT-RGN-01 and 02, API-RGN-01 to 04, UI-131 and UI-132; 621 test cases | FR-PAY-013 |
 | 454 | 2026-12-24 | `bb0d732` | Documentation | Documents: FR-PAY-013 is built in 401ed03, regional prices; 92 built, 7 partly built; 620 of 621 pass; FRD and requirements page history up to 03f70c4, 453 commits | — |
 | 455 | 2026-12-24 | `69db409` | Documentation | Test reports, screenshots and traceability matrix: 620 of 621 pass, 1 skipped, with FR-PAY-013 built | — |
+| 456 | 2026-12-24 | `e747b2f` | Documentation | FRD history up to 69db409, 455 commits | — |
+| 457 | 2026-12-24 | `514cc2a` | Documentation | Requirements page history up to 69db409, 455 commits | — |
+| 458 | 2026-12-24 | `d685aac` | Feature | Seats for teams: a company buys courses for its employees, invites them by email and follows their progress | FR-PAY-012 |
+| 459 | 2026-12-24 | `3e330e3` | Tests | Tests for team seats: UT-TEAM-01 and 02, API-TEAM-01 to 05, UI-133 and UI-134; 630 test cases | FR-PAY-012 |
 
 ## All requirements
 
@@ -642,7 +646,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 6. Payments and monetization
 
-10 of 12 built or partly built.
+11 of 12 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -656,7 +660,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-PAY-009 | Subscribers can cancel at any time; access continues until the paid period ends. | Should | P3 | Built | Subscribe has Cancel subscription and Keep my subscription. A cancelled subscription stays open until the paid period ends and is not reminded; paying again takes the cancellation back. Others are reminded by email and on Qademy 3 days before a month ends and 14 days before a year does, and told on Qademy when it has ended. Tested by UT-SUB-03, API-SUB-03, API-SUB-05 and UI-127. | `2ec2a22` |
 | FR-PAY-010 | Users can buy a course as a gift and send it to an email address. | Could | P3 | Built | A paid course's page has Buy as a gift: an email address, and optionally a name and a message. Once it is paid, Qademy emails a private link; whoever opens it logs in or makes an account and accepts the course, once. Gifts shows whether each was accepted, and sends one again or to a corrected address, five times in all. Tested by UT-GIFT-01, API-GIFT-01 to API-GIFT-04, UI-129 and UI-130. | `c53dba5` |
 | FR-PAY-011 | Partners can join an affiliate program and earn a commission on sales from their links. | Could | P3 | Not started | — | — |
-| FR-PAY-012 | Business customers can buy seats, assign courses to employees and see team progress reports. | Should | P3 | Not started | — | — |
+| FR-PAY-012 | Business customers can buy seats, assign courses to employees and see team progress reports. | Should | P3 | Built | At Qademy Business (/business), anyone can set up a company and buy seats, each one course for one person: up to 500 seats in each of up to 20 courses in one payment of at most ₹5,00,000, at the usual or sale price. The invoice is in the company’s name with its GSTIN, with IGST when it is registered in another state than Qademy. The manager invites employees by email; they join with any account after seeing what the company will see, and the courses are theirs once started. The manager sees who started and finished each course and how far they are, downloads it as CSV, and can take back a seat whose course wasn’t started. Instructors earn their usual share of each seat. One manager for each company; no volume discounts, coupons, regional prices or company log-in (SSO). Tested by UT-TEAM-01, UT-TEAM-02, API-TEAM-01 to API-TEAM-05, UI-133 and UI-134. | `d685aac` |
 | FR-PAY-013 | Regional pricing lets admins set lower price tiers for chosen countries. | Could | P3 | Built | At Admin › Regional prices, finance and super admins group countries in regions (at most 20, a country in one only, never India) and give each region a lower price for any price tier. Learners who signed up in one of its countries see and pay that price everywhere, in rupees; seen from another country, they get the usual price. Guests see the prices of where they are, when the content network says. Sales and coupons come off the regional price, instructors earn their share of what was paid, and Transactions shows the country and the usual price. Subscriptions have no regional prices. Tested by UT-RGN-01, UT-RGN-02, API-RGN-01 to API-RGN-04, UI-131 and UI-132. | `401ed03` |
 
 ### 7. Communication and notifications
