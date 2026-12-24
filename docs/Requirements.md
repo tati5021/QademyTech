@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (488 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (490 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -507,6 +507,8 @@ Every commit on `main` from the first to the latest (488 commits; merges, and 16
 | 486 | 2026-12-24 | `11a4292` | Feature | Achievements: a streak, points and 12 badges for learning, and an optional weekly leaderboard, with a badge notification on Qademy | FR-COM-005 |
 | 487 | 2026-12-24 | `93e4c87` | Tests | Tests for achievements: UT-ACH-01 to 03, API-ACH-01 to 04 and UI-140; 652 test cases | FR-COM-005 |
 | 488 | 2026-12-24 | `446cddb` | Tests | Accessibility checks wait until colours have finished changing, so a fade to dark mode is not reported as low contrast | NFR-013 |
+| 489 | 2026-12-24 | `a965a3e` | Documentation | Documents: FR-COM-005 is built in 11a4292, streaks, badges and points; 95 built, 8 partly built; 651 of 652 pass; FRD and requirements page history up to 446cddb, 488 commits | FR-COM-005 |
+| 490 | 2026-12-24 | `8df9d61` | Documentation | Test reports, screenshots and traceability matrix: 651 of 652 pass, 1 skipped, with FR-COM-005 built | FR-COM-005 |
 
 ## All requirements
 
