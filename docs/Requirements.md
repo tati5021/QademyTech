@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (447 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (449 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -466,6 +466,8 @@ Every commit on `main` from the first to the latest (447 commits; merges, and 16
 | 445 | 2026-12-24 | `55ade95` | Fix | The audit log names subscription settings, course choices, instructor verification and learning reminder actions in plain words instead of their internal names | FR-ADM-012 |
 | 446 | 2026-12-24 | `c53dba5` | Feature | Buy a course as a gift: emailed as a private link, accepted once by whoever opens it, and sent again or to a corrected address until then | FR-PAY-010 |
 | 447 | 2026-12-24 | `7c1d1c9` | Tests | Tests for gifts: UT-GIFT-01, API-GIFT-01 to 04, UI-129 and UI-130; 613 test cases | FR-PAY-010 |
+| 448 | 2026-12-24 | `6300653` | Documentation | Documents: FR-PAY-010 is built in c53dba5, courses bought as a gift; 91 built, 7 partly built; 612 of 613 pass; FRD and requirements page history up to 7c1d1c9, 447 commits | FR-PAY-010 |
+| 449 | 2026-12-24 | `a6f6f5d` | Documentation | Test reports, screenshots and traceability matrix: 612 of 613 pass, 1 skipped, with FR-PAY-010 built | FR-PAY-010 |
 
 ## All requirements
 
