@@ -518,8 +518,8 @@ the instructor dashboard's periods and buckets, in the viewer's time zone. The r
   admins (`canVerifyInstructors`) also get paid orders, revenue (`totalMinor`, GST included), GST, Qademy's share and
   processed refunds, by the day paid, as on Admin › Transactions; for other staff these are null.
 - **The pages:** the period form (`DashboardFilters`, with `action` and an optional course list), totals, a bar chart per
-  measure (`DashboardChart`), a table view, and the course tables. The admin home and the account menu link to the
-  dashboard for every staff role; My courses and the account menu link to Analytics.
+  measure (`DashboardChart`), a table view, and the course tables. The admin home links to the
+  dashboard, and the account menu to the admin home (Admin), for every staff role; My courses and the account menu link to Analytics.
 
 ## Notes and bookmarks
 
