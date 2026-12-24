@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (465 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (467 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -484,6 +484,8 @@ Every commit on `main` from the first to the latest (465 commits; merges, and 16
 | 463 | 2026-12-24 | `df1722a` | Documentation | Requirements page history up to 3c2aaa8, 461 commits | — |
 | 464 | 2026-12-24 | `da6cbc6` | Feature | Subtitles in several languages: instructors upload .vtt and .srt files for lesson videos, learners choose the language and find courses by it | FR-ADV-008 |
 | 465 | 2026-12-24 | `e1c1649` | Tests | Tests for subtitles: UT-SUBT-01 and 02, API-SUBT-01 and 02, UI-135 and UI-136; 636 test cases | FR-ADV-008 |
+| 466 | 2026-12-24 | `d8b6cdf` | Documentation | Documents: FR-ADV-008 is partly built in da6cbc6, subtitles in several languages; 93 built, 8 partly built; 635 of 636 pass; FRD and requirements page history up to e1c1649, 465 commits | — |
+| 467 | 2026-12-24 | `e30b796` | Documentation | Test reports, screenshots and traceability matrix: 635 of 636 pass, 1 skipped, with FR-ADV-008 partly built | — |
 
 ## All requirements
 
