@@ -34,7 +34,8 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Super admin | Staff in charge of the platform | Given by another super admin (the first one is seeded) | Everything the other staff do, plus staff accounts, staff roles and the audit log | Every admin screen |
 | Business admin | A company buying seats for its employees | Phase 3 (FR-PAY-012); the role exists but has no screens | Buy seats, assign courses, track team progress | Planned team dashboard |
 | Subscriber | A learner who paid for a month or a year of the subscription (FR-PAY-008, FR-PAY-009) | Subscribes at `/subscribe`; not a role of its own | As a learner | Subscribe, My learning |
-| Gift buyer, affiliate partner | Learners or partners in later phases | Phase 3 (FR-PAY-010, FR-PAY-011) | — | Planned |
+| Gift buyer | Anyone with an account who buys a course for someone else (FR-PAY-010) | Chooses Buy as a gift on a course’s page; not a role of its own | Give the right email address | The course page, Gifts, Purchases |
+| Affiliate partner | A partner in a later phase | Phase 3 (FR-PAY-011) | — | Planned |
 
 ## What each role can do (built)
 
@@ -48,6 +49,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Enrol, buy courses (one, or a cart in one payment), learn in the player, earn certificates | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See Purchases and download invoices | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Subscribe for a month or a year, and cancel | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Buy a course as a gift, and accept one | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Edit profile, download own data | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Choose the languages they learn in | ✅ (kept on the device) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Set own time zone for dates, times and emails | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -148,6 +150,7 @@ Notes:
     - get a receipt and a GST tax invoice by email;
     - download invoices from Purchases.
     - subscribe for a month or a year (`/subscribe`), which opens every course in the subscription; be reminded before it ends, as it never renews by itself; cancel at any time and keep the courses open until the paid period ends; their progress is kept, and a course they buy stays theirs (FR-PAY-008, FR-PAY-009).
+    - buy a paid course as a gift (Buy as a gift on its page): give an email address, and a name and a message if they like, and Qademy emails a private link once it is paid; at Gifts (`/gifts`) see whether it was accepted, and until then send it again or to a corrected address, up to five emails in all; accept a gift from its link and keep the course (FR-PAY-010).
   - **Teaching:** apply to teach (Instructor Terms and payout details) once their email address is verified.
   - **Learning:**
     - enrol in free courses;
@@ -168,7 +171,6 @@ Notes:
     - get a PDF certificate with a public verification link when they finish a course, and add it to their LinkedIn profile or share it in a LinkedIn post from its page (FR-CRT-003).
 - **Planned:**
   - **Community:** study groups and badges (FR-COM-004, FR-COM-005).
-  - **Later phases:** gifts (FR-PAY-010).
 
 ### Instructor
 

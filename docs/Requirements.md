@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 90 | 0 | 90 |
+| Built | 91 | 0 | 91 |
 | Partly built | 1 | 6 | 7 |
-| Not started | 21 | 10 | 31 |
+| Not started | 20 | 10 | 30 |
 | **Total** | **112** | **16** | **128** |
 
-Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 4 of 17 built.
+Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 5 of 17 built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (441 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (447 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -460,6 +460,12 @@ Every commit on `main` from the first to the latest (441 commits; merges, and 16
 | 439 | 2026-12-24 | `4958cc4` | Tests | Tests for subscriptions: UT-SUB-01 to 03, API-SUB-01 to 06, UI-127 and UI-128; 606 test cases | FR-PAY-008, FR-PAY-009, FR-INS-012 |
 | 440 | 2026-12-24 | `017835f` | Documentation | Documents: FR-PAY-008, FR-PAY-009 and FR-INS-012 are built in 2ec2a22, subscriptions and opting in; 90 built, 7 partly built; 605 of 606 pass; FRD and requirements page history up to 4958cc4, 439 commits | FR-PAY-008, FR-PAY-009, FR-INS-012 |
 | 441 | 2026-12-24 | `9757574` | Documentation | Test reports, screenshots and traceability matrix: 605 of 606 pass, 1 skipped, with FR-PAY-008, FR-PAY-009 and FR-INS-012 built | FR-PAY-008, FR-PAY-009, FR-INS-012 |
+| 442 | 2026-12-24 | `7f10227` | Documentation | FRD history up to 9757574, 441 commits | — |
+| 443 | 2026-12-24 | `6b970f9` | Documentation | Requirements page history up to 9757574, 441 commits | — |
+| 444 | 2026-12-24 | `c4358fc` | Fix | Admin > Subscriptions says when subscriptions are switched on but no course is in, so learners can't subscribe yet; the test's clean-up deletes only its own audit log entries | FR-PAY-008 |
+| 445 | 2026-12-24 | `55ade95` | Fix | The audit log names subscription settings, course choices, instructor verification and learning reminder actions in plain words instead of their internal names | FR-ADM-012 |
+| 446 | 2026-12-24 | `c53dba5` | Feature | Buy a course as a gift: emailed as a private link, accepted once by whoever opens it, and sent again or to a corrected address until then | FR-PAY-010 |
+| 447 | 2026-12-24 | `7c1d1c9` | Tests | Tests for gifts: UT-GIFT-01, API-GIFT-01 to 04, UI-129 and UI-130; 613 test cases | FR-PAY-010 |
 
 ## All requirements
 
@@ -628,7 +634,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 6. Payments and monetization
 
-8 of 12 built or partly built.
+9 of 12 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -640,7 +646,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-PAY-007 | Each sale is split between instructor and platform by the agreed revenue share; affiliate and instructor-coupon sales can use different shares. | Must | P1 | Built | When an order is paid, GST comes off each course's price and the rest is split between its instructor and Qademy, to the paisa; the split, the percentage and who earned it are kept with the sale, so later changes and hand-overs never alter it (API-SHR-01, API-SHR-03, UT-SHR-01, UT-SHR-03); a failed payment is not split, and one confirmed twice is split once (API-SHR-06, API-SHR-07). Finance and super admins set the share of standard, instructor-coupon and affiliate sales at Admin › Revenue share, can agree another standard share with one instructor (never with themselves), and see the latest splits; changes are in the audit log and the instructor is emailed (API-SHR-04, UI-81). The starting figures are 33, 70 and 50% (API-SHR-05, UT-SHR-02, UT-SHR-04). Instructors see their share under Payout details (UI-82). Sales of Qademy's own courses are all Qademy's. Sales with an instructor's coupon use the instructor-coupon share (FR-INS-011, API-CPN-02); the affiliate share is ready (API-SHR-02) but applies to no sale until affiliates (FR-PAY-011) are built. | `24c05c6`, `680bbea` |
 | FR-PAY-008 | Learners can buy a monthly or annual subscription that unlocks the subscription catalog. | Should | P3 | Built | Subscribe (/subscribe) sells a month or a year of every course in the subscription catalog, paid once through the site's checkout, with a receipt or tax invoice; it never renews by itself, and at most one period can be paid ahead. Courses joined through it are open while it is paid for; the progress is kept after that, and a course bought becomes the learner's own. Finance and super admins set the prices, the instructors' share and whether it is on sale at Admin › Subscriptions; until then the values are placeholders and nothing is on sale. The instructors' share of the income after GST is split each month between courses by subscribers' learning days, once the month is over, and reaches earnings, statements, the dashboard and payouts; a month without learning hands it on to the next. Tested by UT-SUB-01 and 02, API-SUB-01 to 04, UI-127 and UI-128. Real payments need the live Razorpay account; automatic renewal is not built. | `2ec2a22` |
 | FR-PAY-009 | Subscribers can cancel at any time; access continues until the paid period ends. | Should | P3 | Built | Subscribe has Cancel subscription and Keep my subscription. A cancelled subscription stays open until the paid period ends and is not reminded; paying again takes the cancellation back. Others are reminded by email and on Qademy 3 days before a month ends and 14 days before a year does, and told on Qademy when it has ended. Tested by UT-SUB-03, API-SUB-03, API-SUB-05 and UI-127. | `2ec2a22` |
-| FR-PAY-010 | Users can buy a course as a gift and send it to an email address. | Could | P3 | Not started | — | — |
+| FR-PAY-010 | Users can buy a course as a gift and send it to an email address. | Could | P3 | Built | A paid course's page has Buy as a gift: an email address, and optionally a name and a message. Once it is paid, Qademy emails a private link; whoever opens it logs in or makes an account and accepts the course, once. Gifts shows whether each was accepted, and sends one again or to a corrected address, five times in all. Tested by UT-GIFT-01, API-GIFT-01 to API-GIFT-04, UI-129 and UI-130. | `c53dba5` |
 | FR-PAY-011 | Partners can join an affiliate program and earn a commission on sales from their links. | Could | P3 | Not started | — | — |
 | FR-PAY-012 | Business customers can buy seats, assign courses to employees and see team progress reports. | Should | P3 | Not started | — | — |
 | FR-PAY-013 | Regional pricing lets admins set lower price tiers for chosen countries. | Could | P3 | Not started | — | — |

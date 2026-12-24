@@ -16,7 +16,7 @@
 | Certificates (FR-CRT) | `certificates` | `certificates/[code]` |
 | Instructor (FR-INS) | `courses`, `analytics` | `instructor`, `instructor/analytics` |
 | Admin (FR-ADM) | `admin`, `analytics` (the dashboard) | `admin`, `admin/dashboard` |
-| Payments (FR-PAY) | `commerce` | `cart`, `purchases`, `subscribe`, `instructor/programs`, `admin/subscriptions` |
+| Payments (FR-PAY) | `commerce` | `cart`, `purchases`, `subscribe`, `gifts`, `courses/[slug]/gift`, `instructor/programs`, `admin/subscriptions` |
 | Notifications (FR-NOT) | `notifications`, `users`, `reminders` (learning reminders and weekly goals) | `account` (Notifications), `notifications`, `unsubscribe`; the bell in the header |
 
 Background jobs (video transcoding, email, certificates) run in `apps/worker`.
@@ -377,6 +377,39 @@ API: `GET /api/subscription`, `POST /api/subscription/checkout { plan, priceMino
 `GET /api/instructor/programs`, `PUT /api/instructor/programs/:slug { inSubscription, inSales }`; for finance and super
 admins `GET` and `PUT /api/admin/subscriptions { open, monthlyMinor, annualMinor, poolPct }` and
 `PUT /api/admin/subscriptions/courses/:slug`.
+
+## Gifts
+
+A course bought for someone else and sent to an email address (FR-PAY-010). The rules, limits and types are in
+`packages/shared/src/gifts.ts`; the API in `gifts.controller.ts`, `gifts.service.ts`, `gift-mailer.ts` and `enrol-paid.ts` in
+the `commerce` module; the pages are `/courses/<slug>/gift`, `/gifts` and `/gifts/<token>`. Migration
+`20261231090000_gifts` adds the `Gift` table; run it before the new API starts, and restart the worker, which sends the
+email.
+
+- **Buying:** an ordinary `Order` with one item and a `Gift` row, so the sale price, revenue share, invoice and receipt are
+  as for any purchase. The buyer may have the course already. Free courses can't be given and coupons don't apply. An open
+  checkout is used again only for the same kind of purchase, so a gift never serves as a purchase for oneself; trying again
+  keeps the newest details.
+- **Checks** (`giftProblems`): a full email address that isn't the buyer's own, a name of up to 80 characters and a message
+  of up to 300, without links. The API replies `GIFT_INVALID` with what is wrong by field.
+- **Paying** doesn't enrol the buyer or touch their wishlist and cart. It emails the `gift` template, once however often the
+  payment is confirmed. If that fails, the gift shows as Not sent yet and the buyer can send it from Gifts.
+- **The link** holds a random token; `Gift.tokenHash` keeps only its SHA-256 hash. It doesn't expire. Opening the page
+  accepts nothing, because mail scanners follow links; the page is `noindex`, sends no referrer and shows no addresses.
+- **Accepting:** any signed-in account with the link, once (a second is refused with `GIFT_CLAIMED`). `enrolPaid` enrols
+  them, or makes a course they joined through a subscription theirs with its progress. Someone who owns the course, archived
+  or not, gets `GIFT_COURSE_OWNED` and the gift stays unopened. The buyer gets a `gift.accepted` notice on Qademy.
+- **Sending again:** until it is accepted, by its buyer only, to the same address or a corrected one. Each email has a new
+  link and the one before stops working. Five emails in all (`GIFT_LIMITS.sends`), so gifts can't be used to send mail to
+  many people.
+- **Shown:** Purchases, the receipt and Admin › Transactions with its CSV say it is a gift; the invoice line does too, never
+  for whom. The data download has the gifts bought (under purchases) and `giftsReceived`.
+- **Deleting an account** clears the address, name and message of the gifts the person bought or accepted. A gift not
+  accepted yet still can be, from "Someone".
+- **Not built:** sending on a chosen date, coupons on gifts, and giving a subscription.
+
+API: `POST /api/gifts/checkout { slug, priceMinor, email, name?, message? }`, `GET /api/gifts`,
+`POST /api/gifts/:id/send { email, name?, message? }`, and `GET` and `POST /api/gifts/open/:token` to see and accept one.
 
 ## Instructor dashboard
 
@@ -964,7 +997,7 @@ signs the sign-in cookies. Without keys, in development, each provider is a loca
 
 FR-ACC-008. Signed-in people open **Account** from the account menu (`/account`).
 
-- **Download my data** (`/account/download-data`, served by `GET /api/account/export`) gives a JSON file with everything Qademy keeps about the person: account details, signed-in devices, courses, page progress, quiz scores, certificates, notes, purchases, subscription, wishlist, notifications, reviews, questions and answers, and, for instructors, their courses and drafts. It never includes password hashes, tokens or 2FA secrets.
+- **Download my data** (`/account/download-data`, served by `GET /api/account/export`) gives a JSON file with everything Qademy keeps about the person: account details, signed-in devices, courses, page progress, quiz scores, certificates, notes, purchases, gifts, subscription, wishlist, notifications, reviews, questions and answers, and, for instructors, their courses and drafts. It never includes password hashes, tokens or 2FA secrets.
 - **Delete my account** (`POST /api/account/delete`) asks for the password, or for the email address when the account signs in only with Google, LinkedIn or GitHub. It removes sessions, linked sign-ins, password history, learning (enrolments, certificates, progress, quiz scores, notes), wishlist, notifications, reviews, answers, reports and the instructor profile, then sends a confirmation email (`account-deleted`).
 - The account record stays as an anonymous "Deleted user" with `deletedAt`, because orders must be kept for tax and the audit log records who did what. It can no longer sign in, and the email address can sign up again. Questions the person asked stay anonymised, because other people's answers belong to them.
 - Staff accounts, and instructors with courses or drafts, are told to contact support instead: their courses have to be handed over or removed first.

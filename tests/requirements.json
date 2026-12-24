@@ -899,8 +899,8 @@
       "text": "Users can buy a course as a gift and send it to an email address.",
       "priority": "Could",
       "phase": "P3",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "A paid course's page has Buy as a gift: an email address, and optionally a name and a message. Once it is paid, Qademy emails a private link; whoever opens it logs in or makes an account and accepts the course, once. Gifts shows whether each was accepted, and sends one again or to a corrected address, five times in all. Tested by UT-GIFT-01, API-GIFT-01 to API-GIFT-04, UI-129 and UI-130."
     },
     {
       "id": "FR-PAY-011",

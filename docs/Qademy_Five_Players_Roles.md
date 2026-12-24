@@ -29,6 +29,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Enrol, buy courses (one, or a cart in one payment), learn in the player, earn certificates | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See Purchases and download invoices | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Subscribe for a month or a year, and cancel | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Buy a course as a gift, and accept one | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Edit profile, download own data | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See own notifications (the bell and the Notifications page) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Get learning reminders after a week away, and turn them off | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -87,6 +88,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - browse and search the catalog, open course pages and try free preview pages;
   - enrol in free courses, or buy one or several courses in one payment through Razorpay (UPI, card, net banking or wallet), with one coupon code if they have one, and get a receipt and GST invoice;
   - subscribe for a month or a year (`/subscribe`), which opens every course in the subscription; be reminded before it ends, as it never renews by itself; cancel at any time and keep the courses open until the paid period ends; their progress is kept, and a course they buy stays theirs;
+  - buy a paid course as a gift (Buy as a gift on its page): give an email address, and a name and a message if they like, and Qademy emails a private link once it is paid; at Gifts (`/gifts`) see whether it was accepted, and until then send it again or to a corrected address, up to five emails in all; accept a gift from its link and keep the course;
   - learn in the course player: reading pages, code pages that run in the browser, videos and quizzes (marked by Qademy when handed in);
   - pick up where they left off from My learning, and archive courses they no longer want in the list, to move back later;
   - get an email reminder to pick up where they left off when they haven’t learned for 7 days in an unfinished course, and one last one after 30 days; turn these off with Learning reminders in Account › Notifications or from the email;
