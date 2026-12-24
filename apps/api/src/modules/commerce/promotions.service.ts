@@ -37,10 +37,10 @@ export class PromotionsService {
       prisma.coupon.findMany({ where: { courseId: null }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], include: { createdBy: { select: { name: true } } } }),
       prisma.sale.findMany({ orderBy: [{ startsAt: 'desc' }, { id: 'desc' }], include: { createdBy: { select: { name: true } } } }),
       prisma.category.findMany({ where: { parentId: null }, orderBy: [{ position: 'asc' }, { name: 'asc' }], select: { id: true, slug: true, name: true } }),
-      prisma.orderItem.groupBy({ by: ['saleId'], where: { saleId: { not: null }, order: { status: { in: ['PAID', 'PARTIALLY_REFUNDED'] } } }, _count: { _all: true } }),
+      prisma.orderItem.groupBy({ by: ['saleId'], where: { saleId: { not: null }, order: { status: { in: ['PAID', 'PARTIALLY_REFUNDED'] } } }, _count: { _all: true, seats: true }, _sum: { seats: true } }),
     ]);
     const byId = new Map(categories.map((c) => [c.id, c]));
-    const soldBy = new Map(sold.map((s) => [s.saleId, s._count._all]));
+    const soldBy = new Map(sold.map((s) => [s.saleId, s._count._all - s._count.seats + (s._sum.seats ?? 0)]));
     return {
       coupons: coupons.map((c) => ({
         id: c.id,

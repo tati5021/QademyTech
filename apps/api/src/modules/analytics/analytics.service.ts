@@ -308,7 +308,7 @@ export class AnalyticsService {
         SELECT t."courseId", SUM(t."enrolments")::int AS "enrolments", SUM(t."sales")::int AS "sales", SUM(t."revenue")::bigint AS "revenue" FROM (
           SELECT e."courseId", 1 AS "enrolments", 0 AS "sales", 0 AS "revenue" FROM "Enrollment" e WHERE ${within(day(Prisma.sql`e."createdAt"`))}
           UNION ALL
-          SELECT i."courseId", 0, 1, i."priceMinor" FROM "OrderItem" i JOIN "Order" o ON o."id" = i."orderId" WHERE ${paid} AND ${within(day(Prisma.sql`o."paidAt"`))}
+          SELECT i."courseId", 0, COALESCE(i."seats", 1), i."priceMinor" FROM "OrderItem" i JOIN "Order" o ON o."id" = i."orderId" WHERE ${paid} AND ${within(day(Prisma.sql`o."paidAt"`))}
         ) t GROUP BY 1
         ORDER BY 2 DESC, 4 DESC, 1 LIMIT ${ANALYTICS_LIMITS.topCourses}`,
     ]);

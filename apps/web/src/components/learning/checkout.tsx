@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutReply, type PaymentResult, type SandboxPayment } from '@qademy/shared';
+import { seatCount, CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutReply, type PaymentResult, type SandboxPayment } from '@qademy/shared';
 import { apiPost } from '@/lib/api';
 import { money } from '@/lib/money';
 
@@ -37,8 +37,8 @@ function loadRazorpay(): Promise<RazorpayConstructor> {
   return razorpayLoading;
 }
 
-/** "Python Essentials 1", "Python Essentials 1, a gift", "3 courses" or "Monthly subscription". */
-const whatIsBought = (c: CheckoutReply) => c.subscription ?? (c.courses.length === 1 ? `${c.courses[0].title}${c.giftTo ? ', a gift' : ''}` : `${c.courses.length} courses`);
+/** "Python Essentials 1", "Python Essentials 1, a gift" or ", 10 seats", "3 courses" or "Monthly subscription". */
+const whatIsBought = (c: CheckoutReply) => c.subscription ?? (c.courses.length === 1 ? `${c.courses[0].title}${c.giftTo ? ', a gift' : c.courses[0].seats ? `, ${seatCount(c.courses[0].seats)}` : ''}` : `${c.courses.length} courses`);
 
 
 /**

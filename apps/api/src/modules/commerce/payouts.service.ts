@@ -577,6 +577,7 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
     coupon: { select: { code: true } },
     subscriptionPeriod: true,
     gift: { select: { orderId: true } },
+    company: { select: { name: true } },
     items: { orderBy: { id: 'asc' }, include: { course: { select: { title: true } }, instructor: { select: { name: true } }, sale: { select: { name: true } } } },
   } satisfies Prisma.OrderInclude;
 
@@ -604,12 +605,14 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
       platformMinor: paid ? o.items.reduce((n, i) => n + (i.sharePct === null ? 0 : i.platformShareMinor), period ? period.netMinor - period.poolMinor : 0) : 0,
       subscription: period ? subscriptionTitle(period.plan) : null,
       gift: !!o.gift,
+      company: o.company?.name ?? null,
       priceCountry: o.priceCountry,
       items: o.items.map((i) => ({
         course: i.course.title,
         instructor: i.instructor?.name ?? null,
         priceMinor: i.priceMinor,
         standardPriceMinor: i.standardPriceMinor,
+        seats: i.seats,
         discountMinor: i.discountMinor,
         sale: i.sale?.name ?? null,
         taxMinor: i.taxMinor,
@@ -658,15 +661,15 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
   async transactionsCsv(q: TransactionQuery): Promise<string> {
     const rows = await prisma.order.findMany({ where: this.transactionWhere(q), orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: TRANSACTIONS_EXPORT_MAX, include: PayoutsService.ORDER_INCLUDE });
     const amount = (minor: number) => (minor / 100).toFixed(2);
-    const head = ['Order', 'Created (UTC)', 'Paid (UTC)', 'Status', 'Receipt', 'Buyer', 'Buyer email', 'Gateway', 'Payment', 'Payment id', 'Currency', 'Order total', 'Coupon', 'Course', 'Instructor', 'Price', 'Discount', 'Sale', 'GST', 'Share (%)', 'To instructor', 'To Qademy', 'Regional price for', 'Usual price'];
+    const head = ['Order', 'Created (UTC)', 'Paid (UTC)', 'Status', 'Receipt', 'Buyer', 'Buyer email', 'Gateway', 'Payment', 'Payment id', 'Currency', 'Order total', 'Coupon', 'Course', 'Instructor', 'Price', 'Discount', 'Sale', 'GST', 'Share (%)', 'To instructor', 'To Qademy', 'Regional price for', 'Usual price', 'Seats', 'Company'];
     const lines = rows.flatMap((o) => {
       const t = this.toTransaction(o);
       const order = [t.id, t.createdAt, t.paidAt, t.status, t.receiptNumber, t.buyer.name, t.buyer.email, t.gateway, t.paymentDetail, t.gatewayPaymentRef, t.currency, amount(t.totalMinor), t.coupon].map(csvCell);
       const items = t.items.length ? t.items : [null];
       return items.map((i) =>
-        [...order, ...(i ? [csvCell(t.gift ? `${i.course} (gift)` : i.course), csvCell(i.instructor ?? 'Qademy'), amount(i.priceMinor), amount(i.discountMinor), csvCell(i.sale), amount(i.taxMinor), i.sharePct ?? '', amount(i.instructorShareMinor), amount(i.platformShareMinor), i.standardPriceMinor === null ? '' : csvCell(t.priceCountry), i.standardPriceMinor === null ? '' : amount(i.standardPriceMinor)] : t.subscription
-            ? [csvCell(t.subscription), csvCell('By learning'), amount(t.totalMinor), amount(0), '', amount(t.taxMinor), o.subscriptionPeriod?.poolPct ?? '', amount(t.instructorsMinor), amount(t.platformMinor), '', '']
-            : ['', '', '', '', '', '', '', '', '', '', ''])].join(','),
+        [...order, ...(i ? [csvCell(t.gift ? `${i.course} (gift)` : i.course), csvCell(i.instructor ?? 'Qademy'), amount(i.priceMinor), amount(i.discountMinor), csvCell(i.sale), amount(i.taxMinor), i.sharePct ?? '', amount(i.instructorShareMinor), amount(i.platformShareMinor), i.standardPriceMinor === null ? '' : csvCell(t.priceCountry), i.standardPriceMinor === null ? '' : amount(i.standardPriceMinor), i.seats ?? '', csvCell(t.company)] : t.subscription
+            ? [csvCell(t.subscription), csvCell('By learning'), amount(t.totalMinor), amount(0), '', amount(t.taxMinor), o.subscriptionPeriod?.poolPct ?? '', amount(t.instructorsMinor), amount(t.platformMinor), '', '', '', '']
+            : ['', '', '', '', '', '', '', '', '', '', '', '', ''])].join(','),
       );
     });
     return `\uFEFF${[head.map(csvCell).join(','), ...lines].join('\r\n')}\r\n`;

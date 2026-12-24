@@ -9,7 +9,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { prisma, type Prisma } from '@qademy/db';
-import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutGateway, type CheckoutReply, type CouponCheck, CouponErrorCode, bestOffer, saleFor, type ActiveSale, type OrderSummary, type PaymentResult, type SandboxPayment, type SessionUser, type InvoiceSnapshot, invoicePayment, formatInZone, poolOf, subscriptionTitle, type SubscriptionPlan, type GiftTo } from '@qademy/shared';
+import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutGateway, type CheckoutReply, type CouponCheck, CouponErrorCode, bestOffer, saleFor, type ActiveSale, type OrderSummary, type PaymentResult, type SandboxPayment, type SessionUser, type InvoiceSnapshot, invoicePayment, formatInZone, poolOf, subscriptionTitle, type SubscriptionPlan, type GiftTo, gstTotal, seatCount } from '@qademy/shared';
 import { NotificationsService } from '../notifications/notifications.service';
 import { issueInvoice } from './invoice';
 import { recordSplits } from './revenue-share.service';
@@ -23,7 +23,7 @@ import { atRegionalPrice, regionalPrices } from './regional-prices';
 import { checkoutGateway, createRazorpayOrder, describePayment, fetchRazorpayPayment, isValidPaymentSignature, isValidWebhookSignature } from './razorpay';
 
 /** What an invoice needs from an order. */
-const invoiceInclude = { user: { select: { name: true, email: true } }, coupon: { select: { code: true } }, subscriptionPeriod: true, gift: { select: { orderId: true } }, items: { include: { course: { select: { title: true } }, sale: { select: { name: true } } } } } as const;
+const invoiceInclude = { user: { select: { name: true, email: true } }, coupon: { select: { code: true } }, subscriptionPeriod: true, gift: { select: { orderId: true } }, company: { select: { name: true, address: true, gstin: true } }, items: { include: { course: { select: { title: true } }, sale: { select: { name: true } } } } } as const;
 
 /** A published, paid course its buyer doesn't have yet. */
 export interface SellableCourse {
@@ -41,6 +41,8 @@ export interface SellableCourse {
   topCategoryId: string | null;
   /** Its instructor lets platform-wide sales lower its price (FR-INS-012). */
   inSales: boolean;
+  /** Bought by a company for this many people (FR-PAY-012). The prices of a PricedCourse are then for all of them. */
+  seats?: number;
 }
 
 /** A course of a checkout with what comes off it, and by what: the coupon, or a sale (the lower price wins). */
@@ -118,6 +120,18 @@ export class CommerceService {
     return this.start(user, [await this.sellable(user, slug, true)], { gift, expectTotalMinor: seenMinor });
   }
 
+  /** Seats for a company's employees (FR-PAY-012), at the usual prices and any sale: never regional prices or coupons. */
+  async priceSeats(user: SessionUser, items: { slug: string; seats: number }[]): Promise<{ courses: SellableCourse[]; priced: Priced }> {
+    const courses: SellableCourse[] = [];
+    for (const { slug, seats } of items) courses.push({ ...(await this.sellable({ ...user, priceCountry: null }, slug, true)), seats });
+    return { courses, priced: await this.price(prisma, user, courses) };
+  }
+
+  async startSeats(user: SessionUser, company: { id: string; name: string }, courses: SellableCourse[], seenMinor: number): Promise<CheckoutReply> {
+    this.requireGateway();
+    return this.start(user, courses, { company, expectTotalMinor: seenMinor });
+  }
+
   /** What a coupon would take off the courses being bought (POST /api/payments/coupon), or why it can't be used. */
   async couponCheck(user: SessionUser, code: string, slugs: string[]): Promise<CouponCheck> {
     const courses = await Promise.all(slugs.map((slug) => this.sellable(user, slug)));
@@ -147,7 +161,8 @@ export class CommerceService {
         : bestOffer(c.priceMinor, sale?.percentOff ?? null, null);
       // Qademy pays for a sale and for a platform coupon; an instructor's coupon is theirs.
       const qademyFundedMinor = offer.by === 'sale' || (offer.by === 'coupon' && coupon?.platform) ? offer.discountMinor : 0;
-      return { ...c, discountMinor: offer.discountMinor, by: offer.by, sale: offer.by === 'sale' ? sale : null, qademyFundedMinor };
+      const n = c.seats ?? 1;
+      return { ...c, priceMinor: c.priceMinor * n, discountMinor: offer.discountMinor * n, by: offer.by, sale: offer.by === 'sale' ? sale : null, qademyFundedMinor: qademyFundedMinor * n };
     });
     if (coupon && !priced.some((c) => c.by === 'coupon')) {
       const onSale = priced.find((c) => c.by === 'sale');
@@ -173,11 +188,11 @@ export class CommerceService {
    * (FR-PAY-005), and the gateway order to pay it. With `expectTotalMinor` (the cart), nothing starts unless the total is
    * the one the learner saw.
    */
-  async start(user: SessionUser, courses: SellableCourse[], opts: { coupon?: string | null; expectTotalMinor?: number; gift?: GiftTo } = {}): Promise<CheckoutReply> {
+  async start(user: SessionUser, courses: SellableCourse[], opts: { coupon?: string | null; expectTotalMinor?: number; gift?: GiftTo; company?: { id: string; name: string } } = {}): Promise<CheckoutReply> {
     const gateway = this.requireGateway();
     const { currency } = courses[0];
     const gift = opts.gift && { recipientEmail: opts.gift.email, recipientName: opts.gift.name, message: opts.gift.message };
-    const changed = () => gift ? new ConflictException({ code: 'PRICE_CHANGED', message: 'The price has just changed. Reload the page to see the new one.' }) : new ConflictException({ code: 'CART_CHANGED', message: 'Your cart has changed. Check the courses and the total, then try again.' });
+    const changed = () => gift || opts.company ? new ConflictException({ code: 'PRICE_CHANGED', message: 'The price has just changed. Reload the page to see the new one.' }) : new ConflictException({ code: 'CART_CHANGED', message: 'Your cart has changed. Check the courses and the total, then try again.' });
 
     // The coupon is checked, and the order made, while its lock is held, so its last use can't go to two learners.
     const { order, priced, reused } = await prisma.$transaction(async (tx) => {
@@ -187,11 +202,11 @@ export class CommerceService {
       const couponId = priced.coupon?.id ?? null;
 
       // An open checkout for the same courses, prices and coupon (e.g. the learner closed the payment window) is reused.
-      const what = (items: { courseId: string; priceMinor: number }[]) => items.map((i) => `${i.courseId}:${i.priceMinor}`).sort().join();
-      const wanted = what(priced.courses.map((c) => ({ courseId: c.id, priceMinor: c.priceMinor - c.discountMinor })));
+      const what = (items: { courseId: string; seats: number | null; priceMinor: number }[]) => items.map((i) => `${i.courseId}:${i.seats ?? ''}:${i.priceMinor}`).sort().join();
+      const wanted = what(priced.courses.map((c) => ({ courseId: c.id, seats: c.seats ?? null, priceMinor: c.priceMinor - c.discountMinor })));
       const pending = await tx.order.findMany({
-        // A gift's order never serves a purchase for oneself, nor the other way round.
-        where: { userId: user.id, gift: gift ? { isNot: null } : { is: null }, status: 'PENDING', gateway, couponId, totalMinor: priced.totalMinor, currency, gatewayOrderRef: { not: null }, createdAt: { gt: new Date(Date.now() - REUSE_PENDING_MS) } },
+        // A gift's or a company's order never serves a purchase for oneself, nor the other way round.
+        where: { userId: user.id, gift: gift ? { isNot: null } : { is: null }, companyId: opts.company?.id ?? null, status: 'PENDING', gateway, couponId, totalMinor: priced.totalMinor, currency, gatewayOrderRef: { not: null }, createdAt: { gt: new Date(Date.now() - REUSE_PENDING_MS) } },
         orderBy: { createdAt: 'desc' },
         include: { items: true },
       });
@@ -211,12 +226,14 @@ export class CommerceService {
           currency,
           couponId,
           priceCountry: priced.courses.find((c) => c.priceCountry)?.priceCountry ?? null,
+          companyId: opts.company?.id ?? null,
           ...(gift ? { gift: { create: gift } } : {}),
           // The split is worked out when the order is paid; a course bought with its instructor's coupon is split as such.
           items: {
             create: priced.courses.map((c) => ({
               courseId: c.id,
               priceMinor: c.priceMinor - c.discountMinor,
+              seats: c.seats ?? null,
               standardPriceMinor: c.standardPriceMinor,
               discountMinor: c.discountMinor,
               qademyFundedMinor: c.qademyFundedMinor,
@@ -237,7 +254,7 @@ export class CommerceService {
       gateway,
       amountMinor: totalMinor,
       currency,
-      courses: priced.courses.map(({ slug, title, priceMinor, discountMinor, by }) => ({ slug, title, priceMinor: priceMinor - discountMinor, discountMinor, by })),
+      courses: priced.courses.map(({ slug, title, priceMinor, discountMinor, by, seats }) => ({ slug, title, priceMinor: priceMinor - discountMinor, discountMinor, by, seats: seats ?? null })),
       subscription: null,
       giftTo: opts.gift?.email ?? null,
       coupon: priced.coupon ? { code: priced.coupon.code, discountMinor: couponPart(priced.courses) } : null,
@@ -377,7 +394,7 @@ export class CommerceService {
       where: { userId: user.id },
       orderBy: { createdAt: 'desc' },
       take: 100,
-      include: { coupon: { select: { code: true } }, subscriptionPeriod: true, gift: true, items: { include: { course: { select: { slug: true, title: true } } } } },
+      include: { coupon: { select: { code: true } }, subscriptionPeriod: true, gift: true, company: { select: { name: true } }, items: { include: { course: { select: { slug: true, title: true } } } } },
     });
     return rows.map((o) => ({
       id: o.id,
@@ -389,7 +406,8 @@ export class CommerceService {
       paymentDetail: o.paymentDetail,
       createdAt: o.createdAt.toISOString(),
       paidAt: o.paidAt?.toISOString() ?? null,
-      items: o.items.map((i) => ({ slug: i.course.slug, title: i.course.title, priceMinor: i.priceMinor, discountMinor: i.discountMinor, by: discountBy(i) })),
+      items: o.items.map((i) => ({ slug: i.course.slug, title: i.course.title, priceMinor: i.priceMinor, discountMinor: i.discountMinor, by: discountBy(i), seats: i.seats })),
+      company: o.company?.name ?? null,
       subscription: o.subscriptionPeriod
         ? { title: subscriptionTitle(o.subscriptionPeriod.plan), startsAt: o.subscriptionPeriod.startsAt?.toISOString() ?? null, endsAt: o.subscriptionPeriod.endsAt?.toISOString() ?? null }
         : null,
@@ -419,7 +437,7 @@ export class CommerceService {
       const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: invoiceInclude });
       if (order.invoice) return order.invoice as unknown as InvoiceSnapshot;
       const invoice = await issueInvoice(tx, order);
-      await tx.order.update({ where: { id: orderId }, data: { invoice: invoice as unknown as Prisma.InputJsonValue, taxMinor: invoice.totals.cgstMinor + invoice.totals.sgstMinor } });
+      await tx.order.update({ where: { id: orderId }, data: { invoice: invoice as unknown as Prisma.InputJsonValue, taxMinor: gstTotal(invoice.totals) } });
       return invoice;
     });
   }
@@ -464,7 +482,7 @@ export class CommerceService {
       // The invoice (FR-PAY-004), with the tax invoice number taken in the same transaction as the payment.
       const paid = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: invoiceInclude });
       const invoice = await issueInvoice(tx, paid);
-      const taxMinor = invoice.totals.cgstMinor + invoice.totals.sgstMinor;
+      const taxMinor = gstTotal(invoice.totals);
       await tx.order.update({ where: { id: orderId }, data: { invoice: invoice as unknown as Prisma.InputJsonValue, taxMinor } });
       if (period) {
         // The instructors' part, at the share in force now; it is split by learning when each month is over.
@@ -473,12 +491,12 @@ export class CommerceService {
         await tx.subscriptionPeriod.update({ where: { orderId }, data: { netMinor, poolPct, poolMinor: poolOf(netMinor, poolPct) } });
       }
       // The invoice has a line for each item, in the same order.
-      await recordSplits(tx, paid.items, invoice.lines.map((l) => l.cgstMinor + l.sgstMinor), invoice.ratePct);
+      await recordSplits(tx, paid.items, invoice.lines.map(gstTotal), invoice.ratePct);
       // A coupon's use counts once its order is paid. A payment already taken is never refused, so a checkout started
       // more than 30 minutes before (no longer holding a use) can take it past its limit.
       if (order.couponId) await tx.coupon.update({ where: { id: order.couponId }, data: { usedCount: { increment: 1 } } });
-      // A gift is for whoever opens its link, not for the buyer (FR-PAY-010).
-      for (const item of order.gift ? [] : order.items) {
+      // A gift is for whoever opens its link, not for the buyer (FR-PAY-010); seats are for a company's employees (FR-PAY-012).
+      for (const item of order.gift || order.items.some((i) => i.seats) ? [] : order.items) {
         // Paid in two windows at once, say: the money was taken, so someone has to look at it.
         if (!(await enrolPaid(tx, order.userId, item.courseId))) this.logger.warn(`Order ${orderId} paid for course ${item.courseId}, which its buyer already had`);
       }
@@ -501,6 +519,7 @@ export class CommerceService {
       include: { user: { select: { name: true, email: true, timeZone: true } }, coupon: { select: { code: true } }, subscriptionPeriod: true, gift: true, items: { include: { course: { select: { slug: true, title: true } }, sale: { select: { name: true } } } } },
     });
     const first = order.items[0]?.course;
+    const seats = order.items.reduce((n, i) => n + (i.seats ?? 0), 0);
     const period = order.subscriptionPeriod;
     const until = period?.endsAt ? formatInZone(period.endsAt, 'longDate', order.user.timeZone) : '';
     const invoice = await this.invoiceOf(orderId);
@@ -516,7 +535,7 @@ export class CommerceService {
         name: order.user.name,
         invoiceNumber: order.invoiceNumber,
         taxInvoiceNumber: invoice.kind === 'tax-invoice' ? invoice.number : null,
-        gst: invoice.kind === 'tax-invoice' ? money(invoice.totals.cgstMinor + invoice.totals.sgstMinor, order.currency) : null,
+        gst: invoice.kind === 'tax-invoice' ? money(gstTotal(invoice.totals), order.currency) : null,
         gstRatePct: invoice.ratePct,
         paidAt: order.paidAt?.toISOString(),
         // The email shows the date in the buyer's time zone (FR-ACC-007); the attached invoice stays in IST.
@@ -525,17 +544,17 @@ export class CommerceService {
         paidWith: order.paymentDetail,
         items: period
           ? [{ title: subscriptionTitle(period.plan), price: money(order.totalMinor, order.currency) }]
-          : order.items.map((i) => ({ title: i.course.title, price: money(i.priceMinor, order.currency) })),
+          : order.items.map((i) => ({ title: i.seats ? `${i.course.title} (${seatCount(i.seats)})` : i.course.title, price: money(i.priceMinor, order.currency) })),
         // FR-PAY-008: what a subscription payment gives.
-        access: period ? `Your subscription is paid for until ${until}. It doesn’t renew by itself: we remind you before it ends.` : order.gift ? `We have emailed your gift to ${order.gift.recipientEmail}. You can see when it is accepted, or send it again, under Gifts.` : null,
-        ...(order.gift ? { action: 'See your gifts' } : {}),
+        access: period ? `Your subscription is paid for until ${until}. It doesn’t renew by itself: we remind you before it ends.` : order.gift ? `We have emailed your gift to ${order.gift.recipientEmail}. You can see when it is accepted, or send it again, under Gifts.` : seats ? 'Your seats are ready. Invite your people under Qademy Business and choose their courses.' : null,
+        ...(order.gift ? { action: 'See your gifts' } : seats ? { action: 'Give out the seats' } : {}),
         coupon: order.coupon ? { code: order.coupon.code, discount: money(couponPart(order.items.map((i) => ({ ...i, by: discountBy(i) }))), order.currency) } : null,
         // FR-ADM-007: what sales took off, one line for each sale.
         sales: [...new Set(order.items.filter((i) => i.sale).map((i) => i.sale!.name))].map((name) => ({
           name,
           discount: money(order.items.filter((i) => i.sale?.name === name).reduce((n, i) => n + i.discountMinor, 0), order.currency),
         })),
-        learnUrl: period ? `${appUrl()}/subscribe` : order.gift ? `${appUrl()}/gifts` : first && order.items.length === 1 ? `${appUrl()}/learn/${first.slug}` : `${appUrl()}/my-learning`,
+        learnUrl: period ? `${appUrl()}/subscribe` : order.gift ? `${appUrl()}/gifts` : seats ? `${appUrl()}/business` : first && order.items.length === 1 ? `${appUrl()}/learn/${first.slug}` : `${appUrl()}/my-learning`,
         ordersUrl: `${appUrl()}/purchases`,
       },
     });

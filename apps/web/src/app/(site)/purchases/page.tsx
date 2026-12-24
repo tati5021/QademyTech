@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { formatInZone, type OrderSummary } from '@qademy/shared';
+import { formatInZone, seatCount, type OrderSummary } from '@qademy/shared';
 import { getOrders } from '@/lib/learning';
 import { getSessionUser, getTimeZone } from '@/lib/session';
 
@@ -78,9 +78,11 @@ export default async function PurchasesPage() {
                       </Link>
                     )}
                     {o.gift && <span className="block text-caption break-all text-text-secondary">Gift{o.gift.to && ` for ${o.gift.to}`}</span>}
+                    {o.company && <span className="block text-caption break-words text-text-secondary">For {o.company}</span>}
                     {o.items.map((i) => (
-                      <Link key={i.slug} href={o.status === 'PAID' ? (o.gift ? '/gifts' : `/learn/${i.slug}`) : `/courses/${i.slug}`} className="block font-semibold text-text hover:underline">
+                      <Link key={i.slug} href={o.status === 'PAID' ? (o.gift ? '/gifts' : o.company ? '/business' : `/learn/${i.slug}`) : `/courses/${i.slug}`} className="block font-semibold text-text hover:underline">
                         {i.title}
+                        {i.seats && ` (${seatCount(i.seats)})`}
                       </Link>
                     ))}
                   </td>

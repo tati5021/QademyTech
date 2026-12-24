@@ -1,7 +1,7 @@
 /** Server-side reads of the learning API for the signed-in learner (the session cookie is passed along). */
 import { cache } from 'react';
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type Cart, type CertificateView, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseReviews, type LearningGoalView, type MyCourse, type OrderSummary, type PaymentsConfig, type SubscriptionOffer, type GiftView, type SentGift } from '@qademy/shared';
+import { SESSION_COOKIE, type Cart, type CertificateView, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseReviews, type LearningGoalView, type MyCourse, type OrderSummary, type PaymentsConfig, type SubscriptionOffer, type GiftView, type SentGift, type BusinessView, type TeamInviteView } from '@qademy/shared';
 import { apiFetch } from './api-server';
 
 async function get<T>(path: string): Promise<T | null> {
@@ -27,12 +27,19 @@ export const getArchivedCount = () => get<{ archivedCount: number }>('/learning/
 /** The gifts the signed-in person bought (FR-PAY-010). */
 export const getSentGifts = () => get<SentGift[]>('/gifts');
 
+/** The company the signed-in person manages and the teams they are in (FR-PAY-012). */
+export const getBusiness = () => get<BusinessView>('/business');
+
 /** What a gift's link shows; 'missing' when the link doesn't work, 'unavailable' when the API can't say. */
-export async function getGift(token: string): Promise<GiftView | 'missing' | 'unavailable'> {
+export const getGift = (token: string) => openLink<GiftView>(`/gifts/open/${encodeURIComponent(token)}`);
+/** What an invitation to a team shows (FR-PAY-012). */
+export const getTeamInvite = (token: string) => openLink<TeamInviteView>(`/business/join/${encodeURIComponent(token)}`);
+
+async function openLink<T>(path: string): Promise<T | 'missing' | 'unavailable'> {
   const session = (await cookies()).get(SESSION_COOKIE)?.value;
   try {
-    const res = await apiFetch(`/gifts/open/${encodeURIComponent(token)}`, session ? { cookie: `${SESSION_COOKIE}=${encodeURIComponent(session)}` } : {});
-    return res.ok ? ((await res.json()) as GiftView) : res.status === 404 ? 'missing' : 'unavailable';
+    const res = await apiFetch(path, session ? { cookie: `${SESSION_COOKIE}=${encodeURIComponent(session)}` } : {});
+    return res.ok ? ((await res.json()) as T) : res.status === 404 ? 'missing' : 'unavailable';
   } catch {
     return 'unavailable';
   }

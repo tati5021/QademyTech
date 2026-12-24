@@ -50,11 +50,16 @@ export function CourseActions({
     </Link>
   );
 
-  // FR-PAY-010: also for someone who has the course themselves.
+  // FR-PAY-010, FR-PAY-012: also for someone who has the course themselves.
   const gift = state?.free === false && state.published && gateway && (
-    <Link href={`/courses/${slug}/gift`} className="text-center text-body-sm font-semibold text-primary underline underline-offset-2">
-      Buy as a gift
-    </Link>
+    <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-body-sm font-semibold text-primary">
+      <Link href={`/courses/${slug}/gift`} className="underline underline-offset-2">
+        Buy as a gift
+      </Link>
+      <Link href={`/business/buy?course=${slug}`} className="underline underline-offset-2">
+        Buy for a team
+      </Link>
+    </div>
   );
 
   if (state?.enrolled) {

@@ -58,7 +58,7 @@ export class DashboardService {
       FROM "Enrollment" e JOIN "Course" c ON c."id" = e."courseId"
       WHERE c."instructorId" = ${me.id} AND e."userId" <> ${me.id}
       UNION ALL
-      SELECT i."courseId", ${local(Prisma.sql`o."paidAt"`)}, 0, 1, i."instructorShareMinor", i."priceMinor", 0, 0
+      SELECT i."courseId", ${local(Prisma.sql`o."paidAt"`)}, 0, COALESCE(i."seats", 1), i."instructorShareMinor", i."priceMinor", 0, 0
       FROM "OrderItem" i JOIN "Order" o ON o."id" = i."orderId"
       WHERE i."instructorId" = ${me.id} AND i."sharePct" IS NOT NULL AND o."status" IN ('PAID', 'PARTIALLY_REFUNDED')
         AND o."currency" = ${EARNINGS_CURRENCY} AND o."paidAt" IS NOT NULL

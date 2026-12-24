@@ -77,7 +77,7 @@ export const aiBand = {
 export const businessBand = {
   text: 'Teams use Qademy Business to build in-demand career skills.',
   linkLabel: 'Qademy Business',
-  href: '#',
+  href: '/business',
 };
 
 /** A skill link: the courses on that topic, or "Coming soon" when there are none yet (see /courses?topic=). */
@@ -97,6 +97,6 @@ export const footerSkillGroups: LinkGroup[] = [
 export const footerColumns: LinkGroup[] = [
   { title: 'About', links: [{ label: 'About us', href: '#' }, { label: 'Careers', href: '#' }, { label: 'Contact us', href: '#' }, { label: 'Blog', href: '#' }] },
   { title: 'Discover Qademy', links: [{ label: 'Get the app', href: '#' }, { label: 'Teach on Qademy', href: '/instructor' }, { label: 'Plans and pricing', href: '#' }, { label: 'Help and support', href: '#' }] },
-  { title: 'Qademy for Business', links: [{ label: 'Qademy Business', href: '#' }] },
+  { title: 'Qademy for Business', links: [{ label: 'Qademy Business', href: '/business' }] },
   { title: 'Legal and accessibility', links: [{ label: 'Accessibility statement', href: '#' }, { label: 'Privacy policy', href: '#' }, { label: 'Terms', href: '#' }, { label: 'Sitemap', href: '#' }] },
 ];

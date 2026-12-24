@@ -3,7 +3,7 @@
  *
  * Prices include GST. With the seller's GSTIN set, each paid order gets a tax invoice: the price paid is split into the
  * taxable value and GST (CGST and SGST, half each). Learners give no state at checkout, so the place of supply is the
- * seller's state. Without a GSTIN, the order gets a receipt with no GST lines.
+ * seller's state. A company's GSTIN gives its state (FR-PAY-012): another than the seller's means IGST instead. Without a GSTIN, the order gets a receipt with no GST lines.
  */
 
 export interface InvoiceParty {
@@ -25,7 +25,12 @@ export interface InvoiceLine {
   taxableMinor: number;
   cgstMinor: number;
   sgstMinor: number;
+  /** Instead of CGST and SGST, for a company registered for GST in another state (FR-PAY-012). */
+  igstMinor?: number;
 }
+
+/** All the GST of a line, or of an invoice's totals. */
+export const gstTotal = (l: { cgstMinor: number; sgstMinor: number; igstMinor?: number }) => l.cgstMinor + l.sgstMinor + (l.igstMinor ?? 0);
 
 /** Stored on the order when it is paid, and never changed (Order.invoice). */
 export interface InvoiceSnapshot {
@@ -42,7 +47,7 @@ export interface InvoiceSnapshot {
   placeOfSupply: { stateName: string | null; stateCode: string | null };
   ratePct: number;
   lines: InvoiceLine[];
-  totals: { amountMinor: number; taxableMinor: number; cgstMinor: number; sgstMinor: number };
+  totals: { amountMinor: number; taxableMinor: number; cgstMinor: number; sgstMinor: number; igstMinor?: number };
   paidWith: string | null;
 }
 

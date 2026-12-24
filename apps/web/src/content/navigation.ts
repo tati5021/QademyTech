@@ -83,8 +83,8 @@ export const exploreCategories: MenuNode[] = [
 ];
 
 export const businessMenu: MenuNode[] = [
-  { label: 'Compare plans', href: '#' },
-  { label: 'Request a demo', href: '#' },
+  { label: 'Your team', href: '/business' },
+  { label: 'Buy seats', href: '/business/buy' },
 ];
 
 export const teachCard = {

@@ -45,7 +45,7 @@ export interface CheckoutReply {
   amountMinor: number;
   currency: string;
   /** What is being bought: one course, or the courses of a cart. `priceMinor` is what is paid for it, after any coupon. */
-  courses: { slug: string; title: string; priceMinor: number; discountMinor: number; by: 'coupon' | 'sale' | null }[];
+  courses: { slug: string; title: string; priceMinor: number; discountMinor: number; by: 'coupon' | 'sale' | null; seats: number | null }[];
   /** A subscription being bought (FR-PAY-008) instead of courses: "Monthly subscription". */
   subscription: string | null;
   /** For a gift (FR-PAY-010): the address it goes to once it is paid. */
@@ -84,7 +84,9 @@ export interface OrderSummary {
   createdAt: string;
   paidAt: string | null;
   /** `priceMinor` is what was paid for each course, after any coupon. */
-  items: { slug: string; title: string; priceMinor: number; discountMinor: number; by: 'coupon' | 'sale' | null }[];
+  items: { slug: string; title: string; priceMinor: number; discountMinor: number; by: 'coupon' | 'sale' | null; seats: number | null }[];
+  /** The company the seats were bought for (FR-PAY-012); each item then has its number of `seats`. */
+  company: string | null;
   /** A subscription payment (FR-PAY-008), which has no items; the dates are there once it is paid. */
   subscription: { title: string; startsAt: string | null; endsAt: string | null } | null;
   /** A course bought for someone else (FR-PAY-010); `to` is null once they deleted their account. */

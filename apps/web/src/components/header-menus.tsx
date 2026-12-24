@@ -210,7 +210,7 @@ export function BusinessMenu() {
   const id = useId();
   return (
     <div className="relative hidden xl:block" {...rootProps}>
-      <Link href="#" data-menu-trigger data-open={open} aria-expanded={open} aria-controls={id} className={`${headerItem} flex`}>
+      <Link href="/business" data-menu-trigger data-open={open} aria-expanded={open} aria-controls={id} className={`${headerItem} flex`}>
         Qademy Business
       </Link>
       <Panel open={open} id={id}>
@@ -511,6 +511,9 @@ export function AccountMenu({ user }: { user: SessionUser }) {
             </Link>
             <Link href="/purchases" onClick={close} className={item}>
               Purchases
+            </Link>
+            <Link href="/business" onClick={close} className={item}>
+              Qademy Business
             </Link>
             <Link href="/subscribe" onClick={close} className={item}>
               Subscription

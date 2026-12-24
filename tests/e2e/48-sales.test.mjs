@@ -142,7 +142,7 @@ tc('API-SAL-02', async (t) => {
   assert.equal(cart.items.find((i) => i.slug === slug('a')).sale.priceMinor, 60000);
   const started = await ok('buyer2', 'POST', '/cart/checkout', { slugs: [slug('a'), slug('b')], totalMinor: 110000 });
   assert.equal(started.amountMinor, 110000);
-  assert.deepEqual(started.courses.find((c) => c.slug === slug('a')), { slug: slug('a'), title: 'TB Sale a', priceMinor: 60000, discountMinor: 40000, by: 'sale' });
+  assert.deepEqual(started.courses.find((c) => c.slug === slug('a')), { slug: slug('a'), title: 'TB Sale a', priceMinor: 60000, discountMinor: 40000, by: 'sale', seats: null });
   assert.equal(started.coupon, null);
   assert.equal((await pay('buyer2', started.orderId)).body.status, 'PAID');
 

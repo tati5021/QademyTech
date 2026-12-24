@@ -15,6 +15,7 @@ import {
   type EarningsStatement,
   type SubscriptionEarningRow,
   type SessionUser,
+  seatCount,
 } from '@qademy/shared';
 import { sellerSettings } from './invoice';
 import { PayoutsService } from './payouts.service';
@@ -37,6 +38,7 @@ const saleFields = {
   saleKind: true,
   sharePct: true,
   priceMinor: true,
+  seats: true,
   taxMinor: true,
   instructorShareMinor: true,
   order: { select: { paidAt: true } },
@@ -47,7 +49,7 @@ const saleFields = {
 const toSale = (s: Prisma.OrderItemGetPayload<{ select: typeof saleFields }>): EarningsSale => ({
   id: s.id,
   paidAt: s.order.paidAt!.toISOString(),
-  course: s.course.title,
+  course: s.seats ? `${s.course.title} (${seatCount(s.seats)})` : s.course.title,
   kind: s.saleKind,
   sharePct: s.sharePct!,
   priceMinor: s.priceMinor,
@@ -170,7 +172,7 @@ export class EarningsService {
       SELECT to_char((t."at" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM') AS "month",
              SUM(t."sale")::int AS "sales", SUM(t."earned")::bigint AS "earned", SUM(t."paid")::bigint AS "paid"
       FROM (
-        SELECT o."paidAt" AS "at", 1 AS "sale", i."instructorShareMinor" AS "earned", 0 AS "paid"
+        SELECT o."paidAt" AS "at", COALESCE(i."seats", 1) AS "sale", i."instructorShareMinor" AS "earned", 0 AS "paid"
         FROM "OrderItem" i JOIN "Order" o ON o."id" = i."orderId"
         WHERE i."instructorId" = ${instructorId} AND i."sharePct" IS NOT NULL AND o."status" IN ('PAID', 'PARTIALLY_REFUNDED')
           AND o."currency" = ${EARNINGS_CURRENCY} AND o."paidAt" IS NOT NULL

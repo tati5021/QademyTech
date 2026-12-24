@@ -45,6 +45,7 @@ export function drawMark(page: PDFPage, x: number, y: number, size: number) {
  * more pages. */
 export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment): Promise<Uint8Array> {
   const tax = inv.kind === 'tax-invoice';
+  const igst = inv.totals.igstMinor !== undefined;
   const title = tax ? 'Tax invoice' : 'Receipt';
   const doc = await PDFDocument.create();
   doc.setTitle(`${title} ${inv.number}`);
@@ -130,6 +131,17 @@ export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment)
     y -= 13;
     text(inv.buyer.email, left, y, { color: MUTED, size: 9.5 });
   }
+  // A company's (FR-PAY-012).
+  for (const l of (inv.buyer.address ?? '').split('\n').filter(Boolean).flatMap((s) => wrap(s, regular, 9.5, 300))) {
+    y -= 12.5;
+    text(l, left, y, { color: MUTED, size: 9.5 });
+  }
+  if (inv.buyer.gstin) {
+    y -= 12.5;
+    text(`GSTIN: ${inv.buyer.gstin}`, left, y, { size: 9.5 });
+    y -= 12.5;
+    text(`State: ${inv.buyer.stateName ?? ''}, code ${inv.buyer.stateCode ?? ''}`, left, y, { size: 9.5 });
+  }
   y -= 30;
 
   // Lines. Columns: description, then numbers right-aligned at these edges.
@@ -138,8 +150,12 @@ export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment)
     ? [
         { head: 'SAC', at: 288, get: (l: Line) => l.sac ?? '' },
         { head: 'Taxable value', at: 368, get: (l: Line) => amount(l.taxableMinor) },
-        { head: `CGST ${inv.ratePct / 2}%`, at: 424, get: (l: Line) => amount(l.cgstMinor) },
-        { head: `SGST ${inv.ratePct / 2}%`, at: 480, get: (l: Line) => amount(l.sgstMinor) },
+        ...(igst
+          ? [{ head: `IGST ${inv.ratePct}%`, at: 452, get: (l: Line) => amount(l.igstMinor ?? 0) }]
+          : [
+              { head: `CGST ${inv.ratePct / 2}%`, at: 424, get: (l: Line) => amount(l.cgstMinor) },
+              { head: `SGST ${inv.ratePct / 2}%`, at: 480, get: (l: Line) => amount(l.sgstMinor) },
+            ]),
         { head: 'Amount', at: right - 10, get: (l: Line) => amount(l.amountMinor) },
       ]
     : [{ head: 'Amount', at: right - 10, get: (l: Line) => amount(l.amountMinor) }];
@@ -184,8 +200,11 @@ export async function invoicePdf(inv: InvoiceSnapshot, payment?: InvoicePayment)
   };
   if (tax) {
     sub('Taxable value', amount(inv.totals.taxableMinor));
-    sub(`CGST at ${inv.ratePct / 2}%`, amount(inv.totals.cgstMinor));
-    sub(`SGST at ${inv.ratePct / 2}%`, amount(inv.totals.sgstMinor));
+    if (igst) sub(`IGST at ${inv.ratePct}%`, amount(inv.totals.igstMinor!));
+    else {
+      sub(`CGST at ${inv.ratePct / 2}%`, amount(inv.totals.cgstMinor));
+      sub(`SGST at ${inv.ratePct / 2}%`, amount(inv.totals.sgstMinor));
+    }
     y -= 8; // room above the total's box
   }
   roundedRect(page, totalsLeft, y - 11, right - totalsLeft, 30, 8, { color: MINT_STRONG });

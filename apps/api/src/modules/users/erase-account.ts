@@ -1,5 +1,6 @@
 import { Prisma, prisma } from '@qademy/db';
 import type { InvoiceSnapshot } from '@qademy/shared';
+import { leaveCompanies } from '../commerce/team-seats';
 import { refreshCourseRatings } from '../community/ratings';
 import { removeMedia, removeSubmissionFiles, uploadsDir } from '../media/media-store';
 import { rm } from 'node:fs/promises';
@@ -10,7 +11,8 @@ import { join } from 'node:path';
  * password history and reset links, learning (enrolments, page progress, quiz attempts, certificates, notes), wishlist, cart,
  * notifications, reviews, answers and Q&A upvotes, assignment work and peer grades, reports, the instructor profile, and identity and tax details (FR-ADM-009, with any PAN card waiting for review); course drafts that were never published
  * when `drafts` is set. The record stays as an anonymous "Deleted user" (deletedAt), because orders must be kept for
- * tax and the audit log keeps who did what. Invoices keep their amounts and numbers but lose the buyer's name and email.
+ * tax and the audit log keeps who did what. Invoices keep their amounts and numbers but lose the buyer's name and email (a
+ * company's keep the company, FR-PAY-012).
  * The caller checks that the account may be deleted (no courses it teaches, not staff) before calling this.
  */
 export async function eraseAccount(
@@ -18,12 +20,13 @@ export async function eraseAccount(
   audit: { actorId: string; action: string; reason?: string; drafts?: boolean },
 ): Promise<{ ordersKept: number; coursesLeft: number }> {
   const id = user.id;
+  await prisma.$transaction((tx) => leaveCompanies(tx, id)); // first, as it takes back courses they hadn't started (FR-PAY-012)
   const enrolled = await prisma.enrollment.findMany({ where: { userId: id }, select: { courseId: true } });
   const reviewed = await prisma.review.findMany({ where: { userId: id }, select: { courseId: true } });
   const handedIn = await prisma.submissionFile.findMany({ where: { userId: id }, select: { file: true } });
   const votes = await prisma.qaVote.findMany({ where: { userId: id }, select: { questionId: true, answerId: true } });
   const orders = await prisma.order.count({ where: { userId: id } });
-  const invoiced = await prisma.order.findMany({ where: { userId: id, invoice: { not: Prisma.AnyNull } }, select: { id: true, invoice: true } });
+  const invoiced = await prisma.order.findMany({ where: { userId: id, invoice: { not: Prisma.AnyNull } }, select: { id: true, invoice: true, companyId: true } });
   const verification = await prisma.instructorVerification.findUnique({ where: { userId: id }, select: { documentFile: true } });
   const now = new Date();
   await prisma.$transaction([
@@ -72,7 +75,7 @@ export async function eraseAccount(
     ...invoiced.map((o) =>
       prisma.order.update({
         where: { id: o.id },
-        data: { invoice: { ...(o.invoice as unknown as InvoiceSnapshot), buyer: { name: 'Deleted user', email: null } } as unknown as Prisma.InputJsonValue },
+        data: { invoice: { ...(o.invoice as unknown as InvoiceSnapshot), buyer: o.companyId ? { ...(o.invoice as unknown as InvoiceSnapshot).buyer, email: null } : { name: 'Deleted user', email: null } } as unknown as Prisma.InputJsonValue },
       }),
     ),
     prisma.user.update({

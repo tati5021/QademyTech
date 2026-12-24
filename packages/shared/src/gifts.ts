@@ -22,6 +22,9 @@ export const GiftErrorCode = {
   HAVE_IT: 'GIFT_COURSE_OWNED',
 } as const;
 
+/** A full email address, like name@example.com. */
+export const isEmailAddress = (s: string) => s.length <= GIFT_LIMITS.email && /^[^\s@<>"',;:]+@[^\s@<>"',;:.]+(\.[^\s@<>"',;:.]+)+$/.test(s);
+
 /** Who a gift is for. */
 export interface GiftTo {
   email: string;
@@ -40,7 +43,7 @@ export function giftTo(input: { email?: unknown; name?: unknown; message?: unkno
 export function giftProblems(to: GiftTo, buyerEmail: string): Partial<Record<keyof GiftTo, string>> {
   const problems: Partial<Record<keyof GiftTo, string>> = {};
   if (!to.email) problems.email = 'Enter the email address to send the gift to.';
-  else if (to.email.length > GIFT_LIMITS.email || !/^[^\s@<>"',;:]+@[^\s@<>"',;:.]+(\.[^\s@<>"',;:.]+)+$/.test(to.email)) problems.email = 'Enter a full email address, like name@example.com.';
+  else if (!isEmailAddress(to.email)) problems.email = 'Enter a full email address, like name@example.com.';
   else if (to.email === buyerEmail.trim().toLowerCase()) problems.email = 'That is your own address. To take the course yourself, buy it on its page.';
   if (to.name && to.name.length > GIFT_LIMITS.name) problems.name = `Use at most ${GIFT_LIMITS.name} characters for the name.`;
   if (to.message && to.message.length > GIFT_LIMITS.message) problems.message = `Use at most ${GIFT_LIMITS.message} characters for the message.`;

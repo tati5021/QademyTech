@@ -1,5 +1,5 @@
 import type { Prisma } from '@qademy/db';
-import { DOCUMENT_TIME_ZONE, financialYear, formatInZone, gstFromInclusive, isGstin, taxInvoiceNumber, type InvoiceLine, type InvoiceSnapshot, subscriptionTitle, type SubscriptionPlan } from '@qademy/shared';
+import { GST_STATES, DOCUMENT_TIME_ZONE, financialYear, formatInZone, gstFromInclusive, isGstin, taxInvoiceNumber, type InvoiceLine, type InvoiceSnapshot, subscriptionTitle, type SubscriptionPlan } from '@qademy/shared';
 
 /**
  * The seller on invoices, from the environment (FR-PAY-004):
@@ -36,7 +36,9 @@ type OrderForInvoice = {
   subscriptionPeriod?: { plan: SubscriptionPlan; startsAt: Date | null; endsAt: Date | null } | null;
   /** A course bought for someone else (FR-PAY-010): the line says so, never for whom. */
   gift?: { orderId: string } | null;
-  items: { priceMinor: number; discountMinor?: number; course: { title: string }; sale?: { name: string } | null }[];
+  /** The company it is for (FR-PAY-012): the invoice is in its name. */
+  company?: { name: string; address: string | null; gstin: string | null } | null;
+  items: { priceMinor: number; discountMinor?: number; seats?: number | null; course: { title: string }; sale?: { name: string } | null }[];
 };
 
 /**
@@ -47,11 +49,18 @@ export async function issueInvoice(tx: Prisma.TransactionClient, order: OrderFor
   const s = sellerSettings();
   const issuedAt = order.paidAt ?? new Date();
   const taxed = !!s.gstin;
+  const stateCode = s.gstin?.slice(0, 2) ?? null;
+  const { company } = order;
+  const buyerState = company?.gstin?.slice(0, 2) ?? null;
+  // GST law: IGST when the place of supply is another state than the seller's.
+  const igst = taxed && !!buyerState && buyerState !== stateCode;
   const lines: InvoiceLine[] = order.items.map((i) => {
-    const gst = gstFromInclusive(i.priceMinor, taxed ? s.ratePct : 0);
+    const both = gstFromInclusive(i.priceMinor, taxed ? s.ratePct : 0);
+    const gst = igst ? { taxableMinor: both.taxableMinor, cgstMinor: 0, sgstMinor: 0, igstMinor: both.cgstMinor + both.sgstMinor } : both;
     // GST is on what was paid, after the coupon; the line says which coupon it was.
     const discountMinor = i.discountMinor ?? 0;
-    const title = `${i.course.title}${order.gift ? ', a gift' : ''}`;
+    const each = i.seats ? (i.priceMinor / i.seats / 100).toLocaleString('en-IN') : '';
+    const title = `${i.course.title}${order.gift ? ', a gift' : i.seats ? `, ${i.seats === 1 ? '1 seat' : `${i.seats} seats at INR ${each} each`}` : ''}`;
     const description = discountMinor && i.sale
       ? `${title} (in the ${i.sale.name})`
       : discountMinor && order.coupon
@@ -72,7 +81,6 @@ export async function issueInvoice(tx: Prisma.TransactionClient, order: OrderFor
     const counter = await tx.invoiceCounter.upsert({ where: { financialYear: fy }, create: { financialYear: fy, last: 1 }, update: { last: { increment: 1 } } });
     number = taxInvoiceNumber(fy, counter.last);
   }
-  const stateCode = s.gstin?.slice(0, 2) ?? null;
   return {
     version: 1,
     kind: taxed ? 'tax-invoice' : 'receipt',
@@ -81,12 +89,14 @@ export async function issueInvoice(tx: Prisma.TransactionClient, order: OrderFor
     issuedAt: issuedAt.toISOString(),
     currency: order.currency,
     seller: { name: s.legalName, address: s.address, gstin: s.gstin, stateName: s.stateName, stateCode },
-    buyer: { name: order.user.name, email: order.user.email },
-    // Learners give no state at checkout, so the place of supply is the seller's state (CGST and SGST).
-    placeOfSupply: { stateName: s.stateName, stateCode },
+    buyer: company
+      ? { name: company.name, email: order.user.email, address: company.address, gstin: company.gstin, stateCode: buyerState, stateName: buyerState && GST_STATES[buyerState] }
+      : { name: order.user.name, email: order.user.email },
+    // Without a GSTIN the buyer gives no state at checkout, so the place of supply is the seller's state (CGST and SGST).
+    placeOfSupply: buyerState && taxed ? { stateName: GST_STATES[buyerState] ?? null, stateCode: buyerState } : { stateName: s.stateName, stateCode },
     ratePct: taxed ? s.ratePct : 0,
     lines,
-    totals: { amountMinor: sum('amountMinor'), taxableMinor: sum('taxableMinor'), cgstMinor: sum('cgstMinor'), sgstMinor: sum('sgstMinor') },
+    totals: { amountMinor: sum('amountMinor'), taxableMinor: sum('taxableMinor'), cgstMinor: sum('cgstMinor'), sgstMinor: sum('sgstMinor'), ...(igst ? { igstMinor: lines.reduce((t, l) => t + (l.igstMinor ?? 0), 0) } : {}) },
     paidWith: order.paymentDetail,
   };
 }

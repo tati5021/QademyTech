@@ -8,6 +8,7 @@ export * from './learning';
 export * from './payments';
 export * from './subscriptions';
 export * from './gifts';
+export * from './business';
 export * from './regional-prices';
 export * from './revenue-share';
 export * from './earnings';

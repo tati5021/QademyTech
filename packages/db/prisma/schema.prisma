@@ -216,6 +216,8 @@ model User {
   subscription        Subscription?
   subscriptionEarnings SubscriptionEarning[]
   giftsAccepted       Gift[]
+  company             Company?       @relation("CompanyManager")
+  companyMemberships  CompanyMember[]
   cart                CartItem[]
   notifications       Notification[]
   quizAttempts        QuizAttempt[]
@@ -447,6 +449,7 @@ model Course {
   enrollments   Enrollment[]
   reviews       Review[]
   orderItems    OrderItem[]
+  companySeats  CompanySeat[]
   coupons       Coupon[]
   wishlistedBy  WishlistItem[]
   activity      LearnerActivity[]
@@ -1018,9 +1021,66 @@ model Order {
   subscriptionPeriod SubscriptionPeriod?
   /// For a course bought for someone else (FR-PAY-010).
   gift              Gift?
+  /// For seats a company buys for its employees (FR-PAY-012): its buyer is not enrolled.
+  companyId         String?
+  company           Company?       @relation(fields: [companyId], references: [id], onDelete: SetNull)
   refunds           Refund[]
 
   @@index([userId, createdAt])
+  @@index([companyId])
+}
+
+/// FR-PAY-012: a company that buys seats, each one course for one person. Rules: @qademy/shared business.ts.
+model Company {
+  id        String          @id @default(cuid())
+  /// Its manager; null once they deleted their account.
+  ownerId   String?         @unique
+  name      String
+  gstin     String?
+  address   String?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  owner     User?           @relation("CompanyManager", fields: [ownerId], references: [id], onDelete: SetNull)
+  orders    Order[]
+  members   CompanyMember[]
+}
+
+/// Someone invited to a company. Once they leave or are removed, the row stays without who it was, with the seats they used.
+model CompanyMember {
+  id        String        @id @default(cuid())
+  companyId String
+  /// The account they joined with.
+  userId    String?
+  /// The address invited.
+  email     String?
+  name      String?
+  /// SHA-256 of the newest invitation's token.
+  tokenHash String?       @unique
+  sends     Int           @default(0)
+  sentAt    DateTime?
+  createdAt DateTime      @default(now())
+  joinedAt  DateTime?
+  removedAt DateTime?
+  company   Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user      User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  seats     CompanySeat[]
+
+  @@unique([companyId, userId])
+  @@unique([companyId, email])
+  @@index([userId])
+}
+
+model CompanySeat {
+  memberId String
+  courseId String
+  /// Null until they join. Then what they had of the course before: `none`, `subscription` (theirs to keep now) or `own` (the seat isn't needed).
+  had      String?
+  givenAt  DateTime      @default(now())
+  member   CompanyMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  course   Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([memberId, courseId])
+  @@index([courseId])
 }
 
 /// FR-PAY-010: a course bought as a gift. The order's buyer isn't enrolled; whoever opens the emailed link is.
@@ -1052,8 +1112,10 @@ model OrderItem {
   id                   String @id @default(cuid())
   orderId              String
   courseId             String
-  /// What is paid for the course, after any coupon.
+  /// What is paid for the course, after any coupon; for all its seats together.
   priceMinor           Int
+  /// How many seats a company bought (FR-PAY-012); null for a course bought for one person.
+  seats                Int?
   /// The course's usual price, when it was sold at a regional one (FR-PAY-013), before any coupon or sale.
   standardPriceMinor   Int?
   /// What the order's coupon, or a sale, took off this course (FR-PAY-005, FR-ADM-007).

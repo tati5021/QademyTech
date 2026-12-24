@@ -214,6 +214,31 @@ Qademy`,
       ),
     };
   },
+  // FR-PAY-012: to an employee their company bought courses for, who may not have an account.
+  'team-invite': (d) => {
+    const name = d.name ? String(d.name) : 'there';
+    const [from, company, url] = [d.from, d.company, d.url].map(String);
+    const courses = (d.courses as string[] | undefined) ?? [];
+    const lead = `${from} has invited you to learn on Qademy, an online learning site, with ${company}. These courses are paid for:`;
+    const sees = `If you join, ${company} sees your name, and when you start and finish these courses and how far you are. It sees nothing else of what you do on Qademy.`;
+    const note = 'The link works for one person, so please don’t share it. If you weren’t expecting this, you can ignore it.';
+    return {
+      subject: `${company} has courses for you on Qademy`,
+      text: `Hi ${name},
+
+${lead}
+${courses.map((c) => `- ${c}`).join('\n')}
+
+${sees}
+
+See the invitation: ${url}
+
+${note}
+
+Qademy`,
+      html: layout(`Learn with ${company}`, [`Hi ${escape(name)},`, `${escape(lead)}<br>${courses.map((c) => `• <b>${escape(c)}</b>`).join('<br>')}`, escape(sees)], { label: 'See the invitation', url }, escape(note)),
+    };
+  },
   // FR-PAY-009: before a subscription ends. It doesn't renew by itself.
   'subscription-ending': (d) => {
     const name = String(d.name ?? '').split(' ')[0] || 'there';

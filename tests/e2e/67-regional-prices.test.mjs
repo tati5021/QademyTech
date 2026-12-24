@@ -188,9 +188,9 @@ tc('API-RGN-03', async (t) => {
   assert.deepEqual([tx.priceCountry, tx.items.map((i) => i.standardPriceMinor).sort()], [free[0], [100000, null]]);
   const csv = await ok('finance', 'GET', `/admin/transactions/export?${q}&status=PAID`);
   const lines = csv.trim().split('\r\n').map((l) => l.replaceAll('"', '').split(','));
-  assert.deepEqual(lines[0].slice(-2), ['Regional price for', 'Usual price']);
+  assert.deepEqual(lines[0].slice(-4, -2), ['Regional price for', 'Usual price']);
   assert.ok(lines.every((l) => l.length === lines[0].length));
-  assert.deepEqual(lines.slice(1).map((l) => l.slice(-2)).sort(), [['', ''], [free[0], '1000.00']]);
+  assert.deepEqual(lines.slice(1).map((l) => l.slice(-4, -2)).sort(), [['', ''], [free[0], '1000.00']]);
   assert.equal((await ok('finance', 'GET', '/admin/regional-prices')).regions.find((r) => r.id === id).orders, 1);
 
   // Removing the region changes nothing that was sold.
