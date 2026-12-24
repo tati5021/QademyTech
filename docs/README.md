@@ -16,7 +16,7 @@
 | Certificates (FR-CRT) | `certificates` | `certificates/[code]` |
 | Instructor (FR-INS) | `courses`, `analytics` | `instructor`, `instructor/analytics` |
 | Admin (FR-ADM) | `admin`, `analytics` (the dashboard) | `admin`, `admin/dashboard` |
-| Payments (FR-PAY) | `commerce` | `cart` |
+| Payments (FR-PAY) | `commerce` | `cart`, `purchases`, `subscribe`, `instructor/programs`, `admin/subscriptions` |
 | Notifications (FR-NOT) | `notifications`, `users`, `reminders` (learning reminders and weekly goals) | `account` (Notifications), `notifications`, `unsubscribe`; the bell in the header |
 
 Background jobs (video transcoding, email, certificates) run in `apps/worker`.
@@ -183,7 +183,7 @@ API: `GET` and `PUT /api/admin/revenue-share`, `PUT /api/admin/revenue-share/ins
 ## Instructor earnings
 
 **Instructor › Earnings** (`/instructor/earnings`, FR-INS-019) is worked out each time from the sales (`OrderItem`, split as
-above) and the payouts (`Payout`); no balance is stored. The code is in
+above), the subscription earnings (`SubscriptionEarning`, see Subscriptions) and the payouts (`Payout`); no balance is stored. The code is in
 `apps/api/src/modules/commerce/earnings.service.ts` and `statement.ts`, the rules in `packages/shared/src/earnings.ts`.
 
 - Total earned = paid out + pending balance. Only a payout that is `PAID`, with its `paidAt`, lowers the balance. `PENDING`
@@ -204,7 +204,7 @@ The monthly payout run (FR-INS-020) and **Admin › Payouts** and **Admin › Tr
 super admins. The code is in `apps/api/src/modules/commerce/payouts.service.ts` and `payouts.controller.ts`, the rules in
 `packages/shared/src/payouts.ts`, and sending in `apps/api/src/modules/instructors/payout-provider.ts`.
 
-- **The run** for a month pays each instructor what they earned before the month's end in India (`runCutoff`), less every
+- **The run** for a month first splits the subscription income up to it, then pays each instructor what they earned before the month's end in India (`runCutoff`), less every
   payout that is `PAID`, `PENDING` or `ON_HOLD`, once that is at least the minimum. It needs payout details
   (`payoutAccountRef`) and `verifiedAt` (FR-ADM-009); otherwise the money stays and the run's `summary` says why. A held
   instructor (`InstructorProfile.payoutsHeldAt`) gets a payout `ON_HOLD`.
@@ -321,7 +321,8 @@ admin side in `apps/api/src/modules/commerce/promotions.service.ts` and `promoti
   discount comes off every paid course in the order but those the learner teaches. Up to 100 running.
 - **Sale:** a name (3 to 60 characters), a whole percentage from 1 to 90, a first day from today to a year ahead and a
   last day at most 90 days on, from midnight to midnight India time (`startsAt`, `endsAt`), and up to 20 top-level
-  categories, or none for every paid course. A course is in a category's sale through its subcategory too. Up to 50 not
+  categories, or none for every course in sales. Only courses with `Course.inSales` are in sales: Qademy's own, and those
+  their instructors opted in (FR-INS-012; see Subscriptions). A course is in a category's sale through its subcategory too. Up to 50 not
   yet over. End now sets `endedAt`; an upcoming sale can be called off the same way.
 - **Price:** `activeSales` loads the running sales; a course gets the biggest that covers it (`saleFor`). The catalog's
   `CourseSummary.sale`, the cart's `CartItem.sale` and the player's `salePriceMinor` carry the sale price. At checkout
@@ -332,6 +333,50 @@ admin side in `apps/api/src/modules/commerce/promotions.service.ts` and `promoti
   what is left of the price paid, which can be below nothing. An instructor's own coupon is split as before.
 - **Shown:** the invoice line says "(in the <sale>)"; the receipt email has a line per sale; Admin › Transactions and
   its CSV name the sale.
+
+## Subscriptions
+
+A month or a year of every course in the subscription (FR-PAY-008, FR-PAY-009), which instructors join course by course
+(FR-INS-012). The rules, prices and types are in `packages/shared/src/subscriptions.ts`; the API in `subscriptions.service.ts`,
+`subscriptions.controller.ts`, `subscription-rules.ts` and `subscription-income.service.ts` in the `commerce` module; the
+pages are `/subscribe`, `/instructor/programs` and `/admin/subscriptions`. Migration `20261230090000_subscriptions` adds the
+tables; run it before the new API starts.
+
+- **Off until finance turns it on:** without a saved `SubscriptionSettings` row the values are placeholders (₹499 a month,
+  ₹4,990 a year, 50% to instructors) and nothing is on sale. It also needs a payment gateway and at least one course.
+- **Paying:** an `Order` without items and with one `SubscriptionPeriod`, through the same checkout, invoice and receipt as
+  a course. It never renews by itself. A period starts when the paid time ends, or now, and ends on the same day a month or
+  a year later in India (or the month's last day). The next one can be paid when at most 31 days are left. Taking
+  subscriptions off sale never closes one that is paid for.
+- **Access:** `POST /api/learning/enrollments` enrols a subscriber in a course of the subscription with
+  `Enrollment.viaSubscription`. It is open while `Subscription.accessUntil` is ahead. Whatever opens course content must ask
+  `openEnrolment` or `openNow` in `apps/api/src/modules/learning/access.ts`, not look for an enrolment itself. Afterwards the
+  progress is kept; buying the course clears the flag and makes it the learner's own.
+- **Cancelling:** sets `cancelledAt`, which stops the reminders; the courses stay open until the paid period ends. Resuming
+  or paying again clears it.
+- **Reminders:** 3 days before a month ends and 14 before a year does, by email (`subscription-ending`) and on Qademy, once
+  for each end (`remindedFor`), and a notice on Qademy when it has ended. Checked hourly by the API;
+  `POST /api/admin/subscriptions/reminders` checks now.
+- **Opting in:** `Course.inSubscription` and `Course.inSales`, both off for an instructor's course until they choose, and off
+  again when the course is handed to someone else. Finance chooses for Qademy's own courses. A course taken out of the
+  subscription stays open to subscribers who had started it, and still earns from them. Audit-logged as `course.programs`.
+- **Pay by learning:** each payment keeps its amount after GST and the instructors' part at the share in force
+  (`netMinor`, `poolPct`, `poolMinor`), spread over the months it covers by time. When a month is over in India, its pool is
+  split between courses by learning days (`LearnerActivity.viaSubscription`): one for each subscriber and day, without an
+  instructor's own learning in their course. Qademy keeps the part of its own courses. A month in which nobody learned hands
+  its pool on to the next.
+- **Once only:** `SubscriptionMonth.month` is the key, under a Postgres advisory lock. `SubscriptionEarning` keeps each
+  course's days and amount, dated the month's last second, so it is in that month's statement and payout. Split hourly, when
+  Admin › Subscriptions or Payouts is opened, and before the payout run.
+- **Shown:** Instructor › Earnings, statements and dashboard (never who learned); Purchases; Admin › Transactions; the data
+  download. Erasing an account deletes its subscription and keeps its orders.
+- **Not built:** automatic renewal, which needs recurring payments on the live Razorpay account. The Instructor Terms don't
+  mention subscriptions yet.
+
+API: `GET /api/subscription`, `POST /api/subscription/checkout { plan, priceMinor }`, `/cancel` and `/resume`;
+`GET /api/instructor/programs`, `PUT /api/instructor/programs/:slug { inSubscription, inSales }`; for finance and super
+admins `GET` and `PUT /api/admin/subscriptions { open, monthlyMinor, annualMinor, poolPct }` and
+`PUT /api/admin/subscriptions/courses/:slug`.
 
 ## Instructor dashboard
 
@@ -919,7 +964,7 @@ signs the sign-in cookies. Without keys, in development, each provider is a loca
 
 FR-ACC-008. Signed-in people open **Account** from the account menu (`/account`).
 
-- **Download my data** (`/account/download-data`, served by `GET /api/account/export`) gives a JSON file with everything Qademy keeps about the person: account details, signed-in devices, courses, page progress, quiz scores, certificates, notes, purchases, wishlist, notifications, reviews, questions and answers, and, for instructors, their courses and drafts. It never includes password hashes, tokens or 2FA secrets.
+- **Download my data** (`/account/download-data`, served by `GET /api/account/export`) gives a JSON file with everything Qademy keeps about the person: account details, signed-in devices, courses, page progress, quiz scores, certificates, notes, purchases, subscription, wishlist, notifications, reviews, questions and answers, and, for instructors, their courses and drafts. It never includes password hashes, tokens or 2FA secrets.
 - **Delete my account** (`POST /api/account/delete`) asks for the password, or for the email address when the account signs in only with Google, LinkedIn or GitHub. It removes sessions, linked sign-ins, password history, learning (enrolments, certificates, progress, quiz scores, notes), wishlist, notifications, reviews, answers, reports and the instructor profile, then sends a confirmation email (`account-deleted`).
 - The account record stays as an anonymous "Deleted user" with `deletedAt`, because orders must be kept for tax and the audit log records who did what. It can no longer sign in, and the email address can sign up again. Questions the person asked stay anonymised, because other people's answers belong to them.
 - Staff accounts, and instructors with courses or drafts, are told to contact support instead: their courses have to be handed over or removed first.

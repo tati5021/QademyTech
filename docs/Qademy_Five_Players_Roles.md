@@ -28,6 +28,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Browse, search and open course pages, try free previews | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Enrol, buy courses (one, or a cart in one payment), learn in the player, earn certificates | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See Purchases and download invoices | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Subscribe for a month or a year, and cancel | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Edit profile, download own data | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See own notifications (the bell and the Notifications page) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Get learning reminders after a week away, and turn them off | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -46,11 +47,13 @@ This document covers the five people who use the Qademy site today: the learner,
 | See revenue on the admin dashboard | — | — | — | — | ✅ |
 | See own earnings and payouts, download statements | — | ✅ | — | — | — |
 | Make coupon codes for own published paid courses | — | ✅ | — | — | — |
+| Choose for own courses: in the subscription, in platform-wide sales | — | ✅ | — | — | — |
 | Send announcements to the learners of own courses | — | ✅ | — | — | — |
 | Reply publicly to reviews of own courses | — | ✅ | — | — | — |
 | Pay instructors: run, hold and release payouts; see every transaction | — | — | — | — | ✅ |
 | Add or remove price tiers | — | — | — | — | ✅ |
 | Make platform coupons and set up timed sales | — | — | — | — | ✅ |
+| Set the subscription prices and the instructors’ share; put subscriptions on sale | — | — | — | — | ✅ |
 | Build courses and submit them for review | — | ✅ | — | — | — |
 | Change a published course (as a new, reviewed version) | — | Own courses | — | — | — |
 | See a course’s versions and compare any two | — | Own courses | ✅ | — | ✅ |
@@ -83,6 +86,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - see their notifications under the bell in the header, with the unread count, and on the Notifications page;
   - browse and search the catalog, open course pages and try free preview pages;
   - enrol in free courses, or buy one or several courses in one payment through Razorpay (UPI, card, net banking or wallet), with one coupon code if they have one, and get a receipt and GST invoice;
+  - subscribe for a month or a year (`/subscribe`), which opens every course in the subscription; be reminded before it ends, as it never renews by itself; cancel at any time and keep the courses open until the paid period ends; their progress is kept, and a course they buy stays theirs;
   - learn in the course player: reading pages, code pages that run in the browser, videos and quizzes (marked by Qademy when handed in);
   - pick up where they left off from My learning, and archive courses they no longer want in the list, to move back later;
   - get an email reminder to pick up where they left off when they haven’t learned for 7 days in an unfinished course, and one last one after 30 days; turn these off with Learning reminders in Account › Notifications or from the email;
@@ -114,6 +118,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - **Payout details** (`/instructor/payout`): see where payouts go, masked, and change it; each change is emailed. It also shows their share of each sale.
   - **Q&A:** answer learners' questions in the player's Q&A panel, marked Instructor, or in Instructor › Q&A, where the questions waiting for them come first; mark one answer to each question as the accepted one.
   - **Coupons** (`/instructor/coupons`): make coupon codes for their published paid courses, with a percentage or an amount off, a last day and a usage limit; share a coupon's link, see its uses and end it early. Sales with their coupons earn the instructor-coupon share.
+  - **Subscriptions and sales** (`/instructor/programs`): choose for each published paid course whether subscribers can open it and whether platform-wide sales may lower its price; both start off and can be changed at any time. Each month, a share of the subscription income is split between courses by the days subscribers learned in them, and shows under Earnings and in the statement.
   - **Announcements** (`/instructor/announcements`): send an announcement to every learner enrolled in one of their courses, on Qademy and by email, up to 3 per course in any 7 days; see those sent, read a long one in full, and delete one, which takes it off the course page.
   - **Reviews** (`/instructor/reviews`): read the reviews of their published courses, those without a reply first, and reply publicly; the reply shows under the review with their name, and the learner is told. Change or delete it, here or on the course page.
   - **Assignments** (`/instructor/submissions`): grade the work learners hand in with points and written feedback, or send it back for changes.
@@ -180,7 +185,8 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - give or take away the staff roles (super admin, content moderator, finance, support), after a confirm step;
   - set the revenue share (`/admin/revenue-share`): how each sale is split between instructors and Qademy, for everyone or one instructor (not themselves);
   - keep the price tiers (`/admin/price-tiers`): the prices a paid course chooses from; a course on a removed tier keeps its price until it is next changed;
-  - make platform coupons and timed sales (`/admin/coupons`): a coupon for every paid course, or a sale on all paid courses or chosen categories for up to 90 days; Qademy pays for the discount, and a course gets the lower of its sale and coupon prices;
+  - make platform coupons and timed sales (`/admin/coupons`): a coupon for every paid course, or a sale on all courses in sales, or those in chosen categories, for up to 90 days; Qademy pays for the discount, and a course gets the lower of its sale and coupon prices;
+  - set up subscriptions (`/admin/subscriptions`): the monthly and annual prices, the instructors’ share, and whether they are on sale; see the subscribers and how each month’s income was split; choose which of Qademy’s own courses are in the subscription and in sales;
   - pay instructors (`/admin/payouts`): set the minimum, TDS and payout day, start a month's run, hold or release payouts with a reason (not their own); see every transaction (`/admin/transactions`) and download them as CSV;
   - browse the audit log (`/admin/audit`): filter by action, who did it, what it was done to and a date range; open an entry to see the reason and the values before and after; download entries as CSV (up to 5000).
 - **Cannot:** act on their own account from Admin › Users; they change it from their own account settings.

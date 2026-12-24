@@ -30,10 +30,11 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Instructor | A learner who builds and teaches courses | Applies at Teach on Qademy: accepts the Instructor Terms and gives payout details (FR-INS-001); or a super admin or support admin ticks Instructor | Build accurate, original, complete courses; submit them for review; fix what review sends back; keep published courses current; keep payout details correct; give true identity and tax details | Teach on Qademy (`/instructor`), the course builder, Payout details, Identity and tax details |
 | Content moderator | Staff who look after course quality | Given by a super admin | Review every submitted course before it is published; keep the catalog's categories tidy; unpublish courses that break the rules | Admin › Course review, Admin › Courses and instructors, Admin › Reported content, Admin › Site content |
 | Support admin | Staff who look after accounts | Given by a super admin | Help people with their accounts; suspend, reactivate or delete accounts with a reason; make people instructors | Admin › Users |
-| Finance admin | Staff who look after money | Given by a super admin | Check instructors’ identity and tax details before their first payout; set the revenue share and the price tiers; the monthly payouts and every transaction; platform coupons and sales | Admin › Instructor verification, Admin › Revenue share, Admin › Price tiers, Admin › Payouts, Admin › Transactions, Admin › Coupons and sales |
+| Finance admin | Staff who look after money | Given by a super admin | Check instructors’ identity and tax details before their first payout; set the revenue share and the price tiers; the monthly payouts and every transaction; platform coupons and sales; subscriptions | Admin › Instructor verification, Admin › Revenue share, Admin › Price tiers, Admin › Payouts, Admin › Transactions, Admin › Coupons and sales, Admin › Subscriptions |
 | Super admin | Staff in charge of the platform | Given by another super admin (the first one is seeded) | Everything the other staff do, plus staff accounts, staff roles and the audit log | Every admin screen |
 | Business admin | A company buying seats for its employees | Phase 3 (FR-PAY-012); the role exists but has no screens | Buy seats, assign courses, track team progress | Planned team dashboard |
-| Subscriber, gift buyer, affiliate partner | Learners or partners in later phases | Phase 3 (FR-PAY-008 to FR-PAY-011) | — | Planned |
+| Subscriber | A learner who paid for a month or a year of the subscription (FR-PAY-008, FR-PAY-009) | Subscribes at `/subscribe`; not a role of its own | As a learner | Subscribe, My learning |
+| Gift buyer, affiliate partner | Learners or partners in later phases | Phase 3 (FR-PAY-010, FR-PAY-011) | — | Planned |
 
 ## What each role can do (built)
 
@@ -46,6 +47,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Check a certificate on its public page | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Enrol, buy courses (one, or a cart in one payment), learn in the player, earn certificates | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See Purchases and download invoices | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Subscribe for a month or a year, and cancel | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Edit profile, download own data | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Choose the languages they learn in | ✅ (kept on the device) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Set own time zone for dates, times and emails | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -69,6 +71,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | See the admin dashboard: new users, active learners, enrolments, reviews, top courses | — | — | — | ✅ | ✅ | ✅ | ✅ |
 | See revenue on the admin dashboard | — | — | — | — | — | ✅ | ✅ |
 | See own earnings and payouts, download statements | — | — | ✅ | — | — | — | — |
+| Choose for own courses: in the subscription, in platform-wide sales | — | — | ✅ | — | — | — | — |
 | Send announcements to the learners of own courses, and delete them | — | — | ✅ | — | — | — | — |
 | Reply publicly to reviews of own courses, change or delete the reply | — | — | ✅ | — | — | — | — |
 | Give own identity and tax details (PAN, GSTIN, PAN card) | — | — | ✅ | — | — | — | — |
@@ -93,6 +96,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Add or remove the price tiers courses choose from | — | — | — | — | — | ✅ | ✅ |
 | See every transaction, download them as CSV | — | — | — | — | — | ✅ | ✅ |
 | Make platform coupons and set up sales; end them early | — | — | — | — | — | ✅ | ✅ |
+| Set the subscription prices and the instructors’ share; put subscriptions on sale, and choose for Qademy’s own courses | — | — | — | — | — | ✅ | ✅ |
 | Set the payout rules (minimum, TDS, payout day); start a month's payout run | — | — | — | — | — | ✅ | ✅ |
 | Hold or release a payout or an instructor's payouts; pay an instructor now | — | — | — | — | — | Not their own | Not their own |
 | Browse and export the audit log | — | — | — | — | — | — | ✅ |
@@ -143,6 +147,7 @@ Notes:
     - apply one coupon code to a purchase, on the course page or in the cart, or open an instructor's coupon link; a coupon that can't be used says why (FR-PAY-005);
     - get a receipt and a GST tax invoice by email;
     - download invoices from Purchases.
+    - subscribe for a month or a year (`/subscribe`), which opens every course in the subscription; be reminded before it ends, as it never renews by itself; cancel at any time and keep the courses open until the paid period ends; their progress is kept, and a course they buy stays theirs (FR-PAY-008, FR-PAY-009).
   - **Teaching:** apply to teach (Instructor Terms and payout details) once their email address is verified.
   - **Learning:**
     - enrol in free courses;
@@ -163,7 +168,7 @@ Notes:
     - get a PDF certificate with a public verification link when they finish a course, and add it to their LinkedIn profile or share it in a LinkedIn post from its page (FR-CRT-003).
 - **Planned:**
   - **Community:** study groups and badges (FR-COM-004, FR-COM-005).
-  - **Later phases:** subscriptions and gifts (FR-PAY-008 to FR-PAY-010).
+  - **Later phases:** gifts (FR-PAY-010).
 
 ### Instructor
 
@@ -182,6 +187,7 @@ Notes:
   - **Payout details** (`/instructor/payout`): see where payouts go (masked, such as "Bank account ••••6543 (HDFC0001234)") and change them; each change is emailed. Someone an admin made an instructor is asked here to accept the terms and add details. It also shows their share of each sale, and they are emailed when an admin changes it for them (FR-PAY-007).
   - **Q&A:** answer learners' questions in the Q&A panel of their course's player, marked Instructor, and upvote helpful answers (FR-COM-001); in Instructor › Q&A (/instructor/questions) find the questions on all their courses, those waiting for them first, answer them and mark one answer to each as the accepted one, shown first; they are told of each new question (FR-INS-013).
   - **Coupons** (`/instructor/coupons`): make coupon codes for their published paid courses, with a percentage or an amount off, a last day and a usage limit; see each one's uses, share its link and end it early. Sales with their coupons earn the instructor-coupon share (FR-INS-011, FR-PAY-007).
+  - **Subscriptions and sales** (`/instructor/programs`): choose for each published paid course whether subscribers can open it and whether platform-wide sales may lower its price; both start off and can be changed at any time. Each month, a share of the subscription income is split between courses by the days subscribers learned in them, and shows under Earnings and in the statement (FR-INS-012, FR-PAY-008).
   - **Announcements** (`/instructor/announcements`): choose one of their courses and send an announcement, a title and a plain-text message, to every learner enrolled in it, on Qademy and by email (as each learner chooses); up to 3 per course in any 7 days, deleted ones counted. See those sent, with how many learners each went to, read a long one in full, and delete one, which takes it off the course page; announcements can't be edited (FR-INS-015).
   - **Reviews** (`/instructor/reviews`): read the reviews of their published courses, those without a reply first, with how many are left, and reply to one publicly; the reply shows under the review on the course page with their name, and the learner is told. Change it (marked edited) or delete it, here or on the course page. A reply a moderator hid shows them why, and can only be deleted (FR-INS-014).
   - **Assignments** (`/instructor/submissions`): see the work learners hand in for their courses' assignments, to grade first; grade it with points and written feedback, change a grade, or send it back saying what to change; they are told when work is handed in (FR-INS-016).
@@ -210,7 +216,6 @@ Notes:
   - The Instructor role can't be taken away, and the account can't be deleted, while they teach a published course. Their courses are handed on first.
 - **Planned:**
   - **Course content:** captions (FR-INS-008).
-  - **Selling:** platform-wide sales (FR-INS-012).
 
 ### Content moderator
 
@@ -288,7 +293,8 @@ Notes:
   - the revenue share: how each sale is split between instructors and Qademy (FR-PAY-007);
   - the price tiers a paid course chooses from (FR-INS-010);
   - paying instructors every month, and every transaction (FR-INS-020, FR-ADM-006);
-  - platform coupons and timed sales, which Qademy pays for (FR-ADM-007).
+  - platform coupons and timed sales, which Qademy pays for (FR-ADM-007);
+  - the subscription: its prices, the instructors' share and whether it is on sale (FR-PAY-008).
 - **Can do now:**
   - open Admin › Dashboard (`/admin/dashboard`): new users, active learners, enrolments, new reviews and the top courses for a period, with the money: revenue (what learners paid, with the GST), Qademy's share, refunds, and each top course's sales and revenue (FR-ADM-008);
   - open Admin › Instructor verification: the details waiting (oldest first), verified and sent back, each with the masked PAN, the PAN check's result and a flag when the same PAN is on another account;
@@ -297,11 +303,12 @@ Notes:
   - not decide on their own details;
   - open Admin › Revenue share: set the instructors' share of standard, instructor-coupon and affiliate sales, agree another standard share with one instructor (who is emailed; not with themselves), and see how the latest sales were split;
   - open Admin › Price tiers: add a tier (whole rupees from ₹100 to ₹1,00,000) or remove one, see each tier's courses and the courses not on a tier; a course on a removed tier keeps its price until it is next changed;
+  - open Admin › Subscriptions and set up subscriptions: the monthly and annual prices, the instructors’ share, and whether they are on sale; see the subscribers and how each month’s income was split; choose which of Qademy’s own courses are in the subscription and in sales (FR-PAY-008, FR-INS-012);
   - open Admin › Payouts: what is owed, being sent, on hold and paid (with TDS); each instructor with what they are owed and why the next run wouldn't pay them; every payout; each run and who it didn't pay;
   - set the minimum payout, the TDS rate and the payout day; start a month's run once the month is over (it also starts by itself on the payout day in production);
   - hold a payout not yet sent, or all of an instructor's, with a reason the instructor isn't told; release it to send it; pay an instructor everything owed now; never their own;
   - open Admin › Transactions: every order with its buyer, courses, payment and split, filtered by status, search and dates, with totals, and download them as CSV;
-  - open Admin › Coupons and sales: make a platform coupon for every paid course, with a percentage or an amount off, a last day and a usage limit; set up a sale with a name, a percentage off, its first and last day (India time, at most 90 days) and all paid courses or chosen categories; see each one's state, a sale's courses sold and a coupon's uses; end either early. A course gets the lower of its sale and coupon prices, never both, and the instructor's share is of the full price.
+  - open Admin › Coupons and sales: make a platform coupon for every paid course, with a percentage or an amount off, a last day and a usage limit; set up a sale with a name, a percentage off, its first and last day (India time, at most 90 days) and all courses in sales or those in chosen categories; see each one's state, a sale's courses sold and a coupon's uses; end either early. A course gets the lower of its sale and coupon prices, never both, and the instructor's share is of the full price.
 - **Cannot:** review courses, manage accounts or see the audit log.
 
 ### Super admin

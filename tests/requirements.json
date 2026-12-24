@@ -557,8 +557,8 @@
       "text": "Instructors can opt in to platform-wide sales and subscription catalogs.",
       "priority": "Could",
       "phase": "P3",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Instructor › Subscriptions and sales lists the instructor's published, paid courses with two choices for each: in the subscription, and in platform-wide sales. Both start off, are kept in the audit log, and are cleared when a course is handed to another instructor. Taking a course out of the subscription keeps it open for subscribers who started it. Sales (FR-ADM-007) lower the price only of courses that opted in. Finance chooses for Qademy's own courses at Admin › Subscriptions. Tested by UT-SUB-03, API-SUB-01, API-SUB-06 and UI-128."
     },
     {
       "id": "FR-INS-013",
@@ -633,7 +633,8 @@
             "UI-84",
             "UI-85",
             "API-POUT-02",
-            "UI-88"
+            "UI-88",
+            "API-SUB-04"
           ]
         },
         {
@@ -643,7 +644,8 @@
             "API-ERN-06",
             "API-ERN-08",
             "UT-ERN-02",
-            "API-POUT-02"
+            "API-POUT-02",
+            "API-SUB-04"
           ]
         },
         {
@@ -670,7 +672,8 @@
             "UT-PDF-01",
             "UT-PDF-02",
             "UT-PDF-03",
-            "UT-POUT-05"
+            "UT-POUT-05",
+            "API-SUB-04"
           ]
         },
         {
@@ -753,7 +756,7 @@
       "priority": "Should",
       "phase": "P2",
       "build": "implemented",
-      "buildNote": "Admin › Coupons and sales (/admin/coupons), for finance and super admins only (API-SAL-01). A platform coupon has a code unique across Qademy, a percentage (1 to 90%) or an amount off in whole rupees, a last day and a usage limit; its discount comes off every paid course in the order but those the learner teaches (API-SAL-04). A sale has a name, a whole percentage off from 1 to 90, a first and last day from midnight to midnight India time (at most 90 days) and all paid courses or chosen top-level categories; while it runs, the catalog, course page, cart and player show the sale price beside the full price, and courses are bought at it (API-SAL-02, UI-101). A course gets the lower of its sale price and its coupon price, never both (a tie goes to the sale); a coupon lower on no course is refused (API-SAL-03, UT-SAL-03). Qademy pays for sales and platform coupons: the instructor's share is of the full price. The invoice, receipt and Admin › Transactions name the sale. Either can be ended early, and each change is audit-logged (API-SAL-05, UI-100). Tested by UT-SAL-01 to 03, API-SAL-01 to 05, UI-100 and UI-101, in e2e/48-sales.test.mjs."
+      "buildNote": "Admin › Coupons and sales (/admin/coupons), for finance and super admins only (API-SAL-01). A platform coupon has a code unique across Qademy, a percentage (1 to 90%) or an amount off in whole rupees, a last day and a usage limit; its discount comes off every paid course in the order but those the learner teaches (API-SAL-04). A sale has a name, a whole percentage off from 1 to 90, a first and last day from midnight to midnight India time (at most 90 days) and all courses in sales or those in chosen top-level categories (an instructor's course is in sales once they opt it in, FR-INS-012); while it runs, the catalog, course page, cart and player show the sale price beside the full price, and courses are bought at it (API-SAL-02, UI-101). A course gets the lower of its sale price and its coupon price, never both (a tie goes to the sale); a coupon lower on no course is refused (API-SAL-03, UT-SAL-03). Qademy pays for sales and platform coupons: the instructor's share is of the full price. The invoice, receipt and Admin › Transactions name the sale. Either can be ended early, and each change is audit-logged (API-SAL-05, UI-100). Tested by UT-SAL-01 to 03, API-SAL-01 to 05, UI-100 and UI-101, in e2e/48-sales.test.mjs."
     },
     {
       "id": "FR-ADM-008",
@@ -878,8 +881,8 @@
       "text": "Learners can buy a monthly or annual subscription that unlocks the subscription catalog.",
       "priority": "Should",
       "phase": "P3",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Subscribe (/subscribe) sells a month or a year of every course in the subscription catalog, paid once through the site's checkout, with a receipt or tax invoice; it never renews by itself, and at most one period can be paid ahead. Courses joined through it are open while it is paid for; the progress is kept after that, and a course bought becomes the learner's own. Finance and super admins set the prices, the instructors' share and whether it is on sale at Admin › Subscriptions; until then the values are placeholders and nothing is on sale. The instructors' share of the income after GST is split each month between courses by subscribers' learning days, once the month is over, and reaches earnings, statements, the dashboard and payouts; a month without learning hands it on to the next. Tested by UT-SUB-01 and 02, API-SUB-01 to 04, UI-127 and UI-128. Real payments need the live Razorpay account; automatic renewal is not built."
     },
     {
       "id": "FR-PAY-009",
@@ -887,8 +890,8 @@
       "text": "Subscribers can cancel at any time; access continues until the paid period ends.",
       "priority": "Should",
       "phase": "P3",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Subscribe has Cancel subscription and Keep my subscription. A cancelled subscription stays open until the paid period ends and is not reminded; paying again takes the cancellation back. Others are reminded by email and on Qademy 3 days before a month ends and 14 days before a year does, and told on Qademy when it has ended. Tested by UT-SUB-03, API-SUB-03, API-SUB-05 and UI-127."
     },
     {
       "id": "FR-PAY-010",
