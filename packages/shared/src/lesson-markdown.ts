@@ -13,7 +13,7 @@
  * Raw HTML in the text is shown as text, never run, and only http(s), mailto and in-page links are kept.
  */
 import { Marked, type Tokens } from 'marked';
-import { CAPTION_LANG, isCaptionsAddress, videoFileKind, type DraftCaption } from './video';
+import { CAPTION_LANG, isCaptionsAddress, uploadedSubtitles, videoFileKind, type DraftCaption } from './video';
 
 const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]);
@@ -177,12 +177,13 @@ export function videoFileHtml(url: string, title: string, captions: DraftCaption
   // Only complete captions are shown (a draft may still have a half-filled row).
   captions = captions.filter((c) => CAPTION_LANG.test(c.lang) && c.label.trim() && isCaptionsAddress(c.url));
   const tracks = captions
-    .map((c, i) => `<track kind="subtitles" src="${escapeHtml(c.url)}" srclang="${escapeHtml(c.lang)}" label="${escapeHtml(c.label.trim())}"${i === 0 ? ' data-default' : ''}>`)
+    .map((c, i) => `<track kind="subtitles" src="${escapeHtml(uploadedSubtitles(c.url) ? `subtitles/${uploadedSubtitles(c.url)}` : c.url)}" srclang="${escapeHtml(c.lang)}" label="${escapeHtml(c.label.trim())}"${i === 0 ? ' data-default' : ''}>`)
     .join('');
   return (
     `<figure class="qv" data-kind="${kind}" data-src="${escapeHtml(url)}" data-title="${escapeHtml(title)}">` +
+    // Uploaded subtitles load from the player's own address, which checks who may read them (FR-ADV-008).
     // Streams (fetched by hls.js) and captions files from another site need CORS; a plain file does not, so it isn't asked for.
-    `<video controls preload="metadata" playsinline${kind === 'hls' || captions.length ? ' crossorigin="anonymous"' : ''} aria-label="${escapeHtml(`Video: ${title}`)}">` +
+    `<video controls preload="metadata" playsinline${kind === 'hls' || captions.some((c) => !uploadedSubtitles(c.url)) ? ' crossorigin="anonymous"' : ''} aria-label="${escapeHtml(`Video: ${title}`)}">` +
     `<source src="${escapeHtml(url)}" type="${type}">${tracks}</video></figure>\n`
   );
 }

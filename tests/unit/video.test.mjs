@@ -79,7 +79,7 @@ tc('UT-VID-02', async () => {
   assert.deepEqual(pageOf(parseDraftContent(draft({ captions: [EN, HI] }))).captions, [EN, HI]);
   assert.deepEqual(pageOf(parseDraftContent(draft({ captions: [{ lang: ' en ', label: '', url: '' }] }))).captions, [{ lang: 'en', label: '', url: '' }]);
   assert.equal(pageOf(parseDraftContent(draft({ captions: [] }))).captions, undefined, 'no captions, no field');
-  assert.throws(() => parseDraftContent(draft({ captions: Array(6).fill(EN) })), /at most 5 captions files/);
+  assert.throws(() => parseDraftContent(draft({ captions: Array(21).fill(EN) })), /at most 20 captions files/);
   assert.throws(() => parseDraftContent(draft({ captions: 'en.vtt' })), /captions must be a list/);
   assert.throws(() => parseDraftContent(draft({ videoUrl: 'http://cdn.example.com/a.mp4' })), /YouTube or Vimeo link, or an https address of an \.m3u8 stream or an \.mp4 or \.webm file/);
   assert.equal(pageOf(parseDraftContent(draft({ videoUrl: FILE }))).videoUrl, FILE);
@@ -89,7 +89,7 @@ tc('UT-VID-02', async () => {
   assert.deepEqual(problems({ captions: [EN, HI] }), [], 'complete captions pass');
   assert.deepEqual(problems({}), [], 'a video without captions passes');
   const half = problems({ captions: [{ lang: 'en', label: '', url: '' }] });
-  assert.ok(half.some((p) => /captions 1: the captions must be a \.vtt file at an https address\./.test(p)), half.join(' | '));
+  assert.ok(half.some((p) => /captions 1: the captions must be a \.vtt file at an https address, or a file uploaded here\./.test(p)), half.join(' | '));
   assert.ok(half.some((p) => /captions 1: give the language's name/.test(p)));
   assert.ok(problems({ captions: [{ ...EN, lang: 'English' }] }).some((p) => /give the language as a code such as en, hi or ta-IN/.test(p)));
   assert.ok(problems({ captions: [EN, { ...HI, lang: 'en' }] }).some((p) => /captions 2: there are already captions in en/.test(p)));

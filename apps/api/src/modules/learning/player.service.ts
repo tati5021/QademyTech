@@ -4,8 +4,8 @@ import { createRequire } from 'node:module';
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { contentScripts, contentVersion, loadCoursePackage, minutesFor, packageDir, packagePages, pageIdOf, prisma, videoLengths, type PackageCourse, type PackagePage, type PackageQuiz } from '@qademy/db';
-import { extensionOf, formatBytes, formatDuration, hasLessonVideo, hideQuizAnswers, RESOURCE_FILE, RESOURCE_TYPES, uploadedVideoUrl, VIDEO_ID, type CourseLearningState, type MarkableQuestion } from '@qademy/shared';
-import { resourcePath } from '../media/media-store';
+import { extensionOf, formatBytes, formatDuration, hasLessonVideo, hideQuizAnswers, RESOURCE_FILE, RESOURCE_TYPES, SUBTITLE_FILE, uploadedVideoUrl, VIDEO_ID, type CourseLearningState, type MarkableQuestion } from '@qademy/shared';
+import { resourcePath, subtitlesPath } from '../media/media-store';
 import { BRAND_LINKS, brandFileFor } from './player-brand';
 import { patchPlayerQuiz } from './player-quiz';
 import { PLAYER_BRIDGE } from './player-bridge';
@@ -214,6 +214,15 @@ export class PlayerService {
     return packagePages(this.course(dir)).some(({ page, mi, si, pi }) => (!openPageIds || openPageIds.has(pageIdOf(page, mi, si, pi))) && typeof page.html === 'string' && page.html.includes(src));
   }
 
+  /** The stored file of uploaded subtitles (FR-ADV-008) on a page this learner may open (any page when `openPageIds` is null); null otherwise. */
+  subtitles(dir: string, file: string, openPageIds: Set<string> | null): string | null {
+    if (!SUBTITLE_FILE.test(file)) return null;
+    const src = `src="subtitles/${file}"`;
+    const on = packagePages(this.course(dir)).some(({ page, mi, si, pi }) => (!openPageIds || openPageIds.has(pageIdOf(page, mi, si, pi))) && typeof page.html === 'string' && page.html.includes(src));
+    const path = subtitlesPath(file);
+    return on && existsSync(path) ? path : null;
+  }
+
   bridgeJs(): PlayerFile {
     return { body: PLAYER_BRIDGE, contentType: TYPES['.js'], cacheControl: PRIVATE };
   }
@@ -274,6 +283,14 @@ function contentsTimes(course: PackageCourse, durations: Record<string, number>)
     return { time: label(moduleSeconds, moduleMore), lessons };
   });
   return { pages, modules };
+}
+
+/** Send subtitles to the player. The address is the same for everyone but is checked each time, so only this browser may keep them. */
+export function sendSubtitles(res: { setHeader(name: string, value: string): void; sendFile(path: string): void }, path: string) {
+  res.setHeader('Content-Type', 'text/vtt; charset=utf-8');
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.sendFile(path);
 }
 
 /** Send a lecture download as an attachment, under the name the instructor gave it. */

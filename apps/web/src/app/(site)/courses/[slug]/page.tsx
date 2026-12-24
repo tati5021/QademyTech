@@ -97,6 +97,11 @@ export default async function CoursePage({ params, searchParams }: { params: Par
               {updated && <>Last updated {updated} · </>}
               {languageName(course.language)}
             </p>
+            {!!stats?.subtitles?.length && (
+              <p className="mt-1 text-body-sm text-gray-300">
+                Subtitles: {stats.subtitles.map((s) => `${languageName(s.lang)}${s.videos < (stats.videos ?? 0) ? ` (${s.videos} of ${stats.videos} videos)` : ''}`).join(', ')}
+              </p>
+            )}
           </div>
 
         </div>

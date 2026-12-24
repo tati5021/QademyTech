@@ -25,6 +25,7 @@ import {
   type BannerArt,
   type HomeBanner,
   type SignedVideo,
+  baseLanguage,
   uploadedVideoId,
 } from '@qademy/shared';
 import { signedVideo } from '../media/video-address';
@@ -100,6 +101,7 @@ export function toSummary(row: SummaryRow, sales: ActiveSale[] = [], best: Reado
         questions: stored.questions ?? 0,
         assignments: stored.assignments ?? 0,
         minutes: stored.minutes ?? 0,
+        ...(stored.subtitles?.length ? { videos: stored.videos, subtitles: stored.subtitles } : {}),
       }
     : null;
   return {
@@ -126,6 +128,8 @@ export function toSummary(row: SummaryRow, sales: ActiveSale[] = [], best: Reado
 
 const position = (row: SummaryRow) => (row.stats as StoredStats | null)?.position ?? 999;
 const minutesOf = (row: SummaryRow) => (row.stats as StoredStats | null)?.minutes ?? null;
+/** The languages a course has subtitles in, on at least one video (FR-ADV-008). */
+const subtitlesOf = (row: SummaryRow) => [...new Set(((row.stats as StoredStats | null)?.subtitles ?? []).map((s) => baseLanguage(s.lang)))];
 const LEVELS: CourseLevel[] = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'];
 type FacetKey = keyof CatalogFacets;
 
@@ -140,6 +144,8 @@ export interface CourseQuery {
   rating?: RatingFilter;
   duration?: DurationFilter;
   language?: string;
+  /** Courses with subtitles in this language (FR-ADV-008). */
+  subtitles?: string;
   /** Courses in any of these ("en,hi"): the person's course languages (FR-ACC-007). `language` wins over it. */
   languages?: string;
 }
@@ -245,6 +251,7 @@ export class CatalogService {
       duration: (r) => !query.duration || matchesDuration(minutesOf(r), query.duration),
       language: (r) =>
         query.language ? r.language === query.language : !preferred.length || preferred.includes(r.language),
+      subtitles: (r) => !query.subtitles || subtitlesOf(r).includes(query.subtitles),
     };
     const keys = Object.keys(passes) as FacetKey[];
     const others = (skip: FacetKey) =>
@@ -254,6 +261,8 @@ export class CatalogService {
     const languages = new Map<string, number>();
     for (const r of others('language'))
       languages.set(r.language, (languages.get(r.language) ?? 0) + 1);
+    const subtitles = new Map<string, number>();
+    for (const r of others('subtitles')) for (const lang of subtitlesOf(r)) subtitles.set(lang, (subtitles.get(lang) ?? 0) + 1);
     const facets: CatalogFacets = {
       level: LEVELS.map((value) => ({ value, count: count('level', (r) => r.level === value) })),
       price: PRICE_FILTERS.map(({ value }) => ({
@@ -269,6 +278,9 @@ export class CatalogService {
         count: count('duration', (r) => matchesDuration(minutesOf(r), value)),
       })),
       language: [...languages]
+        .map(([value, n]) => ({ value, count: n }))
+        .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value)),
+      subtitles: [...subtitles]
         .map(([value, n]) => ({ value, count: n }))
         .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value)),
     };

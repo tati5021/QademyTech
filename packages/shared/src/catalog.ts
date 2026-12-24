@@ -1,5 +1,6 @@
 /** Catalog replies shared by the API (apps/api catalog module) and the web app (FR-DSC-001, FR-DSC-004). */
 import type { CourseLevel } from './course';
+import type { SubtitleCount } from './subtitles';
 
 /** A category with its published-course count; top-level categories hold their subcategories. */
 export interface CategoryNode {
@@ -21,6 +22,9 @@ export interface CourseStats {
   assignments?: number;
   /** Estimated study time in minutes. */
   minutes: number;
+  /** Lesson videos, and how many of them have subtitles in each language (FR-ADV-008); left out when none has. */
+  videos?: number;
+  subtitles?: SubtitleCount[];
 }
 
 /** What a course card in the catalog shows. */
@@ -165,6 +169,8 @@ export interface CatalogFacets {
   rating: FacetOption[];
   duration: FacetOption[];
   language: FacetOption[];
+  /** Languages courses have subtitles in, without regions; a course counts once in each. */
+  subtitles: FacetOption[];
 }
 
 export interface CourseList {

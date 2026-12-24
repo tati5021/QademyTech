@@ -450,10 +450,13 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
 
     // ---------- captions ----------
     const tracks = () => Array.from(video.textTracks || []).filter((t) => t.kind === "subtitles" || t.kind === "captions");
-    const setCaptions = (lang) => {
+    // The chosen language, or the same one for another region (ta for ta-IN).
+    const inLang = (lang) => { const l = tracks(), base = (x) => String(x).split("-")[0].toLowerCase(); return (l.find((t) => t.language === lang) || l.find((t) => base(t.language) === base(lang)) || {}).language || "off"; };
+    // Kept only when the learner chooses: a video without their language must not make them choose again.
+    const setCaptions = (lang, keep) => {
       tracks().forEach((t) => (t.mode = t.language === lang ? "showing" : "disabled"));
       captions.value = tracks().some((t) => t.language === lang) ? lang : "off";
-      store.set("captions", captions.value);
+      if (keep) store.set("captions", captions.value);
     };
     const offerCaptions = () => {
       const list = tracks();
@@ -462,15 +465,15 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
       captions.appendChild(el("option", { value: "off" }, "Captions off"));
       list.forEach((t) => captions.appendChild(el("option", { value: t.language }, t.label || t.language)));
       captions.hidden = false;
-      setCaptions(store.get("captions", "off"));
+      setCaptions(inLang(store.get("captions", "off")));
     };
-    captions.addEventListener("change", () => setCaptions(captions.value));
+    captions.addEventListener("change", () => setCaptions(captions.value, true));
     offerCaptions();
     const lastCaptions = () => { const l = tracks(); return (l.find((t) => t.language === store.get("lastCaptions", "")) || l[0] || {}).language; };
     const toggleCaptions = () => {
       if (!tracks().length) return;
-      if (captions.value === "off") setCaptions(lastCaptions());
-      else { store.set("lastCaptions", captions.value); setCaptions("off"); }
+      if (captions.value === "off") setCaptions(lastCaptions(), true);
+      else { store.set("lastCaptions", captions.value); setCaptions("off", true); }
     };
 
     // ---------- full screen ----------

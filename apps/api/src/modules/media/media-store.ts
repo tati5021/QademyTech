@@ -48,6 +48,18 @@ export async function saveResource(ext: string, data: Buffer): Promise<string> {
   return file;
 }
 
+// ------------------------------------------------------------------------------------------------ subtitles
+
+/** Subtitles instructors upload for lesson videos (FR-ADV-008), as WebVTT under UPLOADS_DIR/subtitles, each under a new random name (SUBTITLE_FILE). */
+export const subtitlesPath = (file: string) => join(uploadsDir(), 'subtitles', file);
+
+export async function saveSubtitles(vtt: string): Promise<string> {
+  const file = `${randomBytes(12).toString('hex')}.vtt`;
+  await mkdir(join(uploadsDir(), 'subtitles'), { recursive: true });
+  await writeFile(subtitlesPath(file), vtt, 'utf8');
+  return file;
+}
+
 // ------------------------------------------------------------------------------------------------ handed-in work
 
 /**

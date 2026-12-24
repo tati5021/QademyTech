@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   activeLine,
+  inLanguage,
   parseVtt,
   searchForm,
   searchTranscript,
@@ -15,6 +16,15 @@ import {
 const quietButton = 'inline-flex h-9 items-center rounded-md px-3 text-body-sm font-semibold text-primary hover:bg-bg-subtle';
 const field =
   'w-full rounded-md border border-border-strong bg-bg px-3 py-2 text-body text-text placeholder:text-text-secondary focus:border-primary focus:outline-2 focus:outline-primary/30';
+
+/** The subtitles language chosen in the player, which keeps it in this browser (player-video.ts). */
+function chosenLanguage(): string | null {
+  try {
+    return JSON.parse(localStorage.getItem('qademy:video:captions') ?? 'null') as string | null;
+  } catch {
+    return null;
+  }
+}
 
 type Loaded = { url: string; lines: TranscriptLine[] } | { url: string; error: string };
 
@@ -78,7 +88,7 @@ export function TranscriptPanel({
   onClose: () => void;
 }) {
   const id = useId();
-  const [lang, setLang] = useState(sources[0]?.lang ?? '');
+  const [lang, setLang] = useState(() => (inLanguage(sources, chosenLanguage()) ?? sources[0])?.lang ?? '');
   const source = sources.find((s) => s.lang === lang) ?? sources[0];
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [query, setQuery] = useState('');
@@ -94,7 +104,7 @@ export function TranscriptPanel({
     const url = source.url;
     (async () => {
       try {
-        const res = await fetch(url, { credentials: 'omit' });
+        const res = await fetch(url, { credentials: 'same-origin' });
         if (!res.ok) throw new Error(String(res.status));
         const text = await res.text();
         if (text.length > TRANSCRIPT_LIMITS.bytes) throw new Error('too big');
@@ -192,7 +202,7 @@ export function TranscriptPanel({
                   className={`flex w-full gap-3 rounded-md px-2 py-1.5 text-left text-body-sm hover:bg-bg-subtle ${here ? 'bg-primary/10 font-semibold text-text' : 'text-text'}`}
                 >
                   <span className="w-12 shrink-0 font-mono text-caption leading-5 text-primary">{timestampLabel(l.start)}</span>
-                  <span className="min-w-0 flex-1">
+                  <span className="min-w-0 flex-1" lang={source?.lang || undefined} dir="auto">
                     <Marked text={l.text} words={words} />
                   </span>
                 </button>

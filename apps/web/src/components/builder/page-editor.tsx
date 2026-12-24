@@ -7,7 +7,6 @@ import {
   newAssignment,
   TRUE_FALSE_OPTIONS,
   type DraftAssignment,
-  captionProblems,
   isVideoAddress,
   questionType,
   VIDEO_LIMITS,
@@ -24,6 +23,7 @@ import {
 } from '@qademy/shared';
 import { CodeInsert, MarkdownEditor } from './markdown-editor';
 import { ResourcesField } from './resources-field';
+import { SubtitlesField } from './subtitles-field';
 import { VideoUploadField } from './video-upload-field';
 import { Field, iconBtn, input, label, mono, smallBtn } from './ui';
 import { TextArea, TextField } from './clearable';
@@ -428,7 +428,7 @@ export function PageEditor({
             <Field
               id={`video-${page.id}`}
               title="Video (optional)"
-              help="Upload a video file, or give a YouTube or Vimeo address, or the https address of a video you host: an HLS stream (.m3u8, with several qualities) or an .mp4 or .webm file. Uploaded and hosted videos play in Qademy's player, with speed, quality, captions and full screen. The video is shown above the text."
+              help="Upload a video file, or give a YouTube or Vimeo address, or the https address of a video you host: an HLS stream (.m3u8, with several qualities) or an .mp4 or .webm file. Uploaded and hosted videos play in Qademy's player, with speed, quality, subtitles and full screen. The video is shown above the text."
             >
               {/* An uploaded video's address is Qademy's own: it is shown by the upload's status, not typed. */}
               {!uploadedVideoId(page.videoUrl?.trim()) && (
@@ -449,7 +449,7 @@ export function PageEditor({
             </Field>
           )}
           {page.kind === 'text' && page.videoUrl && videoFileKind(page.videoUrl.trim()) && !VIDEO_URL.test(page.videoUrl) && (
-            <CaptionsField page={page} disabled={disabled} change={change} />
+            <SubtitlesField key={page.id} draftId={draftId} page={page} disabled={disabled} change={change} />
           )}
           <div>
             <span className={label}>
@@ -959,42 +959,5 @@ function AssignmentEditor({
         </div>
       </div>
     </div>
-  );
-}
-
-/** Captions for a hosted video: one WebVTT file per language (FR-LRN-001). */
-function CaptionsField({ page, disabled, change }: { page: DraftPage; disabled: boolean; change: (fn: (p: DraftPage) => void) => void }) {
-  const list = page.captions ?? [];
-  const problems = list.length ? captionProblems(list, 'Captions') : [];
-  const edit = (i: number, key: 'lang' | 'label' | 'url', value: string) =>
-    change((p) => {
-      const c = (p.captions ??= []);
-      c[i] = { ...c[i], [key]: value };
-    });
-  return (
-    <fieldset className="rounded-md border border-border p-3">
-      <legend className={`${label} px-1`}>Captions (optional)</legend>
-      <p className="mb-2 text-caption text-text-secondary">One WebVTT file (.vtt) per language, at an https address. Learners choose the language in the player.</p>
-      <ul className="flex flex-col gap-2">
-        {list.map((c, i) => (
-          <li key={i} className="grid gap-2 sm:grid-cols-[7rem_10rem_1fr_auto] sm:items-center">
-            <TextField aria-label={`Captions ${i + 1}: language code`} className={input} value={c.lang} maxLength={12} disabled={disabled} placeholder="en" onChange={(e) => edit(i, 'lang', e.target.value.trim())} />
-            <TextField aria-label={`Captions ${i + 1}: language name`} className={input} value={c.label} maxLength={VIDEO_LIMITS.captionLabel} disabled={disabled} placeholder="English" onChange={(e) => edit(i, 'label', e.target.value)} />
-            <TextField aria-label={`Captions ${i + 1}: file address`} className={input} value={c.url} maxLength={VIDEO_LIMITS.url} disabled={disabled} placeholder="https://…/captions.en.vtt" onChange={(e) => edit(i, 'url', e.target.value.trim())} />
-            {!disabled && (
-              <button type="button" className={`${iconBtn} hover:!text-danger-600`} title="Remove these captions" aria-label={`Remove captions ${i + 1}`} onClick={() => change((p) => void (p.captions = (p.captions ?? []).filter((_, j) => j !== i)))}>
-                <TrashIcon />
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-      {problems.length > 0 && <p className="mt-2 text-caption text-danger-600">{problems[0].replace(/^Captions, captions /, 'Captions ')}</p>}
-      {!disabled && list.length < VIDEO_LIMITS.captions && (
-        <button type="button" className={`${smallBtn} mt-2`} onClick={() => change((p) => void (p.captions = [...(p.captions ?? []), { lang: '', label: '', url: '' }]))}>
-          + Add captions
-        </button>
-      )}
-    </fieldset>
   );
 }

@@ -52,6 +52,24 @@ export function minutesFor(page: PackagePage, videos: VideoLengths = new Map()):
 
 const lectureType = (page: PackagePage): LectureType => (page.quiz ? 'QUIZ' : page.lab || page.assignment ? 'ASSIGNMENT' : 'ARTICLE');
 
+/**
+ * The lesson videos in a package, and how many of them have subtitles in each language (FR-ADV-008), most first. Only
+ * Qademy's own player shows them; YouTube and Vimeo videos count as videos, and their own subtitles aren't known.
+ */
+export function subtitleCounts(pkg: PackageCourse): { videos?: number; subtitles?: { lang: string; videos: number }[] } {
+  let videos = 0;
+  const langs = new Map<string, number>();
+  for (const page of pkg.modules.flatMap((m) => m.sections.flatMap((s) => s.pages))) {
+    const html = page.html ?? '';
+    if (page.quiz || !(/<figure class="qv"/.test(html) || /<iframe[^>]*\ssrc="https:\/\/(?:www\.youtube-nocookie\.com\/embed|player\.vimeo\.com\/video)\//.test(html))) continue;
+    videos += 1;
+    const figure = /<figure class="qv"[\s\S]*?<\/figure>/.exec(html)?.[0] ?? '';
+    for (const lang of new Set([...figure.matchAll(/<track [^>]*srclang="([^"]+)"/g)].map((m) => m[1]))) langs.set(lang, (langs.get(lang) ?? 0) + 1);
+  }
+  if (!langs.size) return {};
+  return { videos, subtitles: [...langs].map(([lang, n]) => ({ lang, videos: n })).sort((a, b) => b.videos - a.videos || a.lang.localeCompare(b.lang)) };
+}
+
 /** The counts shown on the course page. `modules` counts the package's modules whose title starts with "Module" unless allModules is set. */
 export function packageStats(pkg: PackageCourse, allModules = false, videos: VideoLengths = new Map()) {
   const pages = pkg.modules.flatMap((m) => m.sections.flatMap((s) => s.pages));
@@ -65,6 +83,7 @@ export function packageStats(pkg: PackageCourse, allModules = false, videos: Vid
     assignments: pages.filter((p) => p.assignment).length,
     questions: quizzes.reduce((n, p) => n + (p.quiz?.questions?.length ?? 0), 0),
     minutes: pages.reduce((n, p) => n + minutesFor(p, videos), 0),
+    ...subtitleCounts(pkg),
   };
 }
 

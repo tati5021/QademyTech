@@ -31,6 +31,8 @@ export class CourseListQuery {
   /** Study time in hours: 0-1, 1-3, 3-6, 6-17 or 17+. */
   @IsOptional() @IsIn(DURATION_FILTERS.map((f) => f.value)) duration?: DurationFilter;
   @IsOptional() @Matches(LANGUAGE_CODE) @MaxLength(10) language?: string;
+  /** Courses with subtitles in this language (FR-ADV-008), whatever its region: "hi". */
+  @IsOptional() @Matches(/^[a-z]{2,3}$/) subtitles?: string;
   /**
    * The person's course languages (FR-ACC-007), comma-separated ("en,hi"): courses in any of them. A chosen
    * `language` wins over this. Up to 10 codes.

@@ -4,7 +4,7 @@ import { signedVideo } from '../media/video-address';
 import { SessionService, type HttpRequest } from '../auth/session.service';
 import { EnrollDto, isCourseSlug, PositionDto, ProgressDto, QuizStartDto, QuizSubmitDto } from './learning.dto';
 import { LearningService } from './learning.service';
-import { PlayerService, PRIVATE, sendResource, type PlayerFile } from './player.service';
+import { PlayerService, PRIVATE, sendResource, sendSubtitles, type PlayerFile } from './player.service';
 
 /** The parts of an Express response the player routes use. */
 interface FileResponse {
@@ -128,6 +128,13 @@ export class LearningController {
       const found = this.player.resource(course.dir, file.slice('resources/'.length), state.enrolled ? null : new Set(state.previewPageIds));
       if (!found) throw new NotFoundException({ code: 'RESOURCE_NOT_FOUND', message: 'There is no such download, or it is part of the full course.' });
       return sendResource(res, found);
+    }
+    // Uploaded subtitles (FR-ADV-008), for whoever may open a page they are on.
+    if (file.startsWith('subtitles/')) {
+      const state = await this.learning.state(user, course.slug);
+      const found = this.player.subtitles(course.dir, file.slice('subtitles/'.length), state.enrolled ? null : new Set(state.previewPageIds));
+      if (!found) throw new NotFoundException({ code: 'SUBTITLES_NOT_FOUND', message: 'There are no such subtitles, or they are part of the full course.' });
+      return sendSubtitles(res, found);
     }
     // Where an uploaded video plays from (NFR-002): signed for an hour or two, for whoever may open a page it is on.
     if (file.startsWith('videos/')) {

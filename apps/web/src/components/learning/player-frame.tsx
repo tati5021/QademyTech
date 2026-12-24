@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import logo from '@qademy/brand/logos/qademy-logo.svg';
 import logoReversed from '@qademy/brand/logos/qademy-logo-reversed.svg';
-import type { CourseLearningState, HostMessage, PlayerMessage, TranscriptSource } from '@qademy/shared';
+import { VIDEO_LIMITS, type CourseLearningState, type HostMessage, type PlayerMessage, type TranscriptSource } from '@qademy/shared';
 import { BuyButton } from './buy-button';
 import { ThemeSwitch } from '../theme-switch';
 import { EnrolButton } from './enrol-button';
@@ -95,7 +95,7 @@ export function PlayerFrame({
         if (typeof pageId !== 'string' || !Array.isArray(tracks)) return;
         const files = tracks
           .filter((t) => t && typeof t.url === 'string' && /^https?:\/\//.test(t.url))
-          .slice(0, 5)
+          .slice(0, VIDEO_LIMITS.captions)
           .map((t) => ({ lang: String(t.lang ?? ''), label: String(t.label ?? t.lang ?? 'Captions'), url: t.url }));
         setCaptions((c) => ({ ...c, [pageId]: files }));
       }

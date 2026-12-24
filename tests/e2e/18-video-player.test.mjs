@@ -758,31 +758,30 @@ tc('UI-29', async () => {
 
     await video.fill('http://videos.example.com/lesson.mov');
     await page.getByText('Use a YouTube or Vimeo link, or an https address ending in .m3u8, .mp4 or .webm.').waitFor();
-    assert.equal(await page.getByRole('group', { name: 'Captions (optional)' }).count(), 0, 'no captions for an address that is not a video file');
+    assert.equal(await page.getByRole('group', { name: 'Subtitles (optional)' }).count(), 0, 'no captions for an address that is not a video file');
     await j.step('Builder: a video address that is not https or not a video file is flagged');
 
     await video.fill(`${server.base}/${files.master}`);
-    const captions = page.getByRole('group', { name: 'Captions (optional)' });
+    const captions = page.getByRole('group', { name: 'Subtitles (optional)' });
     await captions.waitFor();
     assert.equal(await page.getByText('Use a YouTube or Vimeo link').count(), 0);
-    await captions.getByRole('button', { name: '+ Add captions' }).click();
-    await captions.getByLabel('Captions 1: language code').fill('en');
-    await captions.getByLabel('Captions 1: file address').fill(`${server.base}/${files.captions}`);
-    await captions.getByText(/give the language's name/).waitFor();
-    await j.step('An HLS stream: the Captions section appears; a half-filled row says what is missing');
-    await captions.getByLabel('Captions 1: language name').fill('English');
+    await captions.getByRole('button', { name: '+ Give an address' }).click();
+    await captions.getByLabel('Subtitles 1: file address').fill(`${server.base}/${files.captions}`);
+    await captions.getByText('Subtitles 1: choose the language').waitFor();
+    await j.step('An HLS stream: the Subtitles section appears; a half-filled row says what is missing');
+    await captions.getByLabel('Subtitles 1: language').selectOption('en');
     await page.getByText('All changes saved').waitFor({ timeout: 15_000 });
-    assert.equal(await captions.getByText(/give the language/).count(), 0);
+    assert.equal(await captions.getByText(/choose the language$/).count(), 0);
     const draft = await prisma.courseDraft.findUniqueOrThrow({ where: { id } });
     const saved = draft.content.modules[0].lessons[0].pages[0];
     assert.equal(saved.videoUrl, `${server.base}/${files.master}`);
     assert.deepEqual(saved.captions, [{ lang: 'en', label: 'English', url: `${server.base}/${files.captions}` }]);
-    await j.step('Fill in the language name: saved with the video and its English captions');
+    await j.step('Choose the language: saved with the video and its English captions');
 
     await video.fill(YOUTUBE);
     await page.getByText('All changes saved').waitFor({ timeout: 15_000 });
-    assert.equal(await page.getByRole('group', { name: 'Captions (optional)' }).count(), 0, 'YouTube shows its own captions');
-    await j.step('Change it to a YouTube link: the Captions section goes (YouTube has its own)');
+    assert.equal(await page.getByRole('group', { name: 'Subtitles (optional)' }).count(), 0, 'YouTube shows its own captions');
+    await j.step('Change it to a YouTube link: the Subtitles section goes (YouTube has its own)');
   } catch (err) {
     await j.step(`FAILED here: ${String(err.message ?? err).split('\n')[0].slice(0, 80)}`).catch(() => {});
     throw err;

@@ -37,7 +37,7 @@ const sortsFor = (searching: boolean) => [
 ];
 const DEFAULT_SORTS = ['recommended', 'relevance'];
 /** The filters a "Clear filters" link removes (not the topic or the search). */
-const NARROWING = ['level', 'price', 'rating', 'duration', 'language'] as const;
+const NARROWING = ['level', 'price', 'rating', 'duration', 'language', 'subtitles'] as const;
 
 function readFilters(sp: Record<string, string | string[] | undefined>): CourseFilters {
   return {
@@ -51,6 +51,7 @@ function readFilters(sp: Record<string, string | string[] | undefined>): CourseF
     rating: one(sp.rating),
     duration: one(sp.duration),
     language: one(sp.language),
+    subtitles: one(sp.subtitles),
     // FR-ACC-007: "all" shows every language rather than the person's course languages.
     languages: one(sp.languages) === 'all' ? 'all' : undefined,
   };
@@ -309,6 +310,18 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
               </FilterLink>
             ))}
           </FilterGroup>
+          {(facets.subtitles.length > 0 || filters.subtitles) && (
+            <FilterGroup title="Subtitles">
+              <FilterLink href={hrefWith(filters, { subtitles: undefined })} active={!filters.subtitles}>
+                Any subtitles
+              </FilterLink>
+              {facets.subtitles.map((l) => (
+                <FilterLink key={l.value} href={hrefWith(filters, { subtitles: l.value })} active={filters.subtitles === l.value} count={l.count}>
+                  {languageName(l.value)}
+                </FilterLink>
+              ))}
+            </FilterGroup>
+          )}
           {narrowed && (
             <Link
               href={hrefWith(filters, {
@@ -317,6 +330,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
                 rating: undefined,
                 duration: undefined,
                 language: undefined,
+                subtitles: undefined,
               })}
               className="w-fit font-semibold text-primary underline underline-offset-3"
             >

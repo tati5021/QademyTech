@@ -41,6 +41,8 @@ export interface CourseFilters {
   rating?: string;
   duration?: string;
   language?: string;
+  /** FR-ADV-008: courses with subtitles in this language. */
+  subtitles?: string;
   /**
    * FR-ACC-007: in a /courses link, "all" shows every language instead of the person's course languages; to the API,
    * those languages ("en,hi").
@@ -48,7 +50,7 @@ export interface CourseFilters {
   languages?: string;
 }
 
-const NO_FACETS: CourseList['facets'] = { level: [], price: [], rating: [], duration: [], language: [] };
+const NO_FACETS: CourseList['facets'] = { level: [], price: [], rating: [], duration: [], language: [], subtitles: [] };
 
 export async function getCourses(filters: CourseFilters) {
   const params = new URLSearchParams(Object.entries(filters).filter((e): e is [string, string] => !!e[1]));

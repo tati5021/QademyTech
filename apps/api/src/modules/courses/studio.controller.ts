@@ -1,9 +1,9 @@
 import { BadRequestException, Body, Controller, Delete, Get, Header, HttpCode, HttpStatus, NotFoundException, Param, Post, Put, Query, Req, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { RESOURCE_LIMITS, THUMBNAIL } from '@qademy/shared';
+import { RESOURCE_LIMITS, SUBTITLE_LIMITS, THUMBNAIL } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
 import { requireBuilder, requireSignedIn, requireTeacher } from '../auth/staff';
-import { PlayerService, sendResource, type PlayerFile } from '../learning/player.service';
+import { PlayerService, sendResource, sendSubtitles, type PlayerFile } from '../learning/player.service';
 import { CreateDraftDto, SaveDraftDto } from './courses.dto';
 import { DraftsService } from './drafts.service';
 import { VersionsService } from './versions.service';
@@ -91,6 +91,16 @@ export class StudioController {
     return this.drafts.addResource(user, id, file);
   }
 
+  /** POST /api/studio/drafts/:id/subtitles (multipart, one field "file"): store a .vtt or .srt file for a lesson video (FR-ADV-008) and return its address. */
+  @Post('drafts/:id/subtitles')
+  @HttpCode(HttpStatus.OK)
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: SUBTITLE_LIMITS.bytes, files: 1, fields: 0 } }))
+  async uploadSubtitles(@Param('id') id: string, @UploadedFile() file: UploadedResource | undefined, @Req() req: HttpRequest) {
+    const user = await requireBuilder(this.sessions, req);
+    if (!file) throw new BadRequestException({ code: 'NO_FILE', message: 'Choose a file to upload.' });
+    return this.drafts.addSubtitles(user, id, file);
+  }
+
   /**
    * POST /api/studio/drafts/:id/thumbnail (multipart, one field "image"): store a course picture (FR-INS-005) and
    * return its address; the builder puts it in the course details and saves the draft.
@@ -175,6 +185,11 @@ export class StudioController {
       const found = this.player.resource(dir, file.slice('resources/'.length), null);
       if (!found) throw new NotFoundException({ code: 'RESOURCE_NOT_FOUND', message: 'There is no such download in this draft.' });
       return sendResource(res, found);
+    }
+    if (file.startsWith('subtitles/')) {
+      const found = this.player.subtitles(dir, file.slice('subtitles/'.length), null);
+      if (!found) throw new NotFoundException({ code: 'SUBTITLES_NOT_FOUND', message: 'There are no such subtitles in this draft.' });
+      return sendSubtitles(res, found);
     }
     let out: PlayerFile;
     if (file === 'index.html') out = this.player.indexHtml(dir);

@@ -12,6 +12,10 @@ import {
   COURSE_LANGUAGE_OPTIONS,
   extensionOf,
   isResourceType,
+  isSubtitleType,
+  readSubtitles,
+  uploadedSubtitles,
+  uploadedSubtitlesUrl,
   newItemId,
   PREVIEW_ALL,
   draftProblems,
@@ -32,14 +36,28 @@ import {
   type DraftSummary,
   type SessionUser,
   type TaughtCourse,
+  type UploadedSubtitles,
 } from '@qademy/shared';
 import { isStaffEdit, mayChangeDraft } from '../auth/staff';
-import { mediaPath, saveMedia, saveResource } from '../media/media-store';
+import { mediaPath, saveMedia, saveResource, saveSubtitles, subtitlesPath } from '../media/media-store';
 import { draftVideoAddress, uploadedVideoProblems } from '../media/videos.service';
 import { priceTiers } from '../commerce/price-tiers.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { builtByBuilder, draftToPackage, inside, previewsDir, writePackage } from './course-folders';
 import { packageLanguage, packageToDraft } from './course-import';
+
+/** Uploaded subtitles a page names whose file isn't there, worded like the builder's other checks. */
+const missingSubtitles = (content: DraftContent): string[] =>
+  content.modules.flatMap((m) =>
+    m.lessons.flatMap((l) =>
+      l.pages.flatMap((p) =>
+        (p.captions ?? []).flatMap((c) => {
+          const file = uploadedSubtitles(c.url);
+          return file && !existsSync(subtitlesPath(file)) ? [`${m.title} › ${l.title} › ${p.title}: the ${c.label || c.lang} subtitles were not found. Upload them again.`] : [];
+        }),
+      ),
+    ),
+  );
 
 export const draftInclude = {
   author: { select: { name: true, email: true } },
@@ -207,6 +225,29 @@ export class DraftsService {
   }
 
   /**
+   * Store subtitles for a lesson video (FR-ADV-008) and return their address; the builder adds them to the page and
+   * saves. Kept as WebVTT whichever of the two kinds of file was sent.
+   */
+  async addSubtitles(user: SessionUser, id: string, upload: { buffer: Buffer; originalname: string }): Promise<UploadedSubtitles> {
+    const row = await this.findOwn(user, id);
+    if (row.status === 'IN_REVIEW') throw new ConflictException({ code: 'IN_REVIEW', message: 'This course is being reviewed. Withdraw it from review to change it.' });
+    if (row.status === 'APPROVED') throw new ConflictException({ code: 'APPROVED', message: 'This version is published. Start a new edit of the course to change it.' });
+    const refuse = (message: string) => new BadRequestException({ code: 'SUBTITLES_UNREADABLE', message });
+    if (!isSubtitleType(upload.originalname ?? '')) throw refuse('Upload a WebVTT (.vtt) or SubRip (.srt) file.');
+    const { buffer } = upload;
+    const utf16 = buffer[0] === 0xff && buffer[1] === 0xfe ? 'utf-16le' : buffer[0] === 0xfe && buffer[1] === 0xff ? 'utf-16be' : null;
+    let text: string;
+    try {
+      text = new TextDecoder(utf16 ?? 'utf-8', { fatal: true }).decode(buffer);
+    } catch {
+      throw refuse('The file’s letters can’t be read. Save it with the encoding UTF-8 and upload it again.');
+    }
+    const read = readSubtitles(text);
+    if ('problem' in read) throw refuse(read.problem);
+    return { url: uploadedSubtitlesUrl(await saveSubtitles(read.vtt)), lines: read.lines, endSeconds: read.endSeconds };
+  }
+
+  /**
    * Store a course picture (FR-INS-005) and return its address. Its contents must be a JPEG, PNG or WebP image, large
    * enough to stay sharp on the course page. It is turned upright, cropped to 16:9 around its middle and saved as WebP,
    * which drops its metadata (camera, place). Earlier pictures stay: the published course or an undo may still use them.
@@ -323,7 +364,7 @@ export class DraftsService {
   /** What keeps a draft from being submitted or published: its details, its pages, and uploaded videos not ready yet (FR-INS-003). */
   private async problems(row: DraftRow): Promise<string[]> {
     const detail = this.detail(row);
-    return [...draftProblems(detail, detail.content), ...(await uploadedVideoProblems(row, detail.content, row.promoVideoUrl))];
+    return [...draftProblems(detail, detail.content), ...(await uploadedVideoProblems(row, detail.content, row.promoVideoUrl)), ...missingSubtitles(detail.content)];
   }
 
   /** A reviewer's direct edit, checked and ready to publish (FR-ADM-003); ReviewService publishes it. */

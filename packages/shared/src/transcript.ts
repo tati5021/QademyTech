@@ -93,11 +93,14 @@ export function activeLine(lines: TranscriptLine[], seconds: number): number {
   return found;
 }
 
-/** Text in a simple form for searching: lower case, accents and marks taken off, spaces made single. */
+/**
+ * Text in a simple form for searching: lower case, accents taken off, spaces made single. Vowel signs of Indian
+ * scripts are letters, not accents, and stay: “की” is not “का”.
+ */
 export function searchForm(text: string): string {
   return text
     .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/\s+/g, ' ')
     .trim();

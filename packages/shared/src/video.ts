@@ -3,7 +3,7 @@
  *  - a YouTube or Vimeo link, shown in that site's own embedded player, or
  *  - a video file or stream the course hosts: an HLS stream (.m3u8, with several qualities) or a single MP4 or WebM
  *    file, played in Qademy's own player (play, pause, seek, speed 0.5x to 2x, quality, captions, full screen).
- * Captions are WebVTT files (.vtt), one per language.
+ * Captions are WebVTT files (.vtt), one per language: uploaded to Qademy (subtitles.ts) or at another address.
  *
  * Addresses must use https. Outside production, http://localhost and http://127.0.0.1 are allowed too, so videos can
  * be tried (and tested) from a local server.
@@ -23,7 +23,7 @@ export interface DraftCaption {
   url: string;
 }
 
-export const VIDEO_LIMITS = { url: 300, captions: 5, captionLabel: 40 } as const;
+export const VIDEO_LIMITS = { url: 300, captions: 20, captionLabel: 40 } as const;
 export const CAPTION_LANG = /^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$/;
 
 const isProduction = () => typeof process !== 'undefined' && process.env?.NODE_ENV === 'production';
@@ -64,8 +64,15 @@ export const VIDEO_ADDRESS_HELP = 'Use a YouTube or Vimeo link, or an https addr
 export const hasLessonVideo = (html: string | undefined | null) =>
   /<figure[^>]*\sclass="(?:[^"]*\s)?qv[\s"]|<iframe[^>]*\ssrc="https:\/\/(?:www\.youtube-nocookie\.com\/embed|player\.vimeo\.com\/video)\//.test(html ?? '');
 
-/** Whether `url` is a WebVTT captions file address. */
-export const isCaptionsAddress = (url: string) => isMediaAddress(url) && new URL(url).pathname.toLowerCase().endsWith('.vtt');
+const UPLOADED_SUBTITLES = /^\/media\/subtitles\/([a-f0-9]{24}\.vtt)$/;
+/** The stored name of a subtitles file, and the address a page keeps for it. */
+export const SUBTITLE_FILE = /^[a-f0-9]{24}\.vtt$/;
+export const uploadedSubtitlesUrl = (file: string) => `/media/subtitles/${file}`;
+/** The stored file of uploaded subtitles, or null when `url` is not one. */
+export const uploadedSubtitles = (url: string | undefined | null): string | null => UPLOADED_SUBTITLES.exec(url ?? '')?.[1] ?? null;
+
+/** Whether `url` is a WebVTT captions file: one uploaded to Qademy, or an address on another site. */
+export const isCaptionsAddress = (url: string) => uploadedSubtitles(url) !== null || (isMediaAddress(url) && new URL(url).pathname.toLowerCase().endsWith('.vtt'));
 
 /** Problems with a page's captions, as sentences; empty when they are fine. `at` names the page. */
 export function captionProblems(captions: DraftCaption[], at: string): string[] {
@@ -74,7 +81,7 @@ export function captionProblems(captions: DraftCaption[], at: string): string[] 
   const langs = new Set<string>();
   captions.forEach((c, i) => {
     const where = `${at}, captions ${i + 1}`;
-    if (!isCaptionsAddress(c.url)) out.push(`${where}: the captions must be a .vtt file at an https address`);
+    if (!isCaptionsAddress(c.url)) out.push(`${where}: the captions must be a .vtt file at an https address, or a file uploaded here`);
     if (!CAPTION_LANG.test(c.lang)) out.push(`${where}: give the language as a code such as en, hi or ta-IN`);
     else if (langs.has(c.lang.toLowerCase())) out.push(`${where}: there are already captions in ${c.lang}`);
     langs.add(c.lang.toLowerCase());

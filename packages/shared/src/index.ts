@@ -47,5 +47,6 @@ export * from './learning-goals';
 export * from './course-versions';
 export * from './notes';
 export * from './transcript';
+export * from './subtitles';
 export * from './site-content';
 export * from './local-prices';
