@@ -1,6 +1,6 @@
 /** Server-side reads for the course builder and course review (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type AnnouncementCourse, type CouponsAndSales, type InstructorReviews, type InstructorAnnouncements, type ModerationQueue, type InstructorCoupons, type InstructorDashboard, type InstructorAnalytics, type CourseAnalytics, type AdminDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse, type CourseVersions, type VersionComparison, type SiteContent, type LandingPage } from '@qademy/shared';
+import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type AnnouncementCourse, type CouponsAndSales, type InstructorReviews, type InstructorAnnouncements, type ModerationQueue, type InstructorCoupons, type InstructorDashboard, type InstructorAnalytics, type CourseAnalytics, type AdminDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse, type CourseVersions, type VersionComparison, type SiteContent, type LandingPage, type InstructorPrograms, type SubscriptionsBoard } from '@qademy/shared';
 import { apiFetch } from './api-server';
 
 async function get<T>(path: string): Promise<T | null> {
@@ -95,6 +95,9 @@ export const getCoupons = () => get<InstructorCoupons>('/studio/coupons');
 export const getEarnings = (page?: string) => get<EarningsOverview>(`/instructor/earnings${page ? `?page=${encodeURIComponent(page)}` : ''}`);
 
 /** Admin › Revenue share (FR-PAY-007): the shares, the instructors and the latest sales. */
+/** Admin › Subscriptions (FR-PAY-008), and Instructor › Subscriptions and sales (FR-INS-012). */
+export const getSubscriptionsBoard = () => get<SubscriptionsBoard>('/admin/subscriptions');
+export const getInstructorPrograms = () => get<InstructorPrograms>('/instructor/programs');
 export const getRevenueShare = () => get<RevenueShareSettings>('/admin/revenue-share');
 
 /** The prices a paid course can have (FR-INS-010), in paise. */

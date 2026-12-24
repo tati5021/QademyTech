@@ -1,5 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { prisma, type Prisma } from '@qademy/db';
+import { openEnrolment, openNow } from '../learning/access';
 import {
   ANNOUNCEMENT_LIMITS,
   AnnouncementErrorCode,
@@ -53,7 +54,7 @@ export class AnnouncementsService {
 
   private async summary(course: { id: string; slug: string; title: string }): Promise<AnnouncementCourse> {
     const [learners, sent, last] = await Promise.all([
-      prisma.enrollment.count({ where: { courseId: course.id } }),
+      prisma.enrollment.count({ where: { courseId: course.id, ...openNow() } }),
       prisma.announcement.count({ where: { courseId: course.id, deletedAt: null } }),
       prisma.announcement.findFirst({ where: { courseId: course.id, deletedAt: null }, orderBy: { createdAt: 'desc' }, select: { createdAt: true } }),
     ]);
@@ -95,7 +96,7 @@ export class AnnouncementsService {
     if (!checked.ok) throw new BadRequestException({ code: AnnouncementErrorCode.INVALID, message: Object.values(checked.problems)[0], fields: checked.problems });
     const { title, body: text } = checked.value;
 
-    const learnerIds = (await prisma.enrollment.findMany({ where: { courseId: course.id, userId: { not: user.id } }, select: { userId: true } })).map((e) => e.userId);
+    const learnerIds = (await prisma.enrollment.findMany({ where: { courseId: course.id, userId: { not: user.id }, ...openNow() }, select: { userId: true } })).map((e) => e.userId);
     const made = await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`announcements:${course.id}`}))`;
       const recent = await tx.announcement.findMany({ where: { courseId: course.id, createdAt: { gt: new Date(Date.now() - WINDOW_MS) } }, select: { createdAt: true } });
@@ -137,7 +138,7 @@ export class AnnouncementsService {
     const enrolled =
       course.instructorId === user.id ||
       (user.canReview && course.status === 'PUBLISHED') ||
-      !!(await prisma.enrollment.findUnique({ where: { userId_courseId: { userId: user.id, courseId: course.id } }, select: { id: true } }));
+      !!(await openEnrolment(user.id, course.id));
     if (!enrolled) throw new ForbiddenException({ code: 'NOT_ENROLLED', message: 'Enrol in this course to see its announcements.' });
     const size = ANNOUNCEMENT_LIMITS.pageSize;
     const rows = await prisma.announcement.findMany({

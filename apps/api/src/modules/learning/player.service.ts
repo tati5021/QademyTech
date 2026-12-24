@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
+import { openNow } from './access';
 import { createRequire } from 'node:module';
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { Injectable, NotFoundException } from '@nestjs/common';
@@ -78,7 +79,7 @@ export class PlayerService {
     const course = await prisma.course.findFirst({
       where: {
         slug,
-        OR: [{ status: 'PUBLISHED' }, ...(userId ? [{ status: 'UNPUBLISHED' as const, enrollments: { some: { userId } } }] : [])],
+        OR: [{ status: 'PUBLISHED' }, ...(userId ? [{ status: 'UNPUBLISHED' as const, enrollments: { some: { userId, ...openNow() } } }] : [])],
       },
       select: { id: true, slug: true, title: true, contentPath: true, priceMinor: true },
     });

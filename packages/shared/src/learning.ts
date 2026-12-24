@@ -14,6 +14,12 @@ export interface CourseLearningState {
   enrolled: boolean;
   /** Free courses can be enrolled in straight away; paid ones need payment, which is not built yet. */
   free: boolean;
+  /**
+   * Subscriptions (FR-PAY-008, FR-INS-012): whether this learner could open the course with one (theirs, or one on sale),
+   * whether their subscription is running, whether they have the course through it, and whether they had it through one
+   * that has ended (their progress is kept for when they subscribe again or buy the course).
+   */
+  subscription: { included: boolean; active: boolean; using: boolean; ended: boolean };
   /** 0–100, from the pages completed. 0 when not enrolled. */
   progressPct: number;
   /** The page to open: the last one viewed, or the first page. */
@@ -60,6 +66,8 @@ export interface MyCourse {
   completedAt: string | null;
   /** The certificate of a completed course (its public code, FR-CRT-002); null until the course is completed. */
   certificateCode: string | null;
+  /** How they have it (FR-PAY-008): their own, through their subscription, or closed because that ended. */
+  access: 'own' | 'subscription' | 'ended';
   /** When the learner archived it (FR-DSH-005): it shows under Archived in My learning; null when it doesn't. */
   archivedAt: string | null;
 }

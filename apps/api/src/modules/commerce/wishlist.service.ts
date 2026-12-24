@@ -1,5 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { prisma } from '@qademy/db';
+import { openEnrolment } from '../learning/access';
 import { WISHLIST_LIMITS, WishlistErrorCode, type SessionUser, type Wishlist, type WishlistSlugs } from '@qademy/shared';
 import { bestsellerIds, summarySelect, toSummary } from '../catalog/catalog.service';
 import { activeSales } from './sales';
@@ -44,7 +45,7 @@ export class WishlistService {
     const course = await prisma.course.findFirst({ where: { slug, status: 'PUBLISHED' }, select: { id: true } });
     if (!course) throw new NotFoundException({ code: WishlistErrorCode.NOT_FOUND, message: 'There is no published course at this address.' });
     const [enrolled, there, count] = await Promise.all([
-      prisma.enrollment.findUnique({ where: { userId_courseId: { userId: user.id, courseId: course.id } }, select: { id: true } }),
+      openEnrolment(user.id, course.id),
       prisma.wishlistItem.findUnique({ where: { userId_courseId: { userId: user.id, courseId: course.id } }, select: { userId: true } }),
       prisma.wishlistItem.count({ where: { userId: user.id } }),
     ]);

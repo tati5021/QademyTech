@@ -14,6 +14,7 @@ import {
   type SessionUser,
   wantsNotification,
 } from '@qademy/shared';
+import { openNowSql } from '../learning/access';
 import { NotificationsService } from '../notifications/notifications.service';
 import { GoalRemindersService } from './goal-reminders.service';
 import { unfinishedCourses } from './unfinished-courses';
@@ -117,7 +118,7 @@ export class LearningRemindersService implements OnModuleInit, OnModuleDestroy {
         FROM "Enrollment" e
         JOIN "Course" c ON c."id" = e."courseId"
         JOIN "User" u ON u."id" = e."userId"
-        WHERE e."completedAt" IS NULL AND e."archivedAt" IS NULL AND c."status" = 'PUBLISHED'
+        WHERE e."completedAt" IS NULL AND e."archivedAt" IS NULL AND c."status" = 'PUBLISHED' AND ${openNowSql}
           AND u."deletedAt" IS NULL AND u."suspendedAt" IS NULL AND u."emailVerifiedAt" IS NOT NULL
       ), last AS (
         SELECT l."userId", GREATEST(

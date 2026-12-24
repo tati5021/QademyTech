@@ -149,7 +149,7 @@ export class UsersService {
         prisma.enrollment.findMany({
           where: { userId: id },
           orderBy: { createdAt: 'asc' },
-          select: { createdAt: true, progressPct: true, completedAt: true, archivedAt: true, course: { select: { slug: true, title: true } }, certificate: { select: { verifyCode: true, issuedAt: true } } },
+          select: { createdAt: true, progressPct: true, completedAt: true, archivedAt: true, viaSubscription: true, course: { select: { slug: true, title: true } }, certificate: { select: { verifyCode: true, issuedAt: true } } },
         }),
         prisma.lectureProgress.findMany({
           where: { userId: id },
@@ -176,6 +176,7 @@ export class UsersService {
             invoice: true,
             discountMinor: true,
             coupon: { select: { code: true } },
+            subscriptionPeriod: { select: { plan: true, startsAt: true, endsAt: true } },
             items: { select: { priceMinor: true, discountMinor: true, course: { select: { slug: true, title: true } } } },
           },
         }),
@@ -251,6 +252,7 @@ export class UsersService {
           progressPct: Math.round(e.progressPct),
           completedAt: iso(e.completedAt),
           archivedAt: iso(e.archivedAt),
+          throughSubscription: e.viaSubscription,
           certificate: e.certificate ? { code: e.certificate.verifyCode, issuedAt: iso(e.certificate.issuedAt), url: `${appUrl()}/certificates/${e.certificate.verifyCode}` } : null,
         })),
         pages: progress.map((p) => ({ course: courseOf(p.lecture), page: p.lecture.title, completedAt: iso(p.completedAt), lastOpenedAt: iso(p.updatedAt), videoAtSecond: p.positionSeconds, videoWatched: p.watched })),
@@ -268,8 +270,11 @@ export class UsersService {
         paidWith: o.paymentDetail,
         invoice: o.invoice ? { kind: (o.invoice as unknown as InvoiceSnapshot).kind, number: (o.invoice as unknown as InvoiceSnapshot).number } : null,
         coupon: o.coupon ? { code: o.coupon.code, discount: o.discountMinor / 100 } : null,
+        ...(o.subscriptionPeriod ? { subscription: { plan: o.subscriptionPeriod.plan, from: iso(o.subscriptionPeriod.startsAt), until: iso(o.subscriptionPeriod.endsAt) } } : {}),
         courses: o.items.map((i) => ({ course: i.course.slug, title: i.course.title, price: i.priceMinor / 100, ...(i.discountMinor ? { couponDiscount: i.discountMinor / 100 } : {}) })),
       })),
+      // FR-PAY-008, FR-PAY-009
+      subscription: await prisma.subscription.findUnique({ where: { userId: id } }).then((s) => (s ? { plan: s.plan, startedAt: iso(s.startedAt), paidUntil: iso(s.accessUntil), cancelledAt: iso(s.cancelledAt) } : null)),
       wishlist: wishlist.map((w) => ({ course: w.course.slug, title: w.course.title, addedAt: iso(w.createdAt) })),
       // The days they learned in each course (FR-ADM-008), India time.
       learningDays: (await prisma.learnerActivity.findMany({ where: { userId: id }, orderBy: [{ day: 'asc' }], select: { day: true, course: { select: { slug: true } } } })).map((a) => ({ course: a.course.slug, day: a.day.toISOString().slice(0, 10) })),
@@ -311,6 +316,8 @@ export class UsersService {
         agreedRevenueSharePct: profile?.revenueSharePct ?? null,
         // FR-INS-019: without who bought the courses.
         earnings: earned.map((s) => ({ course: s.course.slug, soldAt: iso(s.order.paidAt), price: s.priceMinor / 100, tax: s.taxMinor / 100, sharePct: s.sharePct, earned: s.instructorShareMinor / 100, currency: s.order.currency })),
+        // FR-PAY-008: from subscribers' learning, without who learned.
+        subscriptionEarnings: (await prisma.subscriptionEarning.findMany({ where: { instructorId: id }, orderBy: [{ month: 'asc' }], select: { month: true, learningDays: true, amountMinor: true, course: { select: { slug: true } } } })).map((s) => ({ course: s.course.slug, month: s.month, learningDays: s.learningDays, earned: s.amountMinor / 100 })),
         payouts: payouts.map((p) => ({ amount: p.amountMinor / 100, tdsWithheld: p.tdsMinor / 100, sent: (p.amountMinor - p.tdsMinor) / 100, currency: p.currency, status: p.status, sentTo: p.destination, createdAt: iso(p.createdAt), paidAt: iso(p.paidAt) })),
         // FR-ADM-009: the PAN is kept encrypted and shown masked here, as everywhere; the PAN card is deleted once checked.
         identityAndTaxDetails: verification

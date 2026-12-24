@@ -1,5 +1,5 @@
 import type { Prisma } from '@qademy/db';
-import { financialYear, gstFromInclusive, isGstin, taxInvoiceNumber, type InvoiceLine, type InvoiceSnapshot } from '@qademy/shared';
+import { DOCUMENT_TIME_ZONE, financialYear, formatInZone, gstFromInclusive, isGstin, taxInvoiceNumber, type InvoiceLine, type InvoiceSnapshot, subscriptionTitle, type SubscriptionPlan } from '@qademy/shared';
 
 /**
  * The seller on invoices, from the environment (FR-PAY-004):
@@ -32,6 +32,8 @@ type OrderForInvoice = {
   user: { name: string; email: string };
   /** The coupon used (FR-PAY-005), if any. */
   coupon?: { code: string } | null;
+  /** A subscription payment (FR-PAY-008), which has no items. */
+  subscriptionPeriod?: { plan: SubscriptionPlan; startsAt: Date | null; endsAt: Date | null } | null;
   items: { priceMinor: number; discountMinor?: number; course: { title: string }; sale?: { name: string } | null }[];
 };
 
@@ -54,6 +56,12 @@ export async function issueInvoice(tx: Prisma.TransactionClient, order: OrderFor
         : i.course.title;
     return { description, sac: taxed ? s.sac : null, amountMinor: i.priceMinor, ...(discountMinor ? { discountMinor } : {}), ...gst };
   });
+  const period = order.subscriptionPeriod;
+  if (period) {
+    const day = (d: Date) => formatInZone(d, 'date', DOCUMENT_TIME_ZONE);
+    const dates = period.startsAt && period.endsAt ? ` (${day(period.startsAt)} to ${day(period.endsAt)})` : '';
+    lines.push({ description: `${subscriptionTitle(period.plan)}${dates}`, sac: taxed ? s.sac : null, amountMinor: order.totalMinor, ...gstFromInclusive(order.totalMinor, taxed ? s.ratePct : 0) });
+  }
   const sum = (k: keyof Pick<InvoiceLine, 'amountMinor' | 'taxableMinor' | 'cgstMinor' | 'sgstMinor'>) => lines.reduce((t, l) => t + l[k], 0);
   let number = order.invoiceNumber ?? order.id;
   if (taxed) {

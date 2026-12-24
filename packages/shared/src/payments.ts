@@ -46,6 +46,8 @@ export interface CheckoutReply {
   currency: string;
   /** What is being bought: one course, or the courses of a cart. `priceMinor` is what is paid for it, after any coupon. */
   courses: { slug: string; title: string; priceMinor: number; discountMinor: number; by: 'coupon' | 'sale' | null }[];
+  /** A subscription being bought (FR-PAY-008) instead of courses: "Monthly subscription". */
+  subscription: string | null;
   /** The coupon applied (FR-PAY-005), with what it takes off in all. */
   coupon: { code: string; discountMinor: number } | null;
   /** For Razorpay Checkout (checkout.razorpay.com): the public key id and the Razorpay order to pay. */
@@ -55,12 +57,14 @@ export interface CheckoutReply {
 
 export type OrderState = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED' | 'PARTIALLY_REFUNDED';
 
-/** The result of confirming a payment: when PAID, the learner is enrolled in the courses. */
+/** The result of confirming a payment: when PAID, the learner is enrolled in the courses, or their subscription runs. */
 export interface PaymentResult {
   orderId: string;
   status: OrderState;
   courses: { slug: string; title: string }[];
   invoiceNumber: string | null;
+  /** For a subscription payment (FR-PAY-008), once paid: how long the subscription is paid for. */
+  subscribedUntil: string | null;
 }
 
 /** One order in the purchase history (GET /api/payments/orders). */
@@ -77,6 +81,8 @@ export interface OrderSummary {
   paidAt: string | null;
   /** `priceMinor` is what was paid for each course, after any coupon. */
   items: { slug: string; title: string; priceMinor: number; discountMinor: number; by: 'coupon' | 'sale' | null }[];
+  /** A subscription payment (FR-PAY-008), which has no items; the dates are there once it is paid. */
+  subscription: { title: string; startsAt: string | null; endsAt: string | null } | null;
   /** The coupon used (FR-PAY-005), with what it took off in all. */
   coupon: { code: string; discountMinor: number } | null;
   /** GST included in the total (0 on receipts). */

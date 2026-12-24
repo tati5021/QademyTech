@@ -6,6 +6,7 @@
  */
 import { DOCUMENT_TIME_ZONE, formatInZone } from './preferences';
 import type { SaleKind } from './revenue-share';
+import type { SubscriptionEarningRow } from './subscriptions';
 
 /** Courses are sold, and instructors paid, in rupees. */
 export const EARNINGS_CURRENCY = 'INR';
@@ -100,6 +101,8 @@ export interface EarningsOverview {
   months: EarningsMonth[];
   payouts: EarningsPayout[];
   sales: { items: EarningsSale[]; total: number; page: number; pages: number };
+  /** What subscribers' learning earned (FR-PAY-008), newest month first, and the total of all months. */
+  subscriptions: { items: SubscriptionEarningRow[]; totalMinor: number };
 }
 
 /** A month's statement. */
@@ -116,6 +119,8 @@ export interface EarningsStatement {
   paidMinor: number;
   closingMinor: number;
   sales: EarningsSale[];
+  /** What subscribers' learning in the month earned; known once the month is over (FR-PAY-008). */
+  subscriptions: SubscriptionEarningRow[];
   /** Paid in the month. */
   payouts: EarningsPayout[];
   /** TDS withheld from the month's payouts. */

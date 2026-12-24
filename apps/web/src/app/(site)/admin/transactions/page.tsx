@@ -152,6 +152,12 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                         <span className="block text-caption break-all text-text-secondary">{o.buyer.email}</span>
                       </td>
                       <td className={cell}>
+                        {o.subscription && (
+                          <>
+                            {o.subscription}
+                            <span className="block text-caption text-text-secondary">Instructors’ part split by learning, month by month</span>
+                          </>
+                        )}
                         <ul>
                           {o.items.map((i, n) => (
                             <li key={n}>

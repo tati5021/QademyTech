@@ -133,6 +133,8 @@ Qademy`,
     const rows = items
       .map((i) => `<tr><td style="padding:8px 0;border-bottom:1px solid #e1e4e8">${escape(i.title)}</td><td style="padding:8px 0;border-bottom:1px solid #e1e4e8;text-align:right;white-space:nowrap">${escape(i.price)}</td></tr>`)
       .join('');
+    // FR-PAY-008: a subscription says how long it is paid for instead.
+    const access = d.access ? String(d.access) : '';
     const table =
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:22px;color:#16191d">${rows}` +
       (coupon ? `<tr><td style="padding:8px 0 0;color:#5b616b">${escape(couponLabel)} (included above)</td><td style="padding:8px 0 0;text-align:right;color:#5b616b">−${escape(coupon.discount)}</td></tr>` : '') +
@@ -145,7 +147,7 @@ Qademy`,
       subject: `Your Qademy receipt for ${what}`,
       text: `Hi ${name},
 
-Thank you for your purchase. You now have full access to ${what}.
+Thank you for your purchase. ${access || `You now have full access to ${what}.`}
 
 Receipt ${invoice}${paidOn ? `, paid on ${paidOn}` : ''}
 ${items.map((i) => `${i.title}: ${i.price}`).join('\n')}${coupon ? `
@@ -165,7 +167,7 @@ Qademy`,
         'Thank you for your purchase',
         [
           `Hi ${escape(name)},`,
-          `You now have full access to <b>${escape(what)}</b>.`,
+          access ? escape(access) : `You now have full access to <b>${escape(what)}</b>.`,
           `<span style="font-size:13px;color:#5b616b">Receipt ${escape(invoice)}${paidOn ? ` · Paid on ${escape(paidOn)}` : ''}</span>`,
           table,
           `<span style="font-size:13px;color:#5b616b">${escape(attached)}</span>`,
@@ -173,6 +175,26 @@ Qademy`,
         { label: 'Start learning', url: learnUrl },
         `You can download invoices for all your purchases at <a href="${escape(ordersUrl)}" style="color:#0d6b63">${escape(ordersUrl)}</a>.`,
       ),
+    };
+  },
+  // FR-PAY-009: before a subscription ends. It doesn't renew by itself.
+  'subscription-ending': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const [plan, until, url] = [d.plan, d.until, d.url].map(String);
+    const what = `Your ${plan.toLowerCase()} is paid for until ${until}. It doesn’t renew by itself, so nothing is charged unless you pay for the next period.`;
+    const then = 'If you do nothing, your subscription courses close on that day. Your progress is kept for when you come back, and courses you bought stay yours.';
+    return {
+      subject: `Your Qademy subscription ends on ${until}`,
+      text: `Hi ${name},
+
+${what}
+
+${then}
+
+Renew or cancel: ${url}
+
+Qademy`,
+      html: layout('Your subscription is ending', [`Hi ${escape(name)},`, escape(what), escape(then)], { label: 'Renew my subscription', url }, 'To stop these reminders, cancel your subscription on the same page.'),
     };
   },
   welcome: (d) => {

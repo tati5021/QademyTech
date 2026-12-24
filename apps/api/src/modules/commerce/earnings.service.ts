@@ -13,6 +13,7 @@ import {
   type EarningsPayout,
   type EarningsSale,
   type EarningsStatement,
+  type SubscriptionEarningRow,
   type SessionUser,
 } from '@qademy/shared';
 import { sellerSettings } from './invoice';
@@ -54,6 +55,16 @@ const toSale = (s: Prisma.OrderItemGetPayload<{ select: typeof saleFields }>): E
   earnedMinor: s.instructorShareMinor,
 });
 
+/** What subscribers' learning earned (FR-PAY-008). */
+const learningFields = { id: true, month: true, earnedAt: true, learningDays: true, amountMinor: true, course: { select: { title: true } } } satisfies Prisma.SubscriptionEarningSelect;
+const toLearning = (e: Prisma.SubscriptionEarningGetPayload<{ select: typeof learningFields }>): SubscriptionEarningRow => ({
+  ...e,
+  earnedAt: e.earnedAt.toISOString(),
+  course: e.course.title,
+});
+/** The most rows of subscription earnings the page lists; every one is in its month's statement. */
+const LEARNING_ROWS = 60;
+
 const toPayout = (p: Prisma.PayoutGetPayload<object>): EarningsPayout => ({
   id: p.id,
   createdAt: p.createdAt.toISOString(),
@@ -75,11 +86,13 @@ export class EarningsService {
   async overview(me: SessionUser, page: number): Promise<EarningsOverview> {
     await this.requireEarner(me);
     const where = salesOf(me.id);
-    const [months, payouts, total, schedule] = await Promise.all([
+    const [months, payouts, total, schedule, learning, learned] = await Promise.all([
       this.months(me.id),
       prisma.payout.findMany({ where: { instructorId: me.id, currency: EARNINGS_CURRENCY }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] }),
       prisma.orderItem.count({ where }),
       this.payoutsService.schedule(),
+      prisma.subscriptionEarning.findMany({ where: { instructorId: me.id }, orderBy: [{ month: 'desc' }, { amountMinor: 'desc' }, { id: 'asc' }], take: LEARNING_ROWS, select: learningFields }),
+      prisma.subscriptionEarning.aggregate({ where: { instructorId: me.id }, _sum: { amountMinor: true } }),
     ]);
     const pages = Math.max(1, Math.ceil(total / SALES_PER_PAGE));
     const at = Math.min(Math.max(1, page), pages);
@@ -105,6 +118,7 @@ export class EarningsService {
       months: [...months].reverse(),
       payouts: payouts.map(toPayout),
       sales: { items: items.map(toSale), total, page: at, pages },
+      subscriptions: { items: learning.map(toLearning), totalMinor: learned._sum.amountMinor ?? 0 },
     };
   }
 
@@ -118,14 +132,16 @@ export class EarningsService {
     }
     const { start, end } = monthRange(month);
     const inMonth = { gte: start, lt: end };
-    const [earnedBefore, paidBefore, sales, payouts] = await Promise.all([
+    const [salesBefore, learnedBefore, paidBefore, sales, learning, payouts] = await Promise.all([
       prisma.orderItem.aggregate({ where: salesOf(me.id, { lt: start }), _sum: { instructorShareMinor: true } }),
+      prisma.subscriptionEarning.aggregate({ where: { instructorId: me.id, earnedAt: { lt: start } }, _sum: { amountMinor: true } }),
       prisma.payout.aggregate({ where: paidTo(me.id, { lt: start }), _sum: { amountMinor: true } }),
       prisma.orderItem.findMany({ where: salesOf(me.id, inMonth), orderBy: [{ order: { paidAt: 'asc' } }, { id: 'asc' }], select: saleFields }),
+      prisma.subscriptionEarning.findMany({ where: { instructorId: me.id, month }, orderBy: [{ amountMinor: 'desc' }, { id: 'asc' }], select: learningFields }),
       prisma.payout.findMany({ where: paidTo(me.id, inMonth), orderBy: [{ paidAt: 'asc' }, { id: 'asc' }] }),
     ]);
-    const openingMinor = (earnedBefore._sum.instructorShareMinor ?? 0) - (paidBefore._sum.amountMinor ?? 0);
-    const earnedMinor = sales.reduce((n, s) => n + s.instructorShareMinor, 0);
+    const openingMinor = (salesBefore._sum.instructorShareMinor ?? 0) + (learnedBefore._sum.amountMinor ?? 0) - (paidBefore._sum.amountMinor ?? 0);
+    const earnedMinor = sales.reduce((n, s) => n + s.instructorShareMinor, 0) + learning.reduce((n, l) => n + l.amountMinor, 0);
     const paidMinor = payouts.reduce((n, p) => n + p.amountMinor, 0);
     const tdsMinor = payouts.reduce((n, p) => n + p.tdsMinor, 0);
     const seller = sellerSettings();
@@ -141,12 +157,13 @@ export class EarningsService {
       paidMinor,
       closingMinor: openingMinor + earnedMinor - paidMinor,
       sales: sales.map(toSale),
+      subscriptions: learning.map(toLearning),
       payouts: payouts.map(toPayout),
       tdsMinor,
     };
   }
 
-  /** Each month with a sale or a payout, oldest first, with the balance at its end. */
+  /** Each month with a sale, subscription earnings or a payout, oldest first, with the balance at its end. */
   private async months(instructorId: string): Promise<EarningsMonth[]> {
     // Times are stored in UTC; months are India's (monthRange in @qademy/shared).
     const rows = await prisma.$queryRaw<{ month: string; sales: number; earned: bigint; paid: bigint }[]>`
@@ -158,6 +175,8 @@ export class EarningsService {
         WHERE i."instructorId" = ${instructorId} AND i."sharePct" IS NOT NULL AND o."status" IN ('PAID', 'PARTIALLY_REFUNDED')
           AND o."currency" = ${EARNINGS_CURRENCY} AND o."paidAt" IS NOT NULL
         UNION ALL
+        SELECT l."earnedAt", 0, l."amountMinor", 0 FROM "SubscriptionEarning" l WHERE l."instructorId" = ${instructorId}
+        UNION ALL
         SELECT p."paidAt", 0, 0, p."amountMinor" FROM "Payout" p
         WHERE p."instructorId" = ${instructorId} AND p."status" = 'PAID' AND p."currency" = ${EARNINGS_CURRENCY} AND p."paidAt" IS NOT NULL
       ) t
@@ -167,7 +186,7 @@ export class EarningsService {
 
   /** Instructors, and people who earned before the role was taken away from them. */
   private async requireEarner(me: SessionUser): Promise<void> {
-    if (me.canTeach || (await prisma.orderItem.count({ where: { instructorId: me.id } }))) return;
+    if (me.canTeach || (await prisma.orderItem.count({ where: { instructorId: me.id } })) || (await prisma.subscriptionEarning.count({ where: { instructorId: me.id } }))) return;
     throw new ForbiddenException({ code: EarningsErrorCode.NOT_INSTRUCTOR, message: 'Only instructors have earnings. Apply to teach first.' });
   }
 }

@@ -8,6 +8,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { prisma, type Prisma } from '@qademy/db';
+import { openEnrolment } from '../learning/access';
 import {
   checkGrade,
   checkSubmission,
@@ -125,14 +126,15 @@ export class AssignmentsService {
       select: { id: true, status: true, instructorId: true },
     });
     if (!course) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no course at this address.' });
-    const enrolled = !!(await prisma.enrollment.findUnique({ where: { userId_courseId: { userId: user.id, courseId: course.id } }, select: { id: true } }));
+    const enrolment = await openEnrolment(user.id, course.id);
+    const enrolled = !!enrolment;
     if (course.status !== 'PUBLISHED' && !enrolled) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no course at this address.' });
     const a = await prisma.assignment.findFirst({
       where: { lecture: { section: { courseId: course.id }, OR: [{ sourceKey: `${slug}/${pageId}` }, { id: pageId }] } },
       select: assignmentSelect,
     });
     if (!a) throw new NotFoundException({ code: 'NOT_AN_ASSIGNMENT', message: 'This page has no assignment.' });
-    return { a, enrolled, teaches: course.instructorId === user.id, courseId: course.id };
+    return { a, enrolled, viaSubscription: !!enrolment?.viaSubscription, teaches: course.instructorId === user.id, courseId: course.id };
   }
 
   /** As assignmentAt, but only for learners enrolled in the course. */
@@ -140,7 +142,7 @@ export class AssignmentsService {
     const found = await this.assignmentAt(user, slug, pageId);
     if (!found.enrolled) throw new ForbiddenException({ code: 'NOT_ENROLLED', message: 'Enrol in this course to hand in work.' });
     // Handing in or grading work is learning (FR-ADM-008, FR-INS-018).
-    await recordActivity(user!.id, found.courseId);
+    await recordActivity(user!.id, found.courseId, found.viaSubscription);
     return found.a;
   }
 

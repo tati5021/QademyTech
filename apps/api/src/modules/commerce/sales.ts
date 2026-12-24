@@ -17,7 +17,7 @@ export const topCategoryOf = (category: { id: string; parentId: string | null } 
 export const categoryForSale = { select: { id: true, parentId: true } } as const;
 
 /** The sale on a course now, as the catalog and the cart show it, or null. */
-export function courseSale(course: { priceMinor: number; topCategoryId: string | null }, sales: ActiveSale[]): CourseSale | null {
+export function courseSale(course: { priceMinor: number; topCategoryId: string | null; inSales: boolean }, sales: ActiveSale[]): CourseSale | null {
   const sale = saleFor(course, sales);
   if (!sale) return null;
   const off = couponDiscountMinor(course.priceMinor, { percentOff: sale.percentOff });

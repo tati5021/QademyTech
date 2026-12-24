@@ -105,7 +105,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
             <Tile
               title="Earnings"
               value={money(t.earnedMinor, data.currency)}
-              note={t.sales ? `Your share of ${count(t.sales, 'sale')}; learners paid ${money(t.salesMinor, data.currency)} with GST.` : 'No paid sales.'}
+              note={!t.sales && t.earnedMinor > 0 ? 'From subscribers’ learning.' : t.sales ? `Your share of ${count(t.sales, 'sale')}; learners paid ${money(t.salesMinor, data.currency)} with GST.` : 'No paid sales.'}
             />
             <Tile title="Ratings" value={t.reviews ? `${ratingLabel(t.ratingSum, t.reviews)} ★` : '–'} note={t.reviews ? `Average of ${count(t.reviews, 'new review')}.` : 'No new reviews.'} />
           </div>

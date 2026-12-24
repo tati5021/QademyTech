@@ -191,7 +191,7 @@ export const CouponErrorCode = {
 // ---------------------------------------------------------------------------------------------------------------
 // Platform-wide coupons and timed sales (FR-ADM-007). Finance and super admins make them in Admin › Coupons and sales.
 // A platform coupon has no course: it takes its discount off every paid course in the order. A sale takes a percentage
-// off all paid courses, or those in chosen categories, from its first day to its last (India time). Qademy pays for
+// off the paid courses in sales (FR-INS-012), all or those in chosen categories, from its first day to its last (India time). Qademy pays for
 // both: the instructor's share is worked out on the full price. A course gets the lower of its sale price and its
 // coupon price, never both.
 
@@ -260,9 +260,12 @@ export interface ActiveSale {
   endsAt: Date;
 }
 
-/** The sale on a course: the one with the biggest discount of those that cover it, or null. */
-export function saleFor<S extends ActiveSale>(course: { priceMinor: number; topCategoryId: string | null }, sales: S[]): S | null {
-  if (course.priceMinor <= 0) return null;
+/**
+ * The sale on a course: the one with the biggest discount of those that cover it, or null. A course whose instructor
+ * hasn't opted in to sales (FR-INS-012) is in none.
+ */
+export function saleFor<S extends ActiveSale>(course: { priceMinor: number; topCategoryId: string | null; inSales?: boolean }, sales: S[]): S | null {
+  if (course.priceMinor <= 0 || course.inSales === false) return null;
   let best: S | null = null;
   for (const s of sales) {
     if (s.categoryIds.length && (!course.topCategoryId || !s.categoryIds.includes(course.topCategoryId))) continue;

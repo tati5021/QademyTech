@@ -64,7 +64,7 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
       </Link>
       <h1 className="mt-2 font-display text-h1">Earnings</h1>
       <p className="mt-2 max-w-3xl text-body text-text-secondary">
-        What you earned from your courses, after GST and Qademy’s share. Months follow India time.{' '}
+        What you earned from sales of your courses and from subscribers learning in them, after GST and Qademy’s share. Months follow India time.{' '}
         <Link href="/instructor/payout" className="text-primary underline underline-offset-2">
           Your share and payout details
         </Link>
@@ -82,7 +82,7 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
                 help: e.processingMinor > 0 ? `${money(e.processingMinor, e.currency)} of it is in a payout being processed or on hold` : 'Earned and not paid out yet',
               },
               { name: 'Earned this month', value: e.thisMonthMinor, help: monthLabel(thisMonth) },
-              { name: 'Total earned', value: e.totalMinor, help: `From ${e.sales.total} ${e.sales.total === 1 ? 'sale' : 'sales'}` },
+              { name: 'Total earned', value: e.totalMinor, help: `From ${e.sales.total} ${e.sales.total === 1 ? 'sale' : 'sales'}${e.subscriptions.totalMinor > 0 ? ` and ${money(e.subscriptions.totalMinor, e.currency)} from subscriptions` : ''}` },
               { name: 'Paid out', value: e.paidMinor, help: 'Sent to you so far' },
             ].map(({ name, value, help }, i) => (
               <div key={name} className={`flex flex-col rounded-lg border p-5 ${i === 0 ? 'border-primary bg-bg-subtle' : 'border-border'}`}>
@@ -166,6 +166,25 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
                 </tr>
               ))}
             </Table>
+          )}
+
+          {e.subscriptions.items.length > 0 && (
+            <>
+              <h2 className="mt-10 font-display text-h3">Subscriptions</h2>
+              <p className="mt-2 max-w-3xl text-body-sm text-text-secondary">
+                Each month’s subscription income is shared between courses by learning days: one for each subscriber and day they learned in the course.
+              </p>
+              <Table name="Subscriptions" heads={[{ text: 'Month' }, { text: 'Course' }, { text: 'Learning days', right: true }, { text: 'You earned', right: true }]}>
+                {e.subscriptions.items.map((s) => (
+                  <tr key={s.id} className="border-t border-border">
+                    <td className={`${cell} whitespace-nowrap`}>{monthLabel(s.month)}</td>
+                    <td className={cell}>{s.course}</td>
+                    <td className={num}>{s.learningDays.toLocaleString('en-IN')}</td>
+                    <td className={`${num} font-semibold`}>{money(s.amountMinor, e.currency)}</td>
+                  </tr>
+                ))}
+              </Table>
+            </>
           )}
 
           <h2 id="sales" className="mt-10 scroll-mt-24 font-display text-h3">

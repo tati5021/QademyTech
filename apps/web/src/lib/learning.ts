@@ -1,7 +1,7 @@
 /** Server-side reads of the learning API for the signed-in learner (the session cookie is passed along). */
 import { cache } from 'react';
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type Cart, type CertificateView, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseReviews, type LearningGoalView, type MyCourse, type OrderSummary, type PaymentsConfig } from '@qademy/shared';
+import { SESSION_COOKIE, type Cart, type CertificateView, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseReviews, type LearningGoalView, type MyCourse, type OrderSummary, type PaymentsConfig, type SubscriptionOffer } from '@qademy/shared';
 import { apiFetch } from './api-server';
 
 async function get<T>(path: string): Promise<T | null> {
@@ -29,6 +29,9 @@ export const getLearningGoal = () => get<LearningGoalView>('/learning/goal');
 
 /** A certificate as the signed-in person sees it: its owner also gets the LinkedIn links (FR-CRT-003). */
 export const getCertificateForViewer = (code: string) => get<CertificateView>(`/certificates/${encodeURIComponent(code)}`);
+
+/** The subscription offer, with the signed-in person's own subscription (FR-PAY-008). */
+export const getSubscriptionOffer = () => get<SubscriptionOffer>('/subscription');
 
 /** Which checkout the site uses (Razorpay, the local sandbox, or none); null when the API is down. */
 export const getPaymentsConfig = () => get<PaymentsConfig>('/payments/config');

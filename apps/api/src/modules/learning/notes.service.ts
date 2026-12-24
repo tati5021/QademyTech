@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { prisma } from '@qademy/db';
+import { openEnrolment } from './access';
 import { checkNote, NOTE_LIMITS, NoteErrorCode, sortNotes, type CourseNotes, type LectureNote, type SessionUser } from '@qademy/shared';
 
 const PAGE_ID = /^[A-Za-z0-9_-]{1,120}$/;
@@ -46,7 +47,7 @@ export class NotesService {
       select: { id: true, slug: true, title: true, status: true },
     });
     if (!course) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no course at this address.' });
-    const enrolled = await prisma.enrollment.findUnique({ where: { userId_courseId: { userId: user.id, courseId: course.id } }, select: { id: true } });
+    const enrolled = await openEnrolment(user.id, course.id);
     if (!enrolled) {
       if (course.status !== 'PUBLISHED') throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no course at this address.' });
       throw new ForbiddenException({ code: NoteErrorCode.NOT_ENROLLED, message: 'Enrol in this course to keep notes on it.' });

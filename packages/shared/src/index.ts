@@ -6,6 +6,7 @@ export * from './auth';
 export * from './catalog';
 export * from './learning';
 export * from './payments';
+export * from './subscriptions';
 export * from './revenue-share';
 export * from './earnings';
 export * from './payouts';

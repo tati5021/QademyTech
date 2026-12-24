@@ -512,6 +512,9 @@ export function AccountMenu({ user }: { user: SessionUser }) {
             <Link href="/purchases" onClick={close} className={item}>
               Purchases
             </Link>
+            <Link href="/subscribe" onClick={close} className={item}>
+              Subscription
+            </Link>
             <Link href="/notifications" onClick={close} className={item}>
               Notifications
             </Link>
@@ -556,6 +559,11 @@ export function AccountMenu({ user }: { user: SessionUser }) {
             {user.canTeach && (
               <Link href="/instructor/coupons" onClick={close} className={item}>
                 Coupons
+              </Link>
+            )}
+            {user.canTeach && (
+              <Link href="/instructor/programs" onClick={close} className={item}>
+                Subscriptions and sales
               </Link>
             )}
             {user.canTeach && (

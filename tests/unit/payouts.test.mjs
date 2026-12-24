@@ -87,7 +87,7 @@ tc('UT-POUT-05', async () => {
     month: '2026-12', open: false, issuedAt: '2027-01-02T06:00:00.000Z', currency: 'INR',
     payer: { name: 'Qademy Learning Private Limited', address: null, gstin: null },
     instructor: { name: 'Asha Rao', email: 'asha@example.com' },
-    openingMinor: 165000, earnedMinor: 0, paidMinor: 165000, closingMinor: 0, sales: [], payouts: [payout], tdsMinor: 165,
+    openingMinor: 165000, earnedMinor: 0, paidMinor: 165000, closingMinor: 0, sales: [], subscriptions: [], payouts: [payout], tdsMinor: 165,
   };
   const csv = statementCsv(s).replace(/^\uFEFF/, '').trimEnd().split('\r\n');
   assert.equal(csv.length, 4);

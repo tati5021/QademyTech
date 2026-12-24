@@ -169,7 +169,8 @@ export class ReviewService {
       throw new ConflictException({ code: 'EDIT_IN_PROGRESS', message: `${teacher.name} is editing this course directly. Publish or discard that edit before handing the course over.` });
     }
     await prisma.$transaction([
-      prisma.course.update({ where: { id: course.id }, data: { instructorId: teacher.id } }),
+      // Subscriptions and platform-wide sales are each instructor's own choice (FR-INS-012), so the new one starts without.
+      prisma.course.update({ where: { id: course.id }, data: { instructorId: teacher.id, inSubscription: false, inSales: false } }),
       prisma.courseDraft.updateMany({ where: { courseId: course.id, authorId: course.instructorId, status: { not: 'APPROVED' } }, data: { authorId: teacher.id } }),
       prisma.auditLog.create({
         data: { actorId: admin.id, action: 'course.assign', targetType: 'Course', targetId: course.id, before: { instructorId: course.instructorId }, after: { instructorId: teacher.id } },
@@ -192,7 +193,7 @@ export class ReviewService {
   private async courseBySlug(slug: string) {
     const course = await prisma.course.findUnique({
       where: { slug },
-      select: { id: true, slug: true, title: true, status: true, contentPath: true, instructorId: true, _count: { select: { enrollments: true, orderItems: true } } },
+      select: { id: true, slug: true, title: true, status: true, contentPath: true, instructorId: true, _count: { select: { enrollments: true, orderItems: true, subscriptionEarnings: true } } },
     });
     if (!course) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no such course.' });
     return course;
@@ -329,7 +330,7 @@ export class ReviewService {
   async remove(admin: SessionUser, slug: string): Promise<AdminCourseRow[]> {
     const course = await this.courseBySlug(slug);
     if (course.status === 'PUBLISHED') throw new ConflictException({ code: 'PUBLISHED', message: 'Unpublish the course before deleting it.' });
-    if (course._count.enrollments || course._count.orderItems) {
+    if (course._count.enrollments || course._count.orderItems || course._count.subscriptionEarnings) {
       throw new ConflictException({
         code: 'HAS_LEARNERS',
         message: 'Learners have enrolled in or bought this course, so it cannot be deleted. Keep it unpublished instead: they keep their access and receipts.',

@@ -9,17 +9,18 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { prisma, type Prisma } from '@qademy/db';
-import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutGateway, type CheckoutReply, type CouponCheck, CouponErrorCode, bestOffer, saleFor, type ActiveSale, type OrderSummary, type PaymentResult, type SandboxPayment, type SessionUser, type InvoiceSnapshot, invoicePayment } from '@qademy/shared';
+import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutGateway, type CheckoutReply, type CouponCheck, CouponErrorCode, bestOffer, saleFor, type ActiveSale, type OrderSummary, type PaymentResult, type SandboxPayment, type SessionUser, type InvoiceSnapshot, invoicePayment, formatInZone, poolOf, subscriptionTitle, type SubscriptionPlan } from '@qademy/shared';
 import { NotificationsService } from '../notifications/notifications.service';
 import { issueInvoice } from './invoice';
 import { recordSplits } from './revenue-share.service';
 import { invoicePdf } from './invoice-pdf';
 import { applyCoupon, lockCoupon, REUSE_PENDING_MS, type AppliedCoupon } from './coupon-rules';
 import { activeSales, categoryForSale, topCategoryOf } from './sales';
+import { extendSubscription, subscriptionRules } from './subscription-rules';
 import { checkoutGateway, createRazorpayOrder, describePayment, fetchRazorpayPayment, isValidPaymentSignature, isValidWebhookSignature } from './razorpay';
 
 /** What an invoice needs from an order. */
-const invoiceInclude = { user: { select: { name: true, email: true } }, coupon: { select: { code: true } }, items: { include: { course: { select: { title: true } }, sale: { select: { name: true } } } } } as const;
+const invoiceInclude = { user: { select: { name: true, email: true } }, coupon: { select: { code: true } }, subscriptionPeriod: true, items: { include: { course: { select: { title: true } }, sale: { select: { name: true } } } } } as const;
 
 /** A published, paid course its buyer doesn't have yet. */
 export interface SellableCourse {
@@ -32,6 +33,8 @@ export interface SellableCourse {
   instructorId: string;
   /** Its top-level category, for sales (FR-ADM-007). */
   topCategoryId: string | null;
+  /** Its instructor lets platform-wide sales lower its price (FR-INS-012). */
+  inSales: boolean;
 }
 
 /** A course of a checkout with what comes off it, and by what: the coupon, or a sale (the lower price wins). */
@@ -83,12 +86,13 @@ export class CommerceService {
   async sellable(user: SessionUser, slug: string): Promise<SellableCourse> {
     const course = await prisma.course.findFirst({
       where: { slug, status: 'PUBLISHED' },
-      select: { id: true, slug: true, title: true, priceMinor: true, currency: true, instructorId: true, category: categoryForSale },
+      select: { id: true, slug: true, title: true, priceMinor: true, currency: true, instructorId: true, inSales: true, category: categoryForSale },
     });
     if (!course) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no published course at this address.' });
     if (course.priceMinor <= 0) throw new BadRequestException({ code: 'FREE_COURSE', message: 'This course is free: enrol in it instead.' });
     const enrolled = await prisma.enrollment.findUnique({ where: { userId_courseId: { userId: user.id, courseId: course.id } } });
-    if (enrolled) throw new ConflictException({ code: 'ALREADY_ENROLLED', message: 'You already have this course.' });
+    // A subscriber can buy a course to keep it when the subscription ends (FR-PAY-008).
+    if (enrolled && !enrolled.viaSubscription) throw new ConflictException({ code: 'ALREADY_ENROLLED', message: 'You already have this course.' });
     const { category, ...rest } = course;
     return { ...rest, topCategoryId: topCategoryOf(category) };
   }
@@ -211,22 +215,23 @@ export class CommerceService {
       amountMinor: totalMinor,
       currency,
       courses: priced.courses.map(({ slug, title, priceMinor, discountMinor, by }) => ({ slug, title, priceMinor: priceMinor - discountMinor, discountMinor, by })),
+      subscription: null,
       coupon: priced.coupon ? { code: priced.coupon.code, discountMinor: couponPart(priced.courses) } : null,
       razorpay: gateway === 'RAZORPAY' ? { keyId: process.env.RAZORPAY_KEY_ID!, orderId: o.gatewayOrderRef! } : undefined,
       prefill: { name: user.name, email: user.email },
     });
     if (reused) return reply(order);
 
+    // Razorpay keeps up to 256 characters per note.
+    return reply(await this.openAtGateway(order, { courses: courses.map((c) => c.slug).join(' ').slice(0, 256), ...(priced.coupon ? { coupon: priced.coupon.code } : {}) }));
+  }
+
+  /** Make the gateway's order for one of ours that waits for payment, and keep its id. */
+  private async openAtGateway(order: { id: string; gateway: string; totalMinor: number; currency: string }, notes: Record<string, string>): Promise<{ id: string; gatewayOrderRef: string | null }> {
     let gatewayOrderRef: string;
-    if (gateway === 'RAZORPAY') {
+    if (order.gateway === 'RAZORPAY') {
       try {
-        const rzp = await createRazorpayOrder({
-          amountMinor: totalMinor,
-          currency,
-          receipt: order.id,
-          // Razorpay keeps up to 256 characters per note.
-          notes: { orderId: order.id, courses: courses.map((c) => c.slug).join(' ').slice(0, 256), ...(priced.coupon ? { coupon: priced.coupon.code } : {}) },
-        });
+        const rzp = await createRazorpayOrder({ amountMinor: order.totalMinor, currency: order.currency, receipt: order.id, notes: { orderId: order.id, ...notes } });
         gatewayOrderRef = rzp.id;
       } catch (err) {
         this.logger.error(`Razorpay order for ${order.id} failed: ${(err as Error).message}`);
@@ -236,8 +241,37 @@ export class CommerceService {
     } else {
       gatewayOrderRef = `sandbox_${order.id}`;
     }
-    const saved = await prisma.order.update({ where: { id: order.id }, data: { gatewayOrderRef } });
-    return reply(saved);
+    return prisma.order.update({ where: { id: order.id }, data: { gatewayOrderRef } });
+  }
+
+  /**
+   * Start paying for a subscription period (FR-PAY-008): an order without courses. SubscriptionsService has checked that
+   * it can be bought. An open checkout for the same plan and price is used again.
+   */
+  async startSubscription(user: SessionUser, plan: SubscriptionPlan, priceMinor: number): Promise<CheckoutReply> {
+    const gateway = this.requireGateway();
+    const currency = 'INR';
+    const open = await prisma.order.findFirst({
+      where: { userId: user.id, status: 'PENDING', gateway, totalMinor: priceMinor, currency, subscriptionPeriod: { is: { plan } }, gatewayOrderRef: { not: null }, createdAt: { gt: new Date(Date.now() - REUSE_PENDING_MS) } },
+      orderBy: { createdAt: 'desc' },
+    });
+    const order =
+      open ??
+      (await this.openAtGateway(
+        await prisma.order.create({ data: { userId: user.id, gateway, subtotalMinor: priceMinor, totalMinor: priceMinor, currency, subscriptionPeriod: { create: { plan } } } }),
+        { subscription: plan },
+      ));
+    return {
+      orderId: order.id,
+      gateway,
+      amountMinor: priceMinor,
+      currency,
+      courses: [],
+      subscription: subscriptionTitle(plan),
+      coupon: null,
+      razorpay: gateway === 'RAZORPAY' ? { keyId: process.env.RAZORPAY_KEY_ID!, orderId: order.gatewayOrderRef! } : undefined,
+      prefill: { name: user.name, email: user.email },
+    };
   }
 
   /** Razorpay Checkout's reply, passed on by the browser: accepted only with a valid signature for this order. */
@@ -318,7 +352,7 @@ export class CommerceService {
       where: { userId: user.id },
       orderBy: { createdAt: 'desc' },
       take: 100,
-      include: { coupon: { select: { code: true } }, items: { include: { course: { select: { slug: true, title: true } } } } },
+      include: { coupon: { select: { code: true } }, subscriptionPeriod: true, items: { include: { course: { select: { slug: true, title: true } } } } },
     });
     return rows.map((o) => ({
       id: o.id,
@@ -331,6 +365,9 @@ export class CommerceService {
       createdAt: o.createdAt.toISOString(),
       paidAt: o.paidAt?.toISOString() ?? null,
       items: o.items.map((i) => ({ slug: i.course.slug, title: i.course.title, priceMinor: i.priceMinor, discountMinor: i.discountMinor, by: discountBy(i) })),
+      subscription: o.subscriptionPeriod
+        ? { title: subscriptionTitle(o.subscriptionPeriod.plan), startsAt: o.subscriptionPeriod.startsAt?.toISOString() ?? null, endsAt: o.subscriptionPeriod.endsAt?.toISOString() ?? null }
+        : null,
       coupon: o.coupon ? { code: o.coupon.code, discountMinor: couponPart(o.items.map((i) => ({ ...i, by: discountBy(i) }))) } : null,
       taxMinor: o.taxMinor,
       invoiceKind: o.status === 'PAID' || o.status === 'PARTIALLY_REFUNDED' ? ((o.invoice as InvoiceSnapshot | null)?.kind ?? 'receipt') : null,
@@ -370,28 +407,43 @@ export class CommerceService {
   }
 
   private async result(orderId: string): Promise<PaymentResult> {
-    const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: { include: { course: { select: { slug: true, title: true } } } } } });
-    return { orderId: order.id, status: order.status, courses: order.items.map((i) => i.course), invoiceNumber: order.invoiceNumber };
+    const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: { subscriptionPeriod: true, items: { include: { course: { select: { slug: true, title: true } } } } } });
+    return {
+      orderId: order.id,
+      status: order.status,
+      courses: order.items.map((i) => i.course),
+      invoiceNumber: order.invoiceNumber,
+      subscribedUntil: order.subscriptionPeriod?.endsAt?.toISOString() ?? null,
+    };
   }
 
   /**
-   * Mark an order paid and enrol its learner in its courses, once. A failed order can still be paid: Razorpay lets the
+   * Mark an order paid and enrol its learner in its courses, or extend their subscription (FR-PAY-008), once. A failed order can still be paid: Razorpay lets the
    * learner retry on the same order after a declined payment.
    */
   private async fulfil(orderId: string, paymentRef: string | null, paidWith: PaidWith): Promise<void> {
     const paidAt = new Date();
     const done = await prisma.$transaction(async (tx) => {
-      const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true } });
+      const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true, subscriptionPeriod: true } });
       const invoiceNumber = `QAD-${paidAt.toISOString().slice(0, 10).replace(/-/g, '')}-${order.id.slice(-8).toUpperCase()}`;
       const claimed = await tx.order.updateMany({
         where: { id: orderId, status: { in: ['PENDING', 'FAILED'] } },
         data: { status: 'PAID', paidAt, gatewayPaymentRef: paymentRef, invoiceNumber, paymentMethod: paidWith.method, paymentDetail: paidWith.detail },
       });
       if (claimed.count === 0) return null; // already paid (or refunded)
+      const period = order.subscriptionPeriod;
+      if (period) await extendSubscription(tx, order.userId, orderId, period.plan, paidAt); // before the invoice, which gives its dates
       // The invoice (FR-PAY-004), with the tax invoice number taken in the same transaction as the payment.
       const paid = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: invoiceInclude });
       const invoice = await issueInvoice(tx, paid);
-      await tx.order.update({ where: { id: orderId }, data: { invoice: invoice as unknown as Prisma.InputJsonValue, taxMinor: invoice.totals.cgstMinor + invoice.totals.sgstMinor } });
+      const taxMinor = invoice.totals.cgstMinor + invoice.totals.sgstMinor;
+      await tx.order.update({ where: { id: orderId }, data: { invoice: invoice as unknown as Prisma.InputJsonValue, taxMinor } });
+      if (period) {
+        // The instructors' part, at the share in force now; it is split by learning when each month is over.
+        const { poolPct } = await subscriptionRules(tx);
+        const netMinor = order.totalMinor - taxMinor;
+        await tx.subscriptionPeriod.update({ where: { orderId }, data: { netMinor, poolPct, poolMinor: poolOf(netMinor, poolPct) } });
+      }
       // The invoice has a line for each item, in the same order.
       await recordSplits(tx, paid.items, invoice.lines.map((l) => l.cgstMinor + l.sgstMinor), invoice.ratePct);
       // A coupon's use counts once its order is paid. A payment already taken is never refused, so a checkout started
@@ -404,8 +456,9 @@ export class CommerceService {
         if (!existing) {
           await tx.enrollment.create({ data: { userId: order.userId, courseId: item.courseId } });
           await tx.course.update({ where: { id: item.courseId }, data: { enrollmentCount: { increment: 1 } } });
-        } else if (existing.archivedAt) {
-          await tx.enrollment.update({ where: { id: existing.id }, data: { archivedAt: null } });
+        } else if (existing.archivedAt || existing.viaSubscription) {
+          // Had it through a subscription: it is theirs now, with the progress they made.
+          await tx.enrollment.update({ where: { id: existing.id }, data: { archivedAt: null, viaSubscription: false } });
         } else {
           // Paid in two windows at once, say: the money was taken, so someone has to look at it.
           this.logger.warn(`Order ${orderId} paid for course ${item.courseId}, which its buyer already had`);
@@ -426,9 +479,11 @@ export class CommerceService {
   private async sendReceipt(orderId: string) {
     const order = await prisma.order.findUniqueOrThrow({
       where: { id: orderId },
-      include: { user: { select: { name: true, email: true, timeZone: true } }, coupon: { select: { code: true } }, items: { include: { course: { select: { slug: true, title: true } }, sale: { select: { name: true } } } } },
+      include: { user: { select: { name: true, email: true, timeZone: true } }, coupon: { select: { code: true } }, subscriptionPeriod: true, items: { include: { course: { select: { slug: true, title: true } }, sale: { select: { name: true } } } } },
     });
     const first = order.items[0]?.course;
+    const period = order.subscriptionPeriod;
+    const until = period?.endsAt ? formatInZone(period.endsAt, 'longDate', order.user.timeZone) : '';
     const invoice = await this.invoiceOf(orderId);
     const pdf = await invoicePdf(invoice, invoicePayment(order));
     const kind = invoice.kind === 'tax-invoice' ? 'invoice' : 'receipt';
@@ -449,14 +504,18 @@ export class CommerceService {
         timeZone: order.user.timeZone,
         total: money(order.totalMinor, order.currency),
         paidWith: order.paymentDetail,
-        items: order.items.map((i) => ({ title: i.course.title, price: money(i.priceMinor, order.currency) })),
+        items: period
+          ? [{ title: subscriptionTitle(period.plan), price: money(order.totalMinor, order.currency) }]
+          : order.items.map((i) => ({ title: i.course.title, price: money(i.priceMinor, order.currency) })),
+        // FR-PAY-008: what a subscription payment gives.
+        access: period ? `Your subscription is paid for until ${until}. It doesn’t renew by itself: we remind you before it ends.` : null,
         coupon: order.coupon ? { code: order.coupon.code, discount: money(couponPart(order.items.map((i) => ({ ...i, by: discountBy(i) }))), order.currency) } : null,
         // FR-ADM-007: what sales took off, one line for each sale.
         sales: [...new Set(order.items.filter((i) => i.sale).map((i) => i.sale!.name))].map((name) => ({
           name,
           discount: money(order.items.filter((i) => i.sale?.name === name).reduce((n, i) => n + i.discountMinor, 0), order.currency),
         })),
-        learnUrl: first && order.items.length === 1 ? `${appUrl()}/learn/${first.slug}` : `${appUrl()}/my-learning`,
+        learnUrl: period ? `${appUrl()}/subscribe` : first && order.items.length === 1 ? `${appUrl()}/learn/${first.slug}` : `${appUrl()}/my-learning`,
         ordersUrl: `${appUrl()}/purchases`,
       },
     });

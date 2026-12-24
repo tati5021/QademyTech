@@ -29,7 +29,7 @@ export default async function PurchasesPage() {
   return (
     <section className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
       <h1 className="font-display text-h1">Purchases</h1>
-      <p className="mt-2 text-body-lg text-text-secondary">Courses you have bought, with their receipts and invoices. Prices include GST.</p>
+      <p className="mt-2 text-body-lg text-text-secondary">Courses and subscriptions you have bought, with their receipts and invoices. Prices include GST.</p>
 
       {orders === null ? (
         <p className="mt-8 text-body text-text-secondary">We couldn’t load your purchases just now. Please try again in a moment.</p>
@@ -62,6 +62,16 @@ export default async function PurchasesPage() {
                 <tr key={o.id} className="border-t border-border">
                   <td className="px-4 py-3 whitespace-nowrap">{date(o.paidAt ?? o.createdAt, tz)}</td>
                   <td className="px-4 py-3">
+                    {o.subscription && (
+                      <Link href="/subscribe" className="block font-semibold text-text hover:underline">
+                        {o.subscription.title}
+                        {o.subscription.startsAt && o.subscription.endsAt && (
+                          <span className="block text-caption font-normal text-text-secondary">
+                            {date(o.subscription.startsAt, tz)} to {date(o.subscription.endsAt, tz)}
+                          </span>
+                        )}
+                      </Link>
+                    )}
                     {o.items.map((i) => (
                       <Link key={i.slug} href={o.status === 'PAID' ? `/learn/${i.slug}` : `/courses/${i.slug}`} className="block font-semibold text-text hover:underline">
                         {i.title}

@@ -16,11 +16,11 @@ export class CartService {
   async read(user: SessionUser): Promise<Cart> {
     const rows = await prisma.cartItem.findMany({
       // A course the learner already has is never offered for sale again.
-      where: { userId: user.id, course: { enrollments: { none: { userId: user.id } } } },
+      where: { userId: user.id, course: { enrollments: { none: { userId: user.id, viaSubscription: false } } } },
       orderBy: { createdAt: 'asc' },
       include: {
         course: {
-          select: { slug: true, title: true, status: true, priceMinor: true, currency: true, level: true, thumbnailUrl: true, instructor: { select: { name: true } }, category: { select: { slug: true, id: true, parentId: true } } },
+          select: { slug: true, title: true, status: true, priceMinor: true, currency: true, level: true, thumbnailUrl: true, inSales: true, instructor: { select: { name: true } }, category: { select: { slug: true, id: true, parentId: true } } },
         },
       },
     });
@@ -38,7 +38,7 @@ export class CartService {
         priceMinor: c.priceMinor,
         currency: c.currency,
         previousPriceMinor: state === 'buy' && priceMinor !== c.priceMinor ? priceMinor : null,
-        sale: state === 'buy' ? courseSale({ priceMinor: c.priceMinor, topCategoryId: topCategoryOf(c.category) }, sales) : null,
+        sale: state === 'buy' ? courseSale({ priceMinor: c.priceMinor, topCategoryId: topCategoryOf(c.category), inSales: c.inSales }, sales) : null,
       };
     });
     const buy = items.filter((i) => i.state === 'buy');

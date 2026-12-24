@@ -49,6 +49,7 @@ export const summarySelect = {
   contentUpdatedAt: true,
   updatedAt: true,
   publishedAt: true,
+  inSales: true,
   instructor: { select: { name: true } },
   category: { select: { slug: true, name: true, id: true, parentId: true } },
 } satisfies Prisma.CourseSelect;
@@ -111,7 +112,7 @@ export function toSummary(row: SummaryRow, sales: ActiveSale[] = [], best: Reado
     enrollmentCount: row.enrollmentCount,
     instructor: row.instructor.name,
     category: row.category && { slug: row.category.slug, name: row.category.name },
-    sale: courseSale({ priceMinor: row.priceMinor, topCategoryId: topCategoryOf(row.category) }, sales),
+    sale: courseSale({ priceMinor: row.priceMinor, topCategoryId: topCategoryOf(row.category), inSales: row.inSales }, sales),
     stats,
     updatedAt: (row.contentUpdatedAt ?? row.updatedAt).toISOString(),
     language: row.language,

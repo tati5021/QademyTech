@@ -193,6 +193,14 @@ export function PlayerFrame({
                 <Link href={`/login?next=${encodeURIComponent(`/courses/${slug}`)}`} className={`${barButton} bg-primary text-on-primary hover:bg-primary-hover`}>
                   Log in to enrol
                 </Link>
+              ) : state.subscription.included && state.subscription.active ? (
+                <EnrolButton slug={slug} className="!px-3 !py-2 text-body-sm">
+                  Start with your subscription
+                </EnrolButton>
+              ) : state.subscription.ended ? (
+                <Link href="/subscribe" className={`${barButton} bg-primary text-on-primary hover:bg-primary-hover`}>
+                  Subscribe again
+                </Link>
               ) : state.signedIn ? (
                 <BuyButton slug={slug} className="!px-3 !py-2 text-body-sm">
                   Buy for {priceLabel}

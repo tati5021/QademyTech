@@ -8,6 +8,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { prisma, type Prisma } from '@qademy/db';
+import { openEnrolment } from '../learning/access';
 import {
   checkAnswer,
   checkQuestion,
@@ -103,10 +104,7 @@ export class QaService {
       select: { id: true, slug: true, title: true, instructorId: true, status: true },
     });
     if (!course) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no course at this address.' });
-    const enrolled = await prisma.enrollment.findUnique({
-      where: { userId_courseId: { userId: user.id, courseId: course.id } },
-      select: { id: true },
-    });
+    const enrolled = await openEnrolment(user.id, course.id);
     const role: Access['role'] | null =
       course.instructorId === user.id
         ? 'instructor'

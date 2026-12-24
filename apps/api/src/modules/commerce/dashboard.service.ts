@@ -42,12 +42,13 @@ export function zoneOf(tz: string | null | undefined): string {
 /**
  * The instructor dashboard (FR-INS-017): enrolments, sales, earnings and ratings of the instructor's courses per day or
  * month of a period, in their own time zone. Enrolments and reviews are of the courses they teach now (not their own);
- * sales are the ones they earned from (FR-PAY-007), also of a course since handed to someone else.
+ * sales are the ones they earned from (FR-PAY-007), also of a course since handed to someone else. Earnings include what
+ * subscribers' learning earned (FR-PAY-008), on the last day of its month.
  */
 @Injectable()
 export class DashboardService {
   async dashboard(me: SessionUser, q: { period?: string; from?: string; to?: string; course?: string }): Promise<InstructorDashboard> {
-    if (!me.canTeach && !(await prisma.orderItem.count({ where: { instructorId: me.id } }))) {
+    if (!me.canTeach && !(await prisma.orderItem.count({ where: { instructorId: me.id } })) && !(await prisma.subscriptionEarning.count({ where: { instructorId: me.id } }))) {
       throw new ForbiddenException({ code: EarningsErrorCode.NOT_INSTRUCTOR, message: 'Only instructors have a dashboard. Apply to teach first.' });
     }
     const tz = zoneOf(me.timeZone);
@@ -61,6 +62,9 @@ export class DashboardService {
       FROM "OrderItem" i JOIN "Order" o ON o."id" = i."orderId"
       WHERE i."instructorId" = ${me.id} AND i."sharePct" IS NOT NULL AND o."status" IN ('PAID', 'PARTIALLY_REFUNDED')
         AND o."currency" = ${EARNINGS_CURRENCY} AND o."paidAt" IS NOT NULL
+      UNION ALL
+      SELECT l."courseId", ${local(Prisma.sql`l."earnedAt"`)}, 0, 0, l."amountMinor", 0, 0, 0
+      FROM "SubscriptionEarning" l WHERE l."instructorId" = ${me.id}
       UNION ALL
       SELECT r."courseId", ${local(Prisma.sql`r."createdAt"`)}, 0, 0, 0, 0, 1, r."rating"
       FROM "Review" r JOIN "Course" c ON c."id" = r."courseId"

@@ -22,7 +22,8 @@ export function ProgressBar({ pct, label = true }: { pct: number; label?: boolea
 
 /**
  * The course page's call to action, by enrolment state:
- * enrolled → Continue; free → Enrol (or Log in to enrol); paid → Buy or Add to cart (or log in first). Everyone can preview.
+ * enrolled → Continue; free → Enrol (or Log in to enrol); paid → start with a subscription if the course is in it
+ * (FR-PAY-008), Buy or Add to cart (or log in first). Everyone can preview.
  */
 export function CourseActions({
   slug,
@@ -57,7 +58,15 @@ export function CourseActions({
         <Link href={`/learn/${slug}`} className={primary}>
           {state.completedAt ? 'Review the course' : started ? 'Continue learning' : 'Start learning'}
         </Link>
-        <p className="text-caption text-text-secondary">{state.completedAt ? 'You have completed this course.' : 'You are enrolled in this course.'}</p>
+        <p className="text-caption text-text-secondary">
+          {state.completedAt ? 'You have completed this course.' : 'You are enrolled in this course.'}
+          {state.subscription.using && ' It is open through your subscription. Buy it to keep it after your subscription ends.'}
+        </p>
+        {state.subscription.using && state.published && gateway && (
+          <BuyButton slug={slug} className="w-full" coupons initialCoupon={coupon}>
+            Buy to keep for {priceLabel}
+          </BuyButton>
+        )}
       </div>
     );
   }
@@ -86,8 +95,24 @@ export function CourseActions({
   }
 
   const next = encodeURIComponent(`/courses/${slug}${coupon ? `?coupon=${encodeURIComponent(coupon)}` : ''}`);
+  const subscription = state?.subscription;
   return (
     <div className="flex flex-col gap-3">
+      {subscription?.ended && (
+        <p role="status" className="rounded-md bg-amber-50 px-3 py-2 text-body-sm text-amber-900">
+          Your subscription has ended, so this course is closed. Your progress is kept: subscribe again or buy the course to carry on.
+        </p>
+      )}
+      {subscription?.included &&
+        (subscription.active ? (
+          <EnrolButton slug={slug} className="w-full">
+            Start with your subscription
+          </EnrolButton>
+        ) : (
+          <Link href="/subscribe" className={secondary}>
+            {subscription.ended ? 'Subscribe again' : 'Included in the subscription'}
+          </Link>
+        ))}
       {!gateway ? (
         <button type="button" disabled aria-describedby="buy-note" className={`${primary} cursor-not-allowed opacity-60 hover:bg-primary`}>
           Buy for {priceLabel}

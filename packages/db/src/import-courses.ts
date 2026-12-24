@@ -215,7 +215,7 @@ async function main() {
         const course = await tx.course.upsert({
           where: { slug: entry.slug },
           update: { ...kept, publishedAt: existing?.publishedAt ?? new Date() },
-          create: { ...data, slug: entry.slug, publishedAt: new Date() },
+          create: { ...data, slug: entry.slug, publishedAt: new Date(), inSales: true }, // Qademy's own, so in its sales (FR-INS-012)
         });
 
         await syncCurriculum(tx, { courseId: course.id, slug: entry.slug, pkg, previewPages });

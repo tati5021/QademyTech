@@ -19,13 +19,16 @@ import { PromotionsController } from './promotions.controller';
 import { PromotionsService } from './promotions.service';
 import { RevenueShareController } from './revenue-share.controller';
 import { RevenueShareService } from './revenue-share.service';
+import { SubscriptionIncomeService } from './subscription-income.service';
+import { AdminSubscriptionsController, ProgramsController, SubscriptionController } from './subscriptions.controller';
+import { SubscriptionsService } from './subscriptions.service';
 import { WishlistController } from './wishlist.controller';
 import { WishlistService } from './wishlist.service';
 
 @Module({
   imports: [AuthModule, NotificationsModule],
-  controllers: [CommerceController, CartController, RevenueShareController, EarningsController, PayoutsController, TransactionsController, PayoutWebhookController, PriceTiersController, DashboardController, CouponsController, PromotionsController, WishlistController],
-  providers: [CommerceService, CartService, RevenueShareService, EarningsService, PayoutsService, PriceTiersService, DashboardService, CouponsService, PromotionsService, WishlistService],
+  controllers: [CommerceController, CartController, RevenueShareController, EarningsController, PayoutsController, TransactionsController, PayoutWebhookController, PriceTiersController, DashboardController, CouponsController, PromotionsController, WishlistController, SubscriptionController, ProgramsController, AdminSubscriptionsController],
+  providers: [CommerceService, CartService, RevenueShareService, EarningsService, PayoutsService, PriceTiersService, DashboardService, CouponsService, PromotionsService, WishlistService, SubscriptionIncomeService, SubscriptionsService],
   exports: [CommerceService],
 })
 export class CommerceModule {}

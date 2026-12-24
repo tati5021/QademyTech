@@ -194,6 +194,8 @@ export interface AdminTransaction {
   /** Split between instructors and Qademy (FR-PAY-007), for paid orders. */
   instructorsMinor: number;
   platformMinor: number;
+  /** A subscription payment (FR-PAY-008), which has no items; `instructorsMinor` is then the instructors' pool. */
+  subscription: string | null;
   /** `priceMinor` is what was paid, after any coupon (`discountMinor`). */
   items: { course: string; instructor: string | null; priceMinor: number; discountMinor: number; sale: string | null; taxMinor: number; sharePct: number | null; instructorShareMinor: number; platformShareMinor: number }[];
 }

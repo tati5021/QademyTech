@@ -294,8 +294,11 @@ export class AnalyticsService {
             FROM "Order" o WHERE ${paid} AND ${within(day(Prisma.sql`o."paidAt"`))} GROUP BY 1`
         : Promise.resolve([] as Money[]),
       money
-        ? prisma.$queryRaw<Count[]>`SELECT ${key(day(Prisma.sql`o."paidAt"`))} AS "key", SUM(i."platformShareMinor")::int AS "n"
-            FROM "OrderItem" i JOIN "Order" o ON o."id" = i."orderId" WHERE ${paid} AND i."sharePct" IS NOT NULL AND ${within(day(Prisma.sql`o."paidAt"`))} GROUP BY 1`
+        ? prisma.$queryRaw<Count[]>`SELECT ${key(day(Prisma.sql`t."at"`))} AS "key", SUM(t."amount")::int AS "n" FROM (
+              SELECT o."paidAt" AS "at", i."platformShareMinor" AS "amount" FROM "OrderItem" i JOIN "Order" o ON o."id" = i."orderId" WHERE ${paid} AND i."sharePct" IS NOT NULL
+              UNION ALL SELECT o."paidAt", p."netMinor" - p."poolMinor" FROM "SubscriptionPeriod" p JOIN "Order" o ON o."id" = p."orderId" WHERE ${paid}
+              UNION ALL SELECT l."earnedAt", l."amountMinor" FROM "SubscriptionEarning" l WHERE l."instructorId" IS NULL
+            ) t WHERE ${within(day(Prisma.sql`t."at"`))} GROUP BY 1`
         : Promise.resolve([] as Count[]),
       money
         ? prisma.$queryRaw<Count[]>`SELECT ${key(day(Prisma.sql`r."processedAt"`))} AS "key", SUM(r."amountMinor")::int AS "n"

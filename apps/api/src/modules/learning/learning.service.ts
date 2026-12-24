@@ -4,7 +4,9 @@ import { checkQuizAnswers, joinWatched, LECTURE_COMPLETE_THRESHOLD, markQuiz, QU
 import { CertificatesService } from '../certificates/certificates.service';
 import { PlayerService } from './player.service';
 import { activeSales, categoryForSale, courseSale, topCategoryOf } from '../commerce/sales';
+import { subscriptionRules } from '../commerce/subscription-rules';
 import { recordActivity } from '../analytics/activity';
+import { isSubscribed, openEnrolment } from './access';
 
 const courseNotFound = () => new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no published course at this address.' });
 
@@ -34,7 +36,7 @@ export class LearningService {
   private async openCourse(slug: string, user: SessionUser | null) {
     const course = await prisma.course.findFirst({
       where: { slug, status: { in: ['PUBLISHED', 'UNPUBLISHED'] } },
-      select: { id: true, slug: true, title: true, priceMinor: true, currency: true, status: true, contentPath: true, category: categoryForSale },
+      select: { id: true, slug: true, title: true, priceMinor: true, currency: true, status: true, contentPath: true, inSubscription: true, inSales: true, category: categoryForSale },
     });
     if (!course) throw courseNotFound();
     if (course.status !== 'PUBLISHED' && !(user && (await this.enrollment(user.id, course.id)))) throw courseNotFound();
@@ -51,7 +53,13 @@ export class LearningService {
     return rows.map((r) => ({ ...r, pageId: pageIdOf(r.sourceKey, slug) ?? r.id }));
   }
 
+  /** The enrolment while it is open to them: one through a subscription closes when that ends (FR-PAY-008). */
   private enrollment(userId: string, courseId: string) {
+    return openEnrolment(userId, courseId);
+  }
+
+  /** The enrolment, open or not. */
+  private anyEnrollment(userId: string, courseId: string) {
     return prisma.enrollment.findUnique({ where: { userId_courseId: { userId, courseId } } });
   }
 
@@ -60,6 +68,13 @@ export class LearningService {
     const course = await this.openCourse(slug, user);
     const lectures = await this.lectures(course.id, slug);
     const enrollment = user ? await this.enrollment(user.id, course.id) : null;
+    const active = !!user && (await isSubscribed(user.id));
+    const subscription = {
+      included: course.inSubscription && course.status === 'PUBLISHED' && course.priceMinor > 0 && (active || (await subscriptionRules()).open),
+      active,
+      using: !!enrollment?.viaSubscription && course.priceMinor > 0,
+      ended: !!user && !enrollment && !!(await this.anyEnrollment(user.id, course.id)),
+    };
     const previewPageIds = lectures.filter((l) => l.isFreePreview).map((l) => l.pageId);
     let completedPageIds: string[] = [];
     const quizBest: Record<string, number> = {};
@@ -102,12 +117,13 @@ export class LearningService {
       title: course.title,
       priceMinor: course.priceMinor,
       // During a sale (FR-ADM-007), the price it is bought at.
-      salePriceMinor: course.priceMinor > 0 ? (courseSale({ priceMinor: course.priceMinor, topCategoryId: topCategoryOf(course.category) }, await activeSales())?.priceMinor ?? null) : null,
+      salePriceMinor: course.priceMinor > 0 ? (courseSale({ priceMinor: course.priceMinor, topCategoryId: topCategoryOf(course.category), inSales: course.inSales }, await activeSales())?.priceMinor ?? null) : null,
       currency: course.currency,
       published: course.status === 'PUBLISHED',
       signedIn: !!user,
       enrolled: !!enrollment,
       free: course.priceMinor === 0,
+      subscription,
       progressPct: enrollment ? Math.round(enrollment.progressPct) : 0,
       resumePageId: resume,
       completedPageIds,
@@ -122,26 +138,32 @@ export class LearningService {
     };
   }
 
-  /** Enrol in a free course (paid courses are bought: CommerceService). Enrolling again changes nothing. */
+  /**
+   * Enrol in a free course, or, with a running subscription, in one of the subscription catalog (FR-PAY-008). Other paid
+   * courses are bought (CommerceService). Enrolling again changes nothing.
+   */
   async enroll(user: SessionUser, slug: string): Promise<CourseLearningState> {
     const course = await this.openCourse(slug, user); // an unpublished course only for those already enrolled
     if (course.status !== 'PUBLISHED') return this.restore(user, slug, course.id);
-    if (course.priceMinor > 0) {
+    const viaSubscription = course.priceMinor > 0;
+    if (viaSubscription && !(course.inSubscription && (await isSubscribed(user.id)))) {
       throw new HttpException(
         { code: 'PAYMENT_REQUIRED', message: 'This course has to be bought before you can enrol.' },
         HttpStatus.PAYMENT_REQUIRED,
       );
     }
-    const existing = await this.enrollment(user.id, course.id);
+    const existing = await this.anyEnrollment(user.id, course.id);
     if (!existing) {
       await prisma.$transaction([
-        prisma.enrollment.create({ data: { userId: user.id, courseId: course.id } }),
+        prisma.enrollment.create({ data: { userId: user.id, courseId: course.id, viaSubscription } }),
         prisma.course.update({ where: { id: course.id }, data: { enrollmentCount: { increment: 1 } } }),
-        prisma.cartItem.deleteMany({ where: { userId: user.id, courseId: course.id } }), // it was paid when they added it
+        // It was paid when they added it. Through a subscription they may still want to buy it.
+        ...(viaSubscription ? [] : [prisma.cartItem.deleteMany({ where: { userId: user.id, courseId: course.id } })]),
         prisma.wishlistItem.deleteMany({ where: { userId: user.id, courseId: course.id } }), // FR-DSC-006: it's in My learning now
       ]);
-    } else if (existing.archivedAt) {
-      await prisma.enrollment.update({ where: { id: existing.id }, data: { archivedAt: null } });
+    } else if (existing.archivedAt || (existing.viaSubscription && !viaSubscription)) {
+      // A course that has become free is theirs, however they first got it.
+      await prisma.enrollment.update({ where: { id: existing.id }, data: { archivedAt: null, viaSubscription: existing.viaSubscription && viaSubscription } });
     }
     return this.state(user, slug);
   }
@@ -163,7 +185,7 @@ export class LearningService {
     });
     if (!lecture || lecture.section.courseId !== course.id) throw new NotFoundException({ code: 'PAGE_NOT_FOUND', message: 'This course has no such page.' });
     // Every page action of an enrolled learner is learning: opening, completing, playing a video, a quiz (FR-ADM-008).
-    await recordActivity(user.id, course.id);
+    await recordActivity(user.id, course.id, enrollment.viaSubscription && course.priceMinor > 0);
     return { course, enrollment, lecture };
   }
 
@@ -288,7 +310,7 @@ export class LearningService {
   async completePage(userId: string, lectureId: string): Promise<void> {
     const lecture = await prisma.lecture.findUnique({ where: { id: lectureId }, select: { section: { select: { courseId: true } } } });
     if (!lecture) return;
-    const enrollment = await this.enrollment(userId, lecture.section.courseId);
+    const enrollment = await this.anyEnrollment(userId, lecture.section.courseId); // their work counts, also when it is graded after a subscription ended
     if (!enrollment) return;
     await this.updateCourse({ id: userId }, lecture.section.courseId, enrollment, lectureId, { completes: true });
   }
@@ -317,6 +339,7 @@ export class LearningService {
   /** My learning's courses, or with `archived` the ones the learner archived (FR-DSH-005), last archived first. */
   async myCourses(user: SessionUser, archived = false): Promise<MyCourse[]> {
     await this.certificates.issueMissing(user.id);
+    const subscribed = await isSubscribed(user.id);
     const enrollments = await prisma.enrollment.findMany({
       // Unpublished courses stay here for those enrolled in them.
       where: { userId: user.id, archivedAt: archived ? { not: null } : null, course: { status: { in: ['PUBLISHED', 'UNPUBLISHED'] } } },
@@ -326,8 +349,9 @@ export class LearningService {
         progressPct: true,
         completedAt: true,
         lastLectureId: true,
+        viaSubscription: true,
         certificate: { select: { verifyCode: true } },
-        course: { select: { id: true, slug: true, title: true, subtitle: true, thumbnailUrl: true, status: true, contentPath: true, category: { select: { slug: true, name: true } } } },
+        course: { select: { id: true, priceMinor: true, slug: true, title: true, subtitle: true, thumbnailUrl: true, status: true, contentPath: true, category: { select: { slug: true, name: true } } } },
       },
     });
     const list = await Promise.all(
@@ -363,6 +387,7 @@ export class LearningService {
           lastActiveAt: lastActive?.toISOString() ?? null,
           completedAt: e.completedAt?.toISOString() ?? null,
           certificateCode: e.certificate?.verifyCode ?? null,
+          access: !e.viaSubscription || course.priceMinor === 0 ? 'own' : subscribed ? 'subscription' : 'ended',
           archivedAt: e.archivedAt?.toISOString() ?? null,
         };
       }),

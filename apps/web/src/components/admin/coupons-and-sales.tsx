@@ -201,11 +201,11 @@ export function CouponsAndSalesEditor({ initial }: { initial: CouponsAndSales })
               <legend className="text-label">Courses</legend>
               <label className="mt-1 flex items-center gap-2 text-body">
                 <input type="radio" name={`${id}-scope`} checked={everything} onChange={() => setEverything(true)} className="accent-primary" ref={everything ? ref(saleRefs, 'categories') : undefined} />
-                All paid courses
+                All courses in sales
               </label>
               <label className="mt-1 flex items-center gap-2 text-body">
                 <input type="radio" name={`${id}-scope`} checked={!everything} onChange={() => setEverything(false)} className="accent-primary" ref={!everything ? ref(saleRefs, 'categories') : undefined} />
-                Paid courses in these categories:
+                Courses in sales in these categories:
               </label>
               {!everything && (
                 <div className="mt-2 grid gap-1 pl-6 sm:grid-cols-2">
@@ -324,7 +324,7 @@ export function CouponsAndSalesEditor({ initial }: { initial: CouponsAndSales })
                   <td className={`${cell} whitespace-nowrap`}>
                     {longDate(s.firstDay)} to {longDate(s.lastDay)}
                   </td>
-                  <td className={cell}>{s.categories.length ? s.categories.map((c) => c.name).join(', ') : 'All paid courses'}</td>
+                  <td className={cell}>{s.categories.length ? s.categories.map((c) => c.name).join(', ') : 'All courses in sales'}</td>
                   <td className={`${cell} text-right tabular-nums`}>{s.sold}</td>
                   <td className={cell}>
                     <span className={`rounded-sm px-2 py-0.5 text-caption font-bold whitespace-nowrap ${SALE_CLASS[s.state]}`}>{SALE_STATE_LABEL[s.state]}</span>

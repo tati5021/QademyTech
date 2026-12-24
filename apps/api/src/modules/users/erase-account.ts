@@ -37,6 +37,7 @@ export async function eraseAccount(
     prisma.learnerActivity.deleteMany({ where: { userId: id } }),
     prisma.learningReminder.deleteMany({ where: { userId: id } }),
     prisma.learningGoal.deleteMany({ where: { userId: id } }),
+    prisma.subscription.deleteMany({ where: { userId: id } }), // what was paid for it stays with its orders (FR-PAY-008)
     prisma.cartItem.deleteMany({ where: { userId: id } }),
     prisma.notification.deleteMany({ where: { userId: id } }),
     prisma.quizAttempt.deleteMany({ where: { userId: id } }),

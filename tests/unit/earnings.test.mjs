@@ -18,6 +18,7 @@ const statement = (extra = {}) => ({
   instructor: { name: 'Asha Rao', email: 'asha@example.com' },
   openingMinor: 25000, earnedMinor: 103000, paidMinor: 20000, closingMinor: 108000,
   sales: [sale(), sale({ id: 's2', paidAt: '2026-11-09T06:00:00.000Z', course: '=SUM(A1), "quoted"', kind: 'INSTRUCTOR_COUPON', sharePct: 70, earnedMinor: 70000 })],
+  subscriptions: [],
   payouts: [payout()],
   ...extra,
 });

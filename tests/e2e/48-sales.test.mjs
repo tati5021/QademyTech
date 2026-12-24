@@ -79,7 +79,7 @@ before(async () => {
     ['c', 60000, 'bob', top.id],
     ['ui', 80000, 'ann', top.id],
   ]) {
-    await prisma.course.create({ data: { slug: slug(n), title: `TB Sale ${n}`, priceMinor, status: 'PUBLISHED', instructorId: people[who].id, categoryId } });
+    await prisma.course.create({ data: { slug: slug(n), title: `TB Sale ${n}`, priceMinor, status: 'PUBLISHED', instructorId: people[who].id, categoryId, inSales: true } });
   }
 });
 after(async () => {
@@ -277,7 +277,7 @@ tc('UI-100', async () => {
     await main.getByRole('spinbutton', { name: 'Percentage off', exact: true }).fill('25');
     await main.getByLabel('First day').fill(day(2));
     await main.getByLabel('Last day', { exact: true }).fill(day(1));
-    await main.getByRole('radio', { name: 'Paid courses in these categories:' }).check();
+    await main.getByRole('radio', { name: 'Courses in sales in these categories:' }).check();
     await main.getByRole('checkbox', { name: 'TB Sale Topic' }).check();
     await main.getByRole('button', { name: 'Set up sale' }).click();
     await main.getByText('The last day can’t be before the first.').waitFor();

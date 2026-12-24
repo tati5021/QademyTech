@@ -20,8 +20,8 @@ export default async function CouponsAndSalesPage() {
       </Link>
       <h1 className="mt-2 font-display text-h1">Coupons and sales</h1>
       <p className="mt-2 max-w-3xl text-body text-text-secondary">
-        A platform coupon takes its discount off every paid course in an order. A sale lowers the price of all paid courses, or those in the
-        categories you choose, from its first day to its last, India time. Qademy pays for both: instructors still earn their share of the full
+        A platform coupon takes its discount off every paid course in an order. A sale lowers the price of the courses
+        whose instructors opted in to sales, all of them or those in the categories you choose, from its first day to its last, India time. Qademy pays for both: instructors still earn their share of the full
         price. A course gets the lower of its sale price and its coupon price, never both.
       </p>
       {board === null ? (

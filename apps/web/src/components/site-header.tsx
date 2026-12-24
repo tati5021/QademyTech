@@ -26,7 +26,7 @@ export async function SiteHeader() {
         {/* Hover menus, as on large course marketplaces: Explore opens a cascading category menu. */}
         <ExploreMenu categories={categories} />
 
-        <Link href="#" className={`${headerItem} hidden lg:flex`}>
+        <Link href="/subscribe" className={`${headerItem} hidden lg:flex`}>
           Subscribe
         </Link>
 

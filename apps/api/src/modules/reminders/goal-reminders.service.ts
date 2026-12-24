@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { prisma } from '@qademy/db';
 import { goalProgress, goalReminderDue, goalReminderText, LEARNING_GOAL_RULES, parseNotificationPrefs, pickReminderCourse, wantsNotification, weekStartOf } from '@qademy/shared';
+import { openNowSql } from '../learning/access';
 import { NotificationsService } from '../notifications/notifications.service';
 import { unfinishedCourses } from './unfinished-courses';
 
@@ -51,7 +52,7 @@ export class GoalRemindersService {
         AND (g."remindedWeek" IS NULL OR g."remindedWeek" < ${weekStart}::date)
         AND EXISTS (
           SELECT 1 FROM "Enrollment" e JOIN "Course" c ON c."id" = e."courseId"
-          WHERE e."userId" = g."userId" AND e."completedAt" IS NULL AND e."archivedAt" IS NULL AND c."status" = 'PUBLISHED'
+          WHERE e."userId" = g."userId" AND e."completedAt" IS NULL AND e."archivedAt" IS NULL AND c."status" = 'PUBLISHED' AND ${openNowSql}
         )
         AND NOT EXISTS (
           SELECT 1 FROM "LearningReminder" r

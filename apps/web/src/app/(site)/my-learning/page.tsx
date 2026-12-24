@@ -103,7 +103,9 @@ function EnrolledCourseCard({ course }: { course: MyCourse }) {
             course.title
           )}
         </h2>
-        {!course.published && <p className="text-caption text-text-secondary">No longer in the catalog. It stays yours to finish.</p>}
+        {!course.published && course.access === 'own' && <p className="text-caption text-text-secondary">No longer in the catalog. It stays yours to finish.</p>}
+        {course.access === 'subscription' && <p className="text-caption text-text-secondary">Open through your subscription.</p>}
+        {course.access === 'ended' && <p className="text-caption text-text-secondary">Closed because your subscription ended. Your progress is kept.</p>}
         {course.completedAt ? (
           <p className="flex flex-wrap items-center gap-x-2 text-caption">
             <span className="font-semibold text-success-600">Completed {formatMonth(course.completedAt)}</span>
@@ -144,8 +146,11 @@ function EnrolledCourseCard({ course }: { course: MyCourse }) {
           <p className="line-clamp-1 text-caption text-text-secondary">Last page: {course.resumePageTitle}</p>
         )}
         <div className="mt-auto flex flex-wrap items-center gap-2">
-          <Link href={href} className="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-primary px-4 text-button text-on-primary hover:bg-primary-hover">
-            {course.completedAt ? 'Review' : started ? 'Continue' : 'Start'}
+          <Link
+            href={course.access === 'ended' ? '/subscribe' : href}
+            className="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-primary px-4 text-button text-on-primary hover:bg-primary-hover"
+          >
+            {course.access === 'ended' ? 'Subscribe again' : course.completedAt ? 'Review' : started ? 'Continue' : 'Start'}
           </Link>
           <ArchiveButton slug={course.slug} title={course.title} archived={!!course.archivedAt} />
         </div>

@@ -213,6 +213,8 @@ model User {
   activity            LearnerActivity[]
   learningReminders   LearningReminder[]
   learningGoal        LearningGoal?
+  subscription        Subscription?
+  subscriptionEarnings SubscriptionEarning[]
   cart                CartItem[]
   notifications       Notification[]
   quizAttempts        QuizAttempt[]
@@ -432,6 +434,9 @@ model Course {
   stats            Json?
   instructorId     String
   categoryId       String?
+  /// FR-INS-012: its instructor put it in the subscription catalog, and lets platform-wide sales lower its price.
+  inSubscription   Boolean      @default(false)
+  inSales          Boolean      @default(false)
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 
@@ -449,6 +454,7 @@ model Course {
   drafts        CourseDraft[]
   featured      FeaturedCourse?
   onPages       LandingPageCourse[]
+  subscriptionEarnings SubscriptionEarning[]
 
   @@index([status, categoryId])
 }
@@ -600,6 +606,8 @@ model Enrollment {
   lastLectureId String?
   archivedAt    DateTime?
   completedAt   DateTime?
+  /// Joined through a subscription (FR-PAY-008): open only while that is paid. Buying the course clears it.
+  viaSubscription Boolean    @default(false)
   createdAt     DateTime     @default(now())
   user          User         @relation(fields: [userId], references: [id])
   course        Course       @relation(fields: [courseId], references: [id])
@@ -660,6 +668,8 @@ model LearnerActivity {
   userId   String
   courseId String
   day      DateTime @db.Date
+  /// Learned through a subscription, so the day counts for the course's part of the subscription pool (FR-PAY-008).
+  viaSubscription Boolean @default(false)
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   course   Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
@@ -1001,6 +1011,8 @@ model Order {
   user              User           @relation(fields: [userId], references: [id])
   coupon            Coupon?        @relation(fields: [couponId], references: [id])
   items             OrderItem[]
+  /// For a subscription payment (FR-PAY-008), which has no items.
+  subscriptionPeriod SubscriptionPeriod?
   refunds           Refund[]
 
   @@index([userId, createdAt])
@@ -1046,6 +1058,85 @@ model RevenueShareRate {
   kind          SaleKind @id
   instructorPct Int
   updatedAt     DateTime @updatedAt
+}
+
+/// FR-PAY-008, FR-PAY-009: a learner's subscription. Its courses are open until `accessUntil`; the row stays after that.
+model Subscription {
+  userId      String           @id
+  /// The plan last paid for.
+  plan        SubscriptionPlan
+  /// When the current unbroken subscription began.
+  startedAt   DateTime
+  accessUntil DateTime
+  /// Set when the learner cancels: no reminders to renew. Paying again, or resuming, clears it.
+  cancelledAt DateTime?
+  /// The `accessUntil` the reminder to renew, and the notice that it ended, went out for: one of each per period.
+  remindedFor DateTime?
+  endedFor    DateTime?
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([accessUntil])
+}
+
+/// FR-PAY-008: what a subscription payment is for. The dates and amounts are set when its order is paid.
+model SubscriptionPeriod {
+  orderId   String           @id
+  plan      SubscriptionPlan
+  startsAt  DateTime?
+  endsAt    DateTime?
+  /// The price without GST, and the instructors' part of it at the share in force when it was paid.
+  netMinor  Int              @default(0)
+  poolPct   Int?
+  poolMinor Int              @default(0)
+  order     Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([startsAt, endsAt])
+}
+
+/// FR-PAY-008: a month (India time, "2026-12") whose pool was split between courses by learning days.
+model SubscriptionMonth {
+  month           String                @id
+  incomeMinor     Int
+  poolMinor       Int
+  /// Handed on by earlier months in which nobody learned, and handed on to the next.
+  carriedInMinor  Int
+  carriedOutMinor Int
+  learningDays    Int
+  settledAt       DateTime              @default(now())
+  earnings        SubscriptionEarning[]
+}
+
+/// FR-PAY-008: what a course earned from subscriptions in a month. `earnedAt` is the last second of the month.
+model SubscriptionEarning {
+  id           String            @id @default(cuid())
+  month        String
+  courseId     String
+  /// Who taught it when the month was split; null for Qademy's own courses.
+  instructorId String?
+  learningDays Int
+  amountMinor  Int
+  earnedAt     DateTime
+  monthRow     SubscriptionMonth @relation(fields: [month], references: [month], onDelete: Cascade)
+  course       Course            @relation(fields: [courseId], references: [id])
+  instructor   User?             @relation(fields: [instructorId], references: [id], onDelete: SetNull)
+
+  @@unique([month, courseId])
+  @@index([instructorId, earnedAt])
+}
+
+/// FR-PAY-008: Admin › Subscriptions. One row; without it, DEFAULT_SUBSCRIPTION_RULES in @qademy/shared.
+model SubscriptionSettings {
+  id           String   @id @default("subscriptions")
+  open         Boolean
+  monthlyMinor Int
+  annualMinor  Int
+  poolPct      Int
+  updatedAt    DateTime @updatedAt
+}
+
+enum SubscriptionPlan {
+  MONTHLY
+  ANNUAL
 }
 
 /// FR-ADM-007: a timed sale, a percentage off every paid course or those in some top-level categories, set up by a

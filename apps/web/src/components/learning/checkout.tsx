@@ -37,8 +37,8 @@ function loadRazorpay(): Promise<RazorpayConstructor> {
   return razorpayLoading;
 }
 
-/** "Python Essentials 1", or "3 courses". */
-const whatIsBought = (c: CheckoutReply) => (c.courses.length === 1 ? c.courses[0].title : `${c.courses.length} courses`);
+/** "Python Essentials 1", "3 courses" or "Monthly subscription". */
+const whatIsBought = (c: CheckoutReply) => c.subscription ?? (c.courses.length === 1 ? c.courses[0].title : `${c.courses.length} courses`);
 
 
 /**

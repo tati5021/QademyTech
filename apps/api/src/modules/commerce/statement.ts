@@ -1,15 +1,20 @@
 import { PDFDocument, type Color, type PDFPage } from 'pdf-lib';
-import { DOCUMENT_TIME_ZONE, formatInZone, monthLabel, SALE_KIND_LABEL, type EarningsPayout, type EarningsSale, type EarningsStatement } from '@qademy/shared';
+import { DOCUMENT_TIME_ZONE, formatInZone, monthLabel, SALE_KIND_LABEL, type EarningsPayout, type EarningsSale, type EarningsStatement, type SubscriptionEarningRow } from '@qademy/shared';
 import { csvCell } from '../../csv';
 import { ownDirection, pdfFonts, wrap, type DocFont } from '../certificates/pdf-fonts';
 import { AMBER, amount, drawMark, finishPages, INK, LINE, longDate, MINT, MINT_STRONG, MUTED, roundedRect, TEAL, TEAL_DARK } from './invoice-pdf';
 
 const day = (iso: string) => formatInZone(iso, 'date', DOCUMENT_TIME_ZONE);
-type Entry = { at: string; sale: EarningsSale; payout?: undefined } | { at: string; payout: EarningsPayout; sale?: undefined };
+type Entry =
+  | { at: string; sale: EarningsSale; learning?: undefined; payout?: undefined }
+  | { at: string; learning: SubscriptionEarningRow; sale?: undefined; payout?: undefined }
+  | { at: string; payout: EarningsPayout; sale?: undefined; learning?: undefined };
+/** "C Essentials: 12 learning days of subscribers" (FR-PAY-008) */
+const learningText = (l: SubscriptionEarningRow, course = l.course) => `${course}: ${l.learningDays} learning ${l.learningDays === 1 ? 'day' : 'days'} of subscribers`;
 
-/** The sales and payouts of the month together, oldest first. */
+/** The sales, subscription earnings and payouts of the month together, oldest first. */
 const entries = (s: EarningsStatement): Entry[] =>
-  [...s.sales.map((sale): Entry => ({ at: sale.paidAt, sale })), ...s.payouts.map((payout): Entry => ({ at: payout.paidAt!, payout }))].sort((a, b) =>
+  [...s.sales.map((sale): Entry => ({ at: sale.paidAt, sale })), ...s.subscriptions.map((learning): Entry => ({ at: learning.earnedAt, learning })), ...s.payouts.map((payout): Entry => ({ at: payout.paidAt!, payout }))].sort((a, b) =>
     a.at.localeCompare(b.at),
   );
 const inr = (minor: number) => `INR ${amount(minor)}`;
@@ -40,6 +45,10 @@ export function statementCsv(s: EarningsStatement): string {
         earned: rupees(e.sale.earnedMinor),
         balance,
       });
+    }
+    if (e.learning) {
+      balance += e.learning.amountMinor;
+      return row({ date: day(e.at), type: 'Subscriptions', what: learningText(e.learning), earned: rupees(e.learning.amountMinor), balance });
     }
     balance -= e.payout.amountMinor;
     return row({ date: day(e.at), type: 'Payout', what: payoutText(e.payout), paid: rupees(e.payout.amountMinor), balance });
@@ -144,7 +153,7 @@ export async function statementPdf(s: EarningsStatement): Promise<Uint8Array> {
     y -= 20;
   }
   for (const e of all) {
-    const what = e.sale ? `${ownDirection(e.sale.course)}${e.sale.kind === 'STANDARD' ? '' : ` (${SALE_KIND_LABEL[e.sale.kind]})`}` : payoutText(e.payout);
+    const what = e.sale ? `${ownDirection(e.sale.course)}${e.sale.kind === 'STANDARD' ? '' : ` (${SALE_KIND_LABEL[e.sale.kind]})`}` : e.learning ? learningText(e.learning, ownDirection(e.learning.course)) : payoutText(e.payout);
     const lines = wrap(forPdf(what), regular, 9, col.share - 36 - col.what);
     const height = (Math.max(1, lines.length) - 1) * 11.5 + 9;
     if (ensure(height)) head();
@@ -155,6 +164,8 @@ export async function statementPdf(s: EarningsStatement): Promise<Uint8Array> {
       textRight(amount(e.sale.priceMinor), col.price, y);
       textRight(amount(e.sale.taxMinor), col.gst, y);
       textRight(amount(e.sale.earnedMinor), col.amount, y, { font: bold });
+    } else if (e.learning) {
+      textRight(amount(e.learning.amountMinor), col.amount, y, { font: bold });
     } else {
       textRight(`-${amount(e.payout.amountMinor)}`, col.amount, y, { font: bold });
     }
@@ -167,6 +178,7 @@ export async function statementPdf(s: EarningsStatement): Promise<Uint8Array> {
     s.tdsMinor
       ? `Dates are in India time. This statement is not a tax invoice. Payouts are shown before TDS; INR ${amount(s.tdsMinor)} of them was withheld as TDS against your PAN.`
       : 'Dates are in India time. This statement is not a tax invoice, and no tax has been deducted in it.',
+    ...(s.subscriptions.length ? ['Subscription income is shared between courses by the days subscribers learned in them in the month.'] : []),
     ...(s.open ? ['This month is not over yet, so its statement can still change.'] : []),
   ];
   y -= 4;
