@@ -53,6 +53,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Reply publicly to reviews of own courses | — | ✅ | — | — | — |
 | Pay instructors: run, hold and release payouts; see every transaction | — | — | — | — | ✅ |
 | Add or remove price tiers | — | — | — | — | ✅ |
+| Set lower prices for learners in chosen countries | — | — | — | — | ✅ |
 | Make platform coupons and set up timed sales | — | — | — | — | ✅ |
 | Set the subscription prices and the instructors’ share; put subscriptions on sale | — | — | — | — | ✅ |
 | Build courses and submit them for review | — | ✅ | — | — | — |
@@ -187,6 +188,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - give or take away the staff roles (super admin, content moderator, finance, support), after a confirm step;
   - set the revenue share (`/admin/revenue-share`): how each sale is split between instructors and Qademy, for everyone or one instructor (not themselves);
   - keep the price tiers (`/admin/price-tiers`): the prices a paid course chooses from; a course on a removed tier keeps its price until it is next changed;
+  - set regional prices (`/admin/regional-prices`): group countries in regions and give each region a lower price for any price tier, or lower every tier by a percentage; learners who signed up in those countries pay it, in rupees, unless they are seen visiting from another country; India always pays the usual prices, and changing or removing a region changes nothing already sold;
   - make platform coupons and timed sales (`/admin/coupons`): a coupon for every paid course, or a sale on all courses in sales, or those in chosen categories, for up to 90 days; Qademy pays for the discount, and a course gets the lower of its sale and coupon prices;
   - set up subscriptions (`/admin/subscriptions`): the monthly and annual prices, the instructors’ share, and whether they are on sale; see the subscribers and how each month’s income was split; choose which of Qademy’s own courses are in the subscription and in sales;
   - pay instructors (`/admin/payouts`): set the minimum, TDS and payout day, start a month's run, hold or release payouts with a reason (not their own); see every transaction (`/admin/transactions`) and download them as CSV;

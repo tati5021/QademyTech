@@ -30,7 +30,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Instructor | A learner who builds and teaches courses | Applies at Teach on Qademy: accepts the Instructor Terms and gives payout details (FR-INS-001); or a super admin or support admin ticks Instructor | Build accurate, original, complete courses; submit them for review; fix what review sends back; keep published courses current; keep payout details correct; give true identity and tax details | Teach on Qademy (`/instructor`), the course builder, Payout details, Identity and tax details |
 | Content moderator | Staff who look after course quality | Given by a super admin | Review every submitted course before it is published; keep the catalog's categories tidy; unpublish courses that break the rules | Admin › Course review, Admin › Courses and instructors, Admin › Reported content, Admin › Site content |
 | Support admin | Staff who look after accounts | Given by a super admin | Help people with their accounts; suspend, reactivate or delete accounts with a reason; make people instructors | Admin › Users |
-| Finance admin | Staff who look after money | Given by a super admin | Check instructors’ identity and tax details before their first payout; set the revenue share and the price tiers; the monthly payouts and every transaction; platform coupons and sales; subscriptions | Admin › Instructor verification, Admin › Revenue share, Admin › Price tiers, Admin › Payouts, Admin › Transactions, Admin › Coupons and sales, Admin › Subscriptions |
+| Finance admin | Staff who look after money | Given by a super admin | Check instructors’ identity and tax details before their first payout; set the revenue share, the price tiers and regional prices; the monthly payouts and every transaction; platform coupons and sales; subscriptions | Admin › Instructor verification, Admin › Revenue share, Admin › Price tiers, Admin › Regional prices, Admin › Payouts, Admin › Transactions, Admin › Coupons and sales, Admin › Subscriptions |
 | Super admin | Staff in charge of the platform | Given by another super admin (the first one is seeded) | Everything the other staff do, plus staff accounts, staff roles and the audit log | Every admin screen |
 | Business admin | A company buying seats for its employees | Phase 3 (FR-PAY-012); the role exists but has no screens | Buy seats, assign courses, track team progress | Planned team dashboard |
 | Subscriber | A learner who paid for a month or a year of the subscription (FR-PAY-008, FR-PAY-009) | Subscribes at `/subscribe`; not a role of its own | As a learner | Subscribe, My learning |
@@ -96,6 +96,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Verify instructors: see the full PAN and the PAN card, approve or send back | — | — | — | — | — | ✅ | ✅ |
 | Set the revenue share, for everyone or one instructor; see how sales were split | — | — | — | — | — | Not their own | Not their own |
 | Add or remove the price tiers courses choose from | — | — | — | — | — | ✅ | ✅ |
+| Set lower prices for learners in chosen countries | — | — | — | — | — | ✅ | ✅ |
 | See every transaction, download them as CSV | — | — | — | — | — | ✅ | ✅ |
 | Make platform coupons and set up sales; end them early | — | — | — | — | — | ✅ | ✅ |
 | Set the subscription prices and the instructors’ share; put subscriptions on sale, and choose for Qademy’s own courses | — | — | — | — | — | ✅ | ✅ |
@@ -294,6 +295,7 @@ Notes:
   - checking instructors' identity and tax details before their first payout (FR-ADM-009);
   - the revenue share: how each sale is split between instructors and Qademy (FR-PAY-007);
   - the price tiers a paid course chooses from (FR-INS-010);
+  - the lower prices for chosen countries (FR-PAY-013);
   - paying instructors every month, and every transaction (FR-INS-020, FR-ADM-006);
   - platform coupons and timed sales, which Qademy pays for (FR-ADM-007);
   - the subscription: its prices, the instructors' share and whether it is on sale (FR-PAY-008).
@@ -305,6 +307,7 @@ Notes:
   - not decide on their own details;
   - open Admin › Revenue share: set the instructors' share of standard, instructor-coupon and affiliate sales, agree another standard share with one instructor (who is emailed; not with themselves), and see how the latest sales were split;
   - open Admin › Price tiers: add a tier (whole rupees from ₹100 to ₹1,00,000) or remove one, see each tier's courses and the courses not on a tier; a course on a removed tier keeps its price until it is next changed;
+  - open Admin › Regional prices (FR-PAY-013): group countries in regions and give each region a lower price for any price tier, or lower every tier by a percentage; learners who signed up in those countries pay it, in rupees, unless they are seen visiting from another country; India always pays the usual prices, and changing or removing a region changes nothing already sold;
   - open Admin › Subscriptions and set up subscriptions: the monthly and annual prices, the instructors’ share, and whether they are on sale; see the subscribers and how each month’s income was split; choose which of Qademy’s own courses are in the subscription and in sales (FR-PAY-008, FR-INS-012);
   - open Admin › Payouts: what is owed, being sent, on hold and paid (with TDS); each instructor with what they are owed and why the next run wouldn't pay them; every payout; each run and who it didn't pay;
   - set the minimum payout, the TDS rate and the payout day; start a month's run once the month is over (it also starts by itself on the payout day in production);
@@ -326,8 +329,7 @@ Notes:
   - browse the whole audit log (Admin › Audit log): filter it by action, who did it, what it was done to and a date range; open an entry to see the reason and the values before and after; download the entries as CSV (up to 5000).
 - **Planned:**
   - learning paths (FR-CRT-004);
-  - newsletters (FR-NOT-005);
-  - regional pricing (FR-PAY-013).
+  - newsletters (FR-NOT-005).
 
 ### Business admin (Phase 3)
 

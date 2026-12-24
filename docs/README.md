@@ -273,6 +273,35 @@ buttons. The currencies, countries and arithmetic are in `packages/shared/src/lo
 - **Showing a price:** `<LocalPrice priceMinor={…} />` beside the rupee price, and `<LocalPriceNote>` where people decide to
   buy, in `apps/web/src/components/local-price.tsx`. The course player's bar shows rupees only.
 
+## Regional prices
+
+Lower prices for learners in chosen countries (FR-PAY-013), kept by finance and super admins at Admin › Regional prices
+(`/admin/regional-prices`). The rules and types are in `packages/shared/src/regional-prices.ts`; the API in
+`regional-prices.ts`, `regional-prices.service.ts` and `regional-prices.controller.ts` in the `commerce` module. Migration
+`20270101090000_regional_prices` adds `PriceRegion` and `RegionalPrice`; run it before the new API starts. There are no
+regions to start with.
+
+- **A region** has a name, countries from the sign-up list and a price for any usual price: whole rupees, from ₹100 and under
+  the usual one. A country is in one region only and India in none (`regionProblems`; saves run one at a time). Usual prices
+  without a regional one stay as they are. Changes show at once and are in the audit log.
+- **Who gets it** (`priceCountryOf`): the country chosen at sign-up, which people can't change. When the content network's
+  header (`COUNTRY_HEADERS`: `cf-ipcountry`, `cloudfront-viewer-country` or `x-vercel-ip-country`) names another country, they
+  get the usual price. Guests get the prices of the country it names. `SessionUser.priceCountry` has the answer.
+- **On the live site** the website and the API must both be behind that network, and visitors must not be able to set the
+  header themselves. Without it nothing checks where people are, so anyone could sign up with a cheaper country. A VPN still
+  gets round the check.
+- **Showing and selling:** `atRegionalPrice` replaces `priceMinor` wherever a course is read to show or sell, before sales
+  and coupons. A percentage comes off the regional price; an amount-off coupon takes the same part of it as of the usual
+  price, in whole rupees. A new place that shows or sells a course must call it too.
+- **Paying** is in rupees. If the price changes after the cart was shown, the checkout stops with `CART_CHANGED`. A gift is at
+  its buyer's price. The instructor's share is of what was paid.
+- **Kept with the sale:** `Order.priceCountry` and `OrderItem.standardPriceMinor`, shown at Admin › Transactions and in the
+  last two columns of its CSV. Removing a region changes nothing sold.
+- **Not built:** regional prices for subscriptions, paying in other currencies, and changing an account's country.
+
+API (finance): `GET` and `POST /api/admin/regional-prices`, `PUT` and `DELETE /api/admin/regional-prices/:id`; each change
+replies with all the regions.
+
 ## Coupons
 
 Instructors make coupon codes for their own published paid courses (FR-INS-011), and a learner applies one at checkout

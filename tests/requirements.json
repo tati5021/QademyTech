@@ -926,8 +926,8 @@
       "text": "Regional pricing lets admins set lower price tiers for chosen countries.",
       "priority": "Could",
       "phase": "P3",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "At Admin › Regional prices, finance and super admins group countries in regions (at most 20, a country in one only, never India) and give each region a lower price for any price tier. Learners who signed up in one of its countries see and pay that price everywhere, in rupees; seen from another country, they get the usual price. Guests see the prices of where they are, when the content network says. Sales and coupons come off the regional price, instructors earn their share of what was paid, and Transactions shows the country and the usual price. Subscriptions have no regional prices. Tested by UT-RGN-01, UT-RGN-02, API-RGN-01 to API-RGN-04, UI-131 and UI-132."
     },
     {
       "id": "FR-NOT-001",

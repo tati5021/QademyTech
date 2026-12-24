@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 91 | 0 | 91 |
+| Built | 92 | 0 | 92 |
 | Partly built | 1 | 6 | 7 |
-| Not started | 20 | 10 | 30 |
+| Not started | 19 | 10 | 29 |
 | **Total** | **112** | **16** | **128** |
 
-Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 5 of 17 built.
+Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 6 of 17 built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (449 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (453 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -468,6 +468,10 @@ Every commit on `main` from the first to the latest (449 commits; merges, and 16
 | 447 | 2026-12-24 | `7c1d1c9` | Tests | Tests for gifts: UT-GIFT-01, API-GIFT-01 to 04, UI-129 and UI-130; 613 test cases | FR-PAY-010 |
 | 448 | 2026-12-24 | `6300653` | Documentation | Documents: FR-PAY-010 is built in c53dba5, courses bought as a gift; 91 built, 7 partly built; 612 of 613 pass; FRD and requirements page history up to 7c1d1c9, 447 commits | FR-PAY-010 |
 | 449 | 2026-12-24 | `a6f6f5d` | Documentation | Test reports, screenshots and traceability matrix: 612 of 613 pass, 1 skipped, with FR-PAY-010 built | FR-PAY-010 |
+| 450 | 2026-12-24 | `bedd3a4` | Documentation | FRD history up to a6f6f5d, 449 commits | — |
+| 451 | 2026-12-24 | `7a24c15` | Documentation | Requirements page history up to a6f6f5d, 449 commits | — |
+| 452 | 2026-12-24 | `401ed03` | Feature | Regional prices: lower prices for learners in chosen countries, set by finance | FR-PAY-013 |
+| 453 | 2026-12-24 | `03f70c4` | Tests | Tests for regional prices: UT-RGN-01 and 02, API-RGN-01 to 04, UI-131 and UI-132; 621 test cases | FR-PAY-013 |
 
 ## All requirements
 
@@ -636,7 +640,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 6. Payments and monetization
 
-9 of 12 built or partly built.
+10 of 12 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -651,7 +655,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-PAY-010 | Users can buy a course as a gift and send it to an email address. | Could | P3 | Built | A paid course's page has Buy as a gift: an email address, and optionally a name and a message. Once it is paid, Qademy emails a private link; whoever opens it logs in or makes an account and accepts the course, once. Gifts shows whether each was accepted, and sends one again or to a corrected address, five times in all. Tested by UT-GIFT-01, API-GIFT-01 to API-GIFT-04, UI-129 and UI-130. | `c53dba5` |
 | FR-PAY-011 | Partners can join an affiliate program and earn a commission on sales from their links. | Could | P3 | Not started | — | — |
 | FR-PAY-012 | Business customers can buy seats, assign courses to employees and see team progress reports. | Should | P3 | Not started | — | — |
-| FR-PAY-013 | Regional pricing lets admins set lower price tiers for chosen countries. | Could | P3 | Not started | — | — |
+| FR-PAY-013 | Regional pricing lets admins set lower price tiers for chosen countries. | Could | P3 | Built | At Admin › Regional prices, finance and super admins group countries in regions (at most 20, a country in one only, never India) and give each region a lower price for any price tier. Learners who signed up in one of its countries see and pay that price everywhere, in rupees; seen from another country, they get the usual price. Guests see the prices of where they are, when the content network says. Sales and coupons come off the regional price, instructors earn their share of what was paid, and Transactions shows the country and the usual price. Subscriptions have no regional prices. Tested by UT-RGN-01, UT-RGN-02, API-RGN-01 to API-RGN-04, UI-131 and UI-132. | `401ed03` |
 
 ### 7. Communication and notifications
 
