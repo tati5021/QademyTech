@@ -29,7 +29,12 @@ export default async function PurchasesPage() {
   return (
     <section className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
       <h1 className="font-display text-h1">Purchases</h1>
-      <p className="mt-2 text-body-lg text-text-secondary">Courses and subscriptions you have bought, with their receipts and invoices. Prices include GST.</p>
+      <p className="mt-2 text-body-lg text-text-secondary">Courses, gifts and subscriptions you have bought, with their receipts and invoices. Prices include GST.</p>
+      {orders?.some((o) => o.gift && o.status === 'PAID') && (
+        <Link href="/gifts" className="mt-3 inline-block text-body font-semibold text-primary underline underline-offset-2">
+          See your gifts
+        </Link>
+      )}
 
       {orders === null ? (
         <p className="mt-8 text-body text-text-secondary">We couldn’t load your purchases just now. Please try again in a moment.</p>
@@ -72,8 +77,9 @@ export default async function PurchasesPage() {
                         )}
                       </Link>
                     )}
+                    {o.gift && <span className="block text-caption break-all text-text-secondary">Gift{o.gift.to && ` for ${o.gift.to}`}</span>}
                     {o.items.map((i) => (
-                      <Link key={i.slug} href={o.status === 'PAID' ? `/learn/${i.slug}` : `/courses/${i.slug}`} className="block font-semibold text-text hover:underline">
+                      <Link key={i.slug} href={o.status === 'PAID' ? (o.gift ? '/gifts' : `/learn/${i.slug}`) : `/courses/${i.slug}`} className="block font-semibold text-text hover:underline">
                         {i.title}
                       </Link>
                     ))}

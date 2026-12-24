@@ -215,6 +215,7 @@ model User {
   learningGoal        LearningGoal?
   subscription        Subscription?
   subscriptionEarnings SubscriptionEarning[]
+  giftsAccepted       Gift[]
   cart                CartItem[]
   notifications       Notification[]
   quizAttempts        QuizAttempt[]
@@ -1013,9 +1014,30 @@ model Order {
   items             OrderItem[]
   /// For a subscription payment (FR-PAY-008), which has no items.
   subscriptionPeriod SubscriptionPeriod?
+  /// For a course bought for someone else (FR-PAY-010).
+  gift              Gift?
   refunds           Refund[]
 
   @@index([userId, createdAt])
+}
+
+/// FR-PAY-010: a course bought as a gift. The order's buyer isn't enrolled; whoever opens the emailed link is.
+model Gift {
+  orderId        String    @id
+  /// Cleared when the buyer, or the person who accepted it, deletes their account.
+  recipientEmail String?
+  recipientName  String?
+  message        String?
+  /// SHA-256 of the newest link's token; set when the gift is first sent, after it is paid.
+  tokenHash      String?   @unique
+  sentAt         DateTime?
+  sends          Int       @default(0)
+  claimedAt      DateTime?
+  claimedById    String?
+  order          Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  claimedBy      User?     @relation(fields: [claimedById], references: [id], onDelete: SetNull)
+
+  @@index([claimedById])
 }
 
 /// Running number of tax invoices per Indian financial year (April to March), e.g. "2026-27" -> 41 (FR-PAY-004).

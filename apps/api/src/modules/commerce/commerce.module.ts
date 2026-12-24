@@ -11,6 +11,9 @@ import { DashboardController } from './dashboard.controller';
 import { DashboardService } from './dashboard.service';
 import { EarningsController } from './earnings.controller';
 import { EarningsService } from './earnings.service';
+import { GiftMailer } from './gift-mailer';
+import { GiftsController } from './gifts.controller';
+import { GiftsService } from './gifts.service';
 import { PayoutsController, PayoutWebhookController, TransactionsController } from './payouts.controller';
 import { PayoutsService } from './payouts.service';
 import { PriceTiersController } from './price-tiers.controller';
@@ -27,8 +30,8 @@ import { WishlistService } from './wishlist.service';
 
 @Module({
   imports: [AuthModule, NotificationsModule],
-  controllers: [CommerceController, CartController, RevenueShareController, EarningsController, PayoutsController, TransactionsController, PayoutWebhookController, PriceTiersController, DashboardController, CouponsController, PromotionsController, WishlistController, SubscriptionController, ProgramsController, AdminSubscriptionsController],
-  providers: [CommerceService, CartService, RevenueShareService, EarningsService, PayoutsService, PriceTiersService, DashboardService, CouponsService, PromotionsService, WishlistService, SubscriptionIncomeService, SubscriptionsService],
+  controllers: [CommerceController, CartController, RevenueShareController, EarningsController, PayoutsController, TransactionsController, PayoutWebhookController, PriceTiersController, DashboardController, CouponsController, PromotionsController, WishlistController, SubscriptionController, ProgramsController, AdminSubscriptionsController, GiftsController],
+  providers: [CommerceService, CartService, RevenueShareService, EarningsService, PayoutsService, PriceTiersService, DashboardService, CouponsService, PromotionsService, WishlistService, SubscriptionIncomeService, SubscriptionsService, GiftMailer, GiftsService],
   exports: [CommerceService],
 })
 export class CommerceModule {}

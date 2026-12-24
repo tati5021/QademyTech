@@ -177,6 +177,7 @@ export class UsersService {
             discountMinor: true,
             coupon: { select: { code: true } },
             subscriptionPeriod: { select: { plan: true, startsAt: true, endsAt: true } },
+            gift: true,
             items: { select: { priceMinor: true, discountMinor: true, course: { select: { slug: true, title: true } } } },
           },
         }),
@@ -271,8 +272,11 @@ export class UsersService {
         invoice: o.invoice ? { kind: (o.invoice as unknown as InvoiceSnapshot).kind, number: (o.invoice as unknown as InvoiceSnapshot).number } : null,
         coupon: o.coupon ? { code: o.coupon.code, discount: o.discountMinor / 100 } : null,
         ...(o.subscriptionPeriod ? { subscription: { plan: o.subscriptionPeriod.plan, from: iso(o.subscriptionPeriod.startsAt), until: iso(o.subscriptionPeriod.endsAt) } } : {}),
+        ...(o.gift ? { gift: { to: o.gift.recipientEmail, name: o.gift.recipientName, message: o.gift.message, sentAt: iso(o.gift.sentAt), acceptedAt: iso(o.gift.claimedAt) } } : {}),
         courses: o.items.map((i) => ({ course: i.course.slug, title: i.course.title, price: i.priceMinor / 100, ...(i.discountMinor ? { couponDiscount: i.discountMinor / 100 } : {}) })),
       })),
+      // FR-PAY-010
+      giftsReceived: (await prisma.gift.findMany({ where: { claimedById: id }, orderBy: { claimedAt: 'asc' }, select: { claimedAt: true, message: true, order: { select: { user: { select: { name: true } }, items: { select: { course: { select: { slug: true } } } } } } } })).map((g) => ({ course: g.order.items[0]?.course.slug, from: g.order.user.name, message: g.message, acceptedAt: iso(g.claimedAt) })),
       // FR-PAY-008, FR-PAY-009
       subscription: await prisma.subscription.findUnique({ where: { userId: id } }).then((s) => (s ? { plan: s.plan, startedAt: iso(s.startedAt), paidUntil: iso(s.accessUntil), cancelledAt: iso(s.cancelledAt) } : null)),
       wishlist: wishlist.map((w) => ({ course: w.course.slug, title: w.course.title, addedAt: iso(w.createdAt) })),

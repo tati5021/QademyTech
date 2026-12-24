@@ -7,6 +7,7 @@ export * from './catalog';
 export * from './learning';
 export * from './payments';
 export * from './subscriptions';
+export * from './gifts';
 export * from './revenue-share';
 export * from './earnings';
 export * from './payouts';

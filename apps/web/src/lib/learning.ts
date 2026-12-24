@@ -1,7 +1,7 @@
 /** Server-side reads of the learning API for the signed-in learner (the session cookie is passed along). */
 import { cache } from 'react';
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type Cart, type CertificateView, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseReviews, type LearningGoalView, type MyCourse, type OrderSummary, type PaymentsConfig, type SubscriptionOffer } from '@qademy/shared';
+import { SESSION_COOKIE, type Cart, type CertificateView, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseReviews, type LearningGoalView, type MyCourse, type OrderSummary, type PaymentsConfig, type SubscriptionOffer, type GiftView, type SentGift } from '@qademy/shared';
 import { apiFetch } from './api-server';
 
 async function get<T>(path: string): Promise<T | null> {
@@ -23,6 +23,20 @@ export const getMyCourses = (archived = false) => get<MyCourse[]>(`/learning/my-
 
 /** How many courses the learner archived (FR-DSH-005). */
 export const getArchivedCount = () => get<{ archivedCount: number }>('/learning/my-courses/archived-count');
+
+/** The gifts the signed-in person bought (FR-PAY-010). */
+export const getSentGifts = () => get<SentGift[]>('/gifts');
+
+/** What a gift's link shows; 'missing' when the link doesn't work, 'unavailable' when the API can't say. */
+export async function getGift(token: string): Promise<GiftView | 'missing' | 'unavailable'> {
+  const session = (await cookies()).get(SESSION_COOKIE)?.value;
+  try {
+    const res = await apiFetch(`/gifts/open/${encodeURIComponent(token)}`, session ? { cookie: `${SESSION_COOKIE}=${encodeURIComponent(session)}` } : {});
+    return res.ok ? ((await res.json()) as GiftView) : res.status === 404 ? 'missing' : 'unavailable';
+  } catch {
+    return 'unavailable';
+  }
+}
 
 /** The learner's weekly goal and the days they learned this week (FR-DSH-004). */
 export const getLearningGoal = () => get<LearningGoalView>('/learning/goal');

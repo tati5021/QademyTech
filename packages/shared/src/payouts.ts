@@ -196,6 +196,8 @@ export interface AdminTransaction {
   platformMinor: number;
   /** A subscription payment (FR-PAY-008), which has no items; `instructorsMinor` is then the instructors' pool. */
   subscription: string | null;
+  /** The course was bought as a gift (FR-PAY-010). */
+  gift: boolean;
   /** `priceMinor` is what was paid, after any coupon (`discountMinor`). */
   items: { course: string; instructor: string | null; priceMinor: number; discountMinor: number; sale: string | null; taxMinor: number; sharePct: number | null; instructorShareMinor: number; platformShareMinor: number }[];
 }

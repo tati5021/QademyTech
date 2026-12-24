@@ -48,6 +48,8 @@ export interface CheckoutReply {
   courses: { slug: string; title: string; priceMinor: number; discountMinor: number; by: 'coupon' | 'sale' | null }[];
   /** A subscription being bought (FR-PAY-008) instead of courses: "Monthly subscription". */
   subscription: string | null;
+  /** For a gift (FR-PAY-010): the address it goes to once it is paid. */
+  giftTo: string | null;
   /** The coupon applied (FR-PAY-005), with what it takes off in all. */
   coupon: { code: string; discountMinor: number } | null;
   /** For Razorpay Checkout (checkout.razorpay.com): the public key id and the Razorpay order to pay. */
@@ -65,6 +67,8 @@ export interface PaymentResult {
   invoiceNumber: string | null;
   /** For a subscription payment (FR-PAY-008), once paid: how long the subscription is paid for. */
   subscribedUntil: string | null;
+  /** For a gift (FR-PAY-010): the address it was sent to. Its buyer is not enrolled. */
+  giftTo: string | null;
 }
 
 /** One order in the purchase history (GET /api/payments/orders). */
@@ -83,6 +87,8 @@ export interface OrderSummary {
   items: { slug: string; title: string; priceMinor: number; discountMinor: number; by: 'coupon' | 'sale' | null }[];
   /** A subscription payment (FR-PAY-008), which has no items; the dates are there once it is paid. */
   subscription: { title: string; startsAt: string | null; endsAt: string | null } | null;
+  /** A course bought for someone else (FR-PAY-010); `to` is null once they deleted their account. */
+  gift: { to: string | null } | null;
   /** The coupon used (FR-PAY-005), with what it took off in all. */
   coupon: { code: string; discountMinor: number } | null;
   /** GST included in the total (0 on receipts). */

@@ -576,6 +576,7 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
     user: { select: { id: true, name: true, email: true } },
     coupon: { select: { code: true } },
     subscriptionPeriod: true,
+    gift: { select: { orderId: true } },
     items: { orderBy: { id: 'asc' }, include: { course: { select: { title: true } }, instructor: { select: { name: true } }, sale: { select: { name: true } } } },
   } satisfies Prisma.OrderInclude;
 
@@ -602,6 +603,7 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
       instructorsMinor: paid ? o.items.reduce((n, i) => n + (i.sharePct === null ? 0 : i.instructorShareMinor), period?.poolMinor ?? 0) : 0,
       platformMinor: paid ? o.items.reduce((n, i) => n + (i.sharePct === null ? 0 : i.platformShareMinor), period ? period.netMinor - period.poolMinor : 0) : 0,
       subscription: period ? subscriptionTitle(period.plan) : null,
+      gift: !!o.gift,
       items: o.items.map((i) => ({
         course: i.course.title,
         instructor: i.instructor?.name ?? null,
@@ -660,7 +662,7 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
       const order = [t.id, t.createdAt, t.paidAt, t.status, t.receiptNumber, t.buyer.name, t.buyer.email, t.gateway, t.paymentDetail, t.gatewayPaymentRef, t.currency, amount(t.totalMinor), t.coupon].map(csvCell);
       const items = t.items.length ? t.items : [null];
       return items.map((i) =>
-        [...order, ...(i ? [csvCell(i.course), csvCell(i.instructor ?? 'Qademy'), amount(i.priceMinor), amount(i.discountMinor), csvCell(i.sale), amount(i.taxMinor), i.sharePct ?? '', amount(i.instructorShareMinor), amount(i.platformShareMinor)] : t.subscription
+        [...order, ...(i ? [csvCell(t.gift ? `${i.course} (gift)` : i.course), csvCell(i.instructor ?? 'Qademy'), amount(i.priceMinor), amount(i.discountMinor), csvCell(i.sale), amount(i.taxMinor), i.sharePct ?? '', amount(i.instructorShareMinor), amount(i.platformShareMinor)] : t.subscription
             ? [csvCell(t.subscription), csvCell('By learning'), amount(t.totalMinor), amount(0), '', amount(t.taxMinor), o.subscriptionPeriod?.poolPct ?? '', amount(t.instructorsMinor), amount(t.platformMinor)]
             : ['', '', '', '', '', '', '', '', ''])].join(','),
       );

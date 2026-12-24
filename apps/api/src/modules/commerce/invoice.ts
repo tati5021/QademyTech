@@ -34,6 +34,8 @@ type OrderForInvoice = {
   coupon?: { code: string } | null;
   /** A subscription payment (FR-PAY-008), which has no items. */
   subscriptionPeriod?: { plan: SubscriptionPlan; startsAt: Date | null; endsAt: Date | null } | null;
+  /** A course bought for someone else (FR-PAY-010): the line says so, never for whom. */
+  gift?: { orderId: string } | null;
   items: { priceMinor: number; discountMinor?: number; course: { title: string }; sale?: { name: string } | null }[];
 };
 
@@ -49,11 +51,12 @@ export async function issueInvoice(tx: Prisma.TransactionClient, order: OrderFor
     const gst = gstFromInclusive(i.priceMinor, taxed ? s.ratePct : 0);
     // GST is on what was paid, after the coupon; the line says which coupon it was.
     const discountMinor = i.discountMinor ?? 0;
+    const title = `${i.course.title}${order.gift ? ', a gift' : ''}`;
     const description = discountMinor && i.sale
-      ? `${i.course.title} (in the ${i.sale.name})`
+      ? `${title} (in the ${i.sale.name})`
       : discountMinor && order.coupon
-        ? `${i.course.title} (with coupon ${order.coupon.code})`
-        : i.course.title;
+        ? `${title} (with coupon ${order.coupon.code})`
+        : title;
     return { description, sac: taxed ? s.sac : null, amountMinor: i.priceMinor, ...(discountMinor ? { discountMinor } : {}), ...gst };
   });
   const period = order.subscriptionPeriod;

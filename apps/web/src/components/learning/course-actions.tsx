@@ -50,6 +50,13 @@ export function CourseActions({
     </Link>
   );
 
+  // FR-PAY-010: also for someone who has the course themselves.
+  const gift = state?.free === false && state.published && gateway && (
+    <Link href={`/courses/${slug}/gift`} className="text-center text-body-sm font-semibold text-primary underline underline-offset-2">
+      Buy as a gift
+    </Link>
+  );
+
   if (state?.enrolled) {
     const started = state.progressPct > 0 || state.completedPageIds.length > 0;
     return (
@@ -67,6 +74,7 @@ export function CourseActions({
             Buy to keep for {priceLabel}
           </BuyButton>
         )}
+        {gift}
       </div>
     );
   }
@@ -135,6 +143,7 @@ export function CourseActions({
           </Link>
         ))}
       {preview}
+      {gift}
       <p id="buy-note" className="text-caption text-text-secondary">
         {!gateway
           ? 'Payments are not available right now. Please try again later.'

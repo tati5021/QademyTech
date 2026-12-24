@@ -135,6 +135,7 @@ Qademy`,
       .join('');
     // FR-PAY-008: a subscription says how long it is paid for instead.
     const access = d.access ? String(d.access) : '';
+    const action = d.action ? String(d.action) : 'Start learning';
     const table =
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:22px;color:#16191d">${rows}` +
       (coupon ? `<tr><td style="padding:8px 0 0;color:#5b616b">${escape(couponLabel)} (included above)</td><td style="padding:8px 0 0;text-align:right;color:#5b616b">−${escape(coupon.discount)}</td></tr>` : '') +
@@ -159,7 +160,7 @@ Paid with: ${paidWith}` : ''}
 
 ${attached}
 
-Start learning: ${learnUrl}
+${action}: ${learnUrl}
 Your purchases: ${ordersUrl}
 
 Qademy`,
@@ -172,8 +173,44 @@ Qademy`,
           table,
           `<span style="font-size:13px;color:#5b616b">${escape(attached)}</span>`,
         ],
-        { label: 'Start learning', url: learnUrl },
+        { label: action, url: learnUrl },
         `You can download invoices for all your purchases at <a href="${escape(ordersUrl)}" style="color:#0d6b63">${escape(ordersUrl)}</a>.`,
+      ),
+    };
+  },
+  // FR-PAY-010: to the person a course was bought for, who may not have an account.
+  gift: (d) => {
+    const name = d.name ? String(d.name) : 'there';
+    const [from, course, url] = [d.from, d.course, d.url].map(String);
+    const message = d.message ? String(d.message) : '';
+    const how = 'Open your gift, then log in or create a free account. The course is then yours to keep, and there is nothing to pay.';
+    const note = 'The link works for one person, so please don’t share it. If you weren’t expecting this, you can ignore it: we won’t email you about anything else.';
+    return {
+      subject: `${from} has given you a course on Qademy`,
+      text: `Hi ${name},
+
+${from} has bought you the course ${course} on Qademy, an online learning site.
+${message ? `
+Their message:
+${message}
+` : ''}
+${how}
+
+Open your gift: ${url}
+
+${note}
+
+Qademy`,
+      html: layout(
+        'You have a gift',
+        [
+          `Hi ${escape(name)},`,
+          `<b>${escape(from)}</b> has bought you the course <b>${escape(course)}</b> on Qademy, an online learning site.`,
+          ...(message ? [`<span style="display:block;border-left:4px solid #0d6b63;padding-left:12px">${escape(message).replace(/\n/g, '<br>')}</span>`] : []),
+          escape(how),
+        ],
+        { label: 'Open your gift', url },
+        escape(note),
       ),
     };
   },
