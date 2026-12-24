@@ -18,13 +18,14 @@ export function SubscriptionsEditor({ initial }: { initial: SubscriptionsBoard }
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
   const busy = useRef(false);
 
-  const send = async (path: string, body: unknown, done: string) => {
+  const send = async (path: string, body: unknown, done: (board: SubscriptionsBoard) => string) => {
     if (busy.current) return;
     busy.current = true;
     setNotice(null);
     try {
-      setBoard(await studioRequest<SubscriptionsBoard>('PUT', `/admin/subscriptions${path}`, body));
-      setNotice({ text: done });
+      const next = await studioRequest<SubscriptionsBoard>('PUT', `/admin/subscriptions${path}`, body);
+      setBoard(next);
+      setNotice({ text: done(next) });
     } catch (err) {
       setNotice({ text: messageOf(err), error: true });
     } finally {
@@ -36,10 +37,12 @@ export function SubscriptionsEditor({ initial }: { initial: SubscriptionsBoard }
     const next: SubscriptionRules = { open: form.open, monthlyMinor: whole(form.monthly) * 100, annualMinor: whole(form.annual) * 100, poolPct: whole(form.poolPct) };
     const [problem] = subscriptionRulesProblems(next);
     if (problem) return setNotice({ text: problem, error: true });
-    void send('', next, `Saved. ${next.open ? 'Subscriptions are on sale' : 'Subscriptions are not on sale'}; the prices and share apply to payments from now on.`);
+    // Switched on isn't on sale: there has to be a course to open.
+    const state = (b: SubscriptionsBoard) => (!b.rules.open ? 'Subscriptions are not on sale' : b.courses ? 'Subscriptions are on sale' : 'Subscriptions go on sale once a course is in');
+    void send('', next, (b) => `Saved. ${state(b)}; the prices and share apply to payments from now on.`);
   };
   const setHouse = (c: HouseCourse, change: Partial<HouseCourse>) =>
-    void send(`/courses/${encodeURIComponent(c.slug)}`, { inSubscription: c.inSubscription, inSales: c.inSales, ...change }, `Saved for ${c.title}.`);
+    void send(`/courses/${encodeURIComponent(c.slug)}`, { inSubscription: c.inSubscription, inSales: c.inSales, ...change }, () => `Saved for ${c.title}.`);
 
   const fields = [
     { key: 'monthly', name: 'Monthly price (₹)', help: 'GST included, whole rupees.' },
@@ -57,6 +60,15 @@ export function SubscriptionsEditor({ initial }: { initial: SubscriptionsBoard }
         <h2 className="font-display text-h3">Settings</h2>
         {board.placeholder && (
           <p className="mt-2 rounded-md bg-amber-50 px-3 py-2 text-body-sm text-amber-900">These are placeholders. Set your own prices and share before you put subscriptions on sale.</p>
+        )}
+        {board.rules.open && board.courses === 0 && (
+          <p className="mt-2 rounded-md bg-amber-50 px-3 py-2 text-body-sm text-amber-900">
+            Learners can’t subscribe yet: no course is in the subscription. Tick “In the subscription” for{' '}
+            <a href="#house-courses" className="underline underline-offset-2">
+              Qademy’s own courses
+            </a>{' '}
+            below, or wait for an instructor to put one in.
+          </p>
         )}
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {fields.map((f) => (
@@ -140,7 +152,9 @@ export function SubscriptionsEditor({ initial }: { initial: SubscriptionsBoard }
         </table>
       </div>
 
-      <h2 className="mt-10 font-display text-h3">Qademy’s own courses</h2>
+      <h2 id="house-courses" className="mt-10 scroll-mt-32 font-display text-h3">
+        Qademy’s own courses
+      </h2>
       <p className="mt-1 max-w-3xl text-body-sm text-text-secondary">Instructors choose for their courses; you choose for Qademy’s. Their part of the instructors’ share stays with Qademy.</p>
       {board.house.length === 0 ? (
         <p className="mt-4 text-body text-text-secondary">Qademy has no published, paid courses of its own.</p>

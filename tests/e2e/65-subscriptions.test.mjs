@@ -92,7 +92,7 @@ after(async () => {
   await closeBrowser();
   await prisma.subscriptionSettings.deleteMany();
   if (settingsBefore) await prisma.subscriptionSettings.create({ data: settingsBefore });
-  await prisma.auditLog.deleteMany({ where: { createdAt: { gte: started }, OR: [{ targetType: 'SubscriptionSettings' }, { action: 'course.programs' }, { action: 'course.assign', targetId: { in: Object.values(course) } }] } });
+  await prisma.auditLog.deleteMany({ where: { createdAt: { gte: started }, OR: [{ targetType: 'SubscriptionSettings', actor: { email: TEST_FINANCE.email } }, { action: 'course.programs', targetId: { in: Object.values(course) } }, { action: 'course.assign', targetId: { in: Object.values(course) } }] } });
   await removeAll();
   await cleanUp();
   await prisma.$disconnect();
@@ -433,6 +433,20 @@ tc('UI-128', async () => {
     await f.page.getByRole('button', { name: 'Save settings' }).click();
     await f.page.getByRole('alert').getByText('can’t be more than twelve monthly payments').waitFor();
     await f.page.getByLabel('Annual price (₹)').fill('6490');
+    await f.page.getByRole('button', { name: 'Save settings' }).click();
+    await f.page.getByText('Saved. Subscriptions are on sale').waitFor();
+    // Switched on with no course in it, the page says why learners can't subscribe.
+    const inIt = await prisma.course.findMany({ where: { inSubscription: true }, select: { id: true } });
+    await prisma.course.updateMany({ data: { inSubscription: false } });
+    try {
+      await f.page.getByRole('button', { name: 'Save settings' }).click();
+      await f.page.getByText('Saved. Subscriptions go on sale once a course is in').waitFor();
+      await f.page.getByText('no course is in the subscription').waitFor();
+      assert.equal((await offer(null)).open, false);
+      await checked(f.page);
+    } finally {
+      await prisma.course.updateMany({ where: { id: { in: inIt.map((c) => c.id) } }, data: { inSubscription: true } });
+    }
     await f.page.getByRole('button', { name: 'Save settings' }).click();
     await f.page.getByText('Saved. Subscriptions are on sale').waitFor();
     assert.equal((await offer(null)).plans[0].priceMinor, 64900);
