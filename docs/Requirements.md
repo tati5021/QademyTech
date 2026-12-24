@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (494 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (496 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -513,6 +513,8 @@ Every commit on `main` from the first to the latest (494 commits; merges, and 16
 | 492 | 2026-12-24 | `8191c2c` | Documentation | Requirements page history up to 8df9d61, 490 commits | — |
 | 493 | 2026-12-24 | `6810fe3` | Feature | Learning paths: courses grouped in order at Admin › Learning paths, with one combined certificate for completing them all | FR-CRT-004 |
 | 494 | 2026-12-24 | `e134233` | Tests | Tests for learning paths: UT-LPA-01 and 02, API-LPA-01 to 04, UI-141 and UI-142; 660 test cases | FR-CRT-004 |
+| 495 | 2026-12-24 | `89c928b` | Documentation | Documents: FR-CRT-004 is built in 6810fe3, learning paths with a combined certificate; 96 built, 8 partly built; 659 of 660 pass; FRD and requirements page history up to e134233, 494 commits | — |
+| 496 | 2026-12-24 | `b2e573a` | Documentation | Test reports, screenshots and traceability matrix: 659 of 660 pass, 1 skipped, with FR-CRT-004 built | — |
 
 ## All requirements
 
