@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (472 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (474 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -491,6 +491,8 @@ Every commit on `main` from the first to the latest (472 commits; merges, and 16
 | 470 | 2026-12-24 | `59b5768` | Feature | Super admins land on Admin after logging in, and the account menu has Admin in place of Admin dashboard | FR-ADM-001, FR-ACC-002, FR-ACC-006 |
 | 471 | 2026-12-24 | `c605c38` | Tests | Test for landing on Admin: UI-137; 637 test cases | FR-ADM-001 |
 | 472 | 2026-12-24 | `204fde8` | Documentation | Technical guide: the account menu links to the admin home, which links to the dashboard | — |
+| 473 | 2026-12-24 | `a236b3a` | Documentation | Documents: super admins land on Admin after logging in (FR-ADM-001, 59b5768); 636 of 637 pass; FRD and requirements page history up to 204fde8, 472 commits | — |
+| 474 | 2026-12-24 | `ad38e68` | Documentation | Test reports, screenshots and traceability matrix: 636 of 637 pass, 1 skipped, with UI-137 | — |
 
 ## All requirements
 
