@@ -180,7 +180,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
 
 ## 5. Super admin
 
-**Test account:** `superadmin@qademy.test`, password `Govern@2026`. Start at `/admin/users` or `/admin/audit`.
+**Test account:** `superadmin@qademy.test`, password `Govern@2026`. Logging in opens `/admin`, which has every option.
 
 - **Responsible for:**
   - the platform as a whole;
@@ -188,6 +188,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - looking into what happened, through the audit log.
 - **Can do now:**
   - everything the content moderator and the support admin can do;
+  - land on the Admin page after logging in, with every option on it, and open it from Admin in the account menu;
   - see the admin dashboard with the money (`/admin/dashboard`): revenue, GST, Qademy's share, refunds and each top course's sales;
   - act on staff accounts: edit, suspend, reactivate or delete them;
   - give or take away the staff roles (super admin, content moderator, finance, support), after a confirm step;

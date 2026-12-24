@@ -31,7 +31,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Content moderator | Staff who look after course quality | Given by a super admin | Review every submitted course before it is published; keep the catalog's categories tidy; unpublish courses that break the rules | Admin › Course review, Admin › Courses and instructors, Admin › Reported content, Admin › Site content |
 | Support admin | Staff who look after accounts | Given by a super admin | Help people with their accounts; suspend, reactivate or delete accounts with a reason; make people instructors | Admin › Users |
 | Finance admin | Staff who look after money | Given by a super admin | Check instructors’ identity and tax details before their first payout; set the revenue share, the price tiers and regional prices; the monthly payouts and every transaction; platform coupons and sales; subscriptions | Admin › Instructor verification, Admin › Revenue share, Admin › Price tiers, Admin › Regional prices, Admin › Payouts, Admin › Transactions, Admin › Coupons and sales, Admin › Subscriptions |
-| Super admin | Staff in charge of the platform | Given by another super admin (the first one is seeded) | Everything the other staff do, plus staff accounts, staff roles and the audit log | Every admin screen |
+| Super admin | Staff in charge of the platform | Given by another super admin (the first one is seeded) | Everything the other staff do, plus staff accounts, staff roles and the audit log | Every admin screen; logging in opens Admin |
 | Company manager | Whoever buys seats for a company’s employees (FR-PAY-012) | Sets up a company at Qademy Business; not a role of its own, and one person for each company | Buy seats, invite people, give them courses and follow their progress | Qademy Business, Buy seats, Purchases |
 | Subscriber | A learner who paid for a month or a year of the subscription (FR-PAY-008, FR-PAY-009) | Subscribes at `/subscribe`; not a role of its own | As a learner | Subscribe, My learning |
 | Gift buyer | Anyone with an account who buys a course for someone else (FR-PAY-010) | Chooses Buy as a gift on a course’s page; not a role of its own | Give the right email address | The course page, Gifts, Purchases |
@@ -330,6 +330,7 @@ Notes:
   - looking into what happened through the audit log.
 - **Can do now:**
   - everything content moderators, support admins and finance admins can do;
+  - land on the Admin page after logging in, with every option on it, and open it from Admin in the account menu;
   - act on staff accounts;
   - give or take away the staff roles (super admin, content moderator, finance, support), after a confirm step;
   - browse the whole audit log (Admin › Audit log): filter it by action, who did it, what it was done to and a date range; open an entry to see the reason and the values before and after; download the entries as CSV (up to 5000).

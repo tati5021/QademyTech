@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 636 test cases: 144 unit tests in
-`unit/`, and 492 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 637 test cases: 144 unit tests in
+`unit/`, and 493 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -102,6 +102,7 @@ From the repository root:
 | `e2e/67-regional-prices.test.mjs` | Regional prices: regions kept by finance, whose prices someone gets by account and by where they are, buying at a regional price, and sales and coupons off it (API-RGN-01 to 04, UI-131, UI-132, FR-PAY-013) |
 | `e2e/68-team-seats.test.mjs` | Seats for teams: buying them, inviting people and joining, giving and taking back seats, progress, leaving, and deleting accounts (API-TEAM-01 to 05, UI-133, UI-134, FR-PAY-012) |
 | `e2e/69-subtitles.test.mjs` | Subtitles in several languages: uploading them, who can read them, the course page and catalog filter, and choosing one in the player (API-SUBT-01 and 02, UI-135, UI-136, FR-ADV-008) |
+| `e2e/70-admin-landing.test.mjs` | Where people land after logging in, and Admin in the account menu (UI-137, FR-ADM-001) |
 | `e2e/quiz.mjs` | A course's quizzes with their answers, read from its package, and taking a quiz in the player |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |
