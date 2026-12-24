@@ -5,8 +5,11 @@ import { ArrowRightIcon, AwardIcon, CheckIcon } from '@/components/icons';
 import { CourseCarousel } from '@/components/home/course-carousel';
 import { CourseThumb, HeroArtwork } from '@/components/home/course-thumb';
 import { HeroCarousel } from '@/components/home/hero-carousel';
+import { RecommendedCourses } from '@/components/home/recommended-courses';
 import { SkillTabs } from '@/components/home/skill-tabs';
 import { getHome } from '@/lib/catalog';
+import { getRecommendations } from '@/lib/learning';
+import { getSessionUser } from '@/lib/session';
 
 const container = 'mx-auto max-w-page px-4 md:px-6';
 const primaryButton =
@@ -36,7 +39,8 @@ function CourseRow({ id, title, courses, more }: { id: string; title: string; co
 
 export default async function HomePage() {
   // Without the API the page still shows, without its course rows.
-  const home = (await getHome().catch(() => null)) ?? EMPTY;
+  const [found, recommended] = await Promise.all([getHome().catch(() => null), getSessionUser().then((user) => (user ? getRecommendations() : null))]);
+  const home = found ?? EMPTY;
   return (
     <>
       <HeroCarousel banners={home.banners.length ? home.banners : fallbackBanners} />
@@ -66,6 +70,7 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <RecommendedCourses data={recommended} className={`${container} pb-12 md:pb-16`} />
       <CourseRow id="featured-heading" title="Featured courses" courses={home.featured} more={{ href: '/courses', label: 'See all courses' }} />
       <CourseRow id="trending-heading" title="Trending courses" courses={home.trending} more={{ href: '/courses', label: 'See all courses' }} />
       <CourseRow id="bestsellers-heading" title="Bestsellers" courses={home.bestsellers} more={{ href: '/courses?sort=rating', label: 'See top-rated courses' }} />

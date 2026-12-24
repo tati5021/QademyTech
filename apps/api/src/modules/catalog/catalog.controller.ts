@@ -1,16 +1,19 @@
 import { Controller, Get, Header, NotFoundException, Param, Query, Req } from '@nestjs/common';
 import { SessionService, type HttpRequest } from '../auth/session.service';
+import { requireSignedIn } from '../auth/staff';
 import { CatalogService } from './catalog.service';
 import { CourseListQuery, isCourseSlug } from './catalog.dto';
 import { ExchangeRatesService } from './exchange-rates.service';
+import { RecommendationsService } from './recommendations.service';
 import { SiteContentService } from './site-content.service';
 
-/** Public catalog: no sign-in needed (FR-DSC-001..004). Courses come at the visitor's prices (FR-PAY-013). */
+/** Public catalog: no sign-in needed (FR-DSC-001..004), except for recommendations. Courses come at the visitor's prices (FR-PAY-013). */
 @Controller('catalog')
 export class CatalogController {
   constructor(
     private readonly catalog: CatalogService,
     private readonly content: SiteContentService,
+    private readonly recommendations: RecommendationsService,
     private readonly rates: ExchangeRatesService,
     private readonly sessions: SessionService,
   ) {}
@@ -25,6 +28,13 @@ export class CatalogController {
   @Get('home')
   async home(@Req() req: HttpRequest) {
     return this.catalog.home(await this.sessions.priceCountry(req));
+  }
+
+  /** GET /api/catalog/recommendations: courses suggested to the signed-in person, each with why (FR-DSC-008). */
+  @Get('recommendations')
+  @Header('Cache-Control', 'no-store')
+  async recommended(@Req() req: HttpRequest) {
+    return this.recommendations.forUser(await requireSignedIn(this.sessions, req));
   }
 
   /** GET /api/catalog/currencies: exchange rates for approximate local prices (FR-PAY-003). */

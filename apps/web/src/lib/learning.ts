@@ -1,7 +1,7 @@
 /** Server-side reads of the learning API for the signed-in learner (the session cookie is passed along). */
 import { cache } from 'react';
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type Cart, type CertificateView, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseReviews, type LearningGoalView, type MyCourse, type OrderSummary, type PaymentsConfig, type SubscriptionOffer, type GiftView, type SentGift, type BusinessView, type TeamInviteView } from '@qademy/shared';
+import { SESSION_COOKIE, type Cart, type CertificateView, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseReviews, type LearningGoalView, type MyCourse, type OrderSummary, type PaymentsConfig, type Recommendations, type SubscriptionOffer, type GiftView, type SentGift, type BusinessView, type TeamInviteView } from '@qademy/shared';
 import { apiFetch } from './api-server';
 
 async function get<T>(path: string): Promise<T | null> {
@@ -44,6 +44,9 @@ async function openLink<T>(path: string): Promise<T | 'missing' | 'unavailable'>
     return 'unavailable';
   }
 }
+
+/** Courses suggested to the signed-in person (FR-DSC-008); null when signed out or the API is down. */
+export const getRecommendations = () => get<Recommendations>('/catalog/recommendations');
 
 /** The learner's weekly goal and the days they learned this week (FR-DSH-004). */
 export const getLearningGoal = () => get<LearningGoalView>('/learning/goal');

@@ -40,6 +40,7 @@ export * from './moderation';
 export * from './announcements';
 export * from './inbox';
 export * from './home';
+export * from './recommendations';
 export * from './wishlist';
 export * from './analytics';
 export * from './learning-reminders';

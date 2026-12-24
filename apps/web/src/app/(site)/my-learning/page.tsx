@@ -3,10 +3,11 @@ import { redirect } from 'next/navigation';
 import type { MyCourse } from '@qademy/shared';
 import { CourseImage } from '@/components/catalog/course-image';
 import { ArchiveButton, ArchiveNotice } from '@/components/learning/archive-button';
+import { RecommendedCourses } from '@/components/home/recommended-courses';
 import { ProgressBar } from '@/components/learning/course-actions';
 import { WeeklyGoal } from '@/components/learning/weekly-goal';
 import { formatMonth } from '@/lib/catalog';
-import { getArchivedCount, getLearningGoal, getMyCourses } from '@/lib/learning';
+import { getArchivedCount, getLearningGoal, getMyCourses, getRecommendations } from '@/lib/learning';
 import { getSessionUser } from '@/lib/session';
 
 export const metadata = { title: 'My learning' };
@@ -16,13 +17,18 @@ const tab = 'inline-flex h-11 items-center border-b-2 px-1 text-label';
 /**
  * The learner's enrolled courses with progress, and Continue to the last page they were on (FR-DSH-001, FR-DSH-002);
  * under Archived, the courses they archived to tidy the list, to move back (FR-DSH-005). Above the list, their weekly
- * goal (FR-DSH-004), once they have a course.
+ * goal (FR-DSH-004), once they have a course; below it, courses recommended to them (FR-DSC-008).
  */
 export default async function MyLearningPage({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
   const user = await getSessionUser();
   if (!user) redirect('/login?next=/my-learning');
   const archived = (await searchParams).view === 'archived';
-  const [courses, count, goal] = await Promise.all([getMyCourses(archived), getArchivedCount(), archived ? null : getLearningGoal()]);
+  const [courses, count, goal, recommended] = await Promise.all([
+    getMyCourses(archived),
+    getArchivedCount(),
+    archived ? null : getLearningGoal(),
+    archived ? null : getRecommendations(),
+  ]);
   const archivedCount = count?.archivedCount ?? 0;
   // "Welcome back" only once there is something to come back to: a new account has no courses yet.
   const greeting = courses?.length || archivedCount ? 'Welcome back' : 'Welcome';
@@ -71,6 +77,15 @@ export default async function MyLearningPage({ searchParams }: { searchParams: P
           <Link href="/courses" className="mt-5 inline-flex h-11 items-center rounded-md bg-primary px-6 text-button text-on-primary hover:bg-primary-hover">
             Browse courses
           </Link>
+          {recommended && !recommended.hasInterests && (
+            <p className="mt-4 text-body-sm text-text-secondary">
+              Or{' '}
+              <Link href="/account#profile" className="text-primary underline underline-offset-2 hover:text-primary-hover">
+                tell us your interests
+              </Link>{' '}
+              and we’ll suggest some.
+            </p>
+          )}
         </div>
       ) : (
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -81,6 +96,8 @@ export default async function MyLearningPage({ searchParams }: { searchParams: P
           ))}
         </ul>
       )}
+
+      <RecommendedCourses data={recommended} className="mt-12" />
     </section>
   );
 }

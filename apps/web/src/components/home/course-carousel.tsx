@@ -5,8 +5,11 @@ import type { CourseSummary } from '@qademy/shared';
 import { CatalogCourseCard } from '../catalog/catalog-course-card';
 import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
 
-/** A horizontally scrolling row of course cards with arrow buttons on desktop and swipe on touch. */
-export function CourseCarousel({ courses, label }: { courses: CourseSummary[]; label: string }) {
+/**
+ * A horizontally scrolling row of course cards with arrow buttons on desktop and swipe on touch. `notes` puts a line under
+ * a course's card, by slug.
+ */
+export function CourseCarousel({ courses, label, notes }: { courses: CourseSummary[]; label: string; notes?: Record<string, string> }) {
   const track = useRef<HTMLUListElement>(null);
   const scroll = (dir: 1 | -1) => track.current?.scrollBy({ left: dir * track.current.clientWidth * 0.9, behavior: 'smooth' });
 
@@ -18,8 +21,9 @@ export function CourseCarousel({ courses, label }: { courses: CourseSummary[]; l
         className="relative -mx-4 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth px-4 pt-1 pb-2 [scrollbar-width:none] md:mx-0 md:px-1 [&::-webkit-scrollbar]:hidden"
       >
         {courses.map((course) => (
-          <li key={course.slug} className="w-[260px] shrink-0 snap-start md:w-[calc((100%-72px)/4)] md:min-w-[220px]">
+          <li key={course.slug} className="flex w-[260px] shrink-0 snap-start flex-col md:w-[calc((100%-72px)/4)] md:min-w-[220px]">
             <CatalogCourseCard course={course} />
+            {notes?.[course.slug] && <p className="mt-2 shrink-0 text-caption text-text-secondary">{notes[course.slug]}</p>}
           </li>
         ))}
       </ul>
