@@ -12,7 +12,7 @@
 | Accounts (FR-ACC) | `auth`, `users` | `(auth)/login`, `(auth)/signup` |
 | Discovery (FR-DSC) | `catalog`, `commerce` (wishlist) | `/`, `courses`, `courses/[slug]`, `wishlist` |
 | Learning (FR-LRN, FR-DSH) | `learning` | `learn/[courseSlug]`, `my-learning` |
-| Community (FR-COM) | `community` | inside course and learn pages |
+| Community (FR-COM) | `community`, `achievements` | inside course and learn pages, `achievements` |
 | Certificates (FR-CRT) | `certificates` | `certificates/[code]` |
 | Instructor (FR-INS) | `courses`, `analytics` | `instructor`, `instructor/analytics` |
 | Admin (FR-ADM) | `admin`, `analytics` (the dashboard) | `admin`, `admin/dashboard` |
@@ -796,6 +796,25 @@ when it was set and the last week reminded); run it before the new API starts.
 - **Once only:** `remindedWeek` is set before the reminder is sent, so runs that overlap or repeat send nothing twice.
   Changing the goal keeps it. Erasing an account deletes the goal; the data download includes it.
 
+## Streaks, badges and points
+
+The Achievements page (`/achievements`, FR-COM-005), with a summary card on My learning. The points, badges, messages and
+ranking are in `packages/shared/src/achievements.ts`; the API is the `achievements` module. Migration
+`20270103090000_achievements` adds `LearnerBadge` and `User.leaderboardJoinedAt`; run it before the new API starts.
+
+- **Streak:** days in a row in `LearnerActivity`, in India time. It lasts until a whole day is missed.
+- **Points:** 10 a day learned, 5 a page or video completed (20 a day at most, as opening a text page completes it), 15 a
+  quiz or assignment passed, 100 a course completed, 20 an answer the instructor accepted (not their own). They are counted
+  on each request and never stored, so earlier learning counts, and they follow the records: a deleted course takes its
+  points with it. An accepted answer counts on the day it was written.
+- **Badges:** 12, stored once earned and never taken back. `AchievementsService.award()` gives them on the first learning in
+  a course each day, when a page is completed and when an answer is accepted; opening My learning or Achievements gives any
+  missed. The keys are stored: never change or reuse one. The notification (`badge.earned`, topic `achievements`) is on
+  Qademy only, one for all the badges earned at once.
+- **Leaderboard:** off until someone joins. Points since Monday, the top 20 and the person's own place, ties sharing a
+  place; first names and last initials, no ids. Those not on it see nobody, and suspended accounts are left out.
+- **API:** `GET /api/learning/achievements`, `GET /api/learning/leaderboard` and `PUT /api/learning/leaderboard { joined }`.
+
 ## Assignments
 
 An **Assignment** page in the course builder (FR-INS-007; `AssignmentEditor` in
@@ -1107,8 +1126,8 @@ signs the sign-in cookies. Without keys, in development, each provider is a loca
 
 FR-ACC-008. Signed-in people open **Account** from the account menu (`/account`).
 
-- **Download my data** (`/account/download-data`, served by `GET /api/account/export`) gives a JSON file with everything Qademy keeps about the person: account details, signed-in devices, courses, page progress, quiz scores, certificates, notes, purchases, gifts, subscription, wishlist, notifications, reviews, questions and answers, and, for instructors, their courses and drafts. It never includes password hashes, tokens or 2FA secrets.
-- **Delete my account** (`POST /api/account/delete`) asks for the password, or for the email address when the account signs in only with Google, LinkedIn or GitHub. It removes sessions, linked sign-ins, password history, learning (enrolments, certificates, progress, quiz scores, notes), wishlist, notifications, reviews, answers, reports and the instructor profile, then sends a confirmation email (`account-deleted`).
+- **Download my data** (`/account/download-data`, served by `GET /api/account/export`) gives a JSON file with everything Qademy keeps about the person: account details, signed-in devices, courses, page progress, quiz scores, certificates, badges, notes, purchases, gifts, subscription, wishlist, notifications, reviews, questions and answers, and, for instructors, their courses and drafts. It never includes password hashes, tokens or 2FA secrets.
+- **Delete my account** (`POST /api/account/delete`) asks for the password, or for the email address when the account signs in only with Google, LinkedIn or GitHub. It removes sessions, linked sign-ins, password history, learning (enrolments, certificates, progress, quiz scores, notes, badges), wishlist, notifications, reviews, answers, reports and the instructor profile, then sends a confirmation email (`account-deleted`).
 - The account record stays as an anonymous "Deleted user" with `deletedAt`, because orders must be kept for tax and the audit log records who did what. It can no longer sign in, and the email address can sign up again. Questions the person asked stay anonymised, because other people's answers belong to them.
 - Staff accounts, and instructors with courses or drafts, are told to contact support instead: their courses have to be handed over or removed first.
 

@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 94 | 0 | 94 |
+| Built | 95 | 0 | 95 |
 | Partly built | 2 | 6 | 8 |
-| Not started | 16 | 10 | 26 |
+| Not started | 15 | 10 | 25 |
 | **Total** | **112** | **16** | **128** |
 
-Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 8 of 17 built, 1 partly built.
+Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 9 of 17 built, 1 partly built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (483 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (488 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -502,6 +502,11 @@ Every commit on `main` from the first to the latest (483 commits; merges, and 16
 | 481 | 2026-12-24 | `3a0ab0a` | Tests | Tests for course recommendations: UT-REC-01 and 02, API-REC-01 and 02, UI-139; 644 test cases | FR-DSC-008 |
 | 482 | 2026-12-24 | `b2e4e27` | Documentation | Documents: FR-DSC-008 is built in a1bec3d, course recommendations, and deleting all notifications in 8d00307 (FR-NOT-003); 94 built, 8 partly built; 643 of 644 pass; FRD and requirements page history up to 3a0ab0a, 481 commits | — |
 | 483 | 2026-12-24 | `aea85f8` | Documentation | Test reports, screenshots and traceability matrix: 643 of 644 pass, 1 skipped, with FR-DSC-008 built | — |
+| 484 | 2026-12-24 | `c8ad2f1` | Documentation | FRD history up to aea85f8, 483 commits | — |
+| 485 | 2026-12-24 | `033f1fa` | Documentation | Requirements page history up to aea85f8, 483 commits | — |
+| 486 | 2026-12-24 | `11a4292` | Feature | Achievements: a streak, points and 12 badges for learning, and an optional weekly leaderboard, with a badge notification on Qademy | FR-COM-005 |
+| 487 | 2026-12-24 | `93e4c87` | Tests | Tests for achievements: UT-ACH-01 to 03, API-ACH-01 to 04 and UI-140; 652 test cases | FR-COM-005 |
+| 488 | 2026-12-24 | `446cddb` | Tests | Accessibility checks wait until colours have finished changing, so a fade to dark mode is not reported as low contrast | NFR-013 |
 
 ## All requirements
 
@@ -561,7 +566,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 3.4 Engagement and community
 
-4 of 6 built or partly built.
+5 of 6 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -569,7 +574,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-COM-002 | Learners who are enrolled can rate a course (1 to 5 stars) and write a review. | Should | P2 | Built | Learners enrolled in a course rate it from 1 to 5 stars on its page (Reviews), with an optional written review of up to 2,000 characters; one each, which they can change (marked edited) or delete. Not the course's own instructor, and only published courses. Reviews show newest first, ten at a time, with the reviewer's first name and last initial and their photo, under the course rating and how many reviews give each number of stars; reviews hidden by an admin don't count (hiding them is FR-ADM-005, not built). A review is kept as written and shown only as text, on the course page and in the instructor's email. Tested by UT-REV-01, API-REV-01 to 04 and UI-45, in e2e/26-course-reviews.test.mjs. | `4c75104` |
 | FR-COM-003 | Learners receive announcements posted by the instructor. | Should | P2 | Built | Each announcement reaches every learner enrolled in the course, on Qademy and by email, through the notification topic "Announcements from your courses" (on by default; either channel can be turned off, and each email has a one-click unsubscribe). The notice and the email link to the course page, where enrolled learners, the instructor and course reviewers read the announcements, newest first, with the instructor's name and the date; learners who enrol later see the earlier ones too. | `c43a817` |
 | FR-COM-004 | Learners can join study groups or cohorts for a course. | Could | P3 | Not started | — | — |
-| FR-COM-005 | Learners earn streaks, badges and points; an optional leaderboard ranks them. | Could | P3 | Not started | — | — |
+| FR-COM-005 | Learners earn streaks, badges and points; an optional leaderboard ranks them. | Could | P3 | Built | Achievements (/achievements, in the avatar menu, with a summary card on My learning) shows a learner's streak, points and badges. The streak counts days in a row with learning, in India time, and lasts until a whole day is missed; the longest is shown too. Points: 10 for each day learned, 5 for each page or video completed (up to 20 a day), 15 for each quiz or assignment passed, 100 for each course completed and 20 for each answer an instructor accepts. There are 12 badges, for first and 100 pages, streaks of 3, 7 and 30 days, 10 quizzes or assignments passed, 100% in a quiz, 1, 5 and 10 courses, and 1 and 10 accepted answers. Each shows the day it was earned or how far along it is. Badges are given at once, with a notification on Qademy that can be turned off (Badges, in Account › Notifications), and stay once earned. Points and streaks are counted from learning already recorded, so earlier learning counts. The weekly leaderboard is off until a learner joins, and they can leave at any time: only those on it see it, with first names, last initials and points since Monday, the top 20 and their own place. Tested by UT-ACH-01 to UT-ACH-03, API-ACH-01 to API-ACH-04 and UI-140. | `11a4292` |
 | FR-COM-006 | Users can report a review, question or answer as inappropriate. | Should | P2 | Built | Anyone signed in reports someone else's review on the course page; learners enrolled in a course and its instructor report its questions and answers in the player's Q&A. A reason (spam, harassment or hate, inappropriate, off-topic, or something else with details) and optional details; once per person and post, never their own; the author isn't told who reported it. Nothing is hidden until a moderator acts (FR-ADM-005). | `93eacd3` |
 
 ### 3.5 Certificates and learning paths

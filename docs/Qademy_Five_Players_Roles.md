@@ -36,6 +36,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | See own notifications (the bell and the Notifications page), and delete one or all | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Get learning reminders after a week away, and turn them off | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Set a weekly learning goal, and get or turn off its reminders | ✅ | ✅ | ✅ | ✅ | ✅ |
+| See own streak, points and badges, and join or leave the weekly leaderboard | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep notes and bookmarks at video times in courses they’re enrolled in | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Read and search a lesson video’s transcript, and play from a line | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Watch a lesson video with subtitles in a language it has them in, and find courses by it | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -99,6 +100,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - pick up where they left off from My learning, and archive courses they no longer want in the list, to move back later;
   - get an email reminder to pick up where they left off when they haven’t learned for 7 days in an unfinished course, and one last one after 30 days; turn these off with Learning reminders in Account › Notifications or from the email;
   - set a weekly learning goal of 1 to 7 days in My learning, see the days they learned this week, and get a reminder at most once a week, by email and on Qademy, while they can still reach it; change or remove the goal at any time, and turn the reminders off with Weekly goal reminders in Account › Notifications;
+  - see their streak of days learned in a row, their points and their badges on the Achievements page (`/achievements`), with a notification on Qademy for each new badge unless they turn it off; join the weekly leaderboard, where others who joined see their first name, last initial and points this week, and leave it at any time;
   - keep their own notes and bookmarks in a course with the Notes button beside the player, each at a time in the page’s video, play the video from a note’s time, and download their notes;
   - read the transcript of a lesson video that has captions beside the player, search it, and play the video from a line;
   - watch lesson videos with subtitles in a language they choose, which Qademy remembers, and find courses by their subtitles;

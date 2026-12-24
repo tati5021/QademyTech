@@ -323,8 +323,8 @@
       "text": "Learners earn streaks, badges and points; an optional leaderboard ranks them.",
       "priority": "Could",
       "phase": "P3",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Achievements (/achievements, in the avatar menu, with a summary card on My learning) shows a learner's streak, points and badges. The streak counts days in a row with learning, in India time, and lasts until a whole day is missed; the longest is shown too. Points: 10 for each day learned, 5 for each page or video completed (up to 20 a day), 15 for each quiz or assignment passed, 100 for each course completed and 20 for each answer an instructor accepts. There are 12 badges, for first and 100 pages, streaks of 3, 7 and 30 days, 10 quizzes or assignments passed, 100% in a quiz, 1, 5 and 10 courses, and 1 and 10 accepted answers. Each shows the day it was earned or how far along it is. Badges are given at once, with a notification on Qademy that can be turned off (Badges, in Account › Notifications), and stay once earned. Points and streaks are counted from learning already recorded, so earlier learning counts. The weekly leaderboard is off until a learner joins, and they can leave at any time: only those on it see it, with first names, last initials and points since Monday, the top 20 and their own place. Tested by UT-ACH-01 to UT-ACH-03, API-ACH-01 to API-ACH-04 and UI-140."
     },
     {
       "id": "FR-COM-006",
