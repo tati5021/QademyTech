@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
-import { TwoStepErrorCode } from '@qademy/shared';
+import { homePathFor, TwoStepErrorCode, type SessionUser } from '@qademy/shared';
 import { ApiError, apiPost } from '@/lib/api';
 import { nextQuery } from '@/lib/next-path';
 import { ErrorText, inputBase, primaryButton, StatusNote, textLink } from './form-parts';
@@ -43,9 +43,9 @@ export function TwoStepForm({ next, resendInSeconds }: { next: string | null; re
     setStatus(null);
     setBusy(true);
     try {
-      const res = await apiPost<{ next: string | null }>('/auth/two-step', backup ? { backupCode: v } : { code: v });
+      const res = await apiPost<{ user: SessionUser | null; next: string | null }>('/auth/two-step', backup ? { backupCode: v } : { code: v });
       // Full navigation so the header and every server-rendered page pick up the new session.
-      window.location.assign(next ?? res.next ?? '/my-learning');
+      window.location.assign(next ?? res.next ?? homePathFor(res.user));
     } catch (err) {
       setBusy(false);
       setValue('');

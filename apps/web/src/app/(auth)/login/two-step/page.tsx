@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { homePathFor } from '@qademy/shared';
 import mark from '@qademy/brand/logos/qademy-mark.svg';
 import { TwoStepForm } from '@/components/auth/two-step-form';
 import { AlertNote } from '@/components/auth/form-parts';
@@ -16,7 +17,8 @@ export const metadata = { title: 'Enter your sign-in code' };
  */
 export default async function TwoStepPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const next = safeNextPath((await searchParams).next);
-  if (await getSessionUser()) redirect(next ?? '/my-learning');
+  const user = await getSessionUser();
+  if (user) redirect(next ?? homePathFor(user));
   const pending = await getPendingSignIn();
   return (
     <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col px-4 py-10 md:py-14">

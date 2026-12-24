@@ -575,8 +575,8 @@ export function AccountMenu({ user }: { user: SessionUser }) {
               </Link>
             )}
             {(user.canReview || user.canManageUsers || user.canVerifyInstructors || user.canViewAudit) && (
-              <Link href="/admin/dashboard" onClick={close} className={item}>
-                Admin dashboard
+              <Link href="/admin" onClick={close} className={item}>
+                Admin
               </Link>
             )}
             {user.canReview && (

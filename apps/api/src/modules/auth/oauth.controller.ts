@@ -1,6 +1,6 @@
 import { randomBytes, createHash } from 'node:crypto';
 import { Body, Controller, Get, HttpCode, HttpStatus, NotFoundException, Param, Post, Query, Req, Res, UnauthorizedException } from '@nestjs/common';
-import { isOAuthProvider, OAUTH_PROVIDER_NAMES, type OAuthErrorCode, type OAuthProviderId, type SocialSignupPending } from '@qademy/shared';
+import { homePathFor, isOAuthProvider, OAUTH_PROVIDER_NAMES, type OAuthErrorCode, type OAuthProviderId, type SocialSignupPending } from '@qademy/shared';
 import { SocialSignupDto } from './auth.dto';
 import { authorizeUrl, availableProviders, exchangeCode, pkceChallenge, providerMode } from './oauth-providers';
 import { OAuthService, type PendingSignup } from './oauth.service';
@@ -100,7 +100,7 @@ export class OAuthController {
         return res.redirect(302, `${appUrl()}/login/two-step${saved.next ? `?next=${encodeURIComponent(saved.next)}` : ''}`);
       }
       await this.sessions.start(outcome.userId, req, res);
-      return res.redirect(302, `${appUrl()}${saved.next ?? '/my-learning'}`);
+      return res.redirect(302, `${appUrl()}${saved.next ?? homePathFor(await this.sessions.userOf(outcome.userId))}`);
     }
     res.cookie(SIGNUP_COOKIE, signToken('oauth-signup', { ...outcome.pending, next: saved.next }, SIGNUP_MINUTES * 60), {
       ...cookieOptions(),

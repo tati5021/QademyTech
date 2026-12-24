@@ -10,6 +10,9 @@ import type { AdminRole, UserRole } from './roles';
 export const isSuperAdmin = (roles: readonly UserRole[], adminRole: AdminRole | null) =>
   roles.includes('ADMIN') && (adminRole === null || adminRole === 'SUPER_ADMIN');
 
+/** Where someone lands after logging in when they weren't on their way to a page: super admins on Admin, others on My learning. */
+export const homePathFor = (user: { canViewAudit: boolean } | null | undefined) => (user?.canViewAudit ? '/admin' : '/my-learning');
+
 /** Can open Admin › Users: full admins, super admins and support admins. */
 export const canManageUsers = (roles: readonly UserRole[], adminRole: AdminRole | null) =>
   isSuperAdmin(roles, adminRole) || (roles.includes('ADMIN') && adminRole === 'SUPPORT');

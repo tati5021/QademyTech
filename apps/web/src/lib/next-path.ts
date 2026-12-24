@@ -6,10 +6,11 @@ export function safeNextPath(value: string | string[] | undefined | null): strin
   return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : null;
 }
 
-/** Where to go after logging in or signing up (browser only): `?next=` if safe, otherwise My learning. */
-export function afterAuthDestination(): string {
-  return safeNextPath(new URLSearchParams(window.location.search).get('next')) ?? '/my-learning';
-}
+/** `?next=` of the page shown, if safe (browser only). */
+export const nextInAddress = () => safeNextPath(new URLSearchParams(window.location.search).get('next'));
+
+/** Where to go after signing up (browser only): `?next=` if safe, otherwise My learning. */
+export const afterAuthDestination = () => nextInAddress() ?? '/my-learning';
 
 /** "?next=…" to carry the destination over to the other auth page, or "". */
 export const nextQuery = (next: string | null) => (next ? `?next=${encodeURIComponent(next)}` : '');

@@ -2,16 +2,16 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
-import { AuthErrorCode, type OAuthProviderInfo } from '@qademy/shared';
+import { AuthErrorCode, homePathFor, type OAuthProviderInfo, type SessionUser } from '@qademy/shared';
 import { ApiError, apiPost } from '@/lib/api';
-import { afterAuthDestination } from '@/lib/next-path';
+import { nextInAddress, nextQuery } from '@/lib/next-path';
 import { ArrowRightIcon, EyeIcon, EyeOffIcon } from '../icons';
 import { ErrorText, inputBase, OrDivider, SocialButtons, StatusNote, textLink } from './form-parts';
 
 /**
  * Two-step log-in: choose how to sign in and enter an email (or a company domain for business SSO),
  * then enter the password. "Remember my email" keeps the address on this device.
- * On success the API sets the session cookie and the page reloads at `?next=` (a same-site path) or My learning.
+ * On success the API sets the session cookie and the page reloads at `?next=` (a same-site path), or on Admin for super admins and My learning for others.
  * Below the form, log in with Google, LinkedIn or GitHub (FR-ACC-002).
  * TODO: Qademy Business SSO needs its identity provider set up first.
  */
@@ -23,8 +23,6 @@ const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
 
 const fullButton =
   'flex h-12 w-full items-center justify-between rounded-md bg-primary px-4 text-button text-on-primary transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70';
-
-const destination = afterAuthDestination;
 
 export function LoginForm({ providers, next }: { providers: OAuthProviderInfo[]; next: string | null }) {
   const uid = useId();
@@ -84,15 +82,14 @@ export function LoginForm({ providers, next }: { providers: OAuthProviderInfo[];
     setStatus(null);
     setBusy(true);
     try {
-      const res = await apiPost<{ twoStep?: boolean }>('/auth/login', { email: identifier.trim(), password });
+      const res = await apiPost<{ twoStep?: boolean; user?: SessionUser }>('/auth/login', { email: identifier.trim(), password });
       // FR-ACC-006: with two-step sign-in on, the password alone doesn't sign in; the code page finishes it.
       if (res.twoStep) {
-        const dest = destination();
-        window.location.assign(`/login/two-step${dest === '/my-learning' ? '' : `?next=${encodeURIComponent(dest)}`}`);
+        window.location.assign(`/login/two-step${nextQuery(nextInAddress())}`);
         return;
       }
       // Full navigation so the header and every server-rendered page pick up the new session.
-      window.location.assign(destination());
+      window.location.assign(nextInAddress() ?? homePathFor(res.user));
     } catch (err) {
       setBusy(false);
       setPassword('');

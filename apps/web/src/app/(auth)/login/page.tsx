@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/lib/session';
-import { oauthErrorMessage } from '@qademy/shared';
+import { homePathFor, oauthErrorMessage } from '@qademy/shared';
 import { AlertNote } from '@/components/auth/form-parts';
 import { nextQuery, safeNextPath } from '@/lib/next-path';
 import { getOAuthProviders } from '@/lib/oauth';
@@ -17,7 +17,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const next = safeNextPath(params.next);
   const oauthError = oauthErrorMessage(params.oauth_error);
   // Already signed in: nothing to do here.
-  if (await getSessionUser()) redirect(next ?? '/my-learning');
+  const user = await getSessionUser();
+  if (user) redirect(next ?? homePathFor(user));
   const providers = await getOAuthProviders();
   return (
     <div className="mx-auto grid w-full max-w-page flex-1 gap-10 px-4 py-10 md:px-6 md:py-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
