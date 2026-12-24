@@ -58,8 +58,8 @@ function parseSessionCookie(setCookies) {
  * @param {{ body?: unknown, session?: string, cookies?: Record<string, string> }} [options] session: a session token to
  *   send as the cookie; cookies: other cookies to send (such as the two-step sign-in cookie)
  */
-export async function api(method, path, { body, session, cookies = {} } = {}) {
-  const headers = {};
+export async function api(method, path, { body, session, cookies = {}, headers: sent = {} } = {}) {
+  const headers = { ...sent };
   if (body !== undefined) headers['content-type'] = 'application/json';
   const jar = { ...(session ? { [SESSION_COOKIE]: session } : {}), ...cookies };
   if (Object.keys(jar).length) headers.cookie = Object.entries(jar).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('; ');
