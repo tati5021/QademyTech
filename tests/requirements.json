@@ -1061,8 +1061,8 @@
       "text": "The interface and course metadata can be translated; courses can carry subtitles in several languages.",
       "priority": "Should",
       "phase": "P3",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Courses can carry subtitles in several languages. For a lesson video that plays in Qademy’s player, instructors upload a WebVTT (.vtt) or SubRip (.srt) file for each language, up to 20 languages of 2 MB, or give the address of a .vtt file; the language is read from the file name when it says so. Only people who may open the page can read uploaded subtitles. Learners choose the language in the player, which remembers it from video to video, and the transcript opens in it. The course page lists the languages, with how many videos have each, and the catalog filters by subtitle language. YouTube and Vimeo videos show their own. Not built: translating the interface and course titles and descriptions, and subtitles for promo videos. Tested by UT-SUBT-01, UT-SUBT-02, API-SUBT-01, API-SUBT-02, UI-135 and UI-136."
     },
     {
       "id": "FR-ADV-009",

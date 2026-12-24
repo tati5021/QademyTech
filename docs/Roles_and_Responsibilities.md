@@ -61,6 +61,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Set a weekly learning goal, and get or turn off its reminders | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep notes and bookmarks at video times in courses they’re enrolled in | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Read and search a lesson video’s transcript, and play from a line | ✅ (free preview pages) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Watch a lesson video with subtitles in a language it has them in, and find courses by it | ✅ (free preview pages) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep a wishlist of courses | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Archive courses in My learning, and move them back | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Share own certificate on LinkedIn | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -165,6 +166,7 @@ Notes:
     - set a weekly learning goal of 1 to 7 days in My learning, see the days they learned this week, and get a reminder at most once a week, by email and on Qademy, while they can still reach it; change or remove the goal at any time, and turn the reminders off with Weekly goal reminders in Account › Notifications (FR-DSH-004);
     - keep their own notes and bookmarks in a course with the Notes button beside the player, each at a time in the page’s video, play the video from a note’s time, and download their notes (FR-LRN-009);
     - read the transcript of a lesson video that has captions beside the player, search it, and play the video from a line (FR-LRN-010);
+    - watch lesson videos with subtitles in a language they choose, which Qademy remembers, and find courses by their subtitles (FR-ADV-008);
     - archive courses in My learning to take them out of the list, and see them under Archived, with their progress and certificates kept, to move back (FR-DSH-005);
     - save courses to their wishlist with the heart on a course card or on the course page, and see them on the Wishlist page (`/wishlist`), newest first, to add to the cart, enrol or remove; a course leaves it when they enrol or buy it (FR-DSC-006);
     - rate a course they are enrolled in (1 to 5 stars) and review it, and change or delete their review; read the instructor's reply under a review, and are told when the instructor replies to theirs (FR-INS-014);
@@ -203,6 +205,7 @@ Notes:
   - **Building courses:**
     - create course drafts in the course builder: modules and pages (reading, code with a live editor, labs, quizzes with multiple choice, true or false and fill in the blank, a pass mark and an optional time limit, assignments with points, a pass mark, what to hand in, a grading guide and grading by the instructor or by other learners (FR-INS-007), lesson videos by link or uploaded);
     - upload a video of up to 4 GB to a reading page; Qademy converts it to 360p, 720p and 1080p and the builder shows its progress (FR-INS-003);
+    - upload subtitles for a lesson video, one .vtt or .srt file for each of up to 20 languages, and download, replace or remove them (FR-ADV-008);
     - insert a Markdown, Word (.docx) or PDF file into a page, converted to the page's formatting; diagrams written as Mermaid code show as pictures (FR-INS-004);
     - attach files for learners to download (FR-LRN-005);
     - mark free preview pages;
@@ -221,7 +224,7 @@ Notes:
   - A course needs at least one page before it can be submitted.
   - The Instructor role can't be taken away, and the account can't be deleted, while they teach a published course. Their courses are handed on first.
 - **Planned:**
-  - **Course content:** captions (FR-INS-008).
+  - **Course content:** captions made automatically (FR-INS-008).
 
 ### Content moderator
 

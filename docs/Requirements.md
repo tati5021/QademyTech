@@ -7,15 +7,15 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
 | Built | 93 | 0 | 93 |
-| Partly built | 1 | 6 | 7 |
-| Not started | 18 | 10 | 28 |
+| Partly built | 2 | 6 | 8 |
+| Not started | 17 | 10 | 27 |
 | **Total** | **112** | **16** | **128** |
 
-Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 7 of 17 built.
+Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 7 of 17 built, 1 partly built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (461 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (465 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -480,6 +480,10 @@ Every commit on `main` from the first to the latest (461 commits; merges, and 16
 | 459 | 2026-12-24 | `3e330e3` | Tests | Tests for team seats: UT-TEAM-01 and 02, API-TEAM-01 to 05, UI-133 and UI-134; 630 test cases | FR-PAY-012 |
 | 460 | 2026-12-24 | `520eda4` | Documentation | Documents: FR-PAY-012 is built in d685aac, seats for teams; 93 built, 7 partly built; 629 of 630 pass; FRD and requirements page history up to 3e330e3, 459 commits | — |
 | 461 | 2026-12-24 | `3c2aaa8` | Documentation | Test reports, screenshots and traceability matrix: 629 of 630 pass, 1 skipped, with FR-PAY-012 built | — |
+| 462 | 2026-12-24 | `a00b009` | Documentation | FRD history up to 3c2aaa8, 461 commits | — |
+| 463 | 2026-12-24 | `df1722a` | Documentation | Requirements page history up to 3c2aaa8, 461 commits | — |
+| 464 | 2026-12-24 | `da6cbc6` | Feature | Subtitles in several languages: instructors upload .vtt and .srt files for lesson videos, learners choose the language and find courses by it | FR-ADV-008 |
+| 465 | 2026-12-24 | `e1c1649` | Tests | Tests for subtitles: UT-SUBT-01 and 02, API-SUBT-01 and 02, UI-135 and UI-136; 636 test cases | FR-ADV-008 |
 
 ## All requirements
 
@@ -681,7 +685,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 8. Advanced features
 
-0 of 9 built or partly built.
+1 of 9 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -692,7 +696,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | FR-ADV-005 | Certification exams can be proctored with webcam monitoring and browser lockdown. | Could | P4 | Not started | — | — |
 | FR-ADV-006 | Learners can take skill assessments and placement tests that recommend a starting course. | Could | P4 | Not started | — | — |
 | FR-ADV-007 | Career tracks bundle learning paths, projects and interview preparation for a job role. | Could | P4 | Not started | — | — |
-| FR-ADV-008 | The interface and course metadata can be translated; courses can carry subtitles in several languages. | Should | P3 | Not started | — | — |
+| FR-ADV-008 | The interface and course metadata can be translated; courses can carry subtitles in several languages. | Should | P3 | Partly built | Courses can carry subtitles in several languages. For a lesson video that plays in Qademy’s player, instructors upload a WebVTT (.vtt) or SubRip (.srt) file for each language, up to 20 languages of 2 MB, or give the address of a .vtt file; the language is read from the file name when it says so. Only people who may open the page can read uploaded subtitles. Learners choose the language in the player, which remembers it from video to video, and the transcript opens in it. The course page lists the languages, with how many videos have each, and the catalog filters by subtitle language. YouTube and Vimeo videos show their own. Not built: translating the interface and course titles and descriptions, and subtitles for promo videos. Tested by UT-SUBT-01, UT-SUBT-02, API-SUBT-01, API-SUBT-02, UI-135 and UI-136. | `da6cbc6` |
 | FR-ADV-009 | Hands-on labs give each learner a sandboxed environment, such as a test project to automate, inside the browser. | Could | P4 | Not started | — | — |
 
 ### 9. Non-functional requirements

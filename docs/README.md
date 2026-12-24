@@ -547,7 +547,7 @@ A page whose video has captions has a **Transcript** button in the course player
 (`apps/web/src/components/learning/transcript-panel.tsx`, FR-LRN-010), for anyone who can open the page. There is no API:
 when the video script (`player-video.ts`) sets up a video file, it posts `qademy:captions` to the `/learn` page with the
 page's WebVTT files (none when it has no captions), and the panel fetches the file itself, with the same CORS the
-player's `<track>` already needs. The page sends `qademy:hello` once it listens and whenever the frame loads, and the
+player's `<track>` already needs. It opens in the language chosen in the player. The page sends `qademy:hello` once it listens and whenever the frame loads, and the
 player answers again, so a player that loaded first is not missed.
 
 - **Reading the file:** `parseVtt` in `packages/shared/src/transcript.ts` keeps each cue's start, end and plain text
@@ -555,9 +555,34 @@ player answers again, so a player that loaded first is not missed.
   at most 2 MB and 10,000 lines. A file that is not WebVTT shows a message instead.
 - **Following and searching:** the line being spoken is marked (`activeLine`, from the times `qademy:video` sends about
   every 0.4 seconds) and kept in view while "Follow the video" is on. The search shows the lines with every word typed,
-  ignoring case and accents (`searchTranscript`), with the words marked. A line posts `qademy:seek` to play from it.
+  ignoring case and accents (`searchTranscript`), with the words marked. Vowel signs of Indian scripts count: “की” is not “का”. A line posts `qademy:seek` to play from it.
 - **Limits:** only hosted video files and streams with captions have a transcript; YouTube and Vimeo show their own.
   Captions made automatically are FR-INS-008, not built.
+
+## Subtitles
+
+Lesson videos can have subtitles in several languages (FR-ADV-008, the part of it that is built). The rules are in
+`packages/shared/src/subtitles.ts` and `video.ts`; the builder's field is
+`apps/web/src/components/builder/subtitles-field.tsx`, on reading pages whose video plays in Qademy's player.
+
+- **Uploading:** `POST /api/studio/drafts/:id/subtitles` (multipart, field `file`) takes a WebVTT or SubRip file of up to
+  2 MB from whoever may change the draft, and not during a review. `readSubtitles` turns SubRip into WebVTT; a file it
+  can't read is refused with the reason (`SUBTITLES_UNREADABLE`). UTF-8 and UTF-16 are read, other encodings refused.
+  `languageOfFile` finds the language in names such as `loops.hi.srt` or `Loops Hindi.vtt`.
+- **Where they are:** `UPLOADS_DIR/subtitles/<24 hex>.vtt`, so back that folder up with the other uploads. A page keeps
+  `/media/subtitles/<name>.vtt` in `captions`, beside addresses on other sites. Replaced and removed files stay, because
+  the published course, an older version or an undo may still use them.
+- **Who can read them:** the kept address opens nothing. The page's `<track>` loads `subtitles/<name>.vtt` from the
+  player's own address (`/learn-player/<slug>/…` or `/course-preview/<draft>/…`), and the API checks each time that the
+  person may open a page they are on: enrolled learners, anyone on a free preview page, and the draft's instructor and
+  reviewers. Submitting a course checks that the files are there.
+- **Choosing:** the language is kept in the browser only when the learner chooses it, so a video without it doesn't make
+  them choose again. `ta` serves `ta-IN` and the other way round (`inLanguage`).
+- **Finding courses:** publishing counts a course's videos, and those with subtitles in each language, into `Course.stats`
+  (`subtitleCounts` in `packages/db/src/course-sync.ts`). The course page lists them, and the catalog filters with
+  `?subtitles=hi`. A course published before this shows them once it is published again. No migration is needed.
+- **Not built:** translating the interface and course titles and descriptions (the rest of FR-ADV-008), subtitles for promo
+  videos, and captions made automatically (FR-INS-008). YouTube and Vimeo videos show their own.
 
 ## Lecture Q&A
 
@@ -967,7 +992,8 @@ A reading page can show a video above its text (FR-LRN-001). The instructor give
 
 - **YouTube or Vimeo link:** shown in that site's own embedded player.
 - **Hosted video:** an `https` address of an HLS stream (`.m3u8`, ideally with several qualities) or an `.mp4` or `.webm`
-  file, with optional captions as WebVTT files (`.vtt`), one per language, up to five. Outside production,
+  file, with optional captions as WebVTT files (`.vtt`), one per language, up to 20: uploaded to
+  Qademy (see Subtitles) or at another address. Outside production,
   `http://localhost` and `http://127.0.0.1` addresses work too, for trying videos from a local server.
 
 Hosted videos play in Qademy's own player: `apps/api/src/modules/learning/player-video.ts`, served into every course

@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 630 test cases: 142 unit tests in
-`unit/`, and 488 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 636 test cases: 144 unit tests in
+`unit/`, and 492 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -38,7 +38,7 @@ From the repository root:
 | --- | --- |
 | `requirements.json` | All 128 FRD requirements (112 functional, 16 non-functional), from FRD 1.11, each with a build status: implemented, partial or not-started |
 | `test-cases.mjs` | The test case catalog: ID, title, requirements, level, type, steps, expected result |
-| `unit/*.test.mjs` | Unit tests for shared code (passwords and hashing, two-step sign-in, accounts and admin roles, course builder rules, lesson Markdown, diagrams and inserted files, videos, search and filters, payments and invoices, the revenue share, instructor earnings, payouts, price tiers, coupons, the instructor dashboard, certificates, reviews, lecture Q&A, assignments, marking quizzes and the course players' change for it, notification choices, learning reminders, weekly learning goals, subscriptions, gifts, regional prices, seats for teams, preferences, instructor applications and verification) |
+| `unit/*.test.mjs` | Unit tests for shared code (passwords and hashing, two-step sign-in, accounts and admin roles, course builder rules, lesson Markdown, diagrams and inserted files, videos, search and filters, payments and invoices, the revenue share, instructor earnings, payouts, price tiers, coupons, the instructor dashboard, certificates, reviews, lecture Q&A, assignments, marking quizzes and the course players' change for it, notification choices, learning reminders, weekly learning goals, subscriptions, gifts, regional prices, seats for teams, subtitles, preferences, instructor applications and verification) |
 | `e2e/*.test.mjs` | API and web tests, run in file-name order (they share the seeded test account) |
 | `e2e/1-signup.test.mjs` | Sign-up by email (API-SUP, FR-ACC-001, FR-ACC-003): the 6-digit code, the password rules and creating the account |
 | `e2e/2-login-session.test.mjs` | Log-in, lockout and sessions (API-LOG, FR-ACC-001) |
@@ -101,6 +101,7 @@ From the repository root:
 | `e2e/66-gifts.test.mjs` | Gifts: paying, which emails the gift once and doesn’t enrol the buyer, accepting it once with any account, sending it again or to a corrected address, and deleting the buyer’s account (API-GIFT-01 to 04, UI-129, UI-130, FR-PAY-010) |
 | `e2e/67-regional-prices.test.mjs` | Regional prices: regions kept by finance, whose prices someone gets by account and by where they are, buying at a regional price, and sales and coupons off it (API-RGN-01 to 04, UI-131, UI-132, FR-PAY-013) |
 | `e2e/68-team-seats.test.mjs` | Seats for teams: buying them, inviting people and joining, giving and taking back seats, progress, leaving, and deleting accounts (API-TEAM-01 to 05, UI-133, UI-134, FR-PAY-012) |
+| `e2e/69-subtitles.test.mjs` | Subtitles in several languages: uploading them, who can read them, the course page and catalog filter, and choosing one in the player (API-SUBT-01 and 02, UI-135, UI-136, FR-ADV-008) |
 | `e2e/quiz.mjs` | A course's quizzes with their answers, read from its package, and taking a quiz in the player |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |

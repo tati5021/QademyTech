@@ -38,6 +38,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Set a weekly learning goal, and get or turn off its reminders | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep notes and bookmarks at video times in courses they’re enrolled in | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Read and search a lesson video’s transcript, and play from a line | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Watch a lesson video with subtitles in a language it has them in, and find courses by it | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep a wishlist of courses | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Choose the currency shown beside rupee prices | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Archive courses in My learning, share own certificate on LinkedIn | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -99,6 +100,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - set a weekly learning goal of 1 to 7 days in My learning, see the days they learned this week, and get a reminder at most once a week, by email and on Qademy, while they can still reach it; change or remove the goal at any time, and turn the reminders off with Weekly goal reminders in Account › Notifications;
   - keep their own notes and bookmarks in a course with the Notes button beside the player, each at a time in the page’s video, play the video from a note’s time, and download their notes;
   - read the transcript of a lesson video that has captions beside the player, search it, and play the video from a line;
+  - watch lesson videos with subtitles in a language they choose, which Qademy remembers, and find courses by their subtitles;
   - save courses to their wishlist with the heart on a course card or the course page, and add them to the cart or enrol from the Wishlist page;
   - see about how much courses cost in their own currency beside the rupee price, and choose the currency in Account or from the footer; they always pay in rupees;
   - ask questions on a page of a course in the Q&A panel beside the player, answer others' questions and upvote helpful ones; report a review, an instructor's reply, a question or an answer as inappropriate;
@@ -131,7 +133,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - **Dashboard** (`/instructor/dashboard`): enrolments, earnings and ratings for the period they choose, in total, per day or month and per course.
   - **Analytics** (`/instructor/analytics`): how many of a period's learners completed each course, where they stopped page by page, and how they did in each quiz, with its hardest questions.
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, and every sale and payout; download monthly statements. Payouts come on the 15th, once at least ₹1,000 is owed, less 0.1% TDS, with an email each time.
-  - **Build courses** in the course builder: modules and pages (reading, code with a live editor, labs, quizzes, assignments, lesson videos by link), free preview pages, course details and price (Free or one of Qademy's price tiers); propose a new category or subcategory.
+  - **Build courses** in the course builder: modules and pages (reading, code with a live editor, labs, quizzes, assignments, lesson videos by link or upload, with subtitles in several languages), free preview pages, course details and price (Free or one of Qademy's price tiers); propose a new category or subcategory.
   - **Review:** submit a course, withdraw it or delete a draft; see each course by stage (being built, waiting for review, sent back, published) and read the moderator's note.
   - **Published courses:** change one as a new version that is reviewed before it goes live. See its versions and compare any two, to see what changed (Versions in My courses).
 - **Limits:**
