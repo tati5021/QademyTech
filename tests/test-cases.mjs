@@ -3370,6 +3370,18 @@ export const testCases = [
     expected: 'The super admin lands on the Admin page with all its options, and Admin in the menu, in place of Admin dashboard, opens it. The page someone was going to still wins, and other staff land on My learning. A new super admin must turn on two-step sign-in first.',
   },
   {
+    id: 'API-INB-05', title: 'Everyone can delete all their notifications at once, whatever their role', requirements: ['FR-NOT-003'],
+    level: 'API', type: 'Positive',
+    steps: 'As a learner, instructor, content moderator, support, finance and super admin in turn, delete 23 notifications, read and unread, at once, and again.',
+    expected: 'All 23 are deleted, those past the first page too, and then none; nobody else’s are touched, and new ones still arrive.',
+  },
+  {
+    id: 'UI-138', title: 'Delete all on the Notifications page asks first, then empties the list', requirements: ['FR-NOT-003', 'NFR-013'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In Chrome at 360 px, as a super admin with 22 notifications, choose Delete all, then Keep them; choose it again and confirm; reload.',
+    expected: 'It says how many are unread and that they can’t be got back. Keep them deletes nothing. Confirming empties the list and the bell. No accessibility problems.',
+  },
+  {
     id: 'UT-CVR-01', title: 'Comparing two versions lists the course details and price that changed and the outcomes and requirements added or removed', requirements: ['FR-INS-009'],
     level: 'Unit', type: 'Positive',
     steps: 'Compare a version with a copy of itself, with one whose title has spaces around it and whose quiz keys are in another order, and with one with a new title, category, level, price, promo video, outcome and no requirements; name versions and prices.',

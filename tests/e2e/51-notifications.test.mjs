@@ -1,7 +1,7 @@
 /**
  * In-app notifications (FR-NOT-003): the bell in the header with the unread count, and the Notifications page
- * (API-INB-01 to API-INB-04, UI-106, UI-107). A notification is read when opened or with Mark all as read; read ones are
- * deleted after 90 days by the worker's daily clean-up.
+ * (API-INB-01 to API-INB-05, UI-106, UI-107, UI-138). A notification is read when opened or with Mark all as read; read
+ * ones are deleted after 90 days by the worker's daily clean-up, and people can delete theirs, one or all at once.
  *
  * Uses throwaway accounts; most notifications are made directly in the database, and one is sent for real, by an
  * instructor's announcement to a course (tb-inb-course) made in the database. Everything is deleted afterwards.
@@ -55,7 +55,7 @@ after(async () => {
 });
 
 tc('API-INB-01', async () => {
-  for (const [method, path] of [['GET', '/notifications'], ['GET', '/notifications/unread-count'], ['POST', '/notifications/read-all'], ['POST', '/notifications/x/read'], ['DELETE', '/notifications/x']])
+  for (const [method, path] of [['GET', '/notifications'], ['GET', '/notifications/unread-count'], ['POST', '/notifications/read-all'], ['POST', '/notifications/x/read'], ['DELETE', '/notifications/x'], ['DELETE', '/notifications']])
     assert.equal((await call(null, method, path)).status, 401, `${method} ${path}`);
   assert.deepEqual(await ok('ann', 'GET', '/notifications'), { notifications: [], nextCursor: null, unread: 0 });
 
@@ -137,6 +137,34 @@ tc('API-INB-04', async () => {
   assert.equal(await cleanUpNotifications(), 0, 'nothing more the second time');
 });
 
+/** Every signed-in role: [roles, admin role]. */
+const ROLES = {
+  learner: [['LEARNER'], null],
+  instructor: [['LEARNER', 'INSTRUCTOR'], null],
+  moderator: [['LEARNER', 'ADMIN'], 'CONTENT_MODERATOR'],
+  support: [['LEARNER', 'ADMIN'], 'SUPPORT'],
+  finance: [['LEARNER', 'ADMIN'], 'FINANCE'],
+  super: [['LEARNER', 'ADMIN'], 'SUPER_ADMIN'],
+};
+
+tc('API-INB-05', async () => {
+  const kept = await prisma.notification.count({ where: { userId: people.bob.id } });
+  assert.ok(kept > 0);
+  for (const [key, [roles, adminRole]] of Object.entries(ROLES)) {
+    await prisma.user.update({ where: { id: people.ann.id }, data: { roles, adminRole } });
+    await prisma.notification.deleteMany({ where: { userId: people.ann.id } });
+    // More than a page, some read.
+    await make('ann', Array.from({ length: 23 }, (_, i) => [`${key} ${i}`, i + 1, i % 2 ? { readAt: new Date() } : {}]));
+    assert.deepEqual(await ok('ann', 'DELETE', '/notifications'), { deleted: 23, unread: 0 }, key);
+    assert.deepEqual(await ok('ann', 'GET', '/notifications'), { notifications: [], nextCursor: null, unread: 0 }, key);
+    assert.deepEqual(await ok('ann', 'DELETE', '/notifications'), { deleted: 0, unread: 0 }, `${key}: nothing left to delete`);
+  }
+  assert.equal(await prisma.notification.count({ where: { userId: people.bob.id } }), kept, 'nobody else’s');
+  // A new one still arrives afterwards.
+  await make('ann', [['After', 0]]);
+  assert.deepEqual((await ok('ann', 'GET', '/notifications')).notifications.map((n) => n.title), ['After']);
+});
+
 async function run(id, options, fn) {
   const j = await journey(id, options);
   try {
@@ -208,5 +236,46 @@ tc('UI-107', async () => {
     await main.getByText('You’ve read all your notifications.').waitFor();
     await settle(p);
     await j.step('Mark all as read: nothing unread is left');
+  });
+});
+
+tc('UI-138', async () => {
+  await prisma.user.update({ where: { id: people.ui.id }, data: { roles: ['LEARNER', 'ADMIN'], adminRole: 'SUPER_ADMIN' } });
+  await prisma.notification.deleteMany({ where: { userId: people.ui.id } });
+  await make('ui', Array.from({ length: 22 }, (_, i) => [`Note ${i + 1}`, 60 - i, i < 19 ? { readAt: new Date() } : {}]));
+  await run('UI-138', { session: s.ui, viewport: { width: 360, height: 740 } }, async (j) => {
+    const { page: p } = j;
+    const main = p.getByRole('main');
+    await j.go('/notifications');
+    const all = main.getByRole('button', { name: 'Delete all', exact: true });
+    await all.click();
+    const ask = main.getByRole('group', { name: /^Delete all your notifications, read and unread \(3 unread\)\?/ });
+    await ask.waitFor();
+    const keep = ask.getByRole('button', { name: 'Keep them' });
+    assert.ok(await keep.evaluate((b) => b === document.activeElement), 'the safe choice has the focus');
+    await settle(p);
+    const found = await axeViolations(p);
+    assert.deepEqual(found, [], describeViolations(found));
+    assert.ok((await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0, 'fits a phone');
+    await j.step('Delete all asks first, on a phone');
+
+    await keep.click();
+    await ask.waitFor({ state: 'detached' });
+    await p.waitForFunction(() => document.activeElement?.textContent === 'Delete all');
+    assert.equal(await prisma.notification.count({ where: { userId: people.ui.id } }), 22);
+    await j.step('Keep them: nothing is deleted');
+
+    await all.click();
+    await ask.getByRole('button', { name: 'Yes, delete all' }).click();
+    await main.getByText('Deleted 22 notifications.').waitFor();
+    await main.getByText(/^No notifications\./).waitFor();
+    assert.equal(await all.count(), 0);
+    assert.equal(await main.getByRole('button', { name: 'Show older notifications' }).count(), 0);
+    await p.getByRole('banner').getByRole('link', { name: 'Notifications', exact: true }).waitFor();
+    assert.equal(await prisma.notification.count({ where: { userId: people.ui.id } }), 0);
+    await j.step('Yes, delete all: the list is empty, older ones too, and the bell shows none');
+
+    await p.reload();
+    await main.getByText(/^No notifications\./).waitFor();
   });
 });
