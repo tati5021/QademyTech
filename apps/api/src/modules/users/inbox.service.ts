@@ -71,6 +71,12 @@ export class InboxService {
     return { unread: 0 };
   }
 
+  /** DELETE /api/notifications: all of one's own, read and unread. */
+  async removeAll(user: SessionUser): Promise<UnreadCount & { deleted: number }> {
+    const { count } = await prisma.notification.deleteMany({ where: { userId: user.id } });
+    return { deleted: count, unread: await this.unreadOf(user.id) };
+  }
+
   /** DELETE /api/notifications/:id: only one's own. */
   async remove(user: SessionUser, id: string): Promise<UnreadCount> {
     const { count } = await prisma.notification.deleteMany({ where: { id, userId: user.id } });

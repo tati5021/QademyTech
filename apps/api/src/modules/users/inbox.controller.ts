@@ -11,6 +11,7 @@ import { InboxService } from './inbox.service';
  *   POST   /notifications/:id/read           opened
  *   POST   /notifications/read-all
  *   DELETE /notifications/:id
+ *   DELETE /notifications                    all of them, read and unread
  *
  * (Unsubscribing from emails is /notifications/unsubscribe, in the notifications module.)
  */
@@ -41,6 +42,11 @@ export class InboxController {
   @HttpCode(200)
   async read(@Param('id') id: string, @Req() req: HttpRequest) {
     return this.inbox.read(await requireSignedIn(this.sessions, req), id);
+  }
+
+  @Delete()
+  async removeAll(@Req() req: HttpRequest) {
+    return this.inbox.removeAll(await requireSignedIn(this.sessions, req));
   }
 
   @Delete(':id')

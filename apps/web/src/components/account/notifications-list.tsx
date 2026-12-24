@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { formatInZone, INBOX_LIMITS, type InAppNotification, type NotificationList, type UnreadCount } from '@qademy/shared';
 import { apiSend } from '@/lib/api';
 import { announceUnread } from '../header-menus';
@@ -13,7 +13,8 @@ const action = 'inline-flex h-11 items-center rounded-md px-3 text-button hover:
 
 /**
  * The Notifications page (FR-NOT-003): all of them or the unread ones, newest first, 20 at a time. Opening one marks it
- * read and goes where it leads; each can be marked read or deleted, and all marked read at once.
+ * read and goes where it leads; each can be marked read or deleted, and all marked read or, after a
+ * confirm step, deleted at once.
  */
 export function NotificationsList({ initial, unreadOnly }: { initial: NotificationList; unreadOnly: boolean }) {
   const router = useRouter();
@@ -24,6 +25,9 @@ export function NotificationsList({ initial, unreadOnly }: { initial: Notificati
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
+  const [confirming, setConfirming] = useState(false);
+  const deleteAllButton = useRef<HTMLButtonElement>(null);
+  const statusLine = useRef<HTMLParagraphElement>(null);
 
   const counted = (n: number) => {
     setUnread(n);
@@ -95,6 +99,31 @@ export function NotificationsList({ initial, unreadOnly }: { initial: Notificati
     }
   };
 
+  const keepAll = () => {
+    setConfirming(false);
+    // Its button is back after this render.
+    setTimeout(() => deleteAllButton.current?.focus());
+  };
+
+  const removeAll = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      const r = await apiSend<UnreadCount & { deleted: number }>('DELETE', '/notifications');
+      counted(r.unread);
+      setItems([]);
+      setCursor(null);
+      setConfirming(false);
+      setStatus(`Deleted ${r.deleted.toLocaleString('en-IN')} notification${r.deleted === 1 ? '' : 's'}.`);
+      // The focused button is gone: go to what happened.
+      statusLine.current?.focus();
+    } catch (err) {
+      fail(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="mt-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -106,14 +135,46 @@ export function NotificationsList({ initial, unreadOnly }: { initial: Notificati
             Unread ({unread.toLocaleString('en-IN')})
           </Link>
         </nav>
-        {unread > 0 && (
-          <button type="button" onClick={readAll} disabled={busy} className="inline-flex h-11 items-center rounded-md border border-border-strong px-4 text-button text-text hover:bg-bg-subtle disabled:opacity-60">
-            Mark all as read
-          </button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {unread > 0 && (
+            <button type="button" onClick={readAll} disabled={busy} className="inline-flex h-11 items-center rounded-md border border-border-strong px-4 text-button text-text hover:bg-bg-subtle disabled:opacity-60">
+              Mark all as read
+            </button>
+          )}
+          {items.length > 0 && !confirming && (
+            <button
+              ref={deleteAllButton}
+              type="button"
+              onClick={() => {
+                setStatus('');
+                setConfirming(true);
+              }}
+              disabled={busy}
+              className="inline-flex h-11 items-center rounded-md border border-border-strong px-4 text-button text-danger-600 hover:bg-bg-subtle disabled:opacity-60"
+            >
+              Delete all
+            </button>
+          )}
+        </div>
       </div>
 
-      <p role="status" className={status ? 'mt-3 text-body-sm text-success-600' : 'sr-only'}>
+      {confirming && items.length > 0 && (
+        <div role="group" aria-labelledby="delete-all-question" className="mt-3 rounded-lg border border-danger-600 p-4">
+          <p id="delete-all-question" className="text-body">
+            Delete all your notifications, read and unread{unread > 0 ? ` (${unread.toLocaleString('en-IN')} unread)` : ''}? You can’t get them back.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={() => void removeAll()} disabled={busy} className="inline-flex h-11 items-center rounded-md border border-danger-600 px-4 text-button text-danger-600 hover:bg-bg-subtle disabled:cursor-wait disabled:opacity-60">
+              {busy ? 'Deleting…' : 'Yes, delete all'}
+            </button>
+            <button type="button" autoFocus onClick={keepAll} disabled={busy} className="inline-flex h-11 items-center rounded-md border border-border-strong px-4 text-button text-text hover:bg-bg-subtle disabled:opacity-60">
+              Keep them
+            </button>
+          </div>
+        </div>
+      )}
+
+      <p ref={statusLine} tabIndex={-1} role="status" className={status ? 'mt-3 text-body-sm text-success-600' : 'sr-only'}>
         {status}
       </p>
       {error && (
@@ -124,7 +185,7 @@ export function NotificationsList({ initial, unreadOnly }: { initial: Notificati
 
       {items.length === 0 ? (
         <p className="mt-8 text-body text-text-secondary">
-          {unreadOnly ? 'You’ve read all your notifications.' : 'No notifications yet. Answers to your questions, grades and announcements from your courses will show here.'}
+          {unreadOnly ? 'You’ve read all your notifications.' : 'No notifications. Answers to your questions, grades and announcements from your courses will show here.'}
         </p>
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
