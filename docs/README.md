@@ -719,7 +719,8 @@ such as moderation notices and payouts). The rules are in `packages/shared/src/i
 
 - **Routes**, for the signed-in person's own notifications only: `GET /api/notifications?cursor=&unread=1` (newest
   first, 20 at a time, with `unread`), `GET /api/notifications/unread-count`, `POST /api/notifications/:id/read` (returns
-  the count and the link), `POST /api/notifications/read-all` and `DELETE /api/notifications/:id`. Another person's is
+  the count and the link), `POST /api/notifications/read-all`, `DELETE /api/notifications/:id` and `DELETE /api/notifications` (all
+  of them, read and unread, with the number `deleted`; the page's Delete all asks first). Another person's is
   `NOTIFICATION_NOT_FOUND` (404).
 - **Read:** a notification is read when its person opens it, or with Mark all as read. Listing them reads nothing.
 - **The count:** the header renders it, and the bell asks `unread-count` once a minute while the tab is visible and when
