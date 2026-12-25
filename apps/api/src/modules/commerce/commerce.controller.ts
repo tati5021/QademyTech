@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Req, Res, UnauthorizedException, BadRequestException } from '@nestjs/common';
-import type { PaymentsConfig, SessionUser } from '@qademy/shared';
-import { SessionService, type HttpRequest } from '../auth/session.service';
+import { AFFILIATE_COOKIE, type PaymentsConfig, type SessionUser } from '@qademy/shared';
+import { readCookie, SessionService, type HttpRequest } from '../auth/session.service';
 import { BuyDto, CouponCheckDto, SandboxDto, VerifyDto } from './commerce.dto';
 import { CommerceService } from './commerce.service';
 
@@ -28,7 +28,7 @@ export class CommerceController {
   @Post('checkout')
   @HttpCode(HttpStatus.OK)
   async checkout(@Body() body: BuyDto, @Req() req: HttpRequest) {
-    return this.commerce.checkout(await this.requireUser(req), body.slug, body.coupon);
+    return this.commerce.checkout(await this.requireUser(req), body.slug, body.coupon, readCookie(req, AFFILIATE_COOKIE));
   }
 
   /** POST /api/payments/coupon { code, slugs }: what a coupon takes off these courses, or why it can't be used (FR-PAY-005). */

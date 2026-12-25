@@ -8,8 +8,8 @@ import { messageOf, studioRequest } from '@/lib/studio-client';
 
 const HELP: Record<SaleKind, string> = {
   STANDARD: 'Every sale that isn’t one of the two below.',
-  INSTRUCTOR_COUPON: 'Used once instructors can make coupons.',
-  AFFILIATE: 'Used once affiliates can sell courses.',
+  INSTRUCTOR_COUPON: 'Bought with a coupon the instructor made.',
+  AFFILIATE: 'Bought through an affiliate’s link. The affiliate’s commission comes out of Qademy’s part.',
 };
 /** "50" as 50; anything that is not a whole number as NaN, which sharePctProblem refuses. */
 const toPct = (s: string) => (/^\d{1,3}$/.test(s.trim()) ? Number(s) : NaN);
@@ -130,7 +130,7 @@ export function RevenueShareEditor({ initial, timeZone, userId }: { initial: Rev
           <table className="w-full min-w-[56rem] text-left text-body-sm">
             <thead className="border-b border-border text-text-secondary">
               <tr>
-                {['Paid', 'Course', 'Instructor', 'Share', 'Price', 'GST', 'To instructor', 'To Qademy'].map((h, i) => (
+                {['Paid', 'Course', 'Instructor', 'Share', 'Price', 'GST', 'To instructor', 'To affiliate', 'To Qademy'].map((h, i) => (
                   <th key={h} scope="col" className={`py-2 pr-4 font-semibold ${i > 2 ? 'text-right' : ''}`}>
                     {h}
                   </th>
@@ -149,7 +149,7 @@ export function RevenueShareEditor({ initial, timeZone, userId }: { initial: Rev
                   <td className="py-3 pr-4 text-right">
                     {s.sharePct}%{s.kind !== 'STANDARD' && <span className="block text-caption text-text-secondary">{SALE_KIND_LABEL[s.kind]}</span>}
                   </td>
-                  {[s.priceMinor, s.taxMinor, s.instructorShareMinor, s.platformShareMinor].map((m, i) => (
+                  {[s.priceMinor, s.taxMinor, s.instructorShareMinor, s.commissionMinor, s.platformShareMinor].map((m, i) => (
                     <td key={i} className="py-3 pr-4 text-right tabular-nums">
                       {money(m, s.currency)}
                     </td>

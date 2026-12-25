@@ -96,6 +96,12 @@ export default async function AdminPage() {
           </Link>
         )}
         {user.canVerifyInstructors && (
+          <Link href="/admin/affiliates" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+            <span className="font-display text-h4">Affiliates</span>
+            <span className="mt-1 block text-body-sm text-text-secondary">The commission on sales through affiliates’ links, and who earns it.</span>
+          </Link>
+        )}
+        {user.canVerifyInstructors && (
           <Link href="/admin/price-tiers" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
             <span className="font-display text-h4">Price tiers</span>
             <span className="mt-1 block text-body-sm text-text-secondary">The prices instructors choose from for a paid course, and the courses not on one.</span>

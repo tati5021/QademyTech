@@ -33,20 +33,21 @@ export class InstructorsService {
   constructor(private readonly notifications: NotificationsService) {}
 
   async status(me: SessionUser): Promise<InstructorStatus> {
-    const u = await prisma.user.findUniqueOrThrow({ where: { id: me.id }, select: { roles: true, emailVerifiedAt: true, instructorProfile: true, verification: { select: { status: true } } } });
+    const u = await prisma.user.findUniqueOrThrow({ where: { id: me.id }, select: { roles: true, emailVerifiedAt: true, instructorProfile: true, affiliate: { select: { userId: true } }, verification: { select: { status: true } } } });
     const instructor = u.roles.includes('INSTRUCTOR');
     const emailVerified = Boolean(u.emailVerifiedAt);
     const p = u.instructorProfile;
     const rates = await shareRates();
     return {
       instructor,
+      affiliate: !!u.affiliate,
       canApply: !instructor && emailVerified,
       why: instructor ? null : emailVerified ? null : 'Confirm your email address before you apply. Ask Qademy support to send a new confirmation.',
       emailVerified,
       revenueShare: instructor ? { ...rates, STANDARD: p?.revenueSharePct ?? rates.STANDARD } : null,
       profile: p && {
         termsVersion: p.termsVersion,
-        termsAcceptedAt: p.termsAcceptedAt.toISOString(),
+        termsAcceptedAt: iso(p.termsAcceptedAt),
         termsCurrent: p.termsVersion === INSTRUCTOR_TERMS_VERSION,
         payoutMethod: p.payoutMethod,
         payoutLabel: p.payoutLabel,
@@ -96,13 +97,15 @@ export class InstructorsService {
   /**
    * PUT /api/instructor/payout: an instructor gives new payout details (or their first, if an admin made them an
    * instructor). The terms are accepted again only when they have changed since this instructor last accepted them.
+   * An affiliate who doesn't teach (FR-PAY-011) gives payout details without the Instructor Terms.
    */
   async changePayout(me: SessionUser, body: Partial<InstructorApplication>): Promise<InstructorStatus> {
-    const u = await prisma.user.findUniqueOrThrow({ where: { id: me.id }, select: { id: true, name: true, email: true, roles: true, instructorProfile: true } });
-    if (!u.roles.includes('INSTRUCTOR'))
+    const u = await prisma.user.findUniqueOrThrow({ where: { id: me.id }, select: { id: true, name: true, email: true, roles: true, instructorProfile: true, affiliate: { select: { userId: true } } } });
+    const teaches = u.roles.includes('INSTRUCTOR');
+    if (!teaches && !u.affiliate)
       throw new ForbiddenException({ code: InstructorErrorCode.NOT_INSTRUCTOR, message: 'Only instructors have payout details. Apply to teach first.' });
     const p = u.instructorProfile;
-    const termsNeeded = p?.termsVersion !== INSTRUCTOR_TERMS_VERSION;
+    const termsNeeded = teaches && p?.termsVersion !== INSTRUCTOR_TERMS_VERSION;
     const details = this.check(body, termsNeeded);
     const token = await this.save(u, details);
 
@@ -112,7 +115,7 @@ export class InstructorsService {
     await prisma.$transaction([
       prisma.instructorProfile.upsert({
         where: { userId: u.id },
-        create: { userId: u.id, termsAcceptedAt: now, termsVersion: INSTRUCTOR_TERMS_VERSION, ...fields },
+        create: { userId: u.id, ...terms, ...fields },
         update: { ...terms, ...fields },
       }),
       prisma.auditLog.create({

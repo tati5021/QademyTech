@@ -71,7 +71,7 @@ export class CartService {
    * Pay for every course in the cart that can be bought, in one payment. The browser says which courses and total the
    * learner saw: when a price or the cart has changed since, nothing is started and they see the new cart first.
    */
-  async checkout(user: SessionUser, seen: { slugs: string[]; totalMinor: number; coupon?: string | null }): Promise<CheckoutReply> {
+  async checkout(user: SessionUser, seen: { slugs: string[]; totalMinor: number; coupon?: string | null }, ref?: string): Promise<CheckoutReply> {
     const cart = await this.read(user);
     const buy = cart.items.filter((i) => i.state === 'buy');
     // With a coupon the learner saw a lower total; start() checks it against the coupon's discount.
@@ -83,6 +83,6 @@ export class CartService {
     }
     const courses = await Promise.all(buy.map((i) => this.commerce.sellable(user, i.slug)));
     // Read again just above, and with the coupon's discount: a price changed in this very moment must not be charged unseen.
-    return this.commerce.start(user, courses, { coupon: seen.coupon, expectTotalMinor: seen.totalMinor });
+    return this.commerce.start(user, courses, { coupon: seen.coupon, expectTotalMinor: seen.totalMinor, ref });
   }
 }

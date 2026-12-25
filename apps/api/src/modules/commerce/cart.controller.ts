@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Req, UnauthorizedException } from '@nestjs/common';
-import type { SessionUser } from '@qademy/shared';
-import { SessionService, type HttpRequest } from '../auth/session.service';
+import { AFFILIATE_COOKIE, type SessionUser } from '@qademy/shared';
+import { readCookie, SessionService, type HttpRequest } from '../auth/session.service';
 import { CartCheckoutDto, CheckoutDto } from './commerce.dto';
 import { CartService } from './cart.service';
 
@@ -35,7 +35,7 @@ export class CartController {
   @Post('checkout')
   @HttpCode(HttpStatus.OK)
   async checkout(@Body() body: CartCheckoutDto, @Req() req: HttpRequest) {
-    return this.cart.checkout(await this.requireUser(req), body);
+    return this.cart.checkout(await this.requireUser(req), body, readCookie(req, AFFILIATE_COOKIE));
   }
 
   /** DELETE /api/cart/:slug */

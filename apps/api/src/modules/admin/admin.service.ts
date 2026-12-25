@@ -41,6 +41,9 @@ const EVENT_LABEL: Record<string, string> = {
   'instructor.apply': 'Became an instructor',
   'instructor.payout': 'Changed payout details',
   'instructor.revenue-share': 'Own revenue share changed',
+  'affiliate.join': 'Joined the affiliate program',
+  'affiliate.suspend': 'Affiliate links suspended',
+  'affiliate.reinstate': 'Affiliate links allowed again',
   'user.two-step-off': 'Two-step sign-in turned off by support',
 };
 
@@ -167,7 +170,7 @@ export class AdminService {
     const history: AdminUserEvent[] = events.map((e) => ({
       action: e.action,
       label: EVENT_LABEL[e.action] ?? e.action,
-      by: e.actorId === id ? (e.action.startsWith('account.') || e.action.startsWith('instructor.') ? 'Themselves' : u.name) : e.actor.name,
+      by: e.actorId === id ? (e.action.startsWith('account.') || e.action.startsWith('instructor.') || e.action.startsWith('affiliate.') ? 'Themselves' : u.name) : e.actor.name,
       reason: typeof (e.after as { reason?: unknown } | null)?.reason === 'string' ? (e.after as { reason: string }).reason : null,
       at: e.createdAt.toISOString(),
     }));
@@ -194,7 +197,7 @@ export class AdminService {
       drafts: u._count.courseDrafts,
       teaching: u.instructorProfile && {
         termsVersion: u.instructorProfile.termsVersion,
-        termsAcceptedAt: u.instructorProfile.termsAcceptedAt.toISOString(),
+        termsAcceptedAt: iso(u.instructorProfile.termsAcceptedAt),
         payoutLabel: u.instructorProfile.payoutLabel,
         payoutUpdatedAt: iso(u.instructorProfile.payoutUpdatedAt),
         verifiedAt: iso(u.instructorProfile.verifiedAt),

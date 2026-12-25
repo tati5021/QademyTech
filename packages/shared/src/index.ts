@@ -54,4 +54,5 @@ export * from './site-content';
 export * from './learning-paths';
 export * from './newsletters';
 export * from './study-groups';
+export * from './affiliates';
 export * from './local-prices';

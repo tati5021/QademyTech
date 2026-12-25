@@ -16,7 +16,7 @@ export default async function VerificationPage({ searchParams }: { searchParams:
   const user = await getSessionUser();
   if (!user) redirect('/login?next=/instructor/verification');
   const status = await getInstructorStatus();
-  if (status && !status.instructor) redirect('/instructor/apply');
+  if (status && !status.instructor && !status.affiliate) redirect('/instructor/apply');
   const loaded = await getMyVerification();
   const v = loaded?.verification ?? null;
   const { sent } = await searchParams;
@@ -26,8 +26,9 @@ export default async function VerificationPage({ searchParams }: { searchParams:
 
   return (
     <section className="mx-auto max-w-3xl px-4 py-8 md:px-6 md:py-12">
-      <Link href="/instructor" className="text-body-sm text-primary hover:underline">
-        ← My courses
+      {/* Affiliates who don't teach use this page too (FR-PAY-011). */}
+      <Link href={user.canTeach ? '/instructor' : '/affiliate'} className="text-body-sm text-primary hover:underline">
+        {user.canTeach ? '← My courses' : '← Affiliate program'}
       </Link>
       <h1 className="mt-2 font-display text-h1">Identity and tax details</h1>
       <p className="mt-2 text-body text-text-secondary">

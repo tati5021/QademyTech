@@ -80,6 +80,8 @@ export interface SaleSplit {
   priceMinor: number;
   taxMinor: number;
   instructorShareMinor: number;
+  /** The affiliate's commission (FR-PAY-011), out of Qademy's part. */
+  commissionMinor: number;
   platformShareMinor: number;
   currency: string;
 }

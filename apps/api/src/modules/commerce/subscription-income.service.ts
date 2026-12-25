@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { prisma, type Prisma } from '@qademy/db';
+import { commissionBefore } from './affiliate-rules';
 import { accruedMinor, EARNINGS_CURRENCY, HOUSE_INSTRUCTOR_EMAIL, monthOf, monthRange, splitPool, SUBSCRIPTION_LIMITS, type SubscriptionMonthRow } from '@qademy/shared';
 
 interface CourseDays {
@@ -18,20 +19,25 @@ interface MonthFigures {
 const PAID = ['PAID', 'PARTIALLY_REFUNDED'] as const;
 const sumOf = (parts: MonthFigures['parts'], house: boolean) => parts.reduce((n, p) => n + ((p.instructorId === null) === house ? p.amountMinor : 0), 0);
 
-/** What instructors earned before `before`, from sales (FR-PAY-007) and from subscriptions (FR-PAY-008), by instructor. */
+/**
+ * What people earned before `before`, by person: from sales of their courses (FR-PAY-007), from subscriptions
+ * (FR-PAY-008) and as commission from their affiliate links (FR-PAY-011).
+ */
 export async function earnedBefore(before: Date, instructorId?: string, db: Prisma.TransactionClient = prisma): Promise<Map<string, number>> {
   const who = instructorId ? { instructorId } : { instructorId: { not: null } };
-  const [sales, learning] = await Promise.all([
+  const [sales, learning, commission] = await Promise.all([
     db.orderItem.groupBy({
       by: ['instructorId'],
       where: { ...who, sharePct: { not: null }, order: { status: { in: [...PAID] }, currency: EARNINGS_CURRENCY, paidAt: { lt: before } } },
       _sum: { instructorShareMinor: true },
     }),
     db.subscriptionEarning.groupBy({ by: ['instructorId'], where: { ...who, earnedAt: { lt: before } }, _sum: { amountMinor: true } }),
+    commissionBefore(before, instructorId, db),
   ]);
   const total = new Map<string, number>();
   for (const s of sales) total.set(s.instructorId!, s._sum.instructorShareMinor ?? 0);
   for (const l of learning) total.set(l.instructorId!, (total.get(l.instructorId!) ?? 0) + (l._sum.amountMinor ?? 0));
+  for (const [id, minor] of commission) total.set(id, (total.get(id) ?? 0) + minor);
   return total;
 }
 

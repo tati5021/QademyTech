@@ -23,6 +23,10 @@ const nextConfig = {
       { source: '/media/:kind/:file', destination: `${API}/media/:kind/:file` },
       // The HLS streams of videos instructors upload (FR-INS-003), at the signed addresses the API gives out (NFR-002).
       { source: '/media/videos/:id/:key/:file', destination: `${API}/media/videos/:id/:key/:file` },
+      // Affiliate links (FR-PAY-011): the API counts the click, sets the cookie and sends the visitor to the page.
+      { source: '/r/:code', destination: `${API}/affiliate/go/:code` },
+      { source: '/r/:code/courses', destination: `${API}/affiliate/go/:code/courses` },
+      { source: '/r/:code/courses/:slug', destination: `${API}/affiliate/go/:code/courses/:slug` },
       // Invoice PDFs of paid orders (FR-DSH-003), downloaded from the site's own address with the session cookie.
       // The audit log as CSV (FR-ADM-012), downloaded from the site's own address with the session cookie.
       { source: '/admin/audit/export', destination: `${API}/admin/audit/export` },

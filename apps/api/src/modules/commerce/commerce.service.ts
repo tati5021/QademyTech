@@ -11,6 +11,7 @@ import {
 import { prisma, type Prisma } from '@qademy/db';
 import { CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutGateway, type CheckoutReply, type CouponCheck, CouponErrorCode, bestOffer, saleFor, type ActiveSale, type OrderSummary, type PaymentResult, type SandboxPayment, type SessionUser, type InvoiceSnapshot, invoicePayment, formatInZone, poolOf, subscriptionTitle, type SubscriptionPlan, type GiftTo, gstTotal, seatCount } from '@qademy/shared';
 import { NotificationsService } from '../notifications/notifications.service';
+import { affiliateOf } from './affiliate-rules';
 import { issueInvoice } from './invoice';
 import { recordSplits } from './revenue-share.service';
 import { invoicePdf } from './invoice-pdf';
@@ -109,15 +110,15 @@ export class CommerceService {
   }
 
   /** Buy one course straight from its page, with a coupon if one is given (FR-PAY-005). */
-  async checkout(user: SessionUser, slug: string, coupon?: string | null): Promise<CheckoutReply> {
+  async checkout(user: SessionUser, slug: string, coupon?: string | null, ref?: string): Promise<CheckoutReply> {
     this.requireGateway();
-    return this.start(user, [await this.sellable(user, slug)], { coupon });
+    return this.start(user, [await this.sellable(user, slug)], { coupon, ref });
   }
 
   /** Buy one course for someone else (FR-PAY-010), at its price now. It is sent once it is paid. */
-  async startGift(user: SessionUser, slug: string, gift: GiftTo, seenMinor: number): Promise<CheckoutReply> {
+  async startGift(user: SessionUser, slug: string, gift: GiftTo, seenMinor: number, ref?: string): Promise<CheckoutReply> {
     this.requireGateway();
-    return this.start(user, [await this.sellable(user, slug, true)], { gift, expectTotalMinor: seenMinor });
+    return this.start(user, [await this.sellable(user, slug, true)], { gift, expectTotalMinor: seenMinor, ref });
   }
 
   /** Seats for a company's employees (FR-PAY-012), at the usual prices and any sale: never regional prices or coupons. */
@@ -127,9 +128,9 @@ export class CommerceService {
     return { courses, priced: await this.price(prisma, user, courses) };
   }
 
-  async startSeats(user: SessionUser, company: { id: string; name: string }, courses: SellableCourse[], seenMinor: number): Promise<CheckoutReply> {
+  async startSeats(user: SessionUser, company: { id: string; name: string }, courses: SellableCourse[], seenMinor: number, ref?: string): Promise<CheckoutReply> {
     this.requireGateway();
-    return this.start(user, courses, { company, expectTotalMinor: seenMinor });
+    return this.start(user, courses, { company, expectTotalMinor: seenMinor, ref });
   }
 
   /** What a coupon would take off the courses being bought (POST /api/payments/coupon), or why it can't be used. */
@@ -186,9 +187,9 @@ export class CommerceService {
   /**
    * Start buying courses the learner can buy: one pending order at their current prices, less a coupon's discount
    * (FR-PAY-005), and the gateway order to pay it. With `expectTotalMinor` (the cart), nothing starts unless the total is
-   * the one the learner saw.
+   * the one the learner saw. `ref` is the affiliate link they followed last (FR-PAY-011).
    */
-  async start(user: SessionUser, courses: SellableCourse[], opts: { coupon?: string | null; expectTotalMinor?: number; gift?: GiftTo; company?: { id: string; name: string } } = {}): Promise<CheckoutReply> {
+  async start(user: SessionUser, courses: SellableCourse[], opts: { coupon?: string | null; expectTotalMinor?: number; gift?: GiftTo; company?: { id: string; name: string }; ref?: string } = {}): Promise<CheckoutReply> {
     const gateway = this.requireGateway();
     const { currency } = courses[0];
     const gift = opts.gift && { recipientEmail: opts.gift.email, recipientName: opts.gift.name, message: opts.gift.message };
@@ -200,6 +201,13 @@ export class CommerceService {
       const priced = await this.price(tx, user, courses, opts.coupon);
       if (opts.expectTotalMinor !== undefined && priced.totalMinor !== opts.expectTotalMinor) throw changed();
       const couponId = priced.coupon?.id ?? null;
+      // An affiliate's link (FR-PAY-011) counts for every course but their own, and those bought with the instructor's
+      // own coupon: there the instructor brought the buyer. A sale or a platform coupon is a sale that Qademy pays for.
+      const affiliateId = await affiliateOf(tx, opts.ref, user.id);
+      const via = (c: PricedCourse) => {
+        if (c.by === 'coupon' && !priced.coupon?.platform) return { saleKind: 'INSTRUCTOR_COUPON' as const, affiliateId: null };
+        return affiliateId && c.instructorId !== affiliateId ? { saleKind: 'AFFILIATE' as const, affiliateId } : { saleKind: 'STANDARD' as const, affiliateId: null };
+      };
 
       // An open checkout for the same courses, prices and coupon (e.g. the learner closed the payment window) is reused.
       const what = (items: { courseId: string; seats: number | null; priceMinor: number }[]) => items.map((i) => `${i.courseId}:${i.seats ?? ''}:${i.priceMinor}`).sort().join();
@@ -213,6 +221,8 @@ export class CommerceService {
       const open = pending.find((o) => what(o.items) === wanted);
       if (open) {
         if (gift) await tx.gift.update({ where: { orderId: open.id }, data: gift });
+        // They may have followed another link since.
+        for (const c of priced.courses) await tx.orderItem.updateMany({ where: { orderId: open.id, courseId: c.id, sharePct: null }, data: via(c) });
         return { order: open, priced, reused: true };
       }
 
@@ -238,8 +248,7 @@ export class CommerceService {
               discountMinor: c.discountMinor,
               qademyFundedMinor: c.qademyFundedMinor,
               saleId: c.sale?.id ?? null,
-              // An instructor's own coupon has its own share; a sale or a platform coupon is a standard sale that Qademy pays for.
-              saleKind: c.by === 'coupon' && !priced.coupon?.platform ? ('INSTRUCTOR_COUPON' as const) : ('STANDARD' as const),
+              ...via(c),
               instructorShareMinor: 0,
               platformShareMinor: c.priceMinor - c.discountMinor,
             })),

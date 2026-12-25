@@ -66,7 +66,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                 value={money(t.revenueMinor ?? 0, data.currency)}
                 note={t.orders ? `What learners paid for ${count(t.orders, 'order')}, with ${money(t.taxMinor ?? 0, data.currency)} GST.` : 'No paid orders.'}
               />
-              <Tile title="Qademy’s share" value={money(t.platformMinor ?? 0, data.currency)} note="After instructors’ shares, before GST is paid over." />
+              <Tile title="Qademy’s share" value={money(t.platformMinor ?? 0, data.currency)} note="After instructors’ shares and affiliates’ commission, before GST is paid over." />
               <Tile title="Refunded" value={money(t.refundedMinor ?? 0, data.currency)} note="Refunds paid back in the period." />
             </div>
           ) : (

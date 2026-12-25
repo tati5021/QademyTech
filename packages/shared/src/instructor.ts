@@ -121,6 +121,8 @@ export function payoutLabel(d: PayoutDetails): string {
 export interface InstructorStatus {
   /** Has the instructor role (applied, or made an instructor by an admin). */
   instructor: boolean;
+  /** In the affiliate program (FR-PAY-011), so they have payout details even if they don't teach. */
+  affiliate: boolean;
   /** Can apply: a learner with a verified email address and no instructor role yet. */
   canApply: boolean;
   /** Why they can't apply, when they can't and aren't an instructor. */
@@ -128,10 +130,10 @@ export interface InstructorStatus {
   emailVerified: boolean;
   /** FR-PAY-007: their percentage of each kind of sale now; null for learners. */
   revenueShare: ShareRates | null;
-  /** Accepted the Instructor Terms (any version) and gave payout details. */
+  /** Their payout details; `termsAcceptedAt` is null for an affiliate who hasn't accepted the Instructor Terms. */
   profile: null | {
     termsVersion: string | null;
-    termsAcceptedAt: string;
+    termsAcceptedAt: string | null;
     /** Accepted the current version. */
     termsCurrent: boolean;
     payoutMethod: PayoutMethod | null;

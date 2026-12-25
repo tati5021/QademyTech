@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Header, HttpCode, HttpStatus, Param, Post, Req } from '@nestjs/common';
 import { IsInt, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
-import { SessionService, type HttpRequest } from '../auth/session.service';
+import { AFFILIATE_COOKIE } from '@qademy/shared';
+import { readCookie, SessionService, type HttpRequest } from '../auth/session.service';
 import { requireSignedIn } from '../auth/staff';
 import { GiftsService } from './gifts.service';
 
@@ -32,7 +33,7 @@ export class GiftsController {
   @Post('checkout')
   @HttpCode(HttpStatus.OK)
   async checkout(@Req() req: HttpRequest, @Body() body: GiftCheckoutDto) {
-    return this.gifts.checkout(await requireSignedIn(this.sessions, req), body.slug, body.priceMinor, body);
+    return this.gifts.checkout(await requireSignedIn(this.sessions, req), body.slug, body.priceMinor, body, readCookie(req, AFFILIATE_COOKIE));
   }
 
   @Post(':id/send')

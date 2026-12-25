@@ -97,11 +97,12 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         <p className="mt-8 text-body text-text-secondary">We couldn’t load the transactions just now. Please try again in a moment.</p>
       ) : (
         <>
-          <dl className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {[
               { name: 'Paid orders', value: String(t.totals.paidCount), help: `Of ${t.total} that match` },
               { name: 'Taken', value: money(t.totals.totalMinor, 'INR'), help: `Of which GST: ${money(t.totals.taxMinor, 'INR')}` },
               { name: 'Instructors’ share', value: money(t.totals.instructorsMinor, 'INR'), help: 'Paid out to them monthly' },
+              { name: 'Affiliates’ commission', value: money(t.totals.affiliatesMinor, 'INR'), help: 'Out of Qademy’s part' },
               { name: 'Qademy’s share', value: money(t.totals.platformMinor, 'INR'), help: 'Before the gateway’s fees' },
             ].map(({ name, value, help }) => (
               <div key={name} className="flex flex-col rounded-lg border border-border p-4">
@@ -133,7 +134,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                         {h}
                       </th>
                     ))}
-                    {['Total', 'GST', 'Instructors', 'Qademy'].map((h) => (
+                    {['Total', 'GST', 'Instructors', 'Affiliates', 'Qademy'].map((h) => (
                       <th key={h} scope="col" className={`${cell} text-right`}>
                         {h}
                       </th>
@@ -169,6 +170,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                                 {i.discountMinor > 0 && ` (${money(i.discountMinor, o.currency)} off ${i.sale ? `in the ${i.sale}` : `with ${o.coupon ?? 'a coupon'}`})`}
                                 {i.standardPriceMinor !== null && ` (price for ${countryName(o.priceCountry ?? '')}, usually ${money(i.standardPriceMinor, o.currency)})`}
                                 {i.sharePct !== null && ` · ${i.sharePct}% to the instructor`}
+                                {i.affiliate && ` · ${i.commissionPct}% commission to ${i.affiliate}`}
                               </span>
                             </li>
                           ))}
@@ -184,6 +186,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                       <td className={`${num} font-semibold`}>{money(o.totalMinor, o.currency)}</td>
                       <td className={num}>{money(o.taxMinor, o.currency)}</td>
                       <td className={num}>{money(o.instructorsMinor, o.currency)}</td>
+                      <td className={num}>{money(o.affiliatesMinor, o.currency)}</td>
                       <td className={num}>{money(o.platformMinor, o.currency)}</td>
                     </tr>
                   ))}

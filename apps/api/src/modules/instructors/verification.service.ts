@@ -75,8 +75,8 @@ export class VerificationService {
    * again after they were sent back (or while they wait, to correct them). Not once verified: support changes those.
    */
   async submit(me: SessionUser, form: VerificationForm, file: { buffer: Buffer; size: number } | undefined): Promise<MyVerification> {
-    const u = await prisma.user.findUniqueOrThrow({ where: { id: me.id }, select: { id: true, name: true, email: true, roles: true, verification: true } });
-    if (!u.roles.includes('INSTRUCTOR'))
+    const u = await prisma.user.findUniqueOrThrow({ where: { id: me.id }, select: { id: true, name: true, email: true, roles: true, verification: true, affiliate: { select: { userId: true } } } });
+    if (!u.roles.includes('INSTRUCTOR') && !u.affiliate)
       throw new ForbiddenException({ code: VerificationErrorCode.NOT_INSTRUCTOR, message: 'Only instructors are verified. Apply to teach first.' });
     const before = u.verification;
     if (before?.status === 'VERIFIED')

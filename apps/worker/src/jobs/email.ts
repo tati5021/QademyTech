@@ -533,6 +533,20 @@ Qademy`,
     };
   },
 
+  // FR-PAY-011: an affiliate's links were suspended, or count again.
+  'affiliate-status': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const url = String(d.url);
+    const title = d.suspended ? 'Your affiliate links are suspended' : 'Your affiliate links count again';
+    const lines = d.suspended
+      ? ['From now on, sales from your Qademy affiliate links earn no commission.', `Why: ${String(d.reason)}`, 'What you earned before stays in your balance. If you have questions, reply to this email or contact Qademy support.']
+      : ['Sales from your Qademy affiliate links earn commission again, from now on.'];
+    return {
+      subject: title,
+      text: `Hi ${name},\n\n${lines.join('\n\n')}\n\n${url}\n\nQademy`,
+      html: layout(title, [`Hi ${escape(name)},`, ...lines.map(escape)], { label: 'Open the affiliate page', url }),
+    };
+  },
   'payout-held': (d) => {
     const name = String(d.name ?? '').split(' ')[0] || 'there';
     const [net, url] = [d.net, d.url].map(String);

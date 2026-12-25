@@ -1,20 +1,24 @@
 import { PDFDocument, type Color, type PDFPage } from 'pdf-lib';
-import { DOCUMENT_TIME_ZONE, formatInZone, monthLabel, SALE_KIND_LABEL, type EarningsPayout, type EarningsSale, type EarningsStatement, type SubscriptionEarningRow } from '@qademy/shared';
+import { DOCUMENT_TIME_ZONE, formatInZone, monthLabel, SALE_KIND_LABEL, type EarningsPayout, type CommissionRow, type EarningsSale, type EarningsStatement, type SubscriptionEarningRow } from '@qademy/shared';
 import { csvCell } from '../../csv';
 import { ownDirection, pdfFonts, wrap, type DocFont } from '../certificates/pdf-fonts';
 import { AMBER, amount, drawMark, finishPages, INK, LINE, longDate, MINT, MINT_STRONG, MUTED, roundedRect, TEAL, TEAL_DARK } from './invoice-pdf';
 
 const day = (iso: string) => formatInZone(iso, 'date', DOCUMENT_TIME_ZONE);
 type Entry =
-  | { at: string; sale: EarningsSale; learning?: undefined; payout?: undefined }
-  | { at: string; learning: SubscriptionEarningRow; sale?: undefined; payout?: undefined }
-  | { at: string; payout: EarningsPayout; sale?: undefined; learning?: undefined };
+  | { at: string; sale: EarningsSale; learning?: undefined; commission?: undefined; payout?: undefined }
+  | { at: string; learning: SubscriptionEarningRow; sale?: undefined; commission?: undefined; payout?: undefined }
+  | { at: string; commission: CommissionRow; sale?: undefined; learning?: undefined; payout?: undefined }
+  | { at: string; payout: EarningsPayout; sale?: undefined; learning?: undefined; commission?: undefined };
 /** "C Essentials: 12 learning days of subscribers" (FR-PAY-008) */
 const learningText = (l: SubscriptionEarningRow, course = l.course) => `${course}: ${l.learningDays} learning ${l.learningDays === 1 ? 'day' : 'days'} of subscribers`;
 
-/** The sales, subscription earnings and payouts of the month together, oldest first. */
+/** "C Essentials (sale from your link)" (FR-PAY-011) */
+const commissionText = (c: CommissionRow, course = c.course) => `${course} (sale from your link)`;
+
+/** The sales, subscription earnings, commissions and payouts of the month together, oldest first. */
 const entries = (s: EarningsStatement): Entry[] =>
-  [...s.sales.map((sale): Entry => ({ at: sale.paidAt, sale })), ...s.subscriptions.map((learning): Entry => ({ at: learning.earnedAt, learning })), ...s.payouts.map((payout): Entry => ({ at: payout.paidAt!, payout }))].sort((a, b) =>
+  [...s.sales.map((sale): Entry => ({ at: sale.paidAt, sale })), ...s.subscriptions.map((learning): Entry => ({ at: learning.earnedAt, learning })), ...s.commissions.map((commission): Entry => ({ at: commission.paidAt, commission })), ...s.payouts.map((payout): Entry => ({ at: payout.paidAt!, payout }))].sort((a, b) =>
     a.at.localeCompare(b.at),
   );
 const inr = (minor: number) => `INR ${amount(minor)}`;
@@ -49,6 +53,11 @@ export function statementCsv(s: EarningsStatement): string {
     if (e.learning) {
       balance += e.learning.amountMinor;
       return row({ date: day(e.at), type: 'Subscriptions', what: learningText(e.learning), earned: rupees(e.learning.amountMinor), balance });
+    }
+    if (e.commission) {
+      const c = e.commission;
+      balance += c.earnedMinor;
+      return row({ date: day(e.at), type: 'Commission', what: commissionText(c), share: String(c.pct), price: rupees(c.priceMinor), gst: rupees(c.taxMinor), earned: rupees(c.earnedMinor), balance });
     }
     balance -= e.payout.amountMinor;
     return row({ date: day(e.at), type: 'Payout', what: payoutText(e.payout), paid: rupees(e.payout.amountMinor), balance });
@@ -104,7 +113,7 @@ export async function statementPdf(s: EarningsStatement): Promise<Uint8Array> {
     .filter(Boolean);
   let y = Math.min(
     party(left, 'From', s.payer.name, [...address, ...(s.payer.gstin ? [`GSTIN: ${s.payer.gstin}`] : [])]),
-    party(320, 'Instructor', s.instructor.name, [s.instructor.email, `Statement made on ${longDate(s.issuedAt)}`]),
+    party(320, s.affiliateOnly ? 'Affiliate' : 'Instructor', s.instructor.name, [s.instructor.email, `Statement made on ${longDate(s.issuedAt)}`]),
   );
 
   // The month in four numbers.
@@ -153,7 +162,7 @@ export async function statementPdf(s: EarningsStatement): Promise<Uint8Array> {
     y -= 20;
   }
   for (const e of all) {
-    const what = e.sale ? `${ownDirection(e.sale.course)}${e.sale.kind === 'STANDARD' ? '' : ` (${SALE_KIND_LABEL[e.sale.kind]})`}` : e.learning ? learningText(e.learning, ownDirection(e.learning.course)) : payoutText(e.payout);
+    const what = e.sale ? `${ownDirection(e.sale.course)}${e.sale.kind === 'STANDARD' ? '' : ` (${SALE_KIND_LABEL[e.sale.kind]})`}` : e.learning ? learningText(e.learning, ownDirection(e.learning.course)) : e.commission ? commissionText(e.commission, ownDirection(e.commission.course)) : payoutText(e.payout);
     const lines = wrap(forPdf(what), regular, 9, col.share - 36 - col.what);
     const height = (Math.max(1, lines.length) - 1) * 11.5 + 9;
     if (ensure(height)) head();
@@ -164,6 +173,11 @@ export async function statementPdf(s: EarningsStatement): Promise<Uint8Array> {
       textRight(amount(e.sale.priceMinor), col.price, y);
       textRight(amount(e.sale.taxMinor), col.gst, y);
       textRight(amount(e.sale.earnedMinor), col.amount, y, { font: bold });
+    } else if (e.commission) {
+      textRight(`${e.commission.pct}%`, col.share, y);
+      textRight(amount(e.commission.priceMinor), col.price, y);
+      textRight(amount(e.commission.taxMinor), col.gst, y);
+      textRight(amount(e.commission.earnedMinor), col.amount, y, { font: bold });
     } else if (e.learning) {
       textRight(amount(e.learning.amountMinor), col.amount, y, { font: bold });
     } else {
@@ -174,11 +188,12 @@ export async function statementPdf(s: EarningsStatement): Promise<Uint8Array> {
   }
 
   const notes = [
-    'Amounts are in Indian rupees. You earn your share of the price after GST; payouts are shown with a minus sign.',
+    s.affiliateOnly ? 'Amounts are in Indian rupees; payouts are shown with a minus sign.' : 'Amounts are in Indian rupees. You earn your share of the price after GST; payouts are shown with a minus sign.',
     s.tdsMinor
       ? `Dates are in India time. This statement is not a tax invoice. Payouts are shown before TDS; INR ${amount(s.tdsMinor)} of them was withheld as TDS against your PAN.`
       : 'Dates are in India time. This statement is not a tax invoice, and no tax has been deducted in it.',
     ...(s.subscriptions.length ? ['Subscription income is shared between courses by the days subscribers learned in them in the month.'] : []),
+    ...(s.commissions.length ? ['Commission is a percentage of the price after GST of sales from your affiliate links.'] : []),
     ...(s.open ? ['This month is not over yet, so its statement can still change.'] : []),
   ];
   y -= 4;
@@ -187,6 +202,6 @@ export async function statementPdf(s: EarningsStatement): Promise<Uint8Array> {
     text(n, left, y, { size: 8.5, color: MUTED });
     y -= 12;
   }
-  finishPages(doc, regular, bold, 'Thank you for teaching with Qademy!');
+  finishPages(doc, regular, bold, s.affiliateOnly ? 'Thank you for sharing Qademy!' : 'Thank you for teaching with Qademy!');
   return save();
 }

@@ -28,8 +28,8 @@ export class GiftsService {
   }
 
   /** Start paying for a course for someone else. `priceMinor` is the price the buyer saw. */
-  async checkout(user: SessionUser, slug: string, priceMinor: number, input: Partial<Record<keyof GiftTo, unknown>>): Promise<CheckoutReply> {
-    return this.commerce.startGift(user, slug, this.check(user, input), priceMinor);
+  async checkout(user: SessionUser, slug: string, priceMinor: number, input: Partial<Record<keyof GiftTo, unknown>>, ref?: string): Promise<CheckoutReply> {
+    return this.commerce.startGift(user, slug, this.check(user, input), priceMinor, ref);
   }
 
   async sent(user: SessionUser): Promise<SentGift[]> {

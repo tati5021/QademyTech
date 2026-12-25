@@ -137,6 +137,9 @@ export class AuditService {
       } else if (r.targetType === 'PayoutSettings') {
         label = 'Payout rules';
         href = '/admin/payouts';
+      } else if (r.targetType === 'AffiliateSettings') {
+        label = 'Affiliate program';
+        href = '/admin/affiliates';
       } else if (r.targetType === 'PriceTier') {
         label = `Price tier ₹${(Number(r.targetId) / 100).toLocaleString('en-IN')}`;
         href = '/admin/price-tiers';
@@ -162,7 +165,7 @@ export class AuditService {
         action: r.action,
         label: auditActionLabel(r.action),
         actor: r.actor,
-        target: { type: r.targetType === 'user' ? 'Account' : r.targetType === 'CourseDraft' ? 'Course draft' : r.targetType === 'RevenueShare' ? 'Revenue share' : r.targetType === 'PayoutRun' ? 'Payout run' : r.targetType === 'PayoutSettings' ? 'Payout rules' : r.targetType === 'PriceTier' ? 'Price tier' : r.targetType === 'HomeBanner' ? 'Home banner' : r.targetType === 'FeaturedCourses' ? 'Featured courses' : r.targetType === 'LandingPage' ? 'Landing page' : r.targetType === 'LearningPath' ? 'Learning path' : r.targetType, id: r.targetId, label, href },
+        target: { type: r.targetType === 'user' ? 'Account' : r.targetType === 'CourseDraft' ? 'Course draft' : r.targetType === 'RevenueShare' ? 'Revenue share' : r.targetType === 'PayoutRun' ? 'Payout run' : r.targetType === 'PayoutSettings' ? 'Payout rules' : r.targetType === 'AffiliateSettings' ? 'Affiliate program' : r.targetType === 'PriceTier' ? 'Price tier' : r.targetType === 'HomeBanner' ? 'Home banner' : r.targetType === 'FeaturedCourses' ? 'Featured courses' : r.targetType === 'LandingPage' ? 'Landing page' : r.targetType === 'LearningPath' ? 'Learning path' : r.targetType, id: r.targetId, label, href },
         reason: reasonOf(r.after),
         before: r.before ?? null,
         after: r.after ?? null,

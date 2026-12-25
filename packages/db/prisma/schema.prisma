@@ -221,6 +221,8 @@ model User {
   studyGroupsRun      StudyGroup[]
   studyGroups         StudyGroupMember[]
   studyGroupMessages  StudyGroupMessage[]
+  affiliate           Affiliate?
+  affiliateSales      OrderItem[] @relation("AffiliateSales")
   subscription        Subscription?
   subscriptionEarnings SubscriptionEarning[]
   giftsAccepted       Gift[]
@@ -359,7 +361,8 @@ model InstructorProfile {
   payoutsHeldAt     DateTime?
   payoutsHeldById   String?
   payoutsHoldReason String?
-  termsAcceptedAt  DateTime
+  /// Null for an affiliate who doesn't teach (FR-PAY-011): they have payout details without the Instructor Terms.
+  termsAcceptedAt  DateTime?
   /// The INSTRUCTOR_TERMS_VERSION accepted (null for profiles made before versions were kept).
   termsVersion     String?
   createdAt        DateTime  @default(now())
@@ -1245,7 +1248,13 @@ model OrderItem {
   /// The sale it was bought in, if the sale price was lower than any coupon's (FR-ADM-007).
   saleId               String?
   sale                 Sale?    @relation(fields: [saleId], references: [id], onDelete: SetNull)
-  /// FR-PAY-007: filled in when the order is paid. taxMinor + instructorShareMinor + platformShareMinor = priceMinor.
+  /// FR-PAY-011: the affiliate whose link brought the buyer. The commission is worked out when the order is paid.
+  affiliateId          String?
+  affiliate            User?    @relation("AffiliateSales", fields: [affiliateId], references: [id], onDelete: SetNull)
+  commissionPct        Int?
+  commissionMinor      Int      @default(0)
+  /// FR-PAY-007: filled in when the order is paid.
+  /// taxMinor + instructorShareMinor + commissionMinor + platformShareMinor = priceMinor.
   taxMinor             Int      @default(0)
   instructorShareMinor Int
   platformShareMinor   Int
@@ -1259,6 +1268,7 @@ model OrderItem {
   instructor           User?    @relation("SalesEarned", fields: [instructorId], references: [id], onDelete: SetNull)
 
   @@index([instructorId])
+  @@index([affiliateId])
 }
 
 /// FR-PAY-007: the instructor's share of each kind of sale; a kind without a row has its default (DEFAULT_SHARE_RATES).
@@ -1415,6 +1425,9 @@ model Payout {
   /// TDS withheld from amountMinor, at tdsBasisPoints (10 = 0.1%) when the payout was made.
   tdsMinor       Int          @default(0)
   tdsBasisPoints Int          @default(0)
+  /// The part of amountMinor that is affiliate commission (FR-PAY-011), and the TDS rate of that part.
+  commissionMinor          Int @default(0)
+  commissionTdsBasisPoints Int @default(0)
   currency       String
   periodStart    DateTime
   periodEnd      DateTime
@@ -1464,6 +1477,42 @@ model PayoutSettings {
   minimumMinor   Int
   tdsBasisPoints Int
   payoutDay      Int
+  updatedAt      DateTime @updatedAt
+}
+
+/// FR-PAY-011: someone in the affiliate program. They earn a commission on sales from their links (/r/<code>).
+model Affiliate {
+  userId          String           @id
+  code            String           @unique
+  /// The AFFILIATE_TERMS_VERSION accepted.
+  termsVersion    String
+  joinedAt        DateTime         @default(now())
+  /// A finance or super admin stopped their links from counting; the affiliate is told why.
+  suspendedAt     DateTime?
+  suspendedReason String?
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clicks          AffiliateClick[]
+}
+
+/// A followed affiliate link. The visitor's cookie has its id; nothing about the visitor is kept. Deleted by the daily
+/// clean-up once no link can count that long.
+model AffiliateClick {
+  id          String    @id @default(cuid())
+  affiliateId String
+  path        String
+  createdAt   DateTime  @default(now())
+  affiliate   Affiliate @relation(fields: [affiliateId], references: [userId], onDelete: Cascade)
+
+  @@index([affiliateId, createdAt])
+  @@index([createdAt])
+}
+
+/// The affiliate program's rules (one row, "affiliates"); without it, DEFAULT_AFFILIATE_PROGRAM.
+model AffiliateSettings {
+  id             String   @id @default("affiliates")
+  commissionPct  Int
+  windowDays     Int
+  tdsBasisPoints Int
   updatedAt      DateTime @updatedAt
 }
 

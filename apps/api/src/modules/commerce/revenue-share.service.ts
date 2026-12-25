@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { prisma, type Prisma } from '@qademy/db';
 import {
+  commissionOf,
   DEFAULT_SHARE_RATES,
   HOUSE_INSTRUCTOR_EMAIL,
   RevenueShareErrorCode,
@@ -14,6 +15,7 @@ import {
   type SessionUser,
   type ShareRates,
 } from '@qademy/shared';
+import { ACTIVE_AFFILIATE, affiliateProgram } from './affiliate-rules';
 import { NotificationsService } from '../notifications/notifications.service';
 
 const appUrl = () => (process.env.APP_URL ?? process.env.CORS_ORIGIN ?? 'http://localhost:3000').replace(/\/$/, '');
@@ -31,27 +33,40 @@ export async function shareRates(db: Prisma.TransactionClient = prisma): Promise
  * Split each course of an order that is being paid, in the same transaction (FR-PAY-007). `tax` gives the GST in each
  * item's price, from the invoice, at `ratePct`. Who taught the course is kept too: it can be handed to someone else
  * later. A discount Qademy pays (a sale or a platform coupon, FR-ADM-007) doesn't lower the instructor's share: it is
- * worked out on the full price.
+ * worked out on the full price. An affiliate's commission (FR-PAY-011) comes out of Qademy's part; a link suspended
+ * since the checkout started no longer counts.
  */
 export async function recordSplits(
   tx: Prisma.TransactionClient,
-  items: { id: string; courseId: string; priceMinor: number; saleKind: keyof ShareRates; qademyFundedMinor?: number }[],
+  items: { id: string; courseId: string; priceMinor: number; saleKind: keyof ShareRates; qademyFundedMinor?: number; affiliateId?: string | null }[],
   tax: number[],
   ratePct = 0,
 ): Promise<void> {
   const rates = await shareRates(tx);
+  const commissionPct = items.some((i) => i.affiliateId) ? (await affiliateProgram(tx)).commissionPct : 0;
   for (const [i, item] of items.entries()) {
     const { instructor } = await tx.course.findUniqueOrThrow({
       where: { id: item.courseId },
       select: { instructor: { select: { id: true, email: true, instructorProfile: { select: { revenueSharePct: true } } } } },
     });
     const house = instructor.email === HOUSE_INSTRUCTOR_EMAIL;
-    const sharePct = house ? 0 : sharePctFor(item.saleKind, rates, instructor.instructorProfile?.revenueSharePct ?? null);
+    const linked = !!item.affiliateId && item.affiliateId !== instructor.id && !!(await tx.affiliate.findFirst({ where: { userId: item.affiliateId, ...ACTIVE_AFFILIATE }, select: { userId: true } }));
+    const saleKind = item.affiliateId && !linked ? 'STANDARD' : item.saleKind;
+    const sharePct = house ? 0 : sharePctFor(saleKind, rates, instructor.instructorProfile?.revenueSharePct ?? null);
     const funded = item.qademyFundedMinor ?? 0;
     const full = item.priceMinor + funded;
     const fullTax = tax[i] ? (({ cgstMinor, sgstMinor }) => cgstMinor + sgstMinor)(gstFromInclusive(full, ratePct)) : 0;
     const split = funded > 0 ? splitFundedSale(item.priceMinor, tax[i], sharePct, full, fullTax) : splitSale(item.priceMinor, tax[i], sharePct);
-    await tx.orderItem.update({ where: { id: item.id }, data: { instructorId: house ? null : instructor.id, sharePct, ...split } });
+    const commissionMinor = linked ? commissionOf(item.priceMinor, tax[i], commissionPct) : 0;
+    await tx.orderItem.update({
+      where: { id: item.id },
+      data: {
+        instructorId: house ? null : instructor.id,
+        sharePct,
+        ...split,
+        ...(linked ? { commissionPct, commissionMinor, platformShareMinor: split.platformShareMinor - commissionMinor } : item.affiliateId ? { saleKind, affiliateId: null } : {}),
+      },
+    });
   }
 }
 
@@ -68,7 +83,7 @@ export class RevenueShareService {
       prisma.user.findMany({
         where: { roles: { has: 'INSTRUCTOR' }, deletedAt: null, email: { not: HOUSE_INSTRUCTOR_EMAIL } },
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
-        select: { id: true, name: true, email: true, instructorProfile: { select: { revenueSharePct: true } } },
+        select: { id: true, name: true, email: true, instructorProfile: { select: { revenueSharePct: true, termsAcceptedAt: true } } },
       }),
       prisma.orderItem.findMany({
         where: { sharePct: { not: null }, order: { paidAt: { not: null } } },
@@ -79,7 +94,7 @@ export class RevenueShareService {
     ]);
     return {
       rates,
-      instructors: instructors.map((u) => ({ id: u.id, name: u.name, email: u.email, ownPct: u.instructorProfile?.revenueSharePct ?? null, acceptedTerms: !!u.instructorProfile })),
+      instructors: instructors.map((u) => ({ id: u.id, name: u.name, email: u.email, ownPct: u.instructorProfile?.revenueSharePct ?? null, acceptedTerms: !!u.instructorProfile?.termsAcceptedAt })),
       sales: sales.map((s) => ({
         id: s.id,
         paidAt: s.order.paidAt!.toISOString(),
@@ -91,6 +106,7 @@ export class RevenueShareService {
         priceMinor: s.priceMinor,
         taxMinor: s.taxMinor,
         instructorShareMinor: s.instructorShareMinor,
+        commissionMinor: s.commissionMinor,
         platformShareMinor: s.platformShareMinor,
         currency: s.order.currency,
       })),
@@ -119,10 +135,10 @@ export class RevenueShareService {
     if (userId === admin.id) throw new ForbiddenException({ code: RevenueShareErrorCode.OWN_SHARE, message: 'You can’t change your own share. Another finance admin or a super admin has to.' });
     const u = await prisma.user.findFirst({
       where: { id: userId, roles: { has: 'INSTRUCTOR' }, deletedAt: null, email: { not: HOUSE_INSTRUCTOR_EMAIL } },
-      select: { name: true, email: true, instructorProfile: { select: { revenueSharePct: true } } },
+      select: { name: true, email: true, instructorProfile: { select: { revenueSharePct: true, termsAcceptedAt: true } } },
     });
     if (!u) throw new NotFoundException({ code: RevenueShareErrorCode.NOT_INSTRUCTOR, message: 'There is no such instructor.' });
-    if (!u.instructorProfile) throw new ConflictException({ code: RevenueShareErrorCode.NO_TERMS, message: `${u.name} hasn’t accepted the Instructor Terms yet, so no share can be agreed with them.` });
+    if (!u.instructorProfile?.termsAcceptedAt) throw new ConflictException({ code: RevenueShareErrorCode.NO_TERMS, message: `${u.name} hasn’t accepted the Instructor Terms yet, so no share can be agreed with them.` });
     const before = u.instructorProfile.revenueSharePct;
     if (before !== pct) {
       await prisma.$transaction([

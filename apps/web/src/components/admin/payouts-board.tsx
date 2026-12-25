@@ -145,7 +145,7 @@ export function PayoutsBoardView({ initial, userId, timeZone }: { initial: Payou
 
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { name: 'Owed to instructors', value: board.totals.owedMinor, help: 'Earned and not paid out yet' },
+          { name: 'Owed to instructors and affiliates', value: board.totals.owedMinor, help: 'Earned and not paid out yet' },
           { name: 'Being sent', value: board.totals.processingMinor, help: 'Sent to the bank, not confirmed yet' },
           { name: 'On hold', value: board.totals.heldMinor, help: 'Waiting for finance to release them' },
           { name: 'Paid out', value: board.totals.paidMinor, help: `Of which TDS withheld: ${money(board.totals.tdsMinor, board.currency)}` },
@@ -212,7 +212,7 @@ export function PayoutsBoardView({ initial, userId, timeZone }: { initial: Payou
       </div>
 
       <h2 className="mt-10 font-display text-h3">Instructors</h2>
-      <p className="mt-1 max-w-3xl text-body-sm text-text-secondary">Everyone who earned or was paid. Holding an instructor’s payouts holds any not yet sent, and makes the next ones on hold until you release them.</p>
+      <p className="mt-1 max-w-3xl text-body-sm text-text-secondary">Everyone who earned or was paid, affiliates too. Holding an instructor’s payouts holds any not yet sent, and makes the next ones on hold until you release them.</p>
       {board.instructors.length === 0 ? (
         <p className="mt-4 text-body text-text-secondary">No instructor has earned anything yet.</p>
       ) : (
@@ -372,7 +372,10 @@ function PayoutRow({
       <td className={`${cell} whitespace-nowrap`}>
         {date(p.periodStart)} to {date(p.periodEnd)}
       </td>
-      <td className={num}>{money(p.amountMinor, 'INR')}</td>
+      <td className={num}>
+        {money(p.amountMinor, 'INR')}
+        {p.commissionMinor > 0 && <span className="block text-caption text-text-secondary">{money(p.commissionMinor, 'INR')} commission</span>}
+      </td>
       <td className={num}>{money(p.tdsMinor, 'INR')}</td>
       <td className={`${num} font-semibold`}>{money(p.netMinor, 'INR')}</td>
       <td className={cell}>

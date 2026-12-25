@@ -129,12 +129,12 @@ export class BusinessService {
   }
 
   /** Start paying for seats. `totalMinor` is the total the buyer saw. */
-  async checkout(user: SessionUser, items: SeatRequest[], totalMinor: number): Promise<CheckoutReply> {
+  async checkout(user: SessionUser, items: SeatRequest[], totalMinor: number, ref?: string): Promise<CheckoutReply> {
     const company = await this.companyOf(user);
     const { courses, priced } = await this.commerce.priceSeats(user, this.seatRequests(items));
     if (priced.totalMinor > BUSINESS_LIMITS.orderMinor)
       throw invalid(`One payment can be at most ₹${(BUSINESS_LIMITS.orderMinor / 100).toLocaleString('en-IN')}. Buy the seats in several payments.`);
-    return this.commerce.startSeats(user, company, courses, totalMinor);
+    return this.commerce.startSeats(user, company, courses, totalMinor, ref);
   }
 
   // ------------------------------------------------------------------------------------------------- people

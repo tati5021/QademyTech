@@ -124,6 +124,8 @@ export interface AdminPayout {
   periodStart: string;
   periodEnd: string;
   amountMinor: number;
+  /** The part of it that is affiliate commission (FR-PAY-011). */
+  commissionMinor: number;
   tdsMinor: number;
   netMinor: number;
   status: PayoutStatus;
@@ -193,6 +195,8 @@ export interface AdminTransaction {
   totalMinor: number;
   /** Split between instructors and Qademy (FR-PAY-007), for paid orders. */
   instructorsMinor: number;
+  /** Affiliates' commission (FR-PAY-011), out of Qademy's part. */
+  affiliatesMinor: number;
   platformMinor: number;
   /** A subscription payment (FR-PAY-008), which has no items; `instructorsMinor` is then the instructors' pool. */
   subscription: string | null;
@@ -203,7 +207,7 @@ export interface AdminTransaction {
   /** The country whose regional prices it was bought at (FR-PAY-013); the items then have their usual price. */
   priceCountry: string | null;
   /** `priceMinor` is what was paid, after any coupon (`discountMinor`). */
-  items: { course: string; instructor: string | null; priceMinor: number; standardPriceMinor: number | null; seats: number | null; discountMinor: number; sale: string | null; taxMinor: number; sharePct: number | null; instructorShareMinor: number; platformShareMinor: number }[];
+  items: { course: string; instructor: string | null; priceMinor: number; standardPriceMinor: number | null; seats: number | null; discountMinor: number; sale: string | null; taxMinor: number; sharePct: number | null; instructorShareMinor: number; affiliate: string | null; commissionPct: number | null; commissionMinor: number; platformShareMinor: number }[];
 }
 
 export const TRANSACTION_STATUSES = ['PAID', 'PENDING', 'FAILED', 'REFUNDED', 'PARTIALLY_REFUNDED'] as const;
@@ -233,7 +237,7 @@ export interface TransactionsPage {
   page: number;
   pages: number;
   /** Over every transaction that matches, paid ones only for the money. */
-  totals: { paidCount: number; totalMinor: number; taxMinor: number; instructorsMinor: number; platformMinor: number };
+  totals: { paidCount: number; totalMinor: number; taxMinor: number; instructorsMinor: number; affiliatesMinor: number; platformMinor: number };
 }
 
 export const PayoutErrorCode = {

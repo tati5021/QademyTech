@@ -160,7 +160,7 @@ export function PayoutForm({ mode, termsNeeded, onCancel }: { mode: 'apply' | 'c
 export function PayoutPanel({ status }: { status: InstructorStatus }) {
   const [editing, setEditing] = useState(false);
   const p = status.profile;
-  const termsNeeded = !p?.termsCurrent;
+  const termsNeeded = status.instructor && !p?.termsCurrent;
   if (editing || !p?.payoutLabel) return <PayoutForm mode="change" termsNeeded={termsNeeded} onCancel={p?.payoutLabel ? () => setEditing(false) : undefined} />;
   return (
     <div className="rounded-lg border border-border p-5">

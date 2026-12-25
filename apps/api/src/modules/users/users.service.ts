@@ -283,6 +283,9 @@ export class UsersService {
       // FR-PAY-012: the company they manage, and the teams they are in
       company: await prisma.company.findUnique({ where: { ownerId: id }, select: { name: true, gstin: true, address: true, members: { where: { removedAt: null }, select: { email: true, name: true } } } }),
       teams: (await prisma.companyMember.findMany({ where: { userId: id }, select: { email: true, joinedAt: true, company: { select: { name: true } }, seats: { select: { course: { select: { slug: true } } } } } })).map((m) => ({ company: m.company.name, invitedAs: m.email, joinedAt: iso(m.joinedAt), courses: m.seats.map((s) => s.course.slug) })),
+      // FR-PAY-011, without who bought
+      affiliate: await prisma.affiliate.findUnique({ where: { userId: id }, include: { clicks: { orderBy: { createdAt: 'asc' }, select: { path: true, createdAt: true } } } }).then((a) => (a ? { code: a.code, joinedAt: iso(a.joinedAt), termsVersion: a.termsVersion, suspendedAt: iso(a.suspendedAt), suspendedReason: a.suspendedReason, clicksOnYourLinks: a.clicks.map((c) => ({ page: c.path, at: iso(c.createdAt) })) } : null)),
+      affiliateCommissions: (await prisma.orderItem.findMany({ where: { affiliateId: id, commissionPct: { not: null } }, orderBy: { order: { paidAt: 'asc' } }, select: { priceMinor: true, taxMinor: true, commissionPct: true, commissionMinor: true, course: { select: { slug: true } }, order: { select: { paidAt: true } } } })).map((i) => ({ course: i.course.slug, soldAt: iso(i.order.paidAt), price: i.priceMinor / 100, tax: i.taxMinor / 100, commissionPct: i.commissionPct, earned: i.commissionMinor / 100 })),
       // FR-PAY-008, FR-PAY-009
       subscription: await prisma.subscription.findUnique({ where: { userId: id } }).then((s) => (s ? { plan: s.plan, startedAt: iso(s.startedAt), paidUntil: iso(s.accessUntil), cancelledAt: iso(s.cancelledAt) } : null)),
       wishlist: wishlist.map((w) => ({ course: w.course.slug, title: w.course.title, addedAt: iso(w.createdAt) })),
@@ -330,7 +333,7 @@ export class UsersService {
         courses: taught.map((c) => ({ course: c.slug, title: c.title, status: c.status, publishedAt: iso(c.publishedAt) })),
         drafts: drafts.map((d) => ({ title: d.title, address: d.slug, status: d.status, createdAt: iso(d.createdAt), updatedAt: iso(d.updatedAt) })),
         // FR-INS-001: Qademy keeps only a masked label; the full details are held by the payout provider.
-        instructorTerms: profile ? { version: profile.termsVersion, acceptedAt: iso(profile.termsAcceptedAt) } : null,
+        instructorTerms: profile?.termsAcceptedAt ? { version: profile.termsVersion, acceptedAt: iso(profile.termsAcceptedAt) } : null,
         payoutDetails: profile?.payoutLabel ? { method: profile.payoutMethod, shownAs: profile.payoutLabel, nameOnAccount: profile.payoutHolder, givenAt: iso(profile.payoutUpdatedAt) } : null,
         // FR-PAY-007: only a share agreed with them; null is the standard one.
         agreedRevenueSharePct: profile?.revenueSharePct ?? null,

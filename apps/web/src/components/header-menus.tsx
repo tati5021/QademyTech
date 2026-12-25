@@ -647,6 +647,11 @@ export function AccountMenu({ user }: { user: SessionUser }) {
                 Transactions
               </Link>
             )}
+            {user.canVerifyInstructors && (
+              <Link href="/admin/affiliates" onClick={close} className={item}>
+                Affiliates
+              </Link>
+            )}
             {user.canViewAudit && (
               <Link href="/admin/audit" onClick={close} className={item}>
                 Audit log

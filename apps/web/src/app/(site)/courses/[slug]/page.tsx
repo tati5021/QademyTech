@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { countryName, COURSE_LEVEL_LABEL, type CourseDetail, type LectureOutline } from '@qademy/shared';
+import { affiliateLink, countryName, COURSE_LEVEL_LABEL, type CourseDetail, type LectureOutline } from '@qademy/shared';
 import { BestsellerBadge, CatalogCourseCard, RatingOrNew } from '@/components/catalog/catalog-course-card';
 import { CourseAnnouncementsList } from '@/components/catalog/course-announcements';
 import { CourseReviews } from '@/components/catalog/course-reviews';
@@ -10,10 +10,12 @@ import { CoursePrice } from '@/components/catalog/course-price';
 import { levelBars } from '@/components/catalog/language-thumb';
 import { PromoVideo } from '@/components/catalog/promo-video';
 import { WishlistButton } from '@/components/catalog/wishlist';
+import { CopyLink } from '@/components/affiliate/affiliate-home';
 import { CheckIcon } from '@/components/icons';
 import { LocalPriceNote } from '@/components/local-price';
 import { CourseActions } from '@/components/learning/course-actions';
 import { getCart, getCourseAnnouncements, getCourseReviews, getCourseState, getPaymentsConfig } from '@/lib/learning';
+import { getAffiliateLink } from '@/lib/studio';
 import { CatalogUnavailable, formatCoursePrice, formatDuration, formatHours, formatMonth, getCourse, getLearningPaths, languageName, plural } from '@/lib/catalog';
 
 type Params = Promise<{ slug: string }>;
@@ -51,6 +53,8 @@ export default async function CoursePage({ params, searchParams }: { params: Par
   const [state, payments, reviews, cart, paths] = await Promise.all([getCourseState(course.slug), getPaymentsConfig(), getCourseReviews(course.slug), getCart(), getLearningPaths(course.slug).catch(() => [])]);
   // FR-COM-003: the instructor's announcements, for learners enrolled in the course.
   const announcements = state?.enrolled ? await getCourseAnnouncements(course.slug) : null;
+  // FR-PAY-011: an affiliate copies their link to the course here.
+  const share = state?.signedIn && !state.free ? await getAffiliateLink() : null;
   const previews = new Set(state?.enrolled ? [] : (state?.previewPageIds ?? []));
   const { stats } = course;
   const updated = formatMonth(course.updatedAt);
@@ -129,6 +133,11 @@ export default async function CoursePage({ params, searchParams }: { params: Par
             {!state?.enrolled && (
               <div className="mt-2">
                 <WishlistButton slug={course.slug} title={course.title} />
+              </div>
+            )}
+            {share?.code && (
+              <div className="mt-3 flex flex-col gap-1 text-center">
+                <CopyLink url={affiliateLink(share.site, share.code, `/courses/${course.slug}`)} label="Copy your affiliate link" className="text-body-sm font-semibold text-primary underline underline-offset-2" />
               </div>
             )}
             {stats && (

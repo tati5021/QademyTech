@@ -5,6 +5,7 @@
  * Statements cover a calendar month in India time, like invoices, so the same statement reads the same for everyone.
  */
 import { DOCUMENT_TIME_ZONE, formatInZone } from './preferences';
+import type { CommissionRow } from './affiliates';
 import type { SaleKind } from './revenue-share';
 import type { SubscriptionEarningRow } from './subscriptions';
 
@@ -96,6 +97,8 @@ export interface EarningsOverview {
     paysUpTo: string;
     minimumMinor: number;
     tdsBasisPoints: number;
+    /** For affiliate commission (FR-PAY-011). */
+    commissionTdsBasisPoints: number;
   };
   /** Newest first. */
   months: EarningsMonth[];
@@ -103,6 +106,8 @@ export interface EarningsOverview {
   sales: { items: EarningsSale[]; total: number; page: number; pages: number };
   /** What subscribers' learning earned (FR-PAY-008), newest month first, and the total of all months. */
   subscriptions: { items: SubscriptionEarningRow[]; totalMinor: number };
+  /** From their affiliate links (FR-PAY-011): the latest, how many there are, and what they all earned. */
+  commissions: { items: CommissionRow[]; total: number; totalMinor: number };
 }
 
 /** A month's statement. */
@@ -121,6 +126,10 @@ export interface EarningsStatement {
   sales: EarningsSale[];
   /** What subscribers' learning in the month earned; known once the month is over (FR-PAY-008). */
   subscriptions: SubscriptionEarningRow[];
+  /** Earned from their affiliate links in the month (FR-PAY-011). */
+  commissions: CommissionRow[];
+  /** Earns from affiliate links only, and doesn't teach. */
+  affiliateOnly: boolean;
   /** Paid in the month. */
   payouts: EarningsPayout[];
   /** TDS withheld from the month's payouts. */

@@ -55,18 +55,20 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
   // Someone who no longer teaches still sees what they earned; anyone else is asked to apply.
   if (!e && !user.canTeach) redirect('/instructor/apply');
   const missing = missingFor(status);
+  const affiliateOnly = !user.canTeach && e?.sales.total === 0 && e.subscriptions.totalMinor === 0;
   const thisMonth = monthOf(new Date());
 
   return (
     <section className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
-      <Link href="/instructor" className="text-body-sm text-primary hover:underline">
-        ← My courses
+      {/* Affiliates who don't teach use this page too (FR-PAY-011). */}
+      <Link href={user.canTeach ? '/instructor' : '/affiliate'} className="text-body-sm text-primary hover:underline">
+        {user.canTeach ? '← My courses' : '← Affiliate program'}
       </Link>
       <h1 className="mt-2 font-display text-h1">Earnings</h1>
       <p className="mt-2 max-w-3xl text-body text-text-secondary">
-        What you earned from sales of your courses and from subscribers learning in them, after GST and Qademy’s share. Months follow India time.{' '}
+        {affiliateOnly ? 'Your commission from courses bought through your links.' : 'What you earned from sales of your courses and from subscribers learning in them, after GST and Qademy’s share.'} Months follow India time.{' '}
         <Link href="/instructor/payout" className="text-primary underline underline-offset-2">
-          Your share and payout details
+          {affiliateOnly ? 'Payout details' : 'Your share and payout details'}
         </Link>
       </p>
 
@@ -82,7 +84,7 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
                 help: e.processingMinor > 0 ? `${money(e.processingMinor, e.currency)} of it is in a payout being processed or on hold` : 'Earned and not paid out yet',
               },
               { name: 'Earned this month', value: e.thisMonthMinor, help: monthLabel(thisMonth) },
-              { name: 'Total earned', value: e.totalMinor, help: `From ${e.sales.total} ${e.sales.total === 1 ? 'sale' : 'sales'}${e.subscriptions.totalMinor > 0 ? ` and ${money(e.subscriptions.totalMinor, e.currency)} from subscriptions` : ''}` },
+              { name: 'Total earned', value: e.totalMinor, help: affiliateOnly ? `Commission on ${e.commissions.total} ${e.commissions.total === 1 ? 'sale' : 'sales'}` : `From ${e.sales.total} ${e.sales.total === 1 ? 'sale' : 'sales'}${e.subscriptions.totalMinor > 0 ? ` and ${money(e.subscriptions.totalMinor, e.currency)} from subscriptions` : ''}${e.commissions.totalMinor > 0 ? ` and ${money(e.commissions.totalMinor, e.currency)} commission` : ''}` },
               { name: 'Paid out', value: e.paidMinor, help: 'Sent to you so far' },
             ].map(({ name, value, help }, i) => (
               <div key={name} className={`flex flex-col rounded-lg border p-5 ${i === 0 ? 'border-primary bg-bg-subtle' : 'border-border'}`}>
@@ -105,7 +107,7 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
           <p className="mt-6 max-w-3xl text-body-sm text-text-secondary" id="next-payout">
             Next payout: <b className="text-text">{formatInZone(`${e.schedule.nextOn}T06:00:00Z`, 'date', DOCUMENT_TIME_ZONE)}</b>, for what you earned up to{' '}
             {formatInZone(e.schedule.paysUpTo, 'date', DOCUMENT_TIME_ZONE)}, once that is at least {money(e.schedule.minimumMinor, e.currency)}; smaller amounts wait for the
-            next month. Qademy withholds {tdsRateLabel(e.schedule.tdsBasisPoints)} TDS against your PAN and sends you the rest.
+            next month. Qademy withholds {tdsRateLabel(affiliateOnly ? e.schedule.commissionTdsBasisPoints : e.schedule.tdsBasisPoints)} TDS{!affiliateOnly && e.commissions.total > 0 && ` (${tdsRateLabel(e.schedule.commissionTdsBasisPoints)} on commission)`} against your PAN and sends you the rest.
           </p>
 
           <h2 className="mt-10 font-display text-h3">Monthly statements</h2>
@@ -187,47 +189,80 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
             </>
           )}
 
-          <h2 id="sales" className="mt-10 scroll-mt-24 font-display text-h3">
-            Sales
-          </h2>
-          {e.sales.total === 0 ? (
-            <p className="mt-2 text-body text-text-secondary">No sales yet. When someone buys one of your courses, the sale appears here.</p>
-          ) : (
+          {(affiliateOnly || e.commissions.total > 0) && (
             <>
-              <Table
-                name="Sales"
-                heads={[{ text: 'Date' }, { text: 'Course' }, { text: 'Price', right: true }, { text: 'GST', right: true }, { text: 'Your share', right: true }, { text: 'You earned', right: true }]}
-              >
-                {e.sales.items.map((s) => (
-                  <tr key={s.id} className="border-t border-border">
-                    <td className={`${cell} whitespace-nowrap`}>{formatInZone(s.paidAt, 'dateTime', user.timeZone)}</td>
-                    <td className={cell}>
-                      {s.course}
-                      {s.kind !== 'STANDARD' && <span className="block text-caption text-text-secondary">{SALE_KIND_LABEL[s.kind]}</span>}
-                    </td>
-                    <td className={num}>{money(s.priceMinor, e.currency)}</td>
-                    <td className={num}>{money(s.taxMinor, e.currency)}</td>
-                    <td className={num}>{s.sharePct}%</td>
-                    <td className={`${num} font-semibold`}>{money(s.earnedMinor, e.currency)}</td>
-                  </tr>
-                ))}
-              </Table>
-              {e.sales.pages > 1 && (
-                <nav aria-label="Pages of sales" className="mt-4 flex items-center gap-4 text-body-sm">
-                  {e.sales.page > 1 && (
-                    <Link href={`/instructor/earnings?page=${e.sales.page - 1}#sales`} className={secondaryBtn}>
-                      Newer
-                    </Link>
+              <h2 id="commissions" className="mt-10 scroll-mt-24 font-display text-h3">
+                Commissions
+              </h2>
+              {e.commissions.total === 0 ? (
+                <p className="mt-2 text-body text-text-secondary">No commissions yet. When someone buys a course through your link, it appears here.</p>
+              ) : (
+                <>
+                  <p className="mt-2 max-w-3xl text-body-sm text-text-secondary">
+                    From courses bought through your affiliate links{e.commissions.total > e.commissions.items.length && `, the latest ${e.commissions.items.length} of ${e.commissions.total}. All of them are in the monthly statements`}.
+                  </p>
+                  <Table name="Commissions" heads={[{ text: 'Date' }, { text: 'Course' }, { text: 'Price', right: true }, { text: 'GST', right: true }, { text: 'Commission', right: true }, { text: 'You earned', right: true }]}>
+                    {e.commissions.items.map((c) => (
+                      <tr key={c.id} className="border-t border-border">
+                        <td className={`${cell} whitespace-nowrap`}>{formatInZone(c.paidAt, 'dateTime', user.timeZone)}</td>
+                        <td className={cell}>{c.course}</td>
+                        <td className={num}>{money(c.priceMinor, e.currency)}</td>
+                        <td className={num}>{money(c.taxMinor, e.currency)}</td>
+                        <td className={num}>{c.pct}%</td>
+                        <td className={`${num} font-semibold`}>{money(c.earnedMinor, e.currency)}</td>
+                      </tr>
+                    ))}
+                  </Table>
+                </>
+              )}
+            </>
+          )}
+
+          {!affiliateOnly && (
+            <>
+              <h2 id="sales" className="mt-10 scroll-mt-24 font-display text-h3">
+                Sales
+              </h2>
+              {e.sales.total === 0 ? (
+                <p className="mt-2 text-body text-text-secondary">No sales yet. When someone buys one of your courses, the sale appears here.</p>
+              ) : (
+                <>
+                  <Table
+                    name="Sales"
+                    heads={[{ text: 'Date' }, { text: 'Course' }, { text: 'Price', right: true }, { text: 'GST', right: true }, { text: 'Your share', right: true }, { text: 'You earned', right: true }]}
+                  >
+                    {e.sales.items.map((s) => (
+                      <tr key={s.id} className="border-t border-border">
+                        <td className={`${cell} whitespace-nowrap`}>{formatInZone(s.paidAt, 'dateTime', user.timeZone)}</td>
+                        <td className={cell}>
+                          {s.course}
+                          {s.kind !== 'STANDARD' && <span className="block text-caption text-text-secondary">{SALE_KIND_LABEL[s.kind]}</span>}
+                        </td>
+                        <td className={num}>{money(s.priceMinor, e.currency)}</td>
+                        <td className={num}>{money(s.taxMinor, e.currency)}</td>
+                        <td className={num}>{s.sharePct}%</td>
+                        <td className={`${num} font-semibold`}>{money(s.earnedMinor, e.currency)}</td>
+                      </tr>
+                    ))}
+                  </Table>
+                  {e.sales.pages > 1 && (
+                    <nav aria-label="Pages of sales" className="mt-4 flex items-center gap-4 text-body-sm">
+                      {e.sales.page > 1 && (
+                        <Link href={`/instructor/earnings?page=${e.sales.page - 1}#sales`} className={secondaryBtn}>
+                          Newer
+                        </Link>
+                      )}
+                      <span className="text-text-secondary">
+                        Page {e.sales.page} of {e.sales.pages}
+                      </span>
+                      {e.sales.page < e.sales.pages && (
+                        <Link href={`/instructor/earnings?page=${e.sales.page + 1}#sales`} className={secondaryBtn}>
+                          Older
+                        </Link>
+                      )}
+                    </nav>
                   )}
-                  <span className="text-text-secondary">
-                    Page {e.sales.page} of {e.sales.pages}
-                  </span>
-                  {e.sales.page < e.sales.pages && (
-                    <Link href={`/instructor/earnings?page=${e.sales.page + 1}#sales`} className={secondaryBtn}>
-                      Older
-                    </Link>
-                  )}
-                </nav>
+                </>
               )}
             </>
           )}

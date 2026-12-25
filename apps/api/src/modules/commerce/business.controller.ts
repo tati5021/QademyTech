@@ -1,7 +1,8 @@
 import { Body, Controller, Delete, Get, Header, HttpCode, HttpStatus, Param, Post, Put, Req, Res } from '@nestjs/common';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsInt, IsOptional, IsString, Matches, MaxLength, ValidateNested } from 'class-validator';
-import { SessionService, type HttpRequest } from '../auth/session.service';
+import { AFFILIATE_COOKIE } from '@qademy/shared';
+import { readCookie, SessionService, type HttpRequest } from '../auth/session.service';
 import { requireSignedIn } from '../auth/staff';
 import { BusinessService } from './business.service';
 
@@ -66,7 +67,7 @@ export class BusinessController {
   @Post('checkout')
   @HttpCode(HttpStatus.OK)
   async checkout(@Req() req: HttpRequest, @Body() body: SeatCheckoutDto) {
-    return this.business.checkout(await this.me(req), body.items, body.totalMinor);
+    return this.business.checkout(await this.me(req), body.items, body.totalMinor, readCookie(req, AFFILIATE_COOKIE));
   }
 
   @Get('report')

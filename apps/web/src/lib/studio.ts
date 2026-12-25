@@ -1,6 +1,6 @@
 /** Server-side reads for the course builder and course review (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type AnnouncementCourse, type CouponsAndSales, type InstructorReviews, type InstructorAnnouncements, type ModerationQueue, type InstructorCoupons, type InstructorDashboard, type InstructorAnalytics, type CourseAnalytics, type AdminDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse, type CourseVersions, type VersionComparison, type SiteContent, type LandingPage, type LearningPathBoard, type NewsletterBoard, type LearningPathView, type InstructorPrograms, type SubscriptionsBoard } from '@qademy/shared';
+import { SESSION_COOKIE, type AffiliateHome, type AffiliateLinkParts, type AffiliatesBoard, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type AnnouncementCourse, type CouponsAndSales, type InstructorReviews, type InstructorAnnouncements, type ModerationQueue, type InstructorCoupons, type InstructorDashboard, type InstructorAnalytics, type CourseAnalytics, type AdminDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse, type CourseVersions, type VersionComparison, type SiteContent, type LandingPage, type LearningPathBoard, type NewsletterBoard, type LearningPathView, type InstructorPrograms, type SubscriptionsBoard } from '@qademy/shared';
 import { apiFetch } from './api-server';
 
 async function get<T>(path: string): Promise<T | null> {
@@ -113,6 +113,11 @@ export const getLearningPathPreview = (slug: string) => get<LearningPathView>(`/
 
 /** Admin › Newsletters (FR-NOT-005). */
 export const getNewsletterBoard = () => get<NewsletterBoard>('/admin/newsletters');
+
+/** The affiliate program (FR-PAY-011): the signed-in person's part in it, their links, and Admin › Affiliates. */
+export const getAffiliateHome = () => get<AffiliateHome>('/affiliate');
+export const getAffiliateLink = () => get<AffiliateLinkParts>('/affiliate/link');
+export const getAffiliatesBoard = () => get<AffiliatesBoard>('/admin/affiliates');
 
 /** Admin › Price tiers (FR-INS-010). */
 export const getPriceTierBoard = () => get<PriceTiersBoard>('/admin/price-tiers');

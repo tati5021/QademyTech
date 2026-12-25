@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException, ServiceUnavailableException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { prisma, type Prisma } from '@qademy/db';
 import {
+  commissionPart,
   DEFAULT_PAYOUT_SETTINGS,
   EARNINGS_CURRENCY,
   holdReasonProblem,
@@ -21,6 +22,7 @@ import {
   TRANSACTIONS_PER_PAGE,
   type AdminPayout,
   type AdminTransaction,
+  type EarningsOverview,
   type InstructorBalance,
   type PayoutRules,
   type PayoutRunRow,
@@ -35,6 +37,7 @@ import {
 import { csvCell } from '../../csv';
 import { isValidWebhookSignature } from './razorpay';
 import { payoutProvider, payoutsAutoRun, razorpayxOutcome, sendPayout } from '../instructors/payout-provider';
+import { affiliateProgram, commissionBefore, commissionsOf } from './affiliate-rules';
 import { earnedBefore, SubscriptionIncomeService } from './subscription-income.service';
 import { NotificationsService } from '../notifications/notifications.service';
 
@@ -223,6 +226,7 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
       periodStart: p.periodStart.toISOString(),
       periodEnd: p.periodEnd.toISOString(),
       amountMinor: p.amountMinor,
+      commissionMinor: p.commissionMinor,
       tdsMinor: p.tdsMinor,
       netMinor: p.amountMinor - p.tdsMinor,
       status: p.status,
@@ -319,20 +323,25 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
         select: { name: true, instructorProfile: { select: { payoutAccountRef: true, payoutLabel: true, verifiedAt: true, payoutsHeldAt: true, payoutsHoldReason: true, payoutsHeldById: true } } },
       });
       if (!u) throw new NotFoundException({ code: PayoutErrorCode.NOT_INSTRUCTOR, message: 'There is no such instructor.' });
-      const [earned, committed, last, sold, learned] = await Promise.all([
+      const [earned, commission, program, committed, last, sold, learned, linked] = await Promise.all([
         earnedBefore(cutoff, instructorId, tx),
-        tx.payout.aggregate({ where: { instructorId, currency: EARNINGS_CURRENCY, status: { in: COMMITTED } }, _sum: { amountMinor: true } }),
+        commissionBefore(cutoff, instructorId, tx),
+        affiliateProgram(tx),
+        tx.payout.aggregate({ where: { instructorId, currency: EARNINGS_CURRENCY, status: { in: COMMITTED } }, _sum: { amountMinor: true, commissionMinor: true } }),
         tx.payout.findFirst({ where: { instructorId, currency: EARNINGS_CURRENCY, status: { in: COMMITTED } }, orderBy: { periodEnd: 'desc' }, select: { periodEnd: true } }),
         tx.orderItem.findFirst({ where: soldBefore(cutoff, instructorId), orderBy: { order: { paidAt: 'asc' } }, select: { order: { select: { paidAt: true } } } }),
         tx.subscriptionEarning.findFirst({ where: { instructorId, earnedAt: { lt: cutoff } }, orderBy: { earnedAt: 'asc' }, select: { earnedAt: true } }),
+        tx.orderItem.findFirst({ where: commissionsOf(instructorId, { lt: cutoff }), orderBy: { order: { paidAt: 'asc' } }, select: { order: { select: { paidAt: true } } } }),
       ]);
       const p = u.instructorProfile;
       const payableMinor = (earned.get(instructorId) ?? 0) - (committed._sum.amountMinor ?? 0);
       const plan = planPayout({ payableMinor, minimumMinor: rules.minimumMinor, hasDetails: !!p?.payoutAccountRef, verified: !!p?.verifiedAt, held: !!p?.payoutsHeldAt });
       if (plan.action === 'skip') return { skipped: { instructorId, name: u.name, payableMinor, why: plan.why } };
-      const first = [sold?.order.paidAt, learned?.earnedAt].filter((d): d is Date => !!d).sort((a, b) => a.getTime() - b.getTime())[0];
+      const first = [sold?.order.paidAt, learned?.earnedAt, linked?.order.paidAt].filter((d): d is Date => !!d).sort((a, b) => a.getTime() - b.getTime())[0];
       const periodStart = last && last.periodEnd < cutoff ? new Date(last.periodEnd.getTime() + 1000) : monthRange(monthOf(first ?? cutoff)).start;
-      const tdsMinor = tdsOf(payableMinor, rules.tdsBasisPoints);
+      // Commission (FR-PAY-011) has its own TDS rate.
+      const commissionMinor = commissionPart(payableMinor, commission.get(instructorId) ?? 0, committed._sum.commissionMinor ?? 0);
+      const tdsMinor = tdsOf(payableMinor - commissionMinor, rules.tdsBasisPoints) + tdsOf(commissionMinor, program.tdsBasisPoints);
       const now = new Date();
       const payout = await tx.payout.create({
         data: {
@@ -340,6 +349,8 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
           amountMinor: payableMinor,
           tdsMinor,
           tdsBasisPoints: rules.tdsBasisPoints,
+          commissionMinor,
+          commissionTdsBasisPoints: commissionMinor ? program.tdsBasisPoints : 0,
           currency: EARNINGS_CURRENCY,
           periodStart,
           periodEnd: new Date(cutoff.getTime() - 1000),
@@ -515,7 +526,11 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
         name: p.instructor.name,
         amount: rupees(p.amountMinor),
         tds: rupees(p.tdsMinor),
-        tdsRate: tdsRateLabel(p.tdsBasisPoints),
+        tdsRate: !p.commissionMinor
+          ? tdsRateLabel(p.tdsBasisPoints)
+          : p.commissionMinor === p.amountMinor
+            ? tdsRateLabel(p.commissionTdsBasisPoints)
+            : `${tdsRateLabel(p.tdsBasisPoints)} on course earnings, ${tdsRateLabel(p.commissionTdsBasisPoints)} on commission`,
         net: rupees(p.amountMinor - p.tdsMinor),
         destination: p.destination,
         period: `${day(p.periodStart)} to ${day(p.periodEnd)}`,
@@ -578,7 +593,7 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
     subscriptionPeriod: true,
     gift: { select: { orderId: true } },
     company: { select: { name: true } },
-    items: { orderBy: { id: 'asc' }, include: { course: { select: { title: true } }, instructor: { select: { name: true } }, sale: { select: { name: true } } } },
+    items: { orderBy: { id: 'asc' }, include: { course: { select: { title: true } }, instructor: { select: { name: true } }, affiliate: { select: { name: true } }, sale: { select: { name: true } } } },
   } satisfies Prisma.OrderInclude;
 
   private toTransaction(o: Prisma.OrderGetPayload<{ include: typeof PayoutsService.ORDER_INCLUDE }>): AdminTransaction {
@@ -602,6 +617,7 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
       taxMinor: o.taxMinor,
       totalMinor: o.totalMinor,
       instructorsMinor: paid ? o.items.reduce((n, i) => n + (i.sharePct === null ? 0 : i.instructorShareMinor), period?.poolMinor ?? 0) : 0,
+      affiliatesMinor: paid ? o.items.reduce((n, i) => n + i.commissionMinor, 0) : 0,
       platformMinor: paid ? o.items.reduce((n, i) => n + (i.sharePct === null ? 0 : i.platformShareMinor), period ? period.netMinor - period.poolMinor : 0) : 0,
       subscription: period ? subscriptionTitle(period.plan) : null,
       gift: !!o.gift,
@@ -618,6 +634,10 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
         taxMinor: i.taxMinor,
         sharePct: i.sharePct,
         instructorShareMinor: i.sharePct === null ? 0 : i.instructorShareMinor,
+        // FR-PAY-011: only once paid; a link followed before a checkout that wasn't finished earned nothing.
+        affiliate: i.commissionPct === null ? null : (i.affiliate?.name ?? 'A former affiliate'),
+        commissionPct: i.commissionPct,
+        commissionMinor: i.commissionMinor,
         platformShareMinor: i.sharePct === null ? 0 : i.platformShareMinor,
       })),
     };
@@ -630,7 +650,7 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
     const [total, money, split, periods] = await Promise.all([
       prisma.order.count({ where }),
       prisma.order.aggregate({ where: paidWhere, _count: true, _sum: { totalMinor: true, taxMinor: true } }),
-      prisma.orderItem.aggregate({ where: { order: paidWhere, sharePct: { not: null } }, _sum: { instructorShareMinor: true, platformShareMinor: true } }),
+      prisma.orderItem.aggregate({ where: { order: paidWhere, sharePct: { not: null } }, _sum: { instructorShareMinor: true, commissionMinor: true, platformShareMinor: true } }),
       prisma.subscriptionPeriod.aggregate({ where: { order: paidWhere }, _sum: { netMinor: true, poolMinor: true } }),
     ]);
     const pages = Math.max(1, Math.ceil(total / TRANSACTIONS_PER_PAGE));
@@ -652,6 +672,7 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
         totalMinor: money._sum.totalMinor ?? 0,
         taxMinor: money._sum.taxMinor ?? 0,
         instructorsMinor: (split._sum.instructorShareMinor ?? 0) + (periods._sum.poolMinor ?? 0),
+        affiliatesMinor: split._sum.commissionMinor ?? 0,
         platformMinor: (split._sum.platformShareMinor ?? 0) + (periods._sum.netMinor ?? 0) - (periods._sum.poolMinor ?? 0),
       },
     };
@@ -661,26 +682,26 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
   async transactionsCsv(q: TransactionQuery): Promise<string> {
     const rows = await prisma.order.findMany({ where: this.transactionWhere(q), orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: TRANSACTIONS_EXPORT_MAX, include: PayoutsService.ORDER_INCLUDE });
     const amount = (minor: number) => (minor / 100).toFixed(2);
-    const head = ['Order', 'Created (UTC)', 'Paid (UTC)', 'Status', 'Receipt', 'Buyer', 'Buyer email', 'Gateway', 'Payment', 'Payment id', 'Currency', 'Order total', 'Coupon', 'Course', 'Instructor', 'Price', 'Discount', 'Sale', 'GST', 'Share (%)', 'To instructor', 'To Qademy', 'Regional price for', 'Usual price', 'Seats', 'Company'];
+    const head = ['Order', 'Created (UTC)', 'Paid (UTC)', 'Status', 'Receipt', 'Buyer', 'Buyer email', 'Gateway', 'Payment', 'Payment id', 'Currency', 'Order total', 'Coupon', 'Course', 'Instructor', 'Price', 'Discount', 'Sale', 'GST', 'Share (%)', 'To instructor', 'To Qademy', 'Affiliate', 'To affiliate', 'Regional price for', 'Usual price', 'Seats', 'Company'];
     const lines = rows.flatMap((o) => {
       const t = this.toTransaction(o);
       const order = [t.id, t.createdAt, t.paidAt, t.status, t.receiptNumber, t.buyer.name, t.buyer.email, t.gateway, t.paymentDetail, t.gatewayPaymentRef, t.currency, amount(t.totalMinor), t.coupon].map(csvCell);
       const items = t.items.length ? t.items : [null];
       return items.map((i) =>
-        [...order, ...(i ? [csvCell(t.gift ? `${i.course} (gift)` : i.course), csvCell(i.instructor ?? 'Qademy'), amount(i.priceMinor), amount(i.discountMinor), csvCell(i.sale), amount(i.taxMinor), i.sharePct ?? '', amount(i.instructorShareMinor), amount(i.platformShareMinor), i.standardPriceMinor === null ? '' : csvCell(t.priceCountry), i.standardPriceMinor === null ? '' : amount(i.standardPriceMinor), i.seats ?? '', csvCell(t.company)] : t.subscription
-            ? [csvCell(t.subscription), csvCell('By learning'), amount(t.totalMinor), amount(0), '', amount(t.taxMinor), o.subscriptionPeriod?.poolPct ?? '', amount(t.instructorsMinor), amount(t.platformMinor), '', '', '', '']
-            : ['', '', '', '', '', '', '', '', '', '', '', '', ''])].join(','),
+        [...order, ...(i ? [csvCell(t.gift ? `${i.course} (gift)` : i.course), csvCell(i.instructor ?? 'Qademy'), amount(i.priceMinor), amount(i.discountMinor), csvCell(i.sale), amount(i.taxMinor), i.sharePct ?? '', amount(i.instructorShareMinor), amount(i.platformShareMinor), csvCell(i.affiliate), i.affiliate === null ? '' : amount(i.commissionMinor), i.standardPriceMinor === null ? '' : csvCell(t.priceCountry), i.standardPriceMinor === null ? '' : amount(i.standardPriceMinor), i.seats ?? '', csvCell(t.company)] : t.subscription
+            ? [csvCell(t.subscription), csvCell('By learning'), amount(t.totalMinor), amount(0), '', amount(t.taxMinor), o.subscriptionPeriod?.poolPct ?? '', amount(t.instructorsMinor), amount(t.platformMinor), '', '', '', '', '', '']
+            : ['', '', '', '', '', '', '', '', '', '', '', '', '', '', ''])].join(','),
       );
     });
     return `\uFEFF${[head.map(csvCell).join(','), ...lines].join('\r\n')}\r\n`;
   }
 
   /** For Instructor › Earnings: when the next payout is, what it pays up to, and the rules. */
-  async schedule(): Promise<{ nextOn: string; paysUpTo: string; minimumMinor: number; tdsBasisPoints: number }> {
+  async schedule(): Promise<EarningsOverview['schedule']> {
     const now = new Date();
     const rules = await this.rules();
     const last = (await prisma.payoutRun.findFirst({ orderBy: { month: 'desc' }, select: { month: true } }))?.month;
     const next = nextRun(now, rules.payoutDay, monthOf(now), (m) => !!last && m <= last);
-    return { nextOn: next.on, paysUpTo: new Date(runCutoff(next.month).getTime() - 1000).toISOString(), minimumMinor: rules.minimumMinor, tdsBasisPoints: rules.tdsBasisPoints };
+    return { nextOn: next.on, paysUpTo: new Date(runCutoff(next.month).getTime() - 1000).toISOString(), minimumMinor: rules.minimumMinor, tdsBasisPoints: rules.tdsBasisPoints, commissionTdsBasisPoints: (await affiliateProgram()).tdsBasisPoints };
   }
 }

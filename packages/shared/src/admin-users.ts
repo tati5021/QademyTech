@@ -100,7 +100,8 @@ export interface AdminUserDetail extends AdminUserRow {
   /** Instructor Terms and payout details (FR-INS-001), masked; null when never given. */
   teaching: null | {
     termsVersion: string | null;
-    termsAcceptedAt: string;
+    /** Null for an affiliate who hasn't accepted them (FR-PAY-011). */
+    termsAcceptedAt: string | null;
     payoutLabel: string | null;
     payoutUpdatedAt: string | null;
     verifiedAt: string | null;
@@ -224,6 +225,10 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'instructor.payout': 'Payout details changed',
   'instructor.revenue-share': 'Instructor’s own revenue share changed',
   'revenue-share.update': 'Revenue share changed',
+  'affiliate.join': 'Joined the affiliate program',
+  'affiliate.suspend': 'Affiliate links suspended',
+  'affiliate.reinstate': 'Affiliate links allowed again',
+  'affiliate-settings.update': 'Affiliate program changed',
   'payout-settings.update': 'Payout rules changed',
   'subscription-settings.update': 'Subscription prices or share changed',
   'learning-reminders.run': 'Learning reminders sent by hand',

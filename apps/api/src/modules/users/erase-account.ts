@@ -10,7 +10,7 @@ import { join } from 'node:path';
 /**
  * Remove an account's personal data (FR-ACC-008, and FR-ADM-001 when an admin deletes it): sessions, linked sign-ins,
  * password history and reset links, learning (enrolments, page progress, quiz attempts, certificates, notes), wishlist, cart,
- * notifications, reviews, answers and Q&A upvotes, study groups and what they wrote in them, assignment work and peer grades, reports, the instructor profile, and identity and tax details (FR-ADM-009, with any PAN card waiting for review); course drafts that were never published
+ * notifications, reviews, answers and Q&A upvotes, study groups and what they wrote in them, assignment work and peer grades, reports, the instructor profile, the affiliate code and its clicks (FR-PAY-011), and identity and tax details (FR-ADM-009, with any PAN card waiting for review); course drafts that were never published
  * when `drafts` is set. The record stays as an anonymous "Deleted user" (deletedAt), because orders must be kept for
  * tax and the audit log keeps who did what. Invoices keep their amounts and numbers but lose the buyer's name and email (a
  * company's keep the company, FR-PAY-012).
@@ -72,6 +72,7 @@ export async function eraseAccount(
     prisma.peerGrade.deleteMany({ where: { reviewerId: id } }),
     prisma.report.deleteMany({ where: { reporterId: id } }),
     prisma.instructorProfile.deleteMany({ where: { userId: id } }),
+    prisma.affiliate.deleteMany({ where: { userId: id } }), // and the clicks (cascade); commissions stay with their sales
     prisma.instructorVerification.deleteMany({ where: { userId: id } }),
     prisma.twoStepChallenge.deleteMany({ where: { userId: id } }),
     prisma.twoStepBackupCode.deleteMany({ where: { userId: id } }),
