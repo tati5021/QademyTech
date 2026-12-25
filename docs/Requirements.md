@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (532 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (534 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -551,6 +551,8 @@ Every commit on `main` from the first to the latest (532 commits; merges, and 16
 | 530 | 2026-12-25 | `403340e` | Feature | Packages with known weaknesses are updated, and jest, which no test used, is removed | NFR-004 |
 | 531 | 2026-12-25 | `ae5b49b` | Feature | Regional prices on a live site need the content network's country header, named in COUNTRY_HEADER | FR-PAY-013, NFR-004 |
 | 532 | 2026-12-25 | `21e5f46` | Tests | Tests for security: UT-SEC-01 to 06, API-SEC-01 to 04, WEB-30, UI-149 and UI-150; the seats test takes invoice lines in any order; 711 test cases | NFR-004, FR-PAY-013 |
+| 533 | 2026-12-25 | `ed130e7` | Documentation | Documents: NFR-004 is partly built in c1ecfe9, the security test and its fixes; 100 built, 8 partly built; 710 of 711 pass; FRD and requirements page history up to 21e5f46, 532 commits | NFR-004 |
+| 534 | 2026-12-25 | `5c59296` | Documentation | Test reports, screenshots and traceability matrix: 710 of 711 pass, 1 skipped, with NFR-004 partly built | NFR-004 |
 
 ## All requirements
 
