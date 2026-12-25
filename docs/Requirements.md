@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (512 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (514 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -531,6 +531,8 @@ Every commit on `main` from the first to the latest (512 commits; merges, and 16
 | 510 | 2026-12-25 | `f739fd9` | Documentation | Requirements page history up to ded2d5c, 508 commits | — |
 | 511 | 2026-12-25 | `a2877c3` | Feature | Affiliate program: people join, share links and earn 10% of courses bought within 30 days, paid with the monthly payouts | FR-PAY-011 |
 | 512 | 2026-12-25 | `ffa4c8d` | Tests | Tests for the affiliate program: UT-AFF-01 to 03, API-AFF-01 to 07 and UI-145; 685 test cases | FR-PAY-011 |
+| 513 | 2026-12-25 | `8c243fc` | Documentation | Documents: FR-PAY-011 is built in a2877c3, the affiliate program; 99 built, 8 partly built; 684 of 685 pass; FRD and requirements page history up to ffa4c8d, 512 commits | FR-PAY-011 |
+| 514 | 2026-12-25 | `96b5aeb` | Documentation | Test reports, screenshots and traceability matrix: 684 of 685 pass, 1 skipped, with FR-PAY-011 built | FR-PAY-011 |
 
 ## All requirements
 
