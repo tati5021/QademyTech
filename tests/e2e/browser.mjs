@@ -50,13 +50,24 @@ const pathOf = (url) => {
  * Start a journey for a test case: a fresh browser context and page, with evidence kept as it goes.
  * @param {string} id test case ID, e.g. UI-05
  * @param {{ viewport?: {width: number, height: number}, session?: string, joins?: object }} [options] session: sign in with this session token;
+ *   consent: the cookie choices already made (NFR-005), all allowed unless given; null: none yet, so the banner asks
  *   joins: another journey of the same case, for a second device: its steps and screenshots go with that journey's
  */
-export async function journey(id, { viewport = DESKTOP, session, timezoneId = 'Asia/Kolkata', joins } = {}) {
+export async function journey(id, { viewport = DESKTOP, session, timezoneId = 'Asia/Kolkata', joins, consent = 'v1.partners.videos' } = {}) {
   const b = await launch();
   // The browser's time zone: India unless a case sets another (FR-ACC-007 suggests the device's).
   const context = await b.newContext({ viewport, deviceScaleFactor: 1, locale: 'en-IN', timezoneId });
   if (session) await context.addCookies([{ name: SESSION_COOKIE, value: session, url: WEB }]);
+  if (consent) {
+    const choice = () => context.addCookies([{ name: 'qademy_consent', value: consent, url: WEB }]);
+    await choice();
+    // Tests log out by clearing the cookies; the choice stays, as it does when a person logs out.
+    const clear = context.clearCookies.bind(context);
+    context.clearCookies = async (options) => {
+      await clear(options);
+      if (!options) await choice();
+    };
+  }
   const page = await context.newPage();
   page.setDefaultTimeout(20_000);
   page.on('dialog', (d) => d.accept()); // the quiz asks before submitting with unanswered questions

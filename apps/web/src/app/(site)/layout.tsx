@@ -1,3 +1,4 @@
+import { CookieBanner } from '@/components/cookies/cookie-banner';
 import { WishlistProvider } from '@/components/catalog/wishlist';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
@@ -18,6 +19,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <TimeZoneProvider timeZone={timeZone}>
       <WishlistProvider initial={wishlist?.slugs ?? []} signedIn={!!user}>
         <LocalRateProvider rate={rate}>
+          <CookieBanner />
           <SiteHeader />
           <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
           <SiteFooter />

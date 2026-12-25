@@ -63,6 +63,9 @@ export interface ContentAccess {
   markOnServer?: boolean;
 }
 
+/** YouTube's and Vimeo's frames get no address: the player's script gives it, once the person allows them (NFR-005). */
+const OUTSIDE_FRAME = /(<iframe\b[^>]*?)\ssrc=(?="https:\/\/(?:www\.youtube-nocookie\.com\/embed|player\.vimeo\.com\/video)\/)/g;
+
 /**
  * Serves a course package's own player (index.html, js/, css/, img/) under /api/learning/player/:slug/,
  * with the package's old browser-side gate removed and two files added:
@@ -163,7 +166,7 @@ export class PlayerService {
       } else {
         addDownloads(page);
         // An uploaded video's own address plays nothing (NFR-002): its player asks for a signed one.
-        if (typeof page.html === 'string') page.html = page.html.replace(/<source src="\/media\/videos\/[^>]*>/g, '');
+        if (typeof page.html === 'string') page.html = page.html.replace(/<source src="\/media\/videos\/[^>]*>/g, '').replace(OUTSIDE_FRAME, '$1 data-outside-src=');
         if (access.markOnServer && page.quiz && Array.isArray(page.quiz.questions)) {
           page.quiz.questions = (page.quiz.questions as MarkableQuestion[]).map((q) => (q && typeof q === 'object' ? hideQuizAnswers(q) : q));
         }

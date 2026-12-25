@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Put, Req, Res } from '@nestjs/common';
 import { IsBoolean, IsNumber, IsOptional, IsString, MaxLength } from 'class-validator';
-import { AFFILIATE_COOKIE } from '@qademy/shared';
-import { cookieOptions, SessionService, type HttpRequest, type HttpResponse } from '../auth/session.service';
+import { AFFILIATE_COOKIE, CONSENT_COOKIE, readConsent } from '@qademy/shared';
+import { cookieOptions, readCookie, SessionService, type HttpRequest, type HttpResponse } from '../auth/session.service';
 import { requireFinance, requireSignedIn } from '../auth/staff';
 import { AffiliatesService } from './affiliates.service';
 
@@ -65,10 +65,12 @@ export class AffiliateController {
     // Only a page being opened counts, not a picture or frame on another site that points at the link.
     const opened = [undefined, 'document'].includes(req.headers['sec-fetch-dest'] as string | undefined);
     const { url, click } = await this.affiliates.follow(code, path, opened ? String(req.headers['user-agent'] ?? '') : '');
-    if (click) res.cookie(AFFILIATE_COOKIE, click.id, { ...cookieOptions(), maxAge: click.days * 86_400_000 });
+    // Only with the visitor's consent (NFR-005). Before they choose, the page gets the click, for the banner to send back.
+    const consent = readConsent(readCookie(req, CONSENT_COOKIE));
+    if (click && consent?.partners) res.cookie(AFFILIATE_COOKIE, click.id, { ...cookieOptions(), maxAge: click.days * 86_400_000 });
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Robots-Tag', 'noindex');
-    res.redirect(302, url);
+    res.redirect(302, click && !consent ? `${url}?ref=${click.id}` : url);
   }
 }
 

@@ -2,17 +2,21 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { uploadedVideoId, videoEmbedUrl, videoFileKind } from '@qademy/shared';
+import { useConsent } from '@/lib/consent';
 import { signedVideoSource } from '@/lib/signed-video';
 
 /**
  * A video at any address a course can use (isVideoAddress), filling its 16:9 box: YouTube and Vimeo in their own
  * embedded players, a file or an HLS stream (hosted or uploaded) in the browser's. Streams play through hls.js, loaded
  * only when one is shown, except where the browser plays them itself (Safari). Nothing is shown for any other address.
+ * YouTube and Vimeo are asked for nothing until the person allows their cookies or this one video (NFR-005).
  * An uploaded video plays from a signed address (NFR-002), which the API gives at `addressPath` to those who may watch.
  */
 export function VideoView({ url, title, addressPath, autoPlay = false }: { url: string; title: string; addressPath: string; autoPlay?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
+  const allowed = useConsent()?.videos;
+  const [shown, setShown] = useState('');
   const embed = videoEmbedUrl(url);
   const kind = embed ? null : videoFileKind(url);
 
@@ -46,6 +50,22 @@ export function VideoView({ url, title, addressPath, autoPlay = false }: { url: 
     };
   }, [url, kind, addressPath]);
 
+  if (embed && !allowed && shown !== url) {
+    const site = embed.includes('vimeo') ? 'Vimeo' : 'YouTube';
+    return (
+      <div className="flex min-h-56 w-full flex-col items-center justify-center gap-3 bg-gray-900 p-4 text-center text-body-sm text-white sm:aspect-video">
+        <p className="max-w-md">
+          This video is on {site}. If you show it, {site} sees your IP address and can keep information on your device.
+        </p>
+        <button type="button" onClick={() => setShown(url)} className="inline-flex h-11 items-center rounded-md bg-white px-5 text-button text-gray-900 hover:bg-gray-100">
+          Show the video
+        </button>
+        <a href="/cookies" target="_blank" className="underline underline-offset-2">
+          Cookie settings<span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
+    );
+  }
   if (embed) {
     return (
       <iframe

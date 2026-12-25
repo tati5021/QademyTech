@@ -85,9 +85,9 @@ export async function SiteFooter() {
             <p className="text-caption text-gray-300">© {new Date().getFullYear()} Qademy</p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <button type="button" className="text-body-sm text-gray-300 hover:text-white hover:underline">
+            <Link href="/cookies" className="text-body-sm text-gray-300 hover:text-white hover:underline">
               Cookie settings
-            </button>
+            </Link>
             {/* The languages the person learns in (FR-ACC-007). */}
             <Link
               href="/course-languages"

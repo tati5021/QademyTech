@@ -94,6 +94,12 @@ export class AffiliatesService {
   }
 
   /** Someone followed a link: where to send them, and the click to remember (none when the link doesn't count). */
+  /** How long a click still counts for, in milliseconds; 0 for one that is unknown, too old or of a suspended affiliate. */
+  async clickTimeLeft(id: string): Promise<number> {
+    const [click, { windowDays }] = await Promise.all([prisma.affiliateClick.findFirst({ where: { id, affiliate: ACTIVE_AFFILIATE }, select: { createdAt: true } }), affiliateProgram()]);
+    return click ? Math.max(0, click.createdAt.getTime() + windowDays * 86_400_000 - Date.now()) : 0;
+  }
+
   async follow(code: string, path: string, agent: string): Promise<{ url: string; click: { id: string; days: number } | null }> {
     const target = affiliateTarget(path);
     const url = `${appUrl()}${target}`;

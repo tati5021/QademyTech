@@ -1,4 +1,4 @@
-import { LECTURE_COMPLETE_THRESHOLD, WATCHED_PARTS_MAX } from '@qademy/shared';
+import { CONSENT_COOKIE, CONSENT_VERSION, LECTURE_COMPLETE_THRESHOLD, WATCHED_PARTS_MAX } from '@qademy/shared';
 
 /**
  * qademy-video.js: Qademy's video player (FR-LRN-001), loaded by the course player after js/player.js.
@@ -595,9 +595,28 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
    * A YouTube or Vimeo video: its own player, started at the learner's place, and followed through the messages it posts
    * (YouTube's IFrame API and Vimeo's player.js speak the same ones).
    */
+  // Their frames come without an address (data-outside-src): it is given once the person allows videos from YouTube and
+  // Vimeo in Cookie settings, or shows this one (NFR-005; the cookie is written by writeConsent in @qademy/shared).
+  const allowsOutside = () => /(?:^|; )__CONSENT__(?:\.\w+)*\.videos(?:;|$)/.test(document.cookie);
+  function ask(frame) {
+    if (frame.dataset.asked) return;
+    if (allowsOutside()) return follow(frame);
+    frame.dataset.asked = "1";
+    const site = frame.dataset.outsideSrc.includes("vimeo") ? "Vimeo" : "YouTube";
+    const note = document.createElement("div");
+    note.className = "qv-ask";
+    note.style.cssText = "position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:12px;box-sizing:border-box;background:#16191f;color:#fff;text-align:center;font-size:14px;line-height:1.45";
+    note.innerHTML = '<p style="margin:0;max-width:28em;color:#fff">This video is on ' + site + ". If you show it, " + site + ' sees your IP address and can keep information on your device.</p><button type="button" style="font:inherit;font-weight:600;min-height:44px;padding:0 20px;border:0;border-radius:8px;background:#fff;color:#16191f;cursor:pointer">Show the video</button><a href="/cookies" target="_blank" style="color:#fff;text-decoration:underline">Cookie settings (opens in a new tab)</a>';
+    note.querySelector("button").addEventListener("click", () => { note.remove(); box.style.minHeight = ""; follow(frame); });
+    const box = frame.parentElement;
+    box.style.maxWidth = "100%";
+    box.style.minHeight = "230px"; // room for the words on a small phone
+    frame.hidden = true;
+    frame.after(note);
+  }
   function follow(frame) {
     if (frame.dataset.place) return;
-    const url = new URL(frame.src), vimeo = url.hostname === "player.vimeo.com", src = url.origin + url.pathname;
+    const url = new URL(frame.dataset.outsideSrc), vimeo = url.hostname === "player.vimeo.com", src = url.origin + url.pathname;
     const copy = frame.cloneNode(false); // a new frame, not a new address: that would add a step to the Back button
     const place = placeIn(copy, src);
     const from = place.wanted || place.at >= 2 ? place.at : 0;
@@ -608,6 +627,8 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
       if (from) url.searchParams.set("start", String(from));
     }
     copy.dataset.place = String(place.at);
+    copy.hidden = false;
+    copy.removeAttribute("data-outside-src");
     copy.src = url.href;
     const post = (msg) => copy.contentWindow && copy.contentWindow.postMessage(JSON.stringify(msg), url.origin);
     const hear = () => (vimeo
@@ -656,15 +677,16 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
   }
 
   const FIGURES = "figure.qv:not([data-ready])";
-  const FRAMES = 'iframe[src^="https://www.youtube-nocookie.com/embed/"]:not([data-place]),iframe[src^="https://player.vimeo.com/video/"]:not([data-place])';
+  const FRAMES = "iframe[data-outside-src]:not([data-asked])";
   const scan = (root) => {
     if (!root.querySelectorAll) return;
     root.querySelectorAll(FIGURES).forEach(mount);
-    root.querySelectorAll(FRAMES).forEach(follow);
+    root.querySelectorAll(FRAMES).forEach(ask);
   };
   scan(document);
-  new MutationObserver((records) => records.forEach((r) => r.addedNodes.forEach((n) => n.nodeType === 1 && (n.matches && n.matches(FIGURES) ? mount(n) : n.matches && n.matches(FRAMES) ? follow(n) : scan(n))))).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver((records) => records.forEach((r) => r.addedNodes.forEach((n) => n.nodeType === 1 && (n.matches && n.matches(FIGURES) ? mount(n) : n.matches && n.matches(FRAMES) ? ask(n) : scan(n))))).observe(document.documentElement, { childList: true, subtree: true });
 })();
 `
+  .replace('__CONSENT__', `${CONSENT_COOKIE}=v${CONSENT_VERSION}`)
   .replace('__THRESHOLD__', String(LECTURE_COMPLETE_THRESHOLD))
   .replace('__PARTS_MAX__', String(WATCHED_PARTS_MAX));

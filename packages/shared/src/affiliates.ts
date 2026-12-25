@@ -11,7 +11,7 @@ export const AFFILIATE_TERMS_VERSION = '2026-12-25';
 export const AFFILIATE_TERMS: { heading: string; text: string }[] = [
   {
     heading: 'What you earn',
-    text: 'You earn a commission on each course someone buys on Qademy within the time shown on the affiliate page after they follow your link, in the same browser. It is a percentage of what they paid, without GST, at the rate in force when they pay. If they followed several affiliates’ links, the last one counts.',
+    text: 'You earn a commission on each course someone buys on Qademy within the time shown on the affiliate page after they follow your link, in the same browser, if they allow cookies for partner links. It is a percentage of what they paid, without GST, at the rate in force when they pay. If they followed several affiliates’ links, the last one counts.',
   },
   {
     heading: 'What doesn’t count',

@@ -55,4 +55,5 @@ export * from './learning-paths';
 export * from './newsletters';
 export * from './study-groups';
 export * from './affiliates';
+export * from './cookie-consent';
 export * from './local-prices';

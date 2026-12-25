@@ -3,6 +3,7 @@ import { AuthModule } from '../auth/auth.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { AdminAffiliatesController, AffiliateController } from './affiliates.controller';
 import { AffiliatesService } from './affiliates.service';
+import { ConsentController } from './consent.controller';
 import { BusinessController } from './business.controller';
 import { BusinessService } from './business.service';
 import { CartController } from './cart.controller';
@@ -36,7 +37,7 @@ import { WishlistService } from './wishlist.service';
 
 @Module({
   imports: [AuthModule, NotificationsModule],
-  controllers: [CommerceController, CartController, RevenueShareController, EarningsController, PayoutsController, TransactionsController, PayoutWebhookController, PriceTiersController, DashboardController, CouponsController, PromotionsController, WishlistController, SubscriptionController, ProgramsController, AdminSubscriptionsController, GiftsController, RegionalPricesController, BusinessController, AffiliateController, AdminAffiliatesController],
+  controllers: [CommerceController, CartController, RevenueShareController, EarningsController, PayoutsController, TransactionsController, PayoutWebhookController, PriceTiersController, DashboardController, CouponsController, PromotionsController, WishlistController, SubscriptionController, ProgramsController, AdminSubscriptionsController, GiftsController, RegionalPricesController, BusinessController, AffiliateController, AdminAffiliatesController, ConsentController],
   providers: [CommerceService, CartService, RevenueShareService, EarningsService, PayoutsService, PriceTiersService, DashboardService, CouponsService, PromotionsService, WishlistService, SubscriptionIncomeService, SubscriptionsService, GiftMailer, GiftsService, RegionalPricesService, BusinessService, AffiliatesService],
   exports: [CommerceService],
 })

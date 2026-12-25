@@ -78,6 +78,7 @@ export default async function AffiliatePage() {
               <h2 className="mt-8 font-display text-h3">What to remember</h2>
               <ul className="mt-2 max-w-3xl list-disc space-y-1 pl-5 text-body-sm text-text-secondary">
                 <li>If someone followed several affiliates’ links, the last one counts.</li>
+                <li>Sales count only when the buyer allows cookies for partner links.</li>
                 <li>There is no commission on your own purchases, courses you teach, courses bought with an instructor’s own coupon, or subscriptions.</li>
                 <li>Tell people, next to the link, that you earn from it.</li>
                 <li>

@@ -42,8 +42,8 @@ const RULES = { commissionPct: 10, windowDays: 30, tdsBasisPoints: 200 };
 const setRules = (more = {}) => ok('finance', 'PUT', '/admin/affiliates/settings', { ...RULES, ...more });
 const suspend = (who, suspended, reason) => ok('finance', 'PUT', `/admin/affiliates/${people[who].id}/suspended`, { suspended, ...(reason ? { reason } : {}) });
 /** Open a link on the site as a browser does: where it leads, and the cookie it leaves. */
-const visit = async (path, headers = {}) => {
-  const res = await fetch(`${WEB}/r/${path}`, { redirect: 'manual', headers: { 'user-agent': BROWSER, ...headers } });
+const visit = async (path, headers = {}, consent = 'v1.partners') => {
+  const res = await fetch(`${WEB}/r/${path}`, { redirect: 'manual', headers: { 'user-agent': BROWSER, ...(consent ? { cookie: `qademy_consent=${consent}` } : {}), ...headers } });
   const cookie = res.headers.getSetCookie().find((c) => c.startsWith('qademy_ref='));
   return { status: res.status, to: res.headers.get('location'), headers: res.headers, cookie, ref: cookie && /^qademy_ref=([^;]+)/.exec(cookie)[1] };
 };
@@ -164,7 +164,7 @@ tc('API-AFF-02', async () => {
     assert.deepEqual([res.status, res.to, res.ref], [302, `${WEB}/`, undefined], what);
   }
   for (const path of [`${code}/courses/..%2F..%2Fevil`, `${code}/courses/%2F%2Fevil.example`]) {
-    const res = await fetch(`${API}/affiliate/go/${path}`, { redirect: 'manual', headers: { 'user-agent': BROWSER } });
+    const res = await fetch(`${API}/affiliate/go/${path}`, { redirect: 'manual', headers: { 'user-agent': BROWSER, cookie: 'qademy_consent=v1.partners' } });
     assert.equal(res.headers.get('location'), `${WEB}/`, 'never to another site');
   }
   await setRules({ windowDays: 7 });
