@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (546 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (548 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -565,6 +565,8 @@ Every commit on `main` from the first to the latest (546 commits; merges, and 16
 | 544 | 2026-12-25 | `a309dd8` | Feature | Database indexes for what every learner's visit looks up | NFR-009 |
 | 545 | 2026-12-25 | `be89407` | Feature | Lighter progress, badges and recommendations, so four API processes carry 10,000 learners at once | NFR-009 |
 | 546 | 2026-12-25 | `df72ae0` | Tests | Tests for many learners at once: UT-LOD-01 and 02, API-LOD-01 to 03, and a tool that plays thousands of learners against a copy of the database; 722 test cases | NFR-009 |
+| 547 | 2026-12-25 | `2fd595e` | Documentation | Documents: the load test (a309dd8, be89407); NFR-009 stays partly built until it is measured on the live hosting; 721 of 722 pass; FRD and requirements page history up to df72ae0, 546 commits (NFR-009) | NFR-009 |
+| 548 | 2026-12-25 | `0b7f9e4` | Documentation | Test reports, screenshots and traceability matrix: 721 of 722 pass, 1 skipped, with the load test (NFR-009) | NFR-009 |
 
 ## All requirements
 
