@@ -218,6 +218,9 @@ model User {
   badges              LearnerBadge[]
   pathCertificates    PathCertificate[]
   newsletters         NewsletterDelivery[]
+  studyGroupsRun      StudyGroup[]
+  studyGroups         StudyGroupMember[]
+  studyGroupMessages  StudyGroupMessage[]
   subscription        Subscription?
   subscriptionEarnings SubscriptionEarning[]
   giftsAccepted       Gift[]
@@ -464,6 +467,7 @@ model Course {
   featured      FeaturedCourse?
   onPages       LandingPageCourse[]
   learningPaths LearningPathCourse[]
+  studyGroups   StudyGroup[]
   subscriptionEarnings SubscriptionEarning[]
 
   @@index([status, categoryId])
@@ -1030,7 +1034,7 @@ model Announcement {
 model Report {
   id           String       @id @default(cuid())
   reporterId   String
-  targetType   String // "review" | "question" | "answer"
+  targetType   String // a REPORT_TARGETS key
   targetId     String
   reason       String // a REPORT_REASONS key
   details      String?
@@ -1043,6 +1047,63 @@ model Report {
 
   @@unique([reporterId, targetType, targetId])
   @@index([status, targetType, targetId])
+}
+
+/// People learning a course together (FR-COM-004). `ownerId` runs it, and is always one of its members.
+model StudyGroup {
+  id           String              @id @default(cuid())
+  courseId     String
+  ownerId      String
+  name         String
+  about        String              @default("")
+  /// The most members it can have.
+  size         Int
+  /// The plan: both or neither.
+  startsOn     DateTime?           @db.Date
+  endsOn       DateTime?           @db.Date
+  hiddenAt     DateTime?
+  hiddenReason String?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  course       Course              @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  owner        User                @relation(fields: [ownerId], references: [id])
+  members      StudyGroupMember[]
+  messages     StudyGroupMessage[]
+
+  @@index([courseId, createdAt])
+  @@index([ownerId])
+}
+
+model StudyGroupMember {
+  id         String     @id @default(cuid())
+  groupId    String
+  userId     String
+  joinedAt   DateTime   @default(now())
+  /// When they last opened the group, and were last told of a message in it: they are told once until they open it.
+  seenAt     DateTime   @default(now())
+  notifiedAt DateTime?
+  /// Set when the organiser removed them: they aren't a member, and can't join again.
+  removedAt  DateTime?
+  group      StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@index([userId])
+}
+
+model StudyGroupMessage {
+  id           String     @id @default(cuid())
+  groupId      String
+  userId       String
+  body         String
+  hiddenAt     DateTime?
+  hiddenReason String?
+  createdAt    DateTime   @default(now())
+  group        StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, createdAt])
+  @@index([userId, createdAt])
 }
 
 // ---------- Commerce (FR-PAY) ----------

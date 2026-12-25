@@ -74,6 +74,9 @@ export function CourseActions({
           {state.completedAt ? 'You have completed this course.' : 'You are enrolled in this course.'}
           {state.subscription.using && ' It is open through your subscription. Buy it to keep it after your subscription ends.'}
         </p>
+        <Link href={`/courses/${slug}/study-groups`} className={secondary}>
+          Study groups
+        </Link>
         {state.subscription.using && state.published && gateway && (
           <BuyButton slug={slug} className="w-full" coupons initialCoupon={coupon}>
             Buy to keep for {priceLabel}

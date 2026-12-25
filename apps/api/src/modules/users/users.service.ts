@@ -305,6 +305,9 @@ export class UsersService {
         reviews: reviews.map((r) => ({ course: r.course.slug, rating: r.rating, review: r.body, createdAt: iso(r.createdAt) })),
         questions: questions.map((q) => ({ title: q.title, question: q.body, createdAt: iso(q.createdAt) })),
         answers: answers.map((a) => ({ answer: a.body, accepted: a.isAccepted, createdAt: iso(a.createdAt) })),
+        // Study groups they are in, and what they wrote in any (FR-COM-004).
+        studyGroups: (await prisma.studyGroupMember.findMany({ where: { userId: id, removedAt: null }, orderBy: { joinedAt: 'asc' }, select: { joinedAt: true, group: { select: { name: true, ownerId: true, course: { select: { slug: true } } } } } })).map((m) => ({ group: m.group.name, course: m.group.course.slug, organiser: m.group.ownerId === id, joinedAt: iso(m.joinedAt) })),
+        studyGroupMessages: (await prisma.studyGroupMessage.findMany({ where: { userId: id }, orderBy: { createdAt: 'asc' }, select: { body: true, createdAt: true, group: { select: { name: true } } } })).map((m) => ({ group: m.group.name, message: m.body, createdAt: iso(m.createdAt) })),
         repliesToReviews: replies.map((r) => ({ course: r.course.slug, reply: r.instructorReply, createdAt: iso(r.repliedAt), editedAt: iso(r.replyEditedAt) })),
       },
       assignments: {

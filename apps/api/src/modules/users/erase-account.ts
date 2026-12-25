@@ -1,6 +1,7 @@
 import { Prisma, prisma } from '@qademy/db';
 import type { InvoiceSnapshot } from '@qademy/shared';
 import { leaveCompanies } from '../commerce/team-seats';
+import { leaveAllGroups } from '../study-groups/leave';
 import { refreshCourseRatings } from '../community/ratings';
 import { removeMedia, removeSubmissionFiles, uploadsDir } from '../media/media-store';
 import { rm } from 'node:fs/promises';
@@ -9,7 +10,7 @@ import { join } from 'node:path';
 /**
  * Remove an account's personal data (FR-ACC-008, and FR-ADM-001 when an admin deletes it): sessions, linked sign-ins,
  * password history and reset links, learning (enrolments, page progress, quiz attempts, certificates, notes), wishlist, cart,
- * notifications, reviews, answers and Q&A upvotes, assignment work and peer grades, reports, the instructor profile, and identity and tax details (FR-ADM-009, with any PAN card waiting for review); course drafts that were never published
+ * notifications, reviews, answers and Q&A upvotes, study groups and what they wrote in them, assignment work and peer grades, reports, the instructor profile, and identity and tax details (FR-ADM-009, with any PAN card waiting for review); course drafts that were never published
  * when `drafts` is set. The record stays as an anonymous "Deleted user" (deletedAt), because orders must be kept for
  * tax and the audit log keeps who did what. Invoices keep their amounts and numbers but lose the buyer's name and email (a
  * company's keep the company, FR-PAY-012).
@@ -21,6 +22,7 @@ export async function eraseAccount(
 ): Promise<{ ordersKept: number; coursesLeft: number }> {
   const id = user.id;
   await prisma.$transaction((tx) => leaveCompanies(tx, id)); // first, as it takes back courses they hadn't started (FR-PAY-012)
+  await prisma.$transaction((tx) => leaveAllGroups(tx, id)); // and passes on the groups they ran (FR-COM-004)
   const enrolled = await prisma.enrollment.findMany({ where: { userId: id }, select: { courseId: true } });
   const reviewed = await prisma.review.findMany({ where: { userId: id }, select: { courseId: true } });
   const handedIn = await prisma.submissionFile.findMany({ where: { userId: id }, select: { file: true } });

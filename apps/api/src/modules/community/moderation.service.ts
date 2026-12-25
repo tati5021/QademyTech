@@ -7,6 +7,7 @@ import {
   MODERATION_REASON_TEXT,
   ModerationErrorCode,
   REPORT_REASONS,
+  REPORT_TARGETS,
   reviewerName,
   type ModerationItem,
   type ModerationQueue,
@@ -39,6 +40,9 @@ const replySelect = {
 } satisfies Prisma.ReviewSelect;
 const questionSelect = { id: true, userId: true, title: true, body: true, createdAt: true, hiddenAt: true, hiddenReason: true, user: person, lecture: lectureOf } satisfies Prisma.QuestionSelect;
 const answerSelect = { id: true, userId: true, body: true, createdAt: true, hiddenAt: true, hiddenReason: true, user: person, question: { select: { id: true, title: true, lecture: lectureOf } } } satisfies Prisma.AnswerSelect;
+
+const groupSelect = { id: true, ownerId: true, name: true, about: true, createdAt: true, hiddenAt: true, hiddenReason: true, owner: person, course: { select: { id: true, slug: true, title: true } } } satisfies Prisma.StudyGroupSelect;
+const messageSelect = { id: true, userId: true, body: true, createdAt: true, hiddenAt: true, hiddenReason: true, user: person, group: { select: { id: true, name: true, course: { select: { id: true, slug: true, title: true } } } } } satisfies Prisma.StudyGroupMessageSelect;
 
 /** A post as the moderation page needs it, whichever kind it is. */
 interface Post {
@@ -128,15 +132,52 @@ const fromAnswer = (a: Prisma.AnswerGetPayload<{ select: typeof answerSelect }>)
   };
 };
 
+const fromGroup = (g: Prisma.StudyGroupGetPayload<{ select: typeof groupSelect }>): Post => ({
+  type: 'group',
+  id: g.id,
+  authorId: g.ownerId,
+  author: { name: g.owner.name, email: g.owner.email, deleted: !!g.owner.deletedAt },
+  course: g.course,
+  title: g.name,
+  body: g.about || null,
+  rating: null,
+  createdAt: g.createdAt,
+  hiddenAt: g.hiddenAt,
+  hiddenReason: g.hiddenReason,
+  link: `/study-groups/${g.id}`,
+  what: `your study group “${g.name}” in “${g.course.title}”`,
+});
+const fromMessage = (m: Prisma.StudyGroupMessageGetPayload<{ select: typeof messageSelect }>): Post => ({
+  type: 'message',
+  id: m.id,
+  authorId: m.userId,
+  author: { name: m.user.name, email: m.user.email, deleted: !!m.user.deletedAt },
+  course: m.group.course,
+  title: m.group.name,
+  body: m.body,
+  rating: null,
+  createdAt: m.createdAt,
+  hiddenAt: m.hiddenAt,
+  hiddenReason: m.hiddenReason,
+  link: `/study-groups/${m.group.id}`,
+  what: `your message in the study group “${m.group.name}”`,
+});
+/** Where to send an author whose post is out of sight: a hidden or removed group can't be opened. */
+const linkAfter = (post: Post, action: 'hide' | 'remove' | 'restore'): string => {
+  if (post.type === 'group' && action !== 'restore') return `/courses/${post.course.slug}/study-groups`;
+  if (action !== 'remove' || post.type === 'message') return post.link;
+  return post.type === 'review' || post.type === 'reply' ? `/courses/${post.course.slug}#reviews` : `/learn/${post.course.slug}`;
+};
+
 const notFound = () => new NotFoundException({ code: ModerationErrorCode.NOT_FOUND, message: 'There is no such post, or it has been taken down.' });
 const asReason = (r: string | null): ReportReason | null => ((REPORT_REASONS as readonly string[]).includes(r ?? '') ? (r as ReportReason) : null);
-const AUDIT_TYPE: Record<ReportTarget, string> = { review: 'Review', reply: 'ReviewReply', question: 'Question', answer: 'Answer' };
-const KINDS = ['review', 'reply', 'question', 'answer'] as const;
+const AUDIT_TYPE: Record<ReportTarget, string> = { review: 'Review', reply: 'ReviewReply', question: 'Question', answer: 'Answer', group: 'StudyGroup', message: 'StudyGroupMessage' };
+const KINDS = REPORT_TARGETS;
 
 /**
- * Reporting (FR-COM-006) and moderation (FR-ADM-005), of reviews, instructors' replies to them (FR-INS-014), questions
- * and answers. Who may report a post is checked by the service that shows it
- * (reviews here; questions and answers in QaService); this files the report, once per person and post, never on their
+ * Reporting (FR-COM-006) and moderation (FR-ADM-005), of reviews, instructors' replies to them (FR-INS-014), questions,
+ * answers, and study groups and their messages (FR-COM-004). Who may report a post is checked by the service that shows it
+ * (reviews here; questions and answers in QaService; study groups in StudyGroupsService); this files the report, once per person and post, never on their
  * own. Content moderators and super admins see the reports and hide the post (it can be restored), remove it for good,
  * or dismiss the reports; each is audit-logged, and the author is told with the reason, always (not a topic they can
  * turn off). Nothing is hidden until a moderator acts.
@@ -200,6 +241,8 @@ export class ModerationService {
       return (await prisma.review.findMany({ where: rw, select: replySelect, orderBy: where.hidden ? { replyHiddenAt: 'desc' } : undefined, take })).map(fromReply);
     }
     if (type === 'question') return (await prisma.question.findMany({ where: w, select: questionSelect, orderBy: order, take })).map(fromQuestion);
+    if (type === 'group') return (await prisma.studyGroup.findMany({ where: w, select: groupSelect, orderBy: order, take })).map(fromGroup);
+    if (type === 'message') return (await prisma.studyGroupMessage.findMany({ where: where.hidden === false ? { ...w, group: { hiddenAt: null } } : w, select: messageSelect, orderBy: order, take })).map(fromMessage);
     // An answer to a hidden question is out of sight too, so not in the open list (its reports wait for the question).
     const aw = where.hidden === false ? { ...w, question: { hiddenAt: null } } : w;
     return (await prisma.answer.findMany({ where: aw, select: answerSelect, orderBy: order, take })).map(fromAnswer);
@@ -258,17 +301,21 @@ export class ModerationService {
     const ids = (t: ReportTarget) => groups.filter((g) => g.targetType === t).map((g) => g.targetId);
     const live = (await Promise.all(KINDS.map((t) => this.load(t, { id: { in: ids(t) }, hidden: false })))).flat();
     // Reports of posts their authors have since deleted are closed.
-    const [reviews, replies, questions, answers] = await Promise.all([
+    const [reviews, replies, questions, answers, studyGroups, messages] = await Promise.all([
       prisma.review.findMany({ where: { id: { in: ids('review') } }, select: { id: true } }),
       prisma.review.findMany({ where: { id: { in: ids('reply') }, instructorReply: { not: null } }, select: { id: true } }),
       prisma.question.findMany({ where: { id: { in: ids('question') } }, select: { id: true } }),
       prisma.answer.findMany({ where: { id: { in: ids('answer') } }, select: { id: true } }),
+      prisma.studyGroup.findMany({ where: { id: { in: ids('group') } }, select: { id: true } }),
+      prisma.studyGroupMessage.findMany({ where: { id: { in: ids('message') } }, select: { id: true } }),
     ]);
     const exists = new Set([
       ...reviews.map((r) => `review:${r.id}`),
       ...replies.map((r) => `reply:${r.id}`),
       ...questions.map((q) => `question:${q.id}`),
       ...answers.map((a) => `answer:${a.id}`),
+      ...studyGroups.map((g) => `group:${g.id}`),
+      ...messages.map((m) => `message:${m.id}`),
     ]);
     const gone = groups.filter((g) => !exists.has(`${g.targetType}:${g.targetId}`));
     if (gone.length)
@@ -284,13 +331,15 @@ export class ModerationService {
     const hiddenPosts = (await Promise.all(KINDS.map((t) => this.load(t, { hidden: true }, MODERATION_LIMITS.pageSize)))).flat();
     const hiddenReports = await this.reportsOf(hiddenPosts, ['ACTIONED']);
     const hidden = hiddenPosts.map((p) => this.item(p, hiddenReports.get(`${p.type}:${p.id}`))).sort((a, b) => (b.hiddenAt ?? '').localeCompare(a.hiddenAt ?? ''));
-    const [hr, hp, hq, ha] = await Promise.all([
+    const hiddenCounts = await Promise.all([
       prisma.review.count({ where: { hiddenAt: { not: null } } }),
       prisma.review.count({ where: { replyHiddenAt: { not: null }, instructorReply: { not: null } } }),
       prisma.question.count({ where: { hiddenAt: { not: null } } }),
       prisma.answer.count({ where: { hiddenAt: { not: null } } }),
+      prisma.studyGroup.count({ where: { hiddenAt: { not: null } } }),
+      prisma.studyGroupMessage.count({ where: { hiddenAt: { not: null } } }),
     ]);
-    return { open: open.slice(0, MODERATION_LIMITS.pageSize), hidden: hidden.slice(0, MODERATION_LIMITS.pageSize), counts: { open: open.length, hidden: hr + hp + hq + ha } };
+    return { open: open.slice(0, MODERATION_LIMITS.pageSize), hidden: hidden.slice(0, MODERATION_LIMITS.pageSize), counts: { open: open.length, hidden: hiddenCounts.reduce((a, b) => a + b, 0) } };
   }
 
   // ------------------------------------------------------------------------------------------------ acting
@@ -322,7 +371,11 @@ export class ModerationService {
             ? tx.review.update({ where: { id }, data: { replyHiddenAt: data.hiddenAt, replyHiddenReason: data.hiddenReason } })
             : t === 'question'
               ? tx.question.update({ where: { id }, data })
-              : tx.answer.update({ where: { id }, data });
+              : t === 'group'
+                ? tx.studyGroup.update({ where: { id }, data })
+                : t === 'message'
+                  ? tx.studyGroupMessage.update({ where: { id }, data })
+                  : tx.answer.update({ where: { id }, data });
       if (action === 'dismiss') {
         const { count } = await tx.report.updateMany({ where: { ...target, status: 'OPEN' }, data: { status: 'DISMISSED', ...resolved } });
         if (!count) throw refuse('It has no open reports.');
@@ -335,10 +388,12 @@ export class ModerationService {
         await setHidden({ hiddenAt: null, hiddenReason: null });
         await audit('content.restore', { hidden: true, reason: post.hiddenReason }, { hidden: false });
       } else {
-        // Remove for good; the audit log keeps what it said. A question goes with its answers, and their reports close.
+        // Remove for good; the audit log keeps what it said. A question goes with its answers, a study group with its
+        // messages, and their reports close.
         const answerIds = t === 'question' ? (await tx.answer.findMany({ where: { questionId: id }, select: { id: true } })).map((a) => a.id) : [];
+        const messageIds = t === 'group' ? (await tx.studyGroupMessage.findMany({ where: { groupId: id }, select: { id: true } })).map((m) => m.id) : [];
         await tx.report.updateMany({
-          where: { status: 'OPEN', OR: [target, ...(answerIds.length ? [{ targetType: 'answer', targetId: { in: answerIds } }] : [])] },
+          where: { status: 'OPEN', OR: [target, { targetType: 'answer', targetId: { in: answerIds } }, { targetType: 'message', targetId: { in: messageIds } }] },
           data: { status: 'ACTIONED', ...resolved },
         });
         if (t === 'review') await tx.review.delete({ where: { id } });
@@ -348,8 +403,10 @@ export class ModerationService {
             data: { instructorReply: null, replyAuthorId: null, repliedAt: null, replyEditedAt: null, replyHiddenAt: null, replyHiddenReason: null },
           });
         else if (t === 'question') await tx.question.delete({ where: { id } });
+        else if (t === 'group') await tx.studyGroup.delete({ where: { id } });
+        else if (t === 'message') await tx.studyGroupMessage.delete({ where: { id } });
         else await tx.answer.delete({ where: { id } });
-        await audit('content.remove', snapshot, { removed: true, reason, note, answers: answerIds.length || undefined });
+        await audit('content.remove', snapshot, { removed: true, reason, note, answers: answerIds.length || undefined, messages: messageIds.length || undefined });
       }
     });
     if (t === 'review' && action !== 'dismiss') await refreshCourseRatings([post.course.id]);
@@ -369,7 +426,7 @@ export class ModerationService {
         action === 'restore'
           ? 'Everyone can see it again.'
           : `${action === 'hide' ? 'Others can’t see it now.' : 'It has been deleted.'} It was found to be ${because}.${note ? `\n\n${note}` : ''}`;
-      const link = action === 'remove' ? (post.type === 'review' || post.type === 'reply' ? `/courses/${post.course.slug}#reviews` : `/learn/${post.course.slug}`) : post.link;
+      const link = linkAfter(post, action);
       await prisma.notification.create({ data: { userId: post.authorId, type: `content.${action}`, title, body, link } });
       await this.notifications.sendEmail({
         to: post.author.email,

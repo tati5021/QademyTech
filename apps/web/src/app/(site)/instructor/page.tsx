@@ -241,12 +241,15 @@ function PublishedRows({ courses, approvedAt, timeZone }: { courses: TaughtCours
               {c.openDraft && ' · you have changes in progress'}
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {c.status === 'PUBLISHED' && (
               <Link href={`/courses/${c.slug}`} className="text-body-sm text-primary hover:underline">
                 View in catalog
               </Link>
             )}
+            <Link href={`/courses/${c.slug}/study-groups`} className="text-body-sm text-primary hover:underline">
+              Study groups<span className="sr-only"> for {c.title}</span>
+            </Link>
             {c.builtHere && (
               <Link href={`/instructor/versions/${encodeURIComponent(c.slug)}`} className="text-body-sm text-primary hover:underline">
                 Versions<span className="sr-only"> of {c.title}</span>

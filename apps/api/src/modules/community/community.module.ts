@@ -15,6 +15,6 @@ import { QaService } from './qa.service';
   imports: [AchievementsModule, AuthModule, NotificationsModule],
   controllers: [CommunityController, QaController, QaInboxController, ModerationController, StudioAnnouncementsController, CourseAnnouncementsController, StudioReviewsController],
   providers: [CommunityService, QaService, ModerationService, AnnouncementsService],
-  exports: [CommunityService],
+  exports: [CommunityService, ModerationService],
 })
 export class CommunityModule {}

@@ -4,11 +4,11 @@
  * (which can be undone), remove it for good, or dismiss the reports. The author is told of each, with the reason.
  */
 
-/** What can be reported: a review, an instructor's reply to one (FR-INS-014), a question or an answer. */
-export const REPORT_TARGETS = ['review', 'reply', 'question', 'answer'] as const;
+/** What can be reported: a review, an instructor's reply to one (FR-INS-014), a question, an answer, or a study group or a message in one (FR-COM-004). */
+export const REPORT_TARGETS = ['review', 'reply', 'question', 'answer', 'group', 'message'] as const;
 export type ReportTarget = (typeof REPORT_TARGETS)[number];
 
-export const REPORT_TARGET_LABEL: Record<ReportTarget, string> = { review: 'Review', reply: 'Instructor’s reply', question: 'Question', answer: 'Answer' };
+export const REPORT_TARGET_LABEL: Record<ReportTarget, string> = { review: 'Review', reply: 'Instructor’s reply', question: 'Question', answer: 'Answer', group: 'Study group', message: 'Group message' };
 
 export const REPORT_REASONS = ['spam', 'abuse', 'inappropriate', 'off-topic', 'other'] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
@@ -107,7 +107,7 @@ export interface ModerationItem {
   course: { slug: string; title: string };
   /** Null for a deleted account. */
   author: { name: string } | null;
-  /** A question's title, or for an answer the title of its question. */
+  /** A question's title, or for an answer the title of its question; a study group's name, also for its messages. */
   title: string | null;
   /** The text; a review may be stars alone. */
   body: string | null;

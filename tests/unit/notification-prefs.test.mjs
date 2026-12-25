@@ -52,6 +52,7 @@ tc('UT-NOT-01', async () => {
     'assignment-results': { email: true, inApp: true },
     'course-announcements': { email: true, inApp: true },
     'review-replies': { email: true, inApp: true },
+    'study-groups': { email: true, inApp: true },
     'learning-reminders': { email: true },
     'learning-goals': { email: true, inApp: true },
     achievements: { inApp: true },

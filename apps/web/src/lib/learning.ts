@@ -1,7 +1,7 @@
 /** Server-side reads of the learning API for the signed-in learner (the session cookie is passed along). */
 import { cache } from 'react';
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type AchievementsView, type LeaderboardView, type MyLearningPaths, type Cart, type CertificateView, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseReviews, type LearningGoalView, type MyCourse, type OrderSummary, type PaymentsConfig, type Recommendations, type SubscriptionOffer, type GiftView, type SentGift, type BusinessView, type TeamInviteView } from '@qademy/shared';
+import { SESSION_COOKIE, type AchievementsView, type LeaderboardView, type MyLearningPaths, type Cart, type CertificateView, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseReviews, type LearningGoalView, type MyCourse, type OrderSummary, type PaymentsConfig, type Recommendations, type SubscriptionOffer, type GiftView, type SentGift, type BusinessView, type TeamInviteView, type StudyGroupList, type StudyGroupView, type MyStudyGroup } from '@qademy/shared';
 import { apiFetch } from './api-server';
 
 async function get<T>(path: string): Promise<T | null> {
@@ -32,6 +32,11 @@ export const getBusiness = () => get<BusinessView>('/business');
 
 /** What a gift's link shows; 'missing' when the link doesn't work, 'unavailable' when the API can't say. */
 export const getGift = (token: string) => openLink<GiftView>(`/gifts/open/${encodeURIComponent(token)}`);
+/** A course's study groups, for those who may see them (FR-COM-004); null for others or when the API is down. */
+export const getStudyGroups = (slug: string) => get<StudyGroupList>(`/learning/courses/${encodeURIComponent(slug)}/study-groups`);
+export const getMyStudyGroups = () => get<MyStudyGroup[]>('/study-groups');
+export const getStudyGroup = cache((id: string) => openLink<StudyGroupView>(`/study-groups/${encodeURIComponent(id)}`));
+
 /** What an invitation to a team shows (FR-PAY-012). */
 export const getTeamInvite = (token: string) => openLink<TeamInviteView>(`/business/join/${encodeURIComponent(token)}`);
 

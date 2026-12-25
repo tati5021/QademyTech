@@ -28,6 +28,7 @@ export type NotificationTopicKey =
   | 'assignment-results'
   | 'course-announcements'
   | 'review-replies'
+  | 'study-groups'
   | 'learning-reminders'
   | 'learning-goals'
   | 'achievements'
@@ -120,6 +121,14 @@ export const NOTIFICATION_TOPICS: NotificationTopic[] = [
     reason: 'You get this email because you reviewed a course on Qademy and its instructor replied.',
   },
   {
+    key: 'study-groups',
+    label: 'Your study groups',
+    description: 'Someone writes in a study group you are in: one notification, then no more until you open the group. Also when you are removed from a group or it is deleted.',
+    audience: 'everyone',
+    defaults: { email: true, inApp: true },
+    reason: 'You get this email because you are in a study group on Qademy.',
+  },
+  {
     key: 'learning-reminders',
     label: 'Learning reminders',
     description: 'You have an unfinished course and haven’t learned for 7 days: a reminder to pick up where you left off, and one last one after 30 days.',
@@ -206,6 +215,7 @@ export function topicOfNotificationType(type: string): NotificationTopicKey | nu
   if (type === 'course.submitted') return 'review-queue';
   if (type === 'review.new') return 'course-reviews';
   if (type === 'review.reply') return 'review-replies';
+  if (type.startsWith('group.')) return 'study-groups';
   if (type === 'qa.question') return 'qa-questions';
   if (type.startsWith('qa.')) return 'qa-replies';
   if (type === 'assignment.submitted') return 'assignment-submissions';
