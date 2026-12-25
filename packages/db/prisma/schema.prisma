@@ -256,6 +256,8 @@ model Session {
   expiresAt        DateTime
   createdAt        DateTime @default(now())
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 /// What a two-step code is for (FR-ACC-006).
@@ -631,6 +633,7 @@ model Enrollment {
   certificate   Certificate?
 
   @@unique([userId, courseId])
+  @@index([courseId, createdAt])
 }
 
 model LectureProgress {
@@ -645,6 +648,7 @@ model LectureProgress {
   lecture         Lecture   @relation(fields: [lectureId], references: [id], onDelete: Cascade)
 
   @@unique([userId, lectureId])
+  @@index([lectureId])
 }
 
 model Certificate {
@@ -834,6 +838,9 @@ model QuizAttempt {
   createdAt DateTime @default(now())
   quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, quizId])
+  @@index([quizId])
 }
 
 /// When a learner last started a try at a quiz (FR-LRN-007): its time limit is counted on the server from here.
@@ -896,6 +903,7 @@ model Submission {
 
   @@unique([assignmentId, userId])
   @@index([status, submittedAt])
+  @@index([userId])
 }
 
 /// A file a learner uploaded for an assignment: kept apart until the work is handed in with it (submissionId).
@@ -913,6 +921,7 @@ model SubmissionFile {
   submission   Submission? @relation(fields: [submissionId], references: [id], onDelete: SetNull)
 
   @@index([userId, assignmentId])
+  @@index([submissionId])
 }
 
 /// One learner's grade of another's work, for an assignment graded by peers (FR-LRN-008).
@@ -997,6 +1006,7 @@ model Answer {
   votes      QaVote[]
 
   @@index([questionId, createdAt])
+  @@index([userId])
 }
 
 /// One person's upvote of a question or of an answer (exactly one of the two is set), so each counts once (FR-COM-001).
@@ -1012,6 +1022,8 @@ model QaVote {
 
   @@unique([userId, questionId])
   @@unique([userId, answerId])
+  @@index([questionId])
+  @@index([answerId])
 }
 
 /// An instructor's announcement to the learners of a course (FR-INS-015, FR-COM-003). Never edited; deleting it sets
@@ -1269,6 +1281,8 @@ model OrderItem {
 
   @@index([instructorId])
   @@index([affiliateId])
+  @@index([orderId])
+  @@index([courseId])
 }
 
 /// FR-PAY-007: the instructor's share of each kind of sale; a kind without a row has its default (DEFAULT_SHARE_RATES).
@@ -1412,6 +1426,8 @@ model Refund {
   createdAt   DateTime     @default(now())
   processedAt DateTime?
   order       Order        @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
 }
 
 /// Money sent to an instructor (FR-INS-019), made by the monthly payout run or a finance admin (FR-INS-020, FR-ADM-006).
