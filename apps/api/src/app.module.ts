@@ -6,6 +6,7 @@ import { UsersModule } from './modules/users/users.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { CoursesModule } from './modules/courses/courses.module';
 import { AchievementsModule } from './modules/achievements/achievements.module';
+import { NewslettersModule } from './modules/newsletters/newsletters.module';
 import { LearningPathsModule } from './modules/learning-paths/learning-paths.module';
 import { LearningModule } from './modules/learning/learning.module';
 import { CommunityModule } from './modules/community/community.module';
@@ -29,6 +30,7 @@ import { RemindersModule } from './modules/reminders/reminders.module';
     LearningModule,
     AchievementsModule,
     LearningPathsModule,
+    NewslettersModule,
     CommunityModule,
     AssignmentsModule,
     CertificatesModule,

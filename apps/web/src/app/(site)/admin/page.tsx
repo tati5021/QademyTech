@@ -71,6 +71,12 @@ export default async function AdminPage() {
             <span className="mt-1 block text-body-sm text-text-secondary">Find accounts; edit their details and roles; suspend, reactivate or delete them, one at a time or several at once.</span>
           </Link>
         )}
+        {user.canManageUsers && (
+          <Link href="/admin/newsletters" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+            <span className="font-display text-h4">Newsletters</span>
+            <span className="mt-1 block text-body-sm text-text-secondary">Email offers and news to the people you choose, among those who asked for them.</span>
+          </Link>
+        )}
         {user.canVerifyInstructors && (
           <Link href="/admin/verifications" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
             <span className="font-display text-h4">Instructor verification</span>

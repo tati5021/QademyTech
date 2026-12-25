@@ -295,6 +295,8 @@ export class UsersService {
       // Their badges, and whether they are on the weekly leaderboard (FR-COM-005). Points and streaks come from the learning above.
       badges: (await prisma.learnerBadge.findMany({ where: { userId: id }, orderBy: [{ earnedAt: 'asc' }, { key: 'asc' }], select: { key: true, earnedAt: true } })).map((b) => ({ badge: BADGES.find((x) => x.key === b.key)?.name ?? b.key, earnedAt: iso(b.earnedAt) })),
       leaderboardJoinedAt: iso(user.leaderboardJoinedAt),
+      // Newsletters emailed to them (FR-NOT-005).
+      newsletters: (await prisma.newsletterDelivery.findMany({ where: { userId: id, queuedAt: { not: null } }, orderBy: { queuedAt: 'asc' }, select: { queuedAt: true, newsletter: { select: { subject: true } } } })).map((n) => ({ subject: n.newsletter.subject, sentAt: iso(n.queuedAt) })),
       // Learning reminders emailed to them (FR-NOT-004).
       learningReminders: (await prisma.learningReminder.findMany({ where: { userId: id }, orderBy: [{ sentAt: 'asc' }], select: { kind: true, lastActiveDay: true, sentAt: true } })).map((r) => ({ kind: r.kind, lastLearnedOn: r.lastActiveDay.toISOString().slice(0, 10), sentAt: iso(r.sentAt) })),
       cart: cart.map((c) => ({ course: c.course.slug, title: c.course.title, addedAt: iso(c.createdAt) })),

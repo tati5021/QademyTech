@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import { formatInZone, type EmailJob } from '@qademy/shared';
+import { formatInZone, landingBlocks, type EmailJob } from '@qademy/shared';
 
 /** Send a templated email (FR-NOT-001, FR-NOT-002, FR-NOT-004). Locally, SMTP is Mailpit (http://localhost:8025). */
 
@@ -698,6 +698,29 @@ Qademy`,
         [`Hi ${escape(name)},`, ...paragraphs.map((p) => escape(p).replace(/\n/g, '<br>'))],
         url ? { label: cta, url } : undefined,
         `${escape(reason)}<br><a href="${escape(unsubscribeUrl)}" style="color:#0d6b63">Unsubscribe from “${escape(topic)}” emails</a> · <a href="${escape(settingsUrl)}" style="color:#0d6b63">Choose your notifications</a>`,
+      ),
+    };
+  },
+  /** FR-NOT-005: offers and news, to people who chose them. */
+  newsletter: (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const subject = String(d.subject);
+    const blocks = landingBlocks(String(d.body ?? ''));
+    const url = d.url ? String(d.url) : null;
+    const button = String(d.buttonLabel ?? '');
+    const unsubscribeUrl = String(d.unsubscribeUrl);
+    const settingsUrl = String(d.settingsUrl);
+    const topic = String(d.topic);
+    const reason = String(d.reason);
+    const sender = String(d.sender ?? 'Qademy');
+    return {
+      subject: d.test ? `[Test] ${subject}` : subject,
+      text: `Hi ${name},\n\n${blocks.map((b) => (b.kind === 'heading' ? b.text.toUpperCase() : b.text)).join('\n\n')}${url ? `\n\n${button}: ${url}` : ''}\n\n--\n${reason}\nStop getting "${topic}" emails: ${unsubscribeUrl}\nChoose all your notifications: ${settingsUrl}\n\n${sender}`,
+      html: layout(
+        subject,
+        [`Hi ${escape(name)},`, ...blocks.map((b) => (b.kind === 'heading' ? `<span role="heading" aria-level="2" style="font-size:19px;line-height:28px;font-weight:700">${escape(b.text)}</span>` : escape(b.text)))],
+        url ? { label: button, url } : undefined,
+        `${escape(reason)}<br><a href="${escape(unsubscribeUrl)}" style="color:#0d6b63">Unsubscribe from “${escape(topic)}” emails</a> · <a href="${escape(settingsUrl)}" style="color:#0d6b63">Choose your notifications</a><br>${escape(sender)}`,
       ),
     };
   },

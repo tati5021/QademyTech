@@ -58,8 +58,9 @@ export class NotificationsService implements OnModuleDestroy {
     return this.emailQueue;
   }
 
-  async sendEmail(job: EmailJob): Promise<void> {
-    await this.queue().add(job.template, job, { attempts: 3, backoff: { type: 'exponential', delay: 5000 }, removeOnComplete: 1000 });
+  /** `bulk` email, such as a newsletter, waits until no other email is waiting, so it never holds up a password reset. */
+  async sendEmail(job: EmailJob, { bulk = false, id }: { bulk?: boolean; id?: string } = {}): Promise<void> {
+    await this.queue().add(job.template, job, { ...(bulk ? { priority: 10 } : {}), ...(id ? { jobId: id } : {}), attempts: 3, backoff: { type: 'exponential', delay: 5000 }, removeOnComplete: 1000 });
     this.logger.log(`Queued "${job.template}" email`);
   }
 
@@ -103,11 +104,7 @@ export class NotificationsService implements OnModuleDestroy {
 
   /** An optional email: the notification, why it was sent, and how to stop it (in the footer and the headers). */
   private optionalEmail(topic: NotificationTopicKey, person: { id: string; name: string; email: string }, item: NotificationItem): EmailJob {
-    const t = notificationTopic(topic)!;
-    const token = this.unsubscribeToken(person.id, topic);
-    const unsubscribeUrl = `${appUrl()}/unsubscribe?token=${encodeURIComponent(token)}`;
-    // The address mail apps POST "List-Unsubscribe=One-Click" to (RFC 8058); the site passes it to the API.
-    const oneClickUrl = `${appUrl()}/unsubscribe/one-click?token=${encodeURIComponent(token)}`;
+    const { data, headers } = this.unsubscribeParts(topic, person.id);
     return {
       to: person.email,
       template: 'notification',
@@ -117,9 +114,23 @@ export class NotificationsService implements OnModuleDestroy {
         body: item.body ?? '',
         url: item.link ? new URL(item.link, `${appUrl()}/`).toString() : null,
         ctaLabel: item.ctaLabel ?? null,
+        ...data,
+      },
+      headers,
+    };
+  }
+
+  /** What every optional email carries: why it was sent and how to stop it, for its footer, and the unsubscribe headers. */
+  unsubscribeParts(topic: NotificationTopicKey, userId: string) {
+    const t = notificationTopic(topic)!;
+    const token = this.unsubscribeToken(userId, topic);
+    // The address mail apps POST "List-Unsubscribe=One-Click" to (RFC 8058); the site passes it to the API.
+    const oneClickUrl = `${appUrl()}/unsubscribe/one-click?token=${encodeURIComponent(token)}`;
+    return {
+      data: {
         topic: t.label,
         reason: t.reason,
-        unsubscribeUrl,
+        unsubscribeUrl: `${appUrl()}/unsubscribe?token=${encodeURIComponent(token)}`,
         settingsUrl: `${appUrl()}/account#notifications`,
       },
       headers: { 'List-Unsubscribe': `<${oneClickUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },

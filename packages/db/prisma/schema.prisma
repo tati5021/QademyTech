@@ -217,6 +217,7 @@ model User {
   learningGoal        LearningGoal?
   badges              LearnerBadge[]
   pathCertificates    PathCertificate[]
+  newsletters         NewsletterDelivery[]
   subscription        Subscription?
   subscriptionEarnings SubscriptionEarning[]
   giftsAccepted       Gift[]
@@ -1452,6 +1453,48 @@ model Notification {
   @@index([userId, readAt])
   /// The bell and the Notifications page list a person's newest first (FR-NOT-003).
   @@index([userId, createdAt])
+}
+
+// ---------- Newsletters (FR-NOT-005) ----------
+
+enum NewsletterStatus {
+  DRAFT
+  SENDING
+  SENT
+  STOPPED
+}
+
+/// An email with offers and news, written at Admin › Newsletters. Only a DRAFT can change.
+model Newsletter {
+  id          String               @id @default(cuid())
+  subject     String
+  /// Plain text: a blank line starts a paragraph, "## " a heading.
+  body        String
+  buttonLabel String               @default("")
+  link        String               @default("")
+  /// NewsletterAudience: { group, category, countries }.
+  audience    Json
+  status      NewsletterStatus     @default(DRAFT)
+  recipients  Int                  @default(0)
+  sentAt      DateTime?
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  deliveries  NewsletterDelivery[]
+
+  @@index([status])
+}
+
+/// One person a newsletter goes to. `queuedAt` is set just before their email is queued, so nobody gets it twice.
+model NewsletterDelivery {
+  newsletterId String
+  userId       String
+  queuedAt     DateTime?
+  newsletter   Newsletter @relation(fields: [newsletterId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([newsletterId, userId])
+  @@index([userId])
+  @@index([newsletterId, queuedAt])
 }
 
 // ---------- Site content (FR-ADM-010) ----------

@@ -52,4 +52,5 @@ export * from './transcript';
 export * from './subtitles';
 export * from './site-content';
 export * from './learning-paths';
+export * from './newsletters';
 export * from './local-prices';
