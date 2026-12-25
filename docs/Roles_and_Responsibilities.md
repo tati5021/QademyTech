@@ -1,6 +1,6 @@
 # Qademy roles and responsibilities
 
-Who uses qademy.tech, what each of them is responsible for, and what each can do. The list covers the people, the staff roles and the systems that act on the site. It is recorded as of 24 December 2026 and matches section 2.3 of the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11).
+Who uses qademy.tech, what each of them is responsible for, and what each can do. The list covers the people, the staff roles and the systems that act on the site. It is recorded as of 25 December 2026 and matches section 2.3 of the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11).
 
 **Built** means the site does it today and the test bed checks it. **Planned** means the FRD asks for it but it is not built yet; the requirement ID says where. Build status for every requirement is in [Requirements.md](Requirements.md).
 
@@ -99,6 +99,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Find and view accounts | — | — | — | — | ✅ | — | ✅ |
 | Suspend, reactivate or delete an account (one or in bulk) | — | — | — | — | Learners and instructors | — | ✅ |
 | Edit an account's name and email; give or take away Instructor | — | — | — | — | Learners and instructors | — | ✅ |
+| Write newsletters, choose who gets them, and send them | — | — | — | — | ✅ | — | ✅ |
 | Give or take away staff roles | — | — | — | — | — | — | ✅ |
 | Verify instructors: see the full PAN and the PAN card, approve or send back | — | — | — | — | — | ✅ | ✅ |
 | Set the revenue share, for everyone or one instructor; see how sales were split | — | — | — | — | — | Not their own | Not their own |
@@ -295,6 +296,7 @@ Notes:
   - **Bulk:** tick up to 100 accounts and suspend, reactivate or delete them together; each one is checked as if done alone.
   - **Teaching:** see whether an instructor accepted the Instructor Terms (and which version) and where payouts go, masked.
   - **Turn off two-step sign-in** for a learner or instructor who can reach neither their email nor a backup code, after checking who they are: needs a reason of at least 10 characters, kept in the audit log and emailed to the person.
+  - **Newsletters** (Admin › Newsletters, FR-NOT-005): write one with a subject, text and an optional button; choose who gets it, by group, subject and country, and see how many people that is; send themselves a test; send it, after a confirm step; stop one being sent; copy one already sent. Only people who asked for offers and news get them.
   - **Dashboard** (Admin › Dashboard, `/admin/dashboard`): new users, active learners, enrolments, new reviews with their average rating, and the top 10 courses for a period they choose, as totals, a chart per day or month and a table; without the money, which is for finance and super admins (FR-ADM-008).
 - **Cannot:**
   - act on staff accounts or their own account;
@@ -341,8 +343,6 @@ Notes:
   - act on staff accounts;
   - give or take away the staff roles (super admin, content moderator, finance, support), after a confirm step;
   - browse the whole audit log (Admin › Audit log): filter it by action, who did it, what it was done to and a date range; open an entry to see the reason and the values before and after; download the entries as CSV (up to 5000).
-- **Planned:**
-  - newsletters (FR-NOT-005).
 
 ### Company manager
 

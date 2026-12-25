@@ -17,7 +17,7 @@
 | Instructor (FR-INS) | `courses`, `analytics` | `instructor`, `instructor/analytics` |
 | Admin (FR-ADM) | `admin`, `analytics` (the dashboard) | `admin`, `admin/dashboard` |
 | Payments (FR-PAY) | `commerce` | `cart`, `purchases`, `subscribe`, `gifts`, `courses/[slug]/gift`, `business`, `instructor/programs`, `admin/subscriptions` |
-| Notifications (FR-NOT) | `notifications`, `users`, `reminders` (learning reminders and weekly goals) | `account` (Notifications), `notifications`, `unsubscribe`; the bell in the header |
+| Notifications (FR-NOT) | `notifications`, `users`, `reminders` (learning reminders and weekly goals), `newsletters` | `account` (Notifications), `notifications`, `unsubscribe`, `admin/newsletters`; the bell in the header |
 
 Background jobs (video transcoding, email, certificates) run in `apps/worker`.
 
@@ -776,6 +776,27 @@ Emails to learners who stopped learning (FR-NOT-004). The rules are in `packages
   `POST /api/admin/learning-reminders/runs`, which replies with how many learners were away and what was sent, and is
   audit-logged (`learning-reminders.run`). The same run then sends the reminders of weekly goals (below).
 
+## Newsletters
+
+Emails with offers and news to chosen people, at Admin › Newsletters (`/admin/newsletters`, FR-NOT-005), for super admins
+and support admins. The rules are in `packages/shared/src/newsletters.ts`; the API is the `newsletters` module. Migration
+`20270105090000_newsletters` adds `Newsletter` and `NewsletterDelivery`; run it before the new API and worker start.
+
+- **Who gets one:** only people who turned on "Offers and news" (`marketingOptIn`), with a verified and active account.
+  Of those, a group, and if wanted a subject (enrolled in it, or among their interests) and countries. They are found
+  when it is sent, and each is checked again just before their email is queued.
+- **Sending:** `POST /:id/send` lists the people in `NewsletterDelivery` in the transaction that sets `SENDING`, so of
+  several clicks one is taken. `deliver()` then queues 100 at a time, marking each before queueing it: nobody gets it
+  twice, but a crash at that moment can leave out the batch being queued. If the queue is down, those left wait. A
+  timer goes on with them, or with a sending cut short by a restart, within a minute. The emails have a lower priority than all others in the queue.
+- **The email:** plain text with `## ` headings and an optional button to a page on Qademy; nothing in it is HTML. It
+  has the one-click unsubscribe link and headers, and the sender from `SELLER_LEGAL_NAME` and `SELLER_ADDRESS`. Set both
+  before the first real one: many countries require the sender's postal address.
+- **Afterwards:** only drafts can be changed or deleted. One sent or stopped stays on record. Every change is in the
+  audit log. There is no scheduling, and opens and clicks aren't tracked.
+- **API:** `GET` and `POST /api/admin/newsletters`, `PATCH` and `DELETE /:id`, `POST /audience` (how many people),
+  `/:id/test`, `/:id/send` and `/:id/stop`.
+
 ## Weekly learning goals
 
 A learner's goal to learn on 1 to 7 days a week (FR-DSH-004), in a card on My learning
@@ -1146,7 +1167,7 @@ signs the sign-in cookies. Without keys, in development, each provider is a loca
 
 FR-ACC-008. Signed-in people open **Account** from the account menu (`/account`).
 
-- **Download my data** (`/account/download-data`, served by `GET /api/account/export`) gives a JSON file with everything Qademy keeps about the person: account details, signed-in devices, courses, page progress, quiz scores, certificates (learning paths’ too), badges, notes, purchases, gifts, subscription, wishlist, notifications, reviews, questions and answers, and, for instructors, their courses and drafts. It never includes password hashes, tokens or 2FA secrets.
+- **Download my data** (`/account/download-data`, served by `GET /api/account/export`) gives a JSON file with everything Qademy keeps about the person: account details, signed-in devices, courses, page progress, quiz scores, certificates (learning paths’ too), badges, notes, purchases, gifts, subscription, wishlist, notifications, newsletters sent to them, reviews, questions and answers, and, for instructors, their courses and drafts. It never includes password hashes, tokens or 2FA secrets.
 - **Delete my account** (`POST /api/account/delete`) asks for the password, or for the email address when the account signs in only with Google, LinkedIn or GitHub. It removes sessions, linked sign-ins, password history, learning (enrolments, certificates, progress, quiz scores, notes, badges), wishlist, notifications, reviews, answers, reports and the instructor profile, then sends a confirmation email (`account-deleted`).
 - The account record stays as an anonymous "Deleted user" with `deletedAt`, because orders must be kept for tax and the audit log records who did what. It can no longer sign in, and the email address can sign up again. Questions the person asked stay anonymised, because other people's answers belong to them.
 - Staff accounts, and instructors with courses or drafts, are told to contact support instead: their courses have to be handed over or removed first.

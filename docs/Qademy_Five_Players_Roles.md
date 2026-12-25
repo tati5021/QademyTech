@@ -1,6 +1,6 @@
 # Qademy: roles and responsibilities of the five players
 
-This document covers the five people who use the Qademy site today: the learner, the instructor, the content moderator, the support admin and the super admin. For each one it gives what they are responsible for, what they can do on the site now, what they cannot do, and the local test account to try it with. It is recorded as of 24 December 2026 and follows the full roles document, `docs/Roles_and_Responsibilities.md`, and the FRD (version 1.11).
+This document covers the five people who use the Qademy site today: the learner, the instructor, the content moderator, the support admin and the super admin. For each one it gives what they are responsible for, what they can do on the site now, what they cannot do, and the local test account to try it with. It is recorded as of 25 December 2026 and follows the full roles document, `docs/Roles_and_Responsibilities.md`, and the FRD (version 1.11).
 
 ## How roles work
 
@@ -75,6 +75,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Find and view accounts | — | — | — | ✅ | ✅ |
 | Suspend, reactivate or delete accounts | — | — | — | Learners and instructors | ✅ |
 | Edit name and email; give or take away Instructor | — | — | — | Learners and instructors | ✅ |
+| Write newsletters, choose who gets them, and send them | — | — | — | ✅ | ✅ |
 | Give or take away staff roles | — | — | — | — | ✅ |
 | Browse and export the audit log | — | — | — | — | ✅ |
 
@@ -183,6 +184,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - **edit** the name and email, and give or take away the Instructor role;
   - act on up to 100 accounts at once (suspend, reactivate or delete);
   - see whether an instructor accepted the Instructor Terms and where payouts go, masked.
+  - **Newsletters** (`/admin/newsletters`): write one with a subject, text and an optional button; choose who gets it, by group, subject and country, and see how many people that is; send themselves a test; send it, after a confirm step; stop one being sent; copy one already sent. Only people who asked for offers and news get them.
   - **Dashboard** (`/admin/dashboard`): new users, active learners, enrolments, reviews and the top courses for the period they choose, without the money.
 - **Cannot:** act on staff accounts or their own account, give staff roles, review courses, or see the audit log.
 

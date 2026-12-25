@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 660 test cases: 151 unit tests in
-`unit/`, and 509 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 666 test cases: 152 unit tests in
+`unit/`, and 514 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -106,6 +106,7 @@ From the repository root:
 | `e2e/71-recommendations.test.mjs` | Course recommendations: by interest, the next course, what other learners take, what is left out, and the rows on the home page and My learning (API-REC-01 and 02, UI-139, FR-DSC-008) |
 | `e2e/72-achievements.test.mjs` | Streaks, points and badges: earlier learning, badges at once and once each, the choice of notification, the data download and account deletion; the weekly leaderboard, joined and left; the Achievements page (API-ACH-01 to 04, UI-140, FR-COM-005) |
 | `e2e/73-learning-paths.test.mjs` | Learning paths: who manages them, the audit log, earning the combined certificate once and by email, for courses completed earlier too, the data download and account deletion; the admin screen, a path’s page and the certificate (API-LPA-01 to 04, UI-141, UI-142, FR-CRT-004) |
+| `e2e/74-newsletters.test.mjs` | Newsletters: who writes them, the audit log, who each audience reaches, one email each, unsubscribing, stopping and going on after an interruption, the data download and account deletion; the admin screen (API-NWS-01 to 04, UI-143, FR-NOT-005) |
 | `e2e/quiz.mjs` | A course's quizzes with their answers, read from its package, and taking a quiz in the player |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |

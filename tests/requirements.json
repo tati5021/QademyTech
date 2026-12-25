@@ -971,8 +971,8 @@
       "text": "Admins can send newsletters and marketing emails to chosen user segments.",
       "priority": "Could",
       "phase": "P3",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Super admins and support admins write newsletters at Admin › Newsletters: a subject, text and an optional button that links to a page on Qademy. They choose who gets one: a group (everyone, new, active, away, not enrolled, completed a course, subscribers, not subscribed, instructors), and if wanted a subject people are learning or interested in, and countries; the form shows how many people that reaches. They can send themselves a test, and sending asks once more. Only people who turned on \"Offers and news\", with a verified and active account, get one, and that is checked again as it is sent; every email has the one-click unsubscribe link. Each person is listed once per newsletter, so repeated clicks or a restart never send it twice, and newsletters wait behind other emails, such as sign-up codes. Sending can be stopped part-way. Newsletters sent are kept and can be copied to a new one; every change is in the audit log. The data download lists the newsletters a person was sent. There is no scheduling, and opens and clicks aren't tracked. The footer gives the sender's name and address from SELLER_LEGAL_NAME and SELLER_ADDRESS. Tested by UT-NWS-01, API-NWS-01 to API-NWS-04 and UI-143."
     },
     {
       "id": "FR-NOT-006",
@@ -990,7 +990,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "implemented",
-      "buildNote": "People choose in Account › Notifications which optional notifications they get, by email and on Qademy (in-app), each saved as soon as it changes: \"Your courses\" for instructors, \"Courses waiting for review\" for reviewers, and \"Offers and news\" (email only; it is the sign-up opt-in) for everyone. The page lists what is always sent (sign-up codes and passwords, receipts, certificates, changes an admin makes to the account). Every optional email names why it was sent and carries a signed unsubscribe link that works without logging in: opening it unsubscribes from that one kind, with undo, and mail apps' Unsubscribe button works through the List-Unsubscribe and List-Unsubscribe-Post headers (RFC 8058). Tested by UT-NOT-01, API-NPF-01 to 04 and UI-44, in e2e/25-notification-prefs.test.mjs. Qademy sends no marketing emails yet (FR-NOT-005); when it does, they go through the same choices and links."
+      "buildNote": "People choose in Account › Notifications which optional notifications they get, by email and on Qademy (in-app), each saved as soon as it changes: \"Your courses\" for instructors, \"Courses waiting for review\" for reviewers, and \"Offers and news\" (email only; it is the sign-up opt-in) for everyone. The page lists what is always sent (sign-up codes and passwords, receipts, certificates, changes an admin makes to the account). Every optional email names why it was sent and carries a signed unsubscribe link that works without logging in: opening it unsubscribes from that one kind, with undo, and mail apps' Unsubscribe button works through the List-Unsubscribe and List-Unsubscribe-Post headers (RFC 8058). Tested by UT-NOT-01, API-NPF-01 to 04 and UI-44, in e2e/25-notification-prefs.test.mjs. Newsletters (FR-NOT-005) go through the same choice and links."
     },
     {
       "id": "FR-ADV-001",
