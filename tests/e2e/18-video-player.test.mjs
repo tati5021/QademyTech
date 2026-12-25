@@ -17,8 +17,9 @@ import { after, before } from 'node:test';
 import { TEST_INSTRUCTOR, TEST_MODERATOR } from '@qademy/db/dist/test-fixtures.js';
 import { tc } from '../scripts/tc.mjs';
 import { CAPTION_TEXT, makeVideoFixtures, serveFixtures } from '../scripts/video-fixtures.mjs';
+import { axeViolations, describeViolations } from './a11y.mjs';
 import { closeBrowser, journey, playerFrame, saveEvidence, settle } from './browser.mjs';
-import { ALL_OK, API, api, assertStackUp, cleanUp, createAccount, login, prisma } from './helpers.mjs';
+import { ALL_OK, API, api, assertStackUp, cleanUp, createAccount, login, prisma, WEB } from './helpers.mjs';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
 const PREVIEWS_DIR = process.env.COURSE_PREVIEWS_DIR || (COURSES_DIR && join(COURSES_DIR, '..', 'previews'));
@@ -785,6 +786,53 @@ tc('UI-29', async () => {
   } catch (err) {
     await j.step(`FAILED here: ${String(err.message ?? err).split('\n')[0].slice(0, 80)}`).catch(() => {});
     throw err;
+  } finally {
+    await j.close();
+  }
+});
+
+tc('UI-147', async () => {
+  // Until videos from YouTube are allowed, a lesson with one asks first, and nothing goes to YouTube (NFR-005).
+  const j = await journey('UI-147', { session: learner.session, consent: 'v1' });
+  const outside = [];
+  await j.context.route(/youtube|vimeo/, (r) => (outside.push(r.request().url()), r.fulfill({ contentType: 'text/html', body: FAKE_YOUTUBE })));
+  try {
+    await j.go(`/learn/${SLUG}?page=${pages.youtube}`);
+    let frame = await playerFrame(j.page);
+    const ask = frame.locator('.qv-ask');
+    await ask.getByText('This video is on YouTube.', { exact: false }).waitFor();
+    assert.equal(await ask.getByRole('link', { name: /Cookie settings/ }).getAttribute('href'), '/cookies');
+    assert.deepEqual(outside, []);
+    await settle(j.page);
+    const found = await axeViolations(j.page);
+    assert.deepEqual(found, [], describeViolations(found));
+    await j.step('A lesson with a YouTube video asks before it loads');
+    await j.page.setViewportSize({ width: 320, height: 720 });
+    const button = ask.getByRole('button', { name: 'Show the video' });
+    await button.scrollIntoViewIfNeeded();
+    assert.ok(await ask.evaluate((el) => el.scrollHeight <= el.clientHeight && el.getBoundingClientRect().right <= innerWidth), 'all of it fits');
+    await j.step('The same on a small phone');
+    await j.page.setViewportSize({ width: 1280, height: 800 });
+    await button.click();
+    const yt = frame.locator('iframe[src*="youtube-nocookie.com/embed/dQw4w9WgXcQ"]');
+    await yt.waitFor();
+    assert.equal(await ask.count(), 0);
+    assert.equal(outside.length, 1);
+    await j.step('Shown for this once, in YouTube’s own player');
+    // Asked again next time, and not once they are allowed.
+    await j.go(`/learn/${SLUG}?page=${pages.youtube}`);
+    frame = await playerFrame(j.page);
+    await frame.locator('.qv-ask').waitFor();
+    await j.context.addCookies([{ name: 'qademy_consent', value: 'v1.videos', url: WEB }]);
+    await j.go(`/learn/${SLUG}?page=${pages.youtube}`);
+    frame = await playerFrame(j.page);
+    await frame.locator('iframe[src*="youtube-nocookie.com/embed/"]').waitFor();
+    assert.equal(await frame.locator('.qv-ask').count(), 0);
+    // Qademy's own videos never ask.
+    await j.context.addCookies([{ name: 'qademy_consent', value: 'v1', url: WEB }]);
+    const { fig } = await openPage(j, pages.mp4);
+    await fig.waitFor();
+    assert.equal(await (await playerFrame(j.page)).locator('.qv-ask').count(), 0);
   } finally {
     await j.close();
   }
