@@ -25,6 +25,8 @@ export class CourseListQuery {
   /** A topic link ("Cloud engineer", "Java"): a category of that name, or whole words in a course's title. */
   @IsOptional() @IsString() @MaxLength(100) topic?: string;
   @IsOptional() @IsIn(CATALOG_SORTS) sort?: CatalogSort;
+  /** Which page of COURSES_PER_PAGE courses, from 1; one past the end gives the last. */
+  @IsOptional() @Matches(/^[1-9]\d{0,4}$/) page?: string;
   @IsOptional() @IsIn(PRICE_FILTERS.map((f) => f.value)) price?: PriceFilter;
   /** The lowest average rating: 4.5, 4, 3.5 or 3. */
   @IsOptional() @IsIn(RATING_FILTERS.map((f) => f.value)) rating?: RatingFilter;

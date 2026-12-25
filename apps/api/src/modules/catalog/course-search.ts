@@ -7,9 +7,10 @@ import { prisma, type Prisma } from '@qademy/db';
  * through each course's title, subtitle, category, outcomes, syllabus (module and page titles), description and
  * instructor, best matches first.
  *
- * The index is rebuilt from the database whenever the published catalog changes (a course published, changed,
- * unpublished or imported, or its rating changed): every search first compares the catalog's fingerprint with the one
- * last indexed. Without Meilisearch (MEILI_HOST unset, or the service down) search falls back to the database, over the
+ * The index is brought up to date from the database whenever the published catalog changes (a course published, changed,
+ * unpublished or imported, or a category renamed): every search first compares the catalog's fingerprint with the one
+ * last indexed. After the first time only the courses that changed are read again, and only those whose text changed are
+ * sent, so an enrolment or a rating costs a search almost nothing (NFR-008). Without Meilisearch (MEILI_HOST unset, or the service down) search falls back to the database, over the
  * same fields but without typo tolerance.
  */
 
@@ -38,6 +39,7 @@ export const SEARCHABLE_ATTRIBUTES: (keyof CourseSearchDocument)[] = [
 
 export const searchSelect = {
   id: true,
+  updatedAt: true,
   title: true,
   subtitle: true,
   description: true,
@@ -123,6 +125,8 @@ export function searchQuery(q: string): string {
     .join(' ');
 }
 
+const textHash = (doc: CourseSearchDocument) => createHash('sha1').update(JSON.stringify(doc)).digest('base64');
+
 const INDEX = () => process.env.MEILI_INDEX || 'courses';
 const TASK_TIMEOUT_MS = 15_000;
 
@@ -130,6 +134,8 @@ const TASK_TIMEOUT_MS = 15_000;
 export class CourseSearch implements OnApplicationBootstrap {
   private readonly logger = new Logger(CourseSearch.name);
   private indexed: string | null = null;
+  /** The courses in the index: when each last changed, and its text's hash. */
+  private seen = new Map<string, { at: number; text: string }>();
   private rebuilding: Promise<void> | null = null;
   private warned = false;
 
@@ -191,6 +197,26 @@ export class CourseSearch implements OnApplicationBootstrap {
     return `${agg._count._all}:${agg._max.updatedAt?.getTime() ?? 0}:${names}`;
   }
 
+  /** Bring the index up to date: only the courses that changed, unless it is the first time or a category changed. */
+  private async update(fingerprint: string) {
+    const categories = (f: string) => f.slice(f.lastIndexOf(':'));
+    if (!this.indexed || categories(this.indexed) !== categories(fingerprint)) return this.rebuild(fingerprint);
+    const now = await prisma.course.findMany({ where: { status: 'PUBLISHED' }, select: { id: true, updatedAt: true } });
+    const changed = now.filter((c) => this.seen.get(c.id)?.at !== c.updatedAt.getTime()).map((c) => c.id);
+    const published = new Set(now.map((c) => c.id));
+    const gone = [...this.seen.keys()].filter((id) => !published.has(id));
+    const rows = changed.length ? await prisma.course.findMany({ where: { id: { in: changed }, status: 'PUBLISHED' }, select: searchSelect }) : [];
+    const read = rows.map((row) => ({ at: row.updatedAt.getTime(), doc: courseSearchDocument(row) })).map((r) => ({ ...r, text: textHash(r.doc) }));
+    const send = read.filter((r) => this.seen.get(r.doc.id)?.text !== r.text).map((r) => r.doc);
+    const index = INDEX();
+    if (send.length) await this.done(await this.meili('POST', `/indexes/${index}/documents`, send));
+    if (gone.length) await this.done(await this.meili('POST', `/indexes/${index}/documents/delete-batch`, gone));
+    for (const r of read) this.seen.set(r.doc.id, { at: r.at, text: r.text });
+    for (const id of gone) this.seen.delete(id);
+    this.indexed = fingerprint;
+    if (send.length || gone.length) this.logger.log(`Search index "${index}": ${send.length} courses updated, ${gone.length} removed`);
+  }
+
   /** Make the index match the published catalog: add or replace every course, then remove the ones gone. */
   private async rebuild(fingerprint: string) {
     const index = INDEX();
@@ -209,10 +235,8 @@ export class CourseSearch implements OnApplicationBootstrap {
       where: { status: 'PUBLISHED' },
       select: searchSelect,
     });
-    if (rows.length)
-      await this.done(
-        await this.meili('POST', `/indexes/${index}/documents`, rows.map(courseSearchDocument)),
-      );
+    const docs = rows.map(courseSearchDocument);
+    if (docs.length) await this.done(await this.meili('POST', `/indexes/${index}/documents`, docs));
     const keep = new Set(rows.map((r) => r.id));
     const all = await this.meili<{ results: { id: string }[] }>(
       'GET',
@@ -221,6 +245,7 @@ export class CourseSearch implements OnApplicationBootstrap {
     const stale = (all?.results ?? []).map((d) => d.id).filter((id) => !keep.has(id));
     if (stale.length)
       await this.done(await this.meili('POST', `/indexes/${index}/documents/delete-batch`, stale));
+    this.seen = new Map(rows.map((r, i) => [r.id, { at: r.updatedAt.getTime(), text: textHash(docs[i]) }]));
     this.indexed = fingerprint;
     this.logger.log(
       `Search index "${index}" rebuilt: ${rows.length} courses${stale.length ? `, ${stale.length} removed` : ''}`,
@@ -230,7 +255,7 @@ export class CourseSearch implements OnApplicationBootstrap {
   private async fresh() {
     const fp = await this.fingerprint();
     if (fp === this.indexed) return;
-    this.rebuilding ??= this.rebuild(fp).finally(() => (this.rebuilding = null));
+    this.rebuilding ??= this.update(fp).finally(() => (this.rebuilding = null));
     await this.rebuilding;
   }
 

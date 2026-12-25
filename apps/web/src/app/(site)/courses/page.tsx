@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
+  COURSES_PER_PAGE,
   COURSE_LEVEL_LABEL,
   DURATION_FILTERS,
   PRICE_FILTERS,
   languageList,
+  pageLinks,
   RATING_FILTERS,
   breadcrumbJsonLd,
   categoryPath,
@@ -58,17 +60,18 @@ function readFilters(sp: Record<string, string | string[] | undefined>): CourseF
     duration: one(sp.duration),
     language: one(sp.language),
     subtitles: one(sp.subtitles),
+    page: /^[1-9]\d{0,4}$/.test(one(sp.page) ?? '') ? one(sp.page) : undefined,
     // FR-ACC-007: "all" shows every language rather than the person's course languages.
     languages: one(sp.languages) === 'all' ? 'all' : undefined,
   };
 }
 
-/** A /courses link with some filters changed (undefined removes one). */
+/** A /courses link with some filters changed (undefined removes one). It starts at the first page unless one is given. */
 function hrefWith(filters: CourseFilters, change: Partial<CourseFilters>) {
-  const next = { ...filters, ...change };
+  const next = { ...filters, page: undefined, ...change };
   const params = new URLSearchParams(
     Object.entries(next).filter(
-      (e): e is [string, string] => !!e[1] && !(e[0] === 'sort' && DEFAULT_SORTS.includes(e[1])),
+      (e): e is [string, string] => !!e[1] && !(e[0] === 'sort' && DEFAULT_SORTS.includes(e[1])) && !(e[0] === 'page' && e[1] === '1'),
     ),
   );
   const qs = params.toString();
@@ -96,16 +99,21 @@ export async function generateMetadata({
   if (f.topic) return { title: `${f.topic} courses`, ...unlisted };
   if (f.q) return { title: `Courses matching “${f.q}”`, ...unlisted };
   try {
-    const { top, sub } = locate(await getCategories(), f);
+    const categories = await getCategories();
+    const { top, sub } = locate(categories, f);
     const at = sub ?? top;
     // A category with no published courses, or one that doesn't exist.
     if (!at && (f.category || f.sub)) return { title: 'Courses', ...unlisted };
-    const title = at ? `${at.name} courses` : 'Courses';
+    // Never past the last page, which is what a higher number shows.
+    const count = at?.courseCount ?? categories.reduce((n, c) => n + c.courseCount, 0);
+    const page = Math.min(Number(f.page ?? 1), Math.max(1, Math.ceil(count / COURSES_PER_PAGE)));
+    const title = `${at ? `${at.name} courses` : 'Courses'}${page > 1 ? `, page ${page}` : ''}`;
     const description = at
       ? `${plural(at.courseCount, 'online course')} in ${at.name}${sub && top ? `, part of ${top.name}` : ''}. Learn in your browser with short lessons, labs and quizzes, and earn a certificate.`
       : 'Every online course on Qademy. Learn in your browser with short lessons, labs and quizzes, and earn a certificate for every course.';
-    const path = at ? categoryPath(at.slug, sub ? top?.slug : null) : '/courses';
-    // Filters and sorting show the same courses, so they all name the category's own address.
+    const start = at ? categoryPath(at.slug, sub ? top?.slug : null) : '/courses';
+    // Filters and sorting show the same courses, so they all name the category's own address; further pages have their own.
+    const path = page > 1 ? `${start}${start.includes('?') ? '&' : '?'}page=${page}` : start;
     return { title, description, ...canonical(path), ...shareCard(path, title, description) };
   } catch {
     return { title: 'Courses', ...unlisted };
@@ -374,6 +382,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
             <p id="results" className="text-body-sm text-text-secondary" aria-live="polite">
               {result.total.toLocaleString('en-IN')} {result.total === 1 ? 'course' : 'courses'}
+              {result.pages > 1 && `, page ${result.page} of ${result.pages}`}
             </p>
             <nav aria-label="Sort by" className="flex flex-wrap items-center gap-1 text-body-sm">
               <span className="mr-1 text-text-secondary">Sort by</span>
@@ -403,6 +412,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
           )}
 
           {result.courses.length ? (
+            <>
             <ul className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {result.courses.map((c) => (
                 <li key={c.slug}>
@@ -410,6 +420,8 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
                 </li>
               ))}
             </ul>
+            <Pages page={result.page} pages={result.pages} href={(page) => hrefWith(filters, { page: String(page) })} />
+            </>
           ) : byPreference ? (
             <div className="mt-10 rounded-lg border border-border bg-bg-subtle p-8 text-center">
               <p className="font-display text-h4">
@@ -466,6 +478,38 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
         </section>
       </div>
     </div>
+  );
+}
+
+/** Links to the other pages of the results; nothing when they fit on one. */
+function Pages({ page, pages, href }: { page: number; pages: number; href: (page: number) => string }) {
+  if (pages < 2) return null;
+  const box = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-3 text-body-sm font-semibold';
+  const link = `${box} text-primary hover:bg-bg-muted`;
+  return (
+    <nav aria-label="Pages of courses" className="mt-8 flex flex-wrap items-center justify-center gap-1">
+      {page > 1 && (
+        <Link href={href(page - 1)} rel="prev" className={link}>
+          Previous<span className="sr-only"> page</span>
+        </Link>
+      )}
+      {pageLinks(page, pages).map((n, i) =>
+        n === null ? (
+          <span key={`gap-${i}`} aria-hidden className="px-1 text-text-secondary">
+            …
+          </span>
+        ) : (
+          <Link key={n} href={href(n)} aria-label={`Page ${n}`} aria-current={n === page ? 'page' : undefined} className={n === page ? `${box} bg-primary-subtle text-primary` : link}>
+            {n}
+          </Link>
+        ),
+      )}
+      {page < pages && (
+        <Link href={href(page + 1)} rel="next" className={link}>
+          Next<span className="sr-only"> page</span>
+        </Link>
+      )}
+    </nav>
   );
 }
 

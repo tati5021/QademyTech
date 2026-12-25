@@ -59,13 +59,15 @@ export interface CourseFilters {
    * those languages ("en,hi").
    */
   languages?: string;
+  /** Which page of the results, from 1. */
+  page?: string;
 }
 
 const NO_FACETS: CourseList['facets'] = { level: [], price: [], rating: [], duration: [], language: [], subtitles: [] };
 
 export async function getCourses(filters: CourseFilters) {
   const params = new URLSearchParams(Object.entries(filters).filter((e): e is [string, string] => !!e[1]));
-  return (await get<CourseList>(`/catalog/courses?${params}`)) ?? { total: 0, courses: [], facets: NO_FACETS };
+  return (await get<CourseList>(`/catalog/courses?${params}`)) ?? { total: 0, page: 1, pages: 1, courses: [], facets: NO_FACETS };
 }
 
 export const getCourse = (slug: string) => get<CourseDetail>(`/catalog/courses/${encodeURIComponent(slug)}`);

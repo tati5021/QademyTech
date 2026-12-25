@@ -12,6 +12,7 @@ import {
   type CategoryNode,
   type CourseDetail,
   type CourseLevel,
+  COURSES_PER_PAGE,
   type CourseList,
   type CourseStats,
   type CourseSummary,
@@ -135,6 +136,8 @@ const LEVELS: CourseLevel[] = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'];
 type FacetKey = keyof CatalogFacets;
 
 export interface CourseQuery {
+  /** The page of results, from 1. */
+  page?: string;
   category?: string;
   sub?: string;
   level?: CourseLevel;
@@ -366,7 +369,10 @@ export class CatalogService {
     else if (sort === 'price-high') rows.sort((a, b) => b.priceMinor - a.priceMinor);
     const [sales, best] = await Promise.all([activeSales(), bestsellerIds()]);
     const bestSet = new Set(best);
-    return { total: rows.length, courses: rows.map((r) => toSummary(r, sales, bestSet)), facets };
+    const pages = Math.max(1, Math.ceil(rows.length / COURSES_PER_PAGE));
+    const page = Math.min(Number(query.page ?? 1), pages);
+    const shown = rows.slice((page - 1) * COURSES_PER_PAGE, page * COURSES_PER_PAGE);
+    return { total: rows.length, page, pages, courses: shown.map((r) => toSummary(r, sales, bestSet)), facets };
   }
 
   /** Everything the course page shows. Only published courses are found. */

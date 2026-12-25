@@ -173,10 +173,25 @@ export interface CatalogFacets {
   subtitles: FacetOption[];
 }
 
+/** How many courses a page of the catalog or of search results shows (NFR-007, NFR-008). */
+export const COURSES_PER_PAGE = 24;
+
+/** One page of the courses found. */
 export interface CourseList {
+  /** All the courses found, on every page. */
   total: number;
+  /** This page, from 1, and how many there are (1 when nothing is found). */
+  page: number;
+  pages: number;
   courses: CourseSummary[];
   facets: CatalogFacets;
+}
+
+/** The page numbers to link to: the first, the last and those beside the current one; null where some are left out. */
+export function pageLinks(page: number, pages: number): (number | null)[] {
+  const near = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+  // One number left out is shown rather than dots.
+  return near.flatMap((n, i) => (i === 0 || n - near[i - 1] === 1 ? [n] : n - near[i - 1] === 2 ? [n - 1, n] : [null, n]));
 }
 
 /** The length of a page, section or module, as the course page and the player show it: "1 h 25 min", "50 min". */

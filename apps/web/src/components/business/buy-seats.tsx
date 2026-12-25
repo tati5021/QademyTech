@@ -59,7 +59,7 @@ export function BuySeats({ company, start, testMode }: { company: CompanyDetails
     e.preventDefault();
     if (!query.trim()) return;
     try {
-      const { courses } = await studioRequest<CourseList>('GET', `/catalog/courses?q=${encodeURIComponent(query.trim())}`);
+      const { courses } = await studioRequest<CourseList>('GET', `/catalog/courses?price=paid&q=${encodeURIComponent(query.trim())}`);
       setFound(courses.filter((c) => c.priceMinor > 0).slice(0, 8));
     } catch (err) {
       setProblem(messageOf(err));
