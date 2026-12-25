@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (524 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (526 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -543,6 +543,8 @@ Every commit on `main` from the first to the latest (524 commits; merges, and 16
 | 522 | 2026-12-25 | `fc4cd80` | Documentation | Requirements page history up to 32c7e9e, 520 commits | — |
 | 523 | 2026-12-25 | `254a548` | Feature | Search engines: a sitemap, robots.txt, one address and a share card for each public page, and schema.org data on course and category pages | NFR-011 |
 | 524 | 2026-12-25 | `fe4b214` | Tests | Tests for the sitemap and search-engine data: UT-SEO-01 to 03, API-SEO-01, WEB-28, WEB-29 and UI-148; 698 test cases | NFR-011 |
+| 525 | 2026-12-25 | `c132a09` | Documentation | Documents: NFR-011 is built in 254a548, the sitemap and search-engine data; 100 built, 7 partly built; 697 of 698 pass; FRD and requirements page history up to fe4b214, 524 commits | NFR-011 |
+| 526 | 2026-12-25 | `4a1ced4` | Documentation | Test reports, screenshots and traceability matrix: 697 of 698 pass, 1 skipped, with NFR-011 built | NFR-011 |
 
 ## All requirements
 
