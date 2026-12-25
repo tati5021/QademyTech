@@ -7,15 +7,15 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
 | Built | 99 | 1 | 100 |
-| Partly built | 2 | 5 | 7 |
-| Not started | 11 | 10 | 21 |
+| Partly built | 2 | 6 | 8 |
+| Not started | 11 | 9 | 20 |
 | **Total** | **112** | **16** | **128** |
 
 Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 13 of 17 built, 1 partly built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (526 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (532 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -545,6 +545,12 @@ Every commit on `main` from the first to the latest (526 commits; merges, and 16
 | 524 | 2026-12-25 | `fe4b214` | Tests | Tests for the sitemap and search-engine data: UT-SEO-01 to 03, API-SEO-01, WEB-28, WEB-29 and UI-148; 698 test cases | NFR-011 |
 | 525 | 2026-12-25 | `c132a09` | Documentation | Documents: NFR-011 is built in 254a548, the sitemap and search-engine data; 100 built, 7 partly built; 697 of 698 pass; FRD and requirements page history up to fe4b214, 524 commits | NFR-011 |
 | 526 | 2026-12-25 | `4a1ced4` | Documentation | Test reports, screenshots and traceability matrix: 697 of 698 pass, 1 skipped, with NFR-011 built | NFR-011 |
+| 527 | 2026-12-25 | `92a900b` | Documentation | FRD history up to 4a1ced4, 526 commits | — |
+| 528 | 2026-12-25 | `c7df351` | Documentation | Requirements page history up to 4a1ced4, 526 commits | — |
+| 529 | 2026-12-25 | `c1ecfe9` | Feature | Security: lesson code runs sealed off from the site, changes from other sites are refused, log-in links stay on Qademy, pages carry security headers, code guesses are counted at once, and a live site needs its own secrets | NFR-004 |
+| 530 | 2026-12-25 | `403340e` | Feature | Packages with known weaknesses are updated, and jest, which no test used, is removed | NFR-004 |
+| 531 | 2026-12-25 | `ae5b49b` | Feature | Regional prices on a live site need the content network's country header, named in COUNTRY_HEADER | FR-PAY-013, NFR-004 |
+| 532 | 2026-12-25 | `21e5f46` | Tests | Tests for security: UT-SEC-01 to 06, API-SEC-01 to 04, WEB-30, UI-149 and UI-150; the seats test takes invoice lines in any order; 711 test cases | NFR-004, FR-PAY-013 |
 
 ## All requirements
 
@@ -762,14 +768,14 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 9. Non-functional requirements
 
-6 of 16 built or partly built.
+7 of 16 built or partly built.
 
 | ID | Area | Requirement | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- |
 | NFR-001 | Video | Videos stream through a CDN with adaptive bitrate (HLS). Playback starts within 3 seconds on a 10 Mbps connection. | Not started | — | — |
 | NFR-002 | Content protection | Video URLs are signed and expire; paid content is served only to enrolled users. DRM is added in Phase 3. | Partly built | Uploaded videos play only at signed addresses, which end within two hours; the API gives one only to someone who may open the page the video is on (enrolled learners, or anyone for free preview pages and promo videos), and to a draft's author and reviewers. Players renew it while a video plays. The text, code and answers of pages a visitor may not open never leave the server. Videos hosted on another site are not signed, and DRM (Phase 3) is not built. | `d0e5250` |
 | NFR-003 | Security | All traffic uses HTTPS (TLS 1.2 or later). Passwords are hashed with scrypt, bcrypt or Argon2. Login and APIs are rate limited. | Partly built | Passwords are hashed with scrypt (N=16384, r=8, p=5, one of OWASP’s minimums), with a random salt each; a hash made earlier with p=1 is renewed when its owner logs in. Requests are limited by address (emails asked for, log-in and sign-up, changes, reads, and player files each have a limit), with health checks and signed payment events left out; log-in is also locked after 5 failures for an email and 100 from one address in 15 minutes. The counts are in Redis, shared by every API process. HTTPS is a deployment item. | `0a63185`, `1c63f8d`, `47c3ac4`, `57258b8` |
-| NFR-004 | Security | The application is tested against the OWASP Top 10 before each major release. | Not started | — | `89b6627` |
+| NFR-004 | Security | The application is tested against the OWASP Top 10 before each major release. | Partly built | Tested against the OWASP Top 10 on 25 December 2026, by the review that built it, and the clear problems fixed: code in lessons runs sealed off from the site, changes from other sites are refused, log-in links stay on Qademy, pages carry security headers, email codes get five tries even when guessed at once, a live site needs its own secrets, and no package has a known weakness. The attacks are kept as tests (UT-SEC, API-SEC, WEB-30, UI-149, UI-150), so every full run repeats them. Not done: a test by someone independent, and one of the live site, before launch. | `89b6627`, `c1ecfe9`, `403340e`, `ae5b49b` |
 | NFR-005 | Privacy | The platform complies with GDPR and India's DPDP Act: consent, data export and account deletion. | Partly built | Terms consent and marketing opt-in are recorded at sign-up, and people can download their data and delete their account (FR-ACC-008). Visitors choose optional cookies in a banner or, at any time, under Cookie settings, which lists everything kept on a device; affiliate links and videos from YouTube and Vimeo stay off until allowed, and refusing takes one click like accepting (API-CKC-01, API-CKC-02, UT-CKC-01, UT-CKC-02, UI-146, UI-147). Not built yet: a privacy policy, records of processing, retention rules and a legal review. | `1c63f8d`, `2447729`, `3c1e3fc`, `6fe7aa9` |
 | NFR-006 | Payments | Card data is handled only by the payment gateway, keeping Qademy within PCI DSS SAQ-A scope. | Not started | — | — |
 | NFR-007 | Performance | Catalog and course pages load in under 2.5 seconds (Largest Contentful Paint) at the 75th percentile. | Not started | — | — |

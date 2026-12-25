@@ -143,6 +143,32 @@ providers' webhooks have no limit, and private addresses are not counted.
   in `TRUST_PROXY`. The web app must be behind a proxy that adds the visitor's address, or visitors could make one up.
 - `RATE_LIMIT=off` turns the limits by address off, for a load test; the lockout by email stays on.
 
+## Security
+
+Qademy was tested against the OWASP Top 10 (NFR-004) on 25 December 2026. The attacks are kept as tests (`UT-SEC`, `API-SEC`,
+WEB-30, UI-149, UI-150), so each full run repeats them. Before launch, someone independent should test the live site too.
+
+- **Code in lessons** is written by instructors, so it never runs in the site's own origin, where it could use the account of
+  whoever presses Run. `apps/api/src/modules/learning/player-sealed.ts` changes the package's `js/player.js` and
+  `js/try-it.js` as they are served: Python and the "Try it" boxes run in a frame with `sandbox="allow-scripts allow-modals"`,
+  which has no cookies, storage or way to the page around it. Never add `allow-same-origin`. A player it doesn't recognise
+  can't run Python at all.
+- **Other sites** can't change anything for a visitor: a `POST`, `PUT`, `PATCH` or `DELETE` whose `Origin` isn't `APP_URL` or
+  `CORS_ORIGIN` gets 403 `OTHER_SITE` (`sameSiteOnly` in `apps/api/src/security.ts`). Requests without an `Origin`, such as
+  payment webhooks, go on.
+- **Headers:** `securityHeaders` for the API and `apps/web/next.config.mjs` for pages. `PAGE_POLICY` lists the outside
+  addresses a page may load scripts, frames and forms from; add a new one there, or the browser blocks it. Videos from
+  `http://localhost` are allowed while developing only.
+- **Addresses to go on to** (`?next=`): `safePath` in `@qademy/shared`, for paths on this site only.
+- **Codes by email:** a try is counted in the database before it is compared (`countTry` in `two-step.service.ts`), so many
+  guesses at once still get five.
+- **Secrets:** in production the API doesn't start without an `AUTH_SECRET` of 32 characters or more, or with the example
+  passwords of the database, search or storage (`secretProblems`).
+- **Uploaded videos** are read by ffmpeg as video files only (`SOURCE_ONLY` in the worker's `video-transcode.ts`).
+- **Packages:** run `npm audit` before a release. `overrides` in the root `package.json` hold fixed versions of two packages
+  the Prisma command line uses; remove them once Prisma asks for fixed ones itself.
+- **Local services** in `infra/docker-compose.yml` answer this computer only (`127.0.0.1`).
+
 ## The cart
 
 A learner's cart (FR-PAY-001) is kept in `CartItem`, one row per paid course, at most `CART_LIMIT` (20). The code is in
@@ -365,9 +391,9 @@ regions to start with.
 - **Who gets it** (`priceCountryOf`): the country chosen at sign-up, which people can't change. When the content network's
   header (`COUNTRY_HEADERS`: `cf-ipcountry`, `cloudfront-viewer-country` or `x-vercel-ip-country`) names another country, they
   get the usual price. Guests get the prices of the country it names. `SessionUser.priceCountry` has the answer.
-- **On the live site** the website and the API must both be behind that network, and visitors must not be able to set the
-  header themselves. Without it nothing checks where people are, so anyone could sign up with a cheaper country. A VPN still
-  gets round the check.
+- **On the live site** only the header named in `COUNTRY_HEADER` is believed (`countryHeaders`), and an account must be seen in
+  its own country. Until it is named, for the API and the web app, everyone gets the usual prices. Both must be reachable only
+  through that network, which replaces the header if a visitor sends one. A VPN still gets round the check.
 - **Showing and selling:** `atRegionalPrice` replaces `priceMinor` wherever a course is read to show or sell, before sales
   and coupons. A percentage comes off the regional price; an amount-off coupon takes the same part of it as of the usual
   price, in whole rupees. A new place that shows or sells a course must call it too.

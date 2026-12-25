@@ -1103,8 +1103,8 @@
       "section": "9. Non-functional requirements",
       "area": "Security",
       "text": "The application is tested against the OWASP Top 10 before each major release.",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Tested against the OWASP Top 10 on 25 December 2026, by the review that built it, and the clear problems fixed: code in lessons runs sealed off from the site, changes from other sites are refused, log-in links stay on Qademy, pages carry security headers, email codes get five tries even when guessed at once, a live site needs its own secrets, and no package has a known weakness. The attacks are kept as tests (UT-SEC, API-SEC, WEB-30, UI-149, UI-150), so every full run repeats them. Not done: a test by someone independent, and one of the live site, before launch."
     },
     {
       "id": "NFR-005",

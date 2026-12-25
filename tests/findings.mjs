@@ -172,4 +172,20 @@ export const findings = [
       'checkPan with its keys, and try it with real PANs before launch. Set DATA_ENCRYPTION_KEY in production and keep it ' +
       'with the database backups: without it the PANs kept so far can\u2019t be read.',
   },
+  {
+    id: 'F-26', severity: 'Medium', requirements: ['NFR-004'],
+    title: 'The security test was done by the builder, on a local copy',
+    detail:
+      'Qademy was tested against the OWASP Top 10 on 25 December 2026 and the clear problems were fixed; the attacks are ' +
+      'kept as tests (UT-SEC, API-SEC, WEB-30, UI-149, UI-150). Before launch, have someone independent test the live site, ' +
+      'with its real hosting, HTTPS, content network and payment keys, which a local copy can\u2019t show.',
+  },
+  {
+    id: 'F-27', severity: 'Low', requirements: ['FR-LRN-007'],
+    title: '"Try it" boxes can\u2019t run C examples in C Essentials 1',
+    detail:
+      'The box says "src.replace is not a function": that course\u2019s package has an older C interpreter (js/cinterp.js) that ' +
+      'takes one text, and js/try-it.js gives it a list of files. The lesson editor\u2019s Run is not affected, and C Essentials ' +
+      '2 works. Found during the security test; it was so before. Putting the newer interpreter in the package would fix it.',
+  },
 ];
