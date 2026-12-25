@@ -32,5 +32,9 @@
     "prettier": "^3.10.2",
     "turbo": "^2.11.14",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "effect": "^3.22.6",
+    "mysql2": "^3.27.0"
   }
 }

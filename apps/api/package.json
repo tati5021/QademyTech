@@ -6,8 +6,7 @@
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json && concurrently -k -n tsc,app \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"node --watch-path=dist --watch-path=../../packages/db/dist --watch-path=../../packages/shared/dist --require ../../scripts/dev-env.cjs dist/main.js\"",
     "start": "node dist/main.js",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "jest --passWithNoTests"
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",
@@ -32,7 +31,6 @@
   },
   "devDependencies": {
     "@types/sanitize-html": "^2.16.2",
-    "concurrently": "^10.1.0",
-    "jest": "^30.4.2"
+    "concurrently": "^10.1.0"
   }
 }
