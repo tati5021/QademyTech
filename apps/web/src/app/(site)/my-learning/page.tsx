@@ -118,7 +118,7 @@ function EnrolledCourseCard({ course }: { course: MyCourse }) {
   return (
     <article className="flex h-full flex-col gap-3 rounded-lg border border-border p-3">
       <Link href={href} className="aspect-video overflow-hidden rounded-md" tabIndex={-1} aria-hidden="true">
-        <CourseImage thumbnailUrl={course.thumbnailUrl} subcategory={course.category?.slug} />
+        <CourseImage sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" thumbnailUrl={course.thumbnailUrl} subcategory={course.category?.slug} />
       </Link>
       <div className="flex flex-1 flex-col gap-2">
         <h2 className="font-display text-card-title">

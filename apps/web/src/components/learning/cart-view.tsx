@@ -178,7 +178,7 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
           {cart.items.map((i) => (
             <li key={i.slug} className="flex gap-4 py-4">
               <div className="aspect-video w-28 shrink-0 self-start overflow-hidden rounded-md border border-border sm:w-40">
-                <CourseImage thumbnailUrl={i.thumbnailUrl} subcategory={i.subcategory ?? undefined} />
+                <CourseImage sizes="160px" thumbnailUrl={i.thumbnailUrl} subcategory={i.subcategory ?? undefined} />
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:justify-between sm:gap-4">
                 <div className="min-w-0">

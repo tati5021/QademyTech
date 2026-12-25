@@ -137,7 +137,7 @@ function PathCourse({ course, n }: { course: LearningPathCourse; n: number }) {
       </span>
       {card && (
         <div className="hidden aspect-video w-36 shrink-0 self-start overflow-hidden rounded-md sm:block">
-          <CourseImage thumbnailUrl={card.thumbnailUrl} subcategory={card.category?.slug} level={levelBars[card.level]} />
+          <CourseImage sizes="144px" thumbnailUrl={card.thumbnailUrl} subcategory={card.category?.slug} level={levelBars[card.level]} />
         </div>
       )}
       <div className="min-w-0 flex-1 basis-48">

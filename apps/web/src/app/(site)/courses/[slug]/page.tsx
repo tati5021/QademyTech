@@ -65,7 +65,7 @@ export default async function CoursePage({ params, searchParams }: { params: Par
   const { stats } = course;
   const updated = formatMonth(course.updatedAt);
   const sub = course.categoryPath.at(-1);
-  const image = <CourseImage thumbnailUrl={course.thumbnailUrl} subcategory={sub?.slug} level={levelBars[course.level]} />;
+  const image = <CourseImage first sizes="(min-width: 1024px) 400px, 100vw" thumbnailUrl={course.thumbnailUrl} subcategory={sub?.slug} level={levelBars[course.level]} />;
 
   return (
     <>

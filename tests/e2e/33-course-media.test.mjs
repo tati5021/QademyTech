@@ -206,7 +206,12 @@ async function run(id, options, fn) {
   }
 }
 /** Whether a picture has really loaded, at its full size. */
-const loaded = (img) => img.evaluate(async (el) => (await el.decode(), el.naturalWidth));
+/** The picture shows, 16:9 and no bigger than the 1280 pixels kept: pages get one sized for the screen (NFR-007). */
+const assertShown = async (img) => {
+  await img.scrollIntoViewIfNeeded();
+  const [w, h] = await img.evaluate(async (el) => (await el.decode(), [el.naturalWidth, el.naturalHeight]));
+  assert.ok(w > 0 && w <= 1280 && Math.abs(w / h - 16 / 9) < 0.02, `${w} x ${h}`);
+};
 const playing = async (video) => {
   for (let i = 0; i < 50; i++) {
     if ((await video.evaluate((v) => v.currentTime)) > 0.3) return true;
@@ -236,7 +241,7 @@ tc('UI-69', async () => {
     await j.step('Choose a 300 × 200 picture: refused, with the size it needs');
     await picker.setInputFiles({ name: 'cover.jpg', mimeType: 'image/jpeg', buffer: await picture() });
     await preview.locator('img').waitFor();
-    assert.equal(await loaded(preview.locator('img')), 1280);
+    await assertShown(preview.locator('img'));
 
     const promo = p.getByLabel('Promo video', { exact: true });
     await promo.fill('https://example.com/promo');
@@ -273,7 +278,7 @@ tc('UI-70', async (t) => {
     const { page: p } = j;
     await j.go(`/admin/review/${uiDraft}`);
     const aside = p.locator('aside');
-    assert.equal(await loaded(aside.locator('img').first()), 1280);
+    await assertShown(aside.locator('img').first());
     await aside.locator('video').waitFor();
     assert.ok(await aside.getByText('Hindi').isVisible());
     await j.step('The reviewer sees the thumbnail, the promo video and the course language');
@@ -285,13 +290,13 @@ tc('UI-70', async (t) => {
     // The card's title is its link, stretched over the card (FR-DSC-006 put a wishlist heart on it).
     const link = p.locator('main a[href="/courses/tb-med-ui"]').first();
     const card = p.locator('main article').filter({ has: p.locator('a[href="/courses/tb-med-ui"]') }).first();
-    assert.equal(await loaded(card.locator('img')), 1280);
+    await assertShown(card.locator('img'));
     await j.step('A visitor finds the course in the catalog: its card has the picture');
     await link.click();
     await p.waitForURL('**/courses/tb-med-ui');
     await settle(p);
     const play = p.getByRole('button', { name: 'Watch the promo video of TB Media Course' });
-    assert.equal(await loaded(play.locator('img')), 1280);
+    await assertShown(play.locator('img'));
     assert.equal(await p.locator('video').count(), 0, 'nothing is loaded before it is asked for');
     assert.ok(await p.getByText('Hindi', { exact: false }).first().isVisible());
     await j.step('The course page: the picture, with "Watch the promo video" on it');
