@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (518 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (520 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -537,6 +537,8 @@ Every commit on `main` from the first to the latest (518 commits; merges, and 16
 | 516 | 2026-12-25 | `a54470e` | Documentation | Requirements page history up to 96b5aeb, 514 commits | — |
 | 517 | 2026-12-25 | `6fe7aa9` | Feature | Cookie consent: visitors choose optional cookies in a banner or Cookie settings; affiliate links and videos from YouTube and Vimeo stay off until allowed | NFR-005 |
 | 518 | 2026-12-25 | `d35fe02` | Tests | Tests for cookie consent: UT-CKC-01 and 02, API-CKC-01 and 02, UI-146 and UI-147; 691 test cases | NFR-005 |
+| 519 | 2026-12-25 | `1625834` | Documentation | Documents: cookie consent is built in 6fe7aa9, part of NFR-005; 99 built, 8 partly built; 690 of 691 pass; FRD and requirements page history up to d35fe02, 518 commits | NFR-005 |
+| 520 | 2026-12-25 | `32c7e9e` | Documentation | Test reports, screenshots and traceability matrix: 690 of 691 pass, 1 skipped, with cookie consent built | NFR-005 |
 
 ## All requirements
 
