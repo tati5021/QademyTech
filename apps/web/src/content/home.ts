@@ -98,5 +98,5 @@ export const footerColumns: LinkGroup[] = [
   { title: 'About', links: [{ label: 'About us', href: '#' }, { label: 'Careers', href: '#' }, { label: 'Contact us', href: '#' }, { label: 'Blog', href: '#' }] },
   { title: 'Discover Qademy', links: [{ label: 'Get the app', href: '#' }, { label: 'Teach on Qademy', href: '/instructor' }, { label: 'Affiliate program', href: '/affiliate' }, { label: 'Plans and pricing', href: '#' }, { label: 'Help and support', href: '#' }] },
   { title: 'Qademy for Business', links: [{ label: 'Qademy Business', href: '/business' }] },
-  { title: 'Legal and accessibility', links: [{ label: 'Accessibility statement', href: '#' }, { label: 'Privacy policy', href: '#' }, { label: 'Terms', href: '#' }, { label: 'Sitemap', href: '#' }] },
+  { title: 'Legal and accessibility', links: [{ label: 'Accessibility statement', href: '#' }, { label: 'Privacy policy', href: '#' }, { label: 'Terms', href: '#' }, { label: 'Sitemap', href: '/sitemap' }] },
 ];

@@ -1,8 +1,9 @@
 import type { LearningPathSummary } from '@qademy/shared';
 import { PathCard } from '@/components/paths/path-card';
 import { getLearningPaths } from '@/lib/catalog';
+import { canonical } from '@/lib/site-url';
 
-export const metadata = { title: 'Learning paths', description: 'Courses in the order to take them, with one certificate for the whole path.' };
+export const metadata = { title: 'Learning paths', description: 'Courses in the order to take them, with one certificate for the whole path.', ...canonical('/paths') };
 
 /** Every published learning path (FR-CRT-004). */
 export default async function LearningPathsPage() {

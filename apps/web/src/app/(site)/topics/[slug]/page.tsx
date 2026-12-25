@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
-import { landingBlocks } from '@qademy/shared';
+import { courseListJsonLd, landingBlocks } from '@qademy/shared';
 import { CatalogCourseCard } from '@/components/catalog/catalog-course-card';
+import { JsonLd } from '@/components/seo/json-ld';
 import { CatalogUnavailable, getLandingPage } from '@/lib/catalog';
 import { getSessionUser } from '@/lib/session';
+import { canonical, shareCard } from '@/lib/site-url';
 import { getLandingPreview } from '@/lib/studio';
 
 type Params = Promise<{ slug: string }>;
@@ -22,18 +24,15 @@ const load = cache(async (slug: string) => {
   return (await getSessionUser())?.canReview ? getLandingPreview(slug) : null;
 });
 
-/** The site's own address (APP_URL); without it no canonical address is given, rather than a wrong one. */
-const siteUrl = process.env.APP_URL?.replace(/\/$/, '');
-
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const page = await load((await params).slug);
   if (!page || page === 'unavailable') return { title: 'Courses', robots: { index: false } };
-  const url = siteUrl ? `${siteUrl}/topics/${page.slug}` : undefined;
+  const path = `/topics/${page.slug}`;
   return {
     title: page.seoTitle,
     description: page.seoDescription,
-    ...(url ? { alternates: { canonical: url } } : {}),
-    openGraph: { type: 'website', siteName: 'Qademy', title: page.seoTitle, description: page.seoDescription, ...(url ? { url } : {}) },
+    ...canonical(path),
+    ...shareCard(path, page.seoTitle, page.seoDescription),
     ...(page.published ? {} : { robots: { index: false } }),
   };
 }
@@ -53,6 +52,7 @@ export default async function LandingPageView({ params }: { params: Params }) {
 
   return (
     <div className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
+      {page.published && page.courses.length > 0 && <JsonLd make={(site) => courseListJsonLd(site, page.courses.map((c) => c.slug))} />}
       {!page.published && (
         <p role="status" className="mb-6 rounded-md border border-border bg-amber-100 p-3 text-body-sm text-amber-900">
           Not published: only admins and content moderators can see this page.{' '}

@@ -2,13 +2,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
-import { COURSE_LEVEL_LABEL, landingBlocks, type LearningPathCourse } from '@qademy/shared';
+import { COURSE_LEVEL_LABEL, courseListJsonLd, landingBlocks, type LearningPathCourse } from '@qademy/shared';
 import { CourseImage } from '@/components/catalog/course-image';
 import { CoursePrice } from '@/components/catalog/course-price';
 import { levelBars } from '@/components/catalog/language-thumb';
 import { CheckIcon } from '@/components/icons';
+import { JsonLd } from '@/components/seo/json-ld';
 import { CatalogUnavailable, formatHours, getLearningPath, plural } from '@/lib/catalog';
 import { getSessionUser } from '@/lib/session';
+import { canonical, shareCard } from '@/lib/site-url';
 import { getLearningPathPreview } from '@/lib/studio';
 
 type Params = Promise<{ slug: string }>;
@@ -28,7 +30,7 @@ const load = cache(async (slug: string) => {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const path = await load((await params).slug);
   if (!path || path === 'unavailable') return { title: 'Learning path', robots: { index: false } };
-  return { title: path.title, description: path.summary, openGraph: { type: 'website', siteName: 'Qademy', title: path.title, description: path.summary }, ...(path.published ? {} : { robots: { index: false } }) };
+  return { title: path.title, description: path.summary, ...canonical(`/paths/${path.slug}`), ...shareCard(`/paths/${path.slug}`, path.title, path.summary), ...(path.published ? {} : { robots: { index: false } }) };
 }
 
 /** A learning path (FR-CRT-004): its courses in order, how far the signed-in person is, and the certificate it earns. */
@@ -48,6 +50,7 @@ export default async function LearningPathPage({ params }: { params: Params }) {
 
   return (
     <div className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
+      {path.published && <JsonLd make={(site) => courseListJsonLd(site, path.courses.flatMap((c) => (c.card ? [c.card.slug] : [])))} />}
       {!path.published && (
         <p role="status" className="mb-6 rounded-md border border-border bg-amber-100 p-3 text-body-sm text-amber-900">
           Not published: only admins and content moderators can see this path.{' '}

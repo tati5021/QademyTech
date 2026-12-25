@@ -22,6 +22,13 @@ async function get<T>(path: string): Promise<T | null> {
 
 export const getCategories = async () => (await get<CategoryNode[]>('/catalog/categories')) ?? [];
 
+/** Every public page worth finding (NFR-011). */
+export async function getSitemap() {
+  const data = await get<import('@qademy/shared').SitemapData>('/catalog/sitemap');
+  if (!data) throw new CatalogUnavailable('/catalog/sitemap');
+  return data;
+}
+
 /** The home page's rows of real courses (FR-DSC-007). */
 export const getHome = () => get<import('@qademy/shared').HomeSections>('/catalog/home');
 

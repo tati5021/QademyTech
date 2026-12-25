@@ -6,19 +6,25 @@ import {
   PRICE_FILTERS,
   languageList,
   RATING_FILTERS,
+  breadcrumbJsonLd,
+  categoryPath,
+  courseListJsonLd,
   type CategoryNode,
   type FacetOption,
 } from '@qademy/shared';
 import { CatalogCourseCard } from '@/components/catalog/catalog-course-card';
 import { Stars } from '@/components/home/course-card';
+import { JsonLd } from '@/components/seo/json-ld';
 import {
   CatalogUnavailable,
   getCategories,
   getCourses,
   languageName,
+  plural,
   type CourseFilters,
 } from '@/lib/catalog';
 import { getCourseLanguages } from '@/lib/preferences';
+import { canonical, shareCard } from '@/lib/site-url';
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
@@ -85,13 +91,24 @@ export async function generateMetadata({
   searchParams: Search;
 }): Promise<Metadata> {
   const f = readFilters(await searchParams);
-  if (f.topic) return { title: `${f.topic} courses` };
-  if (f.q) return { title: `Courses matching “${f.q}”` };
+  // Search results aren't pages for search engines, though the courses they link to are (NFR-011).
+  const unlisted = { robots: { index: false, follow: true } };
+  if (f.topic) return { title: `${f.topic} courses`, ...unlisted };
+  if (f.q) return { title: `Courses matching “${f.q}”`, ...unlisted };
   try {
     const { top, sub } = locate(await getCategories(), f);
-    return { title: sub ? `${sub.name} courses` : top ? `${top.name} courses` : 'Courses' };
+    const at = sub ?? top;
+    // A category with no published courses, or one that doesn't exist.
+    if (!at && (f.category || f.sub)) return { title: 'Courses', ...unlisted };
+    const title = at ? `${at.name} courses` : 'Courses';
+    const description = at
+      ? `${plural(at.courseCount, 'online course')} in ${at.name}${sub && top ? `, part of ${top.name}` : ''}. Learn in your browser with short lessons, labs and quizzes, and earn a certificate.`
+      : 'Every online course on Qademy. Learn in your browser with short lessons, labs and quizzes, and earn a certificate for every course.';
+    const path = at ? categoryPath(at.slug, sub ? top?.slug : null) : '/courses';
+    // Filters and sorting show the same courses, so they all name the category's own address.
+    return { title, description, ...canonical(path), ...shareCard(path, title, description) };
   } catch {
-    return { title: 'Courses' };
+    return { title: 'Courses', ...unlisted };
   }
 }
 
@@ -136,6 +153,20 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
 
   return (
     <div className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-10">
+      {!filters.q && !filters.topic && result.courses.length > 0 && (
+        <>
+          <JsonLd make={(site) => courseListJsonLd(site, result.courses.map((c) => c.slug))} />
+          <JsonLd
+            make={(site) =>
+              breadcrumbJsonLd(site, [
+                { name: 'Courses', path: '/courses' },
+                ...(top ? [{ name: top.name, path: categoryPath(top.slug) }] : []),
+                ...(top && sub ? [{ name: sub.name, path: categoryPath(sub.slug, top.slug) }] : []),
+              ])
+            }
+          />
+        </>
+      )}
       <nav aria-label="Breadcrumb" className="text-body-sm text-text-secondary">
         <ol className="flex flex-wrap items-center gap-1">
           <li>

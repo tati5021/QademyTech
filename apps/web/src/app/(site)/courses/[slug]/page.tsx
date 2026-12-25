@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { affiliateLink, countryName, COURSE_LEVEL_LABEL, type CourseDetail, type LectureOutline } from '@qademy/shared';
+import { cache } from 'react';
+import { affiliateLink, breadcrumbJsonLd, categoryPath, countryName, courseDescription, courseJsonLd, coursePath, COURSE_LEVEL_LABEL, type CourseDetail, type LectureOutline } from '@qademy/shared';
 import { BestsellerBadge, CatalogCourseCard, RatingOrNew } from '@/components/catalog/catalog-course-card';
 import { CourseAnnouncementsList } from '@/components/catalog/course-announcements';
 import { CourseReviews } from '@/components/catalog/course-reviews';
@@ -14,25 +15,30 @@ import { CopyLink } from '@/components/affiliate/affiliate-home';
 import { CheckIcon } from '@/components/icons';
 import { LocalPriceNote } from '@/components/local-price';
 import { CourseActions } from '@/components/learning/course-actions';
+import { JsonLd } from '@/components/seo/json-ld';
 import { getCart, getCourseAnnouncements, getCourseReviews, getCourseState, getPaymentsConfig } from '@/lib/learning';
 import { getAffiliateLink } from '@/lib/studio';
 import { CatalogUnavailable, formatCoursePrice, formatDuration, formatHours, formatMonth, getCourse, getLearningPaths, languageName, plural } from '@/lib/catalog';
+import { canonical, shareCard } from '@/lib/site-url';
 
 type Params = Promise<{ slug: string }>;
 
-async function load(slug: string): Promise<CourseDetail | 'unavailable' | null> {
+/** Asked for once per visit, for the page and its metadata. */
+const load = cache(async (slug: string): Promise<CourseDetail | 'unavailable' | null> => {
   try {
     return await getCourse(slug);
   } catch (err) {
     if (err instanceof CatalogUnavailable) return 'unavailable';
     throw err;
   }
-}
+});
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const course = await load((await params).slug);
-  if (!course || course === 'unavailable') return { title: 'Course' };
-  return { title: course.title, description: course.subtitle ?? undefined };
+  if (!course || course === 'unavailable') return { title: 'Course', robots: { index: false } };
+  const description = courseDescription(course);
+  const path = coursePath(course.slug);
+  return { title: course.title, description, ...canonical(path), ...shareCard(path, course.title, description, course.thumbnailUrl) };
 }
 
 export default async function CoursePage({ params, searchParams }: { params: Params; searchParams: Promise<{ coupon?: string | string[] }> }) {
@@ -63,6 +69,16 @@ export default async function CoursePage({ params, searchParams }: { params: Par
 
   return (
     <>
+      <JsonLd make={(site) => courseJsonLd(site, course)} />
+      <JsonLd
+        make={(site) =>
+          breadcrumbJsonLd(site, [
+            { name: 'Courses', path: '/courses' },
+            ...course.categoryPath.map((c, i) => ({ name: c.name, path: categoryPath(c.slug, i === 0 ? null : course.categoryPath[0].slug) })),
+            { name: course.title, path: coursePath(course.slug) },
+          ])
+        }
+      />
       {/* Header band */}
       <section className="bg-bg-inverse text-text-inverse">
         <div className="mx-auto grid max-w-page gap-8 px-4 py-8 md:px-6 md:py-10 lg:grid-cols-[1fr_340px]">

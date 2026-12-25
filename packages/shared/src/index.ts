@@ -56,4 +56,5 @@ export * from './newsletters';
 export * from './study-groups';
 export * from './affiliates';
 export * from './cookie-consent';
+export * from './seo';
 export * from './local-prices';

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { CourseSummary, HomeSections } from '@qademy/shared';
+import { siteJsonLd, type CourseSummary, type HomeSections } from '@qademy/shared';
 import { aiBand, certifications, essentialSkills, fallbackBanners, partners, popularSkills } from '@/content/home';
 import { ArrowRightIcon, AwardIcon, CheckIcon } from '@/components/icons';
 import { CourseCarousel } from '@/components/home/course-carousel';
@@ -7,9 +7,13 @@ import { CourseThumb, HeroArtwork } from '@/components/home/course-thumb';
 import { HeroCarousel } from '@/components/home/hero-carousel';
 import { RecommendedCourses } from '@/components/home/recommended-courses';
 import { SkillTabs } from '@/components/home/skill-tabs';
+import { JsonLd } from '@/components/seo/json-ld';
 import { getHome } from '@/lib/catalog';
 import { getRecommendations } from '@/lib/learning';
 import { getSessionUser } from '@/lib/session';
+import { canonical } from '@/lib/site-url';
+
+export const metadata = canonical('/');
 
 const container = 'mx-auto max-w-page px-4 md:px-6';
 const primaryButton =
@@ -43,6 +47,7 @@ export default async function HomePage() {
   const home = found ?? EMPTY;
   return (
     <>
+      <JsonLd make={siteJsonLd} />
       <HeroCarousel banners={home.banners.length ? home.banners : fallbackBanners} />
 
       {/* Learn essential career and life skills */}

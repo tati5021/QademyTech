@@ -43,6 +43,12 @@ export class CatalogController {
     return this.rates.current();
   }
 
+  /** GET /api/catalog/sitemap: every public page worth finding, for /sitemap.xml and /sitemap (NFR-011). */
+  @Get('sitemap')
+  sitemap() {
+    return this.catalog.sitemap();
+  }
+
   /** GET /api/catalog/pages/:slug: a published landing page with its courses (FR-ADM-010). */
   @Get('pages/:slug')
   async page(@Param('slug') slug: string, @Req() req: HttpRequest) {

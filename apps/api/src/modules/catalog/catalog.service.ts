@@ -27,6 +27,7 @@ import {
   type SignedVideo,
   baseLanguage,
   uploadedVideoId,
+  type SitemapData,
 } from '@qademy/shared';
 import { signedVideo } from '../media/video-address';
 import { CourseSearch, databaseSearchWhere } from './course-search';
@@ -190,6 +191,35 @@ export class CatalogService {
       .filter((r) => !r.parentId)
       .map(node)
       .filter((c) => c.courseCount > 0);
+  }
+
+  /** Published courses, the categories they are in, and published landing pages and learning paths (NFR-011). */
+  async sitemap(): Promise<SitemapData> {
+    const published = { where: { published: true }, orderBy: { slug: 'asc' } } as const;
+    const [tree, courses, topics, paths] = await Promise.all([
+      this.categories(),
+      prisma.course.findMany({
+        where: { status: 'PUBLISHED' },
+        orderBy: { title: 'asc' },
+        select: { slug: true, title: true, contentUpdatedAt: true, updatedAt: true, category: { select: { slug: true } } },
+      }),
+      prisma.landingPage.findMany({ ...published, select: { slug: true, heading: true, updatedAt: true } }),
+      prisma.learningPath.findMany({ ...published, select: { slug: true, title: true, updatedAt: true } }),
+    ]);
+    const changed = courses.map((c) => ({ slug: c.slug, title: c.title, category: c.category?.slug, updatedAt: (c.contentUpdatedAt ?? c.updatedAt).toISOString() }));
+    // A category page changes with its newest course; a top category lists those of its subcategories too.
+    const newest = (slugs: string[]) =>
+      changed.reduce<string | null>((max, c) => (c.category && slugs.includes(c.category) && (!max || c.updatedAt > max) ? c.updatedAt : max), null);
+    const slugsUnder = (c: CategoryNode): string[] => [c.slug, ...c.children.flatMap(slugsUnder)];
+    return {
+      courses: changed.map(({ slug, title, updatedAt }) => ({ slug, title, updatedAt })),
+      categories: tree.flatMap((top) => [
+        { slug: top.slug, name: top.name, parent: null, updatedAt: newest(slugsUnder(top)) },
+        ...top.children.map((sub) => ({ slug: sub.slug, name: sub.name, parent: top.slug, updatedAt: newest(slugsUnder(sub)) })),
+      ]),
+      topics: topics.map((t) => ({ slug: t.slug, title: t.heading, updatedAt: t.updatedAt.toISOString() })),
+      paths: paths.map((p) => ({ slug: p.slug, title: p.title, updatedAt: p.updatedAt.toISOString() })),
+    };
   }
 
   /**
