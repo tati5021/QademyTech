@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (541 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (546 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -560,6 +560,11 @@ Every commit on `main` from the first to the latest (541 commits; merges, and 16
 | 539 | 2026-12-25 | `4312f1b` | Tests | Tests for speed: UT-SPD-01, API-SPD-01 to 03, UI-151 and UI-152, and a tool that measures a production build; 717 test cases | NFR-007, NFR-008 |
 | 540 | 2026-12-25 | `dcae526` | Documentation | Documents: NFR-007 and NFR-008 are built in 11742f6 and e50997f, page and search speed; 102 built, 8 partly built; 716 of 717 pass; FRD and requirements page history up to 4312f1b, 539 commits | NFR-007, NFR-008 |
 | 541 | 2026-12-25 | `c593ce2` | Documentation | Test reports, screenshots and traceability matrix: 716 of 717 pass, 1 skipped, with NFR-007 and NFR-008 built | NFR-007, NFR-008 |
+| 542 | 2026-12-25 | `5b64d0b` | Documentation | FRD history up to c593ce2, 541 commits | NFR-007, NFR-008 |
+| 543 | 2026-12-25 | `f0833d7` | Documentation | Requirements page history up to c593ce2, 541 commits | NFR-007, NFR-008 |
+| 544 | 2026-12-25 | `a309dd8` | Feature | Database indexes for what every learner's visit looks up | NFR-009 |
+| 545 | 2026-12-25 | `be89407` | Feature | Lighter progress, badges and recommendations, so four API processes carry 10,000 learners at once | NFR-009 |
+| 546 | 2026-12-25 | `df72ae0` | Tests | Tests for many learners at once: UT-LOD-01 and 02, API-LOD-01 to 03, and a tool that plays thousands of learners against a copy of the database; 722 test cases | NFR-009 |
 
 ## All requirements
 
@@ -789,7 +794,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | NFR-006 | Payments | Card data is handled only by the payment gateway, keeping Qademy within PCI DSS SAQ-A scope. | Not started | — | — |
 | NFR-007 | Performance | Catalog and course pages load in under 2.5 seconds (Largest Contentful Paint) at the 75th percentile. | Built | On a production build on a local machine with 1,008 courses and large pictures, a slow phone (1.6 Mbit/s, 150 ms, a processor 4 times slower) shows the main content of the home page, catalog, search results and a course page in 1.1 to 1.7 seconds. Courses come 24 to a page, and pictures are sent about as big as they show and only when needed. Measure again with tests/tools/page-speed.mjs on the live site, where distance and hosting count too. | `11742f6`, `e50997f` |
 | NFR-008 | Performance | Search returns results in under 300 ms at the 95th percentile. | Built | With 1,008 courses on a local machine, 95% of search results pages answer within 105 ms. Results come 24 to a page, and an enrolment or a rating no longer rebuilds the search index: only courses that changed are read and sent again. Measure again on the live site, and under load (NFR-009). | `11742f6` |
-| NFR-009 | Scalability | The system supports 10,000 concurrent learners at launch and scales horizontally. Transcoding and emails run on background job queues. | Partly built | Emails are sent, and uploaded videos transcoded, through the Redis queue and worker. Log-in and rate limit counts are in Redis, so the API can run as several processes. Load targets are not tested. | `8512db6`, `d28df10`, `47c3ac4` |
+| NFR-009 | Scalability | The system supports 10,000 concurrent learners at launch and scales horizontally. Transcoding and emails run on background job queues. | Partly built | Emails are sent, and uploaded videos transcoded, through the Redis queue and worker. Log-in and rate limit counts are in Redis, so the API can run as several processes, and jobs on a timer can run in all of them. On one laptop with a copy of the database, 4 API processes answered 95% of the requests of 10,000 learners at once within 43 ms, with none failed; with the website’s servers on the same laptop too, it was about 1 second (258 ms with 8,000 learners). Measure again on the live hosting, with video delivery, before launch. | `8512db6`, `d28df10`, `47c3ac4`, `a309dd8`, `be89407` |
 | NFR-010 | Availability | Uptime is at least 99.9% per month, with daily backups and a recovery point objective of 24 hours. | Not started | — | — |
 | NFR-011 | SEO | Course and category pages are rendered on the server, with a sitemap and structured data (schema.org Course). | Built | Course, category, learning path and landing pages are rendered on the server, each with a description, a share card and one address of its own that leaves out filters and coupons (WEB-29). /sitemap.xml lists every published one with its date, straight from the catalog, and /robots.txt names it (API-SEO-01, UT-SEO-01, WEB-28); Sitemap in the footer opens the same list for people (UI-148). Course pages carry schema.org Course data: price, level, study time, instructor, and the rating once there are reviews; categories and paths list their courses (UT-SEO-02, UT-SEO-03, WEB-29). Searches and empty categories are kept out of search engines. The live site needs APP_URL set to its address, and its sitemap submitted to Google Search Console. | `1c63f8d`, `3720a07`, `254a548` |
 | NFR-012 | Accessibility | Pages meet WCAG 2.1 AA. | Partly built | Basic checks only: page language, titles and form labels. A full WCAG 2.1 AA audit is not done. | `1e702a0`, `5362f38`, `1c63f8d` |

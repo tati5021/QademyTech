@@ -161,6 +161,37 @@ The home page, catalog and course pages must show their main content within 2.5 
 With 1,008 courses on a local machine (25 December 2026), a slow phone showed the main content in 1.1 to 1.7 seconds, and 95% of
 results pages answered within 105 ms (777 ms before). Measure again on the live site.
 
+## Load
+
+Qademy should carry 10,000 learners at once (NFR-009). It runs as several processes behind a load balancer: log-in and rate limit
+counts are in Redis, sessions in the database, and every job on a timer claims or locks its row before it sends or pays.
+
+- **Opening a page** is what learners do most, so `updateCourse` (`learning.service.ts`) uses one write and one count, and
+  `award` (`achievements.service.ts`) one question, only when a page is completed for the first time.
+- **Recommendations** look at each course's 2,000 newest learners (`RECOMMENDATION_LIMITS.sample`).
+- **Kept in memory:** a course's list of files, its video pages and the player's changed scripts, until the files change.
+- **Indexes:** migration `20270108090000_load_indexes`. A column looked up on a visit must lead an index (API-LOD-03).
+- **Connections:** each process opens at most 10 to the database, or `DATABASE_POOL_SIZE`. Together they must stay under the
+  database's `max_connections` (100 unless changed).
+
+**Measuring:** `node tests/tools/load.mjs` plays learners who each do something every 30 seconds. It writes, so use it only on
+a copy of the database. The first lines of `tests/tools/load-data.sql` say how to make the copy, start an API on it and clean up
+afterwards; it adds 10,000 learners, and refuses a database whose name doesn't end in `_load`. For the website, build it with
+`API_INTERNAL_URL` set to that API, start it on another port, and add `web` to the command.
+
+Measured on one laptop (25 December 2026) that also ran the database and the test itself, in single runs of 8 to 14 seconds:
+
+| Servers | Learners | 95% within | Failed |
+|---|---|---|---|
+| 4 API processes, before the changes | 10,000 | 10 s (the limit) | 463 of 3,449 |
+| 4 API processes | 10,000 | 43 ms | 0 |
+| 4 API processes | 20,000 | 1.2 s | 0 |
+| 3 website and 4 API processes | 8,000 | 258 ms | 0 |
+| 4 website and 5 API processes | 10,000 | about 1 s | 0 |
+
+Measure again on the live hosting before launch, with the database on a server of its own. Video delivery and transcoding were
+not part of this.
+
 ## Security
 
 Qademy was tested against the OWASP Top 10 (NFR-004) on 25 December 2026. The attacks are kept as tests (`UT-SEC`, `API-SEC`,
