@@ -80,9 +80,23 @@ export function countryName(code: string): string {
 /** Where the content networks in front of a site say a visitor is. */
 export const COUNTRY_HEADERS = ['cf-ipcountry', 'cloudfront-viewer-country', 'x-vercel-ip-country'] as const;
 
+type Env = Record<string, string | undefined>;
+const serverEnv = (): Env => (typeof process === 'undefined' ? {} : process.env);
+
+/**
+ * The headers to believe about where a visitor is. A visitor can send any header themselves, so a live site believes only
+ * the one its content network sets, named in COUNTRY_HEADER, and none until it is named (NFR-004). Outside production, all
+ * of the known ones, unless one is named.
+ */
+export function countryHeaders(env: Env = serverEnv()): readonly string[] {
+  const named = (env.COUNTRY_HEADER ?? '').trim().toLowerCase();
+  if (/^[a-z0-9-]+$/.test(named)) return [named];
+  return env.NODE_ENV === 'production' ? [] : COUNTRY_HEADERS;
+}
+
 /** The country those headers give; null when there is none or it is unknown (XX). Tor (T1) is a place of its own. */
-export function visitorCountry(header: (name: string) => string | string[] | null | undefined): string | null {
-  for (const name of COUNTRY_HEADERS) {
+export function visitorCountry(header: (name: string) => string | string[] | null | undefined, env?: Env): string | null {
+  for (const name of countryHeaders(env)) {
     const value = header(name);
     const code = (Array.isArray(value) ? value[0] : value)?.trim().toUpperCase();
     if (code && /^[A-Z][A-Z0-9]$/.test(code) && code !== 'XX') return code;
@@ -94,8 +108,11 @@ export function visitorCountry(header: (name: string) => string | string[] | nul
  * The country whose prices someone gets. For an account it is the country given at sign-up, which they can't change, and
  * only while they aren't seen in another one: a cheaper country chosen at sign-up isn't enough. A guest sees the prices of
  * where they are. Null for the usual prices.
+ *
+ * On a live site an account must be seen in its country: when nothing says where someone is, they get the usual prices.
  */
-export function priceCountryOf(account: { country: string | null } | null, seen: string | null): string | null {
-  const country = account ? (seen && seen !== account.country ? null : account.country) : seen;
+export function priceCountryOf(account: { country: string | null } | null, seen: string | null, env: Env = serverEnv()): string | null {
+  const believed = seen ?? (env.NODE_ENV === 'production' ? null : account?.country ?? null);
+  const country = account && believed !== account.country ? null : believed;
   return country === SELLING_COUNTRY ? null : country;
 }

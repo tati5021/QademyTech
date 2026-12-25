@@ -1,5 +1,5 @@
 import { headers } from 'next/headers';
-import { COUNTRY_HEADERS } from '@qademy/shared';
+import { countryHeaders } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -10,6 +10,6 @@ const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL
  */
 export async function apiFetch(path: string, sent: Record<string, string> = {}): Promise<Response> {
   const h = await headers();
-  const passedOn = ['x-forwarded-for', ...COUNTRY_HEADERS].flatMap((name) => (h.get(name) ? [[name, h.get(name)!] as const] : []));
+  const passedOn = ['x-forwarded-for', ...countryHeaders()].flatMap((name) => (h.get(name) ? [[name, h.get(name)!] as const] : []));
   return fetch(`${API_URL}${path}`, { headers: { ...sent, ...Object.fromEntries(passedOn) }, cache: 'no-store' });
 }
