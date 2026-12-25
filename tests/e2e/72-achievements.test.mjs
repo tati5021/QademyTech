@@ -116,9 +116,13 @@ tc('API-ACH-02', async () => {
   await learnedOn('fresh', 2, 1);
   await Promise.all([1, 1, 1].map((n) => ok('fresh', 'POST', `/learning/player/${SLUG}/progress`, { pageId: `p${n}` })));
   const titles = async (who) => (await notices(who)).map((n) => n.title).sort();
-  assert.deepEqual(await titles('fresh'), ['You earned a badge: First steps', 'You earned a badge: Warming up'], 'at once, and once each');
+  // Requests at the same moment may tell of the two badges in one notification or in two: each is told of once.
+  const first = await notices('fresh');
+  const words = first.map((n) => `${n.title} ${n.body}`).join(' ');
+  for (const name of ['First steps', 'Warming up']) assert.equal(words.split(name).length - 1, 1, `${name}, at once and once: ${words}`);
+  assert.deepEqual((await prisma.learnerBadge.findMany({ where: { userId: people.fresh }, select: { key: true } })).map((b) => b.key).sort(), ['first-page', 'streak-3']);
   await ok('fresh', 'POST', `/learning/player/${SLUG}/progress`, { pageId: 'p2' });
-  assert.equal((await notices('fresh')).length, 2);
+  assert.equal((await notices('fresh')).length, first.length, 'the next page earns none');
   const view = await mine('fresh');
   assert.deepEqual([view.points, view.streak.current], [3 * 10 + 2 * 5, 3]);
   assert.deepEqual(await prisma.learnerBadge.count({ where: { userId: people.fresh } }), 2);

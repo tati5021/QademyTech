@@ -13,6 +13,8 @@ export const RECOMMENDATION_LIMITS = {
   perSubcategory: 4,
   /** "Learners of X also take this" needs at least this many learners of both, so it never tells of one person. */
   minTogether: 3,
+  /** Of a course's learners, how many are looked at for what they also take: its newest, so big courses cost no more (NFR-009). */
+  sample: 2000,
   /** Only the latest this-many courses someone takes are looked at. */
   recentCourses: 10,
   /** A course not opened for this many days counts half. */

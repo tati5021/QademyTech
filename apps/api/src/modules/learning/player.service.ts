@@ -77,6 +77,10 @@ const OUTSIDE_FRAME = /(<iframe\b[^>]*?)\ssrc=(?="https:\/\/(?:www\.youtube-noco
 @Injectable()
 export class PlayerService {
   private cache = new Map<string, { version: number; course: PackageCourse }>();
+  /** Worked out once for each version of a course: every page a learner opens asks (NFR-009). */
+  private videoPages = new WeakMap<PackageCourse, Set<string>>();
+  /** The package scripts changed as they are served, kept until the file changes. */
+  private changed = new Map<string, { mtimeMs: number; size: number; body: string }>();
 
   /** The package folder of a published course, or of an unpublished one this user is enrolled in; otherwise 404. */
   async locate(slug: string, userId: string | null): Promise<{ courseId: string; slug: string; title: string; dir: string; priceMinor: number }> {
@@ -111,11 +115,17 @@ export class PlayerService {
   }
 
   /** The ids of the pages that show a video (FR-LRN-003), read from the course's package; quiz pages never count. */
-  videoPageIds(contentPath: string | null): Set<string> {
+  videoPageIds(contentPath: string | null): ReadonlySet<string> {
     const dir = contentPath ? packageDir(contentPath) : null;
     if (!dir) return new Set();
-    const pages = packagePages(this.course(dir)).filter(({ page }) => !page.quiz && hasLessonVideo(page.html));
-    return new Set(pages.map(({ page, mi, si, pi }) => pageIdOf(page, mi, si, pi)));
+    const course = this.course(dir);
+    let ids = this.videoPages.get(course);
+    if (!ids) {
+      const pages = packagePages(course).filter(({ page }) => !page.quiz && hasLessonVideo(page.html));
+      ids = new Set(pages.map(({ page, mi, si, pi }) => pageIdOf(page, mi, si, pi)));
+      this.videoPages.set(course, ids);
+    }
+    return ids;
   }
 
   /** Each page's estimated length in seconds, worked out as when a course is published: for the preview of a draft. */
@@ -240,6 +250,16 @@ export class PlayerService {
     return null;
   }
 
+  /** A package script with Qademy's changes made to it. */
+  private changedScript(file: string, change: (source: string) => string): string {
+    const { mtimeMs, size } = statSync(file);
+    const known = this.changed.get(file);
+    if (known && known.mtimeMs === mtimeMs && known.size === size) return known.body;
+    const body = change(readFileSync(file, 'utf8'));
+    this.changed.set(file, { mtimeMs, size, body });
+    return body;
+  }
+
   /** A brand file (stylesheet, logos, watermark, fonts), else a file from the package's css/, img/ or js/ folder, or 404. */
   staticFile(dir: string, path: string): PlayerFile {
     const brand = brandFileFor(path);
@@ -256,8 +276,8 @@ export class PlayerService {
     if (!contentType) throw notFound();
     // The package's player sends quiz answers to the server to be marked (FR-LRN-007), when the bridge says so.
     // Its Python, and the programs of "Try it" boxes, run sealed off from the site (NFR-004).
-    if (rel === 'js/player.js') return { body: sealPlayer(patchPlayerQuiz(readFileSync(file, 'utf8'))), contentType, cacheControl: STATIC_CACHE };
-    if (rel === 'js/try-it.js') return { body: sealTryIt(readFileSync(file, 'utf8')), contentType, cacheControl: STATIC_CACHE };
+    if (rel === 'js/player.js') return { body: this.changedScript(file, (source) => sealPlayer(patchPlayerQuiz(source))), contentType, cacheControl: STATIC_CACHE };
+    if (rel === 'js/try-it.js') return { body: this.changedScript(file, sealTryIt), contentType, cacheControl: STATIC_CACHE };
     return { body: readFileSync(file), contentType, cacheControl: STATIC_CACHE };
   }
 }

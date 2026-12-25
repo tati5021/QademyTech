@@ -104,6 +104,30 @@ export class AchievementsService {
     return { sources, streak, counts };
   }
 
+  /**
+   * What badges are given for, as in progress(), without the points: asked each time a learner completes a page, so in
+   * one light question (NFR-009).
+   */
+  private async badgeCounts(userId: string): Promise<BadgeCounts> {
+    const [{ days, ...counts }] = await prisma.$queryRaw<(Omit<BadgeCounts, 'longestStreak'> & { days: string[] })[]>`
+      SELECT done."pages", done."tests",
+        (SELECT count(*)::int FROM "QuizAttempt" WHERE "userId" = ${userId} AND "scorePct" >= 100) AS "perfect",
+        (SELECT count(*)::int FROM "Enrollment" WHERE "userId" = ${userId} AND "completedAt" IS NOT NULL) AS "courses",
+        (SELECT count(*)::int FROM "Answer" w
+           JOIN "Question" k ON k."id" = w."questionId"
+           JOIN "Lecture" l ON l."id" = k."lectureId"
+           JOIN "Section" s ON s."id" = l."sectionId"
+           JOIN "Course" c ON c."id" = s."courseId"
+          WHERE w."userId" = ${userId} AND w."isAccepted" AND w."hiddenAt" IS NULL AND c."instructorId" <> w."userId") AS "answers",
+        (SELECT coalesce(array_agg(DISTINCT "day"::text), '{}') FROM "LearnerActivity" WHERE "userId" = ${userId}) AS "days"
+      FROM (SELECT count(*)::int AS "pages", count(coalesce(q."id", a."id"))::int AS "tests"
+              FROM "LectureProgress" p
+              LEFT JOIN "Quiz" q ON q."lectureId" = p."lectureId"
+              LEFT JOIN "Assignment" a ON a."lectureId" = p."lectureId"
+             WHERE p."userId" = ${userId} AND p."completedAt" IS NOT NULL) done`;
+    return { ...counts, longestStreak: streakOf(days, todayIn(ACTIVITY_TIME_ZONE)).longest };
+  }
+
   /** Give the badges reached and not yet held, and tell the person. Two requests at once can't give one twice. */
   private async give(userId: string, counts: BadgeCounts): Promise<void> {
     const reached = badgesReached(counts);
@@ -119,7 +143,7 @@ export class AchievementsService {
   /** Check for new badges after learning. Never fails the request it is part of. */
   async award(userId: string): Promise<void> {
     try {
-      await this.give(userId, (await this.progress(userId)).counts);
+      await this.give(userId, await this.badgeCounts(userId));
     } catch (err) {
       this.logger.warn(`Couldn't check badges: ${(err as Error).message}`);
     }

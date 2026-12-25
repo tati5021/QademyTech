@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, prisma, type Enrollment } from '@qademy/db';
 import { checkQuizAnswers, joinWatched, LECTURE_COMPLETE_THRESHOLD, markQuiz, QUIZ_LIMITS, quizKey, watchedShare, type CourseLearningState, type MarkableQuestion, type QuizAnswer, type QuizResultReply, type QuizStartReply, type MyCourse, type ArchiveState, type ProgressReply, type SessionUser, type WatchedVideo } from '@qademy/shared';
@@ -201,7 +202,7 @@ export class LearningService {
   async recordPosition(user: SessionUser, slug: string, pageId: string, seconds: number, watched?: WatchedVideo & { duration: number }): Promise<ProgressReply> {
     const { course, enrollment, lecture } = await this.enrolledPage(user, slug, pageId);
     const key = { userId_lectureId: { userId: user.id, lectureId: lecture.id } };
-    const { done, completes } = await prisma.$transaction(async (tx) => {
+    const keep = async (tx: Prisma.TransactionClient) => {
       // The upsert locks the row until the end, so parts sent by two devices at once are both kept.
       const row = await tx.lectureProgress.upsert({
         where: key,
@@ -214,7 +215,9 @@ export class LearningService {
       await tx.lectureProgress.update({ where: key, data: { watched: { video: watched.video, parts } } });
       const enough = watchedShare(parts, watched.duration) >= LECTURE_COMPLETE_THRESHOLD;
       return { done: false, completes: enough && this.player.videoPageIds(course.contentPath).has(pageId) };
-    });
+    };
+    // Without parts played there is one thing to write, so no transaction is needed.
+    const { done, completes } = await (watched ? prisma.$transaction(keep) : keep(prisma));
     if (completes) return this.updateCourse(user, course.id, enrollment, lecture.id, { completes });
     return { progressPct: Math.round(enrollment.progressPct), pageCompleted: done, completedAt: enrollment.completedAt?.toISOString() ?? null };
   }
@@ -321,16 +324,24 @@ export class LearningService {
 
   /** Touch a page's progress, completing it when `completes`, and bring the enrolment up to date with it. */
   private async updateCourse(user: Pick<SessionUser, 'id'>, courseId: string, enrollment: Enrollment, lectureId: string, { completes, opened }: { completes: boolean; opened?: boolean }): Promise<ProgressReply> {
-    const key = { userId_lectureId: { userId: user.id, lectureId } };
-    await prisma.lectureProgress.upsert({ where: key, update: { updatedAt: new Date() }, create: { userId: user.id, lectureId } });
-    // Only ever set here, and only once: the first completion keeps its date. The parts watched are not needed after it.
-    const newlyDone = completes && (await prisma.lectureProgress.updateMany({ where: { userId: user.id, lectureId, completedAt: null }, data: { completedAt: new Date(), watched: Prisma.DbNull } })).count > 0;
+    const now = new Date().toISOString();
+    // One write for opening and completing (NFR-009). Only the first completion counts and keeps its date; the parts watched
+    // are not needed after it.
+    const [page] = await prisma.$queryRaw<{ done: boolean; newlyDone: boolean }[]>`
+      INSERT INTO "LectureProgress" AS p ("id", "userId", "lectureId", "completedAt", "updatedAt")
+      VALUES (${randomUUID()}, ${user.id}, ${lectureId}, ${completes ? now : null}::timestamp, ${now}::timestamp)
+      ON CONFLICT ("userId", "lectureId") DO UPDATE SET
+        "updatedAt" = excluded."updatedAt",
+        "watched" = CASE WHEN p."completedAt" IS NULL AND excluded."completedAt" IS NOT NULL THEN NULL ELSE p."watched" END,
+        "completedAt" = coalesce(p."completedAt", excluded."completedAt")
+      RETURNING p."completedAt" IS NOT NULL AS "done", coalesce(p."completedAt" = ${completes ? now : null}::timestamp, false) AS "newlyDone"`;
 
-    const [page, total, done] = await Promise.all([
-      prisma.lectureProgress.findUniqueOrThrow({ where: key, select: { completedAt: true } }),
-      prisma.lecture.count({ where: { section: { courseId } } }),
-      prisma.lectureProgress.count({ where: { userId: user.id, completedAt: { not: null }, lecture: { section: { courseId } } } }),
-    ]);
+    // One question for both counts, as every page a learner opens asks it (NFR-009).
+    const [{ total, done }] = await prisma.$queryRaw<{ total: number; done: number }[]>`
+      SELECT COUNT(*)::int AS "total", COUNT(p."completedAt")::int AS "done"
+      FROM "Section" s JOIN "Lecture" l ON l."sectionId" = s."id"
+      LEFT JOIN "LectureProgress" p ON p."lectureId" = l."id" AND p."userId" = ${user.id}
+      WHERE s."courseId" = ${courseId}`;
     const progressPct = total ? Math.round((1000 * done) / total) / 10 : 0;
     const courseDoneAt = enrollment.completedAt ?? (total > 0 && done >= total ? new Date() : null);
     await prisma.enrollment.update({ where: { id: enrollment.id }, data: { ...(opened ? { lastLectureId: lectureId } : {}), progressPct, completedAt: courseDoneAt } });
@@ -339,8 +350,8 @@ export class LearningService {
       await this.certificates.issue(enrollment.id, { email: true });
       await this.certificates.issuePaths(user.id, { email: true }); // it may be the last of a learning path (FR-CRT-004)
     }
-    if (newlyDone) await this.achievements.award(user.id); // FR-COM-005
-    return { progressPct: Math.round(progressPct), pageCompleted: !!page.completedAt, completedAt: courseDoneAt?.toISOString() ?? null };
+    if (page.newlyDone) await this.achievements.award(user.id); // FR-COM-005
+    return { progressPct: Math.round(progressPct), pageCompleted: page.done, completedAt: courseDoneAt?.toISOString() ?? null };
   }
 
   /** The learner's courses, most recently used first. */

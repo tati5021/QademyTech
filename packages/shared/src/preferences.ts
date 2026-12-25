@@ -17,12 +17,17 @@ export const DEFAULT_TIME_ZONE = 'Asia/Kolkata';
  */
 export const DOCUMENT_TIME_ZONE = 'Asia/Kolkata';
 
+/** Zones found to be real: checking one is slow, and every signed-in request checks the person's (NFR-009). */
+const realZones = new Set<string>();
+
 /** A real IANA time zone, such as "Asia/Kolkata" or "Europe/London" (not "IST" or "+05:30"). Old names ("Asia/Calcutta") count. */
 export function isTimeZone(tz: unknown): tz is string {
+  if (realZones.has(tz as string)) return true;
   // A region and city ("Asia/Kolkata"), or UTC: not abbreviations such as "IST", which some runtimes accept.
   if (typeof tz !== 'string' || tz.length > 64 || !(tz === 'UTC' || /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)+$/.test(tz))) return false;
   try {
     new Intl.DateTimeFormat('en-IN', { timeZone: tz });
+    if (realZones.size < 1000) realZones.add(tz); // differently cased names are real too, so there is a limit
     return true;
   } catch {
     return false;

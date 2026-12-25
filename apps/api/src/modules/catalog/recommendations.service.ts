@@ -92,20 +92,23 @@ export class RecommendationsService {
     return { courses: picks.map((p) => ({ ...toSummary(atRegionalPrice(byId.get(p.id)!, regional), sales, bestSet), reason: p.reason })), hasInterests };
   }
 
-  /** How many other learners of each of these courses also take each other course, when there are enough of them. */
+  /** How many of each course's newest other learners also take each other course, when there are enough of them. */
   private async together(userId: string, courseIds: string[]): Promise<{ from: string; to: string; both: number; of: number }[]> {
     if (courseIds.length === 0) return [];
-    const [pairs, sizes] = await Promise.all([
-      prisma.$queryRaw<{ from: string; to: string; both: number }[]>`
-        SELECT a."courseId" AS "from", b."courseId" AS "to", COUNT(*)::int AS "both"
-        FROM "Enrollment" a
-        JOIN "Enrollment" b ON b."userId" = a."userId" AND b."courseId" <> a."courseId"
-        WHERE a."courseId" = ANY(${courseIds}) AND a."userId" <> ${userId}
-        GROUP BY 1, 2
-        HAVING COUNT(*) >= ${RECOMMENDATION_LIMITS.minTogether}`,
-      prisma.enrollment.groupBy({ by: ['courseId'], where: { courseId: { in: courseIds }, userId: { not: userId } }, _count: { _all: true } }),
-    ]);
-    const of = new Map(sizes.map((x) => [x.courseId, x._count._all]));
-    return pairs.map((p) => ({ ...p, of: of.get(p.from) ?? p.both }));
+    return prisma.$queryRaw<{ from: string; to: string; both: number; of: number }[]>`
+      WITH a AS MATERIALIZED (
+        SELECT c."id" AS "courseId", e."userId"
+        FROM unnest(${courseIds}::text[]) AS c("id")
+        CROSS JOIN LATERAL (
+          SELECT "userId" FROM "Enrollment" WHERE "courseId" = c."id" AND "userId" <> ${userId}
+          ORDER BY "createdAt" DESC LIMIT ${RECOMMENDATION_LIMITS.sample}::int
+        ) e
+      )
+      SELECT a."courseId" AS "from", b."courseId" AS "to", COUNT(*)::int AS "both",
+        (SELECT COUNT(*)::int FROM a x WHERE x."courseId" = a."courseId") AS "of"
+      FROM a
+      JOIN "Enrollment" b ON b."userId" = a."userId" AND b."courseId" <> a."courseId"
+      GROUP BY 1, 2
+      HAVING COUNT(*) >= ${RECOMMENDATION_LIMITS.minTogether}`;
   }
 }

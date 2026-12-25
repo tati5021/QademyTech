@@ -90,9 +90,17 @@ export function packageDir(contentPath: string, coursesDir = process.env.COURSES
   return existsSync(join(dir, 'index.html')) ? dir : null;
 }
 
+/** The content files each index.html names, kept until that file changes. */
+const contentFiles = new Map<string, { mtimeMs: number; size: number; files: string[] }>();
+
 /** Newest modification time (ms) of index.html and the content files: changes when the course is edited. */
 export function contentVersion(dir: string): number {
   const index = join(dir, 'index.html');
-  const files = contentScripts(readFileSync(index, 'utf8')).map((f) => join(dir, f));
-  return Math.max(statSync(index).mtimeMs, ...files.filter(existsSync).map((f) => statSync(f).mtimeMs));
+  const { mtimeMs, size } = statSync(index);
+  let known = contentFiles.get(dir);
+  if (!known || known.mtimeMs !== mtimeMs || known.size !== size) {
+    known = { mtimeMs, size, files: contentScripts(readFileSync(index, 'utf8')).map((f) => join(dir, f)) };
+    contentFiles.set(dir, known);
+  }
+  return Math.max(mtimeMs, ...known.files.map((f) => statSync(f, { throwIfNoEntry: false })?.mtimeMs ?? 0));
 }

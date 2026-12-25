@@ -35,9 +35,17 @@ export const addDays = (d: string, n: number) => iso(ms(d) + n * 86_400_000);
 export const daysBetween = (from: string, to: string) => Math.round((ms(to) - ms(from)) / 86_400_000) + 1;
 export const isDay = (d: unknown): d is string => typeof d === 'string' && DAY.test(d) && iso(ms(d)) === d;
 
+/** Making a formatter is slow and this runs for most of what learners do, so each time zone's is kept (NFR-009). */
+const dayFormats = new Map<string, Intl.DateTimeFormat>();
+
 /** Today's date, YYYY-MM-DD, in a time zone. */
 export function todayIn(timeZone: string, now: Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  let format = dayFormats.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+    if (dayFormats.size < 1000) dayFormats.set(timeZone, format);
+  }
+  return format.format(now);
 }
 
 /**
