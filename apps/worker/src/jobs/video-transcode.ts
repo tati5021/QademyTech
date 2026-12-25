@@ -52,7 +52,7 @@ export function hlsArgs(source: string, dir: string, info: SourceInfo): { args: 
   const filter =
     `[0:v]split=${n}${ladder.map((_, i) => `[s${i}]`).join('')};` +
     ladder.map((r, i) => `[s${i}]scale=${portrait ? `${r.height}:-2` : `-2:${r.height}`}[v${i}]`).join(';');
-  const args = ['-hide_banner', '-nostats', '-y', '-i', source, '-filter_complex', filter];
+  const args = ['-hide_banner', '-nostats', '-y', ...SOURCE_ONLY, '-i', source, '-filter_complex', filter];
   ladder.forEach((r, i) => {
     args.push('-map', `[v${i}]`, `-b:v:${i}`, `${r.videoKbps}k`, `-maxrate:v:${i}`, `${Math.round(r.videoKbps * 1.07)}k`, `-bufsize:v:${i}`, `${r.videoKbps * 1.5}k`);
     if (info.hasAudio) args.push('-map', '0:a:0', `-b:a:${i}`, `${r.audioKbps}k`);
@@ -75,6 +75,12 @@ export function hlsArgs(source: string, dir: string, info: SourceInfo): { args: 
   );
   return { args, heights: ladder.map((r) => r.height) };
 }
+
+/**
+ * Before every `-i`: the file is read as one of the kinds of video Qademy takes, from the disk only. Without it, ffmpeg goes by
+ * what is inside, and a small list of other files or addresses named "lesson.mp4" would make it open those (NFR-004).
+ */
+export const SOURCE_ONLY = ['-protocol_whitelist', 'file,pipe', '-format_whitelist', 'mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi'];
 
 /** Run ffmpeg; resolves with its stderr when it succeeds. `onTime` gets the seconds transcoded so far. */
 function ffmpeg(args: string[], onTime?: (seconds: number) => void, okExitCodes = [0]): Promise<string> {
@@ -114,7 +120,7 @@ export async function transcodeVideo(job: VideoTranscodeJob): Promise<void> {
   try {
     if (!existsSync(sourcePath)) throw new TranscodeError('The uploaded file is missing. Upload it again.');
     // `ffmpeg -i` with no output describes the source and exits with code 1.
-    const probe = await ffmpeg(['-hide_banner', '-i', sourcePath], undefined, [0, 1]);
+    const probe = await ffmpeg(['-hide_banner', ...SOURCE_ONLY, '-i', sourcePath], undefined, [0, 1]);
     const info = parseSourceInfo(probe);
     if (!info) throw new TranscodeError('The file has no video Qademy can read. Upload an MP4, MOV, WebM, MKV or AVI video.');
     const durationSeconds = Math.round(info.durationSeconds);

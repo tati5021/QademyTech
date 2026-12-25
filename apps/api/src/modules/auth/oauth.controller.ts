@@ -1,6 +1,6 @@
 import { randomBytes, createHash } from 'node:crypto';
 import { Body, Controller, Get, HttpCode, HttpStatus, NotFoundException, Param, Post, Query, Req, Res, UnauthorizedException } from '@nestjs/common';
-import { homePathFor, isOAuthProvider, OAUTH_PROVIDER_NAMES, type OAuthErrorCode, type OAuthProviderId, type SocialSignupPending } from '@qademy/shared';
+import { homePathFor, isOAuthProvider, OAUTH_PROVIDER_NAMES, safePath, type OAuthErrorCode, type OAuthProviderId, type SocialSignupPending } from '@qademy/shared';
 import { SocialSignupDto } from './auth.dto';
 import { authorizeUrl, availableProviders, exchangeCode, pkceChallenge, providerMode } from './oauth-providers';
 import { OAuthService, type PendingSignup } from './oauth.service';
@@ -17,7 +17,7 @@ const appUrl = () => (process.env.APP_URL ?? process.env.CORS_ORIGIN ?? 'http://
 /** Where providers send the person back: on the site's own address (the web app passes /auth/oauth/* to the API). */
 const callbackUrl = (p: OAuthProviderId) => `${appUrl()}/auth/oauth/${p}/callback`;
 /** A path on this site, or null (never another site). */
-const safeNext = (v: unknown) => (typeof v === 'string' && v.startsWith('/') && !v.startsWith('//') && !v.startsWith('/\\') ? v.slice(0, 500) : null);
+const safeNext = (v: unknown) => safePath(v)?.slice(0, 500) ?? null;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 interface RedirectResponse extends HttpResponse {

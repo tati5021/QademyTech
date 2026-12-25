@@ -8,6 +8,7 @@ import { extensionOf, formatBytes, formatDuration, hasLessonVideo, hideQuizAnswe
 import { resourcePath, subtitlesPath } from '../media/media-store';
 import { BRAND_LINKS, brandFileFor } from './player-brand';
 import { patchPlayerQuiz } from './player-quiz';
+import { PLAYER_SEALED, sealPlayer, sealTryIt } from './player-sealed';
 import { PLAYER_BRIDGE } from './player-bridge';
 import { PLAYER_VIDEO } from './player-video';
 
@@ -139,7 +140,7 @@ export class PlayerService {
     }
     const playerTag = '<script src="js/player.js"></script>';
     if (!scripts.length || !html.includes(playerTag)) throw new NotFoundException({ code: 'PLAYER_NOT_FOUND', message: 'This course package has no player.' });
-    html = html.replace(playerTag, `<script src="qademy-site.js"></script>\n${playerTag}`);
+    html = html.replace(playerTag, `<script src="qademy-site.js"></script>\n<script src="qademy-sealed.js"></script>\n${playerTag}`);
     // Qademy's video player (FR-LRN-001) after the package's player, which renders the pages it works on.
     html = html.replace(playerTag, `${playerTag}\n<script src="qademy-video.js"></script>`);
     // The brand is "Qademy" (the packages still say Qademy.tech in the title and the logo's alt text).
@@ -233,6 +234,7 @@ export class PlayerService {
   /** Qademy's own files in the player, other than content.js: the bridge, the video player and hls.js; null for others. */
   siteFile(file: string): PlayerFile | null {
     if (file === 'qademy-site.js') return this.bridgeJs();
+    if (file === 'qademy-sealed.js') return { body: PLAYER_SEALED, contentType: TYPES['.js'], cacheControl: PRIVATE };
     if (file === 'qademy-video.js') return { body: PLAYER_VIDEO, contentType: TYPES['.js'], cacheControl: PRIVATE };
     if (file === 'qademy-hls.js') return { body: hlsJs(), contentType: TYPES['.js'], cacheControl: STATIC_CACHE };
     return null;
@@ -253,7 +255,9 @@ export class PlayerService {
     const contentType = TYPES[extname(file).toLowerCase()];
     if (!contentType) throw notFound();
     // The package's player sends quiz answers to the server to be marked (FR-LRN-007), when the bridge says so.
-    if (rel === 'js/player.js') return { body: patchPlayerQuiz(readFileSync(file, 'utf8')), contentType, cacheControl: STATIC_CACHE };
+    // Its Python, and the programs of "Try it" boxes, run sealed off from the site (NFR-004).
+    if (rel === 'js/player.js') return { body: sealPlayer(patchPlayerQuiz(readFileSync(file, 'utf8'))), contentType, cacheControl: STATIC_CACHE };
+    if (rel === 'js/try-it.js') return { body: sealTryIt(readFileSync(file, 'utf8')), contentType, cacheControl: STATIC_CACHE };
     return { body: readFileSync(file), contentType, cacheControl: STATIC_CACHE };
   }
 }

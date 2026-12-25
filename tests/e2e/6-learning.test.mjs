@@ -101,7 +101,8 @@ tc('API-LRN-03', async () => {
   const index = await viaWeb('GET', `/learn-player/${FREE}/index.html`);
   assert.equal(index.status, 200);
   assert.match(index.text, /<script src="content\.js"><\/script>/);
-  assert.match(index.text, /<script src="qademy-site\.js"><\/script>\s*<script src="js\/player\.js">/);
+  // The sealed runner for lesson code (NFR-004) comes before the player that uses it.
+  assert.match(index.text, /<script src="qademy-site\.js"><\/script>\s*<script src="qademy-sealed\.js"><\/script>\s*<script src="js\/player\.js">/);
   assert.doesNotMatch(index.text, /access-gate\.js|learning-record\.js|dashboard-return\.js|src="content\//);
   assert.match(index.headers.get('content-security-policy') ?? '', /frame-ancestors 'self'/);
   assert.equal(index.headers.get('x-frame-options'), 'SAMEORIGIN');

@@ -126,6 +126,9 @@ export class TwoStepService {
       });
     }
 
+    // Counted before it is compared, so tries sent at the same moment can't get past the limit (NFR-004).
+    const attempts = await this.countTry(challenge.id);
+    if (attempts === null) throw this.expired();
     let usedBackup: string | null = null;
     let right = false;
     if (code) {
@@ -141,10 +144,8 @@ export class TwoStepService {
     }
 
     if (!right) {
-      const attempts = challenge.attempts + 1;
-      const dead = attempts >= TWO_STEP.maxAttempts;
-      await prisma.twoStepChallenge.update({ where: { id: challenge.id }, data: { attempts, ...(dead ? { usedAt: new Date() } : {}) } });
-      if (dead) {
+      if (attempts >= TWO_STEP.maxAttempts) {
+        await this.endChallenge(challenge.id);
         res.clearCookie(TWO_STEP_COOKIE, cookieOptions());
         throw this.tooMany('Too many wrong codes. Log in again to get a new one.');
       }
@@ -298,15 +299,31 @@ export class TwoStepService {
     if (!c || c.expiresAt <= new Date()) {
       throw new UnauthorizedException({ code: TwoStepErrorCode.EXPIRED, message: 'That code has expired, or none was sent. Send a new code.' });
     }
+    const attempts = await this.countTry(c.id);
+    if (attempts === null) throw new UnauthorizedException({ code: TwoStepErrorCode.EXPIRED, message: 'That code has expired, or none was sent. Send a new code.' });
     if (!sameHash(c.codeHash, codeHmac(userId, purpose, code))) {
-      const attempts = c.attempts + 1;
-      const dead = attempts >= TWO_STEP.maxAttempts;
-      await prisma.twoStepChallenge.update({ where: { id: c.id }, data: { attempts, ...(dead ? { usedAt: new Date() } : {}) } });
-      if (dead) throw this.tooMany('Too many wrong codes. Send a new code.');
+      if (attempts >= TWO_STEP.maxAttempts) {
+        await this.endChallenge(c.id);
+        throw this.tooMany('Too many wrong codes. Send a new code.');
+      }
       throw new UnauthorizedException({ code: TwoStepErrorCode.WRONG_CODE, message: 'That code isn’t right. Check the newest email from Qademy.', attemptsLeft: TWO_STEP.maxAttempts - attempts });
     }
     const used = await prisma.twoStepChallenge.updateMany({ where: { id: c.id, usedAt: null }, data: { usedAt: new Date() } });
     if (used.count !== 1) throw new UnauthorizedException({ code: TwoStepErrorCode.EXPIRED, message: 'That code was already used. Send a new code.' });
+  }
+
+  /** Count a try at a code in one step in the database: which try it is, or null when the code is used up or has had all its tries. */
+  private async countTry(id: string): Promise<number | null> {
+    const [row] = await prisma.twoStepChallenge.updateManyAndReturn({
+      where: { id, usedAt: null, attempts: { lt: TWO_STEP.maxAttempts } },
+      data: { attempts: { increment: 1 } },
+      select: { attempts: true },
+    });
+    return row?.attempts ?? null;
+  }
+
+  private async endChallenge(id: string) {
+    await prisma.twoStepChallenge.updateMany({ where: { id, usedAt: null }, data: { usedAt: new Date() } });
   }
 
   private wait(sentAt: Date) {

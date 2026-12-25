@@ -91,15 +91,23 @@ export class SignupService {
       where: { email, verifiedAt: null, usedAt: null, expiresAt: { gt: new Date() } },
       orderBy: { createdAt: 'desc' },
     });
-    if (!record || record.attempts >= MAX_CODE_ATTEMPTS) {
+    // The try is counted, in one step in the database, before the code is compared: tries sent at the same moment can't get
+    // past the limit (NFR-004).
+    const [tried] = record
+      ? await prisma.emailVerification.updateManyAndReturn({
+          where: { id: record.id, verifiedAt: null, usedAt: null, attempts: { lt: MAX_CODE_ATTEMPTS } },
+          data: { attempts: { increment: 1 } },
+          select: { attempts: true },
+        })
+      : [];
+    if (!record || !tried) {
       throw new BadRequestException({ code: AuthErrorCode.CODE_EXPIRED, message: 'This code has expired. Send a new code to continue.' });
     }
 
     const expected = Buffer.from(record.codeHash, 'hex');
     const actual = Buffer.from(codeHmac(email, code), 'hex');
     if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
-      const { attempts } = await prisma.emailVerification.update({ where: { id: record.id }, data: { attempts: { increment: 1 } }, select: { attempts: true } });
-      const left = MAX_CODE_ATTEMPTS - attempts;
+      const left = MAX_CODE_ATTEMPTS - tried.attempts;
       throw new BadRequestException(
         left > 0
           ? { code: AuthErrorCode.CODE_INVALID, message: `That code isn't right. ${left} ${left === 1 ? 'try' : 'tries'} left.` }

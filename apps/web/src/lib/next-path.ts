@@ -1,9 +1,11 @@
+import { safePath } from '@qademy/shared';
+
 /** `?next=` handling for log-in and sign-up: only a path on this site is followed, never another site. */
 
-/** The value if it is a path on this site (starts with one slash), otherwise null. */
+/** The value if it is a path on this site (safePath), otherwise null. */
 export function safeNextPath(value: string | string[] | undefined | null): string | null {
   const next = Array.isArray(value) ? value[0] : value;
-  return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : null;
+  return safePath(next);
 }
 
 /** `?next=` of the page shown, if safe (browser only). */
