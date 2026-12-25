@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (539 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (541 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -558,6 +558,8 @@ Every commit on `main` from the first to the latest (539 commits; merges, and 16
 | 537 | 2026-12-25 | `11742f6` | Feature | Courses come 24 to a page, and search keeps up with changes without rebuilding its index | NFR-007, NFR-008 |
 | 538 | 2026-12-25 | `e50997f` | Feature | Course pictures are sent about as big as they show, and only when needed | NFR-007 |
 | 539 | 2026-12-25 | `4312f1b` | Tests | Tests for speed: UT-SPD-01, API-SPD-01 to 03, UI-151 and UI-152, and a tool that measures a production build; 717 test cases | NFR-007, NFR-008 |
+| 540 | 2026-12-25 | `dcae526` | Documentation | Documents: NFR-007 and NFR-008 are built in 11742f6 and e50997f, page and search speed; 102 built, 8 partly built; 716 of 717 pass; FRD and requirements page history up to 4312f1b, 539 commits | NFR-007, NFR-008 |
+| 541 | 2026-12-25 | `c593ce2` | Documentation | Test reports, screenshots and traceability matrix: 716 of 717 pass, 1 skipped, with NFR-007 and NFR-008 built | NFR-007, NFR-008 |
 
 ## All requirements
 
