@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (500 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (502 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -519,6 +519,8 @@ Every commit on `main` from the first to the latest (500 commits; merges, and 16
 | 498 | 2026-12-24 | `d1ada9d` | Documentation | Requirements page history up to b2e573a, 496 commits | — |
 | 499 | 2026-12-25 | `0f2bf25` | Feature | Newsletters: super admins and support admins email offers and news to the people they choose, only ever those who asked for them; tests, stopping, and going on after an interruption | FR-NOT-005 |
 | 500 | 2026-12-25 | `104788a` | Tests | Tests for newsletters: UT-NWS-01, API-NWS-01 to 04 and UI-143; 666 test cases | FR-NOT-005 |
+| 501 | 2026-12-25 | `0715162` | Documentation | Documents: FR-NOT-005 is built in 0f2bf25, newsletters to chosen people; 97 built, 8 partly built; 665 of 666 pass; FRD and requirements page history up to 104788a, 500 commits | FR-NOT-005 |
+| 502 | 2026-12-25 | `ba1eba3` | Documentation | Test reports, screenshots and traceability matrix: 665 of 666 pass, 1 skipped, with FR-NOT-005 built | FR-NOT-005 |
 
 ## All requirements
 
