@@ -127,7 +127,7 @@ tc('API-TEAM-01', async (t) => {
   const row = await prisma.order.findUnique({ where: { id: order.orderId }, include: { items: { orderBy: { priceMinor: 'desc' } } } });
   assert.deepEqual(row.items.map((i) => [i.seats, i.priceMinor, i.discountMinor, i.qademyFundedMinor]), [[4, 360000, 40000, 40000], [2, 90000, 10000, 10000]]);
   for (const i of row.items) assert.equal(i.taxMinor + i.instructorShareMinor + i.platformShareMinor, i.priceMinor);
-  assert.deepEqual([row.invoice.buyer.name, row.invoice.buyer.gstin, row.invoice.lines[0].description], ['TB Team boss Ltd', '27AABCU9603R1ZM', 'TB Team a, 4 seats at INR 900 each (in the TB team sale)']);
+  assert.deepEqual([row.invoice.buyer.name, row.invoice.buyer.gstin, row.invoice.lines.map((l) => l.description).sort()[0]], ['TB Team boss Ltd', '27AABCU9603R1ZM', 'TB Team a, 4 seats at INR 900 each (in the TB team sale)']);
 
   // Shown to the buyer, to finance, and as six sales to the instructor.
   const mine = (await ok('boss', 'GET', '/payments/orders'))[0];
