@@ -23,8 +23,8 @@ Background jobs (video transcoding, email, certificates) run in `apps/worker`.
 
 Course search (FR-DSC-002) uses Meilisearch, which forgives typos ("pyhton" finds Python) and looks through each
 course's title, subtitle, category, outcomes, syllabus, description and instructor, best matches first. The API keeps
-the index in step with the published catalog, rebuilding it whenever a course is published, changed, unpublished or
-imported. If Meilisearch is down, search falls back to the database (title, subtitle, category, syllabus and description),
+the index in step with the published catalog, and brings it up to date whenever a course is published, changed,
+unpublished or imported: only the courses that changed are read and sent again. If Meilisearch is down, search falls back to the database (title, subtitle, category, syllabus and description),
 without typo tolerance.
 
 ## Home page rows
@@ -142,6 +142,24 @@ providers' webhooks have no limit, and private addresses are not counted.
   use it for new server-side calls). The API believes `X-Forwarded-For` only from proxies on its own network, or those named
   in `TRUST_PROXY`. The web app must be behind a proxy that adds the visitor's address, or visitors could make one up.
 - `RATE_LIMIT=off` turns the limits by address off, for a load test; the lockout by email stays on.
+
+## Speed
+
+The home page, catalog and course pages must show their main content within 2.5 seconds for three visits in four (NFR-007), and
+95% of searches must answer within 300 ms (NFR-008).
+
+- **Pages of courses:** `GET /api/catalog/courses` gives 24 courses at a time (`COURSES_PER_PAGE` in `@qademy/shared`), with
+  `total`, `page` and `pages`. `page` starts at 1, and one past the end gives the last. The filters' counts are of all pages.
+  A search or filter starts at the first page; the page links are `Pages` in `apps/web/src/app/(site)/courses/page.tsx`.
+- **The search index** (`course-search.ts`) is brought up to date by the first search after a change. An enrolment or a rating
+  changes a course but not its text, so nothing is sent. The whole index is built when the API starts and when a category changes.
+- **Course pictures** (`CourseImage`) go through Next's image service, sized for the screen. Give `sizes` for how wide the picture
+  shows, and `first` for the one that shows as the page opens; the others load as they are reached.
+- **Measuring:** `node tests/tools/page-speed.mjs` against a production build (its first lines say how). It plays a slow phone
+  and a laptop, and fails when a limit is passed. The tests run against the development server, so they only time the search.
+
+With 1,008 courses on a local machine (25 December 2026), a slow phone showed the main content in 1.1 to 1.7 seconds, and 95% of
+results pages answered within 105 ms (777 ms before). Measure again on the live site.
 
 ## Security
 
@@ -1121,7 +1139,7 @@ arrows. Each change is saved at once and written to the audit log. Each category
   come first, in this order, and the built-in entries (`apps/web/src/content/navigation.ts`) after them.
 - A category's slug is made from its first name and never changes: it is in catalog links (`/courses?category=…`) and in
   the folder names of its courses. A course keeps its folder when its subcategory is renamed or moved.
-- Search knows a new name at the next search: the index is rebuilt when categories change.
+- Search knows a new name at the next search: the whole index is rebuilt when categories change.
 - `npm run import:courses` creates the categories it needs, and leaves the name, place and order of existing ones alone.
 - Categories can't be deleted. One without published courses isn't shown to learners.
 

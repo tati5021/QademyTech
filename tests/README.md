@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 711 test cases: 168 unit tests in
-`unit/`, and 543 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 717 test cases: 169 unit tests in
+`unit/`, and 548 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -112,6 +112,7 @@ From the repository root:
 | `e2e/77-cookie-consent.test.mjs` | Cookie consent: no cookie before a choice, keeping it, affiliate links with and without it; a visitor using the banner and Cookie settings (API-CKC-01 and 02, UI-146, NFR-005). Other browser tests start with every kind allowed: `journey(id, { consent })` |
 | `e2e/78-search-engines.test.mjs` | Search engines: the sitemap and robots.txt, canonical addresses, share cards and structured data in the HTML of public pages, what is kept out; a visitor using the sitemap page (API-SEO-01, WEB-28, WEB-29, UI-148, NFR-011) |
 | `e2e/79-security.test.mjs` | Security: other people’s things by their id, staff routes, changes from other sites, guessing codes at once, security headers, lesson code sealed off from the account, and log-in links to other sites (API-SEC-01 to API-SEC-04, WEB-30, UI-149, UI-150, NFR-004) |
+| `e2e/80-speed.test.mjs` | Speed: pages of courses, search within 300 ms and in step with every change, and pictures that fit the screen (API-SPD-01 to API-SPD-03, UI-151, UI-152, NFR-007, NFR-008). How fast pages load is measured with `tools/page-speed.mjs` on a production build |
 | `e2e/quiz.mjs` | A course's quizzes with their answers, read from its package, and taking a quiz in the player |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |

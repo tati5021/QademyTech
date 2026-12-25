@@ -90,7 +90,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "implemented",
-      "buildNote": "Typed searches go to Meilisearch, which forgives typos (one wrong, missing or swapped letter in words of 5 letters or more, two from 9: \"pyhton\" finds Python, \"data analytcs\" finds Python for Data Analytics) and looks through each course's title, subtitle, category, outcomes, syllabus (module and page titles), description and instructor, best matches first (a title match above a description match). Hyphenated words are searched whole. A search that names a category shows that category, and the level filter and the other sorts still apply. The API rebuilds the index whenever the published catalog changes (a course published, changed, unpublished or imported). If Meilisearch is down, search falls back to the database over the title, subtitle, category, syllabus and description, without typo tolerance, title matches first. Searches are plain text: \\, % and _ match only themselves, quotes and injection attempts are words to find, and a search is at most 100 characters. Tested by UT-SRC-01, API-SRC-01 to 04 and UI-46, in e2e/27-search.test.mjs."
+      "buildNote": "Typed searches go to Meilisearch, which forgives typos (one wrong, missing or swapped letter in words of 5 letters or more, two from 9: \"pyhton\" finds Python, \"data analytcs\" finds Python for Data Analytics) and looks through each course's title, subtitle, category, outcomes, syllabus (module and page titles), description and instructor, best matches first (a title match above a description match). Hyphenated words are searched whole. A search that names a category shows that category, and the level filter and the other sorts still apply. The API brings the index up to date whenever the published catalog changes (a course published, changed, unpublished or imported). If Meilisearch is down, search falls back to the database over the title, subtitle, category, syllabus and description, without typo tolerance, title matches first. Searches are plain text: \\, % and _ match only themselves, quotes and injection attempts are words to find, and a search is at most 100 characters. Tested by UT-SRC-01, API-SRC-01 to 04 and UI-46, in e2e/27-search.test.mjs."
     },
     {
       "id": "FR-DSC-003",
@@ -1127,16 +1127,16 @@
       "section": "9. Non-functional requirements",
       "area": "Performance",
       "text": "Catalog and course pages load in under 2.5 seconds (Largest Contentful Paint) at the 75th percentile.",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "On a production build on a local machine with 1,008 courses and large pictures, a slow phone (1.6 Mbit/s, 150 ms, a processor 4 times slower) shows the main content of the home page, catalog, search results and a course page in 1.1 to 1.7 seconds. Courses come 24 to a page, and pictures are sent about as big as they show and only when needed. Measure again with tests/tools/page-speed.mjs on the live site, where distance and hosting count too."
     },
     {
       "id": "NFR-008",
       "section": "9. Non-functional requirements",
       "area": "Performance",
       "text": "Search returns results in under 300 ms at the 95th percentile.",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "With 1,008 courses on a local machine, 95% of search results pages answer within 105 ms. Results come 24 to a page, and an enrolment or a rating no longer rebuilds the search index: only courses that changed are read and sent again. Measure again on the live site, and under load (NFR-009)."
     },
     {
       "id": "NFR-009",
