@@ -249,10 +249,10 @@ Migration `20270107090000_affiliates` adds `Affiliate`, `AffiliateClick` and `Af
 - **Joining:** anyone with a verified email who isn't staff accepts the Affiliate Terms (`AFFILIATE_TERMS_VERSION`; new
   terms are accepted again) and gets a code of 8 letters and digits.
 - **Links:** `/r/<code>`, `/r/<code>/courses` and `/r/<code>/courses/<slug>` are rewritten by the web app to
-  `GET /api/affiliate/go/…`, which saves a click, sets the httpOnly cookie `qademy_ref` (the click's id, for the window)
+  `GET /api/affiliate/go/…`, which saves a click, sets the httpOnly cookie `qademy_ref` (the click's id, for the window) if the visitor allows it
   and leads to the page, never to another site. Robots, chat previews and requests that aren't for a page don't count.
-  Clicks hold nothing about the visitor and are deleted after 90 days. The cookie is part of the open decision on cookie
-  consent.
+  Clicks hold nothing about the visitor and are deleted after 90 days. See
+  [Cookie consent](#cookie-consent).
 - **Which sales count:** courses bought alone, in a cart, as a gift or as team seats within the window; the last link
   followed counts. Not the affiliate's own purchases, courses they teach, sales with an instructor's own coupon,
   subscriptions, or links that are suspended when the order is paid.
@@ -271,6 +271,27 @@ API: `GET /api/affiliate`, `GET /api/affiliate/link`, `POST /api/affiliate/join 
 `GET /api/affiliate/go/:code`, and for finance and super admins `GET /api/admin/affiliates`,
 `PUT /api/admin/affiliates/settings { commissionPct, windowDays, tdsBasisPoints }` and
 `PUT /api/admin/affiliates/:id/suspended { suspended, reason }`.
+
+## Cookie consent
+
+Cookies Qademy needs, or that keep something the person asked for (theme, currency, course languages), are always on. Two
+kinds stay off until the visitor allows them (NFR-005): `partners`, the affiliate link they came by, and `videos`, from
+YouTube and Vimeo. There are no advertising or analytics cookies. The kinds, their words and the list of everything kept on
+a device are in `packages/shared/src/cookie-consent.ts`.
+
+- **Asking:** the banner (`components/cookies`) is on the site and log-in pages until a choice is made, with Only necessary
+  and Accept all as equals. `/cookies`, Cookie settings in the footer, changes the choice at any time.
+- **Keeping it:** `PUT /api/consent { partners, videos, ref? }`, on the site as `/cookies/choice`, sets `qademy_consent` for
+  180 days: `v1`, then `.partners` and `.videos` when allowed. Page scripts read it, so it isn't httpOnly. There is no
+  record on the server; whether one is needed is a question for the legal review.
+- **Affiliate links:** followed before a choice, the click's id goes in the address as `?ref=`. The banner takes it out,
+  holds it in memory and sends it with the choice, so it counts from when the link was followed. Refusing deletes
+  `qademy_ref`.
+- **YouTube and Vimeo:** the API gives lesson pages their frames without an address (`data-outside-src`), and
+  `qademy-video.js` fills it in once they are allowed or the learner presses Show the video. `VideoView` does the same for
+  promo videos.
+- **A new cookie** needs a row in `STORED_ON_DEVICE` (UT-CKC-02 checks it). For a new optional kind, or a new purpose, raise
+  `CONSENT_VERSION`: everyone is asked again.
 
 ## Price tiers
 
@@ -1195,7 +1216,7 @@ JPEG, PNG or WebP of up to 5 MB and at least 640 × 360 pixels, and keeps it as 
 `/media/courses/<draft id>-<random>.webp` (`UPLOADS_DIR/courses`). Replaced pictures are not deleted, because the
 published course, an older version or Undo may still use them. A course without one shows the drawn picture
 (`apps/web/src/components/catalog/course-image.tsx`). The promo video takes the same addresses as a page's video and
-plays on the course page for anyone; nothing loads from YouTube or Vimeo until a visitor presses play. Importing a course
+plays on the course page for anyone; nothing loads from YouTube or Vimeo until a visitor presses play and, unless they allow such videos, Show the video. Importing a course
 again keeps its thumbnail and promo video. The migration is `20261216150000_course_media`.
 
 **Free previews (FR-INS-004, FR-DSC-005).** Course details sets how many pages at the start are free (`previewPages`, or

@@ -45,6 +45,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Keep a wishlist of courses | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See courses recommended to them, with why | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Choose the currency shown beside rupee prices | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Choose which optional cookies Qademy may use | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Archive courses in My learning, share own certificate on LinkedIn | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Delete own account | ✅ | Only while teaching no course | — | — | — |
 | Apply to teach | With a verified email | — | ✅ | ✅ | ✅ |
