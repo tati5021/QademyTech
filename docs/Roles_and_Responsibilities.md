@@ -30,12 +30,12 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Instructor | A learner who builds and teaches courses | Applies at Teach on Qademy: accepts the Instructor Terms and gives payout details (FR-INS-001); or a super admin or support admin ticks Instructor | Build accurate, original, complete courses; submit them for review; fix what review sends back; keep published courses current; keep payout details correct; give true identity and tax details | Teach on Qademy (`/instructor`), the course builder, Payout details, Identity and tax details |
 | Content moderator | Staff who look after course quality | Given by a super admin | Review every submitted course before it is published; keep the catalog's categories tidy; unpublish courses that break the rules | Admin › Course review, Admin › Courses and instructors, Admin › Reported content, Admin › Site content |
 | Support admin | Staff who look after accounts | Given by a super admin | Help people with their accounts; suspend, reactivate or delete accounts with a reason; make people instructors | Admin › Users |
-| Finance admin | Staff who look after money | Given by a super admin | Check instructors’ identity and tax details before their first payout; set the revenue share, the price tiers and regional prices; the monthly payouts and every transaction; platform coupons and sales; subscriptions | Admin › Instructor verification, Admin › Revenue share, Admin › Price tiers, Admin › Regional prices, Admin › Payouts, Admin › Transactions, Admin › Coupons and sales, Admin › Subscriptions |
+| Finance admin | Staff who look after money | Given by a super admin | Check instructors’ identity and tax details before their first payout; set the revenue share, the price tiers and regional prices; the monthly payouts and every transaction; platform coupons and sales; subscriptions; the affiliate program | Admin › Instructor verification, Admin › Revenue share, Admin › Affiliates, Admin › Price tiers, Admin › Regional prices, Admin › Payouts, Admin › Transactions, Admin › Coupons and sales, Admin › Subscriptions |
 | Super admin | Staff in charge of the platform | Given by another super admin (the first one is seeded) | Everything the other staff do, plus staff accounts, staff roles and the audit log | Every admin screen; logging in opens Admin |
 | Company manager | Whoever buys seats for a company’s employees (FR-PAY-012) | Sets up a company at Qademy Business; not a role of its own, and one person for each company | Buy seats, invite people, give them courses and follow their progress | Qademy Business, Buy seats, Purchases |
 | Subscriber | A learner who paid for a month or a year of the subscription (FR-PAY-008, FR-PAY-009) | Subscribes at `/subscribe`; not a role of its own | As a learner | Subscribe, My learning |
 | Gift buyer | Anyone with an account who buys a course for someone else (FR-PAY-010) | Chooses Buy as a gift on a course’s page; not a role of its own | Give the right email address | The course page, Gifts, Purchases |
-| Affiliate partner | A partner in a later phase | Phase 3 (FR-PAY-011) | — | Planned |
+| Affiliate | Anyone with an account, not staff, who shares links to Qademy for a commission (FR-PAY-011) | Joins at `/affiliate` by accepting the Affiliate Terms, with a verified email; not a role of its own | Say next to a link that they earn from it; no spam or misleading claims; keep payout and tax details correct | Affiliate program, Earnings, Payout details, Identity and tax details |
 
 ## What each role can do (built)
 
@@ -80,6 +80,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | See the admin dashboard: new users, active learners, enrolments, reviews, top courses | — | — | — | ✅ | ✅ | ✅ | ✅ |
 | See revenue on the admin dashboard | — | — | — | — | — | ✅ | ✅ |
 | See own earnings and payouts, download statements | — | — | ✅ | — | — | — | — |
+| Join the affiliate program, share links and earn a commission; see own commissions, give payout and tax details | — | With a verified email | With a verified email | — | — | — | — |
 | Choose for own courses: in the subscription, in platform-wide sales | — | — | ✅ | — | — | — | — |
 | Send announcements to the learners of own courses, and delete them | — | — | ✅ | — | — | — | — |
 | Start, read, write in and manage study groups in own courses | — | — | ✅ | — | — | — | — |
@@ -112,6 +113,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Set the subscription prices and the instructors’ share; put subscriptions on sale, and choose for Qademy’s own courses | — | — | — | — | — | ✅ | ✅ |
 | Set the payout rules (minimum, TDS, payout day); start a month's payout run | — | — | — | — | — | ✅ | ✅ |
 | Hold or release a payout or an instructor's payouts; pay an instructor now | — | — | — | — | — | Not their own | Not their own |
+| Set the affiliate program’s rules; suspend an affiliate’s links | — | — | — | — | — | Not their own links | Not their own links |
 | Browse and export the audit log | — | — | — | — | — | — | ✅ |
 
 Notes:
@@ -162,6 +164,7 @@ Notes:
     - subscribe for a month or a year (`/subscribe`), which opens every course in the subscription; be reminded before it ends, as it never renews by itself; cancel at any time and keep the courses open until the paid period ends; their progress is kept, and a course they buy stays theirs (FR-PAY-008, FR-PAY-009).
     - buy a paid course as a gift (Buy as a gift on its page): give an email address, and a name and a message if they like, and Qademy emails a private link once it is paid; at Gifts (`/gifts`) see whether it was accepted, and until then send it again or to a corrected address, up to five emails in all; accept a gift from its link and keep the course (FR-PAY-010).
     - buy seats for a company at Qademy Business (`/business`): give its name, GSTIN and address, choose courses and how many people each is for, and pay once; invite people by email, give them courses, take back a seat whose course wasn’t started, and see and download their progress; or join a company’s team from an invitation, which says what the company will see, and leave it at any time (FR-PAY-012).
+    - join the affiliate program (`/affiliate`): accept the Affiliate Terms, copy links to courses, and earn 10% of what is paid, without GST, for courses bought within 30 days of following one; see clicks, sales and commission, never who bought; give payout and tax details, and be paid with the monthly payouts, less 2% TDS (FR-PAY-011).
   - **Teaching:** apply to teach (Instructor Terms and payout details) once their email address is verified.
   - **Learning:**
     - enrol in free courses;
@@ -323,6 +326,7 @@ Notes:
   - approve them (with a note when the PAN is registered to another name or wasn't checked; never a PAN not in the register), or send them back with a reason the instructor is emailed;
   - not decide on their own details;
   - open Admin › Revenue share: set the instructors' share of standard, instructor-coupon and affiliate sales, agree another standard share with one instructor (who is emailed; not with themselves), and see how the latest sales were split;
+  - open Admin › Affiliates (FR-PAY-011): set the commission, how many days a link counts and the TDS on commission; see what each affiliate sold and earned; suspend an affiliate’s links with a reason they are told, and let them count again; never their own;
   - open Admin › Price tiers: add a tier (whole rupees from ₹100 to ₹1,00,000) or remove one, see each tier's courses and the courses not on a tier; a course on a removed tier keeps its price until it is next changed;
   - open Admin › Regional prices (FR-PAY-013): group countries in regions and give each region a lower price for any price tier, or lower every tier by a percentage; learners who signed up in those countries pay it, in rupees, unless they are seen visiting from another country; India always pays the usual prices, and changing or removing a region changes nothing already sold;
   - open Admin › Subscriptions and set up subscriptions: the monthly and annual prices, the instructors’ share, and whether they are on sale; see the subscribers and how each month’s income was split; choose which of Qademy’s own courses are in the subscription and in sales (FR-PAY-008, FR-INS-012);

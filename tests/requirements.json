@@ -673,7 +673,8 @@
             "UT-PDF-02",
             "UT-PDF-03",
             "UT-POUT-05",
-            "API-SUB-04"
+            "API-SUB-04",
+            "UT-AFF-03"
           ]
         },
         {
@@ -873,7 +874,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "implemented",
-      "buildNote": "When an order is paid, GST comes off each course's price and the rest is split between its instructor and Qademy, to the paisa; the split, the percentage and who earned it are kept with the sale, so later changes and hand-overs never alter it (API-SHR-01, API-SHR-03, UT-SHR-01, UT-SHR-03); a failed payment is not split, and one confirmed twice is split once (API-SHR-06, API-SHR-07). Finance and super admins set the share of standard, instructor-coupon and affiliate sales at Admin › Revenue share, can agree another standard share with one instructor (never with themselves), and see the latest splits; changes are in the audit log and the instructor is emailed (API-SHR-04, UI-81). The starting figures are 33, 70 and 50% (API-SHR-05, UT-SHR-02, UT-SHR-04). Instructors see their share under Payout details (UI-82). Sales of Qademy's own courses are all Qademy's. Sales with an instructor's coupon use the instructor-coupon share (FR-INS-011, API-CPN-02); the affiliate share is ready (API-SHR-02) but applies to no sale until affiliates (FR-PAY-011) are built."
+      "buildNote": "When an order is paid, GST comes off each course's price and the rest is split between its instructor and Qademy, to the paisa; the split, the percentage and who earned it are kept with the sale, so later changes and hand-overs never alter it (API-SHR-01, API-SHR-03, UT-SHR-01, UT-SHR-03); a failed payment is not split, and one confirmed twice is split once (API-SHR-06, API-SHR-07). Finance and super admins set the share of standard, instructor-coupon and affiliate sales at Admin › Revenue share, can agree another standard share with one instructor (never with themselves), and see the latest splits; changes are in the audit log and the instructor is emailed (API-SHR-04, UI-81). The starting figures are 33, 70 and 50% (API-SHR-05, UT-SHR-02, UT-SHR-04). Instructors see their share under Payout details (UI-82). Sales of Qademy's own courses are all Qademy's. Sales with an instructor's coupon use the instructor-coupon share (FR-INS-011, API-CPN-02); sales through an affiliate's link use the affiliate share, and the commission comes out of Qademy's part (FR-PAY-011, API-SHR-02, API-AFF-03)."
     },
     {
       "id": "FR-PAY-008",
@@ -908,8 +909,8 @@
       "text": "Partners can join an affiliate program and earn a commission on sales from their links.",
       "priority": "Could",
       "phase": "P3",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Anyone with a confirmed email address who isn't staff joins from the footer by accepting the Affiliate Terms and gets a code (API-AFF-01). Links to the home page, the catalog or a course open the page and set a cookie that remembers the link for 30 days; robots, chat previews and pictures on other sites count for nobody, and no link leads off the site (API-AFF-02, UT-AFF-02). When courses are then bought, alone, in a cart, as a gift or as team seats, the affiliate whose link was followed last earns 10% of what was paid without GST, out of Qademy's part, and the instructor gets the affiliate share of FR-PAY-007; the rate is the one in force when paid and is kept with the sale (API-AFF-03, UT-AFF-01). There is no commission on an affiliate's own purchases, courses they teach, sales with the instructor's own coupon, subscriptions, late links or suspended links (API-AFF-04). Commission joins the person's balance and is paid by the monthly run with its own TDS rate (2%, to be confirmed with the accountant), also to affiliates who don't teach, after payout details and the identity check; statements show it (API-AFF-05, UT-AFF-03). Finance and super admins set the commission, the days and the TDS rate at Admin › Affiliates, see what each affiliate sold, and suspend links with a reason the affiliate is told; changes are in the audit log (API-AFF-06). Affiliates see their clicks, sales and commission, never who bought (UI-145). Clicks are deleted after 90 days, and the data download and account deletion cover it (API-AFF-07). The Affiliate Terms need a legal review, and the cookie is part of the open cookie-consent decision."
     },
     {
       "id": "FR-PAY-012",

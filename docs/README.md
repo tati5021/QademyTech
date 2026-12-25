@@ -16,7 +16,7 @@
 | Certificates (FR-CRT) | `certificates`, `learning-paths` | `certificates/[code]`, `paths`, `admin/learning-paths` |
 | Instructor (FR-INS) | `courses`, `analytics` | `instructor`, `instructor/analytics` |
 | Admin (FR-ADM) | `admin`, `analytics` (the dashboard) | `admin`, `admin/dashboard` |
-| Payments (FR-PAY) | `commerce` | `cart`, `purchases`, `subscribe`, `gifts`, `courses/[slug]/gift`, `business`, `instructor/programs`, `admin/subscriptions` |
+| Payments (FR-PAY) | `commerce` | `cart`, `purchases`, `subscribe`, `gifts`, `courses/[slug]/gift`, `business`, `affiliate`, `instructor/programs`, `admin/subscriptions`, `admin/affiliates` |
 | Notifications (FR-NOT) | `notifications`, `users`, `reminders` (learning reminders and weekly goals), `newsletters` | `account` (Notifications), `notifications`, `unsubscribe`, `admin/newsletters`; the bell in the header |
 
 Background jobs (video transcoding, email, certificates) run in `apps/worker`.
@@ -174,7 +174,8 @@ course's price in the same transaction. The arithmetic is `splitSale` in `packag
   is a share agreed with one instructor and replaces the standard one only.
 - Courses of `courses@qademy.tech` are Qademy's own: all Qademy's share, with no instructor.
 - A course bought with its instructor's coupon is an `INSTRUCTOR_COUPON` sale, set at checkout (see [Coupons](#coupons)).
-  Affiliates (FR-PAY-011) are not built, so no sale is `AFFILIATE` yet; they only have to set `saleKind` at checkout.
+  A course bought after following an affiliate's link is an `AFFILIATE` sale, also set at checkout, and the affiliate's
+  commission comes out of Qademy's part (see [The affiliate program](#the-affiliate-program)).
 - Finance and super admins keep the shares at **Admin › Revenue share**. Nobody sets their own. Changes are in the audit
   log (`revenue-share.update`, `instructor.revenue-share`), and the instructor gets the `revenue-share-changed` email.
 
@@ -190,7 +191,7 @@ above), the subscription earnings (`SubscriptionEarning`, see Subscriptions) and
   and `ON_HOLD` payouts are shown as part of it, and a `FAILED` one leaves it as it was.
 - Months are India's, for everyone, like invoices. A statement runs from the opening balance through the month's sales and
   payouts to the closing balance; the current month's says "so far".
-- Instructors never see who bought a course. People whose instructor role was taken away still see what they earned.
+- Instructors and affiliates never see who bought a course. People whose instructor role was taken away still see what they earned.
 - `Payout` belongs to the account, not to `InstructorProfile`, so the record stays when the account is deleted.
 - Payouts are made by the monthly run (FR-INS-020, below); each `Payout` keeps the masked `destination`, its TDS, and
   what was sent (`amountMinor - tdsMinor`).
@@ -211,6 +212,8 @@ super admins. The code is in `apps/api/src/modules/commerce/payouts.service.ts` 
 - **Rules** (`PayoutSettings`, one row; the defaults until finance saves): minimum ₹1,000, TDS 10 basis points (0.1%,
   section 194-O, to be confirmed with the accountant), payout day 15. `amountMinor` comes off the balance; `tdsMinor` of it
   is withheld and the rest sent.
+- **Commission** (FR-PAY-011) is in the same balance and payout. `Payout.commissionMinor` is the part that is commission,
+  with its own TDS rate from `AffiliateSettings`, kept in `commissionTdsBasisPoints`.
 - **Once only:** `PayoutRun.month` is the key, so a month is paid once; each instructor's payout is made under a Postgres
   advisory lock on them; a payout is claimed (`sentAt`) before it is sent, and its id is RazorpayX's idempotency key.
 - **When:** with `PAYOUTS_AUTO_RUN=on` (the default in production, off elsewhere) the API checks every 30 minutes and runs
@@ -234,6 +237,40 @@ API (finance and super admins): `GET /api/admin/payouts?status=&page=`, `PUT /ap
 { reason }`, `POST /api/admin/payouts/:id/release`, `PUT /api/admin/payouts/instructors/:id/hold { held, reason }`,
 `POST /api/admin/payouts/instructors/:id/pay`, `GET /api/admin/transactions?status=&q=&from=&to=&page=` and
 `/export` (on the site: `/admin/transactions/export`).
+
+## The affiliate program
+
+People share links to Qademy and earn a commission on what is bought through them (FR-PAY-011). The rules, limits, terms
+and types are in `packages/shared/src/affiliates.ts`; the API is `affiliates.controller.ts`, `affiliates.service.ts` and
+`affiliate-rules.ts` in the `commerce` module; the pages are `/affiliate`, `/affiliate/terms` and `/admin/affiliates`.
+Migration `20270107090000_affiliates` adds `Affiliate`, `AffiliateClick` and `AffiliateSettings`, and the commission to
+`OrderItem` and `Payout`; run it before the new API starts, and restart the worker with it.
+
+- **Joining:** anyone with a verified email who isn't staff accepts the Affiliate Terms (`AFFILIATE_TERMS_VERSION`; new
+  terms are accepted again) and gets a code of 8 letters and digits.
+- **Links:** `/r/<code>`, `/r/<code>/courses` and `/r/<code>/courses/<slug>` are rewritten by the web app to
+  `GET /api/affiliate/go/…`, which saves a click, sets the httpOnly cookie `qademy_ref` (the click's id, for the window)
+  and leads to the page, never to another site. Robots, chat previews and requests that aren't for a page don't count.
+  Clicks hold nothing about the visitor and are deleted after 90 days. The cookie is part of the open decision on cookie
+  consent.
+- **Which sales count:** courses bought alone, in a cart, as a gift or as team seats within the window; the last link
+  followed counts. Not the affiliate's own purchases, courses they teach, sales with an instructor's own coupon,
+  subscriptions, or links that are suspended when the order is paid.
+- **The money:** the instructor gets the affiliate share (50%). The commission is a percentage of the price without GST, at
+  the rate in force when the order is paid, out of Qademy's part. `OrderItem` keeps `affiliateId`, `commissionPct` and
+  `commissionMinor`, so later changes never alter a sale.
+- **Being paid:** commission is in the balance at `/instructor/earnings` and in the monthly run. Affiliates who don't teach
+  use the same payout, identity and earnings pages, without the Instructor Terms.
+- **Admin › Affiliates** (finance and super admins): the rules (`AffiliateSettings`, one row; until it is saved 10%, 30 days
+  and 2% TDS, to be confirmed with the accountant), what each affiliate sold, and suspending links with a reason. The
+  affiliate is told by the `affiliate-status` email and on Qademy. Nobody decides on their own links. Changes are in the
+  audit log.
+- **Deleting the account** removes the code and its clicks; the commissions stay with the records of the sales.
+
+API: `GET /api/affiliate`, `GET /api/affiliate/link`, `POST /api/affiliate/join { acceptTerms, termsVersion }`,
+`GET /api/affiliate/go/:code`, and for finance and super admins `GET /api/admin/affiliates`,
+`PUT /api/admin/affiliates/settings { commissionPct, windowDays, tdsBasisPoints }` and
+`PUT /api/admin/affiliates/:id/suspended { suspended, reason }`.
 
 ## Price tiers
 
@@ -748,7 +785,7 @@ such as moderation notices and payouts). The rules are in `packages/shared/src/i
 - **Links:** only paths on the site (`/…`, not `//…`) are given to the browser; any other stored link comes back as
   `null`.
 - **Keeping them:** the worker's `housekeeping` queue runs daily at 3:30 am India time (a BullMQ job scheduler, so it runs
-  once a day however many workers there are) and deletes read notifications over 90 days old
+  once a day however many workers there are) and deletes read notifications, and clicks on affiliate links, over 90 days old
   (`apps/worker/src/jobs/housekeeping.ts`). Unread ones stay. The migration `20261222210000_notification_list` adds an
   index on the person and date.
 
@@ -1192,8 +1229,8 @@ signs the sign-in cookies. Without keys, in development, each provider is a loca
 
 FR-ACC-008. Signed-in people open **Account** from the account menu (`/account`).
 
-- **Download my data** (`/account/download-data`, served by `GET /api/account/export`) gives a JSON file with everything Qademy keeps about the person: account details, signed-in devices, courses, page progress, quiz scores, certificates (learning paths’ too), badges, notes, purchases, gifts, subscription, wishlist, notifications, newsletters sent to them, reviews, questions and answers, study groups and what they wrote in them, and, for instructors, their courses and drafts. It never includes password hashes, tokens or 2FA secrets.
-- **Delete my account** (`POST /api/account/delete`) asks for the password, or for the email address when the account signs in only with Google, LinkedIn or GitHub. It removes sessions, linked sign-ins, password history, learning (enrolments, certificates, progress, quiz scores, notes, badges), wishlist, notifications, reviews, answers, reports and the instructor profile, then sends a confirmation email (`account-deleted`).
+- **Download my data** (`/account/download-data`, served by `GET /api/account/export`) gives a JSON file with everything Qademy keeps about the person: account details, signed-in devices, courses, page progress, quiz scores, certificates (learning paths’ too), badges, notes, purchases, gifts, subscription, wishlist, notifications, newsletters sent to them, reviews, questions and answers, study groups and what they wrote in them, their affiliate code, clicks and commissions, and, for instructors, their courses and drafts. It never includes password hashes, tokens or 2FA secrets.
+- **Delete my account** (`POST /api/account/delete`) asks for the password, or for the email address when the account signs in only with Google, LinkedIn or GitHub. It removes sessions, linked sign-ins, password history, learning (enrolments, certificates, progress, quiz scores, notes, badges), wishlist, notifications, reviews, answers, reports, the affiliate code with its clicks, and the instructor profile, then sends a confirmation email (`account-deleted`).
 - The account record stays as an anonymous "Deleted user" with `deletedAt`, because orders must be kept for tax and the audit log records who did what. It can no longer sign in, and the email address can sign up again. Questions the person asked stay anonymised, because other people's answers belong to them.
 - Staff accounts, and instructors with courses or drafts, are told to contact support instead: their courses have to be handed over or removed first.
 

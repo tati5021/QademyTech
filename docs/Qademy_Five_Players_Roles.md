@@ -54,12 +54,14 @@ This document covers the five people who use the Qademy site today: the learner,
 | See the admin dashboard: new users, active learners, enrolments, reviews, top courses | — | — | ✅ | ✅ | ✅ |
 | See revenue on the admin dashboard | — | — | — | — | ✅ |
 | See own earnings and payouts, download statements | — | ✅ | — | — | — |
+| Join the affiliate program, share links and earn a commission; see own commissions, give payout and tax details | With a verified email | With a verified email | — | — | — |
 | Make coupon codes for own published paid courses | — | ✅ | — | — | — |
 | Choose for own courses: in the subscription, in platform-wide sales | — | ✅ | — | — | — |
 | Send announcements to the learners of own courses | — | ✅ | — | — | — |
 | Start, read, write in and manage study groups in own courses | — | ✅ | — | — | — |
 | Reply publicly to reviews of own courses | — | ✅ | — | — | — |
 | Pay instructors: run, hold and release payouts; see every transaction | — | — | — | — | ✅ |
+| Set the affiliate program’s rules; suspend an affiliate’s links | — | — | — | — | Not their own links |
 | Add or remove price tiers | — | — | — | — | ✅ |
 | Set lower prices for learners in chosen countries | — | — | — | — | ✅ |
 | Make platform coupons and set up timed sales | — | — | — | — | ✅ |
@@ -101,6 +103,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - subscribe for a month or a year (`/subscribe`), which opens every course in the subscription; be reminded before it ends, as it never renews by itself; cancel at any time and keep the courses open until the paid period ends; their progress is kept, and a course they buy stays theirs;
   - buy a paid course as a gift (Buy as a gift on its page): give an email address, and a name and a message if they like, and Qademy emails a private link once it is paid; at Gifts (`/gifts`) see whether it was accepted, and until then send it again or to a corrected address, up to five emails in all; accept a gift from its link and keep the course;
   - buy seats for a company at Qademy Business (`/business`): give its name, GSTIN and address, choose courses and how many people each is for, and pay once; invite people by email, give them courses, take back a seat whose course wasn’t started, and see and download their progress; or join a company’s team from an invitation, which says what the company will see, and leave it at any time;
+  - join the affiliate program (`/affiliate`): accept the Affiliate Terms, copy links to courses, and earn 10% of what is paid, without GST, for courses bought within 30 days of following one; see clicks, sales and commission, never who bought; give payout and tax details, and be paid with the monthly payouts, less 2% TDS;
   - learn in the course player: reading pages, code pages that run in the browser, videos and quizzes (marked by Qademy when handed in);
   - pick up where they left off from My learning, and archive courses they no longer want in the list, to move back later;
   - get an email reminder to pick up where they left off when they haven’t learned for 7 days in an unfinished course, and one last one after 30 days; turn these off with Learning reminders in Account › Notifications or from the email;
@@ -207,6 +210,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - act on staff accounts: edit, suspend, reactivate or delete them;
   - give or take away the staff roles (super admin, content moderator, finance, support), after a confirm step;
   - set the revenue share (`/admin/revenue-share`): how each sale is split between instructors and Qademy, for everyone or one instructor (not themselves);
+  - run the affiliate program (`/admin/affiliates`): set the commission, how many days a link counts and the TDS on commission; see what each affiliate sold and earned; suspend an affiliate’s links with a reason they are told, and let them count again (not their own);
   - keep the price tiers (`/admin/price-tiers`): the prices a paid course chooses from; a course on a removed tier keeps its price until it is next changed;
   - set regional prices (`/admin/regional-prices`): group countries in regions and give each region a lower price for any price tier, or lower every tier by a percentage; learners who signed up in those countries pay it, in rupees, unless they are seen visiting from another country; India always pays the usual prices, and changing or removing a region changes nothing already sold;
   - make platform coupons and timed sales (`/admin/coupons`): a coupon for every paid course, or a sale on all courses in sales, or those in chosen categories, for up to 90 days; Qademy pays for the discount, and a course gets the lower of its sale and coupon prices;

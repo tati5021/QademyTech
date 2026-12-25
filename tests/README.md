@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 674 test cases: 154 unit tests in
-`unit/`, and 520 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 685 test cases: 157 unit tests in
+`unit/`, and 528 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -108,6 +108,7 @@ From the repository root:
 | `e2e/73-learning-paths.test.mjs` | Learning paths: who manages them, the audit log, earning the combined certificate once and by email, for courses completed earlier too, the data download and account deletion; the admin screen, a path’s page and the certificate (API-LPA-01 to 04, UI-141, UI-142, FR-CRT-004) |
 | `e2e/74-newsletters.test.mjs` | Newsletters: who writes them, the audit log, who each audience reaches, one email each, unsubscribing, stopping and going on after an interruption, the data download and account deletion; the admin screen (API-NWS-01 to 04, UI-143, FR-NOT-005) |
 | `e2e/75-study-groups.test.mjs` | Study groups: who sees them, the last place, running one, notifications, moderation, the data download and account deletion; two learners using one (API-SGR-01 to 05, UI-144, FR-COM-004) |
+| `e2e/76-affiliates.test.mjs` | The affiliate program: joining, links, which sales earn a commission, payouts with TDS, the admin screen, the data download and account deletion; someone joining, selling and being suspended (API-AFF-01 to 07, UI-145, FR-PAY-011) |
 | `e2e/quiz.mjs` | A course's quizzes with their answers, read from its package, and taking a quiz in the player |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |
