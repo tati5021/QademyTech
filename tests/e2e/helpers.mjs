@@ -266,6 +266,7 @@ export async function removeLearning(where) {
   const ids = (await prisma.user.findMany({ where, select: { id: true } })).map((u) => u.id);
   if (!ids.length) return;
   const courseIds = [...new Set((await prisma.enrollment.findMany({ where: { userId: { in: ids } }, select: { courseId: true } })).map((e) => e.courseId))];
+  await prisma.studyGroup.deleteMany({ where: { ownerId: { in: ids } } }); // FR-COM-004; their messages in others' go with the user
   await prisma.order.deleteMany({ where: { userId: { in: ids } } }); // order items go with their order
   // Lecture Q&A (FR-COM-001): their answers, and their questions with everyone's answers to them; votes go with the user.
   await prisma.answer.deleteMany({ where: { userId: { in: ids } } });
