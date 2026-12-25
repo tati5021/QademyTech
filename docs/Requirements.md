@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (506 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (508 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -525,6 +525,8 @@ Every commit on `main` from the first to the latest (506 commits; merges, and 16
 | 504 | 2026-12-25 | `8480ddc` | Documentation | Requirements page history up to ba1eba3, 502 commits | — |
 | 505 | 2026-12-25 | `e90df66` | Feature | Study groups: learners of a course start and join groups, with a plan if they like, write to each other and see how far each has come | FR-COM-004 |
 | 506 | 2026-12-25 | `15f3482` | Tests | Tests for study groups: UT-SGR-01 and 02, API-SGR-01 to 05 and UI-144; 674 test cases | FR-COM-004 |
+| 507 | 2026-12-25 | `fa02f99` | Documentation | Documents: FR-COM-004 is built in e90df66, study groups; 98 built, 8 partly built; 673 of 674 pass; FRD and requirements page history up to 15f3482, 506 commits | FR-COM-004 |
+| 508 | 2026-12-25 | `ded2d5c` | Documentation | Test reports, screenshots and traceability matrix: 673 of 674 pass, 1 skipped, with FR-COM-004 built | FR-COM-004 |
 
 ## All requirements
 
