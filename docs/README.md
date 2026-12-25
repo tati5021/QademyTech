@@ -12,7 +12,7 @@
 | Accounts (FR-ACC) | `auth`, `users` | `(auth)/login`, `(auth)/signup` |
 | Discovery (FR-DSC) | `catalog`, `commerce` (wishlist) | `/`, `courses`, `courses/[slug]`, `wishlist` |
 | Learning (FR-LRN, FR-DSH) | `learning` | `learn/[courseSlug]`, `my-learning` |
-| Community (FR-COM) | `community`, `achievements` | inside course and learn pages, `achievements` |
+| Community (FR-COM) | `community`, `achievements`, `study-groups` | inside course and learn pages, `achievements`, `courses/[slug]/study-groups`, `study-groups/[id]` |
 | Certificates (FR-CRT) | `certificates`, `learning-paths` | `certificates/[code]`, `paths`, `admin/learning-paths` |
 | Instructor (FR-INS) | `courses`, `analytics` | `instructor`, `instructor/analytics` |
 | Admin (FR-ADM) | `admin`, `analytics` (the dashboard) | `admin`, `admin/dashboard` |
@@ -625,7 +625,7 @@ beside the page. The API is `apps/api/src/modules/community/qa.service.ts`, unde
 
 ## Reporting and moderation
 
-People report reviews, instructors' replies to them, questions and answers (FR-COM-006), and content moderators and super admins act on the reports
+People report reviews, instructors' replies to them, questions, answers, study groups and the messages in them (FR-COM-006), and content moderators and super admins act on the reports
 (FR-ADM-005). The rules are in `packages/shared/src/moderation.ts` (`checkReport`, `checkModeration`); the API in
 `apps/api/src/modules/community/moderation.service.ts` and `moderation.controller.ts`; the Report button in
 `apps/web/src/components/community/report-button.tsx`; the admin page in
@@ -835,6 +835,31 @@ ranking are in `packages/shared/src/achievements.ts`; the API is the `achievemen
 - **Leaderboard:** off until someone joins. Points since Monday, the top 20 and the person's own place, ties sharing a
   place; first names and last initials, no ids. Those not on it see nobody, and suspended accounts are left out.
 - **API:** `GET /api/learning/achievements`, `GET /api/learning/leaderboard` and `PUT /api/learning/leaderboard { joined }`.
+
+## Study groups
+
+People learning a course together (FR-COM-004), at `/courses/<course>/study-groups` and `/study-groups/<id>`. The rules are
+in `packages/shared/src/study-groups.ts`; the API is the `study-groups` module; the screens are in
+`apps/web/src/components/study-groups`. Migration `20270106090000_study_groups` adds `StudyGroup`, `StudyGroupMember` and
+`StudyGroupMessage`; run it before the new API starts.
+
+- **Who sees what:** learners enrolled in the course (while it is open to them) see each group's name, description, plan,
+  size and organiser. Members, the course's instructor, admins and content moderators also see its people and messages.
+  People are shown by first name and last initial. Admins and moderators only read, unless they take the course.
+- **Joining:** at most 5, 10, 20 or 50 people in a group and 3 groups for a person in a course. The group's row is locked
+  while someone joins, so the last place goes to one person.
+- **Running it:** the organiser or the instructor edits, removes people and deletes. Someone removed keeps a row with
+  `removedAt` and can't join again. When the organiser leaves or deletes their account, the longest-standing member takes
+  over; the last one out deletes the group (`leave.ts`).
+- **The plan:** a start and a finish day, or neither. `plannedPct` gives the share of the course due today, in India time.
+- **Messages:** plain text up to 2,000 characters, 30 an hour for each person. An open page asks for new ones every 20
+  seconds. Each member is told once (topic `study-groups`, by email and on Qademy) until they open the group; not while
+  they are looking at it.
+- **Moderation:** the `group` and `message` kinds in Admin › Reported content. A hidden group is there only for admins and
+  moderators; removing one removes its messages.
+- **API:** `GET` and `POST /api/learning/courses/:slug/study-groups`; `GET /api/study-groups` (one's own), and `GET`,
+  `PATCH` and `DELETE /:id`, `POST /:id/join`, `/leave` and `/seen`, `DELETE /:id/members/:member`, `GET` and
+  `POST /:id/messages`, `DELETE /:id/messages/:message`, and `POST /:id/report` and `/:id/messages/:message/report`.
 
 ## Learning paths
 
@@ -1167,7 +1192,7 @@ signs the sign-in cookies. Without keys, in development, each provider is a loca
 
 FR-ACC-008. Signed-in people open **Account** from the account menu (`/account`).
 
-- **Download my data** (`/account/download-data`, served by `GET /api/account/export`) gives a JSON file with everything Qademy keeps about the person: account details, signed-in devices, courses, page progress, quiz scores, certificates (learning paths’ too), badges, notes, purchases, gifts, subscription, wishlist, notifications, newsletters sent to them, reviews, questions and answers, and, for instructors, their courses and drafts. It never includes password hashes, tokens or 2FA secrets.
+- **Download my data** (`/account/download-data`, served by `GET /api/account/export`) gives a JSON file with everything Qademy keeps about the person: account details, signed-in devices, courses, page progress, quiz scores, certificates (learning paths’ too), badges, notes, purchases, gifts, subscription, wishlist, notifications, newsletters sent to them, reviews, questions and answers, study groups and what they wrote in them, and, for instructors, their courses and drafts. It never includes password hashes, tokens or 2FA secrets.
 - **Delete my account** (`POST /api/account/delete`) asks for the password, or for the email address when the account signs in only with Google, LinkedIn or GitHub. It removes sessions, linked sign-ins, password history, learning (enrolments, certificates, progress, quiz scores, notes, badges), wishlist, notifications, reviews, answers, reports and the instructor profile, then sends a confirmation email (`account-deleted`).
 - The account record stays as an anonymous "Deleted user" with `deletedAt`, because orders must be kept for tax and the audit log records who did what. It can no longer sign in, and the email address can sign up again. Questions the person asked stay anonymised, because other people's answers belong to them.
 - Staff accounts, and instructors with courses or drafts, are told to contact support instead: their courses have to be handed over or removed first.

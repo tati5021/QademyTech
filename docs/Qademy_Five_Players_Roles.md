@@ -38,6 +38,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Set a weekly learning goal, and get or turn off its reminders | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See own streak, points and badges, and join or leave the weekly leaderboard | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Follow learning paths, and earn a combined certificate for each one completed | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Start and join study groups in the courses they are enrolled in | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep notes and bookmarks at video times in courses they’re enrolled in | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Read and search a lesson video’s transcript, and play from a line | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Watch a lesson video with subtitles in a language it has them in, and find courses by it | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -56,6 +57,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Make coupon codes for own published paid courses | — | ✅ | — | — | — |
 | Choose for own courses: in the subscription, in platform-wide sales | — | ✅ | — | — | — |
 | Send announcements to the learners of own courses | — | ✅ | — | — | — |
+| Start, read, write in and manage study groups in own courses | — | ✅ | — | — | — |
 | Reply publicly to reviews of own courses | — | ✅ | — | — | — |
 | Pay instructors: run, hold and release payouts; see every transaction | — | — | — | — | ✅ |
 | Add or remove price tiers | — | — | — | — | ✅ |
@@ -66,7 +68,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Change a published course (as a new, reviewed version) | — | Own courses | — | — | — |
 | See a course’s versions and compare any two | — | Own courses | ✅ | — | ✅ |
 | Review courses: approve, or send back with a reason | — | — | ✅ | — | ✅ |
-| Hide, restore, remove or keep reported reviews, replies, questions and answers | — | — | ✅ | — | ✅ |
+| Hide, restore, remove or keep reported reviews, replies, questions, answers, study groups and their messages | — | — | ✅ | — | ✅ |
 | Add categories and subcategories while approving | — | — | ✅ | — | ✅ |
 | Change the home page’s banners and featured courses, and landing pages for search engines | — | — | ✅ | — | ✅ |
 | Make, change, publish and delete learning paths | — | — | ✅ | — | ✅ |
@@ -105,6 +107,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - set a weekly learning goal of 1 to 7 days in My learning, see the days they learned this week, and get a reminder at most once a week, by email and on Qademy, while they can still reach it; change or remove the goal at any time, and turn the reminders off with Weekly goal reminders in Account › Notifications;
   - see their streak of days learned in a row, their points and their badges on the Achievements page (`/achievements`), with a notification on Qademy for each new badge unless they turn it off; join the weekly leaderboard, where others who joined see their first name, last initial and points this week, and leave it at any time;
   - follow learning paths (`/paths`): complete every course of a path, in any order, and get one combined certificate by email, besides each course’s own;
+  - start a study group in a course they are enrolled in, or join one (at most 3 in a course): keep to a plan with a start and a finish day if they like, write to the others, see how far each has come, and leave when they want; report a group or a message; the organiser edits the group, removes people or deletes it;
   - keep their own notes and bookmarks in a course with the Notes button beside the player, each at a time in the page’s video, play the video from a note’s time, and download their notes;
   - read the transcript of a lesson video that has captions beside the player, search it, and play the video from a line;
   - watch lesson videos with subtitles in a language they choose, which Qademy remembers, and find courses by their subtitles;
@@ -136,6 +139,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - **Coupons** (`/instructor/coupons`): make coupon codes for their published paid courses, with a percentage or an amount off, a last day and a usage limit; share a coupon's link, see its uses and end it early. Sales with their coupons earn the instructor-coupon share.
   - **Subscriptions and sales** (`/instructor/programs`): choose for each published paid course whether subscribers can open it and whether platform-wide sales may lower its price; both start off and can be changed at any time. Each month, a share of the subscription income is split between courses by the days subscribers learned in them, and shows under Earnings and in the statement.
   - **Announcements** (`/instructor/announcements`): send an announcement to every learner enrolled in one of their courses, on Qademy and by email, up to 3 per course in any 7 days; see those sent, read a long one in full, and delete one, which takes it off the course page.
+  - **Study groups** (from each course in Teach on Qademy): start a group, or a cohort with a start and a finish day; read and write in any group of their courses, edit it, remove people or delete it.
   - **Reviews** (`/instructor/reviews`): read the reviews of their published courses, those without a reply first, and reply publicly; the reply shows under the review with their name, and the learner is told. Change or delete it, here or on the course page.
   - **Assignments** (`/instructor/submissions`): grade the work learners hand in with points and written feedback, or send it back for changes.
   - **Dashboard** (`/instructor/dashboard`): enrolments, earnings and ratings for the period they choose, in total, per day or month and per course.
@@ -162,7 +166,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - **Dashboard** (`/admin/dashboard`): new users, active learners, enrolments, reviews and the top courses for the period they choose, without the money.
   - **Course review** (`/admin/review`): see courses under review, awaiting review, awaiting the instructor and published; open a submitted course in the player; go through the quality checklist; approve it into a subcategory, adding a category or subcategory if needed; or send it back with what to change.
   - **Courses and instructors** (`/admin/courses`): see every course with its instructor, status, learners and orders; assign a course to another instructor; open a course’s versions and compare any two, or a version with a change waiting for review; unpublish a course with a reason (enrolled learners keep it); publish it again; delete an unpublished course nobody enrolled in or bought.
-  - **Reported content** (`/admin/moderation`): the reported reviews, instructors' replies, questions and answers, most reported first; hide one (it can be restored), remove it for good, or keep it; the author is told the reason.
+  - **Reported content** (`/admin/moderation`): the reported reviews, instructors' replies, questions, answers, study groups and their messages, most reported first; hide one (it can be restored), remove it for good, or keep it; the author is told the reason.
   - **Site content** (`/admin/site-content`): add, change, order, hide and delete the home page’s banners; choose its featured courses; write landing pages for search engines, preview them and publish them.
   - **Learning paths** (`/admin/learning-paths`): group 2 to 20 courses in order, with a title, summary and text; preview a path, publish it, change it or delete it. Certificates already earned stay valid.
 - **Cannot:** manage accounts, change roles, or see the audit log.

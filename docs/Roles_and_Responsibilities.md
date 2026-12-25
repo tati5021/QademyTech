@@ -61,6 +61,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Set a weekly learning goal, and get or turn off its reminders | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See own streak, points and badges, and join or leave the weekly leaderboard | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Follow learning paths, and earn a combined certificate for each one completed | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Start and join study groups in the courses they are enrolled in | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep notes and bookmarks at video times in courses they’re enrolled in | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Read and search a lesson video’s transcript, and play from a line | ✅ (free preview pages) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Watch a lesson video with subtitles in a language it has them in, and find courses by it | ✅ (free preview pages) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -81,6 +82,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | See own earnings and payouts, download statements | — | — | ✅ | — | — | — | — |
 | Choose for own courses: in the subscription, in platform-wide sales | — | — | ✅ | — | — | — | — |
 | Send announcements to the learners of own courses, and delete them | — | — | ✅ | — | — | — | — |
+| Start, read, write in and manage study groups in own courses | — | — | ✅ | — | — | — | — |
 | Reply publicly to reviews of own courses, change or delete the reply | — | — | ✅ | — | — | — | — |
 | Give own identity and tax details (PAN, GSTIN, PAN card) | — | — | ✅ | — | — | — | — |
 | Build courses, submit them for review | — | — | ✅ | — | — | — | — |
@@ -94,8 +96,8 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Assign a course to an instructor | — | — | — | ✅ | — | — | ✅ |
 | Edit and publish a course directly, without its instructor | — | — | — | Courses they don't teach | — | — | Courses they don't teach |
 | Unpublish, publish again, delete an unused unpublished course | — | — | — | ✅ | — | — | ✅ |
-| Report a review, an instructor's reply, a question or an answer as inappropriate | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Hide, restore, remove or keep reported reviews, replies, questions and answers | — | — | — | ✅ | — | — | ✅ |
+| Report a review, an instructor's reply, a question, an answer, a study group or a message in one as inappropriate | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Hide, restore, remove or keep reported reviews, replies, questions, answers, study groups and their messages | — | — | — | ✅ | — | — | ✅ |
 | Find and view accounts | — | — | — | — | ✅ | — | ✅ |
 | Suspend, reactivate or delete an account (one or in bulk) | — | — | — | — | Learners and instructors | — | ✅ |
 | Edit an account's name and email; give or take away Instructor | — | — | — | — | Learners and instructors | — | ✅ |
@@ -170,6 +172,7 @@ Notes:
     - set a weekly learning goal of 1 to 7 days in My learning, see the days they learned this week, and get a reminder at most once a week, by email and on Qademy, while they can still reach it; change or remove the goal at any time, and turn the reminders off with Weekly goal reminders in Account › Notifications (FR-DSH-004);
     - see their streak of days learned in a row, their points and their badges on the Achievements page (`/achievements`), with a notification on Qademy for each new badge unless they turn it off; join the weekly leaderboard, where others who joined see their first name, last initial and points this week, and leave it at any time (FR-COM-005);
     - follow learning paths (`/paths`): complete every course of a path, in any order, and get one combined certificate by email, besides each course’s own (FR-CRT-004);
+    - start a study group in a course they are enrolled in, or join one (at most 3 in a course): keep to a plan with a start and a finish day if they like, write to the others, see how far each has come, and leave when they want; report a group or a message; the organiser edits the group, removes people or deletes it (FR-COM-004);
     - keep their own notes and bookmarks in a course with the Notes button beside the player, each at a time in the page’s video, play the video from a note’s time, and download their notes (FR-LRN-009);
     - read the transcript of a lesson video that has captions beside the player, search it, and play the video from a line (FR-LRN-010);
     - watch lesson videos with subtitles in a language they choose, which Qademy remembers, and find courses by their subtitles (FR-ADV-008);
@@ -182,8 +185,6 @@ Notes:
     - hand in work for an assignment page (a written answer, a link or files, as it asks) with the Assignment button beside the player, change it until it is graded, and hand it in again if the instructor sends it back; see the grade and feedback, and are told of them; a pass completes the page (FR-LRN-008);
     - grade other learners' work, without names, for an assignment graded by peers, once they have handed in their own (FR-LRN-008);
     - get a PDF certificate with a public verification link when they finish a course, and add it to their LinkedIn profile or share it in a LinkedIn post from its page (FR-CRT-003).
-- **Planned:**
-  - **Community:** study groups (FR-COM-004).
 
 ### Instructor
 
@@ -204,6 +205,7 @@ Notes:
   - **Coupons** (`/instructor/coupons`): make coupon codes for their published paid courses, with a percentage or an amount off, a last day and a usage limit; see each one's uses, share its link and end it early. Sales with their coupons earn the instructor-coupon share (FR-INS-011, FR-PAY-007).
   - **Subscriptions and sales** (`/instructor/programs`): choose for each published paid course whether subscribers can open it and whether platform-wide sales may lower its price; both start off and can be changed at any time. Each month, a share of the subscription income is split between courses by the days subscribers learned in them, and shows under Earnings and in the statement (FR-INS-012, FR-PAY-008).
   - **Announcements** (`/instructor/announcements`): choose one of their courses and send an announcement, a title and a plain-text message, to every learner enrolled in it, on Qademy and by email (as each learner chooses); up to 3 per course in any 7 days, deleted ones counted. See those sent, with how many learners each went to, read a long one in full, and delete one, which takes it off the course page; announcements can't be edited (FR-INS-015).
+  - **Study groups** (from each course in Teach on Qademy): start a group, or a cohort with a start and a finish day; read and write in any group of their courses, edit it, remove people or delete it. (FR-COM-004)
   - **Reviews** (`/instructor/reviews`): read the reviews of their published courses, those without a reply first, with how many are left, and reply to one publicly; the reply shows under the review on the course page with their name, and the learner is told. Change it (marked edited) or delete it, here or on the course page. A reply a moderator hid shows them why, and can only be deleted (FR-INS-014).
   - **Assignments** (`/instructor/submissions`): see the work learners hand in for their courses' assignments, to grade first; grade it with points and written feedback, change a grade, or send it back saying what to change; they are told when work is handed in (FR-INS-016).
   - **Dashboard** (`/instructor/dashboard`): see enrolments, earnings and new reviews with their average rating, for the last 7, 30 or 90 days, 12 months, all time or chosen dates; as totals, charts per day or month, a table, and per course; narrow it to one course (FR-INS-017).
@@ -266,7 +268,7 @@ Notes:
     - write landing pages for search engines at `/topics/<address>`, preview them, publish them and take them down.
   - **Learning paths** (Admin › Learning paths, FR-CRT-004): group 2 to 20 courses in order, with a title, summary and text; preview a path, publish it, change it or delete it. Certificates already earned stay valid.
   - **Reported content** (Admin › Reported content):
-    - see the reported reviews, instructors' replies, questions and answers, most reported first, with the reasons and details, never who reported them;
+    - see the reported reviews, instructors' replies, questions, answers, study groups and their messages, most reported first, with the reasons and details, never who reported them;
     - hide one (out of sight, and a review out of the course's rating), and restore it later;
     - remove one for good (a question with its answers), or keep it and dismiss the reports;
     - the author is told what was done and the reason chosen, with an optional note; each action is audit-logged.

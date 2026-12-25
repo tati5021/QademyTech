@@ -6,16 +6,16 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 97 | 0 | 97 |
+| Built | 98 | 0 | 98 |
 | Partly built | 2 | 6 | 8 |
-| Not started | 13 | 10 | 23 |
+| Not started | 12 | 10 | 22 |
 | **Total** | **112** | **16** | **128** |
 
-Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 11 of 17 built, 1 partly built.
+Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 functional requirements built. Phase 3: 12 of 17 built, 1 partly built.
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (502 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (506 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -521,6 +521,10 @@ Every commit on `main` from the first to the latest (502 commits; merges, and 16
 | 500 | 2026-12-25 | `104788a` | Tests | Tests for newsletters: UT-NWS-01, API-NWS-01 to 04 and UI-143; 666 test cases | FR-NOT-005 |
 | 501 | 2026-12-25 | `0715162` | Documentation | Documents: FR-NOT-005 is built in 0f2bf25, newsletters to chosen people; 97 built, 8 partly built; 665 of 666 pass; FRD and requirements page history up to 104788a, 500 commits | FR-NOT-005 |
 | 502 | 2026-12-25 | `ba1eba3` | Documentation | Test reports, screenshots and traceability matrix: 665 of 666 pass, 1 skipped, with FR-NOT-005 built | FR-NOT-005 |
+| 503 | 2026-12-25 | `5d65f7f` | Documentation | FRD history up to ba1eba3, 502 commits | — |
+| 504 | 2026-12-25 | `8480ddc` | Documentation | Requirements page history up to ba1eba3, 502 commits | — |
+| 505 | 2026-12-25 | `e90df66` | Feature | Study groups: learners of a course start and join groups, with a plan if they like, write to each other and see how far each has come | FR-COM-004 |
+| 506 | 2026-12-25 | `15f3482` | Tests | Tests for study groups: UT-SGR-01 and 02, API-SGR-01 to 05 and UI-144; 674 test cases | FR-COM-004 |
 
 ## All requirements
 
@@ -580,14 +584,14 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 
 ### 3.4 Engagement and community
 
-5 of 6 built or partly built.
+6 of 6 built or partly built.
 
 | ID | Requirement | Priority | Phase | Status | What is built | Built in |
 | --- | --- | --- | --- | --- | --- | --- |
 | FR-COM-001 | Learners can post questions on a lecture; others can reply and upvote. | Should | P2 | Built | In the course player, Q&A beside the page lists the questions on that page or on the whole course, most upvoted or newest first, with a search. Enrolled learners ask about the page they are on; other enrolled learners and the instructor (marked Instructor) answer and upvote, once each and never their own. Authors change or delete what they wrote, but a question others have answered stays. Reviewers can read it all. The asker is told of each answer on Qademy and by email, as they choose (FR-NOT-007). Hiding posts is FR-ADM-005 and accepted answers FR-INS-013, not built. | `d29b254` |
 | FR-COM-002 | Learners who are enrolled can rate a course (1 to 5 stars) and write a review. | Should | P2 | Built | Learners enrolled in a course rate it from 1 to 5 stars on its page (Reviews), with an optional written review of up to 2,000 characters; one each, which they can change (marked edited) or delete. Not the course's own instructor, and only published courses. Reviews show newest first, ten at a time, with the reviewer's first name and last initial and their photo, under the course rating and how many reviews give each number of stars; reviews hidden by an admin don't count (hiding them is FR-ADM-005, not built). A review is kept as written and shown only as text, on the course page and in the instructor's email. Tested by UT-REV-01, API-REV-01 to 04 and UI-45, in e2e/26-course-reviews.test.mjs. | `4c75104` |
 | FR-COM-003 | Learners receive announcements posted by the instructor. | Should | P2 | Built | Each announcement reaches every learner enrolled in the course, on Qademy and by email, through the notification topic "Announcements from your courses" (on by default; either channel can be turned off, and each email has a one-click unsubscribe). The notice and the email link to the course page, where enrolled learners, the instructor and course reviewers read the announcements, newest first, with the instructor's name and the date; learners who enrol later see the earlier ones too. | `c43a817` |
-| FR-COM-004 | Learners can join study groups or cohorts for a course. | Could | P3 | Not started | — | — |
+| FR-COM-004 | Learners can join study groups or cohorts for a course. | Could | P3 | Built | Learners enrolled in a course, and its instructor, start and join study groups from the course page: a name, a description, a size of 5, 10, 20 or 50 people and, for a cohort, a day to start and a day to finish, which shows how much of the course should be done by today. Members write to each other, see new messages without reloading, and see how far each has come in the course. Only members, the course's instructor, and admins and content moderators see the people and messages; other learners of the course see what the group is. Members see first names and last initials. The organiser or the instructor edits a group, removes people (who can't join again) and deletes it; when the organiser leaves, the longest-standing member takes over, and the last one out ends it. Someone can be in 3 groups in a course and write 30 messages an hour. A new message brings one email and one notification until the group is opened, a choice in Account › Notifications. Groups and messages can be reported, and moderators hide, restore or remove them. My learning lists a learner's groups with their new messages; the data download has them, and deleting the account removes what they wrote. There are no private messages, files or invitation-only groups. Tested by UT-SGR-01, UT-SGR-02, API-SGR-01 to API-SGR-05 and UI-144. | `e90df66` |
 | FR-COM-005 | Learners earn streaks, badges and points; an optional leaderboard ranks them. | Could | P3 | Built | Achievements (/achievements, in the avatar menu, with a summary card on My learning) shows a learner's streak, points and badges. The streak counts days in a row with learning, in India time, and lasts until a whole day is missed; the longest is shown too. Points: 10 for each day learned, 5 for each page or video completed (up to 20 a day), 15 for each quiz or assignment passed, 100 for each course completed and 20 for each answer an instructor accepts. There are 12 badges, for first and 100 pages, streaks of 3, 7 and 30 days, 10 quizzes or assignments passed, 100% in a quiz, 1, 5 and 10 courses, and 1 and 10 accepted answers. Each shows the day it was earned or how far along it is. Badges are given at once, with a notification on Qademy that can be turned off (Badges, in Account › Notifications), and stay once earned. Points and streaks are counted from learning already recorded, so earlier learning counts. The weekly leaderboard is off until a learner joins, and they can leave at any time: only those on it see it, with first names, last initials and points since Monday, the top 20 and their own place. Tested by UT-ACH-01 to UT-ACH-03, API-ACH-01 to API-ACH-04 and UI-140. | `11a4292` |
 | FR-COM-006 | Users can report a review, question or answer as inappropriate. | Should | P2 | Built | Anyone signed in reports someone else's review on the course page; learners enrolled in a course and its instructor report its questions and answers in the player's Q&A. A reason (spam, harassment or hate, inappropriate, off-topic, or something else with details) and optional details; once per person and post, never their own; the author isn't told who reported it. Nothing is hidden until a moderator acts (FR-ADM-005). | `93eacd3` |
 

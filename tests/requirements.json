@@ -314,8 +314,8 @@
       "text": "Learners can join study groups or cohorts for a course.",
       "priority": "Could",
       "phase": "P3",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Learners enrolled in a course, and its instructor, start and join study groups from the course page: a name, a description, a size of 5, 10, 20 or 50 people and, for a cohort, a day to start and a day to finish, which shows how much of the course should be done by today. Members write to each other, see new messages without reloading, and see how far each has come in the course. Only members, the course's instructor, and admins and content moderators see the people and messages; other learners of the course see what the group is. Members see first names and last initials. The organiser or the instructor edits a group, removes people (who can't join again) and deletes it; when the organiser leaves, the longest-standing member takes over, and the last one out ends it. Someone can be in 3 groups in a course and write 30 messages an hour. A new message brings one email and one notification until the group is opened, a choice in Account › Notifications. Groups and messages can be reported, and moderators hide, restore or remove them. My learning lists a learner's groups with their new messages; the data download has them, and deleting the account removes what they wrote. There are no private messages, files or invitation-only groups. Tested by UT-SGR-01, UT-SGR-02, API-SGR-01 to API-SGR-05 and UI-144."
     },
     {
       "id": "FR-COM-005",
