@@ -6,8 +6,8 @@ The requirements come from the FRD, `../Qademy_Functional_Requirements_Document.
 
 | | Functional (FR) | Non-functional (NFR) | All |
 | --- | ---: | ---: | ---: |
-| Built | 99 | 0 | 99 |
-| Partly built | 2 | 6 | 8 |
+| Built | 99 | 1 | 100 |
+| Partly built | 2 | 5 | 7 |
 | Not started | 11 | 10 | 21 |
 | **Total** | **112** | **16** | **128** |
 
@@ -15,7 +15,7 @@ Phase 1 (launch): all 53 functional requirements built. Phase 2: all 33 function
 
 ## Features by commit
 
-Every commit on `main` from the first to the latest (520 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
+Every commit on `main` from the first to the latest (524 commits; merges, and 16 commits of 21 December that only updated this history, left out), oldest first, with the requirement IDs it builds, tests or documents.
 
 | # | Date | Commit | Kind | Feature | Requirement IDs |
 | ---: | --- | --- | --- | --- | --- |
@@ -539,6 +539,10 @@ Every commit on `main` from the first to the latest (520 commits; merges, and 16
 | 518 | 2026-12-25 | `d35fe02` | Tests | Tests for cookie consent: UT-CKC-01 and 02, API-CKC-01 and 02, UI-146 and UI-147; 691 test cases | NFR-005 |
 | 519 | 2026-12-25 | `1625834` | Documentation | Documents: cookie consent is built in 6fe7aa9, part of NFR-005; 99 built, 8 partly built; 690 of 691 pass; FRD and requirements page history up to d35fe02, 518 commits | NFR-005 |
 | 520 | 2026-12-25 | `32c7e9e` | Documentation | Test reports, screenshots and traceability matrix: 690 of 691 pass, 1 skipped, with cookie consent built | NFR-005 |
+| 521 | 2026-12-25 | `5e55fe8` | Documentation | FRD history up to 32c7e9e, 520 commits | — |
+| 522 | 2026-12-25 | `fc4cd80` | Documentation | Requirements page history up to 32c7e9e, 520 commits | — |
+| 523 | 2026-12-25 | `254a548` | Feature | Search engines: a sitemap, robots.txt, one address and a share card for each public page, and schema.org data on course and category pages | NFR-011 |
+| 524 | 2026-12-25 | `fe4b214` | Tests | Tests for the sitemap and search-engine data: UT-SEO-01 to 03, API-SEO-01, WEB-28, WEB-29 and UI-148; 698 test cases | NFR-011 |
 
 ## All requirements
 
@@ -770,7 +774,7 @@ Status: **Built** means the requirement is fully built and tested; **Partly buil
 | NFR-008 | Performance | Search returns results in under 300 ms at the 95th percentile. | Not started | — | — |
 | NFR-009 | Scalability | The system supports 10,000 concurrent learners at launch and scales horizontally. Transcoding and emails run on background job queues. | Partly built | Emails are sent, and uploaded videos transcoded, through the Redis queue and worker. Log-in and rate limit counts are in Redis, so the API can run as several processes. Load targets are not tested. | `8512db6`, `d28df10`, `47c3ac4` |
 | NFR-010 | Availability | Uptime is at least 99.9% per month, with daily backups and a recovery point objective of 24 hours. | Not started | — | — |
-| NFR-011 | SEO | Course and category pages are rendered on the server, with a sitemap and structured data (schema.org Course). | Partly built | The home and account pages are rendered on the server. Course and category pages, the sitemap and structured data are not built. | `1c63f8d`, `3720a07` |
+| NFR-011 | SEO | Course and category pages are rendered on the server, with a sitemap and structured data (schema.org Course). | Built | Course, category, learning path and landing pages are rendered on the server, each with a description, a share card and one address of its own that leaves out filters and coupons (WEB-29). /sitemap.xml lists every published one with its date, straight from the catalog, and /robots.txt names it (API-SEO-01, UT-SEO-01, WEB-28); Sitemap in the footer opens the same list for people (UI-148). Course pages carry schema.org Course data: price, level, study time, instructor, and the rating once there are reviews; categories and paths list their courses (UT-SEO-02, UT-SEO-03, WEB-29). Searches and empty categories are kept out of search engines. The live site needs APP_URL set to its address, and its sitemap submitted to Google Search Console. | `1c63f8d`, `3720a07`, `254a548` |
 | NFR-012 | Accessibility | Pages meet WCAG 2.1 AA. | Partly built | Basic checks only: page language, titles and form labels. A full WCAG 2.1 AA audit is not done. | `1e702a0`, `5362f38`, `1c63f8d` |
 | NFR-013 | Compatibility | The web app works on the latest two versions of Chrome, Edge, Firefox and Safari, and on mobile screens from 360 px wide. | Not started | — | `bd936fb` |
 | NFR-014 | Mobile | Responsive web ships in Phase 1; a native or React Native app follows in Phase 3. | Not started | — | — |

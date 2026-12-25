@@ -63,7 +63,7 @@ module), where every change replies with all of it as it is now and is in the au
   chosen courses and then its category's, most learners first, 24 in all. The text is plain (`landingBlocks`: blank lines
   part paragraphs, `## ` makes a heading), never HTML. An unpublished page is a 404, except to the staff who can edit it, who
   see it with a notice and `noindex`. The address can't be changed. The canonical address uses the web app's `APP_URL`, and is
-  left out without it. There is no sitemap yet (NFR-011), so link to a landing page from a banner or elsewhere.
+  left out without it. Published pages are in the sitemap (see [Search engines](#search-engines)).
 
 ## Wishlist
 
@@ -292,6 +292,26 @@ a device are in `packages/shared/src/cookie-consent.ts`.
   promo videos.
 - **A new cookie** needs a row in `STORED_ON_DEVICE` (UT-CKC-02 checks it). For a new optional kind, or a new purpose, raise
   `CONSENT_VERSION`: everyone is asked again.
+
+## Search engines
+
+What Google and others get (NFR-011). The words and shapes are in `packages/shared/src/seo.ts`.
+
+- **Sitemap:** `GET /api/catalog/sitemap` gives every published course, category with courses, landing page and learning
+  path, with when it changed. The web app makes `/sitemap.xml` and the page `/sitemap` (in the footer) from it on each
+  request. If the API is down, `/sitemap.xml` answers 503 and search engines keep the last one. One file holds 50,000
+  addresses.
+- **robots.txt** names the sitemap and the pages for one person only. Pages marked `noindex` aren't in it: search engines
+  have to open a page to read that.
+- **One address per page:** `canonical` in `src/lib/site-url.ts`. Coupons, filters and sorting are left out. Searches, empty
+  categories and pages that can't load are `noindex`.
+- **Structured data:** the `JsonLd` component writes schema.org `Course` and `BreadcrumbList` on course pages, `ItemList` on
+  categories, landing pages and learning paths, and `Organization` and `WebSite` on the home page. It only says what the page
+  shows: a rating only once there are reviews, and the price the visitor sees.
+- **`APP_URL`** has to be the live address for the web app. Without it a live site gives no sitemap, canonical addresses or
+  structured data, rather than wrong ones. Locally it is `http://localhost:3000`.
+- **A new kind of public page** needs `canonical` in its metadata and a line in `sitemapEntries`.
+- **At launch:** submit `/sitemap.xml` in Google Search Console and try a course page in the Rich Results Test.
 
 ## Price tiers
 

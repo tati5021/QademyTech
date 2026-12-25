@@ -57,6 +57,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Set own time zone for dates, times and emails | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Choose the currency shown beside rupee prices | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Choose which optional cookies Qademy may use | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| See every category, learning path and course on the sitemap page | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See own notifications (the bell and the Notifications page), mark them read, delete one or all | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Get learning reminders after a week away, and turn them off | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Set a weekly learning goal, and get or turn off its reminders | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |

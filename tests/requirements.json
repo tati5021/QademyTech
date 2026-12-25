@@ -1159,8 +1159,8 @@
       "section": "9. Non-functional requirements",
       "area": "SEO",
       "text": "Course and category pages are rendered on the server, with a sitemap and structured data (schema.org Course).",
-      "build": "partial",
-      "buildNote": "The home and account pages are rendered on the server. Course and category pages, the sitemap and structured data are not built."
+      "build": "implemented",
+      "buildNote": "Course, category, learning path and landing pages are rendered on the server, each with a description, a share card and one address of its own that leaves out filters and coupons (WEB-29). /sitemap.xml lists every published one with its date, straight from the catalog, and /robots.txt names it (API-SEO-01, UT-SEO-01, WEB-28); Sitemap in the footer opens the same list for people (UI-148). Course pages carry schema.org Course data: price, level, study time, instructor, and the rating once there are reviews; categories and paths list their courses (UT-SEO-02, UT-SEO-03, WEB-29). Searches and empty categories are kept out of search engines. The live site needs APP_URL set to its address, and its sitemap submitted to Google Search Console."
     },
     {
       "id": "NFR-012",
