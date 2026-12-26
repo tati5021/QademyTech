@@ -192,6 +192,9 @@ Measured on one laptop (25 December 2026) that also ran the database and the tes
 Measure again on the live hosting before launch, with the database on a server of its own. Video delivery and transcoding were
 not part of this.
 
+**Videos** must start within 3 seconds on a 10 Mbit/s connection (NFR-001). UI-190 plays a 1080p lesson five times on such a line:
+1.3 to 2.0 seconds on a local machine. Measure again on the live site, with a CDN in front of `/media/videos`.
+
 ## Security
 
 Qademy was tested against the OWASP Top 10 (NFR-004) on 25 December 2026. The attacks are kept as tests (`UT-SEC`, `API-SEC`,
@@ -349,15 +352,15 @@ API: `GET /api/affiliate`, `GET /api/affiliate/link`, `POST /api/affiliate/join 
 
 ## Cookie consent
 
-Cookies Qademy needs, or that keep something the person asked for (theme, currency, course languages), are always on. Two
-kinds stay off until the visitor allows them (NFR-005): `partners`, the affiliate link they came by, and `videos`, from
-YouTube and Vimeo. There are no advertising or analytics cookies. The kinds, their words and the list of everything kept on
+Cookies Qademy needs, or that keep something the person asked for (theme, currency, course languages), are always on. Three
+kinds stay off until the visitor allows them (NFR-005): `partners`, the affiliate link they came by, `videos`, from YouTube
+and Vimeo, and `statistics`, which keeps nothing on the device (see Product statistics). There are no advertising cookies. The kinds, their words and the list of everything kept on
 a device are in `packages/shared/src/cookie-consent.ts`.
 
 - **Asking:** the banner (`components/cookies`) is on the site and log-in pages until a choice is made, with Only necessary
   and Accept all as equals. `/cookies`, Cookie settings in the footer, changes the choice at any time.
-- **Keeping it:** `PUT /api/consent { partners, videos, ref? }`, on the site as `/cookies/choice`, sets `qademy_consent` for
-  180 days: `v1`, then `.partners` and `.videos` when allowed. Page scripts read it, so it isn't httpOnly. There is no
+- **Keeping it:** `PUT /api/consent { partners, videos, statistics, ref? }`, on the site as `/cookies/choice`, sets `qademy_consent` for
+  180 days: `v2`, then `.partners`, `.videos` and `.statistics` when allowed. Page scripts read it, so it isn't httpOnly. There is no
   record on the server; whether one is needed is a question for the legal review.
 - **Affiliate links:** followed before a choice, the click's id goes in the address as `?ref=`. The banner takes it out,
   holds it in memory and sends it with the choice, so it counts from when the link was followed. Refusing deletes
@@ -367,6 +370,38 @@ a device are in `packages/shared/src/cookie-consent.ts`.
   promo videos.
 - **A new cookie** needs a row in `STORED_ON_DEVICE` (UT-CKC-02 checks it). For a new optional kind, or a new purpose, raise
   `CONSENT_VERSION`: everyone is asked again.
+
+## Product statistics
+
+Sign-ups, enrolments, lectures and courses completed, and purchases are counted in [PostHog](https://posthog.com) (NFR-015).
+Off until `POSTHOG_KEY` is set; `POSTHOG_HOST` is PostHog's EU address unless changed, for example to a server of your own.
+
+- **Who:** only people who allow Statistics in Cookie settings. The API reads their choice from the request itself, so what
+  isn't part of a visit, such as a payment only Razorpay's own message tells about, isn't counted.
+- **What is sent:** the event, its course, and for a purchase the kind, number of items and amount. A person is a code made
+  from their id and `AUTH_SECRET`. No name, email address or network address is sent, and the browser loads nothing.
+- **Adding one:** `track()` in `apps/api/src/product-events.ts`, after the change is saved. Events are sent every 5 seconds,
+  and wait in memory (2,000 at most) while PostHog can't be reached.
+
+## How long data is kept
+
+The worker's daily clean-up (`apps/worker/src/jobs/housekeeping.ts`) deletes sign-ins, emailed codes and password links 30
+days after they end, read notifications after 90 days, exam photos 30 days after the review, and old clicks on affiliate
+links. Somebody's newest sign-in stays as a date only. Error reports go after 90 days and backups after the newest 14. How
+long the rest may be kept, such as orders and the audit log, is for the legal review.
+
+## Card data
+
+Cards are typed in Razorpay's own window (NFR-006), so Qademy stays within PCI DSS SAQ-A. Never add a field for a card number,
+security code or expiry date to a page, an API or the database. `describePayment` (`razorpay.ts`) is the only reader of
+Razorpay's card details: it keeps the network, the type and the last 4 digits. `API-CRD` and UI-186 check all of this.
+
+## Browsers
+
+The site is for the latest two versions of Chrome, Edge, Firefox and Safari, from 360 px wide (NFR-013). Browser tests run in
+Chrome. `tests/e2e/97-other-browsers.test.mjs` repeats the main journeys in Edge, Firefox and WebKit, Safari's engine, and
+`63-signed-videos` plays a video in them. Install the last two with `npx playwright-core install firefox webkit`; without
+them their tests are skipped. WebKit for Windows can't play streams, so try videos in Safari on a Mac and an iPhone.
 
 ## Search engines
 
@@ -714,7 +749,7 @@ player answers again, so a player that loaded first is not missed.
   every 0.4 seconds) and kept in view while "Follow the video" is on. The search shows the lines with every word typed,
   ignoring case and accents (`searchTranscript`), with the words marked. Vowel signs of Indian scripts count: “की” is not “का”. A line posts `qademy:seek` to play from it.
 - **Limits:** only hosted video files and streams with captions have a transcript; YouTube and Vimeo show their own.
-  Captions made automatically are FR-INS-008, not built.
+  Captions made automatically (FR-INS-008) count once their instructor has published them.
 
 ## Subtitles
 
@@ -738,8 +773,67 @@ Lesson videos can have subtitles in several languages (FR-ADV-008, the part of i
 - **Finding courses:** publishing counts a course's videos, and those with subtitles in each language, into `Course.stats`
   (`subtitleCounts` in `packages/db/src/course-sync.ts`). The course page lists them, and the catalog filters with
   `?subtitles=hi`. A course published before this shows them once it is published again. No migration is needed.
-- **Not built:** translating the interface and course titles and descriptions (the rest of FR-ADV-008), subtitles for promo
-  videos, and captions made automatically (FR-INS-008). YouTube and Vimeo videos show their own.
+- **Not built:** subtitles for promo videos. YouTube and Vimeo videos show their own.
+
+## Automatic captions
+
+The worker writes captions for uploaded videos with Whisper on Qademy's own server (FR-INS-008,
+`apps/worker/src/jobs/video-captions.ts`), so no video leaves it. `WHISPER_MODEL` turns it on. Instructors correct the lines
+and times in the course builder, and learners see them only once published. The rules are in `packages/shared/src/captions.ts`.
+
+## Languages of the site
+
+The pages of visitors, learners and instructors are in English and Hindi (FR-ADV-008), chosen in the footer or under
+Account › Preferences. Admin, the legal terms and emails are in English.
+
+- **A text** is written in English in the page, through `getT()` on the server (`apps/web/src/lib/i18n.ts`) or `useT()` in a
+  client component (`components/language.tsx`). The English is the key of its Hindi in `apps/web/src/messages/hi.ts`.
+  UT-LNG-01 fails when one is missing. Someone who reads Hindi well should review the texts before launch.
+- **A course's** title, subtitle and description are translated by its instructor in the course builder
+  (`packages/shared/src/course-translation.ts`).
+
+## AI study help
+
+The tutor (FR-ADV-001), lecture summaries (FR-ADV-002), practice questions and flashcards (FR-ADV-003) use the Claude API
+through `packages/ai`, with `ANTHROPIC_API_KEY`. `AI_STAND_IN` answers on the computer instead, for tests and development. They
+have not been tried with the real API yet.
+
+- **The tutor** (`apps/api/src/modules/study/tutor.service.ts`) answers from the course's own text and subtitles, names the
+  lecture and time it used, and says when the course doesn't cover the question. `AI_DAILY_QUESTIONS` limits each learner.
+- **Summaries, questions and flashcards** are written by the worker (`jobs/study-aids.ts`). Learners see questions and
+  flashcards only after the instructor approves them; a summary shows unless the instructor hides or changes it.
+
+## Live classes
+
+Instructors plan classes for a course and webinars for everyone (FR-ADV-004, `apps/api/src/modules/live`), in Zoom (`ZOOM_*`) or
+at a link of their own. Learners join from the course and My learning and get reminders. The worker adds a Zoom recording to
+the course (`jobs/live-recording.ts`). Tried only against a stand-in: a real Zoom account must confirm how its messages are signed.
+
+## Proctored exams
+
+An instructor can make a quiz with a time limit a proctored exam (FR-ADV-005, `apps/api/src/modules/exams`,
+`packages/shared/src/exams.ts`). It is taken in full screen at `/learn/<course>/exam/<page>`, the only address where the camera
+is allowed. Every 30 seconds a photo is taken, and leaving is noted and limited, not prevented: a web page can't lock a
+computer. A pass counts once the instructor has accepted it. Photos go 30 days after the review, 90 days at most.
+
+## Skill tests and career tracks
+
+`/skill-tests` are free and need no account (FR-ADV-006): the server marks them, and the result recommends up to 3 courses.
+`/career-tracks` bring together learning paths, projects and interview questions for a job (FR-ADV-007). Staff write both in
+Admin. The API is `apps/api/src/modules/careers`; the rules are in `packages/shared/src/careers.ts`.
+
+## Hands-on labs
+
+A "Hands-on lab" page gives learners a small web app to write browser tests for, as with Playwright (FR-ADV-009). It completes
+when their tests pass on the app and find every bug planted in copies of it. The code runs in `apps/web/public/lab/runner.html`,
+which has an origin of its own and no network (`LAB_POLICY` in `next.config.mjs`): never loosen it. The run is on the
+learner's computer, so a pass is no proof against cheating. Projects: `packages/shared/src/lab-projects.ts`.
+
+## Mobile app
+
+React Native with Expo, in `../mobile` (NFR-014, FR-LRN-012, FR-NOT-006); `../mobile/README.md` says how to run it. Its API is
+`apps/api/src/modules/app`, the worker makes the downloads (`jobs/video-offline.ts`) and sends push notifications (`jobs/push.ts`).
+Not tried on a real phone yet.
 
 ## Lecture Q&A
 
@@ -1391,3 +1485,35 @@ FR-DSH-003 and FR-PAY-004. When an order is paid, its invoice is issued in the s
 - **Payment details:** each PDF has a Payment details section: status, when it was paid (India time), amount, method, payment ID, the gateway's order ID, and who processed it. These are read from the order when the PDF is drawn; they never change once it is paid. The PDF is dated when the invoice was issued, so the same invoice always gives the same file.
 - **Where learners get it:** the PDF is attached to the receipt email, and **Purchases** has an Invoice (PDF) or Receipt (PDF) link for each paid order (`/purchases/<order id>/invoice`, served by `GET /api/payments/orders/:id/invoice`, buyer only). Orders paid before invoices existed get theirs on first download.
 - **Deleted accounts:** deleting an account keeps its invoices for tax but replaces the buyer with "Deleted user".
+
+## Error reports
+
+Errors of the website, API, worker and mobile app are collected in [GlitchTip](https://glitchtip.com) on Qademy's own server (NFR-016). It emails the team once for each new problem.
+
+**Starting it.** `npm run errors:up` makes `infra/glitchtip/.env` with random passwords (never in git), starts GlitchTip and its own PostgreSQL in Docker, and makes four projects, each with an email alert. It prints the four `ERROR_DSN_…` settings for `.env`; restart the API and worker after adding them. The web server needs `ERROR_DSN_WEBSITE` too: while developing, in `apps/web/.env.local`. Without the settings, errors are only logged. GlitchTip is at http://localhost:8100, and the emails arrive in Mailpit. `npm run errors:down` stops it and keeps its data.
+
+**What is reported.**
+
+| From | What |
+|---|---|
+| API | Requests that fail with a 500, everything logged with `logger.error`, and crashes. Not answers given on purpose (4xx, 502, 503) and not warnings |
+| Worker | Jobs that failed at their last try, videos and captions that failed for another reason than the file itself, and crashes |
+| Web server | Pages that fail while they are made |
+| Browsers | Errors no page caught, and pages that show "Something went wrong" |
+| Mobile app | Errors no screen caught, and screens that failed |
+
+Browsers and the app send theirs to the API (`POST /api/client-errors`; on the site `/client-errors`), which cleans them and passes them on. So GlitchTip needn't be reachable from outside. One visit reports a problem once and five problems at most; one network can send 60 a minute.
+
+**What is never in a report** (`packages/shared/src/error-reports.ts`): who it happened to, cookies, headers, form data, values of variables, and what follows the `?` in an address. Emails, phone and PAN numbers, passwords, tokens and ids in addresses are taken out of the text. A name inside an error's own message can't be recognised, so don't write names in error messages.
+
+**On the live server.** In `infra/glitchtip/.env` set `ADMIN_EMAIL` before the first start, then `GLITCHTIP_DOMAIN` (its https address), `EMAIL_URL` and `FROM_EMAIL`. Put the web server's https in front of port 8100, open to the team only. Set `APP_RELEASE` to the git commit, so a report says which version failed. Reports are deleted after 90 days (`KEEP_DAYS`).
+
+**Not there yet:** the website's code is shortened for browsers, so in production a browser's report names a shortened file and line. GlitchTip can't report that its own server is down: `npm run watch` on another computer does that (below).
+
+## Status, logs and backups
+
+- **Is it alive:** `GET /api/health` answers while the API runs, for a load balancer. `/health` on the site (`GET /api/health/full`) tries every part, and gives 503 when one that Qademy needs is down. With `Authorization: Bearer <HEALTH_TOKEN>` it says which.
+- **Admin › System** (super admins) shows the parts, requests and answer times, background jobs, the worker and the last backup, and what needs attention. The limits are `HEALTH_LIMITS` in `packages/shared/src/system-health.ts`.
+- **Downtime alerts:** run `npm run watch` on a computer other than the server, with `WATCH_SITE`, `HEALTH_TOKEN` and `ALERT_EMAIL` or `ALERT_WEBHOOK`. It writes at the second failed look, every 6 hours while it lasts, and when it is over. `npm run watch -- --report` gives each month's uptime, for the 99.9% of NFR-010.
+- **Logs:** the API and worker send theirs to GlitchTip, without personal data. `LOG_FORMAT=json` also prints them as one line of JSON each. Every answer carries `X-Request-Id`, and so do its log lines and error reports.
+- **Backups:** `npm run backup` every day, by the server's own scheduler. Set `BACKUP_COPY_TO` to a folder on another disk or an rclone remote for the second copy, which is compared with the first. Admin › System warns when the last one is too old.
