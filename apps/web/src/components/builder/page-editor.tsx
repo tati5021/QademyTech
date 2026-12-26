@@ -21,6 +21,7 @@ import {
   type DraftQuiz,
   type QuestionType,
 } from '@qademy/shared';
+import { ChecksEditor } from './checks-editor';
 import { CodeInsert, MarkdownEditor } from './markdown-editor';
 import { ResourcesField } from './resources-field';
 import { SubtitlesField } from './subtitles-field';
@@ -36,7 +37,7 @@ export const KINDS: { value: DraftPageKind; label: string; help: string }[] = [
   {
     value: 'lab',
     label: 'Lab',
-    help: 'An exercise: starting code, and a sample solution learners can reveal.',
+    help: 'An exercise: starting code, a sample solution learners can reveal, and checks that run their code.',
   },
   {
     value: 'quiz',
@@ -522,6 +523,8 @@ export function PageEditor({
                   />
                 </Field>
               )}
+              {/* A lab whose code comes as several files can't be checked; checks it already has can still be removed. */}
+              {page.kind === 'lab' && (page.extra?.files === undefined || !!page.checks?.length) && <ChecksEditor page={page} disabled={disabled} change={change} />}
             </div>
           )}
           {page.kind === 'assignment' && (

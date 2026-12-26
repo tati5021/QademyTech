@@ -180,7 +180,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "implemented",
-      "buildNote": "A page with a video completes when the learner has watched 90% of it, or presses Mark as complete under the video; opening it no longer completes it. Only what really played counts: skipped time does not, a part watched twice counts once, and watching adds up over visits and devices (LectureProgress.watched). The row under the video shows the share watched, and My learning says how many videos are still open. This covers uploaded and hosted videos and YouTube and Vimeo links. Text and lab pages have nothing to watch and are complete when opened; quiz pages complete at the pass mark and can't be marked by hand. Pages completed before this rule stay complete. Tested by UT-VID-03, API-VID-03, API-LRN-07, UI-63 and UI-64."
+      "buildNote": "A page with a video completes when the learner has watched 90% of it, or presses Mark as complete under the video; opening it no longer completes it. Only what really played counts: skipped time does not, a part watched twice counts once, and watching adds up over visits and devices (LectureProgress.watched). The row under the video shows the share watched, and My learning says how many videos are still open. This covers uploaded and hosted videos and YouTube and Vimeo links. Text pages, and labs without checks, have nothing to watch and are complete when opened; quiz pages complete at the pass mark, and labs with checks when they all pass (FR-LRN-011), and can't be marked by hand. Pages completed before this rule stay complete. Tested by UT-VID-03, API-VID-03, API-LRN-07, UI-63 and UI-64."
     },
     {
       "id": "FR-LRN-004",
@@ -251,8 +251,8 @@
       "text": "Courses can include coding exercises with an in-browser editor and automatic test checks.",
       "priority": "Could",
       "phase": "P4",
-      "build": "partial",
-      "buildNote": "Code pages and labs have an in-browser editor that runs Python, C, C++ and JavaScript, with hints and sample solutions. There are no automatic test checks of the learner’s code."
+      "build": "implemented",
+      "buildNote": "Code pages and labs have an in-browser editor that runs Python, C, C++ and JavaScript, with hints and sample solutions. In the course builder an instructor gives a lab up to 10 checks: the input for the program and the output to expect, all of it or a part, and hidden ones of which learners see only the name and result. Check runs the learner’s program once for each, sealed off from the site and stopped after 10 seconds, and shows what it printed; the server compares, so what a hidden check expects never reaches the learner. The page completes when all pass, and My learning counts the labs still open. A lab without checks completes when opened. The program runs on the learner’s own computer, so a pass is no proof against cheating. Labs whose code comes as several files, and JavaScript that works on a web page, can’t be checked. Tested by UT-CCK-01, UT-CCK-02, API-CCK-01 to 03 and UI-159 to UI-161."
     },
     {
       "id": "FR-LRN-012",

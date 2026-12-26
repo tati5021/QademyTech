@@ -17,6 +17,7 @@
  *    and a score kept only in the browser is never sent.
  *  - Durations (FR-LRN-004): the contents list shows each page's length, and the total of each lesson and module.
  *  - Assignments (FR-LRN-008): an assignment page is not complete when opened, only once the work handed in passes.
+ *  - Labs with checks (FR-LRN-011): not complete when opened, only once the checks pass (qademy-checks.js).
  *  - Videos (FR-LRN-003): a page with a video (S.videos) is not complete when opened. qademy-video.js reports what was
  *    watched and offers Mark as complete, through window.__qademyProgress.
  *  - The /learn page around the player hears about each page and the course progress through postMessage
@@ -231,7 +232,7 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
     new MutationObserver(() => {
       const now = document.querySelector(".toc-page.current[data-id]");
       const page = now && byId.get(now.dataset.id);
-      if (page && page.type !== "quiz" && !page.assignment && !videos.has(page.id)) done.add(page.id);
+      if (page && page.type !== "quiz" && !page.assignment && !page.checks && !videos.has(page.id)) done.add(page.id);
       drawProgress();
     }).observe(courseLabel, { childList: true });
   }

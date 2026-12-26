@@ -6201,5 +6201,73 @@
     ],
     "failedRequests": [],
     "consoleErrors": []
+  },
+  "UI-159": {
+    "id": "UI-159",
+    "ranAt": "2026-12-26T02:10:27.593Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "A lab with its checks under the instructions",
+        "path": "/learn/tb-cck-course?page=tbccklab0001",
+        "screenshot": "screenshots/UI-159/01-a-lab-with-its-checks-under-the-instructions.jpg"
+      },
+      {
+        "n": 2,
+        "action": "A program with a mistake: two of three checks pass; no accessibility problems",
+        "path": "/learn/tb-cck-course?page=tbccklab0001",
+        "screenshot": "screenshots/UI-159/02-a-program-with-a-mistake-two-of-three-checks-pas.jpg"
+      },
+      {
+        "n": 3,
+        "action": "All checks pass and the page is ticked",
+        "path": "/learn/tb-cck-course?page=tbccklab0001",
+        "screenshot": "screenshots/UI-159/03-all-checks-pass-and-the-page-is-ticked.jpg"
+      }
+    ],
+    "paths": [
+      "/learn/tb-cck-course?page=tbccklab0001",
+      "/learn/tb-cck-course?page=tbccklab0003"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-160": {
+    "id": "UI-160",
+    "ranAt": "2026-12-26T02:10:38.204Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "The sample solution passes in the preview of a Python draft",
+        "path": "/course-preview/cmy3s8lc8000vxcqadyuxy452/index.html#tbcckpython",
+        "screenshot": "screenshots/UI-160/01-the-sample-solution-passes-in-the-preview-of-a-p.jpg"
+      }
+    ],
+    "paths": [
+      "/course-preview/cmy3s8lc8000vxcqadyuxy452/index.html",
+      "/course-preview/cmy3s8lc8000vxcqadyuxy452/index.html#tbcckpython"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-161": {
+    "id": "UI-161",
+    "ranAt": "2026-12-26T02:11:27.318Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Two checks on a lab; no accessibility problems",
+        "path": "/instructor/courses/cmy3s9n4k000zxcqa0eiv519o",
+        "screenshot": "screenshots/UI-161/01-two-checks-on-a-lab-no-accessibility-problems.jpg"
+      }
+    ],
+    "paths": [
+      "/instructor/courses/cmy3s9n4k000zxcqa0eiv519o"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
   }
 }

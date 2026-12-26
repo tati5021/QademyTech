@@ -80,6 +80,9 @@ function assignmentBox(a: DraftAssignment, rubricHtml: string | null): string {
   );
 }
 
+/** A lab's checks (FR-LRN-011), each with a name; nothing when it has none. */
+const packageChecks = (page: DraftPage) => (page.checks?.length ? { checks: page.checks.map((c, i) => ({ ...c, name: c.name.trim() || `Check ${i + 1}` })) } : {});
+
 /** A draft page as a player page. */
 function toPackagePage(page: DraftPage): PackagePage {
   const extra = extrasOf(page.extra);
@@ -150,7 +153,7 @@ function toPackagePage(page: DraftPage): PackagePage {
     const files = page.extra?.files !== undefined;
     if (page.file) out.file = page.file;
     if ((page.kind === 'code' || page.kind === 'lab') && (page.code || !files)) out.code = page.code ?? '';
-    if (page.kind === 'lab') out.lab = true;
+    if (page.kind === 'lab') Object.assign(out, { lab: true }, packageChecks(page));
     if (page.kind === 'lab' ? page.solution || !files : page.kind === 'code' && page.solution) out.solution = page.solution ?? '';
     return out;
   }
@@ -161,6 +164,7 @@ function toPackagePage(page: DraftPage): PackagePage {
   if (page.kind === 'lab') {
     out.lab = true;
     out.solution = page.solution ?? '';
+    Object.assign(out, packageChecks(page));
   }
   return out;
 }

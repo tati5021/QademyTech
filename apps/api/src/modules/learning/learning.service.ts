@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, prisma, type Enrollment } from '@qademy/db';
-import { checkQuizAnswers, joinWatched, LECTURE_COMPLETE_THRESHOLD, markQuiz, QUIZ_LIMITS, quizKey, watchedShare, type CourseLearningState, type MarkableQuestion, type QuizAnswer, type QuizResultReply, type QuizStartReply, type MyCourse, type ArchiveState, type ProgressReply, type SessionUser, type WatchedVideo } from '@qademy/shared';
+import { checkPasses, checkQuizAnswers, checkRunsProblem, joinWatched, LECTURE_COMPLETE_THRESHOLD, markQuiz, QUIZ_LIMITS, quizKey, watchedShare, type CheckResultReply, type CheckRun, type CourseLearningState, type MarkableQuestion, type QuizAnswer, type QuizResultReply, type QuizStartReply, type MyCourse, type ArchiveState, type ProgressReply, type SessionUser, type WatchedVideo } from '@qademy/shared';
 import { AchievementsService } from '../achievements/achievements.service';
 import { CertificatesService } from '../certificates/certificates.service';
 import { PlayerService } from './player.service';
@@ -22,7 +22,7 @@ const pageIdOf = (sourceKey: string | null, slug: string) => (sourceKey?.startsW
  * FR-LRN-002 (the place in each video), FR-LRN-003 (videos complete at 90% watched, or by hand), FR-DSH-001 (enrolled courses with progress), FR-DSH-002 (Continue opens the last page).
  *
  * A page counts as complete when the learner opens it; a page with a video when they have watched 90% of it or mark it
- * complete; a quiz page when they score at least its pass mark. Quizzes are marked here, not in the browser (FR-LRN-007).
+ * complete; a quiz page when they score at least its pass mark; a lab with checks when they all pass (FR-LRN-011). Quizzes are marked here, not in the browser (FR-LRN-007).
  * The course is complete when every page is.
  */
 @Injectable()
@@ -233,9 +233,32 @@ export class LearningService {
     const { course, enrollment, lecture } = await this.enrolledPage(user, slug, pageId);
     if (lecture.quiz && complete) throw new BadRequestException({ code: 'QUIZ_NOT_PASSED', message: 'A quiz is complete once you pass it.' });
     if (lecture.assignment && complete) throw new BadRequestException({ code: 'ASSIGNMENT_NOT_PASSED', message: 'An assignment is complete once your work passes.' });
-    // An assignment page completes when the work handed in for it passes (completePage), not when opened.
-    const completes = !lecture.quiz && !lecture.assignment && (complete || !this.player.videoPageIds(course.contentPath).has(pageId));
+    const checked = this.player.checkPageIds(course.contentPath).has(pageId);
+    if (checked && complete) throw new BadRequestException({ code: 'CHECKS_NOT_PASSED', message: 'This lab is complete once your code passes its checks.' });
+    // An assignment page completes when the work handed in for it passes (completePage), and a lab with checks when they
+    // all pass (submitChecks), not when opened.
+    const completes = !lecture.quiz && !lecture.assignment && !checked && (complete || !this.player.videoPageIds(course.contentPath).has(pageId));
     return this.updateCourse(user, course.id, enrollment, lecture.id, { completes, opened: true });
+  }
+
+  /**
+   * Compare what an enrolled learner's program printed in each of a lab's checks with what the course's package expects
+   * (FR-LRN-011). The page completes when they all pass; failing later changes nothing.
+   */
+  async submitChecks(user: SessionUser, slug: string, pageId: string, runs: unknown): Promise<CheckResultReply> {
+    const { course, enrollment, lecture } = await this.enrolledPage(user, slug, pageId);
+    const checks = this.player.checksFor(course.contentPath, pageId);
+    if (!checks.length) throw new BadRequestException({ code: 'NO_CHECKS', message: 'This page has no checks.' });
+    const problem = checkRunsProblem(runs);
+    if (problem) throw new BadRequestException({ code: 'INVALID_RUNS', message: problem });
+    if ((runs as CheckRun[]).length !== checks.length) {
+      throw new ConflictException({ code: 'CHECKS_CHANGED', message: 'This lab has changed since the page was opened. Reload the course and try again.' });
+    }
+    const results = checks.map((c, i) => checkPasses(c, (runs as CheckRun[])[i]));
+    const passed = results.filter(Boolean).length;
+    const allPassed = passed === checks.length;
+    const progress = await this.updateCourse(user, course.id, enrollment, lecture.id, { completes: allPassed });
+    return { results, passed, total: checks.length, allPassed, ...progress };
   }
 
   /** A quiz page of a course the learner is enrolled in, with its questions and answers from the course's package. */
@@ -385,6 +408,7 @@ export class LearningService {
           where: { section: { courseId: course.id }, quiz: { isNot: null }, progress: { none: { userId: user.id, completedAt: { not: null } } } },
         });
         const videos = this.player.videoPageIds(course.contentPath);
+        const labs = this.player.checkPageIds(course.contentPath);
         const completed = new Set(progress.filter((p) => p.completedAt).map((p) => p.lectureId));
         const resume = lectures.find((l) => l.id === e.lastLectureId) ?? lectures[0] ?? null;
         const lastActive = progress.reduce<Date | null>((d, p) => (!d || p.updatedAt > d ? p.updatedAt : d), null);
@@ -400,6 +424,7 @@ export class LearningService {
           pagesCompleted: completed.size,
           quizzesToPass,
           videosToWatch: lectures.filter((l) => videos.has(l.pageId) && !completed.has(l.id)).length,
+          labsToSolve: lectures.filter((l) => labs.has(l.pageId) && !completed.has(l.id)).length,
           resumePageId: resume?.pageId ?? null,
           resumePageTitle: resume?.title ?? null,
           enrolledAt: e.createdAt.toISOString(),

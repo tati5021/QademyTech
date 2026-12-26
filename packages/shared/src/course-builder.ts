@@ -5,6 +5,7 @@
  * each module a player module, each lesson a section of it, each page a page. Page ids are random and kept for good,
  * so a learner's progress stays attached when a course is edited and approved again.
  */
+import { CHECK_LIMITS, type CodeCheck } from './code-checks';
 import type { ReviewChecklist } from './review-checklist';
 import type { UserRole, AdminRole } from './roles';
 import { captionProblems, isVideoAddress, VIDEO_ADDRESS_HELP, VIDEO_LIMITS, VIDEO_URL, videoFileKind, type DraftCaption } from './video';
@@ -142,6 +143,8 @@ export interface DraftPage {
   file?: string;
   code?: string;
   solution?: string;
+  /** lab pages: what the learner's program is checked for (FR-LRN-011); passing them all completes the page. */
+  checks?: CodeCheck[];
   quiz?: DraftQuiz;
   /** assignment pages: what is handed in and how it is graded; the brief is `markdown`. */
   assignment?: DraftAssignment;
@@ -570,6 +573,20 @@ export function parseDraftContent(input: unknown): DraftContent {
               // Labs have a sample solution; some imported code pages ("practice") have one too.
               const solution = str(p.solution, `${at} solution`, LIMITS.code, true);
               if (kind === 'lab' || (solution && p.format === 'html')) page.solution = solution;
+              if (kind === 'lab' && p.checks !== undefined && p.checks !== null) {
+                const checks = arr(p.checks, `${at} checks`, CHECK_LIMITS.perPage).map((cv, ci): CodeCheck => {
+                  const c = obj(cv, `${at} check ${ci + 1}`);
+                  const given = str(c.input, `${at} check ${ci + 1} input`, CHECK_LIMITS.input, true);
+                  return {
+                    name: str(c.name, `${at} check ${ci + 1} name`, CHECK_LIMITS.name, true),
+                    ...(given ? { input: given } : {}),
+                    expected: str(c.expected, `${at} check ${ci + 1} expected output`, CHECK_LIMITS.expected, true),
+                    ...(c.match === 'contains' ? { match: 'contains' as const } : {}),
+                    ...(c.hidden === true ? { hidden: true as const } : {}),
+                  };
+                });
+                if (checks.length) page.checks = checks;
+              }
             }
             if (kind === 'assignment') {
               const a = obj(p.assignment, `${at} assignment`);
@@ -700,6 +717,12 @@ export function draftProblems(details: DraftDetails, content: DraftContent): str
         const files = Array.isArray(p.extra?.files) || (p.extra?.files && typeof p.extra.files === 'object');
         if ((p.kind === 'code' || p.kind === 'lab') && !p.code?.trim() && !files) add(`${at}: add the starting code.`);
         if (p.kind === 'lab' && !p.solution?.trim() && !files) add(`${at}: add a sample solution for the lab.`);
+        if (p.kind === 'lab' && p.checks?.length) {
+          if (files) add(`${at}: a lab with several code files can't have checks.`);
+          p.checks.forEach((c, ci) => {
+            if (!c.expected.trim()) add(`${at}, check ${ci + 1}: say what the program should print.`);
+          });
+        }
         if (p.kind === 'quiz') {
           const qs = p.quiz?.questions ?? [];
           if (!qs.length) add(`${at}: add at least one question.`);
