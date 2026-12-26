@@ -122,7 +122,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - ask questions on a page of a course in the Q&A panel beside the player, answer others' questions and upvote helpful ones; report a review, an instructor's reply, a question or an answer as inappropriate;
   - read the instructor's replies under reviews, and are told when the instructor replies to theirs;
   - get the announcements of the courses they are enrolled in, on Qademy and by email as they choose, and read them on the course page;
-  - hand in work for assignments beside the player, see the grade and feedback, and grade other learners' work when an assignment is graded by peers;
+  - have their code checked automatically in labs, and hand in work for assignments beside the player, see the grade and feedback, and grade other learners' work when an assignment is graded by peers;
   - get a PDF certificate with a public verification link when they finish a course, and add it to their LinkedIn profile or share it in a post;
   - apply to teach once their email address is verified.
 - **Cannot:** build courses, review courses, or use any admin screen.
@@ -150,7 +150,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - **Dashboard** (`/instructor/dashboard`): enrolments, earnings and ratings for the period they choose, in total, per day or month and per course.
   - **Analytics** (`/instructor/analytics`): how many of a period's learners completed each course, where they stopped page by page, and how they did in each quiz, with its hardest questions.
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, and every sale and payout; download monthly statements. Payouts come on the 15th, once at least ₹1,000 is owed, less 0.1% TDS, with an email each time.
-  - **Build courses** in the course builder: modules and pages (reading, code with a live editor, labs, quizzes, assignments, lesson videos by link or upload, with subtitles in several languages), free preview pages, course details and price (Free or one of Qademy's price tiers); propose a new category or subcategory.
+  - **Build courses** in the course builder: modules and pages (reading, code with a live editor, labs with automatic checks, quizzes, assignments, lesson videos by link or upload, with subtitles in several languages), free preview pages, course details and price (Free or one of Qademy's price tiers); propose a new category or subcategory.
   - **Review:** submit a course, withdraw it or delete a draft; see each course by stage (being built, waiting for review, sent back, published) and read the moderator's note.
   - **Published courses:** change one as a new version that is reviewed before it goes live. See its versions and compare any two, to see what changed (Versions in My courses).
 - **Limits:**

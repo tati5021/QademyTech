@@ -1168,7 +1168,7 @@
       "area": "Accessibility",
       "text": "Pages meet WCAG 2.1 AA.",
       "build": "partial",
-      "buildNote": "Basic checks only: page language, titles and form labels. A full WCAG 2.1 AA audit is not done."
+      "buildNote": "Automated checks (axe-core) find no WCAG 2.1 A or AA problem on the pages tested for visitors, learners, instructors and Admin, in both themes, and nothing scrolls sideways at 320 px, also with wide text spacing (UI-42, UI-153, UI-154). Borders of fields and text have enough contrast (UT-A11-01), a wrong address has a page of its own, the log-in suggestions can be paused, and the quiz, code and course builder work by keyboard (UI-155 to UI-158). A session with a real screen reader is still to be done."
     },
     {
       "id": "NFR-013",
