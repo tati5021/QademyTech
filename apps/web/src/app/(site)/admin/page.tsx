@@ -146,6 +146,12 @@ export default async function AdminPage() {
           </Link>
         )}
         {user.canViewAudit && (
+          <Link href="/admin/system" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+            <span className="font-display text-h4">System</span>
+            <span className="mt-1 block text-body-sm text-text-secondary">Whether every part of Qademy works, how fast it answers, and the background jobs.</span>
+          </Link>
+        )}
+        {user.canViewAudit && (
           <Link href="/admin/audit" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
             <span className="font-display text-h4">Audit log</span>
             <span className="mt-1 block text-body-sm text-text-secondary">Who did what to which course or account, when, and why.</span>

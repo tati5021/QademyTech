@@ -10,6 +10,7 @@ import { atRegionalPrice, regionalPrices } from '../commerce/regional-prices';
 import { subscriptionRules } from '../commerce/subscription-rules';
 import { recordActivity } from '../analytics/activity';
 import { isSubscribed, openEnrolment } from './access';
+import { track } from '../../product-events';
 
 const courseNotFound = () => new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no published course at this address.' });
 
@@ -165,6 +166,7 @@ export class LearningService {
         ...(viaSubscription ? [] : [prisma.cartItem.deleteMany({ where: { userId: user.id, courseId: course.id } })]),
         prisma.wishlistItem.deleteMany({ where: { userId: user.id, courseId: course.id } }), // FR-DSC-006: it's in My learning now
       ]);
+      track('enrolled', user.id, { course: slug, through: viaSubscription ? 'subscription' : 'free' });
     } else if (existing.archivedAt || (existing.viaSubscription && !viaSubscription)) {
       // A course that has become free is theirs, however they first got it.
       await prisma.enrollment.update({ where: { id: existing.id }, data: { archivedAt: null, viaSubscription: existing.viaSubscription && viaSubscription } });
@@ -379,6 +381,8 @@ export class LearningService {
       await this.certificates.issue(enrollment.id, { email: true });
       await this.certificates.issuePaths(user.id, { email: true }); // it may be the last of a learning path (FR-CRT-004)
     }
+    if (page.newlyDone) track('lecture_completed', user.id, { course: courseId, lecture: lectureId });
+    if (courseDoneAt && !enrollment.completedAt) track('course_completed', user.id, { course: courseId });
     if (page.newlyDone) await this.achievements.award(user.id); // FR-COM-005
     return { progressPct: Math.round(progressPct), pageCompleted: page.done, completedAt: courseDoneAt?.toISOString() ?? null };
   }

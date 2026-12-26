@@ -41,6 +41,7 @@ Requirements: Node.js 20 or later, Docker for the local services, and [ffmpeg](h
 npm install
 cp .env.example .env          # then fill in secrets as needed
 npm run infra:up              # Postgres, Redis, Meilisearch, MinIO, Mailpit
+npm run errors:up             # Optional: GlitchTip, which collects errors (docs/README.md, Error reports)
 npm run db:migrate            # create the database tables
 npm run dev                   # web on :3000, API on :4000, worker
 ```

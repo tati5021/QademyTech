@@ -1079,8 +1079,8 @@
       "section": "9. Non-functional requirements",
       "area": "Video",
       "text": "Videos stream through a CDN with adaptive bitrate (HLS). Playback starts within 3 seconds on a 10 Mbps connection.",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Uploaded videos stream as HLS in 360p, 720p and 1080p, and the player changes quality with the connection. A 1080p lesson, transcoded as the worker does, starts 1.3 to 2.0 seconds after Play on a 10 Mbit/s connection (UI-190, on a local machine). Not done: a CDN in front of the videos, which comes with the live hosting; measure again there."
     },
     {
       "id": "NFR-002",
@@ -1112,15 +1112,15 @@
       "area": "Privacy",
       "text": "The platform complies with GDPR and India's DPDP Act: consent, data export and account deletion.",
       "build": "partial",
-      "buildNote": "Terms consent and marketing opt-in are recorded at sign-up, and people can download their data and delete their account (FR-ACC-008). Visitors choose optional cookies in a banner or, at any time, under Cookie settings, which lists everything kept on a device; affiliate links and videos from YouTube and Vimeo stay off until allowed, and refusing takes one click like accepting (API-CKC-01, API-CKC-02, UT-CKC-01, UT-CKC-02, UI-146, UI-147). Not built yet: a privacy policy, records of processing, retention rules and a legal review."
+      "buildNote": "Terms consent and marketing opt-in are recorded at sign-up, and people can download their data and delete their account (FR-ACC-008). Visitors choose optional cookies in a banner or, at any time, under Cookie settings, which lists everything kept on a device; affiliate links, videos from YouTube and Vimeo, and product statistics stay off until allowed, and refusing takes one click like accepting (API-CKC-01, API-CKC-02, UT-CKC-01, UT-CKC-02, UI-146, UI-147). Sign-ins, emailed codes and password links are deleted 30 days after they end (API-RET-01), exam photos 30 days after the review, and read notifications after 90 days. Not built yet: a privacy policy, records of processing, rules for how long the rest is kept, and a legal review."
     },
     {
       "id": "NFR-006",
       "section": "9. Non-functional requirements",
       "area": "Payments",
       "text": "Card data is handled only by the payment gateway, keeping Qademy within PCI DSS SAQ-A scope.",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Cards are typed in Razorpay’s own window, whose script comes from checkout.razorpay.com and which Qademy’s pages can’t see into; no Qademy page has a field for a card (UI-186). Of a payment Qademy keeps the method, the card’s network and type and its last 4 digits, whatever Razorpay’s message holds (API-CRD-01), and the database has no column for more (API-CRD-02). Tested with a made-up Razorpay. The yearly SAQ-A form is filled in with the live Razorpay account."
     },
     {
       "id": "NFR-007",
@@ -1152,7 +1152,7 @@
       "area": "Availability",
       "text": "Uptime is at least 99.9% per month, with daily backups and a recovery point objective of 24 hours.",
       "build": "partial",
-      "buildNote": "npm run backup (scripts/backup.mjs) copies the database and the uploaded files, restores the copy in a trial to prove that it works, and keeps the newest 14; a damaged backup is refused, and so is restoring over a database that isn’t empty. Tried by hand on 26 December 2026. Not done: running it every day on the live server, a copy in another place, and uptime checks."
+      "buildNote": "npm run backup (scripts/backup.mjs) copies the database and the uploaded files, restores the copy in a trial to prove that it works, and keeps the newest 14; with BACKUP_COPY_TO it also puts a copy in another place and compares it (API-SYS-03). Admin › System and an alert say when the last backup is too old. npm run watch checks the site from another computer, tells by email or webhook when it is down and when it is back, and reports the uptime of each month (UT-SYS-04). Not done: running both on the live servers."
     },
     {
       "id": "NFR-011",
@@ -1175,8 +1175,8 @@
       "section": "9. Non-functional requirements",
       "area": "Compatibility",
       "text": "The web app works on the latest two versions of Chrome, Edge, Firefox and Safari, and on mobile screens from 360 px wide.",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "The main journeys (cookies, search, log-in, enrolling, the course player, buying, Purchases) work in Edge, Firefox and WebKit, Safari’s engine, on a computer and at 360 px, with nothing too wide and no error in a page (UI-187 to UI-189); every other browser test runs in Chrome. Uploaded videos play in Chrome, Edge and Firefox (UI-190 to UI-192). Tested with one version of each. Not done: videos in Safari itself, on a Mac and an iPhone, as WebKit for Windows can’t play streams, and the version before the latest of each browser."
     },
     {
       "id": "NFR-014",
@@ -1191,16 +1191,16 @@
       "section": "9. Non-functional requirements",
       "area": "Analytics",
       "text": "Key product events (sign-up, enrollment, lecture complete, purchase) are tracked with a tool such as PostHog, Mixpanel or GA4.",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Sign-up, enrolment, a lecture completed, a course completed and a purchase are sent to PostHog by the API, once each, only for people who allow Statistics in Cookie settings, and under a code instead of their name or id (API-STA-01). Nothing is loaded or kept in the browser. It is off until POSTHOG_KEY is set. A payment only Razorpay’s own message tells about isn’t counted. Tested with a made-up PostHog."
     },
     {
       "id": "NFR-016",
       "section": "9. Non-functional requirements",
       "area": "Observability",
       "text": "Logs, metrics and error tracking are centralized, with alerts for errors and downtime.",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Errors of the website, API, worker and mobile app, and the logs of the API and worker, are collected in GlitchTip on Qademy’s own server, without personal data, and each new problem is emailed once (UT-ERR, API-ERR-01, UI-183, UI-184). /health tries every part, Admin › System shows the parts, requests, answer times, background jobs and backup (API-SYS-01, UI-185), and npm run watch tells of downtime from another computer (UT-SYS-04). Not done: running them on the live servers."
     }
   ]
 }

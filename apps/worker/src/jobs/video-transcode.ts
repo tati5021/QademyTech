@@ -3,7 +3,8 @@ import { existsSync } from 'node:fs';
 import { mkdir, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { prisma } from '@qademy/db';
-import { captionLanguage, renditionsFor, type VideoCaptionsJob, type VideoTranscodeJob } from '@qademy/shared';
+import { captionLanguage, QueueName, renditionsFor, type VideoCaptionsJob, type VideoTranscodeJob } from '@qademy/shared';
+import { reportError } from '../error-tracking';
 import { captionsModel } from './video-captions';
 
 /**
@@ -164,10 +165,13 @@ export async function transcodeVideo(job: VideoTranscodeJob, caption: (job: Vide
     console.log(`Video ${videoId}: ${heights.map((h) => `${h}p`).join(', ')} from ${info.width}x${info.height}, ${durationSeconds} s, in ${Math.round((Date.now() - started) / 1000)} s`);
   } catch (err) {
     const e = err as Error & { stderr?: string };
+    const damaged = /Invalid data found|could not find codec|Error opening input|moov atom not found/i.test(e.stderr ?? '');
+    // A damaged file is its instructor's to replace; anything else, ffmpeg missing included, is ours.
+    if (!damaged && !(err instanceof TranscodeError && !e.message.startsWith('ffmpeg'))) reportError(err, QueueName.VIDEO_TRANSCODE);
     const reason =
       err instanceof TranscodeError
         ? e.message
-        : /Invalid data found|could not find codec|Error opening input|moov atom not found/i.test(e.stderr ?? '')
+        : damaged
           ? 'The file is damaged or is not a video Qademy can read. Upload an MP4, MOV, WebM, MKV or AVI video.'
           : 'The video could not be processed. Try again, or upload the video in another format, such as MP4.';
     console.error(`Video ${videoId} failed: ${e.message}${e.stderr ? `\n${e.stderr.slice(-2000)}` : ''}`);

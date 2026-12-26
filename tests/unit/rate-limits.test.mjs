@@ -10,6 +10,7 @@ tc('UT-LIM-01', async () => {
     email: ['POST /api/auth/signup/code', 'POST /api/auth/password/forgot', 'POST /API/Auth/Password/Forgot/'],
     auth: ['POST /api/auth/login', 'POST /api/auth/LOGIN/', 'POST /api/auth/two-step', 'POST /api/auth/signup', 'POST /api/auth/password/reset'],
     write: ['POST /api/auth/logout', 'POST /api/cart/items', 'PUT /api/studio/drafts/1', 'DELETE /api/account', 'PATCH /api/account'],
+    report: ['POST /api/client-errors'],
     read: ['GET /api/auth/me', 'GET /api/catalog/courses', 'GET /api/payments/orders', 'GET /api/studio/drafts/1', 'GET /api/nothing-here'],
     file: ['GET /api/media/videos/1/720p_001.ts', 'HEAD /api/media/avatars/a.webp', 'GET /api/learning/player/python/index.html', 'GET /api/studio/drafts/1/preview/index.html'],
     null: ['GET /api/health', 'POST /api/payments/webhooks/razorpay', 'POST /api/payouts/webhooks/razorpayx'],

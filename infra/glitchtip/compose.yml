@@ -1,0 +1,46 @@
+# GlitchTip: error reports of the website, API, worker and mobile app, on our own server (NFR-016).
+# Start with: npm run errors:up   (makes its settings in infra/glitchtip/.env, starts it and sets up the projects)
+# It answers this computer only. On the live server put the web server's https in front of it, for the team alone.
+name: qademy-errors
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: glitchtip
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run npm run errors:up}
+      POSTGRES_DB: glitchtip
+    # GlitchTip keeps events in many partitions, and asks for this.
+    command: ["postgres", "-c", "max_locks_per_transaction=512"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glitchtip"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  glitchtip:
+    image: glitchtip/glitchtip:7.0.3
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://glitchtip:${DB_PASSWORD}@postgres:5432/glitchtip
+      VALKEY_URL: ""
+      SECRET_KEY: ${SECRET_KEY:?run npm run errors:up}
+      GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN:-http://localhost:8100}
+      EMAIL_URL: ${EMAIL_URL:-smtp://host.docker.internal:1025}
+      DEFAULT_FROM_EMAIL: ${FROM_EMAIL:-errors@qademy.test}
+      # Accounts are made by the administrator only.
+      ENABLE_USER_REGISTRATION: "false"
+      ENABLE_ORGANIZATION_CREATION: "false"
+      GLITCHTIP_RETENTION_DAYS: ${KEEP_DAYS:-90}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:8100:8000"]
+    healthcheck:
+      test: ["CMD", "python", "healthcheck.py"]
+      interval: 5s
+      retries: 60
+    restart: unless-stopped
+
+volumes:
+  pgdata:

@@ -14,7 +14,7 @@ import { assertStackUp, cleanUp, codeFrom, createAccount, forgetSignInCodes, pri
 
 const OPTIONS = [
   'dashboard', 'review', 'moderation', 'courses', 'categories', 'site-content', 'learning-paths', 'skill-tests', 'career-tracks', 'users', 'newsletters', 'verifications', 'revenue-share', 'affiliates', 'price-tiers',
-  'regional-prices', 'coupons', 'subscriptions', 'payouts', 'transactions', 'audit',
+  'regional-prices', 'coupons', 'subscriptions', 'payouts', 'transactions', 'system', 'audit',
 ].map((p) => `/admin/${p}`);
 
 before(assertStackUp);

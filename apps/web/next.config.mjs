@@ -70,6 +70,8 @@ const nextConfig = {
     ];
   },
   transpilePackages: ['@qademy/shared'],
+  // Reads the code around an error from disk, so it is loaded as it is and not bundled.
+  serverExternalPackages: ['@sentry/node'],
   async rewrites() {
     return [
       // The course player is served by the API but shown on the site's own origin, so it can be framed by /learn,
@@ -91,6 +93,10 @@ const nextConfig = {
       { source: '/media/videos/:id/:key/:file', destination: `${API}/media/videos/:id/:key/:file` },
       // Pages shown inside the mobile app, signed in with a code from it (NFR-014).
       { source: '/app/enter', destination: `${API}/app/enter` },
+      // Whether all of Qademy works, for the checker on another computer (npm run watch).
+      { source: '/health', destination: `${API}/health/full` },
+      // Errors in visitors' browsers (NFR-016).
+      { source: '/client-errors', destination: `${API}/client-errors` },
       // The choice of cookies (NFR-005), sent to the site's own address so the cookies are its own.
       { source: '/cookies/choice', destination: `${API}/consent` },
       // Affiliate links (FR-PAY-011): the API counts the click, sets the cookie and sends the visitor to the page.

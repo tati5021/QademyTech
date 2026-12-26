@@ -132,8 +132,8 @@ export const hi: Messages = {
 
   // Cookie banner
   'Cookies on Qademy': 'Qademy पर कुकीज़',
-  'Some cookies are needed to run Qademy. If you agree, we also use cookies to remember a partner’s link you came by, and show videos from YouTube and Vimeo, which can set their own.':
-    'Qademy चलाने के लिए कुछ कुकीज़ ज़रूरी हैं। आपकी सहमति से हम कुकीज़ का उपयोग उस पार्टनर लिंक को याद रखने के लिए भी करते हैं जिससे आप आए, और YouTube और Vimeo के वीडियो दिखाते हैं, जो अपनी कुकीज़ रख सकते हैं।',
+  'Some cookies are needed to run Qademy. If you agree, we also use cookies to remember a partner’s link you came by, show videos from YouTube and Vimeo, which can set their own, and count what people do, without names.':
+    'Qademy चलाने के लिए कुछ कुकीज़ ज़रूरी हैं। आपकी सहमति से हम कुकीज़ का उपयोग उस पार्टनर लिंक को याद रखने के लिए भी करते हैं जिससे आप आए, YouTube और Vimeo के वीडियो दिखाते हैं, जो अपनी कुकीज़ रख सकते हैं, और बिना नाम के गिनते हैं कि लोग क्या करते हैं।',
   'Choose cookies': 'कुकीज़ चुनें',
   'Only necessary': 'केवल ज़रूरी',
   'Accept all': 'सभी स्वीकार करें',
@@ -3453,4 +3453,14 @@ export const hi: Messages = {
   // Phone app notifications
   'Saved. “{name}” now comes to the phone app.': 'सहेजा गया। “{name}” अब फ़ोन ऐप पर आएगा।',
   'Saved. “{name}” no longer comes to the phone app.': 'सहेजा गया। “{name}” अब फ़ोन ऐप पर नहीं आएगा।',
+
+  // Error pages
+  'Something went wrong': 'कुछ गड़बड़ हो गई',
+  'This page could not be shown. We have been told about it. Please try again.': 'यह पेज नहीं दिखाया जा सका। हमें इसकी सूचना मिल गई है। कृपया फिर कोशिश करें।',
+
+  // Product statistics
+  Statistics: 'आँकड़े',
+  'Count what you do on Qademy, such as signing up, enrolling, finishing a lecture and buying a course, so we can see what works and what doesn’t. It is counted under a code, without your name or email address.': 'Qademy पर आप जो करते हैं उसे गिनें, जैसे साइन अप करना, नामांकन, लेक्चर पूरा करना और कोर्स ख़रीदना, ताकि हम देख सकें कि क्या काम करता है और क्या नहीं। यह एक कोड के नाम से गिना जाता है, आपके नाम या ईमेल पते के बिना।',
+  'Qademy’s server sends what you do, under a code, to the statistics service we use.': 'आप जो करते हैं उसे Qademy का सर्वर एक कोड के नाम से हमारी आँकड़ा सेवा को भेजता है।',
+  '(nothing on your device)': '(आपके डिवाइस पर कुछ नहीं)',
 };

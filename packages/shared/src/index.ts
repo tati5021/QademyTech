@@ -69,3 +69,6 @@ export * from './live-classes';
 export * from './exams';
 export * from './careers';
 export * from './lab-projects';
+export * from './error-reports';
+export * from './logs';
+export * from './system-health';

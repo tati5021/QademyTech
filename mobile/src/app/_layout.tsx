@@ -1,7 +1,10 @@
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { View } from 'react-native';
+import { Button, Notice } from '@/components/ui';
+import { reportError, reportUncaught } from '@/lib/errors';
 import { LanguageProvider, useT } from '@/lib/language';
 import { LecturesProvider } from '@/lib/lectures';
 import { useOpenedPush } from '@/lib/push';
@@ -9,6 +12,29 @@ import { SessionProvider, useSession } from '@/lib/session';
 import { useColors } from '@/lib/theme';
 
 void SplashScreen.preventAutoHideAsync();
+reportUncaught();
+
+/** Shown in place of a screen that failed. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => {
+    SplashScreen.hide();
+    reportError(error);
+  }, [error]);
+  return (
+    <LanguageProvider>
+      <Failed retry={() => void retry()} />
+    </LanguageProvider>
+  );
+}
+function Failed({ retry }: { retry: () => void }) {
+  const t = useT();
+  const c = useColors();
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', backgroundColor: c.bg }}>
+      <Notice text={t('Something went wrong. Please try again.')} action={<Button title={t('Try again')} onPress={retry} />} />
+    </View>
+  );
+}
 
 export default function Root() {
   return (

@@ -91,6 +91,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Write newsletters, choose who gets them, and send them | — | — | — | ✅ | ✅ |
 | Give or take away staff roles | — | — | — | — | ✅ |
 | Browse and export the audit log | — | — | — | — | ✅ |
+| See the state of the system (NFR-016) | — | — | — | — | ✅ |
 
 Staff can't delete their own accounts; they ask support. Nobody can suspend, delete or change the roles of their own account from Admin › Users.
 
@@ -241,6 +242,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - set up subscriptions (`/admin/subscriptions`): the monthly and annual prices, the instructors’ share, and whether they are on sale; see the subscribers and how each month’s income was split; choose which of Qademy’s own courses are in the subscription and in sales;
   - pay instructors (`/admin/payouts`): set the minimum, TDS and payout day, start a month's run, hold or release payouts with a reason (not their own); see every transaction (`/admin/transactions`) and download them as CSV;
   - browse the audit log (`/admin/audit`): filter by action, who did it, what it was done to and a date range; open an entry to see the reason and the values before and after; download entries as CSV (up to 5000).
+  - see how Qademy is doing (`/admin/system`): whether every part works, requests and answer times, background jobs and the last backup, and what needs attention.
 - **Cannot:** act on their own account from Admin › Users; they change it from their own account settings.
 
 ## Safeguards between the players

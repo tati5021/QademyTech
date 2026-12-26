@@ -26,6 +26,7 @@ const needsMeili = meiliUp
 await assertStackUp();
 const published = await prisma.course.findMany({
   where: { status: 'PUBLISHED' },
+  orderBy: { slug: 'asc' }, // the same samples in every run
   select: {
     id: true,
     slug: true,
@@ -61,7 +62,8 @@ function descriptionOnlyWord() {
   }
   for (const c of published)
     for (const w of new Set(words(c.description)))
-      if (everywhere.get(w) === 1) return { word: w, slug: c.slug };
+      // Not part of a longer word either: "application" rightly finds "applications" too.
+      if (everywhere.get(w) === 1 && ![...everywhere.keys()].some((k) => k !== w && k.includes(w))) return { word: w, slug: c.slug };
   return null;
 }
 

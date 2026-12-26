@@ -50,7 +50,7 @@ tc('API-CKC-01', async () => {
     assert.deepEqual([res.status, res.headers.getSetCookie()], [200, []], path);
     assert.equal((await res.text()).includes('Only necessary'), path !== '/cookies', `the banner on ${path}`);
   }
-  for (const [choice, value] of [[{ partners: true, videos: true }, 'v1.partners.videos'], [{ partners: false, videos: false }, 'v1']]) {
+  for (const [choice, value] of [[{ partners: true, videos: true, statistics: true }, 'v2.partners.videos.statistics'], [{ partners: false, videos: false, statistics: false }, 'v2']]) {
     const res = await choose(choice);
     assert.deepEqual([res.status, await res.json()], [200, choice]);
     const c = setCookies(res);
@@ -59,9 +59,9 @@ tc('API-CKC-01', async () => {
     assert.ok(!(await (await send('/', { cookie: `qademy_consent=${value}` })).text()).includes('Only necessary'), 'nobody is asked twice');
   }
   assert.ok((await (await send('/', { cookie: 'qademy_consent=v0.partners.videos' })).text()).includes('Only necessary'), 'an older version is asked again');
-  for (const bad of [{}, { partners: true }, { partners: 'yes', videos: false }]) assert.equal((await choose(bad)).status, 400);
+  for (const bad of [{}, { partners: true }, { partners: true, videos: false }, { partners: 'yes', videos: false, statistics: false }]) assert.equal((await choose(bad)).status, 400);
   // What a page on another site could send without the browser asking Qademy first.
-  assert.equal((await send('/cookies/choice', { method: 'PUT', type: 'text/plain', body: { partners: true, videos: true } })).status, 400);
+  assert.equal((await send('/cookies/choice', { method: 'PUT', type: 'text/plain', body: { partners: true, videos: true, statistics: true } })).status, 400);
 });
 
 tc('API-CKC-02', async () => {
@@ -74,25 +74,25 @@ tc('API-CKC-02', async () => {
   assert.equal(at.origin + at.pathname, page);
   const ref = at.searchParams.get('ref');
   assert.ok(await prisma.affiliateClick.findUnique({ where: { id: ref } }));
-  const accepted = setCookies(await choose({ partners: true, videos: false, ref })).qademy_ref;
+  const accepted = setCookies(await choose({ partners: true, videos: false, statistics: false, ref })).qademy_ref;
   assert.match(accepted, new RegExp(`^qademy_ref=${ref};.*HttpOnly`));
   const left = Number(/Max-Age=(\d+)/.exec(accepted)[1]);
   assert.ok(left > 30 * 86400 - 120 && left <= 30 * 86400, 'from when the link was followed');
   assert.equal((await fetch(at)).status, 200);
   // Refused: neither.
-  const refused = await follow('qademy_consent=v1.videos');
+  const refused = await follow('qademy_consent=v2.videos');
   assert.deepEqual([refused.headers.get('location'), refused.headers.getSetCookie()], [page, []]);
-  assert.match(setCookies(await choose({ partners: false, videos: true, ref }, `qademy_ref=${ref}`)).qademy_ref, /^qademy_ref=;.*Expires=Thu, 01 Jan 1970/, 'and an earlier one is forgotten');
+  assert.match(setCookies(await choose({ partners: false, videos: true, statistics: false, ref }, `qademy_ref=${ref}`)).qademy_ref, /^qademy_ref=;.*Expires=Thu, 01 Jan 1970/, 'and an earlier one is forgotten');
   // Allowed: the cookie at once.
-  const allowed = await follow('qademy_consent=v1.partners');
+  const allowed = await follow('qademy_consent=v2.partners');
   assert.deepEqual([allowed.headers.get('location'), !!setCookies(allowed).qademy_ref], [page, true]);
   // Made up, too old, or a suspended affiliate's.
-  assert.equal(setCookies(await choose({ partners: true, videos: false, ref: 'madeupmadeup' })).qademy_ref, undefined);
+  assert.equal(setCookies(await choose({ partners: true, videos: false, statistics: false, ref: 'madeupmadeup' })).qademy_ref, undefined);
   await prisma.affiliateClick.update({ where: { id: ref }, data: { createdAt: new Date(Date.now() - 31 * 86_400_000) } });
-  assert.equal(setCookies(await choose({ partners: true, videos: false, ref })).qademy_ref, undefined);
+  assert.equal(setCookies(await choose({ partners: true, videos: false, statistics: false, ref })).qademy_ref, undefined);
   const fresh = new URL((await follow('')).headers.get('location')).searchParams.get('ref');
   await prisma.affiliate.update({ where: { userId: affiliate.user.id }, data: { suspendedAt: new Date() } });
-  assert.equal(setCookies(await choose({ partners: true, videos: false, ref: fresh })).qademy_ref, undefined);
+  assert.equal(setCookies(await choose({ partners: true, videos: false, statistics: false, ref: fresh })).qademy_ref, undefined);
   await prisma.affiliate.update({ where: { userId: affiliate.user.id }, data: { suspendedAt: null } });
 });
 
@@ -145,7 +145,7 @@ tc('UI-146', async () => {
     await partners.check();
     await main.getByRole('button', { name: 'Save choices' }).click();
     await main.getByRole('status').filter({ hasText: 'Your cookie choices are saved on this device.' }).waitFor();
-    assert.equal(await cookie('qademy_consent'), 'v1.partners');
+    assert.equal(await cookie('qademy_consent'), 'v2.partners');
     assert.ok(await prisma.affiliateClick.findUnique({ where: { id: (await cookie('qademy_ref')) ?? '' } }), 'the partner’s link counts now');
 
     // Videos are still off: the promo video asks first.
@@ -168,11 +168,11 @@ tc('UI-146', async () => {
     await partners.uncheck();
     await main.getByRole('button', { name: 'Save choices' }).click();
     await main.getByRole('status').filter({ hasText: 'saved' }).waitFor();
-    assert.deepEqual([await cookie('qademy_consent'), await cookie('qademy_ref')], ['v1', undefined]);
+    assert.deepEqual([await cookie('qademy_consent'), await cookie('qademy_ref')], ['v2', undefined]);
     await j.step('Turned off again from the footer: the partner’s link is forgotten');
 
     // One click each way in the banner, also on the log-in page.
-    for (const [path, name, value] of [['/login', 'Only necessary', 'v1'], ['/', 'Accept all', 'v1.partners.videos']]) {
+    for (const [path, name, value] of [['/login', 'Only necessary', 'v2'], ['/', 'Accept all', 'v2.partners.videos.statistics']]) {
       await context.clearCookies();
       await j.go(path);
       await banner.getByRole('button', { name }).click();

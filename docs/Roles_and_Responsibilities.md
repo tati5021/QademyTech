@@ -128,6 +128,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Hold or release a payout or an instructor's payouts; pay an instructor now | — | — | — | — | — | Not their own | Not their own |
 | Set the affiliate program’s rules; suspend an affiliate’s links | — | — | — | — | — | Not their own links | Not their own links |
 | Browse and export the audit log | — | — | — | — | — | — | ✅ |
+| See the state of the system (NFR-016) | — | — | — | — | — | — | ✅ |
 
 Notes:
 - **Staff deleting their own account:** they can't do it themselves; they ask support.
@@ -381,6 +382,7 @@ Notes:
   - act on staff accounts;
   - give or take away the staff roles (super admin, content moderator, finance, support), after a confirm step;
   - browse the whole audit log (Admin › Audit log): filter it by action, who did it, what it was done to and a date range; open an entry to see the reason and the values before and after; download the entries as CSV (up to 5000).
+  - see how Qademy is doing (Admin › System, NFR-016): whether every part works, requests and answer times, background jobs and the last backup, and what needs attention.
 
 ### Company manager
 

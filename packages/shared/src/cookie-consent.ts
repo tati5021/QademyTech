@@ -4,12 +4,12 @@
  */
 
 /** Change it when a new kind is added or one changes its purpose: everyone is asked again. */
-export const CONSENT_VERSION = 1;
-/** Keeps the choice itself, as "v1", "v1.partners", "v1.videos" or "v1.partners.videos". Page scripts read it too. */
+export const CONSENT_VERSION = 2;
+/** Keeps the choice itself, as "v2" and the kinds allowed, such as "v2.partners.videos". Page scripts read it too. */
 export const CONSENT_COOKIE = 'qademy_consent';
 export const CONSENT_DAYS = 180;
 
-export const OPTIONAL_COOKIES = ['partners', 'videos'] as const;
+export const OPTIONAL_COOKIES = ['partners', 'videos', 'statistics'] as const;
 export type OptionalCookies = (typeof OPTIONAL_COOKIES)[number];
 export type ConsentChoices = Record<OptionalCookies, boolean>;
 
@@ -22,13 +22,17 @@ export const OPTIONAL_COOKIE_INFO: Record<OptionalCookies, { label: string; text
     label: 'Videos from YouTube and Vimeo',
     text: 'Show these videos straight away. They come from YouTube or Vimeo, which then see your IP address and can keep information on your device. While this is off, you’re asked before each one loads.',
   },
+  statistics: {
+    label: 'Statistics',
+    text: 'Count what you do on Qademy, such as signing up, enrolling, finishing a lecture and buying a course, so we can see what works and what doesn’t. It is counted under a code, without your name or email address.',
+  },
 };
 
 /** The choices in the cookie; null when there are none yet, or they were made for another version. */
 export function readConsent(value: string | null | undefined): ConsentChoices | null {
   const [version, ...allowed] = (value ?? '').split('.');
   if (version !== `v${CONSENT_VERSION}` || allowed.some((k) => !(OPTIONAL_COOKIES as readonly string[]).includes(k))) return null;
-  return { partners: allowed.includes('partners'), videos: allowed.includes('videos') };
+  return { partners: allowed.includes('partners'), videos: allowed.includes('videos'), statistics: allowed.includes('statistics') };
 }
 
 export const writeConsent = (c: ConsentChoices): string => [`v${CONSENT_VERSION}`, ...OPTIONAL_COOKIES.filter((k) => c[k])].join('.');
@@ -44,4 +48,5 @@ export const STORED_ON_DEVICE: { name: string; kind: 'necessary' | OptionalCooki
   { name: 'Razorpay', kind: 'necessary', purpose: 'Our payment partner can set its own cookies while you pay, to take the payment and prevent fraud.', kept: 'Set by Razorpay' },
   { name: 'qademy_ref', kind: 'partners', purpose: 'Remembers which partner’s link you followed last.', kept: 'Up to 90 days' },
   { name: 'YouTube, Vimeo', kind: 'videos', purpose: 'Can keep information to play their videos.', kept: 'Set by YouTube or Vimeo' },
+  { name: '(nothing on your device)', kind: 'statistics', purpose: 'Qademy’s server sends what you do, under a code, to the statistics service we use.', kept: '—' },
 ];

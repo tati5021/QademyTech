@@ -20,9 +20,12 @@
     "db:migrate": "npm run migrate -w @qademy/db",
     "db:studio": "npm run studio -w @qademy/db",
     "backup": "node --env-file-if-exists=.env scripts/backup.mjs",
+    "watch": "node --env-file-if-exists=.env scripts/watch.mjs",
     "check:deps": "node scripts/check-prisma-versions.cjs",
     "infra:up": "docker compose -f infra/docker-compose.yml up -d",
-    "infra:down": "docker compose -f infra/docker-compose.yml down"
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "errors:up": "node infra/glitchtip/setup.mjs",
+    "errors:down": "docker compose -f infra/glitchtip/compose.yml --env-file infra/glitchtip/.env down"
   },
   "engines": {
     "node": ">=22.13"

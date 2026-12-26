@@ -6,8 +6,10 @@
  *   npm run backup -- --restore <folder>  put a backup into the database DATABASE_URL names, which has to be empty;
  *                                         the files are unpacked in <folder>/files, to be moved into place by hand
  *
- * Run the first once a day on the live server (cron: 30 21 * * *  is 3 am in India), and copy BACKUP_DIR to another place:
- * a backup on the same disk is lost with it. A backup holds personal data: keep it as private as the database.
+ * Run the first once a day on the live server (cron: 30 21 * * *  is 3 am in India). A backup on the same disk is lost with
+ * it, so BACKUP_COPY_TO names a second place: a folder on another disk or computer, or a remote of rclone (rclone.org), such
+ * as "offsite:qademy". A backup holds personal data: keep both as private as the database, and make the remote an encrypted
+ * one (rclone's "crypt"). The copy is compared with the backup, and keeps as many backups.
  *
  * Settings: BACKUP_DIR (default ./backups), BACKUP_KEEP (how many to keep, default 14), PG_CONTAINER (run pg_dump and
  * pg_restore in this Docker container, when they are not installed here). The secrets in .env are not in a backup; keep
@@ -15,7 +17,7 @@
  */
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { parseArgs } from 'node:util';
@@ -24,6 +26,9 @@ const ROOT = resolve(import.meta.dirname, '..');
 const { values: args } = parseArgs({ options: { check: { type: 'boolean' }, restore: { type: 'string' } } });
 const DIR = resolve(ROOT, process.env.BACKUP_DIR || 'backups');
 const KEEP = Math.max(1, Number(process.env.BACKUP_KEEP) || 14);
+const COPY_TO = (process.env.BACKUP_COPY_TO || '').trim();
+/** "offsite:qademy" is rclone's; "D:/backups" is a folder. */
+const isRemote = (place) => /^[\w-]{2,}:/.test(place);
 const NAME = /^qademy-\d{8}-\d{6}$/;
 const CHECK_DB = 'qademy_restore_check';
 const url = new URL(process.env.DATABASE_URL || 'postgresql://qademy:qademy@localhost:5432/qademy');
@@ -104,6 +109,29 @@ async function backup() {
     rmSync(join(DIR, old), { recursive: true, force: true });
     console.log(`Removed the old backup ${old}.`);
   }
+  if (COPY_TO) await copy(name);
+}
+
+/** Puts a finished backup in the second place too, and proves that it arrived whole. */
+async function copy(name) {
+  const from = join(DIR, name);
+  if (isRemote(COPY_TO)) {
+    const to = `${COPY_TO.replace(/\/+$/, '')}/${name}`;
+    await run('rclone', ['copy', from, to]);
+    await run('rclone', ['check', '--one-way', '--download', from, to]);
+    const there = (await run('rclone', ['lsf', '--dirs-only', COPY_TO])).split(/\r?\n/).map((n) => n.replace(/\/$/, ''));
+    for (const old of there.filter((n) => NAME.test(n)).sort().reverse().slice(KEEP)) await run('rclone', ['purge', `${COPY_TO.replace(/\/+$/, '')}/${old}`]);
+  } else {
+    const place = resolve(ROOT, COPY_TO);
+    // A disk that isn't there must not be taken for an empty folder on this one.
+    if (!existsSync(place)) throw new Error(`the backup is made, but its second place ${place} isn’t there`);
+    const to = join(place, name);
+    cpSync(from, `${to}.partial`, { recursive: true });
+    for (const [f, sum] of Object.entries(manifestOf(`${to}.partial`).files)) if ((await sha256(join(`${to}.partial`, f))) !== sum) throw new Error(`the copy of ${f} is damaged`);
+    renameSync(`${to}.partial`, to);
+    for (const old of readdirSync(place).filter((n) => NAME.test(n)).sort().reverse().slice(KEEP)) rmSync(join(place, old), { recursive: true, force: true });
+  }
+  console.log(`Copied to ${COPY_TO}, and compared.`);
 }
 
 /** Restore a dump into a database of its own and count its rows: a backup nobody restored is only a hope. */

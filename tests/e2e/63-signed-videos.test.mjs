@@ -14,8 +14,9 @@ import { after, before } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { TEST_INSTRUCTOR, TEST_MODERATOR } from '@qademy/db/dist/test-fixtures.js';
 import { SESSION_COOKIE, uploadedVideoUrl } from '@qademy/shared';
+import { hlsArgs, parseSourceInfo } from '../../apps/worker/dist/jobs/video-transcode.js';
 import { tc } from '../scripts/tc.mjs';
-import { closeBrowser, journey, saveEvidence, settle } from './browser.mjs';
+import { closeBrowser, journey, launchEngine, saveEvidence, settle } from './browser.mjs';
 import { ALL_OK, API, api, assertStackUp, cleanUp, createAccount, login, prisma, sleep, WEB } from './helpers.mjs';
 
 const COURSES_DIR = process.env.COURSES_DIR ? resolve(process.env.COURSES_DIR) : null;
@@ -274,3 +275,88 @@ tc('UI-123', async () => {
     await j.close();
   }
 }, { skip });
+
+/** A 1080p lesson with as much movement as the settings allow, made into 360p, 720p and 1080p as the worker does. */
+function makeFullStream(id) {
+  const dir = join(UPLOADS_DIR, 'videos', id, 'hls');
+  const source = join(UPLOADS_DIR, 'videos', id, 'source.mp4');
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  const made = spawnSync(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1920x1080:rate=30:duration=20', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=20', '-vf', 'noise=alls=20:allf=t', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', source], { stdio: 'inherit' });
+  assert.equal(made.status, 0, 'make the lesson');
+  const info = parseSourceInfo(spawnSync(FFMPEG, ['-hide_banner', '-i', source], { encoding: 'utf8' }).stderr);
+  const { args, heights } = hlsArgs(source, dir, info);
+  assert.deepEqual(heights, [360, 720, 1080]);
+  assert.equal(spawnSync(FFMPEG, ['-hide_banner', '-loglevel', 'error', ...args], { stdio: ['ignore', 'ignore', 'inherit'] }).status, 0, 'transcode it');
+}
+const lesson = async (page) => {
+  let frame;
+  for (let i = 0; i < 200 && !frame; i++, await sleep(100)) frame = page.frames().find((f) => f.url().includes(`/learn-player/${SLUG}/`));
+  const fig = frame.locator('figure.qv[data-player="qademy"]');
+  await fig.waitFor();
+  return fig;
+};
+
+tc('UI-190', async (t) => {
+  makeFullStream(videos.paid);
+  const waits = [];
+  for (let visit = 1; visit <= 5; visit++) {
+    const j = await journey('UI-190', { session: s.learner });
+    try {
+      const { page, context } = j;
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Network.enable');
+      await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 40, downloadThroughput: 10e6 / 8, uploadThroughput: 5e6 / 8 });
+      await page.goto(`${WEB}/learn/${SLUG}?page=${pages.paid}`);
+      const fig = await lesson(page);
+      // Measured in the page, from the click to the first moment the picture moves.
+      waits.push(await fig.evaluate((el) => new Promise((done, fail) => {
+        const video = el.querySelector('video');
+        const from = performance.now();
+        let start; // a video goes on at the learner's place, so moving is what counts
+        const look = () => {
+          if (video.readyState > 2 && !video.paused) start ??= video.currentTime;
+          if (start !== undefined && video.currentTime > start && !video.seeking) return done(Math.round(performance.now() - from));
+          if (performance.now() - from > 20_000) return fail(new Error('it never started'));
+          requestAnimationFrame(look);
+        };
+        el.querySelector('.qv-play').click();
+        look();
+      })));
+      if (visit === 5) await j.step('A 1080p lesson plays on a 10 Mbit/s connection');
+    } finally {
+      await j.close();
+    }
+  }
+  t.diagnostic(`started after ${waits.join(', ')} ms`);
+  assert.ok(Math.max(...waits) < 3000, `it started after ${waits.join(', ')} ms`);
+}, { skip });
+
+for (const [id, engine] of [['UI-191', 'edge'], ['UI-192', 'firefox'], ['UI-193', 'webkit']]) {
+  tc(id, async (t) => {
+    if (!(await launchEngine(engine))) return t.skip(`${engine} is not on this computer`);
+    const j = await journey(id, { session: s.learner, engine });
+    try {
+      await j.page.goto(`${WEB}/learn/${SLUG}?page=${pages.paid}`);
+      const fig = await lesson(j.page);
+      const video = fig.locator('video');
+      // Playwright's WebKit for Windows can play no stream at all; Safari on a Mac or an iPhone can.
+      if (await video.evaluate((v) => typeof MediaSource === 'undefined' && !v.canPlayType('application/vnd.apple.mpegurl'))) return t.skip('this build of WebKit has no streaming video: try it in Safari on a Mac or an iPhone');
+      await fig.locator('.qv-play').click();
+      // It goes on at the learner's place, so: 2 seconds of pictures, drawn one after another.
+      const played = await video.evaluate((v) => new Promise((done) => {
+        const until = performance.now() + 15_000;
+        const look = () => {
+          const seconds = [...Array(v.played.length).keys()].reduce((sum, i) => sum + v.played.end(i) - v.played.start(i), 0);
+          if (seconds >= 2 || performance.now() > until) done({ seconds, pictures: v.getVideoPlaybackQuality().totalVideoFrames });
+          else setTimeout(look, 100);
+        };
+        look();
+      }));
+      assert.ok(played.seconds >= 2 && played.pictures > 20, `the video plays: ${JSON.stringify(played)}`);
+      await j.step('An uploaded video plays');
+    } finally {
+      await j.close();
+    }
+  }, { skip });
+}

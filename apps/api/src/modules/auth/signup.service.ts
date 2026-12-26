@@ -4,6 +4,7 @@ import { hashPassword, prisma } from '@qademy/db';
 import { AuthErrorCode, failedPasswordRules, PasswordErrorCode, SIGNUP_CODE_LENGTH } from '@qademy/shared';
 import { NotificationsService } from '../notifications/notifications.service';
 import { SESSION_USER_FIELDS, toSessionUser } from './session.service';
+import { track } from '../../product-events';
 
 const CODE_TTL_MINUTES = 10;
 const MAX_CODE_ATTEMPTS = 5;
@@ -159,6 +160,7 @@ export class SignupService {
         prisma.emailVerification.update({ where: { id: verification.id }, data: { usedAt: now } }),
       ]);
       this.logger.log(`New account ${user.id}`);
+      track('signed_up', user.id, { with: 'email' });
       // Welcome email (FR-NOT-001). The account exists either way: a failure to queue it is logged, not shown.
       await this.notifications
         .sendEmail({ to: user.email, template: 'welcome', data: { name: user.name, coursesUrl: `${appUrl()}/courses`, learningUrl: `${appUrl()}/my-learning` } })
