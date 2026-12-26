@@ -1151,8 +1151,8 @@
       "section": "9. Non-functional requirements",
       "area": "Availability",
       "text": "Uptime is at least 99.9% per month, with daily backups and a recovery point objective of 24 hours.",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "npm run backup (scripts/backup.mjs) copies the database and the uploaded files, restores the copy in a trial to prove that it works, and keeps the newest 14; a damaged backup is refused, and so is restoring over a database that isn’t empty. Tried by hand on 26 December 2026. Not done: running it every day on the live server, a copy in another place, and uptime checks."
     },
     {
       "id": "NFR-011",

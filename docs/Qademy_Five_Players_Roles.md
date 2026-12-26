@@ -1,6 +1,6 @@
 # Qademy: roles and responsibilities of the five players
 
-This document covers the five people who use the Qademy site today: the learner, the instructor, the content moderator, the support admin and the super admin. For each one it gives what they are responsible for, what they can do on the site now, what they cannot do, and the local test account to try it with. It is recorded as of 25 December 2026 and follows the full roles document, `docs/Roles_and_Responsibilities.md`, and the FRD (version 1.11).
+This document covers the five people who use the Qademy site today: the learner, the instructor, the content moderator, the support admin and the super admin. For each one it gives what they are responsible for, what they can do on the site now, what they cannot do, and the local test account to try it with. It is recorded as of 26 December 2026. “Partly built” means it works with a stand-in, but has not been tried with the real service or phone. It follows the full roles document, `docs/Roles_and_Responsibilities.md`, and the FRD (version 1.11).
 
 ## How roles work
 
@@ -42,6 +42,10 @@ This document covers the five people who use the Qademy site today: the learner,
 | Keep notes and bookmarks at video times in courses they’re enrolled in | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Read and search a lesson video’s transcript, and play from a line | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Watch a lesson video with subtitles in a language it has them in, and find courses by it | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Use the site in English or Hindi; take skill tests and see career tracks | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ask the AI tutor, read lecture summaries and practise in courses they’re enrolled in | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Join live classes and webinars; take proctored exams and hands-on labs | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Use the mobile app, keep lectures on the phone and get push notifications | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep a wishlist of courses | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See courses recommended to them, with why | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Choose the currency shown beside rupee prices | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -69,6 +73,8 @@ This document covers the five people who use the Qademy site today: the learner,
 | Make platform coupons and set up timed sales | — | — | — | — | ✅ |
 | Set the subscription prices and the instructors’ share; put subscriptions on sale | — | — | — | — | ✅ |
 | Build courses and submit them for review | — | ✅ | — | — | — |
+| Have captions, summaries and practice made for own courses, and correct them | — | ✅ | — | — | — |
+| Plan live classes and webinars; review the proctored exams of own courses | — | ✅ | — | — | — |
 | Change a published course (as a new, reviewed version) | — | Own courses | — | — | — |
 | See a course’s versions and compare any two | — | Own courses | ✅ | — | ✅ |
 | Review courses: approve, or send back with a reason | — | — | ✅ | — | ✅ |
@@ -76,6 +82,7 @@ This document covers the five people who use the Qademy site today: the learner,
 | Add categories and subcategories while approving | — | — | ✅ | — | ✅ |
 | Change the home page’s banners and featured courses, and landing pages for search engines | — | — | ✅ | — | ✅ |
 | Make, change, publish and delete learning paths | — | — | ✅ | — | ✅ |
+| Write, publish and delete skill tests and career tracks | — | — | ✅ | — | ✅ |
 | Assign a course to an instructor | — | — | ✅ | — | ✅ |
 | Unpublish, publish again, delete an unused unpublished course | — | — | ✅ | — | ✅ |
 | Find and view accounts | — | — | — | ✅ | ✅ |
@@ -116,6 +123,15 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - keep their own notes and bookmarks in a course with the Notes button beside the player, each at a time in the page’s video, play the video from a note’s time, and download their notes;
   - read the transcript of a lesson video that has captions beside the player, search it, and play the video from a line;
   - watch lesson videos with subtitles in a language they choose, which Qademy remembers, and find courses by their subtitles;
+  - ask the AI tutor beside the player about the course, up to 40 questions in 24 hours; it answers from the course’s own text and subtitles and says where (partly built);
+  - read a lecture’s summary under its video, and practise with questions and flashcards the instructor approved (partly built);
+  - join live classes of their courses, and webinars they take a place in, from 10 minutes before; be reminded an hour before; watch the recording afterwards (partly built);
+  - take proctored exams, after agreeing to the camera: a photo is taken every 30 seconds, leaving three times hands the exam in, and a pass counts once the instructor accepts it; the photos are deleted;
+  - solve hands-on labs: write browser tests for a small web app, in the browser, until they pass and find every planted bug;
+  - take skill and placement tests (`/skill-tests`) and see their level, what to work on and courses to start with;
+  - follow a career track (`/career-tracks`): its learning paths, projects and interview questions, ticking off what they have done;
+  - use the mobile app: learn, keep lectures on the phone to watch without a connection, and get push notifications (partly built);
+  - use the site in English or Hindi, chosen in the footer or Account › Preferences;
   - save courses to their wishlist with the heart on a course card or the course page, and add them to the cart or enrol from the Wishlist page;
   - see courses recommended to them on the home page and in My learning, each with why, from the interests on their profile, the courses they take or saved, and what other learners take;
   - see about how much courses cost in their own currency beside the rupee price, and choose the currency in Account or from the footer; they always pay in rupees;
@@ -147,10 +163,14 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - **Study groups** (from each course in Teach on Qademy): start a group, or a cohort with a start and a finish day; read and write in any group of their courses, edit it, remove people or delete it.
   - **Reviews** (`/instructor/reviews`): read the reviews of their published courses, those without a reply first, and reply publicly; the reply shows under the review with their name, and the learner is told. Change or delete it, here or on the course page.
   - **Assignments** (`/instructor/submissions`): grade the work learners hand in with points and written feedback, or send it back for changes.
+  - **Live classes** (`/instructor/live`): plan a class for the learners of a published course, or a webinar for anyone with an account, in Zoom or at a meeting link of their own; move or cancel it, start it, and add its recording to the course (partly built).
+  - **Proctored exams** (`/instructor/exams`): see the exams waiting for them, with the camera photos and what happened, and accept a pass or refuse it with a reason the learner is told.
+  - **AI study help** (from each course in Teach on Qademy): have AI write lecture summaries, practice questions and flashcards; change, approve or refuse them. Learners see questions and flashcards only once they are approved (partly built).
   - **Dashboard** (`/instructor/dashboard`): enrolments, earnings and ratings for the period they choose, in total, per day or month and per course.
   - **Analytics** (`/instructor/analytics`): how many of a period's learners completed each course, where they stopped page by page, and how they did in each quiz, with its hardest questions.
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, and every sale and payout; download monthly statements. Payouts come on the 15th, once at least ₹1,000 is owed, less 0.1% TDS, with an email each time.
   - **Build courses** in the course builder: modules and pages (reading, code with a live editor, labs with automatic checks, quizzes, assignments, lesson videos by link or upload, with subtitles in several languages), free preview pages, course details and price (Free or one of Qademy's price tiers); propose a new category or subcategory.
+  - **Building tools:** captions made automatically for uploaded videos, to correct before adding them; a course’s title and description translated into Hindi; hands-on labs with planted bugs; quizzes with a time limit made into proctored exams.
   - **Review:** submit a course, withdraw it or delete a draft; see each course by stage (being built, waiting for review, sent back, published) and read the moderator's note.
   - **Published courses:** change one as a new version that is reviewed before it goes live. See its versions and compare any two, to see what changed (Versions in My courses).
 - **Limits:**
@@ -174,6 +194,8 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - **Reported content** (`/admin/moderation`): the reported reviews, instructors' replies, questions, answers, study groups and their messages, most reported first; hide one (it can be restored), remove it for good, or keep it; the author is told the reason.
   - **Site content** (`/admin/site-content`): add, change, order, hide and delete the home page’s banners; choose its featured courses; write landing pages for search engines, preview them and publish them.
   - **Learning paths** (`/admin/learning-paths`): group 2 to 20 courses in order, with a title, summary and text; preview a path, publish it, change it or delete it. Certificates already earned stay valid.
+  - **Skill tests** (`/admin/skill-tests`): write a skill or placement test with questions by topic, and levels with advice and courses; preview, publish, change or delete it.
+  - **Career tracks** (`/admin/career-tracks`): join learning paths, projects and interview questions for a job role; preview, publish, change or delete it.
 - **Cannot:** manage accounts, change roles, or see the audit log.
 
 ## 4. Support admin
