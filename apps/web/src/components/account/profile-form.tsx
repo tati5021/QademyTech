@@ -6,6 +6,8 @@ import { initialsOf, normalizeInterests, PHOTO_TYPES, PROFILE_LIMITS, profileErr
 import { ApiError, apiSend } from '@/lib/api';
 import { CloseIcon } from '../icons';
 import { ErrorText, inputBase, primaryButton, StatusNote } from '../auth/form-parts';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
 
 type Field = keyof ProfileUpdate;
 const secondaryButton = 'inline-flex h-10 items-center rounded-md border border-border-strong px-4 text-button text-text hover:bg-bg-subtle disabled:cursor-wait disabled:opacity-60';
@@ -13,6 +15,7 @@ const errorMessage = (err: unknown) => (err instanceof ApiError || err instanceo
 
 /** Edit the public profile: photo, name, headline, bio and interests (FR-ACC-005). */
 export function ProfileForm({ profile, email, suggestions }: { profile: Profile; email: string; suggestions: string[] }) {
+  const t = useT();
   const uid = useId();
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -114,9 +117,9 @@ export function ProfileForm({ profile, email, suggestions }: { profile: Profile;
         <span className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-full bg-text font-display text-h2 text-bg">
           {photo ? (
             // eslint-disable-next-line @next/next/no-img-element -- a small square photo already sized by the API
-            <img src={photo} alt="Your profile photo" width={96} height={96} className="size-full object-cover" />
+            <img src={photo} alt={t('Your profile photo')} width={96} height={96} className="size-full object-cover" />
           ) : (
-            <span role="img" aria-label="No photo yet: your initials are shown">{initialsOf(form.name || profile.name, email)}</span>
+            <span role="img" aria-label={t('No photo yet: your initials are shown')}>{initialsOf(form.name || profile.name, email)}</span>
           )}
         </span>
         <div className="flex flex-col gap-2">
@@ -126,21 +129,21 @@ export function ProfileForm({ profile, email, suggestions }: { profile: Profile;
               id={`${uid}-photo`}
               type="file"
               accept={PHOTO_TYPES.join(',')}
-              aria-label="Choose a profile photo"
+              aria-label={t('Choose a profile photo')}
               tabIndex={-1}
               className="sr-only"
               onChange={(e) => void uploadPhoto(e.target.files?.[0])}
             />
             <button type="button" className={secondaryButton} disabled={photoBusy} onClick={() => fileInput.current?.click()}>
-              {photoBusy ? 'Saving photo…' : photo ? 'Change photo' : 'Upload photo'}
+              {photoBusy ? t('Saving photo…') : photo ? t('Change photo') : t('Upload photo')}
             </button>
             {photo && (
               <button type="button" className={secondaryButton} disabled={photoBusy} onClick={() => void removePhoto()}>
-                Remove photo
+                {t('Remove photo')}
               </button>
             )}
           </div>
-          <p className="text-body-sm text-text-secondary">JPEG, PNG or WebP, up to 5 MB. It is cropped square; location and camera details are removed.</p>
+          <p className="text-body-sm text-text-secondary">{t('JPEG, PNG or WebP, up to 5 MB. It is cropped square; location and camera details are removed.')}</p>
           {photoError && <ErrorText id={`${uid}-photo-error`}>{photoError}</ErrorText>}
         </div>
       </div>
@@ -148,7 +151,7 @@ export function ProfileForm({ profile, email, suggestions }: { profile: Profile;
       <form onSubmit={(e) => void save(e)} noValidate className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${uid}-name`} className="text-label">
-            Name
+            {t('Name')}
           </label>
           <input
             id={`${uid}-name`}
@@ -165,14 +168,14 @@ export function ProfileForm({ profile, email, suggestions }: { profile: Profile;
         <div className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between">
             <label htmlFor={`${uid}-headline`} className="text-label">
-              Headline <span className="font-normal text-text-secondary">(optional)</span>
+              {rich(t, 'Headline {span}', { span: <span className="font-normal text-text-secondary">{t('(optional)')}</span> })}
             </label>
             {count(form.headline.trim().length, PROFILE_LIMITS.headline)}
           </div>
           <input
             id={`${uid}-headline`}
             value={form.headline}
-            placeholder="For example: Data analyst learning machine learning"
+            placeholder={t('For example: Data analyst learning machine learning')}
             onChange={(e) => set('headline', e.target.value)}
             aria-invalid={!!errors.headline}
             aria-describedby={describedBy('headline')}
@@ -184,7 +187,7 @@ export function ProfileForm({ profile, email, suggestions }: { profile: Profile;
         <div className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between">
             <label htmlFor={`${uid}-bio`} className="text-label">
-              Bio <span className="font-normal text-text-secondary">(optional)</span>
+              {rich(t, 'Bio {span}', { span: <span className="font-normal text-text-secondary">{t('(optional)')}</span> })}
             </label>
             {count(form.bio.trim().length, PROFILE_LIMITS.bio)}
           </div>
@@ -192,7 +195,7 @@ export function ProfileForm({ profile, email, suggestions }: { profile: Profile;
             id={`${uid}-bio`}
             value={form.bio}
             rows={5}
-            placeholder="A few lines about you: what you do and what you want to learn. If you teach, learners see this on your course pages."
+            placeholder={t('A few lines about you: what you do and what you want to learn. If you teach, learners see this on your course pages.')}
             onChange={(e) => set('bio', e.target.value)}
             aria-invalid={!!errors.bio}
             aria-describedby={describedBy('bio')}
@@ -203,17 +206,17 @@ export function ProfileForm({ profile, email, suggestions }: { profile: Profile;
 
         <fieldset className="flex flex-col gap-2">
           <legend className="text-label">
-            Interests <span className="font-normal text-text-secondary">(up to {PROFILE_LIMITS.interests})</span>
+            {rich(t, 'Interests {span}', { span: <span className="font-normal text-text-secondary">{t('(up to {interests})', { interests: PROFILE_LIMITS.interests })}</span> })}
           </legend>
           {form.interests.length > 0 && (
-            <ul className="flex flex-wrap gap-2" aria-label="Your interests">
+            <ul className="flex flex-wrap gap-2" aria-label={t('Your interests')}>
               {form.interests.map((i) => (
                 <li key={i} className="inline-flex h-8 items-center gap-1 rounded-full bg-primary-subtle pr-1 pl-3 text-body-sm text-primary">
                   {i}
                   <button
                     type="button"
                     onClick={() => set('interests', form.interests.filter((x) => x !== i))}
-                    aria-label={`Remove ${i}`}
+                    aria-label={t('Remove {i}', { i })}
                     className="grid size-6 place-items-center rounded-full hover:bg-primary/10"
                   >
                     <CloseIcon size={14} />
@@ -224,13 +227,13 @@ export function ProfileForm({ profile, email, suggestions }: { profile: Profile;
           )}
           <div className="flex gap-2">
             <label htmlFor={`${uid}-interest`} className="sr-only">
-              Add an interest
+              {t('Add an interest')}
             </label>
             <input
               id={`${uid}-interest`}
               value={draft}
               list={`${uid}-suggestions`}
-              placeholder="Type an interest, then press Enter"
+              placeholder={t('Type an interest, then press Enter')}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ',') {
@@ -242,7 +245,7 @@ export function ProfileForm({ profile, email, suggestions }: { profile: Profile;
               className={`${inputBase} ${errors.interests ? 'border-danger-600' : 'border-border-strong'}`}
             />
             <button type="button" className={`${secondaryButton} h-11`} onClick={() => addInterest(draft)}>
-              Add
+              {t('Add')}
             </button>
             <datalist id={`${uid}-suggestions`}>
               {offered.map((s) => (
@@ -252,7 +255,7 @@ export function ProfileForm({ profile, email, suggestions }: { profile: Profile;
           </div>
           {offered.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-body-sm text-text-secondary">Suggestions:</span>
+              <span className="text-body-sm text-text-secondary">{t('Suggestions:')}</span>
               {offered.map((s) => (
                 <button
                   key={s}
@@ -269,9 +272,9 @@ export function ProfileForm({ profile, email, suggestions }: { profile: Profile;
         </fieldset>
 
         {saveError && <ErrorText id={`${uid}-save-error`}>{saveError}</ErrorText>}
-        {saved && <StatusNote tone="success">Profile saved.</StatusNote>}
+        {saved && <StatusNote tone="success">{t('Profile saved.')}</StatusNote>}
         <button type="submit" disabled={busy} className={`${primaryButton} w-fit disabled:cursor-wait disabled:opacity-60`}>
-          {busy ? 'Saving…' : 'Save profile'}
+          {busy ? t('Saving…') : t('Save profile')}
         </button>
       </form>
     </div>

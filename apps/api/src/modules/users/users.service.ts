@@ -16,6 +16,8 @@ import {
   type ProfileUpdate,
   type SessionUser,
   maskGstin,
+  type TrackItem,
+  type TrackProgress,
 } from '@qademy/shared';
 import { currentZoneName, parseCourseLanguages, preferenceProblems, type Preferences } from '@qademy/shared';
 import { removeMedia, saveMedia } from '../media/media-store';
@@ -143,7 +145,7 @@ export class UsersService {
   /** Everything Qademy keeps about the person (FR-ACC-008). */
   async export(me: SessionUser) {
     const id = me.id;
-    const [user, sessions, enrollments, progress, attempts, orders, notes, wishlist, cart, notifications, reviews, questions, answers, drafts, taught, profile, verification, backupCodes, earned, payouts] =
+    const [user, sessions, enrollments, progress, skillTests, tracks, labs, exams, attempts, orders, notes, wishlist, cart, notifications, reviews, questions, answers, drafts, taught, profile, verification, backupCodes, earned, payouts] =
       await Promise.all([
         this.load(id),
         prisma.session.findMany({ where: { userId: id }, orderBy: { createdAt: 'desc' }, select: { createdAt: true, expiresAt: true, userAgent: true, ipAddress: true } }),
@@ -156,6 +158,20 @@ export class UsersService {
           where: { userId: id },
           orderBy: { updatedAt: 'asc' },
           select: { completedAt: true, positionSeconds: true, watched: true, updatedAt: true, lecture: { select: { title: true, section: { select: { course: { select: { slug: true } } } } } } },
+        }),
+        prisma.skillTestResult.findMany({ where: { userId: id }, select: { scorePct: true, level: true, topics: true, takenAt: true, test: { select: { title: true } } } }),
+        prisma.careerProgress.findMany({ where: { userId: id }, select: { data: true, updatedAt: true, track: { select: { title: true, projects: true, interview: true } } } }),
+        prisma.labWork.findMany({ where: { userId: id }, select: { files: true, updatedAt: true, lecture: { select: { title: true, section: { select: { course: { select: { slug: true } } } } } } } }),
+        // Proctored exams (FR-ADV-005), with the address of each photo until it is deleted.
+        prisma.examSitting.findMany({
+          where: { userId: id },
+          orderBy: { startedAt: 'asc' },
+          select: {
+            status: true, startedAt: true, submittedAt: true, scorePct: true, note: true,
+            events: { select: { kind: true, at: true }, orderBy: { at: 'asc' } },
+            photos: { select: { file: true, at: true }, orderBy: { at: 'asc' } },
+            lecture: { select: { title: true, section: { select: { course: { select: { slug: true } } } } } },
+          },
         }),
         prisma.quizAttempt.findMany({
           where: { userId: id },
@@ -259,6 +275,19 @@ export class UsersService {
           certificate: e.certificate ? { code: e.certificate.verifyCode, issuedAt: iso(e.certificate.issuedAt), url: `${appUrl()}/certificates/${e.certificate.verifyCode}` } : null,
         })),
         pages: progress.map((p) => ({ course: courseOf(p.lecture), page: p.lecture.title, completedAt: iso(p.completedAt), lastOpenedAt: iso(p.updatedAt), videoAtSecond: p.positionSeconds, videoWatched: p.watched })),
+        skillTests: skillTests.map((r) => ({ test: r.test.title, scorePct: r.scorePct, level: r.level, topics: r.topics, takenAt: iso(r.takenAt) })),
+        careerTracks: tracks.map(({ data, updatedAt, track }) => {
+          const done = data as unknown as TrackProgress;
+          const items = (v: unknown) => v as TrackItem[];
+          return {
+            track: track.title,
+            projects: items(track.projects).filter((p) => done.projects[p.id]).map((p) => ({ project: p.title, ...done.projects[p.id] })),
+            interviewQuestionsReady: items(track.interview).filter((q) => done.ready.includes(q.id)).map((q) => q.title),
+            updatedAt: iso(updatedAt),
+          };
+        }),
+        labs: labs.map((l) => ({ course: courseOf(l.lecture), lab: l.lecture.title, files: l.files, updatedAt: iso(l.updatedAt) })),
+        exams: exams.map((x) => ({ course: courseOf(x.lecture), exam: x.lecture.title, status: x.status, startedAt: iso(x.startedAt), handedInAt: iso(x.submittedAt), scorePct: x.scorePct, note: x.note, events: x.events.map((e) => ({ what: e.kind, at: iso(e.at) })), photos: x.photos.map((f) => ({ at: iso(f.at), url: `${appUrl()}/exam-photos/${f.file}` })) })),
         quizAttempts: attempts.map((a) => ({ course: courseOf(a.quiz.lecture), quiz: a.quiz.lecture.title, scorePct: a.scorePct, at: iso(a.createdAt) })),
         notes: notes.map((n) => ({ course: courseOf(n.lecture), page: n.lecture.title, kind: n.kind === 'BOOKMARK' ? 'bookmark' : 'note', atSecond: n.timestampSeconds, note: n.body, createdAt: iso(n.createdAt), updatedAt: iso(n.updatedAt) })),
       },

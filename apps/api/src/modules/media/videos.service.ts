@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { mkdir, open, rm, truncate } from 'node:fs/promises';
 import { join } from 'node:path';
-import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, PayloadTooLargeException, type OnModuleDestroy } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, PayloadTooLargeException, ServiceUnavailableException, type OnModuleDestroy } from '@nestjs/common';
 import { prisma, type VideoAsset } from '@qademy/db';
 import {
   formatBytes,
@@ -12,16 +12,18 @@ import {
   uploadedVideoUrl,
   VIDEO_ID,
   VIDEO_UPLOAD,
+  captionLanguage,
   type DraftContent,
   type SessionUser,
   type SignedVideo,
   type UploadedVideo,
+  type VideoCaptionsJob,
   type VideoTranscodeJob,
 } from '@qademy/shared';
 import { Queue } from 'bullmq';
 import IORedis from 'ioredis';
 import { mayChangeDraft } from '../auth/staff';
-import { uploadsDir } from './media-store';
+import { subtitlesDir, uploadsDir } from './media-store';
 import { signedVideo } from './video-address';
 
 /**
@@ -37,6 +39,8 @@ import { signedVideo } from './video-address';
  */
 export const videoDir = (id: string) => join(uploadsDir(), 'videos', id);
 export const videoHlsDir = (id: string) => join(videoDir(id), 'hls');
+/** The one file made of a video for the mobile app to keep (FR-LRN-012; apps/worker/src/jobs/video-offline.ts), served as download.mp4. */
+export const videoOfflineFile = (id: string) => join(videoDir(id), 'offline.mp4');
 const sourcePath = (row: Pick<VideoAsset, 'id' | 'originalName'>) => join(videoDir(row.id), `source.${extOf(row.originalName)}`);
 const extOf = (name: string) => /\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase() ?? 'bin';
 
@@ -57,6 +61,10 @@ export function toUploadedVideo(row: VideoAsset): UploadedVideo {
     renditions: row.renditions,
     error: row.error,
     url: uploadedVideoUrl(row.id),
+    // FR-INS-008: null where this server can't make captions.
+    captions: process.env.WHISPER_MODEL
+      ? { status: row.captionsStatus, progress: row.captionsProgress, language: row.captionsLanguage, url: row.captionsStatus === 'READY' ? row.captionsUrl : null, error: row.captionsError }
+      : null,
   };
 }
 
@@ -116,6 +124,7 @@ export class VideosService implements OnModuleDestroy {
   private readonly logger = new Logger(VideosService.name);
   private connection?: IORedis;
   private transcodeQueue?: Queue<VideoTranscodeJob>;
+  private captionsQueue?: Queue<VideoCaptionsJob>;
 
   private queue(): Queue<VideoTranscodeJob> {
     if (!this.transcodeQueue) {
@@ -127,6 +136,7 @@ export class VideosService implements OnModuleDestroy {
 
   async onModuleDestroy() {
     await this.transcodeQueue?.close();
+    await this.captionsQueue?.close();
     await this.connection?.quit();
   }
 
@@ -136,6 +146,11 @@ export class VideosService implements OnModuleDestroy {
     if (!draft || !mayChangeDraft(user, draft)) throw new NotFoundException({ code: 'DRAFT_NOT_FOUND', message: 'There is no such course draft.' });
     if (draft.status === 'IN_REVIEW') throw new ConflictException({ code: 'IN_REVIEW', message: 'This course is being reviewed. Withdraw it from review to change it.' });
     if (draft.status === 'APPROVED') throw new ConflictException({ code: 'APPROVED', message: 'This version is published. Start a new edit of the course to change it.' });
+    return this.create(user, draftId, rawName, rawSize);
+  }
+
+  /** Start an upload for someone who was checked: to a draft, or a live class's recording (no draft). */
+  async create(user: SessionUser, draftId: string | null, rawName: unknown, rawSize: unknown): Promise<UploadedVideo & { chunkBytes: number }> {
     const name = typeof rawName === 'string' ? rawName.replace(/[\u0000-\u001f\u007f/\\]/g, '').trim().slice(-VIDEO_UPLOAD.name) : '';
     const size = typeof rawSize === 'number' ? rawSize : NaN;
     if (!name) throw new BadRequestException({ code: 'VIDEO_NAME', message: 'Give the file name.' });
@@ -221,12 +236,36 @@ export class VideosService implements OnModuleDestroy {
       // One attempt: the worker records a failure on the video itself, and trying again would fail the same way.
       await this.queue().add(
         'transcode',
-        { videoId: id, sourcePath: sourcePath(row), outputDir: videoHlsDir(id) },
+        { videoId: id, sourcePath: sourcePath(row), outputDir: videoHlsDir(id), subtitlesDir: subtitlesDir() },
         { jobId: id, removeOnComplete: 1000, removeOnFail: 1000 },
       );
       this.logger.log(`Upload ${id} complete (${formatBytes(size)}); queued for transcoding`);
     }
     return toUploadedVideo((await prisma.videoAsset.findUnique({ where: { id } }))!);
+  }
+
+  /**
+   * Make captions for a video that is ready (FR-INS-008), in the language it is spoken in; also to make them again in
+   * another. The worker makes them for every new video by itself (video-transcode.ts).
+   */
+  async makeCaptions(user: SessionUser, id: string, rawLanguage: unknown): Promise<UploadedVideo> {
+    await this.get(user, id); // may they work with it?
+    if (!process.env.WHISPER_MODEL) throw new ServiceUnavailableException({ code: 'CAPTIONS_UNAVAILABLE', message: 'Automatic captions are not set up on this server.' });
+    const language = typeof rawLanguage === 'string' ? captionLanguage(rawLanguage) : null;
+    if (!language) throw new BadRequestException({ code: 'CAPTIONS_LANGUAGE', message: 'Captions can’t be made in this language. Upload a subtitles file instead.' });
+    const asked = await prisma.videoAsset.updateMany({
+      where: { id, status: 'READY', OR: [{ captionsStatus: { in: ['NONE', 'READY', 'FAILED'] } }, { captionsLanguage: { not: language } }] },
+      data: { captionsStatus: 'QUEUED', captionsProgress: 0, captionsLanguage: language, captionsUrl: null, captionsError: null },
+    });
+    const row = (await prisma.videoAsset.findUnique({ where: { id } }))!;
+    if (!asked.count) {
+      if (row.status !== 'READY') throw new ConflictException({ code: 'VIDEO_NOT_READY', message: 'Captions can be made once the video is ready.' });
+      return toUploadedVideo(row); // already on its way
+    }
+    this.queue(); // connects
+    this.captionsQueue ??= new Queue<VideoCaptionsJob>(QueueName.VIDEO_CAPTIONS, { connection: this.connection! });
+    await this.captionsQueue.add('captions', { videoId: id, hlsDir: videoHlsDir(id), subtitlesDir: subtitlesDir(), language }, { removeOnComplete: 1000, removeOnFail: 1000 });
+    return toUploadedVideo(row);
   }
 
   /** Cancel an upload that hasn't finished, or remove one that failed. Transcoding and ready videos stay (pages may use them). */

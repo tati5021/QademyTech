@@ -163,7 +163,7 @@ tc('API-REM-02', async () => {
 tc('API-REM-03', async () => {
   const settings = await call('away8', 'GET', '/account/notifications');
   const topic = settings.body.topics.find((t) => t.key === 'learning-reminders');
-  assert.deepEqual([topic?.label, topic?.channels], ['Learning reminders', { email: true }]);
+  assert.deepEqual([topic?.label, topic?.channels], ['Learning reminders', { email: true, push: true }]);
 
   const [mail] = await waitForMail(emails.away8, { subject: REMINDER });
   const link = /(https?:\/\/\S+\/unsubscribe\?token=[A-Za-z0-9_.%-]+)/.exec(mail.text)?.[1];
@@ -174,5 +174,5 @@ tc('API-REM-03', async () => {
   const off = await call(null, 'POST', '/notifications/unsubscribe', { token, subscribed: false });
   assert.equal(off.body.subscribed, false);
   const after = await call('away8', 'GET', '/account/notifications');
-  assert.deepEqual(after.body.topics.find((t) => t.key === 'learning-reminders').channels, { email: false });
+  assert.deepEqual(after.body.topics.find((t) => t.key === 'learning-reminders').channels, { email: false, push: true });
 });

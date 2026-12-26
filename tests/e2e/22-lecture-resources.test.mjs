@@ -272,7 +272,7 @@ tc('UI-39', async () => {
 
     // A file type learners can't be given is refused in the page, before any upload.
     await box.getByLabel('Choose files to add as downloads').setInputFiles({ name: 'tool.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('MZ') });
-    await box.getByRole('alert').filter({ hasText: "learners can't be given .exe files" }).waitFor();
+    await box.getByRole('alert').filter({ hasText: 'learners can’t be given .exe files' }).waitFor();
     await j.step('Choose tool.exe: refused, with the kinds of file that can be added');
 
     await box.getByLabel('Choose files to add as downloads').setInputFiles({ name: 'Lesson notes.pdf', mimeType: 'application/pdf', buffer: PDF });

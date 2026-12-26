@@ -9,10 +9,16 @@ import Link from 'next/link';
 import mark from '@qademy/brand/logos/qademy-mark.svg';
 import { LoginForm } from '@/components/auth/login-form';
 import { LoginShowcase } from '@/components/auth/login-showcase';
+import { getT } from '@/lib/i18n';
+import { rich } from '@/lib/rich';
 
-export const metadata = { title: 'Log in' };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t('Log in') };
+}
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const t = await getT();
   const params = await searchParams;
   const next = safeNextPath(params.next);
   const oauthError = oauthErrorMessage(params.oauth_error);
@@ -25,13 +31,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <section className="mx-auto flex w-full max-w-[460px] flex-col lg:order-2 lg:pt-8">
         <Image src={mark} alt="" className="size-12" priority />
         <h1 className="mt-6 font-display text-h2 font-normal md:text-h1 md:font-normal">
-          Log in to <strong className="font-extrabold">Qademy</strong>
+          {rich(t, 'Log in to {strong}', { strong: <strong className="font-extrabold">{t('Qademy')}</strong> })}
         </h1>
         <p className="mt-2 text-body text-text-secondary">
-          Don&apos;t have an account?{' '}
-          <Link href={`/signup${nextQuery(next)}`} className="font-bold text-primary underline underline-offset-2 hover:text-primary-hover">
-            Create an account
-          </Link>
+          {rich(t, 'Don’t have an account? {link}', { link: <Link href={`/signup${nextQuery(next)}`} className="font-bold text-primary underline underline-offset-2 hover:text-primary-hover">
+            {t('Create an account')}
+          </Link> })}
         </p>
 
         <div className="mt-10">
@@ -44,10 +49,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
 
         <p className="mt-12 text-caption text-text-secondary">
-          © {new Date().getFullYear()} Qademy. All rights reserved.{' '}
-          <Link href="#" className="underline underline-offset-2 hover:text-text">
-            Privacy
-          </Link>
+          {rich(t, '© {getFullYear} Qademy. All rights reserved. {link}', { getFullYear: new Date().getFullYear(), link: <Link href="#" className="underline underline-offset-2 hover:text-text">
+            {t('Privacy')}
+          </Link> })}
         </p>
       </section>
 

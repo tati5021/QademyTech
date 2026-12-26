@@ -20,3 +20,4 @@ if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 export * from './password-hash';
 export * from './course-package';
 export * from './course-sync';
+export * from './study-aids';

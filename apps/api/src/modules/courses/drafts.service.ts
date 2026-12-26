@@ -23,6 +23,8 @@ import {
   LIMITS,
   parseChecklist,
   parseDraftContent,
+  parseTranslations,
+  type CourseTranslations,
   resubmitted,
   unfinished,
   slugify,
@@ -125,6 +127,7 @@ export class DraftsService {
       level: row.level,
       outcomes: row.outcomes,
       requirements: row.requirements,
+      translations: parseTranslations(row.translations),
       priceMinor: row.priceMinor,
       codeLanguage: row.codeLanguage,
       language: row.language,
@@ -294,6 +297,12 @@ export class DraftsService {
     } catch (err) {
       throw new BadRequestException({ code: 'BAD_CONTENT', message: `The course content could not be saved: ${(err as Error).message}.` });
     }
+    let translations: CourseTranslations | undefined;
+    try {
+      translations = details.translations && parseTranslations(details.translations);
+    } catch (err) {
+      throw new BadRequestException({ code: 'BAD_TRANSLATIONS', message: `The details in other languages could not be saved: ${(err as Error).message}.` });
+    }
     // The web address of a published course never changes, so links and progress keep working.
     const slug = row.courseId ? row.slug : details.slug;
     if (!row.courseId && slug !== row.slug && (await this.slugTaken(slug, row.id))) {
@@ -344,6 +353,7 @@ export class DraftsService {
         priceMinor: details.priceMinor,
         codeLanguage: details.codeLanguage,
         // Left out of the save: unchanged.
+        translations: translations as Prisma.InputJsonValue | undefined,
         language: details.language ?? undefined,
         thumbnailUrl: details.thumbnailUrl,
         promoVideoUrl: details.promoVideoUrl == null ? undefined : details.promoVideoUrl.trim() || null,
@@ -506,6 +516,7 @@ export class DraftsService {
         level: true,
         outcomes: true,
         requirements: true,
+        translations: true,
         priceMinor: true,
         currency: true,
         language: true,
@@ -534,7 +545,7 @@ export class DraftsService {
   private async importPublished(
     authorId: string,
     slug: string,
-    course: Pick<Prisma.CourseGetPayload<object>, 'id' | 'title' | 'subtitle' | 'description' | 'level' | 'outcomes' | 'requirements' | 'priceMinor' | 'currency' | 'language' | 'thumbnailUrl' | 'promoVideoUrl' | 'categoryId' | 'contentPath'>,
+    course: Pick<Prisma.CourseGetPayload<object>, 'id' | 'title' | 'subtitle' | 'description' | 'level' | 'outcomes' | 'requirements' | 'translations' | 'priceMinor' | 'currency' | 'language' | 'thumbnailUrl' | 'promoVideoUrl' | 'categoryId' | 'contentPath'>,
   ): Promise<DraftRow> {
     const dir = course.contentPath ? packageDir(course.contentPath) : null;
     if (!dir) throw new ConflictException({ code: 'PACKAGE_MISSING', message: 'The files of this course are not on the server, so it cannot be opened in the builder.' });
@@ -566,6 +577,7 @@ export class DraftsService {
         level: course.level,
         outcomes: course.outcomes,
         requirements: course.requirements,
+        translations: course.translations as Prisma.InputJsonValue,
         priceMinor: course.priceMinor,
         currency: course.currency,
         language: course.language,
@@ -641,6 +653,7 @@ function pick(d: CourseDraft) {
     level: d.level,
     outcomes: d.outcomes,
     requirements: d.requirements,
+    translations: d.translations as Prisma.InputJsonValue,
     priceMinor: d.priceMinor,
     currency: d.currency,
     codeLanguage: d.codeLanguage,

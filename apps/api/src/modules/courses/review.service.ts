@@ -21,6 +21,8 @@ import {
 } from '@qademy/shared';
 import { archiveDir, coursesDir, draftToPackage, inside, previewsDir, writePackage } from './course-folders';
 import { NotificationsService } from '../notifications/notifications.service';
+import { StudyQueue } from '../study/study-queue';
+import { CourseLanguageInterceptor } from '../catalog/course-language.interceptor';
 import { draftInclude, DraftsService } from './drafts.service';
 
 /** What publishing a draft needs to know of the course it changes. */
@@ -51,6 +53,7 @@ export class ReviewService {
   constructor(
     private readonly drafts: DraftsService,
     private readonly notifications: NotificationsService,
+    private readonly study: StudyQueue,
   ) {}
 
   async queue(status: 'IN_REVIEW' | 'DONE'): Promise<DraftSummary[]> {
@@ -513,6 +516,7 @@ export class ReviewService {
         outcomes: row.outcomes,
         // Every course page lists what learners need (FR-DSC-004); a course without its own list gets the browser note.
         requirements: row.requirements.length ? row.requirements : [DEFAULT_REQUIREMENT[row.codeLanguage === 'NONE' ? 'plain' : 'code']],
+        translations: row.translations as Prisma.InputJsonValue,
         priceMinor: row.priceMinor,
         currency: row.currency,
         language: row.language,
@@ -555,6 +559,9 @@ export class ReviewService {
       throw err;
     }
     written.commit();
+    CourseLanguageInterceptor.forget();
+    const live = await prisma.courseDraft.findUnique({ where: { id }, select: { courseId: true } });
+    if (live?.courseId) this.study.published(live.courseId);
     if (editNote !== undefined && existing) {
       // The instructor no longer has to check the course they were sent back.
       if (republished) await this.settleSentBack(existing.id);

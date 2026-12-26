@@ -131,6 +131,13 @@ html.in-site .brand { display: none; }
 }
 .lock-note p:last-child { margin-bottom: 0; }
 
+/* ---- the lecture's summary under its video (FR-ADV-002) ---- */
+.qademy-summary { margin: 0 0 1.4em; padding: 12px 16px; border: 1px solid var(--border, rgba(0,0,0,.12)); border-radius: 10px; }
+.qademy-summary > summary { cursor: pointer; font-weight: 700; }
+.qademy-summary > p { margin: 10px 0 0; }
+.qademy-summary > ul { margin: 8px 0 0; padding-left: 1.3em; }
+.qademy-summary > .qademy-summary-note { font-size: .85em; opacity: .8; }
+
 /* ---- a page's downloads (FR-LRN-005) ---- */
 :root {
   --download-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3Cpath d='M12 15V3'/%3E%3C/svg%3E");

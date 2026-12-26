@@ -3,7 +3,8 @@ import { existsSync } from 'node:fs';
 import { mkdir, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { prisma } from '@qademy/db';
-import { renditionsFor, type VideoTranscodeJob } from '@qademy/shared';
+import { captionLanguage, renditionsFor, type VideoCaptionsJob, type VideoTranscodeJob } from '@qademy/shared';
+import { captionsModel } from './video-captions';
 
 /**
  * Transcode an uploaded video to HLS at 360p, 720p and 1080p (FR-INS-003, NFR-001), never above the source's own
@@ -108,8 +109,9 @@ function ffmpeg(args: string[], onTime?: (seconds: number) => void, okExitCodes 
   });
 }
 
-export async function transcodeVideo(job: VideoTranscodeJob): Promise<void> {
-  const { videoId, sourcePath, outputDir } = job;
+/** `caption` queues the video's captions (FR-INS-008). */
+export async function transcodeVideo(job: VideoTranscodeJob, caption: (job: VideoCaptionsJob) => Promise<unknown>): Promise<void> {
+  const { videoId, sourcePath, outputDir, subtitlesDir } = job;
   const row = await prisma.videoAsset.findUnique({ where: { id: videoId }, select: { status: true } });
   if (!row || row.status !== 'PROCESSING') {
     console.log(`Video ${videoId}: nothing to transcode (${row ? row.status : 'removed'})`);
@@ -144,6 +146,20 @@ export async function transcodeVideo(job: VideoTranscodeJob): Promise<void> {
     await rm(outputDir, { recursive: true, force: true });
     await rename(tmp, outputDir);
     await prisma.videoAsset.update({ where: { id: videoId }, data: { status: 'READY', progress: 100, renditions: heights, error: null, readyAt: new Date() } });
+    // Captions, in the course's language. The video is ready whether or not they can be made.
+    if (info.hasAudio && subtitlesDir && captionsModel()) {
+      try {
+        const asset = await prisma.videoAsset.findUnique({ where: { id: videoId }, select: { draftId: true } });
+        const draft = asset?.draftId ? await prisma.courseDraft.findUnique({ where: { id: asset.draftId }, select: { language: true } }) : null;
+        const language = captionLanguage(draft?.language ?? 'en');
+        if (language) {
+          await prisma.videoAsset.update({ where: { id: videoId }, data: { captionsStatus: 'QUEUED', captionsLanguage: language } });
+          await caption({ videoId, hlsDir: outputDir, subtitlesDir, language });
+        }
+      } catch (err) {
+        console.error(`Captions of ${videoId} could not be queued: ${(err as Error).message}`);
+      }
+    }
     await rm(sourcePath, { force: true });
     console.log(`Video ${videoId}: ${heights.map((h) => `${h}p`).join(', ')} from ${info.width}x${info.height}, ${durationSeconds} s, in ${Math.round((Date.now() - started) / 1000)} s`);
   } catch (err) {

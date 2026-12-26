@@ -46,11 +46,12 @@ export function minutesFor(page: PackagePage, videos: VideoLengths = new Map()):
   for (const id of uploadedVideos(page)) minutes += (videos.get(id) ?? 0) / 60;
   if (page.code !== undefined) minutes += 3;
   if (page.lab) minutes += 12;
+  if (page.project) minutes += 30;
   if (page.assignment) minutes += 30;
   return Math.max(1, Math.round(minutes));
 }
 
-const lectureType = (page: PackagePage): LectureType => (page.quiz ? 'QUIZ' : page.lab || page.assignment ? 'ASSIGNMENT' : 'ARTICLE');
+const lectureType = (page: PackagePage): LectureType => (page.quiz ? 'QUIZ' : page.lab || page.project || page.assignment ? 'ASSIGNMENT' : 'ARTICLE');
 
 /**
  * The lesson videos in a package, and how many of them have subtitles in each language (FR-ADV-008), most first. Only
@@ -77,7 +78,7 @@ export function packageStats(pkg: PackageCourse, allModules = false, videos: Vid
   return {
     modules: allModules ? pkg.modules.length : pkg.modules.filter((m) => /^module\b/i.test(m.title)).length,
     pages: pages.length,
-    labs: pages.filter((p) => p.lab).length,
+    labs: pages.filter((p) => p.lab || p.project).length,
     codePages: pages.filter((p) => p.code !== undefined).length,
     quizzes: quizzes.length,
     assignments: pages.filter((p) => p.assignment).length,

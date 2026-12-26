@@ -228,8 +228,8 @@ tc('UI-69', async () => {
     const { page: p } = j;
     await j.go(`/instructor/courses/${uiDraft}`);
     const box = p.locator('#details-body');
-    if (!(await p.getByLabel('Course title').isVisible())) await p.getByRole('button', { name: /Course details/ }).first().click();
-    await p.getByLabel('Course title').waitFor();
+    if (!(await p.locator('#d-title').isVisible())) await p.getByRole('button', { name: /Course details/ }).first().click();
+    await p.locator('#d-title').waitFor();
     const preview = p.getByTestId('thumbnail-preview');
     await preview.scrollIntoViewIfNeeded();
     assert.equal(await preview.locator('svg').count(), 1, 'the drawn picture, without a thumbnail');

@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { useId, useRef, useState } from 'react';
 import type { HomeCategoryRow } from '@qademy/shared';
 import { ArrowRightIcon } from '../icons';
+import { useT } from '../language';
 import { CourseCarousel } from './course-carousel';
 
 /** Category tabs that switch the course row below them (FR-DSC-007): the biggest categories, with their courses. */
 export function SkillTabs({ categories }: { categories: HomeCategoryRow[] }) {
+  const t = useT();
   const [active, setActive] = useState(0);
   const id = useId();
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -26,10 +28,10 @@ export function SkillTabs({ categories }: { categories: HomeCategoryRow[] }) {
 
   return (
     <div>
-      <div role="tablist" aria-label="Course categories" onKeyDown={onKey} className="relative flex gap-6 overflow-x-auto border-b border-border [scrollbar-width:none]">
-        {categories.map((t, i) => (
+      <div role="tablist" aria-label={t('Course categories')} onKeyDown={onKey} className="relative flex gap-6 overflow-x-auto border-b border-border [scrollbar-width:none]">
+        {categories.map((c, i) => (
           <button
-            key={t.slug}
+            key={c.slug}
             ref={(el) => {
               tabs.current[i] = el;
             }}
@@ -44,19 +46,19 @@ export function SkillTabs({ categories }: { categories: HomeCategoryRow[] }) {
               i === active ? 'border-text text-text' : 'border-transparent text-text-secondary hover:text-text'
             }`}
           >
-            {t.name}
+            {t(c.name)}
           </button>
         ))}
       </div>
 
       <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${active}`} className="mt-6 rounded-lg bg-bg-subtle p-4 md:p-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <h3 className="font-display text-h3">{tab.name}</h3>
+          <h3 className="font-display text-h3">{t(tab.name)}</h3>
           <Link href={`/courses?category=${encodeURIComponent(tab.slug)}`} className="inline-flex items-center gap-1 text-label text-primary hover:text-primary-hover">
-            Show all {tab.name.toLowerCase()} courses <ArrowRightIcon size={16} />
+            {t('Show all courses in {name}', { name: t(tab.name) })} <ArrowRightIcon size={16} />
           </Link>
         </div>
-        <CourseCarousel courses={tab.courses} label={`${tab.name} courses`} />
+        <CourseCarousel courses={tab.courses} label={t('Courses in {name}', { name: t(tab.name) })} />
       </div>
     </div>
   );

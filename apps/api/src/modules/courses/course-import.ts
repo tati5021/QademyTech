@@ -11,7 +11,7 @@
  */
 import sanitizeHtml from 'sanitize-html';
 import { pageIdOf, type PackageCourse, type PackagePage } from '@qademy/db';
-import { checksOf, COURSE_EXTRAS, escapeStrayBrackets, LESSON_HTML_TAGS, MODULE_EXTRAS, PAGE_EXTRAS, QUESTION_EXTRAS, newItemId, type CodeLanguage, type DraftContent, type DraftPage, type DraftQuestion, type DraftResource } from '@qademy/shared';
+import { checksOf, COURSE_EXTRAS, escapeStrayBrackets, LESSON_HTML_TAGS, MODULE_EXTRAS, PAGE_EXTRAS, QUESTION_EXTRAS, newItemId, projectOf, type CodeLanguage, type DraftContent, type DraftPage, type DraftQuestion, type DraftResource } from '@qademy/shared';
 
 // ------------------------------------------------------------------------------------------------ sanitizing
 
@@ -62,7 +62,7 @@ const LANGUAGES: Record<string, CodeLanguage> = { python: 'PYTHON', c: 'C', cpp:
 /** The code language of a package (packages without one are Python: that is the player's default). */
 export const packageLanguage = (pkg: PackageCourse): CodeLanguage => LANGUAGES[(pkg.language ?? 'python').toLowerCase()] ?? 'PYTHON';
 
-const PAGE_KEYS = new Set<string>(['id', 'title', 'html', 'code', 'file', 'lab', 'solution', 'checks', 'type', 'quiz', 'resources', ...PAGE_EXTRAS]);
+const PAGE_KEYS = new Set<string>(['id', 'title', 'html', 'code', 'file', 'lab', 'solution', 'checks', 'project', 'type', 'quiz', 'resources', ...PAGE_EXTRAS]);
 
 function pick(from: object, keys: readonly string[]): Record<string, unknown> | undefined {
   const source = from as Record<string, unknown>;
@@ -88,6 +88,7 @@ function toDraftPage(p: PackagePage, id: string, unknownKeys: Set<string>): Draf
         minutes: quiz.minutes ? Math.min(240, Math.max(1, Math.round(quiz.minutes))) : 0,
         pass: Math.min(100, Math.max(1, Math.round(quiz.pass ?? 70))),
         ...(quiz.intro ? { intro: quiz.intro } : {}),
+        ...(quiz.proctored === true ? { proctored: true } : {}),
         format: 'html',
         questions: (quiz.questions ?? []).map((raw): DraftQuestion => {
           const q = raw as Record<string, unknown>;
@@ -116,7 +117,8 @@ function toDraftPage(p: PackagePage, id: string, unknownKeys: Set<string>): Draf
       ...withExtra(pick(p, PAGE_EXTRAS)),
     };
   }
-  const kind = p.lab ? 'lab' : typeof p.code === 'string' ? 'code' : 'text';
+  const project = projectOf(p);
+  const kind = project ? 'project' : p.lab ? 'lab' : typeof p.code === 'string' ? 'code' : 'text';
   return {
     id,
     title: p.title,
@@ -127,6 +129,7 @@ function toDraftPage(p: PackagePage, id: string, unknownKeys: Set<string>): Draf
     ...(typeof p.code === 'string' ? { code: p.code } : {}),
     ...(typeof p.solution === 'string' ? { solution: p.solution } : {}),
     ...(checksOf(p).length ? { checks: checksOf(p) } : {}),
+    ...(project ? { project } : {}),
     ...(Array.isArray(p.resources) && p.resources.length ? { resources: p.resources as DraftResource[] } : {}),
     ...withExtra(pick(p, PAGE_EXTRAS)),
   };

@@ -19,9 +19,12 @@ import {
   type UploadedSubtitles,
 } from '@qademy/shared';
 import { apiSend } from '@/lib/api';
+import { AutoCaptions } from './auto-captions';
+import { CaptionsEditor } from './captions-editor';
 import { TextField } from './clearable';
 import { hint, iconBtn, input, label, smallBtn } from './ui';
 import { TrashIcon } from '../icons';
+import { useT } from '@/components/language';
 
 const KNOWN: readonly string[] = COURSE_LANGUAGE_OPTIONS;
 const OTHER = 'other';
@@ -41,6 +44,7 @@ export function SubtitlesField({
   disabled: boolean;
   change: (fn: (p: DraftPage) => void) => void;
 }) {
+  const t = useT();
   const id = useId();
   const list = page.captions ?? [];
   const picker = useRef<HTMLInputElement>(null);
@@ -50,9 +54,11 @@ export function SubtitlesField({
   const [error, setError] = useState<string | null>(null);
   /** What was read from the files uploaded just now, by address. */
   const [read, setRead] = useState<Record<string, UploadedSubtitles>>({});
+  /** The address of the subtitles whose lines are being corrected. */
+  const [correcting, setCorrecting] = useState<string | null>(null);
   const [others, setOthers] = useState<Record<number, boolean>>({});
   const unnamed = list.findIndex((c, i) => !c.lang && !others[i]);
-  const problems = unnamed >= 0 ? [`Subtitles ${unnamed + 1}: choose the language`] : list.length ? captionProblems(list, 'Subtitles') : [];
+  const problems = unnamed >= 0 ? [t('Subtitles {n}: choose the language', { n: unnamed + 1 })] : list.length ? captionProblems(list, 'Subtitles') : [];
   const room = VIDEO_LIMITS.captions - list.length;
 
   const edit = (i: number, to: Partial<DraftCaption>) =>
@@ -69,12 +75,12 @@ export function SubtitlesField({
     const at = replacing;
     setError(null);
     if (at === null && files.length > room) {
-      setError(`A video can have subtitles in at most ${VIDEO_LIMITS.captions} languages.`);
+      setError(t('A video can have subtitles in at most {captions} languages.', { captions: VIDEO_LIMITS.captions }));
       return;
     }
     for (const file of files) {
-      if (!isSubtitleType(file.name)) return setError(`${file.name}: upload a WebVTT (.vtt) or SubRip (.srt) file.`);
-      if (file.size > SUBTITLE_LIMITS.bytes) return setError(`${file.name} is ${formatBytes(file.size)}; a subtitles file can be at most ${formatBytes(SUBTITLE_LIMITS.bytes)}.`);
+      if (!isSubtitleType(file.name)) return setError(t('{name}: upload a WebVTT (.vtt) or SubRip (.srt) file.', { name: file.name }));
+      if (file.size > SUBTITLE_LIMITS.bytes) return setError(t('{name} is {size}; a subtitles file can be at most {bytes}.', { name: file.name, size: formatBytes(file.size), bytes: formatBytes(SUBTITLE_LIMITS.bytes) }));
     }
     for (const file of files) {
       setBusy(file.name);
@@ -99,13 +105,12 @@ export function SubtitlesField({
 
   return (
     <fieldset className="rounded-lg border border-border p-3">
-      <legend className={`${label} px-1`}>Subtitles (optional)</legend>
+      <legend className={`${label} px-1`}>{t('Subtitles (optional)')}</legend>
       <p className={`${hint} !mt-0`}>
-        One file per language, as WebVTT (.vtt) or SubRip (.srt), up to {formatBytes(SUBTITLE_LIMITS.bytes)} each. Learners choose the language in the player, and
-        the transcript shows it. The course page lists the languages.
+        {t('One file per language, as WebVTT (.vtt) or SubRip (.srt), up to {bytes} each. Learners choose the language in the player, and the transcript shows it. The course page lists the languages.', { bytes: formatBytes(SUBTITLE_LIMITS.bytes) })}
       </p>
       {list.length > 0 && (
-        <ul className="mt-3 flex flex-col gap-3" aria-label="Subtitles of this video">
+        <ul className="mt-3 flex flex-col gap-3" aria-label={t('Subtitles of this video')}>
           {list.map((c, i) => {
             const n = i + 1;
             const file = uploadedSubtitles(c.url);
@@ -115,7 +120,7 @@ export function SubtitlesField({
               <li key={i} className="flex flex-col gap-2 border-t border-border pt-3 first:border-t-0 first:pt-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <select
-                    aria-label={`Subtitles ${n}: language`}
+                    aria-label={t('Subtitles {n}: language', { n })}
                     className={`${input} !w-56`}
                     value={other ? OTHER : c.lang}
                     disabled={disabled}
@@ -125,30 +130,35 @@ export function SubtitlesField({
                       edit(i, v === OTHER ? { lang: '', label: '' } : { lang: v, label: v ? subtitleLabel(v) : '' });
                     }}
                   >
-                    <option value="">Choose the language</option>
+                    <option value="">{t('Choose the language')}</option>
                     {KNOWN.map((code) => (
                       <option key={code} value={code}>
                         {languageList([code])}
                       </option>
                     ))}
-                    <option value={OTHER}>Another language…</option>
+                    <option value={OTHER}>{t('Another language…')}</option>
                   </select>
                   {file && (
                     <>
                       <span className="text-caption text-text-secondary">
-                        Uploaded{info ? `: ${info.lines.toLocaleString('en-IN')} ${info.lines === 1 ? 'line' : 'lines'}, up to ${timestampLabel(info.endSeconds)}` : ''}
+                        {t('Uploaded')}{info ? `: ${t(info.lines === 1 ? '{n} line, up to {time}' : '{n} lines, up to {time}', { n: info.lines.toLocaleString('en-IN'), time: timestampLabel(info.endSeconds) })}` : ''}
                       </span>
                       <a
                         className="text-body-sm font-semibold text-primary underline underline-offset-3"
                         href={`/course-preview/${encodeURIComponent(draftId)}/subtitles/${file}`}
                         download={`subtitles-${c.lang || n}.vtt`}
-                        aria-label={`Download subtitles ${n}`}
+                        aria-label={t('Download subtitles {n}', { n })}
                       >
-                        Download
+                        {t('Download')}
                       </a>
                       {!disabled && (
-                        <button type="button" className={smallBtn} disabled={!!busy} aria-label={`Replace subtitles ${n}`} onClick={() => choose(i)}>
-                          Replace
+                        <button type="button" className={smallBtn} disabled={!!busy} aria-label={t('Replace subtitles {n}', { n })} onClick={() => choose(i)}>
+                          {t('Replace')}
+                        </button>
+                      )}
+                      {!disabled && (
+                        <button type="button" className={smallBtn} aria-expanded={correcting === c.url} aria-label={t('Correct the lines of subtitles {n}', { n })} onClick={() => setCorrecting(correcting === c.url ? null : c.url)}>
+                          {t('Correct the lines')}
                         </button>
                       )}
                     </>
@@ -157,8 +167,8 @@ export function SubtitlesField({
                     <button
                       type="button"
                       className={`${iconBtn} ml-auto hover:!text-danger-600`}
-                      title="Remove these subtitles"
-                      aria-label={`Remove subtitles ${n}`}
+                      title={t('Remove these subtitles')}
+                      aria-label={t('Remove subtitles {n}', { n })}
                       onClick={() => {
                         setOthers({});
                         change((p) => void (p.captions = (p.captions ?? []).filter((_, j) => j !== i)));
@@ -170,19 +180,33 @@ export function SubtitlesField({
                 </div>
                 {other && (
                   <div className="grid gap-2 sm:grid-cols-[8rem_1fr]">
-                    <TextField aria-label={`Subtitles ${n}: language code`} className={input} value={c.lang} maxLength={12} disabled={disabled} placeholder="ta-IN" onChange={(e) => edit(i, { lang: e.target.value.trim() })} />
-                    <TextField aria-label={`Subtitles ${n}: language name`} className={input} value={c.label} maxLength={VIDEO_LIMITS.captionLabel} disabled={disabled} placeholder="The name learners see" onChange={(e) => edit(i, { label: e.target.value })} />
+                    <TextField aria-label={t('Subtitles {n}: language code', { n })} className={input} value={c.lang} maxLength={12} disabled={disabled} placeholder={t('ta-IN')} onChange={(e) => edit(i, { lang: e.target.value.trim() })} />
+                    <TextField aria-label={t('Subtitles {n}: language name', { n })} className={input} value={c.label} maxLength={VIDEO_LIMITS.captionLabel} disabled={disabled} placeholder={t('The name learners see')} onChange={(e) => edit(i, { label: e.target.value })} />
                   </div>
                 )}
+                {file && !disabled && correcting === c.url && (
+                  <CaptionsEditor
+                    draftId={draftId}
+                    file={file}
+                    language={c.lang}
+                    onClose={() => setCorrecting(null)}
+                    onSaved={(added) => {
+                      setRead((r) => ({ ...r, [added.url]: added }));
+                      edit(i, { url: added.url });
+                      setCorrecting(null);
+                    }}
+                  />
+                )}
                 {!file && (
-                  <TextField aria-label={`Subtitles ${n}: file address`} className={input} value={c.url} maxLength={VIDEO_LIMITS.url} disabled={disabled} placeholder="https://…/subtitles.en.vtt" onChange={(e) => edit(i, { url: e.target.value.trim() })} />
+                  <TextField aria-label={t('Subtitles {n}: file address', { n })} className={input} value={c.url} maxLength={VIDEO_LIMITS.url} disabled={disabled} placeholder="https://…/subtitles.en.vtt" onChange={(e) => edit(i, { url: e.target.value.trim() })} />
                 )}
               </li>
             );
           })}
         </ul>
       )}
-      {problems.length > 0 && <p className="mt-2 text-caption text-danger-600">{problems[0].replace(/^Subtitles, captions /, 'Subtitles ')}</p>}
+      <AutoCaptions page={page} disabled={disabled} room={room > 0} onAdd={(c) => change((p) => void (p.captions = [...(p.captions ?? []), c]))} />
+      {problems.length > 0 && <p className="mt-2 text-caption text-danger-600">{t(problems[0].replace(/^Subtitles, captions /, 'Subtitles '))}</p>}
       {error && (
         <p role="alert" className="mt-2 text-caption text-danger-600">
           {error}
@@ -197,7 +221,7 @@ export function SubtitlesField({
             multiple={replacing === null}
             accept={SUBTITLE_ACCEPT}
             className="sr-only"
-            aria-label="Choose subtitles files"
+            aria-label={t('Choose subtitles files')}
             tabIndex={-1}
             onChange={(e) => {
               const files = [...(e.target.files ?? [])];
@@ -208,10 +232,10 @@ export function SubtitlesField({
           {room > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" className={smallBtn} disabled={!!busy} onClick={() => choose(null)}>
-                {busy ? `Uploading ${busy}…` : '+ Upload subtitles'}
+                {busy ? t('Uploading {busy}…', { busy }) : t('+ Upload subtitles')}
               </button>
               <button type="button" className={smallBtn} onClick={() => change((p) => void (p.captions = [...(p.captions ?? []), { lang: '', label: '', url: '' }]))}>
-                + Give an address
+                {t('+ Give an address')}
               </button>
             </div>
           )}

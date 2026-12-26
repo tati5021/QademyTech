@@ -1,7 +1,10 @@
+'use client';
+
 import Link from 'next/link';
 import { COURSE_LEVEL_LABEL, type CourseSummary } from '@qademy/shared';
 import { Rating } from '@/components/home/course-card';
-import { formatHours, plural } from '@/lib/course-format';
+import { useT } from '@/components/language';
+import { count, hours } from '@/lib/counts';
 import { CoursePrice } from './course-price';
 import { CourseImage } from './course-image';
 import { WishlistHeart } from './wishlist';
@@ -9,18 +12,20 @@ import { levelBars } from './language-thumb';
 
 /** "New" until a course has ratings; we never show made-up ratings (FR-DSC-004). */
 export function RatingOrNew({ ratingAvg, ratingCount, inverse }: { ratingAvg: number; ratingCount: number; inverse?: boolean }) {
-  if (ratingCount > 0) return <Rating rating={ratingAvg} count={ratingCount} inverse={inverse} />;
+  const t = useT();
+  if (ratingCount > 0) return <Rating rating={ratingAvg} count={ratingCount} inverse={inverse} label={t('Rated {rating} out of 5 from {n} ratings', { rating: ratingAvg.toFixed(1), n: ratingCount.toLocaleString('en-IN') })} />;
   return (
     <span className={`inline-flex items-center gap-2 text-body-sm ${inverse ? 'text-gray-200' : 'text-text-secondary'}`}>
-      <span className="rounded-sm bg-teal-50 px-2 py-0.5 text-caption font-bold text-teal-800">New</span>
-      No ratings yet
+      <span className="rounded-sm bg-teal-50 px-2 py-0.5 text-caption font-bold text-teal-800">{t('New')}</span>
+      {t('No ratings yet')}
     </span>
   );
 }
 
 /** The Bestseller badge (FR-DSC-007): on the best-selling courses' cards and course pages. */
 export function BestsellerBadge() {
-  return <span className="self-start rounded-sm bg-amber-100 px-2 py-0.5 text-caption font-bold text-amber-900">Bestseller</span>;
+  const t = useT();
+  return <span className="self-start rounded-sm bg-amber-100 px-2 py-0.5 text-caption font-bold text-amber-900">{t('Bestseller')}</span>;
 }
 
 /**
@@ -29,6 +34,7 @@ export function BestsellerBadge() {
  * page's outline.
  */
 export function CatalogCourseCard({ course, wishlist = true, heading: Heading = 'h3' }: { course: CourseSummary; wishlist?: boolean; heading?: 'h2' | 'h3' }) {
+  const t = useT();
   const { stats } = course;
   return (
     <article className="group relative flex h-full flex-col gap-2 rounded-lg border border-border bg-bg p-3 text-text transition-shadow hover:shadow-md">
@@ -48,7 +54,8 @@ export function CatalogCourseCard({ course, wishlist = true, heading: Heading = 
       <RatingOrNew ratingAvg={course.ratingAvg} ratingCount={course.ratingCount} />
       {stats && (
         <p className="text-caption text-text-secondary">
-          {formatHours(stats.minutes)} · {plural(stats.pages, 'page')} · {plural(stats.labs, 'lab')} · {COURSE_LEVEL_LABEL[course.level]}
+          {hours(t, stats.minutes)} · {count(t, stats.pages, '{n} page', '{n} pages')} · {count(t, stats.labs, '{n} lab', '{n} labs')} ·{' '}
+          {t(COURSE_LEVEL_LABEL[course.level])}
         </p>
       )}
       {course.bestseller && <BestsellerBadge />}

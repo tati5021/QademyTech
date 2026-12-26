@@ -19,6 +19,7 @@
     "db:generate": "npm run generate -w @qademy/db",
     "db:migrate": "npm run migrate -w @qademy/db",
     "db:studio": "npm run studio -w @qademy/db",
+    "backup": "node --env-file-if-exists=.env scripts/backup.mjs",
     "check:deps": "node scripts/check-prisma-versions.cjs",
     "infra:up": "docker compose -f infra/docker-compose.yml up -d",
     "infra:down": "docker compose -f infra/docker-compose.yml down"

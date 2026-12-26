@@ -16,6 +16,9 @@ import { ReportButton } from '@/components/community/report-button';
 import { ApiError, apiSend } from '@/lib/api';
 import { primaryButton } from '../auth/form-parts';
 import { useTimeZone } from '../time-zone';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
+import { count, dated } from '@/lib/counts';
 
 const quietButton =
   'inline-flex h-9 items-center rounded-md px-3 text-body-sm font-semibold text-primary hover:bg-bg-subtle disabled:cursor-wait disabled:opacity-60';
@@ -47,6 +50,7 @@ export function QaPanel({
   openQuestion: string | null;
   onClose: () => void;
 }) {
+  const t = useT();
   const base = `/learning/courses/${encodeURIComponent(slug)}`;
   const [view, setView] = useState<View>(openQuestion ? { kind: 'question', id: openQuestion } : { kind: 'list' });
   const [scope, setScope] = useState<'page' | 'course'>('page');
@@ -80,7 +84,7 @@ export function QaPanel({
       setList(await apiSend<QaQuestionList>('GET', query()));
       setMore([]);
     } catch (err) {
-      setError(errorText(err));
+      setError(t(errorText(err)));
     } finally {
       setLoading(false);
     }
@@ -98,7 +102,7 @@ export function QaPanel({
       setMore((m) => [...m, ...next.questions]);
       setList((l) => (l ? { ...l, nextCursor: next.nextCursor } : l));
     } catch (err) {
-      setError(errorText(err));
+      setError(t(errorText(err)));
     } finally {
       setLoading(false);
     }
@@ -119,10 +123,10 @@ export function QaPanel({
     >
       <div className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-4">
         <h2 id="qa-h" ref={heading} tabIndex={-1} className="font-display text-card-title outline-none">
-          Q&amp;A
+          {t('Q&A')}
         </h2>
-        <button type="button" onClick={onClose} className={`${quietButton} ml-auto`} aria-label="Close Q&A">
-          Close
+        <button type="button" onClick={onClose} className={`${quietButton} ml-auto`} aria-label={t('Close Q&A')}>
+          {t('Close')}
         </button>
       </div>
 
@@ -140,7 +144,7 @@ export function QaPanel({
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <div role="group" aria-label="Which questions" className="flex rounded-md border border-border p-0.5">
+              <div role="group" aria-label={t('Which questions')} className="flex rounded-md border border-border p-0.5">
                 {(
                   [
                     ['page', 'This page'],
@@ -159,7 +163,7 @@ export function QaPanel({
                 ))}
               </div>
               <label className="ml-auto flex items-center gap-1 text-body-sm text-text-secondary">
-                <span className="sr-only">Sort by</span>
+                <span className="sr-only">{t('Sort by')}</span>
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value as QaSort)}
@@ -167,7 +171,7 @@ export function QaPanel({
                 >
                   {QA_SORTS.map((s) => (
                     <option key={s.key} value={s.key}>
-                      {s.label}
+                      {t(s.label)}
                     </option>
                   ))}
                 </select>
@@ -175,7 +179,7 @@ export function QaPanel({
             </div>
             <form
               role="search"
-              aria-label="Questions"
+              aria-label={t('Questions')}
               className="mt-3"
               onSubmit={(e) => {
                 e.preventDefault();
@@ -183,7 +187,7 @@ export function QaPanel({
               }}
             >
               <label htmlFor="qa-search" className="sr-only">
-                Search the questions
+                {t('Search the questions')}
               </label>
               <input
                 id="qa-search"
@@ -194,7 +198,7 @@ export function QaPanel({
                   setTyped(e.target.value);
                   if (!e.target.value) setSearch('');
                 }}
-                placeholder="Search the questions"
+                placeholder={t('Search the questions')}
                 className={`${field} h-10 py-0`}
               />
             </form>
@@ -203,10 +207,10 @@ export function QaPanel({
               <div className="mt-4">
                 {pageId ? (
                   <button type="button" className={`${primaryButton} w-full`} onClick={() => setView({ kind: 'ask' })}>
-                    Ask a question about this page
+                    {t('Ask a question about this page')}
                   </button>
                 ) : (
-                  <p className="text-body-sm text-text-secondary">Open a page of the course to ask about it.</p>
+                  <p className="text-body-sm text-text-secondary">{t('Open a page of the course to ask about it.')}</p>
                 )}
               </div>
             )}
@@ -220,15 +224,15 @@ export function QaPanel({
               <p className="mt-4 text-body-sm text-text-secondary" aria-live="polite">
                 {list.total === 0
                   ? search
-                    ? `No questions match “${search}”.`
+                    ? t('No questions match “{search}”.', { search })
                     : onPage
-                      ? `No questions on ${pageName ? `“${pageName}”` : 'this page'} yet.${list.canAsk ? ' Be the first to ask.' : ''}`
-                      : 'No questions on this course yet.'
-                  : `${list.total.toLocaleString('en-IN')} ${list.total === 1 ? 'question' : 'questions'}${onPage && pageName ? ` on “${pageName}”` : onPage ? ' on this page' : ' on this course'}${search ? ` matching “${search}”` : ''}`}
+                      ? `${pageName ? t('No questions on “{page}” yet.', { page: pageName }) : t('No questions on this page yet.')}${list.canAsk ? ` ${t('Be the first to ask.')}` : ''}`
+                      : t('No questions on this course yet.')
+                  : `${count(t, list.total, '{n} question', '{n} questions')} ${onPage && pageName ? t('on “{page}”', { page: pageName }) : onPage ? t('on this page') : t('on this course')}${search ? ` ${t('matching “{search}”', { search })}` : ''}`}
               </p>
             )}
             {questions.length > 0 && (
-              <ul className="mt-2 flex flex-col divide-y divide-border border-y border-border" aria-label="Questions">
+              <ul className="mt-2 flex flex-col divide-y divide-border border-y border-border" aria-label={t('Questions')}>
                 {questions.map((q) => (
                   <li key={q.id}>
                     <QuestionRow q={q} showPage={!onPage} onOpen={() => setView({ kind: 'question', id: q.id })} />
@@ -238,10 +242,10 @@ export function QaPanel({
             )}
             {list?.nextCursor && (
               <button type="button" className={`${quietButton} mt-3`} onClick={loadMore} disabled={loading}>
-                {loading ? 'Loading…' : 'Show more questions'}
+                {loading ? t('Loading…') : t('Show more questions')}
               </button>
             )}
-            {!list && loading && <p className="mt-4 text-body-sm text-text-secondary">Loading questions…</p>}
+            {!list && loading && <p className="mt-4 text-body-sm text-text-secondary">{t('Loading questions…')}</p>}
           </>
         )}
       </div>
@@ -261,20 +265,22 @@ function Avatar({ author }: { author: QaAuthor }) {
 }
 
 function Byline({ author, createdAt, editedAt }: { author: QaAuthor; createdAt: string; editedAt: string | null }) {
+  const t = useT();
   const timeZone = useTimeZone();
   return (
     <p className="flex flex-wrap items-center gap-x-2 text-caption text-text-secondary">
       <span className="font-semibold text-text">{author.name}</span>
       {author.instructor && (
-        <span className="rounded-sm bg-primary/10 px-1.5 py-0.5 text-caption font-bold text-primary">Instructor</span>
+        <span className="rounded-sm bg-primary/10 px-1.5 py-0.5 text-caption font-bold text-primary">{t('Instructor')}</span>
       )}
-      <span>{formatInZone(createdAt, 'date', timeZone)}</span>
-      {editedAt && <span>(edited)</span>}
+      <span>{dated(t, formatInZone(createdAt, 'date', timeZone))}</span>
+      {editedAt && <span>{t('(edited)')}</span>}
     </p>
   );
 }
 
 function QuestionRow({ q, showPage, onOpen }: { q: QaQuestionSummary; showPage: boolean; onOpen: () => void }) {
+  const t = useT();
   return (
     <button type="button" onClick={onOpen} className="flex w-full gap-3 py-3 text-left hover:bg-bg-subtle">
       <Avatar author={q.author} />
@@ -284,17 +290,17 @@ function QuestionRow({ q, showPage, onOpen }: { q: QaQuestionSummary; showPage: 
         <span className="mt-1 block">
           <Byline author={q.author} createdAt={q.createdAt} editedAt={q.editedAt} />
         </span>
-        {showPage && <span className="mt-0.5 block truncate text-caption text-text-secondary">On “{q.page.title}”</span>}
+        {showPage && <span className="mt-0.5 block truncate text-caption text-text-secondary">{t('On “{title}”', { title: q.page.title })}</span>}
       </span>
       <span className="flex shrink-0 flex-col items-end gap-1 text-caption text-text-secondary">
-        <span role="img" aria-label={`${q.upvotes} ${q.upvotes === 1 ? 'upvote' : 'upvotes'}`}>▲ {q.upvotes}</span>
+        <span role="img" aria-label={count(t, q.upvotes, '{n} upvote', '{n} upvotes')}>▲ {q.upvotes}</span>
         <span>
-          {q.answerCount} {q.answerCount === 1 ? 'answer' : 'answers'}
+          {q.answerCount} {q.answerCount === 1 ? t('answer') : t('answers')}
         </span>
         {q.hasAccepted ? (
-          <span className="font-semibold text-success-600">✓ Accepted answer</span>
+          <span className="font-semibold text-success-600">{t('✓ Accepted answer')}</span>
         ) : (
-          q.instructorAnswered && <span className="font-semibold text-primary">Instructor answered</span>
+          q.instructorAnswered && <span className="font-semibold text-primary">{t('Instructor answered')}</span>
         )}
       </span>
     </button>
@@ -316,16 +322,17 @@ function VoteButton({
   what: 'question' | 'answer';
   onVote: (on: boolean) => Promise<void>;
 }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   // The name includes the count the button shows, so speech input ("click 3") and screen readers agree with the screen.
   const counted = `${count} ${count === 1 ? 'upvote' : 'upvotes'}`;
-  const label = own ? `Your ${what}: ${counted}` : `Upvote this ${what}: ${counted}`;
+  const label = own ? t('Your {what}: {votes}', { what: t(what), votes: counted }) : t('Upvote this {what}: {votes}', { what: t(what), votes: counted });
   return (
     <button
       type="button"
       aria-pressed={own ? undefined : voted}
       aria-label={label}
-      title={own ? `You can’t upvote your own ${what}` : voted ? 'Take back your upvote' : `Upvote this ${what}`}
+      title={own ? t('You can’t upvote your own {what}', { what: t(what) }) : voted ? t('Take back your upvote') : t('Upvote this {what}', { what: t(what) })}
       disabled={own || disabled || busy}
       onClick={async () => {
         setBusy(true);
@@ -355,18 +362,19 @@ function QuestionFields({
   setTitle: (v: string) => void;
   setBody: (v: string) => void;
 }) {
+  const t = useT();
   const uid = useId();
   return (
     <>
       <div className="flex flex-col gap-1">
         <label htmlFor={`${uid}-title`} className="text-label">
-          Your question
+          {t('Your question')}
         </label>
         <input
           id={`${uid}-title`}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Ask in a sentence, such as “Why does the loop stop early?”"
+          placeholder={t('Ask in a sentence, such as “Why does the loop stop early?”')}
           className={field}
         />
         <span className={`text-caption ${title.length > QA_LIMITS.title ? 'text-danger-600' : 'text-text-secondary'}`}>
@@ -375,14 +383,14 @@ function QuestionFields({
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor={`${uid}-body`} className="text-label">
-          Details <span className="font-normal text-text-secondary">(optional)</span>
+          {rich(t, 'Details {span}', { span: <span className="font-normal text-text-secondary">{t('(optional)')}</span> })}
         </label>
         <textarea
           id={`${uid}-body`}
           rows={6}
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="What did you try, and what happened? Paste the code or the error if there is one."
+          placeholder={t('What did you try, and what happened? Paste the code or the error if there is one.')}
           className={field}
         />
         <span className={`text-caption ${body.length > QA_LIMITS.body ? 'text-danger-600' : 'text-text-secondary'}`}>
@@ -406,6 +414,7 @@ function AskForm({
   onCancel: () => void;
   onAsked: (q: QaQuestion) => void;
 }) {
+  const t = useT();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -421,18 +430,17 @@ function AskForm({
         try {
           onAsked(await apiSend<QaQuestion>('POST', `${base}/questions`, { pageId, title, body }));
         } catch (err) {
-          setError(errorText(err));
+          setError(t(errorText(err)));
           setBusy(false);
         }
       }}
     >
       <div>
         <h3 id="qa-ask-h" className="font-display text-card-title">
-          Ask a question
+          {t('Ask a question')}
         </h3>
         <p className="mt-1 text-body-sm text-text-secondary">
-          About {pageTitle ? `“${pageTitle}”` : 'this page'}. Learners on this course and the instructor will see it with your first
-          name.
+          {t('About')}{' '}{pageTitle ? `“${pageTitle}”` : t('this page')}{t('. Learners on this course and the instructor will see it with your first name.')}
         </p>
       </div>
       <QuestionFields title={title} body={body} setTitle={setTitle} setBody={setBody} />
@@ -443,10 +451,10 @@ function AskForm({
       )}
       <div className="flex gap-2">
         <button type="submit" className={primaryButton} disabled={busy}>
-          {busy ? 'Posting…' : 'Post question'}
+          {busy ? t('Posting…') : t('Post question')}
         </button>
         <button type="button" className={quietButton} onClick={onCancel}>
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
     </form>
@@ -455,17 +463,18 @@ function AskForm({
 
 /** Delete, after a second click on Yes; no browser dialog. */
 function DeleteButton({ what, onDelete }: { what: string; onDelete: () => Promise<void> }) {
+  const t = useT();
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   if (!asking)
     return (
       <button type="button" className={quietButton} onClick={() => setAsking(true)}>
-        Delete
+        {t('Delete')}
       </button>
     );
   return (
     <span className="inline-flex items-center gap-1 text-body-sm">
-      <span>Delete this {what}?</span>
+      <span>{t('Delete this {what}?', { what: t(what) })}</span>
       <button
         type="button"
         className={`${quietButton} !text-danger-600`}
@@ -480,10 +489,10 @@ function DeleteButton({ what, onDelete }: { what: string; onDelete: () => Promis
           }
         }}
       >
-        Yes, delete
+        {t('Yes, delete')}
       </button>
       <button type="button" className={quietButton} onClick={() => setAsking(false)}>
-        No
+        {t('No')}
       </button>
     </span>
   );
@@ -506,6 +515,7 @@ export function QuestionView({
   onBack: () => void;
   backLabel?: string;
 }) {
+  const t = useT();
   const [q, setQ] = useState<QaQuestion | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
@@ -519,7 +529,7 @@ export function QuestionView({
     let live = true;
     apiSend<QaQuestion>('GET', `${base}/questions/${encodeURIComponent(id)}`)
       .then((r) => live && setQ(r))
-      .catch((err) => live && setError(errorText(err)));
+      .catch((err) => live && setError(t(errorText(err))));
     return () => {
       live = false;
     };
@@ -532,7 +542,7 @@ export function QuestionView({
       if (next) setQ(next);
       return true;
     } catch (err) {
-      setError(errorText(err));
+      setError(t(errorText(err)));
       return false;
     }
   };
@@ -549,7 +559,7 @@ export function QuestionView({
         </p>
       )}
       {!q ? (
-        !error && <p className="mt-4 text-body-sm text-text-secondary">Loading the question…</p>
+        !error && <p className="mt-4 text-body-sm text-text-secondary">{t('Loading the question…')}</p>
       ) : (
         <>
           <article className="mt-2" aria-labelledby="qa-q-title">
@@ -566,10 +576,10 @@ export function QuestionView({
                 <QuestionFields title={title} body={body} setTitle={setTitle} setBody={setBody} />
                 <div className="flex gap-2">
                   <button type="submit" className={primaryButton} disabled={busy}>
-                    Save
+                    {t('Save')}
                   </button>
                   <button type="button" className={quietButton} onClick={() => setEditing(false)}>
-                    Cancel
+                    {t('Cancel')}
                   </button>
                 </div>
               </form>
@@ -592,7 +602,7 @@ export function QuestionView({
                   <h3 id="qa-q-title" className="font-display text-card-title break-words">
                     {q.title}
                   </h3>
-                  <p className="mt-0.5 text-caption text-text-secondary">On “{q.page.title}”</p>
+                  <p className="mt-0.5 text-caption text-text-secondary">{t('On “{title}”', { title: q.page.title })}</p>
                   {q.body && <p className="mt-2 text-body break-words whitespace-pre-wrap">{q.body}</p>}
                   <div className="mt-2 flex items-center gap-2">
                     <Avatar author={q.author} />
@@ -614,7 +624,7 @@ export function QuestionView({
                           setEditing(true);
                         }}
                       >
-                        Edit
+                        {t('Edit')}
                       </button>
                       {q.canDelete && (
                         <DeleteButton
@@ -632,13 +642,13 @@ export function QuestionView({
           </article>
 
           <h4 className="mt-6 text-label">
-            {q.answers.length === 0 ? 'No answers yet' : `${q.answers.length} ${q.answers.length === 1 ? 'answer' : 'answers'}`}
+            {q.answers.length === 0 ? t('No answers yet') : count(t, q.answers.length, '{n} answer', '{n} answers')}
           </h4>
           {q.canAccept && q.answers.length > 0 && !q.answers.some((a) => a.accepted) && (
-            <p className="mt-1 text-caption text-text-secondary">Mark the answer that settles the question as accepted: it is shown first.</p>
+            <p className="mt-1 text-caption text-text-secondary">{t('Mark the answer that settles the question as accepted: it is shown first.')}</p>
           )}
           {q.answers.length > 0 && (
-            <ul className="mt-2 flex flex-col divide-y divide-border border-y border-border" aria-label="Answers">
+            <ul className="mt-2 flex flex-col divide-y divide-border border-y border-border" aria-label={t('Answers')}>
               {q.answers.map((a) => (
                 <li key={a.id} className={`py-3 ${a.accepted ? '-mx-2 rounded-md bg-success-50 px-2' : ''}`}>
                   <AnswerView
@@ -668,19 +678,19 @@ export function QuestionView({
               }}
             >
               <label htmlFor={answerId} className="text-label">
-                Your answer
+                {t('Your answer')}
               </label>
               <textarea
                 id={answerId}
                 rows={4}
                 value={answer}
                 onChange={(e) => setAnswer(e.target.value)}
-                placeholder="Help by explaining what you know; others can upvote helpful answers."
+                placeholder={t('Help by explaining what you know; others can upvote helpful answers.')}
                 className={field}
               />
               <div className="flex items-center gap-3">
                 <button type="submit" className={primaryButton} disabled={busy || !answer.trim()}>
-                  {busy ? 'Posting…' : 'Post answer'}
+                  {busy ? t('Posting…') : t('Post answer')}
                 </button>
                 <span className={`text-caption ${answer.length > QA_LIMITS.body ? 'text-danger-600' : 'text-text-secondary'}`}>
                   {answer.length.toLocaleString('en-IN')} / {QA_LIMITS.body.toLocaleString('en-IN')}
@@ -712,6 +722,7 @@ function AnswerView({
   onVoted: (r: { upvotes: number; voted: boolean }) => void;
   onError: (message: string | null) => void;
 }) {
+  const t = useT();
   const [editing, setEditing] = useState(false);
   const [body, setBody] = useState(a.body);
   const [busy, setBusy] = useState(false);
@@ -723,12 +734,12 @@ function AnswerView({
       await fn();
       return true;
     } catch (err) {
-      onError(errorText(err));
+      onError(t(errorText(err)));
       return false;
     }
   };
   return (
-    <article className="flex gap-3" aria-label={`Answer by ${a.author.name}`}>
+    <article className="flex gap-3" aria-label={t('Answer by {name}', { name: a.author.name })}>
       <VoteButton
         count={a.upvotes}
         voted={a.voted}
@@ -742,7 +753,7 @@ function AnswerView({
       <div className="min-w-0 flex-1">
         {a.accepted && (
           <p className="mb-1 text-caption font-bold text-success-600">
-            <span aria-hidden="true">✓ </span>Accepted answer
+            {rich(t, '{span}Accepted answer', { span: <span aria-hidden="true">✓ </span> })}
           </p>
         )}
         <Byline author={a.author} createdAt={a.createdAt} editedAt={a.editedAt} />
@@ -757,15 +768,15 @@ function AnswerView({
             }}
           >
             <label htmlFor={uid} className="sr-only">
-              Your answer
+              {t('Your answer')}
             </label>
             <textarea id={uid} rows={4} value={body} onChange={(e) => setBody(e.target.value)} className={field} />
             <div className="flex gap-2">
               <button type="submit" className={primaryButton} disabled={busy}>
-                Save
+                {t('Save')}
               </button>
               <button type="button" className={quietButton} onClick={() => setEditing(false)}>
-                Cancel
+                {t('Cancel')}
               </button>
             </div>
           </form>
@@ -774,7 +785,7 @@ function AnswerView({
         )}
         {takesPart && !a.own && !editing && (
           <div className="mt-1 -ml-3">
-            <ReportButton path={`${path}/report`} what={`answer by ${a.author.name}`} />
+            <ReportButton path={`${path}/report`} what={t('answer by {name}', { name: a.author.name })} />
           </div>
         )}
         {(a.own || canAccept) && !editing && (
@@ -790,7 +801,7 @@ function AnswerView({
                   setBusy(false);
                 }}
               >
-                {a.accepted ? 'Remove accepted mark' : 'Accept answer'}
+                {a.accepted ? t('Remove accepted mark') : t('Accept answer')}
               </button>
             )}
             {a.own && (
@@ -803,7 +814,7 @@ function AnswerView({
                     setEditing(true);
                   }}
                 >
-                  Edit
+                  {t('Edit')}
                 </button>
                 <DeleteButton
                   what="answer"

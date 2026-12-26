@@ -6,10 +6,12 @@ import { freePageIds, moveInOutline, newItemId, outlineMoveProblem, outlineNumbe
 import { iconBtn, smallBtn } from './ui';
 import { TextField } from './clearable';
 import { GripIcon, LockIcon, MinusIcon, PlusIcon, TrashIcon, UnlockIcon } from '../icons';
+import { useT } from '@/components/language';
+import { count } from '@/lib/counts';
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-const KIND_MARK: Record<DraftPage['kind'], string> = { text: '¶', code: '</>', lab: 'LAB', quiz: '?', assignment: '✎' };
+const KIND_MARK: Record<DraftPage['kind'], string> = { text: '¶', code: '</>', lab: 'LAB', project: 'APP', quiz: '?', assignment: '✎' };
 
 export const newPage = (title = 'New page'): DraftPage => ({ id: newItemId(), title, kind: 'text', markdown: '' });
 
@@ -22,17 +24,18 @@ const move = <T,>(list: T[], i: number, by: -1 | 1) => {
 
 /** Lock / unlock button: a closed padlock when locked, an open one when the item can be changed. */
 function LockButton({ locked, inherited, what, onToggle }: { locked: boolean; inherited?: boolean; what: string; onToggle: () => void }) {
+  const t = useT();
   const title = inherited
-    ? `Locked with its module. Unlock the module to change this ${what}.`
+    ? t('Locked with its module. Unlock the module to change this {what}.', { what: t(what) })
     : locked
-      ? `Locked: this ${what} can't be changed, moved or deleted. Click to unlock it.`
-      : `Unlocked: click to lock this ${what}, so it can't be changed by accident.`;
+      ? t('Locked: this {what} can’t be changed, moved or deleted. Click to unlock it.', { what: t(what) })
+      : t('Unlocked: click to lock this {what}, so it can’t be changed by accident.', { what: t(what) });
   return (
     <button
       type="button"
       className={`${iconBtn} ${locked ? '!text-amber-600 hover:!bg-amber-50' : 'hover:!text-text'}`}
       title={title}
-      aria-label={`${locked ? 'Unlock' : 'Lock'} ${what}`}
+      aria-label={t(locked ? 'Unlock {what}' : 'Lock {what}', { what: t(what) })}
       aria-pressed={locked}
       disabled={inherited}
       onClick={onToggle}
@@ -52,15 +55,16 @@ function Grip({ kind, id, number, locked, onStart, onEnd, onStep }: {
   onEnd: () => void;
   onStep: (kind: OutlineKind, id: string, by: -1 | 1) => void;
 }) {
+  const t = useT();
   return (
     <span
       role="button"
       tabIndex={locked ? -1 : 0}
       draggable={!locked}
       data-grip={id}
-      aria-label={`Move ${kind} ${number}`}
+      aria-label={t('Move {kind} {number}', { kind: t(kind), number })}
       aria-disabled={locked || undefined}
-      title={locked ? `Locked ${kind}s stay in place` : `Drag to move this ${kind}, or press the up and down arrow keys`}
+      title={locked ? t('Locked {kind}s stay in place', { kind: t(kind) }) : t('Drag to move this {kind}, or press the up and down arrow keys', { kind: t(kind) })}
       className={`inline-flex h-6 w-4 shrink-0 items-center justify-center rounded text-text-secondary focus-visible:outline-2 focus-visible:outline-focus ${locked ? 'cursor-not-allowed opacity-30' : 'cursor-grab hover:bg-bg-muted hover:text-text active:cursor-grabbing'}`}
       onDragStart={(e) => onStart(e, kind, id)}
       onDragEnd={onEnd}
@@ -123,7 +127,8 @@ export function CurriculumTree({
   change: (fn: (c: DraftContent) => void) => void;
   disabled: boolean;
 }) {
-  const confirmDelete = (what: string) => window.confirm(`Delete ${what}? This can't be undone once the course is saved.`);
+  const t = useT();
+  const confirmDelete = (what: string) => window.confirm(t('Delete {what}? This can’t be undone once the course is saved.', { what }));
   const pageCount = (mi: number) => content.modules[mi].lessons.reduce((n, l) => n + l.pages.length, 0);
 
   // Ids of the closed modules and lessons (ids are unique across both). Locked modules start closed; every other
@@ -206,7 +211,7 @@ export function CurriculumTree({
     if (!moveInOutline(after, kind, id, target)) return false;
     change((c) => void moveInOutline(c, kind, id, target));
     if (target.parentId) setOpen(target.parentId, true);
-    setNote({ text: `Moved. It is now ${kind} ${outlineNumber(after, id)}.`, problem: false });
+    setNote({ text: t('Moved. It is now {kind} {after}.', { kind: t(kind), after: outlineNumber(after, id) }), problem: false });
     return true;
   };
 
@@ -306,7 +311,7 @@ export function CurriculumTree({
   return (
     <nav
       ref={nav}
-      aria-label="Course outline"
+      aria-label={t('Course outline')}
       className="flex flex-col gap-3"
       onDragOver={onDragOver}
       onDrop={onDrop}
@@ -331,7 +336,7 @@ export function CurriculumTree({
       {allIds.length > 2 && (
         <div className="flex items-center justify-end gap-1">
           <button type="button" className={`${smallBtn} !h-7 !px-2 !text-caption`} disabled={closedCount === 0} onClick={() => setClosed(new Set())}>
-            <PlusIcon size={14} aria-hidden /> Expand all
+            <PlusIcon size={14} aria-hidden />{' '}{t('Expand all')}
           </button>
           <button
             type="button"
@@ -339,7 +344,7 @@ export function CurriculumTree({
             disabled={closedCount === allIds.length}
             onClick={() => setClosed(new Set(allIds))}
           >
-            <MinusIcon size={14} aria-hidden /> Collapse all
+            <MinusIcon size={14} aria-hidden />{' '}{t('Collapse all')}
           </button>
         </div>
       )}
@@ -366,19 +371,19 @@ export function CurriculumTree({
                 className={iconBtn}
                 aria-expanded={open}
                 aria-controls={lessonsId}
-                aria-label={`${open ? 'Collapse' : 'Expand'} module ${mi + 1}${m.title ? `: ${m.title}` : ''}`}
-                title={open ? 'Collapse module' : 'Expand module'}
+                aria-label={`${t(open ? 'Collapse module {n}' : 'Expand module {n}', { n: mi + 1 })}${m.title ? `: ${m.title}` : ''}`}
+                title={open ? t('Collapse module') : t('Expand module')}
                 onClick={() => setOpen(m.id, !open)}
               >
                 {open ? <MinusIcon size={15} /> : <PlusIcon size={15} />}
               </button>
               <TextField
-                aria-label={`Module ${mi + 1} title`}
+                aria-label={t('Module {n} title', { n: mi + 1 })}
                 wrapperClassName="min-w-0 flex-1"
                 className="w-full rounded bg-transparent px-1 py-0.5 font-display text-label text-text hover:bg-bg focus:bg-bg focus:outline-2 focus:outline-focus disabled:hover:bg-transparent"
                 value={m.title}
                 disabled={disabled || mLocked}
-                placeholder={`Module ${mi + 1}`}
+                placeholder={t('Module {n}', { n: mi + 1 })}
                 onChange={(e) => change((c) => void (c.modules[mi].title = e.target.value))}
               />
               {!disabled && (
@@ -387,7 +392,7 @@ export function CurriculumTree({
                   <button
                     type="button"
                     className={iconBtn}
-                    title={mLocked ? 'Locked modules stay in place' : prevLocked ? 'The module above is locked in place' : 'Move module up'}
+                    title={mLocked ? t('Locked modules stay in place') : prevLocked ? t('The module above is locked in place') : t('Move module up')}
                     disabled={mi === 0 || mLocked || prevLocked}
                     onClick={() => change((c) => move(c.modules, mi, -1))}
                   >
@@ -396,7 +401,7 @@ export function CurriculumTree({
                   <button
                     type="button"
                     className={iconBtn}
-                    title={mLocked ? 'Locked modules stay in place' : nextLocked ? 'The module below is locked in place' : 'Move module down'}
+                    title={mLocked ? t('Locked modules stay in place') : nextLocked ? t('The module below is locked in place') : t('Move module down')}
                     disabled={mi === content.modules.length - 1 || mLocked || nextLocked}
                     onClick={() => change((c) => move(c.modules, mi, 1))}
                   >
@@ -405,7 +410,7 @@ export function CurriculumTree({
                   <button
                     type="button"
                     className={`${iconBtn} hover:!text-danger-600`}
-                    title={mLocked ? 'Unlock the module to delete it' : hasLockedLesson ? 'This module has a locked lesson, so it can’t be deleted' : 'Delete module'}
+                    title={mLocked ? t('Unlock the module to delete it') : hasLockedLesson ? t('This module has a locked lesson, so it can’t be deleted') : t('Delete module')}
                     disabled={content.modules.length === 1 || mLocked || hasLockedLesson}
                     onClick={() => confirmDelete(`module “${m.title}” and its ${pageCount(mi)} pages`) && change((c) => void c.modules.splice(mi, 1))}
                   >
@@ -424,9 +429,9 @@ export function CurriculumTree({
                 onClick={() => setOpen(m.id, true)}
               >
                 {mLocked && <LockIcon size={12} className="mr-1 inline-block align-[-1px] text-amber-600" />}
-                {mLocked && 'Locked · '}
-                {plural(m.lessons.length, 'lesson')} · {plural(pageCount(mi), 'page')}
-                {holder === m.id && ' · includes the page you are editing'}
+                {mLocked && t('Locked ·') + ' '}
+                {count(t, m.lessons.length, '{n} lesson', '{n} lessons')} · {count(t, pageCount(mi), '{n} page', '{n} pages')}
+                {holder === m.id && ' ' + t('· includes the page you are editing')}
               </button>
             )}
             <ol id={lessonsId} hidden={!open} className="flex flex-col gap-1 p-2">
@@ -450,19 +455,19 @@ export function CurriculumTree({
                         className={`${iconBtn} !size-6`}
                         aria-expanded={lOpen}
                         aria-controls={pagesId}
-                        aria-label={`${lOpen ? 'Collapse' : 'Expand'} lesson ${mi + 1}.${li + 1}${l.title ? `: ${l.title}` : ''}`}
-                        title={lOpen ? 'Collapse lesson' : 'Expand lesson'}
+                        aria-label={`${t(lOpen ? 'Collapse lesson {n}' : 'Expand lesson {n}', { n: `${mi + 1}.${li + 1}` })}${l.title ? `: ${l.title}` : ''}`}
+                        title={lOpen ? t('Collapse lesson') : t('Expand lesson')}
                         onClick={() => setOpen(l.id, !lOpen)}
                       >
                         {lOpen ? <MinusIcon size={13} /> : <PlusIcon size={13} />}
                       </button>
                       <TextField
-                        aria-label={`Lesson ${mi + 1}.${li + 1} title`}
+                        aria-label={t('Lesson {n}.{n2} title', { n: mi + 1, n2: li + 1 })}
                         wrapperClassName="min-w-0 flex-1"
                         className="w-full rounded bg-transparent px-1 py-0.5 text-body-sm font-semibold text-text hover:bg-bg-muted focus:bg-bg focus:outline-2 focus:outline-focus disabled:hover:bg-transparent"
                         value={l.title}
                         disabled={disabled || lLocked}
-                        placeholder={`Lesson ${li + 1}`}
+                        placeholder={t('Lesson {n}', { n: li + 1 })}
                         onChange={(e) => change((c) => void (c.modules[mi].lessons[li].title = e.target.value))}
                       />
                       {!disabled && (
@@ -476,7 +481,7 @@ export function CurriculumTree({
                           <button
                             type="button"
                             className={iconBtn}
-                            title={lLocked ? 'Locked lessons stay in place' : lPrevLocked ? 'The lesson above is locked in place' : 'Move lesson up'}
+                            title={lLocked ? t('Locked lessons stay in place') : lPrevLocked ? t('The lesson above is locked in place') : t('Move lesson up')}
                             disabled={li === 0 || lLocked || lPrevLocked}
                             onClick={() => change((c) => move(c.modules[mi].lessons, li, -1))}
                           >
@@ -485,7 +490,7 @@ export function CurriculumTree({
                           <button
                             type="button"
                             className={iconBtn}
-                            title={lLocked ? 'Locked lessons stay in place' : lNextLocked ? 'The lesson below is locked in place' : 'Move lesson down'}
+                            title={lLocked ? t('Locked lessons stay in place') : lNextLocked ? t('The lesson below is locked in place') : t('Move lesson down')}
                             disabled={li === m.lessons.length - 1 || lLocked || lNextLocked}
                             onClick={() => change((c) => move(c.modules[mi].lessons, li, 1))}
                           >
@@ -494,7 +499,7 @@ export function CurriculumTree({
                           <button
                             type="button"
                             className={`${iconBtn} hover:!text-danger-600`}
-                            title={lLocked ? 'Unlock the lesson to delete it' : 'Delete lesson'}
+                            title={lLocked ? t('Unlock the lesson to delete it') : t('Delete lesson')}
                             disabled={lLocked}
                             onClick={() => confirmDelete(`lesson “${l.title}” and its ${l.pages.length} pages`) && change((c) => void c.modules[mi].lessons.splice(li, 1))}
                           >
@@ -511,8 +516,8 @@ export function CurriculumTree({
                         aria-expanded={false}
                         onClick={() => setOpen(l.id, true)}
                       >
-                        {plural(l.pages.length, 'page')}
-                        {holderLesson === l.id && ' · includes the page you are editing'}
+                        {count(t, l.pages.length, '{n} page', '{n} pages')}
+                        {holderLesson === l.id && ' ' + t('· includes the page you are editing')}
                       </button>
                     )}
                     <ol id={pagesId} hidden={!lOpen} className="mt-0.5 ml-2 flex flex-col border-l border-border pl-2">
@@ -529,27 +534,27 @@ export function CurriculumTree({
                               className={`flex min-w-0 flex-1 items-center gap-2 rounded px-2 py-1 text-left text-body-sm transition-colors ${active ? 'bg-primary-subtle font-semibold text-primary' : 'text-text hover:bg-bg-muted'}`}
                             >
                               <span className="w-7 shrink-0 text-center font-mono text-[10px] font-bold text-text-secondary" aria-hidden="true">
-                                {KIND_MARK[p.kind]}
+                                {t(KIND_MARK[p.kind])}
                               </span>
-                              <span className="truncate">{p.title || 'Untitled page'}</span>
+                              <span className="truncate">{p.title || t('Untitled page')}</span>
                             </button>
                             {free.has(p.id) && (
-                              <span data-free className="shrink-0 rounded-sm max-sm:group-focus-within:hidden max-sm:group-hover:hidden bg-teal-50 px-1.5 py-0.5 text-caption font-semibold text-teal-800" title="Free preview: anyone can open this page without enrolling">
-                                Free
+                              <span data-free className="shrink-0 rounded-sm max-sm:group-focus-within:hidden max-sm:group-hover:hidden bg-teal-50 px-1.5 py-0.5 text-caption font-semibold text-teal-800" title={t('Free preview: anyone can open this page without enrolling')}>
+                                {t('Free')}
                               </span>
                             )}
                             {!disabled && !lLocked && (
                               <span className="flex opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 max-sm:hidden max-sm:group-focus-within:flex max-sm:group-hover:flex">
-                                <button type="button" className={iconBtn} title="Move page up" disabled={pi === 0} onClick={() => change((c) => move(c.modules[mi].lessons[li].pages, pi, -1))}>
+                                <button type="button" className={iconBtn} title={t('Move page up')} disabled={pi === 0} onClick={() => change((c) => move(c.modules[mi].lessons[li].pages, pi, -1))}>
                                   ↑
                                 </button>
-                                <button type="button" className={iconBtn} title="Move page down" disabled={pi === l.pages.length - 1} onClick={() => change((c) => move(c.modules[mi].lessons[li].pages, pi, 1))}>
+                                <button type="button" className={iconBtn} title={t('Move page down')} disabled={pi === l.pages.length - 1} onClick={() => change((c) => move(c.modules[mi].lessons[li].pages, pi, 1))}>
                                   ↓
                                 </button>
                                 <button
                                   type="button"
                                   className={`${iconBtn} hover:!text-danger-600`}
-                                  title="Delete page"
+                                  title={t('Delete page')}
                                   onClick={() => confirmDelete(`page “${p.title}”`) && change((c) => void c.modules[mi].lessons[li].pages.splice(pi, 1))}
                                 >
                                   <TrashIcon size={15} />
@@ -570,7 +575,7 @@ export function CurriculumTree({
                               select(page.id);
                             }}
                           >
-                            + Page
+                            {t('+ Page')}
                           </button>
                         </li>
                       )}
@@ -589,7 +594,7 @@ export function CurriculumTree({
                       select(page.id);
                     }}
                   >
-                    + Lesson
+                    {t('+ Lesson')}
                   </button>
                 </li>
               )}
@@ -607,7 +612,7 @@ export function CurriculumTree({
             select(page.id);
           }}
         >
-          + Module
+          {t('+ Module')}
         </button>
       )}
     </nav>

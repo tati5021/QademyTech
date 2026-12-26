@@ -260,8 +260,8 @@
       "text": "The mobile app lets learners download lectures for offline viewing.",
       "priority": "Should",
       "phase": "P3",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "In the mobile app (React Native with Expo), a learner keeps lectures on the phone and watches them without a connection. The worker makes one MP4 of a video, up to 720p, the first time someone keeps it. Downloads open for 30 days after the app last checked that the course is the learner’s, and go when they log out or lose the course; pages finished offline are reported at the next connection. Videos of YouTube or Vimeo can’t be kept. Not done: a try on a real phone. Tested by API-APP-02 and UI-170."
     },
     {
       "id": "FR-LRN-013",
@@ -485,8 +485,8 @@
       "text": "The system generates captions automatically; instructors can edit them.",
       "priority": "Could",
       "phase": "P3",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "The worker writes captions for uploaded videos with Whisper, an open-source speech model on Qademy’s own server, so no video leaves it. Instructors correct the lines and their times in the course builder before they publish. It needs WHISPER_MODEL set on the server. Tested by UT-CAP-01, UT-CAP-02, API-CAP-01 and UI-168."
     },
     {
       "id": "FR-INS-009",
@@ -981,8 +981,8 @@
       "text": "The mobile app sends push notifications for reminders and replies.",
       "priority": "Should",
       "phase": "P3",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "The app signs a phone up for push notifications, and reminders, replies and the other notifications a person chose go to it through Expo. Not done: a real delivery, which needs an Expo project, Google’s and Apple’s keys, and a phone. Tested by API-APP-03 against a stand-in."
     },
     {
       "id": "FR-NOT-007",
@@ -999,8 +999,8 @@
       "text": "An AI tutor answers learner questions using the course content and cites the lecture and timestamp it used.",
       "priority": "Could",
       "phase": "P4",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "In the course player a learner asks a tutor, which answers from the course’s own subtitles and text, names the lecture and the time it used, and says when the course doesn’t cover the question. It runs on the Claude API, with a daily number of questions for each learner. Not done: a try with the real API, which needs a key; until then a stand-in on the computer answers. Tested by UT-AI-01 to 03, API-AI-01 and UI-172."
     },
     {
       "id": "FR-ADV-002",
@@ -1008,8 +1008,8 @@
       "text": "The system summarizes each lecture with AI and shows the summary under the video.",
       "priority": "Could",
       "phase": "P4",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "AI writes a summary of each lecture; the instructor can change or refuse it, and it shows under the video. Not done: a try with the real Claude API, as for FR-ADV-001. Tested by UT-AI-02, UT-AI-03, API-AI-02 and UI-172."
     },
     {
       "id": "FR-ADV-003",
@@ -1017,8 +1017,8 @@
       "text": "The system generates practice quizzes and flashcards from lecture content; instructors approve them before learners see them.",
       "priority": "Could",
       "phase": "P4",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "AI writes practice questions and flashcards from the lectures. Learners see only those the instructor approved, and practise them in the course. Not done: a try with the real Claude API, as for FR-ADV-001. Tested by UT-AI-02, UT-AI-03, API-AI-03, UI-171 and UI-172."
     },
     {
       "id": "FR-ADV-004",
@@ -1026,8 +1026,8 @@
       "text": "Instructors can schedule live classes and webinars through a video-conferencing integration, with recordings added to the course.",
       "priority": "Could",
       "phase": "P4",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "Instructors plan live classes for a course and webinars for everyone, held in Zoom or at a link of their own. Learners join from the course and My learning, get reminders, and a Zoom recording is added to the course. Not done: a try with a real Zoom account, which must also confirm how Zoom signs its messages. Tested by UT-LIVE-01 to 03, API-LIVE-01 to 03, UI-173 and UI-174 against a stand-in."
     },
     {
       "id": "FR-ADV-005",
@@ -1035,8 +1035,8 @@
       "text": "Certification exams can be proctored with webcam monitoring and browser lockdown.",
       "priority": "Could",
       "phase": "P4",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "An instructor makes a quiz with a time limit a proctored exam. Learners take it in full screen on a page of its own, after they agree to the camera: it takes a photo every 30 seconds and notes when they leave. A pass counts once the instructor has looked at the photos and accepted it. Photos are deleted 30 days after the review, and after 90 days at most. A web page can’t lock a computer completely, so leaving is recorded and limited, not prevented. Tested with Chrome’s made-up camera by UT-EXM-01 to 03, API-EXM-01 to 04, UI-175 and UI-176."
     },
     {
       "id": "FR-ADV-006",
@@ -1044,8 +1044,8 @@
       "text": "Learners can take skill assessments and placement tests that recommend a starting course.",
       "priority": "Could",
       "phase": "P4",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "Skill and placement tests at /skill-tests are free and need no account. The result gives a level, advice, up to 3 courses to start with, and the score by topic, the weakest first; a signed-in learner’s last result is kept in My learning. Admins and content moderators write them in Admin › Skill tests. The answers are marked on the server and never sent. Tested by UT-CAR-01 to 03, API-CAR-01, API-CAR-02, API-CAR-04, UI-177 and UI-179."
     },
     {
       "id": "FR-ADV-007",
@@ -1053,8 +1053,8 @@
       "text": "Career tracks bundle learning paths, projects and interview preparation for a job role.",
       "priority": "Could",
       "phase": "P4",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "A career track at /career-tracks brings together learning paths, projects and interview questions with answers for a job role, and a placement test to begin with. Learners tick off projects, with a link to their work, and questions they can answer; courses, projects and questions each count for a third of the progress. Staff write them in Admin › Career tracks. Tested by UT-CAR-04, API-CAR-01, API-CAR-03, API-CAR-04, UI-178 and UI-179."
     },
     {
       "id": "FR-ADV-008",
@@ -1062,8 +1062,8 @@
       "text": "The interface and course metadata can be translated; courses can carry subtitles in several languages.",
       "priority": "Should",
       "phase": "P3",
-      "build": "partial",
-      "buildNote": "Courses can carry subtitles in several languages. For a lesson video that plays in Qademy’s player, instructors upload a WebVTT (.vtt) or SubRip (.srt) file for each language, up to 20 languages of 2 MB, or give the address of a .vtt file; the language is read from the file name when it says so. Only people who may open the page can read uploaded subtitles. Learners choose the language in the player, which remembers it from video to video, and the transcript opens in it. The course page lists the languages, with how many videos have each, and the catalog filters by subtitle language. YouTube and Vimeo videos show their own. Not built: translating the interface and course titles and descriptions, and subtitles for promo videos. Tested by UT-SUBT-01, UT-SUBT-02, API-SUBT-01, API-SUBT-02, UI-135 and UI-136."
+      "build": "implemented",
+      "buildNote": "Courses can carry subtitles in several languages. For a lesson video that plays in Qademy’s player, instructors upload a WebVTT (.vtt) or SubRip (.srt) file for each language, up to 20 languages of 2 MB, or give the address of a .vtt file; the language is read from the file name when it says so. Only people who may open the page can read uploaded subtitles. Learners choose the language in the player, which remembers it from video to video, and the transcript opens in it. The course page lists the languages, with how many videos have each, and the catalog filters by subtitle language. YouTube and Vimeo videos show their own. The interface of visitors, learners and instructors is in English and Hindi, chosen in the footer or Account › Preferences, and instructors translate a course’s title, subtitle and description in the course builder. Admin, legal terms and emails are in English. Not built: subtitles for promo videos. The Hindi texts need a native speaker’s review. Tested by UT-LNG-01 to 04, API-CTR-01, UI-162 to UI-165, UT-SUBT-01, UT-SUBT-02, API-SUBT-01, API-SUBT-02, UI-135 and UI-136."
     },
     {
       "id": "FR-ADV-009",
@@ -1071,8 +1071,8 @@
       "text": "Hands-on labs give each learner a sandboxed environment, such as a test project to automate, inside the browser.",
       "priority": "Could",
       "phase": "P4",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "implemented",
+      "buildNote": "A “Hands-on lab” page gives each learner a small web app and an editor. They write browser tests for it as with Playwright (a small part of its API) and run them in their browser, with nothing to install. The page completes when their tests pass on the app and find every bug the instructor planted in copies of it. The app and the tests run in a page with an origin of its own and no network, and a test that never ends is stopped. Each learner’s tests are kept. Instructors start from an example in the course builder and try the lab there. Tests are in JavaScript. The run is on the learner’s own computer, so a pass is no proof against cheating. Tested by UT-LAB-01 to 03, API-LAB-01 to 03 and UI-180 to UI-182."
     },
     {
       "id": "NFR-001",
@@ -1151,8 +1151,8 @@
       "section": "9. Non-functional requirements",
       "area": "Availability",
       "text": "Uptime is at least 99.9% per month, with daily backups and a recovery point objective of 24 hours.",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "npm run backup (scripts/backup.mjs) copies the database and the uploaded files, restores the copy in a trial to prove that it works, and keeps the newest 14; a damaged backup is refused, and so is restoring over a database that isn’t empty. Tried by hand on 26 December 2026. Not done: running it every day on the live server, a copy in another place, and uptime checks."
     },
     {
       "id": "NFR-011",
@@ -1183,8 +1183,8 @@
       "section": "9. Non-functional requirements",
       "area": "Mobile",
       "text": "Responsive web ships in Phase 1; a native or React Native app follows in Phase 3.",
-      "build": "not-started",
-      "buildNote": ""
+      "build": "partial",
+      "buildNote": "The website works on phones from 320 px wide. The mobile app, in React Native with Expo (folder mobile), has the catalog, courses, lectures with subtitles, downloads and notifications, and opens quizzes, labs and the account as pages of the site; people sign in through the site, and it is in English and Hindi. Not done: a try on real phones, and publishing in Google Play and the App Store. Tested by API-APP-01, UI-169 and UI-170."
     },
     {
       "id": "NFR-015",

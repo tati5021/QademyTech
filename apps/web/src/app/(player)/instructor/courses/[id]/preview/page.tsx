@@ -2,11 +2,15 @@ import { notFound, redirect } from 'next/navigation';
 import { BuilderPreview } from '@/components/builder/builder-preview';
 import { getSessionUser } from '@/lib/session';
 import { getDraft } from '@/lib/studio';
+import { getT } from '@/lib/i18n';
 
 type Params = Promise<{ id: string }>;
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
-export const metadata = { title: 'Preview' };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t('Preview') };
+}
 
 const PAGE_ID = /^[a-z0-9]{6,24}$/;
 

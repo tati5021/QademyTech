@@ -198,3 +198,8 @@
   scrollbar-width: thin;
   scrollbar-color: var(--color-border-strong) transparent;
 }
+
+/* Proctored exams (FR-ADV-005): the blank in a question, and nothing on paper. */
+.exam-paper .gap { display: inline-block; min-width: 4rem; border-bottom: 2px solid currentColor; }
+.exam-paper pre { overflow-x: auto; }
+@media print { .exam-paper { display: none; } }

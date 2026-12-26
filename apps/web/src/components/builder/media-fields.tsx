@@ -8,6 +8,7 @@ import { VideoView } from '../video/video-view';
 import { TextField } from './clearable';
 import { Field, hint, input, label, smallBtn } from './ui';
 import { VideoUploadField } from './video-upload-field';
+import { useT } from '@/components/language';
 
 const MAX_MB = THUMBNAIL.bytes / 1024 ** 2;
 
@@ -20,13 +21,14 @@ export function ThumbnailField({ draftId, value, subcategory, disabled, onChange
   disabled: boolean;
   onChange: (url: string | null) => void;
 }) {
+  const t = useT();
   const picker = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function upload(file: File) {
     setError(null);
-    if (file.size > THUMBNAIL.bytes) return setError(`${file.name} is ${formatBytes(file.size)}; a thumbnail can be at most ${MAX_MB} MB.`);
+    if (file.size > THUMBNAIL.bytes) return setError(t('{name} is {size}; a thumbnail can be at most {value} MB.', { name: file.name, size: formatBytes(file.size), value: MAX_MB }));
     setBusy(true);
     try {
       const body = new FormData();
@@ -41,7 +43,7 @@ export function ThumbnailField({ draftId, value, subcategory, disabled, onChange
 
   return (
     <div role="group" aria-labelledby="d-thumb">
-      <p id="d-thumb" className={label}>Thumbnail</p>
+      <p id="d-thumb" className={label}>{t('Thumbnail')}</p>
       <div className="mt-1.5 flex flex-wrap items-start gap-4">
         <div className="aspect-video w-60 shrink-0 overflow-hidden rounded-md border border-border" data-testid="thumbnail-preview">
           <CourseImage thumbnailUrl={value} subcategory={subcategory} />
@@ -54,7 +56,7 @@ export function ThumbnailField({ draftId, value, subcategory, disabled, onChange
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 className="sr-only"
-                aria-label="Choose a thumbnail to upload"
+                aria-label={t('Choose a thumbnail to upload')}
                 tabIndex={-1}
                 onChange={(e) => {
                   const file = e.target.files?.[0];
@@ -63,19 +65,18 @@ export function ThumbnailField({ draftId, value, subcategory, disabled, onChange
                 }}
               />
               <button type="button" className={smallBtn} disabled={busy} onClick={() => picker.current?.click()}>
-                {busy ? 'Uploading…' : value ? 'Change thumbnail' : 'Upload a thumbnail'}
+                {busy ? t('Uploading…') : value ? t('Change thumbnail') : t('Upload a thumbnail')}
               </button>
               {value && !busy && (
                 <button type="button" className={smallBtn} onClick={() => onChange(null)}>
-                  Remove thumbnail
+                  {t('Remove thumbnail')}
                 </button>
               )}
             </div>
           )}
           <p className={hint}>
-            Optional: the picture on the course card and the course page. A JPEG, PNG or WebP of {THUMBNAIL.width} × {THUMBNAIL.height} pixels is best (at
-            least {THUMBNAIL.minWidth} × {THUMBNAIL.minHeight}, up to {MAX_MB} MB); other shapes are cropped to 16:9.
-            {!value && ' Without one, the course gets the drawn picture shown here.'}
+            {t('Optional: the picture on the course card and the course page. A JPEG, PNG or WebP of {width} × {height} pixels is best (at least {minWidth} × {minHeight}, up to {value} MB); other shapes are cropped to 16:9.', { width: THUMBNAIL.width, height: THUMBNAIL.height, minWidth: THUMBNAIL.minWidth, minHeight: THUMBNAIL.minHeight, value: MAX_MB })}
+            {!value && ' ' + t('Without one, the course gets the drawn picture shown here.')}
           </p>
           {error && (
             <p role="alert" className="mt-2 text-caption text-danger-600">
@@ -96,19 +97,20 @@ export function PromoVideoField({ draftId, value, title, disabled, onChange }: {
   disabled: boolean;
   onChange: (url: string) => void;
 }) {
+  const t = useT();
   const url = value.trim();
   const uploaded = !!uploadedVideoId(url);
   const valid = isVideoAddress(url);
   const player = valid && (
     <div className="mt-2 max-w-md overflow-hidden rounded-md">
-      <VideoView url={url} addressPath={`/studio/drafts/${encodeURIComponent(draftId)}/videos/${uploadedVideoId(url)}/address`} title={`Promo video: ${title}`} />
+      <VideoView url={url} addressPath={`/studio/drafts/${encodeURIComponent(draftId)}/videos/${uploadedVideoId(url)}/address`} title={t('Promo video: {title}', { title })} />
     </div>
   );
   return (
     <Field
       id="d-promo"
-      title="Promo video"
-      help="Optional: a short video that anyone can watch on the course page before enrolling. Upload a file, or give a YouTube or Vimeo address, or the https address of an .m3u8, .mp4 or .webm video you host."
+      title={t('Promo video')}
+      help={t('Optional: a short video that anyone can watch on the course page before enrolling. Upload a file, or give a YouTube or Vimeo address, or the https address of an .m3u8, .mp4 or .webm video you host.')}
     >
       {!uploaded && (
         <TextField

@@ -5,7 +5,10 @@ import { VIDEO_ID } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
 import { requireBuilder } from '../auth/staff';
 import { videoKeySeconds } from './video-address';
-import { HLS_FILE, videoHlsDir, VideosService } from './videos.service';
+import { HLS_FILE, videoHlsDir, videoOfflineFile, VideosService } from './videos.service';
+
+/** The whole video as one file, which the mobile app downloads in ranges, carrying on after a break. */
+const DOWNLOAD = 'download.mp4';
 
 interface FileResponse {
   setHeader(name: string, value: string): void;
@@ -20,6 +23,7 @@ type StreamRequest = HttpRequest & AsyncIterable<Buffer>;
  *  - POST   /api/studio/drafts/:id/videos { name, size }  start an upload (up to 4 GB)
  *  - PUT    /api/studio/videos/:id/content?offset=N        one piece of the file (application/octet-stream)
  *  - GET    /api/studio/videos/:id                         where it is: uploading, processing (with %), ready or failed
+ *  - POST   /api/studio/videos/:id/captions { language }  make captions from what is said (FR-INS-008)
  *  - DELETE /api/studio/videos/:id                         cancel an upload, or remove one that failed
  *  - GET    /api/media/videos/:id/:key/:file                the stream, at a signed address (video-address.ts; reached
  *                                                          through the site as /media/videos/…)
@@ -47,6 +51,12 @@ export class VideosController {
     return this.videos.get(await requireBuilder(this.sessions, req), id);
   }
 
+  @Post('studio/videos/:id/captions')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async makeCaptions(@Param('id') id: string, @Body() body: { language?: unknown }, @Req() req: HttpRequest) {
+    return this.videos.makeCaptions(await requireBuilder(this.sessions, req), id, body?.language);
+  }
+
   @Delete('studio/videos/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param('id') id: string, @Req() req: HttpRequest) {
@@ -60,13 +70,13 @@ export class VideosController {
    */
   @Get('media/videos/:id/:key/:file')
   stream(@Param('id') id: string, @Param('key') key: string, @Param('file') file: string, @Res() res: FileResponse) {
-    if (!VIDEO_ID.test(id) || !HLS_FILE.test(file)) throw new NotFoundException();
+    if (!VIDEO_ID.test(id) || (!HLS_FILE.test(file) && file !== DOWNLOAD)) throw new NotFoundException();
     const seconds = videoKeySeconds(id, key);
     if (!seconds) throw new ForbiddenException({ code: 'VIDEO_ADDRESS_EXPIRED', message: 'This video address has expired. Open the lesson again to watch the video.' });
-    const path = join(videoHlsDir(id), file);
+    const path = file === DOWNLOAD ? videoOfflineFile(id) : join(videoHlsDir(id), file);
     if (!existsSync(path)) throw new NotFoundException();
     const playlist = file.endsWith('.m3u8');
-    res.setHeader('Content-Type', playlist ? 'application/vnd.apple.mpegurl' : 'video/mp2t');
+    res.setHeader('Content-Type', playlist ? 'application/vnd.apple.mpegurl' : file === DOWNLOAD ? 'video/mp4' : 'video/mp2t');
     res.setHeader('Cache-Control', `public, max-age=${seconds}`);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.sendFile(path);

@@ -3,7 +3,7 @@ import type { InvoiceSnapshot } from '@qademy/shared';
 import { leaveCompanies } from '../commerce/team-seats';
 import { leaveAllGroups } from '../study-groups/leave';
 import { refreshCourseRatings } from '../community/ratings';
-import { removeMedia, removeSubmissionFiles, uploadsDir } from '../media/media-store';
+import { removeExamPhotos, removeMedia, removeSubmissionFiles, uploadsDir } from '../media/media-store';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -26,6 +26,7 @@ export async function eraseAccount(
   const enrolled = await prisma.enrollment.findMany({ where: { userId: id }, select: { courseId: true } });
   const reviewed = await prisma.review.findMany({ where: { userId: id }, select: { courseId: true } });
   const handedIn = await prisma.submissionFile.findMany({ where: { userId: id }, select: { file: true } });
+  const examPhotos = await prisma.examPhoto.findMany({ where: { sitting: { userId: id } }, select: { file: true } });
   const votes = await prisma.qaVote.findMany({ where: { userId: id }, select: { questionId: true, answerId: true } });
   const orders = await prisma.order.count({ where: { userId: id } });
   const invoiced = await prisma.order.findMany({ where: { userId: id, invoice: { not: Prisma.AnyNull } }, select: { id: true, invoice: true, companyId: true } });
@@ -38,11 +39,14 @@ export async function eraseAccount(
     prisma.passwordHistory.deleteMany({ where: { userId: id } }),
     prisma.emailVerification.deleteMany({ where: { email: user.email.toLowerCase() } }),
     prisma.note.deleteMany({ where: { userId: id } }),
+    prisma.liveClassPlace.deleteMany({ where: { userId: id } }), // places in webinars (FR-ADV-004)
     prisma.wishlistItem.deleteMany({ where: { userId: id } }),
     prisma.learnerActivity.deleteMany({ where: { userId: id } }),
     prisma.learningReminder.deleteMany({ where: { userId: id } }),
     prisma.learningGoal.deleteMany({ where: { userId: id } }),
     prisma.learnerBadge.deleteMany({ where: { userId: id } }),
+    prisma.skillTestResult.deleteMany({ where: { userId: id } }),
+    prisma.careerProgress.deleteMany({ where: { userId: id } }), // projects and interview questions ticked in career tracks (FR-ADV-007)
     prisma.pathCertificate.deleteMany({ where: { userId: id } }),
     prisma.newsletterDelivery.deleteMany({ where: { userId: id } }),
     prisma.subscription.deleteMany({ where: { userId: id } }), // what was paid for it stays with its orders (FR-PAY-008)
@@ -52,6 +56,8 @@ export async function eraseAccount(
     prisma.notification.deleteMany({ where: { userId: id } }),
     prisma.quizAttempt.deleteMany({ where: { userId: id } }),
     prisma.quizStart.deleteMany({ where: { userId: id } }),
+    prisma.labWork.deleteMany({ where: { userId: id } }), // tests written in hands-on labs (FR-ADV-009)
+    prisma.examSitting.deleteMany({ where: { userId: id } }), // proctored exams, with their events and photos (FR-ADV-005)
     prisma.lectureProgress.deleteMany({ where: { userId: id } }),
     prisma.enrollment.deleteMany({ where: { userId: id } }), // and their certificates (cascade)
     ...enrolled.map((e) => prisma.course.update({ where: { id: e.courseId }, data: { enrollmentCount: { decrement: 1 } } })),
@@ -119,6 +125,7 @@ export async function eraseAccount(
   await refreshCourseRatings(reviewed.map((r) => r.courseId));
   await removeMedia(user.avatarUrl).catch(() => undefined);
   await removeSubmissionFiles(handedIn.map((f) => f.file)).catch(() => undefined);
+  await removeExamPhotos(examPhotos.map((f) => f.file)).catch(() => undefined);
   if (verification?.documentFile && /^[a-f0-9]{24}\.(jpg|png|pdf)$/.test(verification.documentFile))
     await rm(join(uploadsDir(), 'verification', verification.documentFile), { force: true }).catch(() => undefined);
   return { ordersKept: orders, coursesLeft: enrolled.length };

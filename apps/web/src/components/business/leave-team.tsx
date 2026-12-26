@@ -4,8 +4,10 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { smallBtn } from '@/components/builder/ui';
 import { messageOf, studioRequest } from '@/lib/studio-client';
+import { useT } from '@/components/language';
 
 export function LeaveTeam({ id, company }: { id: string; company: string }) {
+  const t = useT();
   const router = useRouter();
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -16,7 +18,7 @@ export function LeaveTeam({ id, company }: { id: string; company: string }) {
       await studioRequest('DELETE', `/business/memberships/${encodeURIComponent(id)}`);
       router.refresh();
     } catch (err) {
-      setError(messageOf(err));
+      setError(t(messageOf(err)));
       setBusy(false);
     }
   };
@@ -24,17 +26,17 @@ export function LeaveTeam({ id, company }: { id: string; company: string }) {
     <div className="mt-3">
       {asking ? (
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-body-sm">Leave {company}? You keep the courses you have started. The others close, and {company} no longer sees your progress.</span>
+          <span className="text-body-sm">{t('Leave {company}? You keep the courses you have started. The others close, and {company} no longer sees your progress.', { company })}</span>
           <button type="button" className={smallBtn} disabled={busy} onClick={() => void leave()}>
-            Yes, leave
+            {t('Yes, leave')}
           </button>
           <button type="button" className={smallBtn} disabled={busy} onClick={() => setAsking(false)}>
-            Stay
+            {t('Stay')}
           </button>
         </div>
       ) : (
-        <button type="button" className={smallBtn} aria-label={`Leave this team: ${company}`} onClick={() => setAsking(true)}>
-          Leave this team
+        <button type="button" className={smallBtn} aria-label={t('Leave this team: {company}', { company })} onClick={() => setAsking(true)}>
+          {t('Leave this team')}
         </button>
       )}
       {error && (

@@ -2,6 +2,7 @@ import { BadRequestException, Body, Controller, Delete, Get, Header, HttpCode, H
 import { FileInterceptor } from '@nestjs/platform-express';
 import { RESOURCE_LIMITS, SUBTITLE_LIMITS, THUMBNAIL } from '@qademy/shared';
 import { SessionService, type HttpRequest } from '../auth/session.service';
+import { readerLanguage } from '../catalog/course-language.interceptor';
 import { requireBuilder, requireSignedIn, requireTeacher } from '../auth/staff';
 import { PlayerService, sendResource, sendSubtitles, type PlayerFile } from '../learning/player.service';
 import { CreateDraftDto, SaveDraftDto } from './courses.dto';
@@ -192,7 +193,7 @@ export class StudioController {
       return sendSubtitles(res, found);
     }
     let out: PlayerFile;
-    if (file === 'index.html') out = this.player.indexHtml(dir);
+    if (file === 'index.html') out = this.player.indexHtml(dir, readerLanguage(req));
     else if (this.player.siteFile(file)) out = this.player.siteFile(file)!;
     else if (file === 'content.js') {
       const access = { enrolled: false, draft: true, free: true, previewPageIds: this.drafts.pageIds(row), completedPageIds: [], resumePageId: null, durations: await this.player.durations(dir) };

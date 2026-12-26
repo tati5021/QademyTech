@@ -1,6 +1,9 @@
+'use client';
+
 /** Pieces shared by the sign-up, log-in and password-reset forms. */
 import { passwordRules, type OAuthProviderId, type OAuthProviderInfo, type PasswordRuleId } from '@qademy/shared';
 import { AlertIcon, CheckIcon, CloseIcon, GitHubMark, GoogleMark, LinkedInMark } from '../icons';
+import { useT } from '@/components/language';
 
 export const inputBase =
   'h-11 w-full rounded-md border bg-bg px-3 text-body text-text transition-colors placeholder:text-text-secondary hover:border-text-secondary focus:border-focus focus:outline-2 focus:outline-focus';
@@ -10,11 +13,13 @@ export const primaryButton =
 
 export const textLink = 'text-primary underline underline-offset-2 hover:text-primary-hover';
 
+/** What to correct. A message still in English, such as one of the API's, is translated here. */
 export function ErrorText({ id, children }: { id: string; children: React.ReactNode }) {
+  const t = useT();
   return (
     <p id={id} className="flex items-start gap-1.5 text-body-sm text-danger-600">
       <AlertIcon size={16} className="mt-0.5 shrink-0" />
-      {children}
+      {typeof children === 'string' ? t(children) : children}
     </p>
   );
 }
@@ -29,10 +34,11 @@ export function StatusNote({ tone = 'info', children }: { tone?: 'info' | 'succe
 }
 
 export function OrDivider({ label = 'OR' }: { label?: string }) {
+  const t = useT();
   return (
     <div className="flex items-center gap-3 text-caption font-bold tracking-wider text-text-secondary">
       <span className="h-px flex-1 bg-border" />
-      {label}
+      {t(label)}
       <span className="h-px flex-1 bg-border" />
     </div>
   );
@@ -65,6 +71,7 @@ export function SocialButtons({
   next: string | null;
   from: 'login' | 'signup';
 }) {
+  const t = useT();
   if (!providers.length) return null;
   const cols = providers.length === 1 ? 'grid-cols-1' : providers.length === 2 ? 'grid-cols-2' : 'grid-cols-3';
   return (
@@ -73,17 +80,18 @@ export function SocialButtons({
         const Mark = MARKS[id];
         const q = new URLSearchParams({ from });
         if (next) q.set('next', next);
+        const label = t(verb === 'Sign up with' ? 'Sign up with {name}' : 'Continue with {name}', { name });
         return (
           <a
             key={id}
             href={`/auth/oauth/${id}/start?${q}`}
-            aria-label={`${verb} ${name}`}
+            aria-label={label}
             className="flex min-h-12 items-center justify-center gap-2 rounded-md border border-border-strong bg-bg px-3 py-1 text-label text-text transition-colors hover:border-primary hover:bg-teal-50"
           >
             <Mark />
             <span aria-hidden="true">
-              <span className={providers.length > 2 ? 'hidden xl:inline' : 'hidden sm:inline'}>{verb} </span>
-              {name}
+              <span className={providers.length > 2 ? 'hidden xl:inline' : 'hidden sm:inline'}>{label}</span>
+              <span className={providers.length > 2 ? 'xl:hidden' : 'sm:hidden'}>{name}</span>
             </span>
           </a>
         );
@@ -108,9 +116,10 @@ export function PasswordRulesList({
   include?: PasswordRuleId[];
   serverFailed?: string[];
 }) {
+  const t = useT();
   const rules = passwordRules.filter((r) => include.includes(r.id));
   return (
-    <ul id={id} aria-label="Password rules" className="flex flex-col gap-1.5">
+    <ul id={id} aria-label={t('Password rules')} className="flex flex-col gap-1.5">
       {rules.map((rule) => {
         const met = rule.test ? rule.test(password) && !serverFailed.includes(rule.id) : false;
         const rejected = serverFailed.includes(rule.id);
@@ -123,9 +132,9 @@ export function PasswordRulesList({
               {met ? <CheckIcon size={11} strokeWidth={3} /> : <CloseIcon size={10} strokeWidth={3} />}
             </span>
             <span>
-              {rule.label}
-              {!rule.test && !rejected && <span className="text-text-secondary"> (checked when you save)</span>}
-              <span className="sr-only">{met ? ' (met)' : ' (not met)'}</span>
+              {t(rule.label)}
+              {!rule.test && !rejected && <span className="text-text-secondary">{' '}{t('(checked when you save)')}</span>}
+              <span className="sr-only">{met ? ' ' + t('(met)') : ' ' + t('(not met)')}</span>
             </span>
           </li>
         );

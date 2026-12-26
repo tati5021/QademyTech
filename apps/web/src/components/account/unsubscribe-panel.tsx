@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { UnsubscribeStatus } from '@qademy/shared';
 import { ApiError, apiSend } from '@/lib/api';
 import { primaryButton } from '../auth/form-parts';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
 
 const secondaryButton =
   'inline-flex h-11 items-center rounded-md border border-border-strong px-5 text-button text-text hover:bg-bg-subtle disabled:cursor-wait disabled:opacity-60';
@@ -14,6 +16,7 @@ const secondaryButton =
  * happens in the browser, after the page loads, so mail scanners that only fetch the link change nothing.
  */
 export function UnsubscribePanel({ token }: { token: string }) {
+  const t = useT();
   const [status, setStatus] = useState<UnsubscribeStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
@@ -33,7 +36,7 @@ export function UnsubscribePanel({ token }: { token: string }) {
       setError(
         err instanceof ApiError || err instanceof Error
           ? err.message
-          : 'Something went wrong. Please try again.',
+          : t('Something went wrong. Please try again.'),
       );
     } finally {
       setBusy(false);
@@ -46,7 +49,7 @@ export function UnsubscribePanel({ token }: { token: string }) {
     if (!token) {
       setBusy(false);
       setError(
-        'This unsubscribe link is not complete. Open it again from the email, or choose what you get in Account › Notifications.',
+        t('This unsubscribe link is not complete. Open it again from the email, or choose what you get in Account › Notifications.'),
       );
       return;
     }
@@ -57,7 +60,7 @@ export function UnsubscribePanel({ token }: { token: string }) {
   if (!status && busy) {
     return (
       <p role="status" className="text-body-lg text-text-secondary">
-        Unsubscribing…
+        {t('Unsubscribing…')}
       </p>
     );
   }
@@ -65,18 +68,18 @@ export function UnsubscribePanel({ token }: { token: string }) {
   if (!status) {
     return (
       <>
-        <h1 className="font-display text-h1">We couldn&rsquo;t unsubscribe you</h1>
+        <h1 className="font-display text-h1">{t('We couldn’t unsubscribe you')}</h1>
         <p role="alert" className="text-body-lg text-text-secondary">
           {error}
         </p>
         <div className="mt-2 flex flex-wrap gap-3">
           {token && (
             <button type="button" className={secondaryButton} onClick={() => send(false)}>
-              Try again
+              {t('Try again')}
             </button>
           )}
           <Link href="/account#notifications" className={`${primaryButton} w-fit px-5`}>
-            Choose your notifications
+            {t('Choose your notifications')}
           </Link>
         </div>
       </>
@@ -86,17 +89,16 @@ export function UnsubscribePanel({ token }: { token: string }) {
   return (
     <>
       <h1 className="font-display text-h1">
-        {status.subscribed ? 'You’re subscribed again' : 'You’re unsubscribed'}
+        {status.subscribed ? t('You’re subscribed again') : t('You’re unsubscribed')}
       </h1>
       <p role="status" className="text-body-lg text-text-secondary">
         {status.subscribed ? (
           <>
-            <b className="text-text">{status.email}</b> gets “{status.label}” emails again.
+            {rich(t, '{b} gets “{label}” emails again.', { b: <b className="text-text">{status.email}</b>, label: t(status.label) })}
           </>
         ) : (
           <>
-            <b className="text-text">{status.email}</b> no longer gets “{status.label}” emails.
-            Emails you need for your account, such as receipts and password resets, still come.
+            {rich(t, '{b} no longer gets “{label}” emails. Emails you need for your account, such as receipts and password resets, still come.', { b: <b className="text-text">{status.email}</b>, label: t(status.label) })}
           </>
         )}
       </p>
@@ -112,13 +114,13 @@ export function UnsubscribePanel({ token }: { token: string }) {
           disabled={busy}
           onClick={() => send(!status.subscribed)}
         >
-          {status.subscribed ? 'Unsubscribe' : 'Undo: keep getting these emails'}
+          {status.subscribed ? t('Unsubscribe') : t('Undo: keep getting these emails')}
         </button>
         <Link
           href="/account#notifications"
           className="inline-flex h-11 items-center rounded-md px-5 text-button text-primary hover:bg-bg-subtle"
         >
-          Choose all your notifications
+          {t('Choose all your notifications')}
         </Link>
       </div>
     </>

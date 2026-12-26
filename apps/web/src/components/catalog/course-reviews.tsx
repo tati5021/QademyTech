@@ -10,6 +10,9 @@ import { Stars } from '@/components/home/course-card';
 import { ApiError, apiSend } from '@/lib/api';
 import { primaryButton } from '../auth/form-parts';
 import { useTimeZone } from '../time-zone';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
+import { dated } from '@/lib/counts';
 
 const secondaryButton =
   'inline-flex h-11 items-center rounded-md border border-border-strong px-5 text-button text-text hover:bg-bg-subtle disabled:cursor-wait disabled:opacity-60';
@@ -26,6 +29,7 @@ const RATING_WORDS = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
  * the instructor's reply, which the course's instructor writes, changes or deletes here (FR-INS-014).
  */
 export function CourseReviews({ slug, initial }: { slug: string; initial: Reviews }) {
+  const t = useT();
   const router = useRouter();
   const [data, setData] = useState(initial);
   const [more, setMore] = useState<CourseReview[]>([]);
@@ -60,7 +64,7 @@ export function CourseReviews({ slug, initial }: { slug: string; initial: Review
   return (
     <section id="reviews" aria-labelledby="reviews-h" className="scroll-mt-4">
       <h2 id="reviews-h" className="font-display text-h3">
-        Reviews
+        {t('Reviews')}
       </h2>
       <Summary data={data} />
 
@@ -71,17 +75,16 @@ export function CourseReviews({ slug, initial }: { slug: string; initial: Review
           <ReviewForm base={base} onSaved={updated} />
         ) : data.blocker === 'sign-in' ? (
           <p className="text-body text-text-secondary">
-            <Link
+            {rich(t, '{link} to review this course once you are enrolled.', { link: <Link
               href={`/login?next=${encodeURIComponent(`/courses/${slug}#reviews`)}`}
               className="font-semibold text-primary underline underline-offset-2"
             >
-              Log in
-            </Link>{' '}
-            to review this course once you are enrolled.
+              {t('Log in')}
+            </Link> })}
           </p>
         ) : data.blocker === 'enrol' ? (
           <p className="text-body text-text-secondary">
-            Enrol in this course to rate and review it.
+            {t('Enrol in this course to rate and review it.')}
           </p>
         ) : null}
       </div>
@@ -89,7 +92,7 @@ export function CourseReviews({ slug, initial }: { slug: string; initial: Review
       {others.length > 0 && (
         <ul
           className="mt-6 flex flex-col divide-y divide-border border-y border-border"
-          aria-label="Reviews from learners"
+          aria-label={t('Reviews from learners')}
         >
           {others.map((r) => (
             <li key={r.id} id={`review-${r.id}`} className="scroll-mt-20 py-5">
@@ -115,7 +118,7 @@ export function CourseReviews({ slug, initial }: { slug: string; initial: Review
             onClick={loadMore}
             disabled={loadingMore}
           >
-            {loadingMore ? 'Loading…' : 'Show more reviews'}
+            {loadingMore ? t('Loading…') : t('Show more reviews')}
           </button>
           {moreError && (
             <p role="alert" className="mt-2 text-body-sm text-danger-600">
@@ -129,10 +132,11 @@ export function CourseReviews({ slug, initial }: { slug: string; initial: Review
 }
 
 function Summary({ data }: { data: Reviews }) {
+  const t = useT();
   if (data.ratingCount === 0) {
     return (
       <p className="mt-3 text-body text-text-secondary">
-        No reviews yet.{data.canReview && !data.mine ? ' Be the first to review this course.' : ''}
+        {t('No reviews yet.')}{data.canReview && !data.mine ? ' ' + t('Be the first to review this course.') : ''}
       </p>
     );
   }
@@ -144,12 +148,12 @@ function Summary({ data }: { data: Reviews }) {
         </p>
         <Stars rating={data.ratingAvg} size={18} />
         <p className="mt-1 text-body-sm text-text-secondary">
-          Course rating · {data.ratingCount.toLocaleString('en-IN')}{' '}
-          {data.ratingCount === 1 ? 'rating' : 'ratings'}
+          {t('Course rating · {ratingCount}', { ratingCount: data.ratingCount.toLocaleString('en-IN') })}{' '}
+          {data.ratingCount === 1 ? t('rating') : t('ratings')}
         </p>
       </div>
       <table className="text-body-sm">
-        <caption className="sr-only">How many ratings give each number of stars</caption>
+        <caption className="sr-only">{t('How many ratings give each number of stars')}</caption>
         <tbody>
           {[5, 4, 3, 2, 1].map((n) => {
             const count = data.breakdown[n - 1];
@@ -160,7 +164,7 @@ function Summary({ data }: { data: Reviews }) {
                   scope="row"
                   className="pr-3 text-left font-normal whitespace-nowrap text-text-secondary"
                 >
-                  {n} {n === 1 ? 'star' : 'stars'}
+                  {n} {n === 1 ? t('star') : t('stars')}
                 </th>
                 <td className="w-40 py-1 sm:w-56">
                   <span
@@ -184,6 +188,7 @@ function Summary({ data }: { data: Reviews }) {
 }
 
 function ReviewView({ review, own }: { review: CourseReview; own?: boolean }) {
+  const t = useT();
   const timeZone = useTimeZone();
   return (
     <article className="flex gap-3">
@@ -205,14 +210,14 @@ function ReviewView({ review, own }: { review: CourseReview; own?: boolean }) {
         </span>
       )}
       <div className="min-w-0">
-        <p className="font-semibold text-text">{own ? 'Your review' : review.author.name}</p>
+        <p className="font-semibold text-text">{own ? t('Your review') : review.author.name}</p>
         <p className="flex flex-wrap items-center gap-x-2 text-body-sm text-text-secondary">
-          <span role="img" aria-label={`${review.rating} out of 5 stars`}>
+          <span role="img" aria-label={t('{rating} out of 5 stars', { rating: review.rating })}>
             <Stars rating={review.rating} />
           </span>
           <span>
-            {formatInZone(review.createdAt, 'longDate', timeZone)}
-            {review.editedAt && ' · edited'}
+            {dated(t, formatInZone(review.createdAt, 'longDate', timeZone))}
+            {review.editedAt && ' ' + t('· edited')}
           </span>
         </p>
         {review.body && (
@@ -232,6 +237,7 @@ function MyReview({
   review: CourseReview;
   onSaved: (r: Reviews) => void;
 }) {
+  const t = useT();
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -265,8 +271,7 @@ function MyReview({
     <div className="rounded-lg border border-border bg-bg-subtle p-4">
       {review.hidden && (
         <p className="mb-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-body-sm text-amber-900">
-          A moderator hid your review: it was found to be {MODERATION_REASON_TEXT[review.hidden.reason]}. Others can’t see it, and it doesn’t count in the
-          course’s rating. You can still change or delete it.
+          {t('A moderator hid your review: it was found to be {n}. Others can’t see it, and it doesn’t count in the course’s rating. You can still change or delete it.', { n: t(MODERATION_REASON_TEXT[review.hidden.reason]) })}
         </p>
       )}
       <ReviewView review={review} own />
@@ -276,9 +281,9 @@ function MyReview({
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {confirming ? (
           <>
-            <span className="text-body-sm text-text">Delete your review?</span>
+            <span className="text-body-sm text-text">{t('Delete your review?')}</span>
             <button type="button" className={secondaryButton} disabled={busy} onClick={remove}>
-              Yes, delete it
+              {t('Yes, delete it')}
             </button>
             <button
               type="button"
@@ -286,16 +291,16 @@ function MyReview({
               disabled={busy}
               onClick={() => setConfirming(false)}
             >
-              Keep it
+              {t('Keep it')}
             </button>
           </>
         ) : (
           <>
             <button type="button" className={secondaryButton} onClick={() => setEditing(true)}>
-              Edit your review
+              {t('Edit your review')}
             </button>
             <button type="button" className={quietButton} onClick={() => setConfirming(true)}>
-              Delete
+              {t('Delete')}
             </button>
           </>
         )}
@@ -320,6 +325,7 @@ function ReviewForm({
   onSaved: (r: Reviews) => void;
   onCancel?: () => void;
 }) {
+  const t = useT();
   const uid = useId();
   const [rating, setRating] = useState(existing?.rating ?? 0);
   const [hover, setHover] = useState(0);
@@ -330,10 +336,10 @@ function ReviewForm({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!rating) return setError('Choose from 1 to 5 stars.');
+    if (!rating) return setError(t('Choose from 1 to 5 stars.'));
     if (body.length > REVIEW_LIMITS.body)
       return setError(
-        `Keep your review to ${REVIEW_LIMITS.body.toLocaleString('en-IN')} characters.`,
+        t('Keep your review to {body} characters.', { body: REVIEW_LIMITS.body.toLocaleString('en-IN') }),
       );
     setBusy(true);
     setError(null);
@@ -353,10 +359,10 @@ function ReviewForm({
       aria-labelledby={`${uid}-h`}
     >
       <h3 id={`${uid}-h`} className="font-display text-h4">
-        {existing ? 'Edit your review' : 'Rate this course'}
+        {existing ? t('Edit your review') : t('Rate this course')}
       </h3>
       <fieldset>
-        <legend className="text-label">Your rating</legend>
+        <legend className="text-label">{t('Your rating')}</legend>
         <div className="mt-1 flex items-center gap-3">
           <div className="flex" onMouseLeave={() => setHover(0)}>
             {[1, 2, 3, 4, 5].map((n) => (
@@ -370,7 +376,7 @@ function ReviewForm({
                   className="peer sr-only"
                 />
                 <span className="sr-only">
-                  {n} {n === 1 ? 'star' : 'stars'}, {RATING_WORDS[n]}
+                  {n} {n === 1 ? t('star') : t('stars')}, {t(RATING_WORDS[n])}
                 </span>
                 <svg
                   aria-hidden="true"
@@ -391,13 +397,13 @@ function ReviewForm({
             ))}
           </div>
           <span className="text-body-sm text-text-secondary" aria-hidden="true">
-            {shown ? RATING_WORDS[shown] : 'Choose 1 to 5 stars'}
+            {shown ? t(RATING_WORDS[shown]) : t('Choose 1 to 5 stars')}
           </span>
         </div>
       </fieldset>
       <div className="flex flex-col gap-1">
         <label htmlFor={`${uid}-body`} className="text-label">
-          Your review <span className="font-normal text-text-secondary">(optional)</span>
+          {rich(t, 'Your review {span}', { span: <span className="font-normal text-text-secondary">{t('(optional)')}</span> })}
         </label>
         <textarea
           id={`${uid}-body`}
@@ -405,7 +411,7 @@ function ReviewForm({
           value={body}
           onChange={(e) => setBody(e.target.value)}
           aria-describedby={`${uid}-count`}
-          placeholder="What did you like, and what could be better? Other learners will see this with your first name."
+          placeholder={t('What did you like, and what could be better? Other learners will see this with your first name.')}
           className="rounded-md border border-border-strong bg-bg px-3 py-2 text-body text-text placeholder:text-text-secondary focus:border-primary focus:outline-2 focus:outline-primary/30"
         />
         <span
@@ -426,11 +432,11 @@ function ReviewForm({
           className={`${primaryButton} disabled:cursor-wait disabled:opacity-60`}
           disabled={busy}
         >
-          {busy ? 'Saving…' : existing ? 'Save changes' : 'Post review'}
+          {busy ? t('Saving…') : existing ? t('Save changes') : t('Post review')}
         </button>
         {onCancel && (
           <button type="button" className={quietButton} disabled={busy} onClick={onCancel}>
-            Cancel
+            {t('Cancel')}
           </button>
         )}
       </div>

@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { seatCount, CARD_TYPES, NETBANKING_BANKS, UPI_APPS, type CheckoutReply, type PaymentResult, type SandboxPayment } from '@qademy/shared';
 import { apiPost } from '@/lib/api';
 import { money } from '@/lib/money';
+import { useT } from '@/components/language';
 
 /** The parts of Razorpay Checkout (https://checkout.razorpay.com/v1/checkout.js) this button uses. */
 interface RazorpayResponse {
@@ -47,6 +48,7 @@ const whatIsBought = (c: CheckoutReply) => c.subscription ?? (c.courses.length =
  * enrolled the learner. Put `dialog` on the page. `onError` may deal with an error itself by returning true.
  */
 export function useCheckout({ onPaid, onError }: { onPaid: (result: PaymentResult) => void; onError?: (err: unknown) => boolean }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [sandbox, setSandbox] = useState<CheckoutReply | null>(null);
@@ -55,12 +57,12 @@ export function useCheckout({ onPaid, onError }: { onPaid: (result: PaymentResul
 
   const done = (result: PaymentResult) => {
     if (result.status === 'PAID') return onPaid(result);
-    setError('The payment did not go through, and you have not been charged. Please try again.');
+    setError(t('The payment did not go through, and you have not been charged. Please try again.'));
     setBusy(false);
   };
   const fail = (err: unknown) => {
     if (onError?.(err)) return;
-    setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+    setError(err instanceof Error ? t(err.message) : t('Something went wrong. Please try again.'));
     setBusy(false);
   };
 
@@ -95,7 +97,7 @@ export function useCheckout({ onPaid, onError }: { onPaid: (result: PaymentResul
         modal: { ondismiss: () => setBusy(false) },
       });
       // Razorpay keeps its window open after a declined payment so the learner can try another way to pay.
-      rzp.on('payment.failed', (r) => setError(r.error?.description ? `The payment was declined: ${r.error.description}` : 'The payment was declined.'));
+      rzp.on('payment.failed', (r) => setError(r.error?.description ? t('The payment was declined: {description}', { description: r.error.description }) : t('The payment was declined.')));
       rzp.open();
     } catch (err) {
       fail(err);
@@ -121,7 +123,7 @@ export function useCheckout({ onPaid, onError }: { onPaid: (result: PaymentResul
     >
       {sandbox && (
         <div className="p-6">
-          <span className="rounded-sm bg-amber-100 px-2 py-0.5 text-caption font-bold text-amber-900">Test checkout</span>
+          <span className="rounded-sm bg-amber-100 px-2 py-0.5 text-caption font-bold text-amber-900">{t('Test checkout')}</span>
           <h2 id="sandbox-title" className="mt-3 font-display text-h4">
             {whatIsBought(sandbox)}
           </h2>
@@ -134,10 +136,10 @@ export function useCheckout({ onPaid, onError }: { onPaid: (result: PaymentResul
           )}
           <p className="mt-1 text-price">{money(sandbox.amountMinor, sandbox.currency)}</p>
           <p className="mt-3 text-body-sm text-text-secondary">
-            This site is in test mode: no real payment is taken. Choose what the payment should do.
+            {t('This site is in test mode: no real payment is taken. Choose what the payment should do.')}
           </p>
           <fieldset className="mt-4">
-            <legend className="text-label">Pay with</legend>
+            <legend className="text-label">{t('Pay with')}</legend>
             {(
               [
                 ['upi', 'UPI: Google Pay, PhonePe, Paytm, BHIM'],
@@ -151,7 +153,7 @@ export function useCheckout({ onPaid, onError }: { onPaid: (result: PaymentResul
               </label>
             ))}
             <select
-              aria-label={how.method === 'upi' ? 'UPI app' : how.method === 'card' ? 'Card type' : 'Bank'}
+              aria-label={how.method === 'upi' ? t('UPI app') : how.method === 'card' ? t('Card type') : t('Bank')}
               value={how.method === 'upi' ? how.upiApp : how.method === 'card' ? how.cardType : how.bank}
               onChange={(e) =>
                 setHow(
@@ -178,13 +180,13 @@ export function useCheckout({ onPaid, onError }: { onPaid: (result: PaymentResul
           </fieldset>
           <div className="mt-5 flex flex-col gap-2">
             <button type="button" onClick={() => finishSandbox('paid')} className="rounded-md bg-primary px-4 py-3 text-button text-on-primary hover:bg-primary-hover">
-              Pay {money(sandbox.amountMinor, sandbox.currency)} (test)
+              {t('Pay {amountMinor} (test)', { amountMinor: money(sandbox.amountMinor, sandbox.currency) })}
             </button>
             <button type="button" onClick={() => finishSandbox('failed')} className="rounded-md border border-text px-4 py-3 text-button text-text hover:bg-bg-muted">
-              Simulate a failed payment
+              {t('Simulate a failed payment')}
             </button>
             <button type="button" onClick={() => dialogRef.current?.close()} className="px-4 py-2 text-button text-primary hover:underline">
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </div>

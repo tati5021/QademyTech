@@ -148,6 +148,11 @@ enum ReportStatus {
 // ---------- Identity (FR-ACC) ----------
 
 model User {
+  skillTests SkillTestResult[]
+  careerProgress CareerProgress[]
+  examSittings        ExamSitting[] @relation("ExamSittings")
+  examReviews         ExamSitting[] @relation("ExamReviews")
+  labWork             LabWork[]
   id              String     @id @default(cuid())
   email           String     @unique
   emailVerifiedAt DateTime?
@@ -184,6 +189,7 @@ model User {
 
   accounts            OAuthAccount[]
   sessions            Session[]
+  pushDevices          PushDevice[]
   passwordResetTokens PasswordResetToken[]
   passwordHistory     PasswordHistory[]
   instructorProfile   InstructorProfile?
@@ -235,6 +241,8 @@ model User {
   reports             Report[]
   auditLogs           AuditLog[]
   videos              VideoAsset[]
+  liveClasses          LiveClass[]             @relation("LiveClassesHosted")
+  livePlaces           LiveClassPlace[]
 }
 
 model OAuthAccount {
@@ -256,8 +264,26 @@ model Session {
   expiresAt        DateTime
   createdAt        DateTime @default(now())
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pushDevices      PushDevice[]
 
   @@index([userId])
+}
+
+/// A phone the mobile app sends push notifications to (FR-NOT-006). It goes with the app's sign-in: signing out ends both.
+model PushDevice {
+  /// Expo's push token for this installation of the app.
+  token     String   @id
+  userId    String
+  sessionId String
+  /// ios or android
+  platform  String
+  createdAt DateTime @default(now())
+  seenAt    DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([sessionId])
 }
 
 /// What a two-step code is for (FR-ACC-006).
@@ -430,6 +456,8 @@ model Course {
   level            CourseLevel  @default(ALL_LEVELS)
   outcomes         String[]
   requirements     String[]
+  /// Title and description in the other languages of Qademy's pages (FR-ADV-008): { hi: { title, subtitle, description, outcomes, requirements } }.
+  translations     Json         @default("{}")
   /// The uploaded course picture, /media/courses/<file> (FR-INS-005); a drawn one is shown without it.
   thumbnailUrl     String?
   /// The promo video's address: YouTube, Vimeo, a hosted file or stream, or an uploaded video.
@@ -459,6 +487,8 @@ model Course {
   instructor    User           @relation("CourseInstructor", fields: [instructorId], references: [id])
   category      Category?      @relation(fields: [categoryId], references: [id])
   sections      Section[]
+  studyAids            StudyAid[]
+  studyAidRuns         StudyAidRun[]
   enrollments   Enrollment[]
   reviews       Review[]
   orderItems    OrderItem[]
@@ -473,6 +503,7 @@ model Course {
   onPages       LandingPageCourse[]
   learningPaths LearningPathCourse[]
   studyGroups   StudyGroup[]
+  liveClasses          LiveClass[]
   subscriptionEarnings SubscriptionEarning[]
 
   @@index([status, categoryId])
@@ -484,6 +515,118 @@ model Course {
  * Section and Lecture rows are created or updated from it. Editing a published course starts a new draft, so learners
  * only ever see approved content.
  */
+enum StudyAidKind {
+  SUMMARY
+  QUESTION
+  CARD
+}
+
+enum StudyAidStatus {
+  PROPOSED
+  APPROVED
+  HIDDEN
+}
+
+enum StudyAidRunState {
+  QUEUED
+  RUNNING
+  READY
+  FAILED
+}
+
+/// A lecture's summary (FR-ADV-002), or a practice question or flashcard, which learners see once approved (FR-ADV-003).
+model StudyAid {
+  id           String         @id @default(cuid())
+  courseId     String
+  pageId       String
+  kind         StudyAidKind
+  status       StudyAidStatus
+  /// LectureSummary, PracticeQuestion or Flashcard (@qademy/shared study-aids.ts).
+  data         Json
+  position     Int            @default(0)
+  /// What it was written from (sourceHash in @qademy/ai), and by which model.
+  sourceHash   String
+  model        String
+  /// The instructor changed it: it is never overwritten.
+  edited       Boolean        @default(false)
+  approvedById String?
+  approvedAt   DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  course       Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId, pageId, kind])
+}
+
+/// The last time a page's summary or practice was asked for.
+model StudyAidRun {
+  courseId   String
+  pageId     String
+  /// summary or practice
+  what       String
+  state      StudyAidRunState
+  sourceHash String?
+  model      String?
+  updatedAt  DateTime         @updatedAt
+  course     Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([courseId, pageId, what])
+}
+
+enum LiveClassKind {
+  CLASS
+  WEBINAR
+}
+
+enum MeetingProvider {
+  ZOOM
+  LINK
+}
+
+/// A live class for a course's learners, or a webinar for anyone who takes a place (FR-ADV-004).
+model LiveClass {
+  id              String           @id @default(cuid())
+  courseId        String
+  hostId          String
+  kind            LiveClassKind
+  title           String
+  about           String           @default("")
+  startsAt        DateTime
+  minutes         Int
+  provider        MeetingProvider
+  /// Where learners go in: Zoom's, or the instructor's own link.
+  meetingUrl      String?
+  meetingId       String?          @unique
+  /// The Zoom user who hosts it: one meeting at a time each.
+  meetingHost     String?
+  canceledAt      DateTime?
+  remindedAt      DateTime?
+  /// An uploaded video, or one on YouTube or Vimeo.
+  recordingUrl    String?
+  recordingToldAt DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  course          Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  host            User             @relation("LiveClassesHosted", fields: [hostId], references: [id], onDelete: Cascade)
+  places          LiveClassPlace[]
+
+  @@index([courseId, startsAt])
+  @@index([startsAt])
+  @@index([hostId])
+}
+
+/// Someone's place in a webinar.
+model LiveClassPlace {
+  liveClassId String
+  userId      String
+  createdAt   DateTime  @default(now())
+  liveClass   LiveClass @relation(fields: [liveClassId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([liveClassId, userId])
+  @@index([userId])
+}
+
 model CourseDraft {
   id           String       @id @default(cuid())
   authorId     String
@@ -496,6 +639,8 @@ model CourseDraft {
   level        CourseLevel  @default(ALL_LEVELS)
   outcomes     String[]
   requirements String[]
+  /// Title and description in the other languages of Qademy's pages (FR-ADV-008): { hi: { title, subtitle, description, outcomes, requirements } }.
+  translations          Json         @default("{}")
   priceMinor   Int          @default(0)
   currency     String       @default("INR")
   codeLanguage CodeLanguage @default(PYTHON)
@@ -570,6 +715,8 @@ model Lecture {
   questions       Question[]
   notes           Note[]
   quiz            Quiz?
+  examSittings    ExamSitting[]
+  labWork         LabWork[]
   assignment      Assignment?
 
   @@index([sectionId, position])
@@ -577,6 +724,14 @@ model Lecture {
 
 /// A video an instructor uploaded in the course builder (FR-INS-003), and its HLS stream once transcoded.
 /// Pages refer to it by its stream address, /media/videos/<id>/master.m3u8; files are under UPLOADS_DIR/videos/<id>.
+enum CaptionsStatus {
+  NONE
+  QUEUED
+  RUNNING
+  READY
+  FAILED
+}
+
 model VideoAsset {
   /// 24 hex characters, random: part of the stream's address.
   id              String      @id
@@ -599,6 +754,14 @@ model VideoAsset {
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
   readyAt         DateTime?
+  /// Captions made from what is said (FR-INS-008): how they are coming along, 0 to 100.
+  captionsStatus   CaptionsStatus @default(NONE)
+  captionsProgress Int            @default(0)
+  /// The language spoken, such as "en".
+  captionsLanguage String?
+  /// The subtitles file made, as a page names it.
+  captionsUrl      String?
+  captionsError    String?
   owner           User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   lecture         Lecture?    @relation(fields: [lectureId], references: [id], onDelete: SetNull)
 
@@ -673,6 +836,84 @@ model LearningPath {
   updatedAt    DateTime             @updatedAt
   courses      LearningPathCourse[]
   certificates PathCertificate[]
+  tracks       CareerTrackPath[]
+}
+
+/// A skill or placement test (FR-ADV-006), written at Admin › Skill tests. The shapes of its questions and levels are in
+/// @qademy/shared careers.ts; levels name courses by their address.
+model SkillTest {
+  id        String            @id @default(cuid())
+  slug      String            @unique
+  /// "SKILL" or "PLACEMENT".
+  kind      String
+  title     String
+  summary   String
+  questions Json
+  levels    Json
+  published Boolean           @default(false)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  results   SkillTestResult[]
+  tracks    CareerTrack[]
+}
+
+/// Someone's last result in a test.
+model SkillTestResult {
+  testId   String
+  userId   String
+  scorePct Int
+  level    String
+  topics   Json
+  takenAt  DateTime  @default(now())
+  test     SkillTest @relation(fields: [testId], references: [id], onDelete: Cascade)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([testId, userId])
+  @@index([userId])
+}
+
+/// A career track (FR-ADV-007): learning paths, projects and interview questions for a job role.
+model CareerTrack {
+  id        String            @id @default(cuid())
+  slug      String            @unique
+  title     String
+  summary   String
+  body      String
+  projects  Json
+  interview Json
+  testId    String?
+  published Boolean           @default(false)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  test      SkillTest?        @relation(fields: [testId], references: [id], onDelete: SetNull)
+  paths     CareerTrackPath[]
+  progress  CareerProgress[]
+
+  @@index([testId])
+}
+
+model CareerTrackPath {
+  trackId  String
+  pathId   String
+  position Int
+  track    CareerTrack  @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  path     LearningPath @relation(fields: [pathId], references: [id], onDelete: Cascade)
+
+  @@id([trackId, pathId])
+  @@index([pathId])
+}
+
+/// The projects a learner did and the interview questions they can answer in a track (TrackProgress in careers.ts).
+model CareerProgress {
+  trackId   String
+  userId    String
+  data      Json
+  updatedAt DateTime    @updatedAt
+  track     CareerTrack @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([trackId, userId])
+  @@index([userId])
 }
 
 model LearningPathCourse {
@@ -854,6 +1095,82 @@ model QuizStart {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([quizId, userId])
+}
+
+/// One proctored exam a learner took (FR-ADV-005): a quiz page with `proctored` in its course package. OPEN while it is
+/// taken; a pass waits in REVIEW until the instructor accepts it, which completes the page.
+model ExamSitting {
+  id              String      @id @default(cuid())
+  lectureId       String
+  userId          String
+  status          ExamStatus  @default(OPEN)
+  startedAt       DateTime    @default(now())
+  /// When the time runs out; moved to now when the learner has left the exam too often.
+  endsAt          DateTime
+  /// The questions it was started with, as a fingerprint: answers to a changed exam are not marked.
+  paper           String
+  submittedAt     DateTime?
+  /// "learner", "time" or "leaving".
+  endedBy         String?
+  answers         Json?
+  scorePct        Int?
+  correct         Int?
+  total           Int?
+  reviewedAt      DateTime?
+  reviewedById    String?
+  note            String?
+  photosDeletedAt DateTime?
+  lecture         Lecture     @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+  user            User        @relation("ExamSittings", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy      User?       @relation("ExamReviews", fields: [reviewedById], references: [id], onDelete: SetNull)
+  events          ExamEvent[]
+  photos          ExamPhoto[]
+
+  @@index([userId, lectureId, startedAt])
+  @@index([lectureId, status, startedAt])
+  @@index([photosDeletedAt, startedAt])
+}
+
+/// A learner's own test files in a hands-on lab (FR-ADV-009): a list of { path, text }.
+model LabWork {
+  userId    String
+  lectureId String
+  files     Json
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lecture   Lecture  @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lectureId])
+  @@index([lectureId])
+}
+
+enum ExamStatus {
+  OPEN
+  FAILED
+  REVIEW
+  ACCEPTED
+  REJECTED
+}
+
+model ExamEvent {
+  id        String      @id @default(cuid())
+  sittingId String
+  kind      String
+  at        DateTime    @default(now())
+  sitting   ExamSitting @relation(fields: [sittingId], references: [id], onDelete: Cascade)
+
+  @@index([sittingId, at])
+}
+
+/// A camera photo from a proctored exam, under UPLOADS_DIR/exam-photos. Deleted by the daily clean-up (EXAM_LIMITS).
+model ExamPhoto {
+  id        String      @id @default(cuid())
+  sittingId String
+  file      String      @unique
+  at        DateTime    @default(now())
+  sitting   ExamSitting @relation(fields: [sittingId], references: [id], onDelete: Cascade)
+
+  @@index([sittingId, at])
 }
 
 // ---------- Community (FR-COM) ----------

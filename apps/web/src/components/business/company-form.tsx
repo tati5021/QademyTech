@@ -6,11 +6,13 @@ import { companyDetails, companyProblems, type BusinessView, type CompanyDetails
 import { hint, input, label, primaryBtn, secondaryBtn } from '@/components/builder/ui';
 import { ApiError } from '@/lib/api';
 import { messageOf, studioRequest } from '@/lib/studio-client';
+import { useT } from '@/components/language';
 
 type Problems = Partial<Record<keyof CompanyDetails, string>>;
 
 /** Set up the company, or change what its next invoices say (FR-PAY-012). */
 export function CompanyForm({ company, onSaved, onCancel }: { company: CompanyDetails | null; onSaved?: (view: BusinessView) => void; onCancel?: () => void }) {
+  const t = useT();
   const router = useRouter();
   const [value, setValue] = useState({ name: company?.name ?? '', gstin: company?.gstin ?? '', address: company?.address ?? '' });
   const [problems, setProblems] = useState<Problems>({});
@@ -34,7 +36,7 @@ export function CompanyForm({ company, onSaved, onCancel }: { company: CompanyDe
       else router.refresh();
     } catch (err) {
       const fields = err instanceof ApiError ? (err.body as { fields?: Problems }).fields : undefined;
-      if (!fields || !show(fields)) setError(messageOf(err));
+      if (!fields || !show(fields)) setError(t(messageOf(err)));
     } finally {
       setBusy(false);
     }
@@ -55,15 +57,15 @@ export function CompanyForm({ company, onSaved, onCancel }: { company: CompanyDe
     return (
       <div className="mt-4">
         <label htmlFor={props.id} className={label}>
-          {title}
+          {t(title)}
         </label>
         {key === 'address' ? <textarea rows={3} autoComplete="street-address" {...props} /> : <input autoComplete={key === 'name' ? 'organization' : 'off'} {...props} />}
         <p id={`company-${key}-help`} className={hint}>
-          {help}
+          {t(help)}
         </p>
         {problems[key] && (
           <p id={`company-${key}-error`} role="alert" className="mt-1 text-body-sm text-danger-600">
-            {problems[key]}
+            {t(problems[key])}
           </p>
         )}
       </div>
@@ -76,11 +78,11 @@ export function CompanyForm({ company, onSaved, onCancel }: { company: CompanyDe
       {field('address', 'Billing address (needed with a GSTIN)', 'As on your GST registration.')}
       <div className="mt-5 flex flex-wrap gap-3">
         <button type="submit" className={primaryBtn} disabled={busy}>
-          {company ? 'Save the details' : 'Continue'}
+          {company ? t('Save the details') : t('Continue')}
         </button>
         {onCancel && (
           <button type="button" className={secondaryBtn} disabled={busy} onClick={onCancel}>
-            Cancel
+            {t('Cancel')}
           </button>
         )}
       </div>

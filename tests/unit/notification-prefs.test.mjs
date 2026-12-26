@@ -41,20 +41,21 @@ tc('UT-NOT-01', async () => {
     assert.deepEqual(parseNotificationPrefs(junk), {}, JSON.stringify(junk));
   }
 
-  // Defaults: course and review notifications on both channels; offers and news by email only, and off.
+  // Defaults: course and review notifications on both channels, reminders and replies on the phone app too; offers and news by email only, and off.
   assert.deepEqual(Object.fromEntries(NOTIFICATION_TOPICS.map((t) => [t.key, t.defaults])), {
     'course-updates': { email: true, inApp: true },
     'course-reviews': { email: true, inApp: true },
     'review-queue': { email: true, inApp: true },
-    'qa-replies': { email: true, inApp: true },
+    'qa-replies': { email: true, inApp: true, push: true },
     'qa-questions': { email: true, inApp: true },
     'assignment-submissions': { email: true, inApp: true },
-    'assignment-results': { email: true, inApp: true },
-    'course-announcements': { email: true, inApp: true },
-    'review-replies': { email: true, inApp: true },
-    'study-groups': { email: true, inApp: true },
-    'learning-reminders': { email: true },
-    'learning-goals': { email: true, inApp: true },
+    'assignment-results': { email: true, inApp: true, push: true },
+    'course-announcements': { email: true, inApp: true, push: true },
+    'live-classes': { email: true, inApp: true, push: true },
+    'review-replies': { email: true, inApp: true, push: true },
+    'study-groups': { email: true, inApp: true, push: true },
+    'learning-reminders': { email: true, push: true },
+    'learning-goals': { email: true, inApp: true, push: true },
     achievements: { inApp: true },
     marketing: { email: false },
   });

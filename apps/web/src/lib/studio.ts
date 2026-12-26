@@ -1,6 +1,6 @@
 /** Server-side reads for the course builder and course review (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type AffiliateHome, type AffiliateLinkParts, type AffiliatesBoard, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type AnnouncementCourse, type CouponsAndSales, type InstructorReviews, type InstructorAnnouncements, type ModerationQueue, type InstructorCoupons, type InstructorDashboard, type InstructorAnalytics, type CourseAnalytics, type AdminDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse, type CourseVersions, type VersionComparison, type SiteContent, type LandingPage, type LearningPathBoard, type NewsletterBoard, type LearningPathView, type InstructorPrograms, type SubscriptionsBoard } from '@qademy/shared';
+import { SESSION_COOKIE, type AffiliateHome, type AffiliateLinkParts, type AffiliatesBoard, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type AnnouncementCourse, type CouponsAndSales, type InstructorReviews, type InstructorAnnouncements, type ModerationQueue, type InstructorCoupons, type InstructorDashboard, type InstructorAnalytics, type CourseAnalytics, type AdminDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type ExamDetail, type ExamList, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse, type CourseVersions, type CourseStudyAids, type HostLiveClasses, type VersionComparison, type SiteContent, type LandingPage, type LearningPathBoard, type NewsletterBoard, type LearningPathView, type InstructorPrograms, type SubscriptionsBoard } from '@qademy/shared';
 import { apiFetch } from './api-server';
 
 async function get<T>(path: string): Promise<T | null> {
@@ -37,6 +37,8 @@ export const getModerationQueue = () => get<ModerationQueue>('/admin/moderation'
 export const getReviewQueue = (status: 'IN_REVIEW' | 'DONE') => get<DraftSummary[]>(`/admin/review/drafts?status=${status}`);
 
 /** A course's versions (FR-INS-009), for its instructor and reviewers; null when it isn't there for this user. */
+export const getHostedLiveClasses = () => get<HostLiveClasses>('/studio/live-classes');
+export const getStudyAids = (slug: string) => get<CourseStudyAids>(`/studio/courses/${encodeURIComponent(slug)}/study-aids`);
 export const getCourseVersions = (slug: string) => get<CourseVersions>(`/studio/courses/${encodeURIComponent(slug)}/versions`);
 
 /** What changed between two versions (both left out: the newest and the one before), or why they can't be compared. */
@@ -80,6 +82,9 @@ export const getAdminDashboard = (query: string) => get<AdminDashboard>(`/admin/
 
 /** Instructor › Assignments (FR-INS-016): work handed in for their courses' assignments; `query` is filter, course and cursor. */
 export const getSubmissions = (query: string) => get<SubmissionList>(`/studio/submissions${query ? `?${query}` : ''}`);
+/** Proctored exams to review (FR-ADV-005). */
+export const getExams = (query: string) => get<ExamList>(`/studio/exams?${query}`);
+export const getExamDetail = (id: string) => get<ExamDetail>(`/studio/exams/${encodeURIComponent(id)}`);
 export const getSubmission = (id: string) => get<SubmissionDetail>(`/studio/submissions/${encodeURIComponent(id)}`);
 
 /** Instructor › Q&A (FR-INS-013): the questions on the instructor's courses, and one of them. */

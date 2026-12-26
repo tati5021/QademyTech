@@ -10,8 +10,10 @@ import { ApiError, apiPost, apiSend } from '@/lib/api';
 import { useCheckout } from './checkout';
 import { CouponField } from './coupon-field';
 import { money } from '@/lib/money';
+import { useT } from '@/components/language';
+import { count } from '@/lib/counts';
+import { rich } from '@/lib/rich';
 
-const plural = (n: number) => `${n} ${n === 1 ? 'course' : 'courses'}`;
 const button = 'inline-flex h-11 items-center rounded-md px-6 text-button transition-colors';
 
 /**
@@ -19,6 +21,7 @@ const button = 'inline-flex h-11 items-center rounded-md px-6 text-button transi
  * logging in, put in the cart on arrival.
  */
 export function CartView({ initial, gateway, add }: { initial: Cart; gateway: CheckoutGateway | null; add: string | null }) {
+  const t = useT();
   const router = useRouter();
   const [cart, setCart] = useState(initial);
   const [removing, setRemoving] = useState<string | null>(null);
@@ -48,9 +51,9 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
     apiPost<Cart>('/cart', { slug: add })
       .then((next) => {
         setCart(next);
-        setStatus(`Added “${next.items.find((i) => i.slug === add)?.title ?? 'the course'}” to your cart.`);
+        setStatus(t('Added “{n}” to your cart.', { n: next.items.find((i) => i.slug === add)?.title ?? 'the course' }));
       })
-      .catch((err) => setError(err instanceof Error ? err.message : 'The course could not be added.'))
+      .catch((err) => setError(err instanceof Error ? t(err.message) : t('The course could not be added.')))
       .finally(() => {
         // Without ?add, so reloading doesn't put back a course removed since.
         router.replace('/cart', { scroll: false });
@@ -86,11 +89,11 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
     checkout.setError('');
     try {
       show(await apiSend<Cart>('DELETE', `/cart/${slug}`));
-      setStatus(`Removed “${title}” from your cart.`);
+      setStatus(t('Removed “{title}” from your cart.', { title }));
       heading.current?.focus(); // the button that had the focus is gone
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) return toLogin();
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setError(err instanceof Error ? t(err.message) : t('Something went wrong. Please try again.'));
     } finally {
       setRemoving(null);
     }
@@ -107,24 +110,24 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
       <>
         {title('Thank you for your purchase')}
         <p role="status" className="mt-2 text-body-lg text-text-secondary">
-          You are enrolled in {bought.courses.length === 1 ? 'your course' : `all ${bought.courses.length} courses`}. Your receipt is on its way by email.
+          {bought.courses.length === 1 ? t('You are enrolled in your course. Your receipt is on its way by email.') : t('You are enrolled in all {n} courses. Your receipt is on its way by email.', { n: bought.courses.length })}
         </p>
         <ul className="mt-6 divide-y divide-border rounded-lg border border-border">
           {bought.courses.map((c) => (
             <li key={c.slug} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <span className="font-semibold">{c.title}</span>
-              <Link href={`/learn/${c.slug}`} aria-label={`Start learning: ${c.title}`} className="font-semibold text-primary underline underline-offset-3 hover:text-primary-hover">
-                Start learning
+              <Link href={`/learn/${c.slug}`} aria-label={t('Start learning: {title}', { title: c.title })} className="font-semibold text-primary underline underline-offset-3 hover:text-primary-hover">
+                {t('Start learning')}
               </Link>
             </li>
           ))}
         </ul>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/my-learning" className={`${button} bg-primary text-on-primary hover:bg-primary-hover`}>
-            My learning
+            {t('My learning')}
           </Link>
           <Link href="/purchases" className={`${button} border border-border-strong text-text hover:bg-bg-muted`}>
-            See your purchases
+            {t('See your purchases')}
           </Link>
         </div>
       </>
@@ -158,10 +161,10 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
         {title('Cart')}
         {message}
         <div className="mt-8 rounded-xl border border-border bg-bg-subtle p-8 text-center">
-          <p className="font-display text-h4">Your cart is empty</p>
-          <p className="mt-2 text-body text-text-secondary">Add courses from their pages, then buy them all in one payment.</p>
+          <p className="font-display text-h4">{t('Your cart is empty')}</p>
+          <p className="mt-2 text-body text-text-secondary">{t('Add courses from their pages, then buy them all in one payment.')}</p>
           <Link href="/courses" className={`${button} mt-5 bg-primary text-on-primary hover:bg-primary-hover`}>
-            Browse courses
+            {t('Browse courses')}
           </Link>
         </div>
       </>
@@ -171,10 +174,10 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
   return (
     <>
       {title('Cart')}
-      <p className="mt-2 text-body-lg text-text-secondary">{plural(cart.count)} in your cart</p>
+      <p className="mt-2 text-body-lg text-text-secondary">{t('{count} in your cart', { count: count(t, cart.count, '{n} course', '{n} courses') })}</p>
       {message}
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1fr_340px]">
-        <ul aria-label="Courses in your cart" className="divide-y divide-border border-y border-border">
+        <ul aria-label={t('Courses in your cart')} className="divide-y divide-border border-y border-border">
           {cart.items.map((i) => (
             <li key={i.slug} className="flex gap-4 py-4">
               <div className="aspect-video w-28 shrink-0 self-start overflow-hidden rounded-md border border-border sm:w-40">
@@ -191,40 +194,39 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
                       </Link>
                     )}
                   </h2>
-                  <p className="text-body-sm text-text-secondary">By {i.instructor}</p>
-                  {i.state === 'unavailable' && <p className="mt-1 text-body-sm text-danger-600">No longer available. It is not part of your total.</p>}
-                  {i.state === 'free' && <p className="mt-1 text-body-sm text-success-600">This course is free now: open it to enrol, without paying.</p>}
+                  <p className="text-body-sm text-text-secondary">{t('By {instructor}', { instructor: i.instructor })}</p>
+                  {i.state === 'unavailable' && <p className="mt-1 text-body-sm text-danger-600">{t('No longer available. It is not part of your total.')}</p>}
+                  {i.state === 'free' && <p className="mt-1 text-body-sm text-success-600">{t('This course is free now: open it to enrol, without paying.')}</p>}
                   {i.previousPriceMinor !== null && (
                     <p className="mt-1 text-body-sm text-text-secondary">
-                      The price has {i.priceMinor < i.previousPriceMinor ? 'gone down' : 'gone up'} from {money(i.previousPriceMinor, i.currency)} since you added it.
+                      {t(i.priceMinor < i.previousPriceMinor ? 'The price has gone down from {price} since you added it.' : 'The price has gone up from {price} since you added it.', { price: money(i.previousPriceMinor, i.currency) })}
                     </p>
                   )}
                   <button
                     type="button"
                     onClick={() => remove(i.slug, i.title)}
                     disabled={removing !== null || checkout.busy}
-                    aria-label={`Remove ${i.title}`}
+                    aria-label={t('Remove {title}', { title: i.title })}
                     className="mt-1 min-h-6 text-body-sm font-semibold text-primary underline underline-offset-3 hover:text-primary-hover disabled:opacity-60"
                   >
-                    {removing === i.slug ? 'Removing…' : 'Remove'}
+                    {removing === i.slug ? t('Removing…') : t('Remove')}
                   </button>
                 </div>
                 {i.state === 'buy' && i.sale ? (
                   <div className="shrink-0 text-right">
                     <p className="font-semibold">
-                      <span className="sr-only">Sale price </span>
+                      <span className="sr-only">{t('Sale price')}{' '}</span>
                       {money(i.sale.priceMinor, i.currency)}
                     </p>
                     <p className="text-body-sm text-text-secondary">
-                      <s>
-                        <span className="sr-only">Full price </span>
+                      {rich(t, '{s} · {percentOff}% off in the {name}', { s: <s>
+                        <span className="sr-only">{t('Full price')}{' '}</span>
                         {money(i.priceMinor, i.currency)}
-                      </s>{' '}
-                      · {i.sale.percentOff}% off in the {i.sale.name}
+                      </s>, percentOff: i.sale.percentOff, name: i.sale.name })}
                     </p>
                   </div>
                 ) : (
-                  <p className="shrink-0 font-semibold">{i.state === 'buy' ? money(i.priceMinor, i.currency) : i.state === 'free' ? 'Free' : '—'}</p>
+                  <p className="shrink-0 font-semibold">{i.state === 'buy' ? money(i.priceMinor, i.currency) : i.state === 'free' ? t('Free') : '—'}</p>
                 )}
               </div>
             </li>
@@ -233,25 +235,24 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
 
         <section aria-labelledby="summary" className="rounded-lg border border-border p-5 shadow-lg lg:sticky lg:top-24">
           <h2 id="summary" className="text-label text-text-secondary">
-            Total{buy.length !== cart.count ? ` for ${plural(buy.length)}` : ''}
+            {t('Total')}{buy.length !== cart.count ? t(' for {buy}', { buy: count(t, buy.length, '{n} course', '{n} courses') }) : ''}
           </h2>
           {/* The coupon's total only while it was worked out for these courses at these prices. */}
           {withCoupon ? (
             <>
               <p className="mt-1 text-h2 font-bold">{money(withCoupon.totalMinor, withCoupon.currency)}</p>
               <p className="text-body-sm text-text-secondary">
-                <s>
-                  <span className="sr-only">Was </span>
+                {rich(t, '{s} with {code}', { s: <s>
+                  <span className="sr-only">{t('Was')}{' '}</span>
                   {money(cart.totalMinor, cart.currency)}
-                </s>{' '}
-                with {withCoupon.code}
+                </s>, code: withCoupon.code })}
               </p>
             </>
           ) : (
             <p className="mt-1 text-h2 font-bold">{money(cart.totalMinor, cart.currency)}</p>
           )}
           <LocalPrice priceMinor={(withCoupon ?? cart).totalMinor} className="block text-body text-text-secondary" />
-          <p className="text-caption text-text-secondary">Including GST</p>
+          <p className="text-caption text-text-secondary">{t('Including GST')}</p>
           <LocalPriceNote priceMinor={(withCoupon ?? cart).totalMinor} className="mt-1" />
           {gateway && buy.length > 0 && (
             <div className="mt-4">
@@ -275,7 +276,7 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
             aria-describedby="pay-note"
             className="mt-4 w-full rounded-md bg-primary px-4 py-3 text-button text-on-primary transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {checkout.busy ? 'Opening checkout…' : `Buy ${plural(buy.length)}`}
+            {checkout.busy ? t('Opening checkout…') : t('Buy {buy}', { buy: count(t, buy.length, '{n} course', '{n} courses') })}
           </button>
           {checkout.error && (
             <p role="alert" className="mt-2 text-body-sm text-danger-600">
@@ -284,10 +285,10 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
           )}
           <p id="pay-note" className="mt-3 text-caption text-text-secondary">
             {!gateway
-              ? 'Payments are not available right now. Please try again later.'
+              ? t('Payments are not available right now. Please try again later.')
               : gateway === 'SANDBOX'
-                ? 'Test mode: no real payment is taken.'
-                : 'One secure payment through Razorpay: UPI (Google Pay, PhonePe, Paytm, BHIM), credit or debit card, or net banking.'}
+                ? t('Test mode: no real payment is taken.')
+                : t('One secure payment through Razorpay: UPI (Google Pay, PhonePe, Paytm, BHIM), credit or debit card, or net banking.')}
           </p>
         </section>
       </div>

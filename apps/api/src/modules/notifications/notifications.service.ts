@@ -11,6 +11,7 @@ import {
   QueueName,
   wantsNotification,
   type EmailJob,
+  type PushJob,
   type NotificationChannel,
   type NotificationPrefs,
   type NotificationSettings,
@@ -49,6 +50,7 @@ export class NotificationsService implements OnModuleDestroy {
   private readonly logger = new Logger(NotificationsService.name);
   private connection?: IORedis;
   private emailQueue?: Queue<EmailJob>;
+  private pushQueue?: Queue<PushJob>;
 
   private queue(): Queue<EmailJob> {
     if (!this.emailQueue) {
@@ -66,6 +68,7 @@ export class NotificationsService implements OnModuleDestroy {
 
   async onModuleDestroy() {
     await this.emailQueue?.close();
+    await this.pushQueue?.close();
     await this.connection?.quit();
   }
 
@@ -85,6 +88,7 @@ export class NotificationsService implements OnModuleDestroy {
       });
       const byId = new Map(people.map((p) => [p.id, p]));
       const inApp: Prisma.NotificationCreateManyInput[] = [];
+      const push: NotificationItem[] = [];
       for (const item of items) {
         const person = byId.get(item.userId);
         if (!person) continue;
@@ -92,13 +96,27 @@ export class NotificationsService implements OnModuleDestroy {
         if (wantsNotification(prefs, person.marketingOptIn, topic, 'inApp')) {
           inApp.push({ userId: person.id, type, title: item.title, body: item.body ?? null, link: item.link ?? null });
         }
+        if (wantsNotification(prefs, person.marketingOptIn, topic, 'push')) push.push(item);
         if (wantsNotification(prefs, person.marketingOptIn, topic, 'email')) {
           await this.sendEmail(this.optionalEmail(topic, person, item)).catch((e: unknown) => this.logger.warn(`"${type}" email for ${person.id} was not queued: ${(e as Error).message}`));
         }
       }
       if (inApp.length) await prisma.notification.createMany({ data: inApp });
+      if (push.length) await this.push(push);
     } catch (err) {
       this.logger.error(`"${type}" notifications were not sent: ${(err as Error).message}`);
+    }
+  }
+
+  /** To every phone signed in to the mobile app (FR-NOT-006). */
+  private async push(items: NotificationItem[]): Promise<void> {
+    const devices = await prisma.pushDevice.findMany({ where: { userId: { in: [...new Set(items.map((i) => i.userId))] }, session: { expiresAt: { gt: new Date() } } }, select: { token: true, userId: true } });
+    if (!devices.length) return;
+    const messages = items.flatMap((i) => devices.filter((d) => d.userId === i.userId).map((d) => ({ to: d.token, title: i.title, ...(i.body ? { body: i.body.slice(0, 500) } : {}), data: { link: i.link ?? null } })));
+    this.queue(); // connects
+    this.pushQueue ??= new Queue<PushJob>(QueueName.PUSH, { connection: this.connection! });
+    for (let at = 0; at < messages.length; at += 100) {
+      await this.pushQueue.add('push', { messages: messages.slice(at, at + 100) }, { attempts: 3, backoff: { type: 'exponential', delay: 5000 }, removeOnComplete: 100, removeOnFail: 100 });
     }
   }
 

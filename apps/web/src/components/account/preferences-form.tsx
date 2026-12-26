@@ -17,6 +17,10 @@ import {
 } from '@qademy/shared';
 import { ApiError, apiSend } from '@/lib/api';
 import { inputBase, primaryButton, StatusNote } from '../auth/form-parts';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
+import { count } from '@/lib/counts';
+import Link from 'next/link';
 
 type Status = { tone: 'success' | 'error'; text: string } | null;
 
@@ -43,6 +47,7 @@ const select = `${inputBase} max-w-md border-border-strong`;
  * time zone, it offers that one.
  */
 export function TimeZoneSetting({ initial, zones }: { initial: string; zones: { value: string; label: string }[] }) {
+  const t = useT();
   const router = useRouter();
   const id = useId();
   const [saved, setSaved] = useState(initial);
@@ -63,7 +68,7 @@ export function TimeZoneSetting({ initial, zones }: { initial: string; zones: { 
       const p = await apiSend<Preferences>('PUT', '/account/preferences', { timeZone });
       setSaved(p.timeZone);
       setChosen(p.timeZone);
-      setStatus({ tone: 'success', text: `Saved. Dates and times now show in ${timeZoneLabel(p.timeZone)}.` });
+      setStatus({ tone: 'success', text: t('Saved. Dates and times now show in {timeZone}.', { timeZone: timeZoneLabel(p.timeZone) }) });
       router.refresh();
     } catch (err) {
       setStatus({ tone: 'error', text: errorOf(err) });
@@ -82,10 +87,10 @@ export function TimeZoneSetting({ initial, zones }: { initial: string; zones: { 
       }}
     >
       <label htmlFor={`${id}-tz`} className="text-body font-semibold">
-        Time zone
+        {t('Time zone')}
       </label>
       <p id={`${id}-tz-hint`} className="-mt-2 text-body-sm text-text-secondary">
-        Dates and times on Qademy and in our emails use it. Tax invoices and certificates always show India time (IST).
+        {t('Dates and times on Qademy and in our emails use it. Tax invoices and certificates always show India time (IST).')}
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <select
@@ -98,25 +103,24 @@ export function TimeZoneSetting({ initial, zones }: { initial: string; zones: { 
         >
           {zones.map((z) => (
             <option key={z.value} value={z.value}>
-              {z.label}
+              {t(z.label)}
             </option>
           ))}
         </select>
         <button type="submit" className={`${primaryButton} w-auto px-5`} disabled={busy || chosen === saved}>
-          {busy ? 'Saving…' : 'Save time zone'}
+          {busy ? t('Saving…') : t('Save time zone')}
         </button>
       </div>
       {device && device !== saved && (
         <p className="text-body-sm text-text">
-          This device is set to {timeZoneLabel(device)}.{' '}
-          <button
+          {rich(t, 'This device is set to {device}. {button}', { device: timeZoneLabel(device), button: <button
             type="button"
             className="font-semibold text-primary underline underline-offset-2 hover:text-primary-hover disabled:cursor-wait"
             disabled={busy}
             onClick={() => void save(device)}
           >
-            Use {device.replaceAll('_', ' ')}
-          </button>
+            {t('Use {replaceAll}', { replaceAll: device.replaceAll('_', ' ') })}
+          </button> })}
         </p>
       )}
       <Feedback status={status} />
@@ -141,6 +145,7 @@ export function CourseLanguagesSetting({
   /** Where to go once saved (the catalog, from the language chooser); stays on the page when absent. */
   afterSave?: string;
 }) {
+  const t = useT();
   const router = useRouter();
   const id = useId();
   const [saved, setSaved] = useState(initial);
@@ -178,8 +183,8 @@ export function CourseLanguagesSetting({
       setStatus({
         tone: 'success',
         text: ordered.length
-          ? `Saved. Courses and search start with courses in ${languageList(ordered)}.`
-          : 'Saved. Courses and search show every language.',
+          ? t('Saved. Courses and search start with courses in {ordered}.', { ordered: languageList(ordered) })
+          : t('Saved. Courses and search show every language.'),
       });
       router.refresh();
     } catch (err) {
@@ -198,10 +203,9 @@ export function CourseLanguagesSetting({
       }}
     >
       <fieldset aria-describedby={`${id}-hint`}>
-        <legend className="text-body font-semibold">Course languages</legend>
+        <legend className="text-body font-semibold">{t('Course languages')}</legend>
         <p id={`${id}-hint`} className="mt-1 text-body-sm text-text-secondary">
-          Courses and search start with courses taught in these languages; you can always show every language there.
-          Tick none to see every language. Qademy’s own pages are in English.
+          {rich(t, 'Courses and search start with courses taught in these languages; you can always show every language there. Tick none to see every language. The language of Qademy’s own pages is a separate choice, under {link}.', { link: <Link href="/course-languages" className="text-primary underline underline-offset-2 hover:text-primary-hover">{t('Languages')}</Link> })}
         </p>
         <ul className="mt-3 grid max-w-4xl gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
           {offered.map((o) => (
@@ -216,9 +220,9 @@ export function CourseLanguagesSetting({
                   onChange={(e) => toggle(o.code, e.target.checked)}
                 />
                 <span>
-                  <span className="block">{o.label}</span>{' '}
+                  <span className="block">{t(o.label)}</span>{' '}
                   <span className="block text-body-sm text-text-secondary">
-                    {o.courses === 0 ? 'No courses yet' : `${o.courses} ${o.courses === 1 ? 'course' : 'courses'}`}
+                    {o.courses === 0 ? t('No courses yet') : count(t, o.courses, '{n} course', '{n} courses')}
                   </span>
                 </span>
               </label>
@@ -228,12 +232,12 @@ export function CourseLanguagesSetting({
       </fieldset>
       {tooMany && (
         <p role="alert" className="text-body-sm text-danger-600">
-          Choose up to {MAX_COURSE_LANGUAGES} languages.
+          {t('Choose up to {value} languages.', { value: MAX_COURSE_LANGUAGES })}
         </p>
       )}
       <div>
         <button type="submit" className={`${primaryButton} w-auto px-5`} disabled={busy || tooMany || (same && !afterSave)}>
-          {busy ? 'Saving…' : afterSave ? 'Save and show courses' : 'Save course languages'}
+          {busy ? t('Saving…') : afterSave ? t('Save and show courses') : t('Save course languages')}
         </button>
       </div>
       <Feedback status={status} />
@@ -249,6 +253,7 @@ const CURRENCIES = [SELLING_CURRENCY, ...Object.keys(LOCAL_CURRENCIES).sort((a, 
  * a cookie on this device. "Automatic" follows the person's country.
  */
 export function CurrencySetting({ initial, automatic, signedIn }: { initial: string | null; automatic: string; signedIn: boolean }) {
+  const t = useT();
   const router = useRouter();
   const id = useId();
   const [saved, setSaved] = useState(initial);
@@ -268,7 +273,7 @@ export function CurrencySetting({ initial, automatic, signedIn }: { initial: str
       const shown = chosen ?? automatic;
       setStatus({
         tone: 'success',
-        text: shown === SELLING_CURRENCY ? 'Saved. Prices show in rupees only.' : `Saved. Prices also show in ${currencyLabel(shown)}.`,
+        text: shown === SELLING_CURRENCY ? t('Saved. Prices show in rupees only.') : t('Saved. Prices also show in {shown}.', { shown: currencyLabel(shown) }),
       });
       router.refresh();
     } catch (err) {
@@ -287,10 +292,10 @@ export function CurrencySetting({ initial, automatic, signedIn }: { initial: str
       }}
     >
       <label htmlFor={`${id}-currency`} className="text-body font-semibold">
-        Currency
+        {t('Currency')}
       </label>
       <p id={`${id}-currency-hint`} className="-mt-2 max-w-2xl text-body-sm text-text-secondary">
-        Course prices also show about how much they are in this currency. You always pay in Indian rupees (₹), and your bank sets its own exchange rate.
+        {t('Course prices also show about how much they are in this currency. You always pay in Indian rupees (₹), and your bank sets its own exchange rate.')}
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <select
@@ -301,7 +306,7 @@ export function CurrencySetting({ initial, automatic, signedIn }: { initial: str
           value={chosen ?? ''}
           onChange={(e) => setChosen(e.target.value || null)}
         >
-          <option value="">Automatic, by country: {currencyLabel(automatic)}</option>
+          <option value="">{t('Automatic, by country: {automatic}', { automatic: currencyLabel(automatic) })}</option>
           {CURRENCIES.map((c) => (
             <option key={c} value={c}>
               {currencyLabel(c)}
@@ -309,7 +314,7 @@ export function CurrencySetting({ initial, automatic, signedIn }: { initial: str
           ))}
         </select>
         <button type="submit" className={`${primaryButton} w-auto px-5`} disabled={busy || chosen === saved}>
-          {busy ? 'Saving…' : 'Save currency'}
+          {busy ? t('Saving…') : t('Save currency')}
         </button>
       </div>
       <Feedback status={status} />

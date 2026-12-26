@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useT } from '@/components/language';
 import { noteAffiliateLink, saveConsent, useConsent } from '@/lib/consent';
 
 // Accepting and refusing look the same and take one click each.
@@ -10,6 +11,7 @@ const button = 'inline-flex h-11 items-center justify-center rounded-md bg-prima
 
 /** First in the page's order, so keyboards and screen readers meet it early; shown along the bottom, taking its own room. */
 export function BannerPanel() {
+  const t = useT();
   const router = useRouter();
   const path = usePathname();
   const chosen = useConsent();
@@ -39,12 +41,12 @@ export function BannerPanel() {
       <div className="mx-auto flex max-w-page flex-col gap-3 px-4 py-4 md:flex-row md:items-center md:gap-8 md:px-6">
         <div className="flex-1">
           <h2 id="cookie-banner" className="text-body font-semibold">
-            Cookies on Qademy
+            {t('Cookies on Qademy')}
           </h2>
           <p className="mt-1 text-body-sm text-text-secondary">
-            Some cookies are needed to run Qademy. If you agree, we also use cookies to remember a partner’s link you came by, and show videos from YouTube and Vimeo, which can set their own.{' '}
+            {t('Some cookies are needed to run Qademy. If you agree, we also use cookies to remember a partner’s link you came by, and show videos from YouTube and Vimeo, which can set their own.')}{' '}
             <Link href="/cookies" className="text-primary underline underline-offset-2 hover:text-primary-hover">
-              Choose cookies
+              {t('Choose cookies')}
             </Link>
           </p>
           {error && (
@@ -55,10 +57,10 @@ export function BannerPanel() {
         </div>
         <div className="flex flex-wrap gap-3">
           <button type="button" className={button} disabled={busy} onClick={() => void choose(false)}>
-            Only necessary
+            {t('Only necessary')}
           </button>
           <button type="button" className={button} disabled={busy} onClick={() => void choose(true)}>
-            Accept all
+            {t('Accept all')}
           </button>
         </div>
       </div>

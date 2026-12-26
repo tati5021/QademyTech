@@ -39,7 +39,7 @@ export const STORED_ON_DEVICE: { name: string; kind: 'necessary' | OptionalCooki
   { name: 'qademy_two_step', kind: 'necessary', purpose: 'Carries a log-in from your password to the emailed code.', kept: '15 minutes' },
   { name: 'qademy_oauth, qademy_oauth_signup', kind: 'necessary', purpose: 'Protect signing in with Google, LinkedIn or GitHub.', kept: 'Under an hour' },
   { name: CONSENT_COOKIE, kind: 'necessary', purpose: 'Remembers what you chose on this page.', kept: `${CONSENT_DAYS} days` },
-  { name: 'qademy-theme, qademy_currency, qademy_course_languages', kind: 'necessary', purpose: 'Keep the theme, currency and course languages, when you choose them.', kept: 'A year' },
+  { name: 'qademy-theme, qademy_currency, qademy_language, qademy_course_languages', kind: 'necessary', purpose: 'Keep the theme, currency, site language and course languages, when you choose them.', kept: 'A year' },
   { name: 'Browser storage (qademy:…)', kind: 'necessary', purpose: 'Keeps your place and settings in the course player, and your email address if you tick Remember me.', kept: 'Until you clear it' },
   { name: 'Razorpay', kind: 'necessary', purpose: 'Our payment partner can set its own cookies while you pay, to take the payment and prevent fraud.', kept: 'Set by Razorpay' },
   { name: 'qademy_ref', kind: 'partners', purpose: 'Remembers which partner’s link you followed last.', kept: 'Up to 90 days' },

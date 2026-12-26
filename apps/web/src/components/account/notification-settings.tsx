@@ -9,12 +9,14 @@ import {
 } from '@qademy/shared';
 import { ApiError, apiSend } from '@/lib/api';
 import { StatusNote } from '../auth/form-parts';
+import { useT } from '@/components/language';
 
 /**
  * Which optional notifications the person gets, on each channel (FR-NOT-007). Each box saves as soon as it changes;
  * if saving fails it goes back to what it was.
  */
 export function NotificationSettings({ settings }: { settings: Settings }) {
+  const tx = useT();
   const [topics, setTopics] = useState(settings.topics);
   const [busy, setBusy] = useState<string | null>(null);
   const [status, setStatus] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
@@ -34,7 +36,11 @@ export function NotificationSettings({ settings }: { settings: Settings }) {
       const t = saved.topics.find((x) => x.key === key)!;
       setStatus({
         tone: 'success',
-        text: `Saved. “${t.label}” ${on ? 'now comes' : 'no longer comes'} ${channel === 'email' ? 'by email' : 'on Qademy'}.`,
+        text: channel === 'email'
+          ? tx(on ? 'Saved. “{name}” now comes by email.' : 'Saved. “{name}” no longer comes by email.', { name: tx(t.label) })
+          : channel === 'push'
+            ? tx(on ? 'Saved. “{name}” now comes to the phone app.' : 'Saved. “{name}” no longer comes to the phone app.', { name: tx(t.label) })
+            : tx(on ? 'Saved. “{name}” now comes on Qademy.' : 'Saved. “{name}” no longer comes on Qademy.', { name: tx(t.label) }),
       });
     } catch (err) {
       setTopics(before);
@@ -43,7 +49,7 @@ export function NotificationSettings({ settings }: { settings: Settings }) {
         text:
           err instanceof ApiError || err instanceof Error
             ? err.message
-            : 'Your choice was not saved. Please try again.',
+            : tx('Your choice was not saved. Please try again.'),
       });
     } finally {
       setBusy(null);
@@ -52,19 +58,19 @@ export function NotificationSettings({ settings }: { settings: Settings }) {
 
   return (
     <div className="flex max-w-3xl flex-col gap-4">
-      <div className="overflow-x-auto rounded-lg border border-border">
+      <div className="relative overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-left text-body">
           <caption className="sr-only">
-            Notifications you can choose, and the channels they come on
+            {tx('Notifications you can choose, and the channels they come on')}
           </caption>
           <thead className="bg-bg-subtle text-body-sm text-text-secondary">
             <tr>
-              <th scope="col" className="px-4 py-3 font-semibold">
-                Notification
+              <th scope="col" className="px-2 py-3 font-semibold sm:px-4">
+                {tx('Notification')}
               </th>
               {NOTIFICATION_CHANNELS.map((c) => (
-                <th key={c.key} scope="col" className="w-28 px-4 py-3 text-center font-semibold">
-                  {c.label}
+                <th key={c.key} scope="col" className="px-1 py-3 text-center text-caption font-semibold sm:w-28 sm:px-4 sm:text-body-sm">
+                  {tx(c.label)}
                 </th>
               ))}
             </tr>
@@ -72,27 +78,27 @@ export function NotificationSettings({ settings }: { settings: Settings }) {
           <tbody>
             {topics.map((t) => (
               <tr key={t.key} className="border-t border-border align-top" data-topic={t.key}>
-                <th scope="row" className="px-4 py-3 font-normal">
-                  <span className="block font-semibold text-text">{t.label}</span>
-                  <span className="block text-body-sm text-text-secondary">{t.description}</span>
+                <th scope="row" className="px-2 py-3 font-normal sm:px-4">
+                  <span className="block font-semibold text-text">{tx(t.label)}</span>
+                  <span className="block text-body-sm text-text-secondary">{tx(t.description)}</span>
                 </th>
                 {NOTIFICATION_CHANNELS.map((c) => {
                   const on = t.channels[c.key];
                   return (
-                    <td key={c.key} className="px-4 py-3 text-center">
+                    <td key={c.key} className="px-1 py-3 text-center sm:px-4">
                       {on === undefined ? (
                         <span
                           className="text-body-sm text-text-secondary"
-                          title={`“${t.label}” isn't sent ${c.key === 'email' ? 'by email' : 'on Qademy'}`}
+                          title={tx(c.key === 'email' ? '“{name}” isn’t sent by email' : c.key === 'push' ? '“{name}” isn’t sent to the phone app' : '“{name}” isn’t sent on Qademy', { name: tx(t.label) })}
                         >
                           <span aria-hidden="true">—</span>
-                          <span className="sr-only">Not sent this way</span>
+                          <span className="sr-only">{tx('Not sent this way')}</span>
                         </span>
                       ) : (
                         <input
                           type="checkbox"
                           className="h-5 w-5 cursor-pointer accent-primary disabled:cursor-wait"
-                          aria-label={`${t.label}: ${c.label}`}
+                          aria-label={`${tx(t.label)}: ${tx(c.label)}`}
                           checked={on}
                           disabled={busy !== null}
                           onChange={(e) => toggle(t.key, c.key, e.target.checked)}
@@ -118,10 +124,10 @@ export function NotificationSettings({ settings }: { settings: Settings }) {
         )}
       </div>
       <div>
-        <p className="text-body-sm font-semibold text-text">Always sent</p>
+        <p className="text-body-sm font-semibold text-text">{tx('Always sent')}</p>
         <ul className="mt-1 list-disc pl-5 text-body-sm text-text-secondary">
           {settings.always.map((a) => (
-            <li key={a}>{a}</li>
+            <li key={a}>{tx(a)}</li>
           ))}
         </ul>
       </div>

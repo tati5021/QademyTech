@@ -15,6 +15,8 @@ import {
 } from '@qademy/shared';
 import { ApiError, apiPost } from '@/lib/api';
 import { money } from '@/lib/money';
+import { useT } from '@/components/language';
+import { dated } from '@/lib/counts';
 
 type Field = 'courseSlug' | 'code' | 'discount' | 'lastDay' | 'maxUses';
 
@@ -32,6 +34,7 @@ const longDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateStrin
 
 /** Make a coupon (FR-INS-011), and see, share and end the ones made. */
 export function CouponsManager({ initial }: { initial: InstructorCoupons }) {
+  const t = useT();
   const id = useId();
   const [data, setData] = useState(initial);
   const [courseSlug, setCourseSlug] = useState(initial.courses[0]?.slug ?? '');
@@ -76,7 +79,7 @@ export function CouponsManager({ initial }: { initial: InstructorCoupons }) {
     setBusy('create');
     try {
       setData(await apiPost<InstructorCoupons>('/studio/coupons', coupon));
-      setStatus(`Coupon ${coupon.code} is ready: ${couponDiscountLabel(coupon)} “${course!.title}”.`);
+      setStatus(t('Coupon {code} is ready: {coupon} “{title}”.', { code: coupon.code, coupon: couponDiscountLabel(coupon), title: course!.title }));
       setCode('');
       setValue('');
     } catch (err) {
@@ -85,7 +88,7 @@ export function CouponsManager({ initial }: { initial: InstructorCoupons }) {
         setErrors(fields);
         const f = (Object.keys(fields) as Field[])[0];
         if (f) firstBad.current[f]?.focus();
-      } else setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      } else setError(err instanceof Error ? err.message : t('Something went wrong. Please try again.'));
     } finally {
       setBusy(null);
     }
@@ -97,9 +100,9 @@ export function CouponsManager({ initial }: { initial: InstructorCoupons }) {
     setStatus('');
     try {
       setData(await apiPost<InstructorCoupons>(`/studio/coupons/${couponId}/end`, {}));
-      setStatus(`Coupon ${couponCode} has ended. It can’t be used from now on.`);
+      setStatus(t('Coupon {couponCode} has ended. It can’t be used from now on.', { couponCode }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setError(err instanceof Error ? err.message : t('Something went wrong. Please try again.'));
     } finally {
       setBusy(null);
     }
@@ -109,9 +112,9 @@ export function CouponsManager({ initial }: { initial: InstructorCoupons }) {
     try {
       await navigator.clipboard.writeText(link);
       setCopied(couponCode);
-      setStatus(`The link for ${couponCode} is copied.`);
+      setStatus(t('The link for {couponCode} is copied.', { couponCode }));
     } catch {
-      setStatus(`Copy this link: ${link}`);
+      setStatus(t('Copy this link: {link}', { link }));
     }
   }
 
@@ -119,7 +122,7 @@ export function CouponsManager({ initial }: { initial: InstructorCoupons }) {
   const fieldError = (f: Field) =>
     errors[f] ? (
       <p id={`${id}-${f}-error`} className="mt-1 text-body-sm text-danger-600">
-        {errors[f]}
+        {t(errors[f] ?? '')}
       </p>
     ) : null;
 
@@ -136,15 +139,15 @@ export function CouponsManager({ initial }: { initial: InstructorCoupons }) {
 
       <section aria-labelledby={`${id}-new`} className="mt-6 max-w-3xl rounded-lg border border-border p-5">
         <h2 id={`${id}-new`} className="font-display text-h4">
-          New coupon
+          {t('New coupon')}
         </h2>
         {data.courses.length === 0 ? (
-          <p className="mt-2 text-body text-text-secondary">Coupons are for published paid courses. When one of your paid courses is published, you can make coupons for it here.</p>
+          <p className="mt-2 text-body text-text-secondary">{t('Coupons are for published paid courses. When one of your paid courses is published, you can make coupons for it here.')}</p>
         ) : (
           <form onSubmit={create} noValidate className="mt-4 grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <label htmlFor={`${id}-course`} className="text-label">
-                Course
+                {t('Course')}
               </label>
               <select
                 id={`${id}-course`}
@@ -168,7 +171,7 @@ export function CouponsManager({ initial }: { initial: InstructorCoupons }) {
 
             <div className="sm:col-span-2">
               <label htmlFor={`${id}-code`} className="text-label">
-                Code
+                {t('Code')}
               </label>
               <input
                 id={`${id}-code`}
@@ -185,25 +188,25 @@ export function CouponsManager({ initial }: { initial: InstructorCoupons }) {
                 className={`${input} font-mono uppercase`}
               />
               <p id={`${id}-code-hint`} className="mt-1 text-caption text-text-secondary">
-                {COUPON_LIMITS.codeMin} to {COUPON_LIMITS.codeMax} letters, digits and hyphens, such as PYTHON-50. Codes are unique across Qademy.
+                {t('{codeMin} to {codeMax} letters, digits and hyphens, such as PYTHON-50. Codes are unique across Qademy.', { codeMin: COUPON_LIMITS.codeMin, codeMax: COUPON_LIMITS.codeMax })}
               </p>
               {fieldError('code')}
             </div>
 
             <fieldset className="sm:col-span-2">
-              <legend className="text-label">Discount</legend>
+              <legend className="text-label">{t('Discount')}</legend>
               <div className="mt-1 flex flex-wrap items-center gap-4">
                 <label className="flex items-center gap-2 text-body">
                   <input type="radio" name={`${id}-kind`} checked={kind === 'percent'} onChange={() => setKind('percent')} className="accent-primary" />
-                  Percentage off
+                  {t('Percentage off')}
                 </label>
                 <label className="flex items-center gap-2 text-body">
                   <input type="radio" name={`${id}-kind`} checked={kind === 'amount'} onChange={() => setKind('amount')} className="accent-primary" />
-                  Amount off (₹)
+                  {t('Amount off (₹)')}
                 </label>
               </div>
               <label htmlFor={`${id}-value`} className="sr-only">
-                {kind === 'percent' ? 'Percentage off' : 'Amount off in rupees'}
+                {kind === 'percent' ? t('Percentage off') : t('Amount off in rupees')}
               </label>
               <input
                 id={`${id}-value`}
@@ -222,15 +225,15 @@ export function CouponsManager({ initial }: { initial: InstructorCoupons }) {
                 className={`${input} sm:w-48`}
               />
               <p id={`${id}-value-hint`} className="mt-1 text-caption text-text-secondary">
-                {kind === 'percent' ? `${COUPON_LIMITS.percentMin}% to ${COUPON_LIMITS.percentMax}%.` : 'Whole rupees.'}
-                {course && preview > 0 && ` Learners pay ${money(course.priceMinor - preview, course.currency)} instead of ${money(course.priceMinor, course.currency)}.`}
+                {kind === 'percent' ? t('{percentMin}% to {percentMax}%.', { percentMin: COUPON_LIMITS.percentMin, percentMax: COUPON_LIMITS.percentMax }) : t('Whole rupees.')}
+                {course && preview > 0 && t(' Learners pay {money} instead of {priceMinor}.', { money: money(course.priceMinor - preview, course.currency), priceMinor: money(course.priceMinor, course.currency) })}
               </p>
               {fieldError('discount')}
             </fieldset>
 
             <div>
               <label htmlFor={`${id}-last`} className="text-label">
-                Last day it can be used
+                {t('Last day it can be used')}
               </label>
               <input
                 id={`${id}-last`}
@@ -246,14 +249,14 @@ export function CouponsManager({ initial }: { initial: InstructorCoupons }) {
                 className={input}
               />
               <p id={`${id}-last-hint`} className="mt-1 text-caption text-text-secondary">
-                It works until midnight at the end of that day, India time; at most {COUPON_LIMITS.maxDays} days ahead.
+                {t('It works until midnight at the end of that day, India time; at most {maxDays} days ahead.', { maxDays: COUPON_LIMITS.maxDays })}
               </p>
               {fieldError('lastDay')}
             </div>
 
             <div>
               <label htmlFor={`${id}-uses`} className="text-label">
-                Usage limit
+                {t('Usage limit')}
               </label>
               <input
                 id={`${id}-uses`}
@@ -272,7 +275,7 @@ export function CouponsManager({ initial }: { initial: InstructorCoupons }) {
                 className={input}
               />
               <p id={`${id}-uses-hint`} className="mt-1 text-caption text-text-secondary">
-                How many purchases can use it. Each learner can use it once.
+                {t('How many purchases can use it. Each learner can use it once.')}
               </p>
               {fieldError('maxUses')}
             </div>
@@ -284,28 +287,28 @@ export function CouponsManager({ initial }: { initial: InstructorCoupons }) {
                 aria-busy={busy === 'create'}
                 className="rounded-md bg-primary px-5 py-3 text-button text-on-primary hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70"
               >
-                {busy === 'create' ? 'Making the coupon…' : 'Make coupon'}
+                {busy === 'create' ? t('Making the coupon…') : t('Make coupon')}
               </button>
             </div>
           </form>
         )}
       </section>
 
-      <h2 className="mt-10 font-display text-h3">Your coupons</h2>
+      <h2 className="mt-10 font-display text-h3">{t('Your coupons')}</h2>
       {data.coupons.length === 0 ? (
-        <p className="mt-2 text-body text-text-secondary">You haven’t made any coupons yet.</p>
+        <p className="mt-2 text-body text-text-secondary">{t('You haven’t made any coupons yet.')}</p>
       ) : (
-        <div className="relative mt-4 overflow-x-auto rounded-lg border border-border" tabIndex={0} role="region" aria-label="Your coupons">
+        <div className="relative mt-4 overflow-x-auto rounded-lg border border-border" tabIndex={0} role="region" aria-label={t('Your coupons')}>
           <table className="w-full min-w-[48rem] text-left text-body-sm">
             <thead className="bg-bg-subtle text-label text-text-secondary">
               <tr>
-                <th scope="col" className={cell}>Code</th>
-                <th scope="col" className={cell}>Discount</th>
-                <th scope="col" className={cell}>Last day</th>
-                <th scope="col" className={`${cell} text-right`}>Used</th>
-                <th scope="col" className={cell}>Status</th>
+                <th scope="col" className={cell}>{t('Code')}</th>
+                <th scope="col" className={cell}>{t('Discount')}</th>
+                <th scope="col" className={cell}>{t('Last day')}</th>
+                <th scope="col" className={`${cell} text-right`}>{t('Used')}</th>
+                <th scope="col" className={cell}>{t('Status')}</th>
                 <th scope="col" className={cell}>
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t('Actions')}</span>
                 </th>
               </tr>
             </thead>
@@ -319,30 +322,30 @@ export function CouponsManager({ initial }: { initial: InstructorCoupons }) {
                   <td className={cell}>
                     {couponDiscountLabel(c, c.course.currency)}
                     <span className="block text-caption text-text-secondary">
-                      Pays {money(c.course.priceMinor - couponDiscountMinor(c.course.priceMinor, c), c.course.currency)} of {money(c.course.priceMinor, c.course.currency)}
+                      {t('Pays {money} of {priceMinor}', { money: money(c.course.priceMinor - couponDiscountMinor(c.course.priceMinor, c), c.course.currency), priceMinor: money(c.course.priceMinor, c.course.currency) })}
                     </span>
                   </td>
-                  <td className={`${cell} whitespace-nowrap`}>{c.lastDay ? longDate(c.lastDay) : '—'}</td>
+                  <td className={`${cell} whitespace-nowrap`}>{c.lastDay ? dated(t, longDate(c.lastDay)) : '—'}</td>
                   <td className={`${cell} text-right tabular-nums whitespace-nowrap`}>
-                    {c.usedCount} of {c.maxUses}
+                    {t('{usedCount} of {maxUses}', { usedCount: c.usedCount, maxUses: c.maxUses })}
                   </td>
                   <td className={cell}>
-                    <span className={`rounded-sm px-2 py-0.5 text-caption font-bold whitespace-nowrap ${STATE_CLASS[c.state]}`}>{COUPON_STATE_LABEL[c.state]}</span>
+                    <span className={`rounded-sm px-2 py-0.5 text-caption font-bold whitespace-nowrap ${STATE_CLASS[c.state]}`}>{t(COUPON_STATE_LABEL[c.state])}</span>
                   </td>
                   <td className={`${cell} whitespace-nowrap`}>
                     {c.state === 'running' && (
                       <span className="flex flex-col items-start gap-1">
-                        <button type="button" onClick={() => copy(c.link, c.code)} aria-label={`${copied === c.code ? 'Link copied' : 'Copy link'} for ${c.code}`} className="min-h-6 font-semibold text-primary underline underline-offset-2 hover:text-primary-hover">
-                          {copied === c.code ? 'Link copied' : 'Copy link'}
+                        <button type="button" onClick={() => copy(c.link, c.code)} aria-label={`${copied === c.code ? t('Link copied') : t('Copy link')}: ${c.code}`} className="min-h-6 font-semibold text-primary underline underline-offset-2 hover:text-primary-hover">
+                          {copied === c.code ? t('Link copied') : t('Copy link')}
                         </button>
                         <button
                           type="button"
                           onClick={() => end(c.id, c.code)}
                           disabled={busy !== null}
-                          aria-label={`${busy === c.id ? 'Ending' : 'End now'}: ${c.code}`}
+                          aria-label={`${busy === c.id ? t('Ending…') : t('End now')}: ${c.code}`}
                           className="min-h-6 font-semibold text-danger-600 underline underline-offset-2 disabled:opacity-60"
                         >
-                          {busy === c.id ? 'Ending…' : 'End now'}
+                          {busy === c.id ? t('Ending…') : t('End now')}
                         </button>
                       </span>
                     )}

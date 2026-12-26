@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { MinusIcon, PlusIcon } from './icons';
+import { useT } from '@/components/language';
 
 /**
  * Pages split into groups that open and close (My courses, Course review). Each group is a <details> element with
@@ -26,10 +27,11 @@ export function CollapsibleGroup({ id, title, count, open, children }: { id: str
 
 /** The chips above the groups: each jumps to its group and opens it, plus "Expand all" and "Collapse all". */
 export function GroupsNav({ groups }: { groups: { key: string; title: string; count: number }[] }) {
+  const t = useT();
   const all = () => groups.map((g) => document.getElementById(g.key)).filter((el): el is HTMLDetailsElement => el instanceof HTMLDetailsElement);
   const chip = 'inline-flex items-center gap-1 rounded-full border border-border px-3 py-1 text-caption hover:border-primary hover:text-primary';
   return (
-    <nav aria-label="Groups" className="mt-6 flex flex-wrap items-center gap-2">
+    <nav aria-label={t('Groups')} className="mt-6 flex flex-wrap items-center gap-2">
       {groups.map((g) => (
         <a
           key={g.key}
@@ -45,10 +47,10 @@ export function GroupsNav({ groups }: { groups: { key: string; title: string; co
       ))}
       <span className="ml-auto flex gap-2">
         <button type="button" className={chip} onClick={() => all().forEach((el) => (el.open = true))}>
-          <PlusIcon size={14} aria-hidden /> Expand all
+          <PlusIcon size={14} aria-hidden />{' '}{t('Expand all')}
         </button>
         <button type="button" className={chip} onClick={() => all().forEach((el) => (el.open = false))}>
-          <MinusIcon size={14} aria-hidden /> Collapse all
+          <MinusIcon size={14} aria-hidden />{' '}{t('Collapse all')}
         </button>
       </span>
     </nav>

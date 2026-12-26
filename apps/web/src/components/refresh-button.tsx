@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { formatInZone } from '@qademy/shared';
 import { RefreshIcon } from '@/components/icons';
 import { useTimeZone } from '@/components/time-zone';
+import { useT } from '@/components/language';
+import { dated } from '@/lib/counts';
 
 /**
  * Fired before a refresh. A screen with work not yet saved (the course builder) adds a promise to `detail.wait`, and
@@ -17,10 +19,11 @@ export type BeforeRefreshDetail = { wait: Promise<unknown>[] };
  * reload (not a soft refresh), so screens that keep what they were first given in their own state show the latest too.
  */
 export function RefreshButton({ className = '' }: { className?: string }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [loadedAt, setLoadedAt] = useState<string | null>(null);
   const timeZone = useTimeZone();
-  useEffect(() => setLoadedAt(formatInZone(new Date(), 'time', timeZone)), [timeZone]);
+  useEffect(() => setLoadedAt(dated(t, formatInZone(new Date(), 'time', timeZone))), [timeZone]);
 
   const refresh = async () => {
     setBusy(true);
@@ -32,16 +35,16 @@ export function RefreshButton({ className = '' }: { className?: string }) {
 
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
-      {loadedAt && <span className="hidden text-caption text-text-secondary sm:inline">Updated {loadedAt}</span>}
+      {loadedAt && <span className="hidden text-caption text-text-secondary sm:inline">{t('Updated {loadedAt}', { loadedAt })}</span>}
       <button
         type="button"
         onClick={() => void refresh()}
         disabled={busy}
-        title="Load the latest from the server"
+        title={t('Load the latest from the server')}
         className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-bg px-3 text-body-sm font-semibold text-text hover:bg-bg-subtle disabled:opacity-60"
       >
         <RefreshIcon size={16} className={busy ? 'animate-spin' : undefined} />
-        {busy ? 'Refreshing…' : 'Refresh'}
+        {busy ? t('Refreshing…') : t('Refresh')}
       </button>
     </span>
   );

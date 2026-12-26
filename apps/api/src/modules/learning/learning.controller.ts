@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException,
 import type { SessionUser } from '@qademy/shared';
 import { signedVideo } from '../media/video-address';
 import { SessionService, type HttpRequest } from '../auth/session.service';
+import { readerLanguage } from '../catalog/course-language.interceptor';
 import { ChecksDto, EnrollDto, isCourseSlug, PositionDto, ProgressDto, QuizStartDto, QuizSubmitDto } from './learning.dto';
 import { LearningService } from './learning.service';
 import { PlayerService, PRIVATE, sendResource, sendSubtitles, type PlayerFile } from './player.service';
@@ -155,7 +156,7 @@ export class LearningController {
       return res.send(JSON.stringify(signedVideo(id)));
     }
     let out: PlayerFile;
-    if (file === 'index.html') out = this.player.indexHtml(course.dir);
+    if (file === 'index.html') out = this.player.indexHtml(course.dir, readerLanguage(req));
     else if (this.player.siteFile(file)) out = this.player.siteFile(file)!;
     else if (file === 'content.js') {
       const state = await this.learning.state(user, course.slug, await this.sessions.priceCountry(req));
@@ -170,6 +171,7 @@ export class LearningController {
         durations: state.durations,
         videoPageIds: state.videoPageIds,
         watched: state.watched,
+        summaries: await this.learning.summaries(course.courseId),
         resumePageId: state.resumePageId,
         // Quizzes are marked on the server for an enrolled learner (FR-LRN-007): their questions come without answers.
         markOnServer: state.enrolled,

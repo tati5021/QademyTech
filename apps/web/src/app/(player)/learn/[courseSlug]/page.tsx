@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PlayerFrame } from '@/components/learning/player-frame';
 import { formatCoursePrice } from '@/lib/catalog';
-import { getCourseState } from '@/lib/learning';
+import { getCourseState, getCourseStudy } from '@/lib/learning';
 
 type Params = Promise<{ courseSlug: string }>;
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -35,5 +35,6 @@ export default async function LearnPage({ params, searchParams }: { params: Para
   const question = typeof search.question === 'string' && PAGE_ID.test(search.question) ? search.question : null;
   const src = `/learn-player/${encodeURIComponent(state.slug)}/index.html${page ? `#${page}` : ''}`;
 
-  return <PlayerFrame slug={state.slug} title={state.title} src={src} state={state} priceLabel={formatCoursePrice(state.salePriceMinor ?? state.priceMinor, state.currency)} page={page} question={question} assignment={search.assignment === '1'} />;
+  const study = state.enrolled ? await getCourseStudy(state.slug) : null;
+  return <PlayerFrame slug={state.slug} title={state.title} src={src} state={state} priceLabel={formatCoursePrice(state.salePriceMinor ?? state.priceMinor, state.currency)} page={page} question={question} study={study} assignment={search.assignment === '1'} />;
 }

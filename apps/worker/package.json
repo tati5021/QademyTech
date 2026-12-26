@@ -9,6 +9,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@qademy/ai": "^0.1.0",
     "@qademy/db": "^0.1.0",
     "@qademy/shared": "^0.1.0",
     "bullmq": "^6.7.13",

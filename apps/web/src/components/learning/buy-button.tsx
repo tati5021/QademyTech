@@ -7,6 +7,8 @@ import { ApiError, apiPost } from '@/lib/api';
 import { money } from '@/lib/money';
 import { useCheckout } from './checkout';
 import { CouponField } from './coupon-field';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
 
 /**
  * Buy one paid course straight away: collects the payment, then opens the course. With `coupons`, the learner can
@@ -25,6 +27,7 @@ export function BuyButton({
   coupons?: boolean;
   initialCoupon?: string;
 }) {
+  const t = useT();
   const router = useRouter();
   const [coupon, setCoupon] = useState<CouponCheck | null>(null);
   const open = () => {
@@ -63,14 +66,13 @@ export function BuyButton({
         className={`rounded-md bg-primary px-4 py-3 text-button text-on-primary transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70 ${className}`}
       >
         {busy ? (
-          'Opening checkout…'
+          t('Opening checkout…')
         ) : coupon ? (
           <>
-            Buy for {money(coupon.totalMinor, coupon.currency)}{' '}
-            <s className="font-normal opacity-80">
-              <span className="sr-only">instead of </span>
+            {rich(t, 'Buy for {totalMinor} {s}', { totalMinor: money(coupon.totalMinor, coupon.currency), s: <s className="font-normal opacity-80">
+              <span className="sr-only">{t('instead of')}{' '}</span>
               {money(coupon.totalMinor + coupon.discountMinor, coupon.currency)}
-            </s>
+            </s> })}
           </>
         ) : (
           children

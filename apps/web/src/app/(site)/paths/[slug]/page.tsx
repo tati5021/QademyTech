@@ -12,6 +12,9 @@ import { CatalogUnavailable, formatHours, getLearningPath, plural } from '@/lib/
 import { getSessionUser } from '@/lib/session';
 import { canonical, shareCard } from '@/lib/site-url';
 import { getLearningPathPreview } from '@/lib/studio';
+import { getT } from '@/lib/i18n';
+import { count, hours } from '@/lib/counts';
+import { rich } from '@/lib/rich';
 
 type Params = Promise<{ slug: string }>;
 
@@ -35,12 +38,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 /** A learning path (FR-CRT-004): its courses in order, how far the signed-in person is, and the certificate it earns. */
 export default async function LearningPathPage({ params }: { params: Params }) {
+  const t = await getT();
   const path = await load((await params).slug);
   if (path === 'unavailable') {
     return (
       <section className="mx-auto max-w-page px-4 py-12 md:px-6">
-        <h1 className="font-display text-h1">Learning path</h1>
-        <p className="mt-3 text-body-lg text-text-secondary">We couldn’t load this path just now. Please try again in a moment.</p>
+        <h1 className="font-display text-h1">{t('Learning path')}</h1>
+        <p className="mt-3 text-body-lg text-text-secondary">{t('We couldn’t load this path just now. Please try again in a moment.')}</p>
       </section>
     );
   }
@@ -53,46 +57,45 @@ export default async function LearningPathPage({ params }: { params: Params }) {
       {path.published && <JsonLd make={(site) => courseListJsonLd(site, path.courses.flatMap((c) => (c.card ? [c.card.slug] : [])))} />}
       {!path.published && (
         <p role="status" className="mb-6 rounded-md border border-border bg-amber-100 p-3 text-body-sm text-amber-900">
-          Not published: only admins and content moderators can see this path.{' '}
-          <Link href="/admin/learning-paths" className="font-semibold underline underline-offset-2">
-            Edit it in Learning paths
-          </Link>
+          {rich(t, 'Not published: only admins and content moderators can see this path. {link}', { link: <Link href="/admin/learning-paths" className="font-semibold underline underline-offset-2">
+            {t('Edit it in Learning paths')}
+          </Link> })}
         </p>
       )}
       <Link href="/paths" className="text-body-sm text-text-secondary hover:text-primary">
-        ← Learning paths
+        {t('← Learning paths')}
       </Link>
       <h1 className="mt-2 max-w-3xl font-display text-h1 break-words">{path.title}</h1>
       <p className="mt-3 max-w-3xl text-body-lg break-words text-text-secondary">{path.summary}</p>
       <p className="mt-3 text-body-sm">
-        {plural(total, 'course')}
-        {path.minutes > 0 && ` · about ${formatHours(path.minutes)} of study`} · one certificate for the whole path
+        {count(t, total, '{n} course', '{n} courses')}
+        {path.minutes > 0 && t(' · about {minutes} of study', { minutes: hours(t, path.minutes) })}{' '}{t('· one certificate for the whole path')}
       </p>
 
       <section aria-labelledby="path-certificate" className="mt-6 max-w-3xl rounded-lg border border-border p-5">
         <h2 id="path-certificate" className="font-display text-h4">
-          {path.certificateCode ? 'You’ve earned this path’s certificate' : 'The path’s certificate'}
+          {path.certificateCode ? t('You’ve earned this path’s certificate') : t('The path’s certificate')}
         </h2>
         {path.certificateCode ? (
           <Link href={`/certificates/${path.certificateCode}`} className="mt-3 inline-flex h-11 items-center rounded-md bg-primary px-5 text-button text-on-primary hover:bg-primary-hover">
-            View certificate
+            {t('View certificate')}
           </Link>
         ) : (
           <>
             <p className="mt-1 text-body-sm text-text-secondary">
-              Complete every course, in any order, and you get one combined certificate by email, as well as each course’s own. Courses you have already completed count.
+              {t('Complete every course, in any order, and you get one combined certificate by email, as well as each course’s own. Courses you have already completed count.')}
             </p>
             {path.completed > 0 && (
               <div className="mt-3">
-                <div role="progressbar" aria-label="Courses completed" aria-valuemin={0} aria-valuemax={total} aria-valuenow={path.completed} aria-valuetext={`${path.completed} of ${total}`} className="h-2 overflow-hidden rounded-full bg-bg-muted">
+                <div role="progressbar" aria-label={t('Courses completed')} aria-valuemin={0} aria-valuemax={total} aria-valuenow={path.completed} aria-valuetext={`${path.completed} of ${total}`} className="h-2 overflow-hidden rounded-full bg-bg-muted">
                   <div className="h-full rounded-full bg-primary" style={{ width: `${(100 * path.completed) / total}%` }} />
                 </div>
                 <p className="mt-1 text-caption text-text-secondary">
-                  {path.completed} of {total} courses completed
+                  {t('{completed} of {total} courses completed', { completed: path.completed, total })}
                 </p>
               </div>
             )}
-            {missing && <p className="mt-3 text-body-sm font-semibold">One or more of its courses aren’t available just now, so the path can’t be finished until they are back or replaced.</p>}
+            {missing && <p className="mt-3 text-body-sm font-semibold">{t('One or more of its courses aren’t available just now, so the path can’t be finished until they are back or replaced.')}</p>}
           </>
         )}
       </section>
@@ -113,7 +116,7 @@ export default async function LearningPathPage({ params }: { params: Params }) {
 
       <section aria-labelledby="path-courses" className="mt-10">
         <h2 id="path-courses" className="font-display text-h2">
-          Courses
+          {t('Courses')}
         </h2>
         <ol className="mt-5 flex max-w-3xl flex-col gap-4">
           {path.courses.map((c, i) => (
@@ -127,7 +130,8 @@ export default async function LearningPathPage({ params }: { params: Params }) {
   );
 }
 
-function PathCourse({ course, n }: { course: LearningPathCourse; n: number }) {
+async function PathCourse({ course, n }: { course: LearningPathCourse; n: number }) {
+  const t = await getT();
   const { card } = course;
   const enrolled = course.progressPct !== null;
   return (
@@ -152,20 +156,19 @@ function PathCourse({ course, n }: { course: LearningPathCourse; n: number }) {
         </h3>
         {card ? (
           <p className="mt-1 text-caption text-text-secondary">
-            {card.instructor} · {COURSE_LEVEL_LABEL[card.level]}
+            {card.instructor} · {t(COURSE_LEVEL_LABEL[card.level])}
             {!!card.stats?.minutes && ` · ${formatHours(card.stats.minutes)}`}
           </p>
         ) : (
-          <p className="mt-1 text-caption text-text-secondary">Not in the catalog just now.</p>
+          <p className="mt-1 text-caption text-text-secondary">{t('Not in the catalog just now.')}</p>
         )}
         {course.completed ? (
-          <p className="mt-2 text-body-sm font-semibold text-success-600">Completed</p>
+          <p className="mt-2 text-body-sm font-semibold text-success-600">{t('Completed')}</p>
         ) : enrolled ? (
           <p className="mt-2 text-body-sm">
-            {course.progressPct}% complete ·{' '}
-            <Link href={`/learn/${course.slug}`} className="font-semibold text-primary underline underline-offset-2">
-              Continue<span className="sr-only"> {course.title}</span>
-            </Link>
+            {course.progressPct}{rich(t, '% complete · {link}', { link: <Link href={`/learn/${course.slug}`} className="font-semibold text-primary underline underline-offset-2">
+              {rich(t, 'Continue{span}', { span: <span className="sr-only"> {course.title}</span> })}
+            </Link> })}
           </p>
         ) : (
           card && (

@@ -1,7 +1,7 @@
 /** Server-side reads of the learning API for the signed-in learner (the session cookie is passed along). */
 import { cache } from 'react';
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type AchievementsView, type LeaderboardView, type MyLearningPaths, type Cart, type CertificateView, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseReviews, type LearningGoalView, type MyCourse, type OrderSummary, type PaymentsConfig, type Recommendations, type SubscriptionOffer, type GiftView, type SentGift, type BusinessView, type TeamInviteView, type StudyGroupList, type StudyGroupView, type MyStudyGroup } from '@qademy/shared';
+import { SESSION_COOKIE, type AchievementsView, type LeaderboardView, type MyLearningPaths, type Cart, type CertificateView, type CourseAnnouncements, type NotificationList, type UnreadCount, type Wishlist, type WishlistSlugs, type CourseLearningState, type CourseStudy, type ExamView, type ProjectView, type CourseLiveClasses, type LiveClassView, type CourseReviews, type LearningGoalView, type MyCourse, type OrderSummary, type PaymentsConfig, type Recommendations, type SubscriptionOffer, type GiftView, type SentGift, type BusinessView, type TeamInviteView, type StudyGroupList, type StudyGroupView, type MyStudyGroup } from '@qademy/shared';
 import { apiFetch } from './api-server';
 
 async function get<T>(path: string): Promise<T | null> {
@@ -17,6 +17,15 @@ async function get<T>(path: string): Promise<T | null> {
 
 /** Enrolment and progress for one course (a guest's view when signed out); null if the course isn't there. */
 export const getCourseState = (slug: string) => get<CourseLearningState>(`/learning/courses/${encodeURIComponent(slug)}/state`);
+
+/** What the AI features offer an enrolled learner in the course (FR-ADV-001, FR-ADV-003); null for others or when the API is down. */
+export const getCourseStudy = (slug: string) => get<CourseStudy>(`/learning/courses/${encodeURIComponent(slug)}/study`);
+
+/** A proctored exam (FR-ADV-005); 'missing' when there is none on the page or the learner isn't enrolled. */
+export const getExam = cache((slug: string, pageId: string) => openLink<ExamView>(`/learning/courses/${encodeURIComponent(slug)}/exams/${encodeURIComponent(pageId)}`));
+
+/** A hands-on lab (FR-ADV-009) of a course the learner is enrolled in. */
+export const getLab = cache((slug: string, pageId: string) => openLink<ProjectView>(`/learning/courses/${encodeURIComponent(slug)}/labs/${encodeURIComponent(pageId)}`));
 
 /** The signed-in learner's courses, or null when signed out or the API is down. */
 export const getMyCourses = (archived = false) => get<MyCourse[]>(`/learning/my-courses${archived ? '?archived=1' : ''}`);
@@ -37,6 +46,10 @@ export const getStudyGroups = (slug: string) => get<StudyGroupList>(`/learning/c
 export const getMyStudyGroups = () => get<MyStudyGroup[]>('/study-groups');
 export const getStudyGroup = cache((id: string) => openLink<StudyGroupView>(`/study-groups/${encodeURIComponent(id)}`));
 
+/** Live classes (FR-ADV-004): a course's, and those coming up for the signed-in learner. */
+export const getCourseLiveClasses = cache((slug: string) => openLink<CourseLiveClasses>(`/learning/courses/${encodeURIComponent(slug)}/live-classes`));
+export const getMyLiveClasses = () => get<LiveClassView[]>('/learning/live-classes');
+
 /** What an invitation to a team shows (FR-PAY-012). */
 export const getTeamInvite = (token: string) => openLink<TeamInviteView>(`/business/join/${encodeURIComponent(token)}`);
 
@@ -44,7 +57,7 @@ async function openLink<T>(path: string): Promise<T | 'missing' | 'unavailable'>
   const session = (await cookies()).get(SESSION_COOKIE)?.value;
   try {
     const res = await apiFetch(path, session ? { cookie: `${SESSION_COOKIE}=${encodeURIComponent(session)}` } : {});
-    return res.ok ? ((await res.json()) as T) : res.status === 404 ? 'missing' : 'unavailable';
+    return res.ok ? ((await res.json()) as T) : res.status === 404 || res.status === 403 ? 'missing' : 'unavailable';
   } catch {
     return 'unavailable';
   }

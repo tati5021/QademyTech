@@ -12,12 +12,15 @@ import {
 } from '@qademy/shared';
 import { ApiError, apiSend } from '@/lib/api';
 import { useTimeZone } from '../time-zone';
+import { useT } from '@/components/language';
+import { count, dated } from '@/lib/counts';
 
 const input = 'mt-1 w-full rounded-md border border-border-strong bg-bg px-3 text-body';
 const plural = (n: number, w: string) => `${n.toLocaleString('en-IN')} ${w}${n === 1 ? '' : 's'}`;
 
 /** Instructor › Announcements (FR-INS-015): choose a course, write an announcement and send it; see and delete those sent. */
 export function AnnouncementsManager({ courses, initial }: { courses: AnnouncementCourse[]; initial: InstructorAnnouncements | null }) {
+  const t = useT();
   const id = useId();
   const router = useRouter();
   const timeZone = useTimeZone();
@@ -33,7 +36,7 @@ export function AnnouncementsManager({ courses, initial }: { courses: Announceme
 
   const course = data?.course ?? null;
   const path = course ? `/studio/announcements/${encodeURIComponent(course.slug)}` : '';
-  const when = (iso: string) => formatInZone(iso, 'dateTime', timeZone);
+  const when = (iso: string) => dated(t, formatInZone(iso, 'dateTime', timeZone));
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,11 +57,11 @@ export function AnnouncementsManager({ courses, initial }: { courses: Announceme
       setData(next);
       setTitle('');
       setBody('');
-      setStatus(`Sent to ${plural(next.announcements[0]?.recipients ?? 0, 'learner')} of “${course.title}”.`);
+      setStatus(t('Sent to {plural} of “{title}”.', { plural: count(t, next.announcements[0]?.recipients ?? 0, '{n} learner', '{n} learners'), title: course.title }));
     } catch (err) {
       const fields = err instanceof ApiError ? (err.body as { fields?: Partial<Record<AnnouncementField, string>> }).fields : undefined;
       if (fields) setErrors(fields);
-      else setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      else setError(err instanceof Error ? err.message : t('Something went wrong. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -69,10 +72,10 @@ export function AnnouncementsManager({ courses, initial }: { courses: Announceme
     setError('');
     try {
       setData(await apiSend<InstructorAnnouncements>('DELETE', `${path}/${encodeURIComponent(annId)}`));
-      setStatus(`“${annTitle}” is deleted: learners no longer see it on the course page.`);
+      setStatus(t('“{annTitle}” is deleted: learners no longer see it on the course page.', { annTitle }));
       setConfirming(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setError(err instanceof Error ? err.message : t('Something went wrong. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -89,7 +92,7 @@ export function AnnouncementsManager({ courses, initial }: { courses: Announceme
     <>
       <div className="mt-6 max-w-md">
         <label htmlFor={`${id}-course`} className="text-label">
-          Course
+          {t('Course')}
         </label>
         <select
           id={`${id}-course`}
@@ -99,7 +102,7 @@ export function AnnouncementsManager({ courses, initial }: { courses: Announceme
         >
           {courses.map((c) => (
             <option key={c.slug} value={c.slug}>
-              {c.title} ({plural(c.learners, 'learner')})
+              {c.title} ({count(t, c.learners, '{n} learner', '{n} learners')})
             </option>
           ))}
         </select>
@@ -115,27 +118,25 @@ export function AnnouncementsManager({ courses, initial }: { courses: Announceme
       )}
 
       {data === null || course === null ? (
-        <p className="mt-6 text-body text-text-secondary">We couldn’t load this course’s announcements just now. Please try again in a moment.</p>
+        <p className="mt-6 text-body text-text-secondary">{t('We couldn’t load this course’s announcements just now. Please try again in a moment.')}</p>
       ) : (
         <div className="mt-6 grid items-start gap-8 lg:grid-cols-2">
           <section aria-labelledby={`${id}-new`} className="rounded-lg border border-border p-5">
             <h2 id={`${id}-new`} className="font-display text-h4">
-              New announcement
+              {t('New announcement')}
             </h2>
             <p className="mt-1 text-body-sm text-text-secondary">
-              It goes to {plural(course.learners, 'learner')} enrolled in “{course.title}”. {data.sentThisWeek} of {ANNOUNCEMENT_LIMITS.perWindow} sent in the last{' '}
-              {ANNOUNCEMENT_LIMITS.windowDays} days.
+              {t('It goes to {learners} enrolled in “{title}”. {sentThisWeek} of {perWindow} sent in the last {windowDays} days.', { learners: count(t, course.learners, '{n} learner', '{n} learners'), title: course.title, sentThisWeek: data.sentThisWeek, perWindow: ANNOUNCEMENT_LIMITS.perWindow, windowDays: ANNOUNCEMENT_LIMITS.windowDays })}
             </p>
             {data.nextAllowedAt ? (
               <p className="mt-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-body-sm text-amber-900">
-                You’ve sent {ANNOUNCEMENT_LIMITS.perWindow} announcements to this course in the last {ANNOUNCEMENT_LIMITS.windowDays} days. You can send the next one from{' '}
-                {when(data.nextAllowedAt)}.
+                {t('You’ve sent {perWindow} announcements to this course in the last {windowDays} days. You can send the next one from {nextAllowedAt}.', { perWindow: ANNOUNCEMENT_LIMITS.perWindow, windowDays: ANNOUNCEMENT_LIMITS.windowDays, nextAllowedAt: when(data.nextAllowedAt) })}
               </p>
             ) : (
               <form onSubmit={send} noValidate className="mt-4 flex flex-col gap-4">
                 <div>
                   <label htmlFor={`${id}-title`} className="text-label">
-                    Title
+                    {t('Title')}
                   </label>
                   <input
                     id={`${id}-title`}
@@ -153,7 +154,7 @@ export function AnnouncementsManager({ courses, initial }: { courses: Announceme
                 </div>
                 <div>
                   <label htmlFor={`${id}-body`} className="text-label">
-                    Message
+                    {t('Message')}
                   </label>
                   <textarea
                     id={`${id}-body`}
@@ -169,7 +170,7 @@ export function AnnouncementsManager({ courses, initial }: { courses: Announceme
                     className={`${input} py-2`}
                   />
                   <p id={`${id}-body-hint`} className="mt-1 text-caption text-text-secondary">
-                    Plain text, up to {ANNOUNCEMENT_LIMITS.bodyMax.toLocaleString('en-IN')} characters. It can’t be changed once sent.
+                    {t('Plain text, up to {bodyMax} characters. It can’t be changed once sent.', { bodyMax: ANNOUNCEMENT_LIMITS.bodyMax.toLocaleString('en-IN') })}
                   </p>
                   {err('body')}
                 </div>
@@ -180,9 +181,9 @@ export function AnnouncementsManager({ courses, initial }: { courses: Announceme
                     aria-busy={busy}
                     className="inline-flex h-11 items-center rounded-md bg-primary px-5 text-button text-on-primary hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {busy ? 'Sending…' : `Send to ${plural(course.learners, 'learner')}`}
+                    {busy ? t('Sending…') : t('Send to {learners}', { learners: count(t, course.learners, '{n} learner', '{n} learners') })}
                   </button>
-                  {course.learners === 0 && <p className="mt-1 text-body-sm text-text-secondary">Nobody is enrolled yet.</p>}
+                  {course.learners === 0 && <p className="mt-1 text-body-sm text-text-secondary">{t('Nobody is enrolled yet.')}</p>}
                 </div>
               </form>
             )}
@@ -190,10 +191,10 @@ export function AnnouncementsManager({ courses, initial }: { courses: Announceme
 
           <section aria-labelledby={`${id}-sent`}>
             <h2 id={`${id}-sent`} className="font-display text-h4">
-              Sent
+              {t('Sent')}
             </h2>
             {data.announcements.length === 0 ? (
-              <p className="mt-2 text-body text-text-secondary">No announcements sent to this course yet.</p>
+              <p className="mt-2 text-body text-text-secondary">{t('No announcements sent to this course yet.')}</p>
             ) : (
               <ul className="mt-3 flex flex-col gap-3">
                 {data.announcements.map((a) => (
@@ -203,23 +204,23 @@ export function AnnouncementsManager({ courses, initial }: { courses: Announceme
                         {a.title}
                       </h3>
                       <p className="text-caption text-text-secondary">
-                        {when(a.createdAt)} · sent to {plural(a.recipients, 'learner')}
+                        {t('{createdAt} · sent to {recipients}', { createdAt: when(a.createdAt), recipients: count(t, a.recipients, '{n} learner', '{n} learners') })}
                       </p>
                       <SentText title={a.title} body={a.body} />
                       <div className="mt-2 -ml-3 flex flex-wrap items-center gap-2">
                         {confirming === a.id ? (
                           <>
-                            <span className="pl-3 text-body-sm">Delete it? Emails already sent stay sent.</span>
+                            <span className="pl-3 text-body-sm">{t('Delete it? Emails already sent stay sent.')}</span>
                             <button type="button" disabled={busy} onClick={() => void remove(a.id, a.title)} className="inline-flex h-11 items-center rounded-md px-3 text-button font-semibold text-danger-600 hover:bg-bg-subtle">
-                              Yes, delete it
+                              {t('Yes, delete it')}
                             </button>
                             <button type="button" onClick={() => setConfirming(null)} className="inline-flex h-11 items-center rounded-md px-3 text-button text-text-secondary hover:bg-bg-subtle">
-                              Keep it
+                              {t('Keep it')}
                             </button>
                           </>
                         ) : (
-                          <button type="button" onClick={() => setConfirming(a.id)} aria-label={`Delete: ${a.title}`} className="inline-flex h-11 items-center rounded-md px-3 text-button text-danger-600 hover:bg-bg-subtle">
-                            Delete
+                          <button type="button" onClick={() => setConfirming(a.id)} aria-label={t('Delete: {title}', { title: a.title })} className="inline-flex h-11 items-center rounded-md px-3 text-button text-danger-600 hover:bg-bg-subtle">
+                            {t('Delete')}
                           </button>
                         )}
                       </div>
@@ -237,6 +238,7 @@ export function AnnouncementsManager({ courses, initial }: { courses: Announceme
 
 /** A sent announcement's text: its first 4 lines, and all of it on request when there is more. */
 function SentText({ title, body }: { title: string; body: string }) {
+  const t = useT();
   const id = useId();
   const text = useRef<HTMLParagraphElement>(null);
   const [open, setOpen] = useState(false);
@@ -262,10 +264,10 @@ function SentText({ title, body }: { title: string; body: string }) {
           onClick={() => setOpen(!open)}
           aria-expanded={open}
           aria-controls={id}
-          aria-label={`${open ? 'Show less' : 'Read all'}: ${title}`}
+          aria-label={`${open ? t('Show less') : t('Read all')}: ${title}`}
           className="-ml-3 inline-flex h-11 items-center rounded-md px-3 text-button text-primary hover:bg-bg-subtle"
         >
-          {open ? 'Show less' : 'Read all'}
+          {open ? t('Show less') : t('Read all')}
         </button>
       )}
     </>

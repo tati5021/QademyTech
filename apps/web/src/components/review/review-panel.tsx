@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { CODE_LANGUAGES, COURSE_LEVELS, allPages, checklistProblem, freePageIds, isVideoAddress, languageList, pageCountProblem, previewSummary, rejectionProblem, slugify, uploadedVideoId, type CategoryOption, type DraftDetail, type ReviewChecklist } from '@qademy/shared';
+import { translationLanguages, CODE_LANGUAGES, COURSE_LEVELS, allPages, checklistProblem, freePageIds, isVideoAddress, languageList, pageCountProblem, previewSummary, rejectionProblem, slugify, uploadedVideoId, type CategoryOption, type DraftDetail, type ReviewChecklist } from '@qademy/shared';
 import { useTimeZone } from '@/components/time-zone';
 import { Field, formatDate, input, primaryBtn, secondaryBtn, smallBtn, StatusBadge, dangerBtn } from '@/components/builder/ui';
 import { messageOf, studioRequest } from '@/lib/studio-client';
@@ -137,7 +137,7 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
   const notReady = tooSmall ? null : checklistProblem(draft.content, checklist);
   const counts = {
     code: pages.filter((p) => p.kind === 'code').length,
-    labs: pages.filter((p) => p.kind === 'lab').length,
+    labs: pages.filter((p) => p.kind === 'lab' || p.kind === 'project').length,
     quizzes: pages.filter((p) => p.kind === 'quiz').length,
     questions: pages.reduce((n, p) => n + (p.quiz?.questions.length ?? 0), 0),
     assignments: pages.filter((p) => p.kind === 'assignment').length,
@@ -346,6 +346,28 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
                 </ul>
               </>
             )}
+            {translationLanguages(draft.language ?? 'en').map(({ code, name }) => {
+              const own = draft.translations?.[code];
+              if (!own) return null;
+              return (
+                <div key={code} className="mt-3 border-t border-border pt-3" lang={code}>
+                  <p className="text-label" lang="en">Details in {name}</p>
+                  <p className="mt-1 text-body-sm font-semibold">{own.title}</p>
+                  <p className="text-body-sm">{own.subtitle}</p>
+                  <p className="mt-1 text-body-sm whitespace-pre-line text-text-secondary">{own.description}</p>
+                  {[own.outcomes, own.requirements].map(
+                    (list, i) =>
+                      list.length > 0 && (
+                        <ul key={i} className="mt-1 list-disc pl-5 text-body-sm">
+                          {list.map((o) => (
+                            <li key={o}>{o}</li>
+                          ))}
+                        </ul>
+                      ),
+                  )}
+                </div>
+              );
+            })}
           </section>
 
           <section className="rounded-lg border border-border p-4">

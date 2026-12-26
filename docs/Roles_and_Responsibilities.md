@@ -1,8 +1,8 @@
 # Qademy roles and responsibilities
 
-Who uses qademy.tech, what each of them is responsible for, and what each can do. The list covers the people, the staff roles and the systems that act on the site. It is recorded as of 25 December 2026 and matches section 2.3 of the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11).
+Who uses qademy.tech, what each of them is responsible for, and what each can do. The list covers the people, the staff roles and the systems that act on the site. It is recorded as of 26 December 2026 and matches section 2.3 of the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11).
 
-**Built** means the site does it today and the test bed checks it. **Planned** means the FRD asks for it but it is not built yet; the requirement ID says where. Build status for every requirement is in [Requirements.md](Requirements.md).
+**Built** means the site does it today and the test bed checks it. **Partly built** means it works and is checked with a stand-in, but has not been tried with the real service or phone (the Claude API, Zoom, Expo). **Planned** means the FRD asks for it but it is not built yet; the requirement ID says where. Build status for every requirement is in [Requirements.md](Requirements.md).
 
 ## How roles work
 
@@ -46,6 +46,8 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Browse, search and open course pages | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Open a course's free preview pages | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Check a certificate on its public page | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Use the site in English or Hindi | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Take skill and placement tests, and see career tracks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Enrol, buy courses (one, or a cart in one payment), learn in the player, earn certificates | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See Purchases and download invoices | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Subscribe for a month or a year, and cancel | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -67,6 +69,11 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Keep notes and bookmarks at video times in courses they’re enrolled in | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Read and search a lesson video’s transcript, and play from a line | ✅ (free preview pages) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Watch a lesson video with subtitles in a language it has them in, and find courses by it | ✅ (free preview pages) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ask the AI tutor, read lecture summaries and practise in courses they’re enrolled in | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Join live classes of their courses, and webinars | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Take proctored exams and hands-on labs in courses they’re enrolled in | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Keep the last skill test result, and tick off projects and interview questions of a career track | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Use the mobile app, keep lectures on the phone and get push notifications | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keep a wishlist of courses | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See courses recommended to them, with why | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Archive courses in My learning, and move them back | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -89,6 +96,9 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Reply publicly to reviews of own courses, change or delete the reply | — | — | ✅ | — | — | — | — |
 | Give own identity and tax details (PAN, GSTIN, PAN card) | — | — | ✅ | — | — | — | — |
 | Build courses, submit them for review | — | — | ✅ | — | — | — | — |
+| Have captions, summaries, practice questions and flashcards made for own courses, and correct them | — | — | ✅ | — | — | — | — |
+| Plan live classes and webinars for own published courses | — | — | ✅ | — | — | — | — |
+| Review the proctored exams of own courses | — | — | ✅ | — | — | — | — |
 | Change a published course (as a new version, reviewed) | — | — | Own courses | — | — | — | — |
 | See a course’s versions and compare any two | — | — | Own courses | ✅ | — | — | ✅ |
 | Review courses against the quality checklist: approve, or send back with a reason | — | — | — | ✅ | — | — | ✅ |
@@ -96,6 +106,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Add, rename, move and reorder categories | — | — | — | ✅ | — | — | ✅ |
 | Change the home page’s banners and featured courses, and landing pages for search engines | — | — | — | ✅ | — | — | ✅ |
 | Make, change, publish and delete learning paths | — | — | — | ✅ | — | — | ✅ |
+| Write, publish and delete skill tests and career tracks | — | — | — | ✅ | — | — | ✅ |
 | Assign a course to an instructor | — | — | — | ✅ | — | — | ✅ |
 | Edit and publish a course directly, without its instructor | — | — | — | Courses they don't teach | — | — | Courses they don't teach |
 | Unpublish, publish again, delete an unused unpublished course | — | — | — | ✅ | — | — | ✅ |
@@ -136,6 +147,8 @@ Notes:
   - try a course's free preview pages;
   - choose the languages they learn in (from the globe in the header or footer), kept on their device: the catalog and search start with courses in those languages;
   - check a certificate on its public verification page;
+  - use the site in English or Hindi, chosen in the footer (FR-ADV-008);
+  - take skill and placement tests and see career tracks, without an account (FR-ADV-006, FR-ADV-007);
   - sign up or log in.
 
 ### Learner
@@ -188,6 +201,15 @@ Notes:
     - ask questions on a page of a course they are enrolled in (Q&A beside the player), answer other learners' questions and upvote helpful ones, and change or delete what they wrote; report a review, an instructor's reply, a question or an answer as inappropriate, with a reason (FR-COM-006); they are told of each answer to their questions, and when the instructor accepts one of their answers (FR-COM-001, FR-INS-013);
     - get the announcements the instructor of a course they are enrolled in sends, on Qademy and by email as they choose ("Announcements from your courses" on the Account page), and read them on the course page, newest first (FR-COM-003);
     - solve labs with checks: Check runs their program for each check and says what passed, and the page completes when all pass (FR-LRN-011);
+    - ask the AI tutor beside the player about the course, up to 40 questions in 24 hours; it answers from the course’s own text and subtitles and says where (FR-ADV-001, partly built);
+    - read a lecture’s summary under its video, and practise with questions and flashcards the instructor approved (FR-ADV-002, FR-ADV-003, partly built);
+    - join live classes of their courses, and webinars they take a place in, from 10 minutes before; be reminded an hour before; watch the recording afterwards (FR-ADV-004, partly built);
+    - take proctored exams, after agreeing to the camera: a photo is taken every 30 seconds, leaving three times hands the exam in, and a pass counts once the instructor accepts it; the photos are deleted (FR-ADV-005);
+    - solve hands-on labs: write browser tests for a small web app, in the browser, until they pass and find every planted bug (FR-ADV-009);
+    - take skill and placement tests (`/skill-tests`) and see their level, what to work on and courses to start with (FR-ADV-006);
+    - follow a career track (`/career-tracks`): its learning paths, projects and interview questions, ticking off what they have done (FR-ADV-007);
+    - use the mobile app: learn, keep lectures on the phone to watch without a connection, and get push notifications (NFR-014, FR-LRN-012, FR-NOT-006, partly built);
+    - use the site in English or Hindi, chosen in the footer or Account › Preferences (FR-ADV-008);
     - hand in work for an assignment page (a written answer, a link or files, as it asks) with the Assignment button beside the player, change it until it is graded, and hand it in again if the instructor sends it back; see the grade and feedback, and are told of them; a pass completes the page (FR-LRN-008);
     - grade other learners' work, without names, for an assignment graded by peers, once they have handed in their own (FR-LRN-008);
     - get a PDF certificate with a public verification link when they finish a course, and add it to their LinkedIn profile or share it in a LinkedIn post from its page (FR-CRT-003).
@@ -214,6 +236,9 @@ Notes:
   - **Study groups** (from each course in Teach on Qademy): start a group, or a cohort with a start and a finish day; read and write in any group of their courses, edit it, remove people or delete it. (FR-COM-004)
   - **Reviews** (`/instructor/reviews`): read the reviews of their published courses, those without a reply first, with how many are left, and reply to one publicly; the reply shows under the review on the course page with their name, and the learner is told. Change it (marked edited) or delete it, here or on the course page. A reply a moderator hid shows them why, and can only be deleted (FR-INS-014).
   - **Assignments** (`/instructor/submissions`): see the work learners hand in for their courses' assignments, to grade first; grade it with points and written feedback, change a grade, or send it back saying what to change; they are told when work is handed in (FR-INS-016).
+  - **Live classes** (`/instructor/live`): plan a class for the learners of a published course, or a webinar for anyone with an account, in Zoom or at a meeting link of their own; move or cancel it, start it, and add its recording to the course (FR-ADV-004, partly built).
+  - **Proctored exams** (`/instructor/exams`): see the exams waiting for them, with the camera photos and what happened, and accept a pass or refuse it with a reason the learner is told (FR-ADV-005).
+  - **AI study help** (from each course in Teach on Qademy): have AI write lecture summaries, practice questions and flashcards; change, approve or refuse them. Learners see questions and flashcards only once they are approved (FR-ADV-002, FR-ADV-003, partly built).
   - **Dashboard** (`/instructor/dashboard`): see enrolments, earnings and new reviews with their average rating, for the last 7, 30 or 90 days, 12 months, all time or chosen dates; as totals, charts per day or month, a table, and per course; narrow it to one course (FR-INS-017).
   - **Analytics** (`/instructor/analytics`): for the learners who enrolled in a period, each course's completion rate, average progress and active learners; for one course, how many reached and completed each page, with the biggest drops marked, and each quiz's pass rate, first and best scores and hardest questions (FR-INS-018).
   - **Earnings** (`/instructor/earnings`): see the pending balance, what was earned and paid out, every sale (never who bought) and every payout; download a statement for each month as a PDF or CSV file (FR-INS-019). It says when the next payout is: on the 15th, Qademy pays what they earned up to the end of the month before, once it is at least ₹1,000, less 0.1% TDS; they are emailed when a payout is sent, held or refused (FR-INS-020, FR-NOT-002).
@@ -221,6 +246,10 @@ Notes:
     - create course drafts in the course builder: modules and pages (reading, code with a live editor, labs with up to 10 automatic checks of the learner's code (FR-LRN-011), quizzes with multiple choice, true or false and fill in the blank, a pass mark and an optional time limit, assignments with points, a pass mark, what to hand in, a grading guide and grading by the instructor or by other learners (FR-INS-007), lesson videos by link or uploaded);
     - upload a video of up to 4 GB to a reading page; Qademy converts it to 360p, 720p and 1080p and the builder shows its progress (FR-INS-003);
     - upload subtitles for a lesson video, one .vtt or .srt file for each of up to 20 languages, and download, replace or remove them (FR-ADV-008);
+    - have captions made automatically for an uploaded video, and correct them before adding them to the lesson (FR-INS-008);
+    - translate a course’s title, subtitle and description into Hindi (FR-ADV-008);
+    - build hands-on labs: a small web app, with copies that have a bug each for the learners’ tests to find, and try the lab in the builder (FR-ADV-009);
+    - make a quiz with a time limit a proctored exam (FR-ADV-005);
     - insert a Markdown, Word (.docx) or PDF file into a page, converted to the page's formatting; diagrams written as Mermaid code show as pictures (FR-INS-004);
     - attach files for learners to download (FR-LRN-005);
     - mark free preview pages;
@@ -238,8 +267,6 @@ Notes:
 - **Limits:**
   - A course needs at least one page before it can be submitted.
   - The Instructor role can't be taken away, and the account can't be deleted, while they teach a published course. Their courses are handed on first.
-- **Planned:**
-  - **Course content:** captions made automatically (FR-INS-008).
 
 ### Content moderator
 
@@ -273,6 +300,8 @@ Notes:
     - choose the home page's featured courses and their order (at most 10);
     - write landing pages for search engines at `/topics/<address>`, preview them, publish them and take them down.
   - **Learning paths** (Admin › Learning paths, FR-CRT-004): group 2 to 20 courses in order, with a title, summary and text; preview a path, publish it, change it or delete it. Certificates already earned stay valid.
+  - **Skill tests** (Admin › Skill tests, FR-ADV-006): write a skill or placement test: its questions by topic, and levels with advice and up to three courses; preview, publish, change or delete it.
+  - **Career tracks** (Admin › Career tracks, FR-ADV-007): join learning paths, projects, interview questions with answers and a placement test for a job role; preview, publish, change or delete it.
   - **Reported content** (Admin › Reported content):
     - see the reported reviews, instructors' replies, questions, answers, study groups and their messages, most reported first, with the reasons and details, never who reported them;
     - hide one (out of sight, and a review out of the course's rating), and restore it later;
@@ -371,11 +400,14 @@ Notes:
 | System | What it is responsible for |
 | --- | --- |
 | Qademy API (`apps/api`) | Enforces every rule above. Each request is checked against the signed-in account's roles, whatever the screen shows. Writes the audit log. |
-| Background worker (`apps/worker`) | Converts uploaded videos to HLS at 360p, 720p and 1080p with ffmpeg, recording progress for the course builder (FR-INS-003). Sends every email from a queue: sign-up code, welcome, password reset and change, receipt and invoice, certificate, and account suspended, reactivated, updated or closed. |
+| Background worker (`apps/worker`) | Converts uploaded videos to HLS at 360p, 720p and 1080p with ffmpeg, recording progress for the course builder (FR-INS-003). Sends every email from a queue: sign-up code, welcome, password reset and change, receipt and invoice, certificate, and account suspended, reactivated, updated or closed. Makes captions with Whisper on Qademy’s own server (FR-INS-008), the video file the mobile app keeps (FR-LRN-012) and, with the Claude API, summaries and practice; brings Zoom’s recordings into the course; sends push notifications; and deletes exam photos 30 days after the review, or 90 days after the exam at most. |
 | Razorpay | Takes payments (UPI, cards, net banking, wallets). Qademy never sees card details. A payment counts only with a valid Razorpay signature. With RazorpayX, it also holds instructors' bank accounts and UPI IDs: Qademy keeps only its token and a masked label. |
 | Google, LinkedIn, GitHub | Confirm who someone is when they sign up or log in with that provider. |
 | Search engine (Meilisearch) | Keeps the catalog searchable. |
 | Video hosts | Host lesson videos. Qademy plays them; instructors can also upload videos to Qademy, which converts them itself (FR-INS-003). |
+| Claude API (Anthropic) | Answers learners’ questions from the course’s own text and subtitles, and writes summaries and practice for the instructor to check (FR-ADV-001 to 003). It gets course text and the question, never who asks. Not yet tried with a real key. |
+| Zoom | Holds live classes and webinars and records them (FR-ADV-004). Not yet tried with a real account. |
+| Expo, Google and Apple | Deliver push notifications to the mobile app (FR-NOT-006). Not yet tried with real keys. |
 
 ## Safeguards between roles
 
@@ -388,6 +420,8 @@ Notes:
   - An unpublished course stays with the learners already enrolled.
 - **Payout details stay with the payment partner:** Qademy never stores a full bank account number or UPI ID, not even in the audit log or emails; changing them emails the instructor.
 - **Suspended means locked out:** sessions end at once, and the log-in page explains why. Someone with the wrong password is only told that it is wrong, so nobody learns which accounts are suspended.
+- **AI proposes, people decide:** learners see practice questions and flashcards written by AI only once the instructor has approved them.
+- **A person reviews every exam pass:** camera photos are seen by the course’s instructor, not judged by a program, and are deleted afterwards.
 
 ## Test accounts
 
