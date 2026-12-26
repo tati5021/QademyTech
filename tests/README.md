@@ -126,7 +126,7 @@ From the repository root:
 | `scripts/report.mjs` | Requirement coverage and the Markdown reports |
 | `scripts/tc.mjs` | `tc('<id>', …)`: declares an automated case, with its title from the catalog |
 | `scripts/video-fixtures.mjs` | Records the test videos in Chrome and serves them like a CDN; `scripts/pdf-text.mjs` reads the text of PDFs |
-| `tools/build_word_report.py` | The Word report (standard library only; on Windows with Word it also fills in the contents page numbers) |
+| `tools/build_word_report.py` | The Word report (with Pillow installed, its screenshots are made smaller; on Windows with Word it also fills in the contents page numbers) |
 | `tools/load.mjs`, `tools/load-data.sql`, `tools/load-pages.sql` | Plays thousands of learners against a copy of the database (docs/README.md, "Load") |
 
 A requirement's result is **Pass** when all its test cases pass and it is fully built, **Pass (partial)** when they pass

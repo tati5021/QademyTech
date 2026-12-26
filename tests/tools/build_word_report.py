@@ -9,8 +9,10 @@ Input:  docs/testing/results/test-results.json (written by tests/scripts/run.mjs
 Styles: Qademy_Developer_Manual.docx, so both documents look the same (styles, theme, numbering, footer).
 On Windows with Microsoft Word installed, Word then fills in the contents page numbers; elsewhere the
 contents fill in when the reader updates the field (right-click > Update Field).
-Standard library only.
+Screenshots are made smaller for the report when Pillow is installed (pip install pillow); the full-size ones stay in
+docs/testing/screenshots/. Otherwise the standard library only, and the report is about twice the size.
 """
+import io
 import json
 import os
 import re
@@ -19,8 +21,14 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from xml.sax.saxutils import escape
+
+try:
+    from PIL import Image
+except ImportError:
+    Image = None
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 RESULTS = os.path.join(ROOT, 'docs', 'testing', 'results', 'test-results.json')
@@ -168,6 +176,18 @@ def jpeg_size(path):
             return int.from_bytes(data[i + 7:i + 9], 'big'), int.from_bytes(data[i + 5:i + 7], 'big')
         i += 2 + length
     raise ValueError(f'Not a JPEG: {path}')
+
+
+def smaller(path):
+    """A screenshot at about 150 dots per inch of its place on the page: the report stays under GitHub's 50 MB warning."""
+    with Image.open(path) as im:
+        scale = min(1, 1000 / im.width, 2400 / im.height)
+        if scale < 1:
+            im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
+        out = io.BytesIO()
+        im.save(out, 'JPEG', quality=55, optimize=True, progressive=True)
+    data = out.getvalue()
+    return data if len(data) < os.path.getsize(path) else open(path, 'rb').read()
 
 
 def picture(rel_path, max_width=TEXT_WIDTH, max_height=11500):
@@ -473,8 +493,12 @@ def build_docx(d, output=OUTPUT, title='Test Report', content=None, landscape=Fa
         for name in names:
             data = replaced.get(name)
             out.writestr(name, data.encode('utf-8') if data is not None else tpl.read(name))
-        for name, path, _ in MEDIA:
-            out.write(path, name, compress_type=zipfile.ZIP_STORED)  # already compressed
+        if not Image:
+            print('Pillow is not installed, so the screenshots keep their full size: pip install pillow')
+        with ThreadPoolExecutor(4) as pool:
+            pictures = pool.map(smaller if Image else lambda path: open(path, 'rb').read(), [path for _, path, _ in MEDIA])
+            for (name, _, _), data in zip(MEDIA, pictures):
+                out.writestr(name, data, compress_type=zipfile.ZIP_STORED)  # already compressed
     os.replace(tmp, output)
 
 
