@@ -3,11 +3,16 @@ import { redirect } from 'next/navigation';
 import { SocialSignupForm } from '@/components/auth/social-signup-form';
 import { getPendingSocialSignup } from '@/lib/oauth';
 import { getSessionUser } from '@/lib/session';
+import { getT } from '@/lib/i18n';
 
-export const metadata = { title: 'Finish signing up' };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t('Finish signing up') };
+}
 
 /** After signing in with Google, LinkedIn or GitHub for the first time (FR-ACC-002). */
 export default async function SocialSignupPage() {
+  const t = await getT();
   if (await getSessionUser()) redirect('/my-learning');
   const pending = await getPendingSocialSignup();
   return (
@@ -15,9 +20,9 @@ export default async function SocialSignupPage() {
       <div className="mx-auto w-full max-w-[520px]">
         {pending ? (
           <>
-            <h1 className="font-display text-h2 md:text-h1">Finish creating your account</h1>
+            <h1 className="font-display text-h2 md:text-h1">{t('Finish creating your account')}</h1>
             <p className="mt-2 text-body text-text-secondary">
-              You signed in with {pending.providerName}. Check your details and accept the Terms to create your Qademy account.
+              {t('You signed in with {providerName}. Check your details and accept the Terms to create your Qademy account.', { providerName: pending.providerName })}
             </p>
             <div className="mt-8">
               <SocialSignupForm pending={pending} />
@@ -25,14 +30,14 @@ export default async function SocialSignupPage() {
           </>
         ) : (
           <>
-            <h1 className="font-display text-h2 md:text-h1">Your sign-in has expired</h1>
-            <p className="mt-2 text-body text-text-secondary">It took too long, or was started in another browser. Please start again.</p>
+            <h1 className="font-display text-h2 md:text-h1">{t('Your sign-in has expired')}</h1>
+            <p className="mt-2 text-body text-text-secondary">{t('It took too long, or was started in another browser. Please start again.')}</p>
             <p className="mt-6 flex gap-4">
               <Link href="/signup" className="font-bold text-primary underline underline-offset-2 hover:text-primary-hover">
-                Sign up
+                {t('Sign up')}
               </Link>
               <Link href="/login" className="font-bold text-primary underline underline-offset-2 hover:text-primary-hover">
-                Log in
+                {t('Log in')}
               </Link>
             </p>
           </>

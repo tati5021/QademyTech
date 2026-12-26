@@ -1,6 +1,10 @@
 import { UnsubscribePanel } from '@/components/account/unsubscribe-panel';
+import { getT } from '@/lib/i18n';
 
-export const metadata = { title: 'Unsubscribe', robots: { index: false } };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t('Unsubscribe'), robots: { index: false } };
+}
 
 /**
  * Where the unsubscribe link at the bottom of an optional email leads (FR-NOT-007). No log-in: the signed token in the

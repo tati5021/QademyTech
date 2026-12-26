@@ -5,6 +5,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { apiPost } from '@/lib/api';
 import { ArrowRightIcon } from '../icons';
 import { ErrorText, inputBase, StatusNote, textLink } from './form-parts';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const fullButton =
@@ -16,6 +18,7 @@ const fullButton =
  * find out who is registered.
  */
 export function ForgotPasswordForm() {
+  const t = useT();
   const uid = useId();
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +43,7 @@ export function ForgotPasswordForm() {
       await apiPost('/auth/password/forgot', { email: address });
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setError(err instanceof Error ? t(err.message) : t('Something went wrong. Please try again.'));
       return false;
     } finally {
       setBusy(false);
@@ -65,14 +68,13 @@ export function ForgotPasswordForm() {
     return (
       <div className="flex flex-col gap-5" role="status">
         <div className="rounded-lg border border-success-600/30 bg-success-50 p-5">
-          <p className="font-display text-h4">Check your email</p>
+          <p className="font-display text-h4">{t('Check your email')}</p>
           <p className="mt-2 text-body text-text">
-            If an account exists for <strong>{sentTo}</strong>, we&apos;ve sent a link to reset your password. It works once and expires in 30 minutes.
+            {rich(t, 'If an account exists for {strong}, we’ve sent a link to reset your password. It works once and expires in 30 minutes.', { strong: <strong>{sentTo}</strong> })}
           </p>
         </div>
         <p className="text-body-sm text-text-secondary">
-          Didn&apos;t get it? Check your spam folder, or{' '}
-          <button
+          {rich(t, 'Didn’t get it? Check your spam folder, or {button}. You can also {button2}.', { button: <button
             type="button"
             disabled={busy}
             onClick={async () => {
@@ -81,10 +83,8 @@ export function ForgotPasswordForm() {
             }}
             className={`font-bold ${textLink}`}
           >
-            send it again
-          </button>
-          . You can also{' '}
-          <button
+            {t('send it again')}
+          </button>, button2: <button
             type="button"
             onClick={() => {
               setSentTo(null);
@@ -93,14 +93,13 @@ export function ForgotPasswordForm() {
             }}
             className={`font-bold ${textLink}`}
           >
-            use a different email
-          </button>
-          .
+            {t('use a different email')}
+          </button> })}
         </p>
-        {resent && <StatusNote>We&apos;ve sent another link if the account exists. Only the newest link works.</StatusNote>}
+        {resent && <StatusNote>{t('We’ve sent another link if the account exists. Only the newest link works.')}</StatusNote>}
         {error && <ErrorText id={`${uid}-resend-error`}>{error}</ErrorText>}
         <Link href="/login" className={`text-body font-bold ${textLink}`}>
-          Back to log in
+          {t('Back to log in')}
         </Link>
       </div>
     );
@@ -110,7 +109,7 @@ export function ForgotPasswordForm() {
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${uid}-email`} className="text-label">
-          Email
+          {t('Email')}
         </label>
         <input
           ref={inputRef}
@@ -120,7 +119,7 @@ export function ForgotPasswordForm() {
           autoComplete="username"
           inputMode="email"
           spellCheck={false}
-          placeholder="name@example.com"
+          placeholder={t('name@example.com')}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           aria-invalid={error ? true : undefined}
@@ -130,14 +129,13 @@ export function ForgotPasswordForm() {
         {error && <ErrorText id={`${uid}-email-error`}>{error}</ErrorText>}
       </div>
       <button type="submit" disabled={busy} className={fullButton}>
-        {busy ? 'Sending…' : 'Send reset link'}
+        {busy ? t('Sending…') : t('Send reset link')}
         <ArrowRightIcon size={18} />
       </button>
       <p className="text-body-sm text-text-secondary">
-        Remembered it?{' '}
-        <Link href="/login" className={`font-bold ${textLink}`}>
-          Back to log in
-        </Link>
+        {rich(t, 'Remembered it? {link}', { link: <Link href="/login" className={`font-bold ${textLink}`}>
+          {t('Back to log in')}
+        </Link> })}
       </p>
     </form>
   );

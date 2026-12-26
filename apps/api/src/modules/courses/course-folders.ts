@@ -102,6 +102,7 @@ function toPackagePage(page: DraftPage): PackagePage {
         // No time limit: no minutes, so the player runs no countdown and the catalog estimates the quiz's length.
         ...(quiz.minutes > 0 ? { minutes: quiz.minutes } : {}),
         pass: quiz.pass,
+        ...(quiz.proctored ? { proctored: true } : {}),
         ...(quiz.intro ? { intro: html ? sanitizeLessonHtml(quiz.intro) : escapeHtml(quiz.intro) } : {}),
         questions: quiz.questions.map((q) => {
           const type = questionType(q);
@@ -147,6 +148,7 @@ function toPackagePage(page: DraftPage): PackagePage {
   const out: PackagePage = { id: page.id, title: page.title, html, ...extra };
   // Downloads (FR-LRN-005): the player lists them under the page, for learners who may open it.
   if (page.resources?.length) out.resources = page.resources.map(({ id, name, file, size }) => ({ id, name, file, size }));
+  if (page.kind === 'project' && page.project) out.project = page.project;
   if (page.format === 'html') {
     // An imported page keeps exactly the fields it had: the player has its own defaults for the others.
     // Pages whose code comes as several files (extra.files) have no code or solution of their own.

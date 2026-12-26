@@ -1,5 +1,5 @@
-import { headers } from 'next/headers';
-import { countryHeaders } from '@qademy/shared';
+import { cookies, headers } from 'next/headers';
+import { countryHeaders, SITE_LANGUAGE_COOKIE } from '@qademy/shared';
 
 const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -10,6 +10,9 @@ const API_URL = (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL
  */
 export async function apiFetch(path: string, sent: Record<string, string> = {}): Promise<Response> {
   const h = await headers();
+  // The language of the page, so courses come with their title in it (FR-ADV-008).
+  const language = (await cookies()).get(SITE_LANGUAGE_COOKIE)?.value;
+  const cookie = [sent.cookie, language && `${SITE_LANGUAGE_COOKIE}=${encodeURIComponent(language)}`].filter(Boolean).join('; ');
   const passedOn = ['x-forwarded-for', ...countryHeaders()].flatMap((name) => (h.get(name) ? [[name, h.get(name)!] as const] : []));
-  return fetch(`${API_URL}${path}`, { headers: { ...sent, ...Object.fromEntries(passedOn) }, cache: 'no-store' });
+  return fetch(`${API_URL}${path}`, { headers: { ...sent, ...(cookie ? { cookie } : {}), ...Object.fromEntries(passedOn) }, cache: 'no-store' });
 }

@@ -11,6 +11,8 @@ import {
   type LectureNote,
 } from '@qademy/shared';
 import { ApiError, apiSend } from '@/lib/api';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
 
 const quietButton =
   'inline-flex h-9 items-center rounded-md px-3 text-body-sm font-semibold text-primary hover:bg-bg-subtle disabled:cursor-wait disabled:opacity-60';
@@ -57,6 +59,7 @@ export function NotesPanel({
   onPause: () => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const base = `/learning/courses/${encodeURIComponent(slug)}/notes`;
   const [data, setData] = useState<CourseNotes | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -69,7 +72,7 @@ export function NotesPanel({
     try {
       setData(await apiSend<CourseNotes>('GET', base));
     } catch (err) {
-      setError(errorText(err));
+      setError(t(errorText(err)));
     }
   }, [base]);
 
@@ -98,13 +101,13 @@ export function NotesPanel({
     <aside aria-labelledby="notes-h" className="absolute inset-0 z-20 flex flex-col border-l border-border bg-bg md:static md:w-[26rem] md:shrink-0">
       <div className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-4">
         <h2 id="notes-h" ref={heading} tabIndex={-1} className="font-display text-card-title outline-none">
-          Notes
+          {t('Notes')}
         </h2>
         <button type="button" onClick={download} disabled={!data || !notes.length} className={`${quietButton} ml-auto`}>
-          Download
+          {t('Download')}
         </button>
-        <button type="button" onClick={onClose} className={quietButton} aria-label="Close notes">
-          Close
+        <button type="button" onClick={onClose} className={quietButton} aria-label={t('Close notes')}>
+          {t('Close')}
         </button>
       </div>
 
@@ -122,12 +125,12 @@ export function NotesPanel({
             onPause={onPause}
             onSaved={(n) => {
               put(n);
-              setSaid(n.kind === 'BOOKMARK' ? 'Bookmark added.' : 'Note saved.');
+              setSaid(n.kind === 'BOOKMARK' ? t('Bookmark added.') : t('Note saved.'));
             }}
           />
         )}
 
-        <div role="group" aria-label="Which notes" className="mt-5 inline-flex rounded-md border border-border p-0.5">
+        <div role="group" aria-label={t('Which notes')} className="mt-5 inline-flex rounded-md border border-border p-0.5">
           {(['page', 'course'] as const).map((s) => (
             <button
               key={s}
@@ -136,7 +139,7 @@ export function NotesPanel({
               onClick={() => setScope(s)}
               className={`h-8 rounded px-3 text-body-sm font-semibold ${scope === s ? 'bg-primary text-on-primary' : 'text-text hover:bg-bg-subtle'}`}
             >
-              {s === 'page' ? 'This page' : 'All pages'}
+              {s === 'page' ? t('This page') : t('All pages')}
             </button>
           ))}
         </div>
@@ -145,14 +148,14 @@ export function NotesPanel({
           <p role="alert" className="mt-4 text-body-sm text-danger-600">
             {error}{' '}
             <button type="button" className="font-semibold underline" onClick={() => void load()}>
-              Try again
+              {t('Try again')}
             </button>
           </p>
         )}
-        {!data && !error && <p className="mt-4 text-body-sm text-text-secondary">Loading your notes…</p>}
+        {!data && !error && <p className="mt-4 text-body-sm text-text-secondary">{t('Loading your notes…')}</p>}
         {data && !shown.length && (
           <p className="mt-4 text-body-sm text-text-secondary">
-            {scope === 'page' ? 'No notes on this page yet.' : 'No notes in this course yet. Notes and bookmarks you add show here, page by page.'}
+            {scope === 'page' ? t('No notes on this page yet.') : t('No notes in this course yet. Notes and bookmarks you add show here, page by page.')}
           </p>
         )}
 
@@ -165,11 +168,11 @@ export function NotesPanel({
           onOpenPage={onOpenPage}
           onChanged={(n) => {
             put(n);
-            setSaid('Saved.');
+            setSaid(t('Saved.'));
           }}
           onDeleted={(id) => {
             drop(id);
-            setSaid('Deleted.');
+            setSaid(t('Deleted.'));
           }}
         />
       </div>
@@ -193,6 +196,7 @@ function Composer({
   onPause: () => void;
   onSaved: (n: LectureNote) => void;
 }) {
+  const t = useT();
   const id = useId();
   const [text, setText] = useState('');
   // The time the note is at: taken when the learner starts writing, so it stays put while the video carries on.
@@ -223,7 +227,7 @@ function Composer({
       }
       onSaved(n);
     } catch (err) {
-      setError(errorText(err));
+      setError(t(errorText(err)));
     } finally {
       setBusy(false);
     }
@@ -238,7 +242,7 @@ function Composer({
       }}
     >
       <label htmlFor={`${id}-text`} className="block text-body-sm font-semibold text-text">
-        {noteAt === null ? `Note on “${pageName}”` : `Note at ${timestampLabel(noteAt)}`}
+        {noteAt === null ? t('Note on “{pageName}”', { pageName }) : t('Note at {noteAt}', { noteAt: timestampLabel(noteAt) })}
       </label>
       <textarea
         id={`${id}-text`}
@@ -250,7 +254,7 @@ function Composer({
           start();
           setText(e.target.value);
         }}
-        placeholder={video ? 'What do you want to remember from this moment?' : 'What do you want to remember from this page?'}
+        placeholder={video ? t('What do you want to remember from this moment?') : t('What do you want to remember from this page?')}
         className={field}
         aria-describedby={error ? `${id}-err` : undefined}
         aria-invalid={!!error || undefined}
@@ -262,15 +266,15 @@ function Composer({
       )}
       <div className="flex flex-wrap items-center gap-2">
         <button type="submit" disabled={busy} className={solidButton}>
-          Save note
+          {t('Save note')}
         </button>
         {at !== null && now !== null && at !== now && (
           <button type="button" className={quietButton} onClick={() => setAt(now)}>
-            Use {timestampLabel(now)} instead
+            {t('Use {now} instead', { now: timestampLabel(now) })}
           </button>
         )}
         <button type="button" disabled={busy} className={`${quietButton} ml-auto`} onClick={() => void save('BOOKMARK')}>
-          {now === null ? 'Bookmark this page' : `Bookmark ${timestampLabel(now)}`}
+          {now === null ? t('Bookmark this page') : t('Bookmark {now}', { now: timestampLabel(now) })}
         </button>
       </div>
     </form>
@@ -296,6 +300,7 @@ function NoteList({
   onChanged: (n: LectureNote) => void;
   onDeleted: (id: string) => void;
 }) {
+  const t = useT();
   if (!notes.length) return null;
   const groups: { pageId: string; title: string; notes: LectureNote[] }[] = [];
   for (const n of notes) {
@@ -318,8 +323,8 @@ function NoteList({
           <h3 className="flex items-center gap-2 text-body-sm font-bold text-text">
             <span className="min-w-0 truncate">{g.title}</span>
             {g.pageId !== pageId && (
-              <button type="button" className={`${smallButton} ml-auto shrink-0`} onClick={() => onOpenPage(g.pageId)} aria-label={`Open “${g.title}”`}>
-                Open
+              <button type="button" className={`${smallButton} ml-auto shrink-0`} onClick={() => onOpenPage(g.pageId)} aria-label={t('Open “{title}”', { title: g.title })}>
+                {t('Open')}
               </button>
             )}
           </h3>
@@ -345,13 +350,14 @@ function NoteItem({
   onChanged: (n: LectureNote) => void;
   onDeleted: (id: string) => void;
 }) {
+  const t = useT();
   const id = useId();
   const [mode, setMode] = useState<'view' | 'edit' | 'delete'>('view');
   const [text, setText] = useState(note.body);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const bookmark = note.kind === 'BOOKMARK';
-  const what = bookmark ? 'bookmark' : 'note';
+  const what = bookmark ? t('bookmark') : t('note');
 
   const save = async () => {
     const checked = checkNote({ kind: note.kind, seconds: note.seconds, body: text });
@@ -362,7 +368,7 @@ function NoteItem({
       onChanged(await apiSend<LectureNote>('PATCH', `${base}/${note.id}`, { body: checked.value.body }));
       setMode('view');
     } catch (err) {
-      setError(errorText(err));
+      setError(t(errorText(err)));
     } finally {
       setBusy(false);
     }
@@ -375,7 +381,7 @@ function NoteItem({
       await apiSend('DELETE', `${base}/${note.id}`);
       onDeleted(note.id);
     } catch (err) {
-      setError(errorText(err));
+      setError(t(errorText(err)));
       setBusy(false);
     }
   };
@@ -388,7 +394,7 @@ function NoteItem({
             type="button"
             onClick={() => onSeek(note.pageId, note.seconds as number)}
             className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md bg-primary/10 px-2 text-caption font-bold text-primary hover:bg-primary/20"
-            aria-label={`Play from ${timestampLabel(note.seconds)}${here ? '' : `, on “${note.pageTitle}”`}`}
+            aria-label={here ? t('Play from {time}', { time: timestampLabel(note.seconds) }) : t('Play from {time}, on “{page}”', { time: timestampLabel(note.seconds), page: note.pageTitle })}
           >
             <span aria-hidden="true">▶</span> {timestampLabel(note.seconds)}
           </button>
@@ -396,13 +402,13 @@ function NoteItem({
         <div className="min-w-0 flex-1">
           {bookmark && (
             <p className="text-caption font-bold text-text-secondary">
-              <span aria-hidden="true">🔖 </span>Bookmark
+              {rich(t, '{span}Bookmark', { span: <span aria-hidden="true">🔖 </span> })}
             </p>
           )}
           {mode === 'edit' ? (
             <div className="space-y-2">
               <label htmlFor={`${id}-edit`} className="sr-only">
-                {bookmark ? 'Bookmark label' : 'Note'}
+                {bookmark ? t('Bookmark label') : t('Note')}
               </label>
               <textarea
                 id={`${id}-edit`}
@@ -410,13 +416,13 @@ function NoteItem({
                 rows={bookmark ? 1 : 3}
                 maxLength={bookmark ? NOTE_LIMITS.label : NOTE_LIMITS.body}
                 onChange={(e) => setText(e.target.value)}
-                placeholder={bookmark ? 'A label (optional)' : undefined}
+                placeholder={bookmark ? t('A label (optional)') : undefined}
                 className={field}
                 autoFocus
               />
               <div className="flex gap-2">
                 <button type="button" disabled={busy} onClick={() => void save()} className={solidButton}>
-                  Save
+                  {t('Save')}
                 </button>
                 <button
                   type="button"
@@ -427,7 +433,7 @@ function NoteItem({
                     setMode('view');
                   }}
                 >
-                  Cancel
+                  {t('Cancel')}
                 </button>
               </div>
             </div>
@@ -436,13 +442,11 @@ function NoteItem({
           )}
           {mode === 'delete' && (
             <p className="mt-2 flex flex-wrap items-center gap-2 text-body-sm text-text">
-              Delete this {what}?
-              <button type="button" disabled={busy} onClick={() => void remove()} className={`${smallButton} !text-danger-600`}>
-                Delete
-              </button>
-              <button type="button" onClick={() => setMode('view')} className={smallButton}>
-                Keep it
-              </button>
+              {rich(t, 'Delete this {what}?{button}{button2}', { what, button: <button type="button" disabled={busy} onClick={() => void remove()} className={`${smallButton} !text-danger-600`}>
+                {t('Delete')}
+              </button>, button2: <button type="button" onClick={() => setMode('view')} className={smallButton}>
+                {t('Keep it')}
+              </button> })}
             </p>
           )}
           {error && (
@@ -453,11 +457,11 @@ function NoteItem({
         </div>
         {mode === 'view' && (
           <div className="flex shrink-0 gap-1">
-            <button type="button" className={smallButton} onClick={() => setMode('edit')} aria-label={`Edit ${what}${note.seconds !== null ? ` at ${timestampLabel(note.seconds)}` : ''}`}>
-              Edit
+            <button type="button" className={smallButton} onClick={() => setMode('edit')} aria-label={note.seconds !== null ? t('Edit {what} at {time}', { what, time: timestampLabel(note.seconds) }) : t('Edit {what}', { what })}>
+              {t('Edit')}
             </button>
-            <button type="button" className={smallButton} onClick={() => setMode('delete')} aria-label={`Delete ${what}${note.seconds !== null ? ` at ${timestampLabel(note.seconds)}` : ''}`}>
-              Delete
+            <button type="button" className={smallButton} onClick={() => setMode('delete')} aria-label={note.seconds !== null ? t('Delete {what} at {time}', { what, time: timestampLabel(note.seconds) }) : t('Delete {what}', { what })}>
+              {t('Delete')}
             </button>
           </div>
         )}

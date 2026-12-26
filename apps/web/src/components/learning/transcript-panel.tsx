@@ -12,6 +12,7 @@ import {
   type TranscriptLine,
   type TranscriptSource,
 } from '@qademy/shared';
+import { useT } from '@/components/language';
 
 const quietButton = 'inline-flex h-9 items-center rounded-md px-3 text-body-sm font-semibold text-primary hover:bg-bg-subtle';
 const field =
@@ -87,6 +88,7 @@ export function TranscriptPanel({
   onSeek: (seconds: number) => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const id = useId();
   const [lang, setLang] = useState(() => (inLanguage(sources, chosenLanguage()) ?? sources[0])?.lang ?? '');
   const source = sources.find((s) => s.lang === lang) ?? sources[0];
@@ -140,10 +142,10 @@ export function TranscriptPanel({
     <aside aria-labelledby="transcript-h" className="absolute inset-0 z-20 flex flex-col border-l border-border bg-bg md:static md:w-[26rem] md:shrink-0">
       <div className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-4">
         <h2 id="transcript-h" ref={heading} tabIndex={-1} className="font-display text-card-title outline-none">
-          Transcript
+          {t('Transcript')}
         </h2>
-        <button type="button" onClick={onClose} className={`${quietButton} ml-auto`} aria-label="Close transcript">
-          Close
+        <button type="button" onClick={onClose} className={`${quietButton} ml-auto`} aria-label={t('Close transcript')}>
+          {t('Close')}
         </button>
       </div>
 
@@ -152,12 +154,12 @@ export function TranscriptPanel({
         {sources.length > 1 && (
           <div className="flex items-center gap-2">
             <label htmlFor={`${id}-lang`} className="text-body-sm font-semibold text-text">
-              Language
+              {t('Language')}
             </label>
             <select id={`${id}-lang`} value={source?.lang} onChange={(e) => setLang(e.target.value)} className={`${field} !w-auto !py-1`}>
               {sources.map((s) => (
                 <option key={s.url} value={s.lang}>
-                  {s.label}
+                  {t(s.label)}
                 </option>
               ))}
             </select>
@@ -165,31 +167,31 @@ export function TranscriptPanel({
         )}
         <div>
           <label htmlFor={`${id}-q`} className="sr-only">
-            Search the transcript
+            {t('Search the transcript')}
           </label>
-          <input id={`${id}-q`} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search the transcript" className={field} />
+          <input id={`${id}-q`} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Search the transcript')} className={field} />
         </div>
         <div className="flex items-center justify-between gap-2">
           <label className="flex items-center gap-2 text-body-sm text-text">
             <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} className="h-4 w-4 accent-primary" />
-            Follow the video
+            {t('Follow the video')}
           </label>
           <p role="status" aria-live="polite" className="text-caption text-text-secondary">
-            {found ? (found.length === 1 ? '1 line found' : `${found.length.toLocaleString('en-IN')} lines found`) : ''}
+            {found ? (found.length === 1 ? t('1 line found') : t('{found} lines found', { found: found.length.toLocaleString('en-IN') })) : ''}
           </p>
         </div>
       </div>
 
       <div className="relative min-h-0 flex-1 overflow-y-auto px-2 py-2">
-        {!current && <p className="px-2 py-2 text-body-sm text-text-secondary">Loading the transcript…</p>}
+        {!current && <p className="px-2 py-2 text-body-sm text-text-secondary">{t('Loading the transcript…')}</p>}
         {current && 'error' in current && (
           <p role="alert" className="px-2 py-2 text-body-sm text-danger-600">
             {current.error}
           </p>
         )}
-        {current && 'lines' in current && !lines.length && <p className="px-2 py-2 text-body-sm text-text-secondary">This video’s captions have no text.</p>}
-        {found && !found.length && <p className="px-2 py-2 text-body-sm text-text-secondary">No line has “{query.trim()}”.</p>}
-        <ol ref={list} aria-label={`Transcript of ${pageTitle ?? 'this video'}`} data-page={pageId}>
+        {current && 'lines' in current && !lines.length && <p className="px-2 py-2 text-body-sm text-text-secondary">{t('This video’s captions have no text.')}</p>}
+        {found && !found.length && <p className="px-2 py-2 text-body-sm text-text-secondary">{t('No line has “{query}”.', { query: query.trim() })}</p>}
+        <ol ref={list} aria-label={t('Transcript of {n}', { n: pageTitle ?? 'this video' })} data-page={pageId}>
           {shown.map((i) => {
             const l = lines[i];
             const here = i === now;

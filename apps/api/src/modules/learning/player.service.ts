@@ -4,12 +4,14 @@ import { createRequire } from 'node:module';
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { contentScripts, contentVersion, loadCoursePackage, minutesFor, packageDir, packagePages, pageIdOf, prisma, videoLengths, type PackageCourse, type PackagePage, type PackageQuiz } from '@qademy/db';
-import { checksOf, extensionOf, formatBytes, formatDuration, hasLessonVideo, hideExpected, hideQuizAnswers, RESOURCE_FILE, RESOURCE_TYPES, SUBTITLE_FILE, uploadedVideoUrl, VIDEO_ID, type CodeCheck, type CourseLearningState, type MarkableQuestion } from '@qademy/shared';
+import { pageSource, type PageSource } from '@qademy/ai';
+import { checksOf, projectOf, type LabProject, extensionOf, formatBytes, formatDuration, hasLessonVideo, hideExpected, hideQuizAnswers, RESOURCE_FILE, RESOURCE_TYPES, SUBTITLE_FILE, uploadedVideoId, uploadedVideoUrl, VIDEO_ID, type CodeCheck, type CourseLearningState, type MarkableQuestion, type LectureSummary, type SiteLanguage, type AppOfflinePage, type AppPage, type AppPageKind } from '@qademy/shared';
 import { resourcePath, subtitlesPath } from '../media/media-store';
 import { BRAND_LINKS, brandFileFor } from './player-brand';
 import { patchPlayerQuiz } from './player-quiz';
 import { PLAYER_SEALED, sealPlayer, sealTryIt } from './player-sealed';
 import { PLAYER_BRIDGE } from './player-bridge';
+import { playerLanguageJs, playerLanguageTag } from './player-language';
 import { PLAYER_CHECKS } from './player-checks';
 import { PLAYER_VIDEO } from './player-video';
 
@@ -57,6 +59,8 @@ export interface ContentAccess {
   watched?: CourseLearningState['watched'];
   /** Each page's length in seconds, for the contents list (FR-LRN-004). */
   durations?: Record<string, number>;
+  /** What each lecture teaches, written by AI (FR-ADV-002): shown under the video of a page they may open. */
+  summaries?: Record<string, LectureSummary>;
   resumePageId: string | null;
   /**
    * Quizzes are marked on the server (FR-LRN-007): the questions come without their answers and explanations, and the
@@ -66,6 +70,10 @@ export interface ContentAccess {
   /** A draft's preview, for its author and reviewers: a lab's hidden checks are shown and run too (FR-LRN-011). */
   draft?: boolean;
 }
+
+const kindOf = (page: PackagePage): AppPageKind => (page.quiz ? 'quiz' : page.assignment ? 'assignment' : page.lab || page.project || typeof page.code === 'string' || checksOf(page).length ? 'lab' : 'text');
+/** The id of the video uploaded to Qademy that a page shows, or null. */
+const uploadedOn = (page: PackagePage) => uploadedVideoId(/<figure class="qv" [^>]*data-src="([^"]+)"/.exec(page.html ?? '')?.[1]);
 
 /** YouTube's and Vimeo's frames get no address: the player's script gives it, once the person allows them (NFR-005). */
 const OUTSIDE_FRAME = /(<iframe\b[^>]*?)\ssrc=(?="https:\/\/(?:www\.youtube-nocookie\.com\/embed|player\.vimeo\.com\/video)\/)/g;
@@ -145,9 +153,33 @@ export class PlayerService {
     return labs;
   }
 
-  /** The pages that complete only when their checks pass. */
+  private projectPages = new WeakMap<PackageCourse, Map<string, { title: string; html: string; project: LabProject }>>();
+  /** A hands-on lab's instructions and project (FR-ADV-009), or null when the page is something else. */
+  projectAt(contentPath: string | null, pageId: string): { title: string; html: string; project: LabProject } | null {
+    return this.projects(contentPath).get(pageId) ?? null;
+  }
+  private projects(contentPath: string | null) {
+    const dir = contentPath ? packageDir(contentPath) : null;
+    if (!dir) return new Map<string, never>();
+    const course = this.course(dir);
+    let found = this.projectPages.get(course);
+    if (!found) {
+      found = new Map(
+        packagePages(course).flatMap(({ page, mi, si, pi }) => {
+          const project = projectOf(page);
+          return project ? [[pageIdOf(page, mi, si, pi), { title: page.title, html: page.html ?? '', project }] as const] : [];
+        }),
+      );
+      this.projectPages.set(course, found);
+    }
+    return found;
+  }
+
+  /** The pages that complete only when the learner's code passes: labs with checks, and hands-on labs. */
   checkPageIds(contentPath: string | null): { has(pageId: string): boolean } {
-    return this.checkedLabs(contentPath);
+    const labs = this.checkedLabs(contentPath);
+    const projects = this.projects(contentPath);
+    return { has: (pageId) => labs.has(pageId) || projects.has(pageId) };
   }
 
   /** A page's checks with the output they expect, for comparing on the server; none for other pages. */
@@ -162,8 +194,8 @@ export class PlayerService {
     return Object.fromEntries(packagePages(course).map(({ page, mi, si, pi }) => [pageIdOf(page, mi, si, pi), minutesFor(page, videos) * 60]));
   }
 
-  /** index.html without the old gate, loading content.js and the bridge instead of the content files. */
-  indexHtml(dir: string): PlayerFile {
+  /** index.html without the old gate, loading content.js and the bridge instead of the content files, its own words in `language`. */
+  indexHtml(dir: string, language: SiteLanguage): PlayerFile {
     let html = readFileSync(join(dir, 'index.html'), 'utf8');
     for (const src of DROPPED_SCRIPTS) html = html.replace(new RegExp(`[ \\t]*<script src="${src}"></script>\\r?\\n?`), '');
     const scripts = contentScripts(html);
@@ -177,7 +209,7 @@ export class PlayerService {
     }
     const playerTag = '<script src="js/player.js"></script>';
     if (!scripts.length || !html.includes(playerTag)) throw new NotFoundException({ code: 'PLAYER_NOT_FOUND', message: 'This course package has no player.' });
-    html = html.replace(playerTag, `<script src="qademy-site.js"></script>\n<script src="qademy-sealed.js"></script>\n${playerTag}`);
+    html = html.replace(playerTag, `${playerLanguageTag(language)}<script src="qademy-site.js"></script>\n<script src="qademy-sealed.js"></script>\n${playerTag}`);
     // Qademy's video player (FR-LRN-001) after the package's player, which renders the pages it works on.
     html = html.replace(playerTag, `${playerTag}\n<script src="qademy-video.js"></script>\n<script src="qademy-checks.js"></script>`);
     // The brand is "Qademy" (the packages still say Qademy.tech in the title and the logo's alt text).
@@ -203,8 +235,13 @@ export class PlayerService {
         lockPage(page, slug, pages.length, access, priceLabel);
       } else {
         addDownloads(page);
+        // A draft's author and reviewers see the questions; learners get them only when they start the exam.
+        if (projectOf(page)) projectPage(page, slug, id, !!access.enrolled, !!access.draft);
+        if (page.quiz?.proctored && !access.draft) examPage(page, slug, id, !!access.enrolled);
         // An uploaded video's own address plays nothing (NFR-002): its player asks for a signed one.
         if (typeof page.html === 'string') page.html = page.html.replace(/<source src="\/media\/videos\/[^>]*>/g, '').replace(OUTSIDE_FRAME, '$1 data-outside-src=');
+        const summary = access.summaries?.[id];
+        if (summary && typeof page.html === 'string') page.html = page.html.replace(AFTER_VIDEO, (video) => video + summaryHtml(summary));
         const checks = checksOf(page);
         if (checks.length) {
           // The server compares for an enrolled learner, whose hidden checks come without the output they expect. In a
@@ -271,6 +308,64 @@ export class PlayerService {
     return on && existsSync(path) ? path : null;
   }
 
+  private read = new WeakMap<PackageCourse, PageSource[]>();
+  /** What the AI features read of the course (FR-ADV-001 to 003): its lectures' subtitles and text, never quizzes or solutions. */
+  sources(dir: string, language: string): PageSource[] {
+    const course = this.course(dir);
+    let pages = this.read.get(course);
+    if (!pages) {
+      pages = packagePages(course)
+        .filter(({ page }) => !page.quiz && !page.assignment)
+        .map(({ page, section, mi, si, pi }) =>
+          pageSource({ pageId: pageIdOf(page, mi, si, pi), title: page.title, lesson: section.title, html: page.html ?? '' }, language, (file) => {
+            const path = SUBTITLE_FILE.test(file) ? subtitlesPath(file) : null;
+            return path && existsSync(path) ? readFileSync(path, 'utf8') : null;
+          }),
+        );
+      this.read.set(course, pages);
+    }
+    return pages;
+  }
+
+  // ---------------------------------------------------------------------------------------- the mobile app (FR-LRN-012)
+
+  private pageAt(dir: string, pageId: string): PackagePage | null {
+    return packagePages(this.course(dir)).find(({ page, mi, si, pi }) => pageIdOf(page, mi, si, pi) === pageId)?.page ?? null;
+  }
+
+  /** The course's contents, with what the app can keep on the phone. */
+  contentsForApp(dir: string): { title: string; lessons: { title: string; pages: Omit<AppPage, 'seconds' | 'completed'>[] }[] }[] {
+    return this.course(dir).modules.map((m, mi) => ({
+      title: m.title,
+      lessons: m.sections.map((s, si) => ({
+        title: s.title,
+        pages: s.pages.map((page, pi) => {
+          const kind = kindOf(page);
+          const video = kind !== 'text' || !hasLessonVideo(page.html) ? null : uploadedOn(page) ? ('offline' as const) : ('online' as const);
+          return { id: pageIdOf(page, mi, si, pi), title: page.title, kind, video, offline: kind === 'text' && video !== 'online' };
+        }),
+      })),
+    }));
+  }
+
+  /** The uploaded video on a page, or null. */
+  uploadedVideoOn(dir: string, pageId: string): string | null {
+    const page = this.pageAt(dir, pageId);
+    return page ? uploadedOn(page) : null;
+  }
+
+  /** A reading page to keep: its text without the video, and the video's subtitles that Qademy stores. Null for pages that need a connection. */
+  offlinePage(dir: string, pageId: string): AppOfflinePage | null {
+    const page = this.pageAt(dir, pageId);
+    if (!page || kindOf(page) !== 'text' || (hasLessonVideo(page.html) && !uploadedOn(page))) return null;
+    const html = page.html ?? '';
+    const captions = [...html.matchAll(/<track kind="subtitles" src="subtitles\/([^"]+)" srclang="([^"]*)" label="([^"]*)"/g)].flatMap(([, file, lang, label]) => {
+      const path = SUBTITLE_FILE.test(file) ? subtitlesPath(file) : null;
+      return path && existsSync(path) ? [{ lang, label, vtt: readFileSync(path, 'utf8') }] : [];
+    });
+    return { id: pageId, title: page.title, html: html.replace(/<figure class="qv"[\s\S]*?<\/figure>/g, ''), captions };
+  }
+
   bridgeJs(): PlayerFile {
     return { body: PLAYER_BRIDGE, contentType: TYPES['.js'], cacheControl: PRIVATE };
   }
@@ -281,6 +376,8 @@ export class PlayerService {
     if (file === 'qademy-sealed.js') return { body: PLAYER_SEALED, contentType: TYPES['.js'], cacheControl: PRIVATE };
     if (file === 'qademy-video.js') return { body: PLAYER_VIDEO, contentType: TYPES['.js'], cacheControl: PRIVATE };
     if (file === 'qademy-checks.js') return { body: PLAYER_CHECKS, contentType: TYPES['.js'], cacheControl: PRIVATE };
+    const words = playerLanguageJs(file); // FR-ADV-008
+    if (words) return { body: words, contentType: TYPES['.js'], cacheControl: PRIVATE };
     if (file === 'qademy-hls.js') return { body: hlsJs(), contentType: TYPES['.js'], cacheControl: STATIC_CACHE };
     return null;
   }
@@ -375,6 +472,11 @@ function resourcesOf(page: PackagePage): { name: string; file: string; size: num
   }));
 }
 
+/** The video at the top of a page: Qademy's own player, or YouTube's or Vimeo's frame. */
+const AFTER_VIDEO = /<figure class="qv"[\s\S]*?<\/figure>|<iframe\b[^>]*(?:youtube-nocookie\.com|player\.vimeo\.com)[^>]*><\/iframe>\s*(?:<\/div>)?/;
+const summaryHtml = ({ overview, points }: LectureSummary) =>
+  `<details class="qademy-summary" open><summary>Summary</summary><p>${escapeHtml(overview)}</p><ul>${points.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul><p class="qademy-summary-note">Written by AI from this lecture. It can have mistakes.</p></details>`;
+
 /** List a page's downloads under its text, as links the player's own address serves (resources/<file>). */
 function addDownloads(page: PackagePage) {
   const list = resourcesOf(page);
@@ -392,6 +494,46 @@ function addDownloads(page: PackagePage) {
 }
 
 const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+/** A proctored exam's page in the player (FR-ADV-005): no questions, only the way to the exam, which has a page of its own. */
+function examPage(page: PackagePage, slug: string, id: string, enrolled: boolean) {
+  const { minutes = 0, pass = 0, questions = [] } = page.quiz!;
+  for (const key of Object.keys(page)) if (key !== 'id' && key !== 'title') delete page[key];
+  page.exam = true;
+  page.html =
+    `<div class="callout"><div><p><b>This is a proctored exam.</b></p>` +
+    `<p>${questions.length} questions · ${minutes} minutes · pass mark ${pass}%</p>` +
+    `<p>You take it in full screen, on a computer with a camera. The site takes a photo every 30 seconds, and the instructor looks at the photos before a pass counts.</p>` +
+    (enrolled ? `<p><a href="/learn/${escapeHtml(slug)}/exam/${escapeHtml(encodeURIComponent(id))}" target="_top">Go to the exam</a></p>` : `<p>Enrol in the course to take it.</p>`) +
+    `</div></div>`;
+}
+
+/**
+ * A hands-on lab's page in the player (FR-ADV-009): its instructions, and the way to the lab, which has a page of its own.
+ * A draft's author and reviewers see the files here.
+ */
+function projectPage(page: PackagePage, slug: string, id: string, enrolled: boolean, draft: boolean) {
+  const project = projectOf(page)!;
+  const file = (name: string, text: string) => `<details><summary>${escapeHtml(name)}</summary><pre><code>${escapeHtml(text)}</code></pre></details>`;
+  const html = page.html ?? '';
+  const { resources } = page;
+  for (const key of Object.keys(page)) if (key !== 'id' && key !== 'title') delete page[key];
+  if (resources) page.resources = resources;
+  page.project = true;
+  page.html =
+    html +
+    `<div class="callout"><div><p><b>This is a hands-on lab.</b> You write browser tests for a small web app and run them here, with nothing to install.</p>` +
+    (draft
+      ? ''
+      : enrolled
+        ? `<p><a href="/learn/${escapeHtml(slug)}/lab/${escapeHtml(encodeURIComponent(id))}" target="_top">Open the lab</a></p>`
+        : `<p>Enrol in the course to do it.</p>`) +
+    `</div></div>` +
+    (draft
+      ? `<h3>Files</h3>${project.files.map((f) => file(f.path, f.text)).join('')}${file('Sample tests', project.solution)}` +
+        (project.bugs.length ? `<h3>Planted bugs</h3><ul>${project.bugs.map((b) => `<li>${escapeHtml(b.name)} (${escapeHtml(b.file)})</li>`).join('')}</ul>` : '')
+      : '');
+}
 
 /** Replace a page's content with a short notice; its title stays so the contents list still shows the whole course. */
 function lockPage(page: PackagePage, slug: string, totalPages: number, access: ContentAccess, priceLabel: string) {

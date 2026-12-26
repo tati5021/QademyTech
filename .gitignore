@@ -31,3 +31,6 @@ Thumbs.db
 
 # Files people upload in development (profile photos)
 apps/api/uploads/
+
+# Backups (scripts/backup.mjs): personal data, never in git
+/backups/

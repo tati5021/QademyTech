@@ -63,6 +63,14 @@ export default async function AdminPage() {
           <span className="font-display text-h4">Learning paths</span>
           <span className="mt-1 block text-body-sm text-text-secondary">Group courses into paths that award one combined certificate.</span>
         </Link>
+        <Link href="/admin/skill-tests" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+          <span className="font-display text-h4">Skill tests</span>
+          <span className="mt-1 block text-body-sm text-text-secondary">Skill and placement tests that recommend a course to start with.</span>
+        </Link>
+        <Link href="/admin/career-tracks" className="rounded-lg border border-border p-5 transition-colors hover:border-primary hover:bg-bg-subtle">
+          <span className="font-display text-h4">Career tracks</span>
+          <span className="mt-1 block text-body-sm text-text-secondary">Learning paths, projects and interview questions for a job role.</span>
+        </Link>
         </>
         )}
         {user.canManageUsers && (

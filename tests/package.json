@@ -11,6 +11,7 @@
     "report:word": "python tools/build_word_report.py && python tools/build_traceability_matrix.py"
   },
   "dependencies": {
+    "@qademy/ai": "^0.1.0",
     "@qademy/db": "^0.1.0",
     "@qademy/shared": "^0.1.0"
   },

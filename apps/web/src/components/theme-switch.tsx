@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { readThemeChoice, saveThemeChoice, THEME_EVENT, type ThemeChoice } from '@/lib/theme';
 import { headerIconItem } from './header-styles';
+import { useT } from './language';
 import { MonitorIcon, MoonIcon, SunIcon } from './icons';
 
 const CHOICES: { value: ThemeChoice; label: string; Icon: typeof SunIcon }[] = [
@@ -16,6 +17,7 @@ const CHOICES: { value: ThemeChoice; label: string; Icon: typeof SunIcon }[] = [
  * choice, arrows, Home and End move, Enter or Space chooses, Escape or Tab closes and focus returns to the button.
  */
 export function ThemeSwitch({ className = '', variant = 'header' }: { className?: string; variant?: 'header' | 'footer' }) {
+  const t = useT();
   const footer = variant === 'footer';
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<ThemeChoice>('system');
@@ -85,7 +87,7 @@ export function ThemeSwitch({ className = '', variant = 'header' }: { className?
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? `${id}-menu` : undefined}
-        aria-label={footer ? undefined : `Theme: ${current.label}`}
+        aria-label={footer ? undefined : t('Theme: {name}', { name: t(current.label) })}
         data-open={open}
         onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => {
@@ -97,14 +99,14 @@ export function ThemeSwitch({ className = '', variant = 'header' }: { className?
       >
         <SunIcon size={footer ? 18 : 20} className="dark:hidden" />
         <MoonIcon size={footer ? 18 : 20} className="hidden dark:block" />
-        {footer && <span>Theme: {current.label}</span>}
+        {footer && <span>{t('Theme: {name}', { name: t(current.label) })}</span>}
       </button>
       {open && (
         <div
           ref={menu}
           id={`${id}-menu`}
           role="menu"
-          aria-label="Theme"
+          aria-label={t('Theme')}
           onKeyDown={onMenuKey}
           className={`absolute right-0 z-50 w-44 ${footer ? 'bottom-full mb-2' : 'top-full mt-2'} rounded-lg border border-border bg-bg p-1 shadow-lg`}
         >
@@ -120,7 +122,7 @@ export function ThemeSwitch({ className = '', variant = 'header' }: { className?
               className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-body-sm text-text hover:bg-bg-muted focus-visible:bg-bg-muted aria-checked:font-semibold"
             >
               <Icon size={18} />
-              <span className="flex-1">{label}</span>
+              <span className="flex-1">{t(label)}</span>
               {choice === value && <span aria-hidden="true">✓</span>}
             </button>
           ))}

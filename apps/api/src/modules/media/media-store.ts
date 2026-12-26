@@ -51,7 +51,8 @@ export async function saveResource(ext: string, data: Buffer): Promise<string> {
 // ------------------------------------------------------------------------------------------------ subtitles
 
 /** Subtitles instructors upload for lesson videos (FR-ADV-008), as WebVTT under UPLOADS_DIR/subtitles, each under a new random name (SUBTITLE_FILE). */
-export const subtitlesPath = (file: string) => join(uploadsDir(), 'subtitles', file);
+export const subtitlesDir = () => join(uploadsDir(), 'subtitles');
+export const subtitlesPath = (file: string) => join(subtitlesDir(), file);
 
 export async function saveSubtitles(vtt: string): Promise<string> {
   const file = `${randomBytes(12).toString('hex')}.vtt`;
@@ -74,5 +75,19 @@ export async function saveSubmissionFile(ext: string, data: Buffer): Promise<str
   await writeFile(submissionPath(file), data);
   return file;
 }
+
+/**
+ * Camera photos from proctored exams (FR-ADV-005), under UPLOADS_DIR/exam-photos, each under a new random name
+ * (EXAM_PHOTO_FILE). Shown only to the learner and the course's instructor, and deleted by the worker's daily clean-up.
+ */
+export const examPhotoPath = (file: string) => join(uploadsDir(), 'exam-photos', file);
+
+export async function saveExamPhoto(data: Buffer): Promise<string> {
+  const file = `${randomBytes(12).toString('hex')}.jpg`;
+  await mkdir(join(uploadsDir(), 'exam-photos'), { recursive: true });
+  await writeFile(examPhotoPath(file), data);
+  return file;
+}
+export const removeExamPhotos = (files: string[]) => Promise.all(files.map((f) => rm(examPhotoPath(f), { force: true })));
 
 export const removeSubmissionFiles = (files: string[]) => Promise.all(files.map((f) => rm(submissionPath(f), { force: true })));

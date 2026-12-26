@@ -1,0 +1,17 @@
+{
+  "name": "@qademy/ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The AI tutor, lecture summaries and practice (FR-ADV-001 to 003): what is read from a course, and the model that answers",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@qademy/shared": "*"
+  }
+}

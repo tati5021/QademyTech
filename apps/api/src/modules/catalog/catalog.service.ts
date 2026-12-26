@@ -199,7 +199,7 @@ export class CatalogService {
   /** Published courses, the categories they are in, and published landing pages and learning paths (NFR-011). */
   async sitemap(): Promise<SitemapData> {
     const published = { where: { published: true }, orderBy: { slug: 'asc' } } as const;
-    const [tree, courses, topics, paths] = await Promise.all([
+    const [tree, courses, topics, paths, tests, tracks] = await Promise.all([
       this.categories(),
       prisma.course.findMany({
         where: { status: 'PUBLISHED' },
@@ -208,6 +208,8 @@ export class CatalogService {
       }),
       prisma.landingPage.findMany({ ...published, select: { slug: true, heading: true, updatedAt: true } }),
       prisma.learningPath.findMany({ ...published, select: { slug: true, title: true, updatedAt: true } }),
+      prisma.skillTest.findMany({ ...published, select: { slug: true, title: true, updatedAt: true } }),
+      prisma.careerTrack.findMany({ ...published, select: { slug: true, title: true, updatedAt: true } }),
     ]);
     const changed = courses.map((c) => ({ slug: c.slug, title: c.title, category: c.category?.slug, updatedAt: (c.contentUpdatedAt ?? c.updatedAt).toISOString() }));
     // A category page changes with its newest course; a top category lists those of its subcategories too.
@@ -222,6 +224,8 @@ export class CatalogService {
       ]),
       topics: topics.map((t) => ({ slug: t.slug, title: t.heading, updatedAt: t.updatedAt.toISOString() })),
       paths: paths.map((p) => ({ slug: p.slug, title: p.title, updatedAt: p.updatedAt.toISOString() })),
+      tests: tests.map((p) => ({ slug: p.slug, title: p.title, updatedAt: p.updatedAt.toISOString() })),
+      tracks: tracks.map((p) => ({ slug: p.slug, title: p.title, updatedAt: p.updatedAt.toISOString() })),
     };
   }
 

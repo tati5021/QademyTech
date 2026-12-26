@@ -9,6 +9,7 @@ import { RecommendedCourses } from '@/components/home/recommended-courses';
 import { SkillTabs } from '@/components/home/skill-tabs';
 import { JsonLd } from '@/components/seo/json-ld';
 import { getHome } from '@/lib/catalog';
+import { getT } from '@/lib/i18n';
 import { getRecommendations } from '@/lib/learning';
 import { getSessionUser } from '@/lib/session';
 import { canonical } from '@/lib/site-url';
@@ -43,7 +44,7 @@ function CourseRow({ id, title, courses, more }: { id: string; title: string; co
 
 export default async function HomePage() {
   // Without the API the page still shows, without its course rows.
-  const [found, recommended] = await Promise.all([getHome().catch(() => null), getSessionUser().then((user) => (user ? getRecommendations() : null))]);
+  const [t, found, recommended] = await Promise.all([getT(), getHome().catch(() => null), getSessionUser().then((user) => (user ? getRecommendations() : null))]);
   const home = found ?? EMPTY;
   return (
     <>
@@ -54,8 +55,8 @@ export default async function HomePage() {
       <section className={`${container} py-12 md:py-16`}>
         <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-center">
           <div>
-            <h2 className="font-display text-h2">{essentialSkills.title}</h2>
-            <p className="mt-3 text-body text-text-secondary">{essentialSkills.body}</p>
+            <h2 className="font-display text-h2">{t(essentialSkills.title)}</h2>
+            <p className="mt-3 text-body text-text-secondary">{t(essentialSkills.body)}</p>
           </div>
           <ul className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
             {essentialSkills.categories.map((cat) => (
@@ -65,7 +66,7 @@ export default async function HomePage() {
                     <CourseThumb art={cat.art} />
                   </div>
                   <span className="flex items-center justify-between gap-2 bg-bg px-4 py-3 font-display text-h4">
-                    <span className="min-w-0 break-words hyphens-auto">{cat.title}</span>
+                    <span className="min-w-0 break-words hyphens-auto">{t(cat.title)}</span>
                     <ArrowRightIcon size={18} className="shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </Link>
@@ -76,10 +77,10 @@ export default async function HomePage() {
       </section>
 
       <RecommendedCourses data={recommended} className={`${container} pb-12 md:pb-16`} />
-      <CourseRow id="featured-heading" title="Featured courses" courses={home.featured} more={{ href: '/courses', label: 'See all courses' }} />
-      <CourseRow id="trending-heading" title="Trending courses" courses={home.trending} more={{ href: '/courses', label: 'See all courses' }} />
-      <CourseRow id="bestsellers-heading" title="Bestsellers" courses={home.bestsellers} more={{ href: '/courses?sort=rating', label: 'See top-rated courses' }} />
-      <CourseRow id="new-heading" title="New courses" courses={home.newest} more={{ href: '/courses?sort=newest', label: 'See the newest courses' }} />
+      <CourseRow id="featured-heading" title={t('Featured courses')} courses={home.featured} more={{ href: '/courses', label: t('See all courses') }} />
+      <CourseRow id="trending-heading" title={t('Trending courses')} courses={home.trending} more={{ href: '/courses', label: t('See all courses') }} />
+      <CourseRow id="bestsellers-heading" title={t('Bestsellers')} courses={home.bestsellers} more={{ href: '/courses?sort=rating', label: t('See top-rated courses') }} />
+      <CourseRow id="new-heading" title={t('New courses')} courses={home.newest} more={{ href: '/courses?sort=newest', label: t('See the newest courses') }} />
 
       {/* Teach on Qademy banner */}
       <section className="bg-bg-subtle py-12 md:py-16">
@@ -88,24 +89,24 @@ export default async function HomePage() {
             <HeroArtwork art="teach" />
           </div>
           <div>
-            <p className="text-overline text-primary uppercase">For instructors</p>
-            <h2 className="mt-2 font-display text-h2 md:text-h1">Share what you know with learners everywhere</h2>
+            <p className="text-overline text-primary uppercase">{t('For instructors')}</p>
+            <h2 className="mt-2 font-display text-h2 md:text-h1">{t('Share what you know with learners everywhere')}</h2>
             <p className="mt-3 text-body-lg text-text-secondary">
-              Plan, record and publish your course with Qademy&apos;s course builder, then earn every time a learner enrols.
+              {t('Plan, record and publish your course with Qademy’s course builder, then earn every time a learner enrols.')}
             </p>
             <ul className="mt-5 flex flex-col gap-2">
               {['Step-by-step course builder', 'Video hosting and transcoding included', 'Payouts and sales reports'].map((item) => (
                 <li key={item} className="flex items-center gap-2 text-body">
-                  <CheckIcon size={18} className="shrink-0 text-success-600" /> {item}
+                  <CheckIcon size={18} className="shrink-0 text-success-600" /> {t(item)}
                 </li>
               ))}
             </ul>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/instructor" className={primaryButton}>
-                Start teaching today
+                {t('Start teaching today')}
               </Link>
               <Link href="/instructor" className={secondaryButton}>
-                Learn more
+                {t('Learn more')}
               </Link>
             </div>
           </div>
@@ -116,10 +117,10 @@ export default async function HomePage() {
       {home.categories.length > 0 && (
       <section className={`${container} py-12 md:py-16`} aria-labelledby="skills-heading">
         <h2 id="skills-heading" className="font-display text-h2">
-          Skills to transform your career and life
+          {t('Skills to transform your career and life')}
         </h2>
         <p className="mt-2 mb-6 text-body-lg text-text-secondary">
-          From the skills employers want most to topics you&apos;re simply curious about.
+          {t('From the skills employers want most to topics you’re simply curious about.')}
         </p>
         <SkillTabs categories={home.categories} />
       </section>
@@ -129,7 +130,7 @@ export default async function HomePage() {
       <section className="border-y border-border bg-bg-subtle py-10" aria-labelledby="trusted-heading">
         <div className={container}>
           <h2 id="trusted-heading" className="text-center text-body-lg text-text-secondary">
-            Trusted by teams and learners who want to keep growing
+            {t('Trusted by teams and learners who want to keep growing')}
           </h2>
           <ul className="mt-6 flex flex-wrap justify-center gap-4 md:gap-8">
             {partners.map((p) => (
@@ -150,14 +151,14 @@ export default async function HomePage() {
           <div>
             <AwardIcon size={36} className="text-amber-400" />
             <h2 id="cert-heading" className="mt-4 font-display text-h2">
-              {certifications.title}
+              {t(certifications.title)}
             </h2>
-            <p className="mt-3 text-body-lg text-gray-300">{certifications.body}</p>
+            <p className="mt-3 text-body-lg text-gray-300">{t(certifications.body)}</p>
             <Link
               href="/courses"
               className="mt-6 inline-flex h-11 items-center gap-2 rounded-md bg-white px-5 text-button text-gray-900 transition-colors hover:bg-gray-200"
             >
-              Explore certifications <ArrowRightIcon size={18} />
+              {t('Explore certifications')} <ArrowRightIcon size={18} />
             </Link>
           </div>
           <ul className="grid gap-6 sm:grid-cols-3">
@@ -168,8 +169,8 @@ export default async function HomePage() {
                     <CourseThumb art={track.art} />
                   </div>
                   <div className="p-4">
-                    <h3 className="font-display text-h4 group-hover:underline">{track.title}</h3>
-                    <p className="mt-1 text-body-sm text-text-secondary">{track.detail}</p>
+                    <h3 className="font-display text-h4 group-hover:underline">{t(track.title)}</h3>
+                    <p className="mt-1 text-body-sm text-text-secondary">{t(track.detail)}</p>
                   </div>
                 </Link>
               </li>
@@ -181,12 +182,12 @@ export default async function HomePage() {
       {/* Popular skills */}
       <section className={`${container} py-12 md:py-16`} aria-labelledby="popular-heading">
         <h2 id="popular-heading" className="font-display text-h2">
-          Popular skills
+          {t('Popular skills')}
         </h2>
         <div className="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {popularSkills.map((group) => (
             <div key={group.title}>
-              <h3 className="text-label text-text-secondary">{group.title}</h3>
+              <h3 className="text-label text-text-secondary">{t(group.title)}</h3>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {group.links.map((l) => (
                   <li key={l.label}>
@@ -194,7 +195,7 @@ export default async function HomePage() {
                       href={l.href}
                       className="inline-flex h-9 items-center rounded-full border border-border px-4 text-body-sm font-semibold transition-colors hover:border-primary hover:bg-primary-subtle hover:text-primary"
                     >
-                      {l.label}
+                      {t(l.label)}
                     </Link>
                   </li>
                 ))}
@@ -210,20 +211,20 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-xl">
               <h2 id="ai-heading" className="font-display text-h2">
-                {aiBand.title}
+                {t(aiBand.title)}
               </h2>
-              <p className="mt-2 text-body-lg text-text-secondary">{aiBand.body}</p>
+              <p className="mt-2 text-body-lg text-text-secondary">{t(aiBand.body)}</p>
             </div>
             <Link href={aiBand.cta.href} className={primaryButton}>
-              {aiBand.cta.label} <ArrowRightIcon size={18} />
+              {t(aiBand.cta.label)} <ArrowRightIcon size={18} />
             </Link>
           </div>
           <ol className="mt-8 grid gap-6 md:grid-cols-3">
             {aiBand.paths.map((p) => (
               <li key={p.step} className="rounded-lg bg-bg p-6 shadow-sm">
                 <span className="font-display text-h3 text-primary">{p.step}</span>
-                <h3 className="mt-2 font-display text-h4">{p.title}</h3>
-                <p className="mt-1 text-body-sm text-text-secondary">{p.detail}</p>
+                <h3 className="mt-2 font-display text-h4">{t(p.title)}</h3>
+                <p className="mt-1 text-body-sm text-text-secondary">{t(p.detail)}</p>
               </li>
             ))}
           </ol>

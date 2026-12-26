@@ -6,6 +6,8 @@ import { COUNTRY_CODES, type SessionUser, type SocialSignupPending } from '@qade
 import { ApiError, apiPost } from '@/lib/api';
 import { ArrowRightIcon } from '../icons';
 import { AlertNote, ErrorText, inputBase, primaryButton, StatusNote } from './form-parts';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
 
 type Field = 'firstName' | 'lastName' | 'terms';
 
@@ -14,6 +16,7 @@ type Field = 'firstName' | 'lastName' | 'terms';
  * a country and accept the Terms, as in email sign-up (FR-ACC-001). The email comes from the provider, already verified.
  */
 export function SocialSignupForm({ pending }: { pending: SocialSignupPending }) {
+  const t = useT();
   const uid = useId();
   const [firstName, setFirstName] = useState(pending.firstName);
   const [lastName, setLastName] = useState(pending.lastName);
@@ -48,10 +51,10 @@ export function SocialSignupForm({ pending }: { pending: SocialSignupPending }) 
         marketingOptIn: offers,
         termsAccepted: true,
       });
-      setDone(`Welcome to Qademy, ${firstName.trim()}! Your account is ready.`);
+      setDone(t('Welcome to Qademy, {firstName}! Your account is ready.', { firstName: firstName.trim() }));
       window.location.assign(res.next);
     } catch (err) {
-      setProblem(err instanceof ApiError || err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setProblem(err instanceof ApiError || err instanceof Error ? t(err.message) : t('Something went wrong. Please try again.'));
       setBusy(false);
     }
   };
@@ -79,7 +82,7 @@ export function SocialSignupForm({ pending }: { pending: SocialSignupPending }) 
     <form onSubmit={(e) => void submit(e)} noValidate className="flex flex-col gap-5">
       {problem && <AlertNote>{problem}</AlertNote>}
       <div className="rounded-md border border-border bg-bg px-4 py-3">
-        <p className="text-caption text-text-secondary">Email, verified by {pending.providerName}</p>
+        <p className="text-caption text-text-secondary">{t('Email, verified by {providerName}', { providerName: pending.providerName })}</p>
         <p className="text-body font-semibold break-all">{pending.email}</p>
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
@@ -88,7 +91,7 @@ export function SocialSignupForm({ pending }: { pending: SocialSignupPending }) 
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${uid}-country`} className="text-label">
-          Country or region
+          {t('Country or region')}
         </label>
         <select id={`${uid}-country`} autoComplete="country" value={country} onChange={(e) => setCountry(e.target.value)} className={`${inputBase} border-border-strong cursor-pointer`}>
           {countries.map((c) => (
@@ -99,16 +102,13 @@ export function SocialSignupForm({ pending }: { pending: SocialSignupPending }) 
         </select>
       </div>
       <p className="text-body-sm text-text-secondary">
-        Qademy uses your details to create and manage your account, keep your progress and certificates, and contact you about your courses. You can read how we
-        handle your data in our{' '}
-        <Link href="#" className="text-primary underline underline-offset-2 hover:text-primary-hover">
-          Privacy Policy
-        </Link>
-        .
+        {rich(t, 'Qademy uses your details to create and manage your account, keep your progress and certificates, and contact you about your courses. You can read how we handle your data in our {link}.', { link: <Link href="#" className="text-primary underline underline-offset-2 hover:text-primary-hover">
+          {t('Privacy Policy')}
+        </Link> })}
       </p>
       <label className="flex cursor-pointer items-start gap-3 text-body-sm">
         <input type="checkbox" checked={offers} onChange={(e) => setOffers(e.target.checked)} className="mt-0.5 size-4.5 shrink-0 cursor-pointer accent-primary" />
-        Email me special offers, course recommendations and learning tips. You can unsubscribe at any time.
+        {t('Email me special offers, course recommendations and learning tips. You can unsubscribe at any time.')}
       </label>
       <div className="flex flex-col gap-1.5">
         <label className="flex cursor-pointer items-start gap-3 text-body-sm">
@@ -121,18 +121,16 @@ export function SocialSignupForm({ pending }: { pending: SocialSignupPending }) 
             className="mt-0.5 size-4.5 shrink-0 cursor-pointer accent-primary"
           />
           <span>
-            I agree to the Qademy{' '}
-            <Link href="#" className="text-primary underline underline-offset-2 hover:text-primary-hover">
-              Terms of Use
-            </Link>
-            .
+            {rich(t, 'I agree to the Qademy {link}.', { link: <Link href="#" className="text-primary underline underline-offset-2 hover:text-primary-hover">
+              {t('Terms of Use')}
+            </Link> })}
           </span>
         </label>
         {errors.terms && <ErrorText id={`${uid}-terms-error`}>{errors.terms}</ErrorText>}
       </div>
       {done && <StatusNote tone="success">{done}</StatusNote>}
       <button type="submit" disabled={busy} className={`${primaryButton} disabled:cursor-wait disabled:opacity-70`}>
-        {busy ? 'Creating your account…' : 'Create account'}
+        {busy ? t('Creating your account…') : t('Create account')}
         <ArrowRightIcon />
       </button>
     </form>

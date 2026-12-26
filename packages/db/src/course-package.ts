@@ -15,6 +15,8 @@ export interface PackageQuiz {
   minutes?: number;
   pass?: number;
   intro?: string;
+  /** Taken as a proctored exam, on a page of its own (FR-ADV-005). */
+  proctored?: boolean;
   questions?: unknown[];
 }
 export interface PackagePage {
@@ -29,6 +31,8 @@ export interface PackagePage {
   assignment?: PackageAssignment;
   /** A lab's automatic checks (FR-LRN-011): read with checksOf. */
   checks?: unknown;
+  /** A hands-on lab's app, planted bugs and sample tests (FR-ADV-009): read with projectOf. */
+  project?: unknown;
   [key: string]: unknown;
 }
 export interface PackageAssignment {

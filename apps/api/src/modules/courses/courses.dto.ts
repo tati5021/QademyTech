@@ -1,6 +1,6 @@
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested } from 'class-validator';
-import { COURSE_THUMBNAIL, LANGUAGE_CODE, LIMITS, PREVIEW_ALL, SLUG, type CodeLanguage, type CourseLevelValue, type DraftDetails, VIDEO_LIMITS } from '@qademy/shared';
+import { type CourseTranslations, COURSE_THUMBNAIL, LANGUAGE_CODE, LIMITS, PREVIEW_ALL, SLUG, type CodeLanguage, type CourseLevelValue, type DraftDetails, VIDEO_LIMITS } from '@qademy/shared';
 
 /** POST /api/studio/drafts */
 export class CreateDraftDto {
@@ -21,6 +21,8 @@ export class DraftDetailsDto implements DraftDetails {
   /** Any number of pages the instructor chooses, or PREVIEW_ALL for every page. */
   @IsInt() @Min(0) @Max(PREVIEW_ALL) previewPages!: number;
   @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(40) categoryId!: string | null;
+  /** Checked by parseTranslations (@qademy/shared). */
+  @IsOptional() @IsObject() translations?: CourseTranslations;
   @IsOptional() @Matches(LANGUAGE_CODE, { message: 'Choose the course language from the list.' }) language?: string;
   @IsOptional() @ValidateIf((_, v) => v !== null) @Matches(COURSE_THUMBNAIL, { message: 'Upload the thumbnail to Qademy.' }) thumbnailUrl?: string | null;
   /** Kept as typed; submitting asks for a video address. */

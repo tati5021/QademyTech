@@ -4,6 +4,8 @@
  * compared: the course details and price, the outcomes and requirements, and the curriculum, matched by the stable ids
  * modules, lessons and pages keep from one version to the next.
  */
+import { translationText, type CourseTranslations } from './course-translation';
+import { SITE_LANGUAGES } from './site-language';
 import { CODE_LANGUAGES, COURSE_LEVELS, type CodeLanguage, type CourseLevelValue, type DraftContent, type DraftPage, type DraftStatus } from './course-builder';
 import { languageLabel } from './preferences';
 
@@ -46,6 +48,8 @@ export interface VersionSnapshot {
   promoVideoUrl: string | null;
   outcomes: string[];
   requirements: string[];
+  /** In the other languages of Qademy's pages (FR-ADV-008). */
+  translations?: CourseTranslations;
   content: DraftContent;
 }
 
@@ -165,6 +169,7 @@ function detailChanges(a: VersionSnapshot, b: VersionSnapshot): FieldChange[] {
     ['previewPages', 'Free preview pages', (s) => String(s.previewPages)],
     ['thumbnailUrl', 'Thumbnail', (s) => s.thumbnailUrl ?? ''],
     ['promoVideoUrl', 'Promo video', (s) => blank(s.promoVideoUrl)],
+    ...SITE_LANGUAGES.map(({ code, name }): (typeof fields)[number] => [`translation-${code}`, `Details in ${name}`, (s) => translationText(s.translations?.[code])]),
   ];
   const out: FieldChange[] = [];
   for (const [field, label, get] of fields) {
@@ -196,6 +201,7 @@ const PAGE_PARTS: [string, (p: DraftPage) => unknown][] = [
   ['Starting code', (p) => [p.file ?? '', p.code ?? '']],
   ['Sample solution', (p) => p.solution ?? ''],
   ['Checks', (p) => p.checks ?? []],
+  ['Project', (p) => p.project ?? null],
   ['Quiz', (p) => p.quiz ?? null],
   ['Assignment', (p) => p.assignment ?? null],
   ['Downloads', (p) => p.resources ?? []],

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowRightIcon, SearchIcon } from '../icons';
+import { useT } from '@/components/language';
 
 // SAMPLE: suggestions and promo copy; confirm before launch.
 const suggestions = [
@@ -23,6 +24,7 @@ const promo = {
  * through course suggestions, with a button to pause it (it starts paused for reduced motion), and a promo link.
  */
 export function LoginShowcase() {
+  const t = useT();
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
 
@@ -59,7 +61,7 @@ export function LoginShowcase() {
           className="flex items-center justify-between gap-3 rounded-lg bg-bg px-5 py-4 shadow-md transition-shadow hover:shadow-lg"
         >
           <span key={current} className="min-w-0 text-body text-text motion-safe:animate-[fadein_400ms_ease-out]">
-            {current}
+            {t(current)}
           </span>
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-teal-50 text-primary">
             <SearchIcon size={18} />
@@ -70,12 +72,12 @@ export function LoginShowcase() {
           onClick={() => setPlaying((on) => !on)}
           className="mt-3 ml-5 rounded-md bg-bg px-3 py-1.5 text-caption font-semibold text-text shadow-sm hover:bg-bg-subtle"
         >
-          {playing ? 'Pause suggestions' : 'Play suggestions'}
+          {playing ? t('Pause suggestions') : t('Play suggestions')}
         </button>
         <ul className="mt-4 flex flex-col gap-4 px-5" aria-hidden="true">
           {upcoming.map((s, i) => (
             <li key={s} className={`truncate text-body ${i === 0 ? 'text-text-secondary' : 'text-text-secondary'}`}>
-              {s}
+              {t(s)}
             </li>
           ))}
         </ul>
@@ -83,10 +85,10 @@ export function LoginShowcase() {
 
       {/* promo */}
       <div className="relative mt-auto px-10 pb-10">
-        <p className="font-display text-h3">{promo.title}</p>
-        <p className="mt-1 max-w-[380px] text-body text-text-secondary">{promo.body}</p>
+        <p className="font-display text-h3">{t(promo.title)}</p>
+        <p className="mt-1 max-w-[380px] text-body text-text-secondary">{t(promo.body)}</p>
         <Link href={promo.cta.href} className="mt-3 inline-flex items-center gap-1 text-label text-primary hover:text-primary-hover hover:underline">
-          {promo.cta.label}
+          {t(promo.cta.label)}
           <ArrowRightIcon size={16} />
         </Link>
       </div>

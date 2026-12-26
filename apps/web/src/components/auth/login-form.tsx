@@ -7,6 +7,8 @@ import { ApiError, apiPost } from '@/lib/api';
 import { nextInAddress, nextQuery } from '@/lib/next-path';
 import { ArrowRightIcon, EyeIcon, EyeOffIcon } from '../icons';
 import { ErrorText, inputBase, OrDivider, SocialButtons, StatusNote, textLink } from './form-parts';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
 
 /**
  * Two-step log-in: choose how to sign in and enter an email (or a company domain for business SSO),
@@ -25,6 +27,7 @@ const fullButton =
   'flex h-12 w-full items-center justify-between rounded-md bg-primary px-4 text-button text-on-primary transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70';
 
 export function LoginForm({ providers, next }: { providers: OAuthProviderInfo[]; next: string | null }) {
+  const t = useT();
   const uid = useId();
   const [method, setMethod] = useState<Method>('email');
   const [identifier, setIdentifier] = useState('');
@@ -71,7 +74,7 @@ export function LoginForm({ providers, next }: { providers: OAuthProviderInfo[];
       if (!value) return fail('identifier', 'Enter your company domain.');
       if (!DOMAIN.test(value)) return fail('identifier', 'Enter a domain like yourcompany.com.');
       setError(null);
-      setStatus(`Single sign-on for ${value} will be available once Qademy Business sign-in is connected.`);
+      setStatus(t('Single sign-on for {value} will be available once Qademy Business sign-in is connected.', { value }));
     }
   };
 
@@ -111,7 +114,7 @@ export function LoginForm({ providers, next }: { providers: OAuthProviderInfo[];
         <input type="email" name="username" autoComplete="username" value={identifier.trim()} readOnly hidden />
         <div className="flex items-center justify-between gap-3 rounded-md bg-bg-muted px-4 py-3">
           <p className="min-w-0 text-body-sm text-text-secondary">
-            Logging in as <strong className="block text-body [overflow-wrap:anywhere] text-text">{identifier.trim()}</strong>
+            {rich(t, 'Logging in as {strong}', { strong: <strong className="block text-body [overflow-wrap:anywhere] text-text">{identifier.trim()}</strong> })}
           </p>
           <button
             type="button"
@@ -124,14 +127,14 @@ export function LoginForm({ providers, next }: { providers: OAuthProviderInfo[];
             }}
             className={`shrink-0 text-body-sm font-bold ${textLink}`}
           >
-            Change
+            {t('Change')}
           </button>
         </div>
 
         <div className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between gap-3">
             <label htmlFor={`${uid}-password`} className="text-label">
-              Password
+              {t('Password')}
             </label>
             <Link
               href="/forgot-password"
@@ -139,7 +142,7 @@ export function LoginForm({ providers, next }: { providers: OAuthProviderInfo[];
               onClick={() => window.sessionStorage.setItem('qademy:forgot-email', identifier.trim())}
               className={`text-body-sm ${textLink}`}
             >
-              Forgot password?
+              {t('Forgot password?')}
             </Link>
           </div>
           <div className="relative">
@@ -161,7 +164,7 @@ export function LoginForm({ providers, next }: { providers: OAuthProviderInfo[];
             <button
               type="button"
               onClick={() => setShowPassword((s) => !s)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? t('Hide password') : t('Show password')}
               aria-pressed={showPassword}
               className="absolute top-1/2 right-1 grid size-9 -translate-y-1/2 place-items-center rounded-md text-text-secondary transition-colors hover:bg-bg-muted hover:text-text"
             >
@@ -172,7 +175,7 @@ export function LoginForm({ providers, next }: { providers: OAuthProviderInfo[];
         </div>
 
         <button type="submit" disabled={busy} className={fullButton}>
-          {busy ? 'Logging in…' : 'Log in'}
+          {busy ? t('Logging in…') : t('Log in')}
           <ArrowRightIcon size={18} />
         </button>
         {status && <StatusNote>{status}</StatusNote>}
@@ -185,10 +188,10 @@ export function LoginForm({ providers, next }: { providers: OAuthProviderInfo[];
     <div className="flex flex-col gap-6">
       <form onSubmit={onIdentify} noValidate className="flex flex-col gap-5">
         <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-label">Sign in with</legend>
+          <legend className="mb-1.5 text-label">{t('Sign in with')}</legend>
           <div className="grid gap-3 sm:grid-cols-[minmax(0,11.5rem)_minmax(0,1fr)]">
             <select
-              aria-label="Sign-in method"
+              aria-label={t('Sign-in method')}
               value={method}
               onChange={(e) => {
                 const next = e.target.value as Method;
@@ -200,8 +203,8 @@ export function LoginForm({ providers, next }: { providers: OAuthProviderInfo[];
               }}
               className={`${inputBase} cursor-pointer border-border-strong`}
             >
-              <option value="email">Email</option>
-              <option value="sso">Qademy Business</option>
+              <option value="email">{t('Email')}</option>
+              <option value="sso">{t('Qademy Business')}</option>
             </select>
             <input
               ref={idRef}
@@ -211,8 +214,8 @@ export function LoginForm({ providers, next }: { providers: OAuthProviderInfo[];
               inputMode={method === 'email' ? 'email' : 'url'}
               autoComplete={method === 'email' ? 'username' : 'off'}
               spellCheck={false}
-              placeholder={method === 'email' ? 'name@example.com' : 'yourcompany.com'}
-              aria-label={method === 'email' ? 'Email' : 'Company domain'}
+              placeholder={method === 'email' ? t('name@example.com') : 'yourcompany.com'}
+              aria-label={method === 'email' ? t('Email') : t('Company domain')}
               value={identifier}
               onChange={(e) => {
                 setIdentifier(e.target.value);
@@ -227,7 +230,7 @@ export function LoginForm({ providers, next }: { providers: OAuthProviderInfo[];
         </fieldset>
 
         <button type="submit" className={fullButton}>
-          Continue
+          {t('Continue')}
           <ArrowRightIcon size={18} />
         </button>
 
@@ -243,17 +246,17 @@ export function LoginForm({ providers, next }: { providers: OAuthProviderInfo[];
               }}
               className="size-4.5 cursor-pointer accent-primary disabled:cursor-not-allowed"
             />
-            Remember my email
+            {t('Remember my email')}
           </label>
           <Link href="#" className={`text-body-sm ${textLink}`}>
-            Forgot email?
+            {t('Forgot email?')}
           </Link>
         </div>
 
         {status && <StatusNote>{status}</StatusNote>}
       </form>
 
-      {providers.length > 0 && <OrDivider label="Or" />}
+      {providers.length > 0 && <OrDivider label={t('Or')} />}
       <SocialButtons verb="Continue with" providers={providers} next={next} from="login" />
     </div>
   );

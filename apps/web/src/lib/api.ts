@@ -79,3 +79,24 @@ export async function apiPutBytes<T>(path: string, body: Blob, signal?: AbortSig
   if (!res.ok) throw new ApiError(res.status, data);
   return data as T;
 }
+
+/** POST JSON and hand over each server-sent event as it arrives (the AI tutor's answer, FR-ADV-001); `signal` stops it. */
+export async function apiEvents<T>(path: string, body: unknown, signal: AbortSignal, onEvent: (event: T) => void): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'include', signal });
+  } catch (err) {
+    if (signal.aborted) throw err;
+    throw new Error("We couldn't reach Qademy. Check your connection and try again.");
+  }
+  if (!res.ok || !res.body) throw new ApiError(res.status, await res.json().catch(() => ({})));
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let rest = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return;
+    const events = (rest + value).split('\n\n');
+    rest = events.pop()!;
+    for (const e of events) if (e.startsWith('data: ')) onEvent(JSON.parse(e.slice(6)) as T);
+  }
+}

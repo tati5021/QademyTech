@@ -5,6 +5,9 @@ import { formatInZone, type BackupCodesIssued, type TwoStepStatus } from '@qadem
 import { ApiError, apiPost } from '@/lib/api';
 import { useTimeZone } from '../time-zone';
 import { AlertNote, ErrorText, inputBase, primaryButton, StatusNote, textLink } from '../auth/form-parts';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
+import { dated } from '@/lib/counts';
 
 type Action = 'TURN_ON' | 'TURN_OFF' | 'NEW_BACKUP_CODES';
 const ACTION: Record<Action, { start: string; confirm: string; path: string }> = {
@@ -20,6 +23,7 @@ const secondaryButton = 'inline-flex h-11 items-center justify-center rounded-md
  * Turning it on shows 10 backup codes once, to copy or download. Staff must have it on, so they can't turn it off.
  */
 export function TwoStepSettings({ initial, required }: { initial: TwoStepStatus; required: boolean }) {
+  const t = useT();
   const uid = useId();
   const tz = useTimeZone();
   const [status, setStatus] = useState(initial);
@@ -48,7 +52,7 @@ export function TwoStepSettings({ initial, required }: { initial: TwoStepStatus;
       const res = await apiPost<{ email: string }>('/account/two-step/code', { purpose: a });
       setSentTo(res.email);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setError(err instanceof Error ? err.message : t('Something went wrong. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -57,23 +61,23 @@ export function TwoStepSettings({ initial, required }: { initial: TwoStepStatus;
   const confirm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!action) return;
-    if (!code.trim()) return setError('Enter the 6-digit code from the email.');
+    if (!code.trim()) return setError(t('Enter the 6-digit code from the email.'));
     setError(null);
     setBusy(true);
     try {
       if (action === 'TURN_OFF') {
         setStatus(await apiPost<TwoStepStatus>(ACTION.TURN_OFF.path, { code }));
-        setNote('Two-step sign-in is off. Your backup codes no longer work.');
+        setNote(t('Two-step sign-in is off. Your backup codes no longer work.'));
       } else {
         const res = await apiPost<BackupCodesIssued>(ACTION[action].path, { code });
         setCodes(res.backupCodes);
         setStatus((s) => ({ ...s, enabled: true, enabledAt: s.enabledAt ?? new Date().toISOString(), backupCodesLeft: res.backupCodes.length }));
-        setNote(action === 'TURN_ON' ? 'Two-step sign-in is on. You were signed out on your other devices.' : 'New backup codes are ready. The old ones no longer work.');
+        setNote(action === 'TURN_ON' ? t('Two-step sign-in is on. You were signed out on your other devices.') : t('New backup codes are ready. The old ones no longer work.'));
       }
       reset();
     } catch (err) {
       setCode('');
-      setError(err instanceof ApiError || err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setError(err instanceof ApiError || err instanceof Error ? err.message : t('Something went wrong. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -91,22 +95,22 @@ export function TwoStepSettings({ initial, required }: { initial: TwoStepStatus;
   return (
     <div id="two-step" className="flex max-w-2xl scroll-mt-4 flex-col gap-4 rounded-lg border border-border p-5" data-testid="two-step">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-h4 font-bold">Two-step sign-in</h3>
+        <h3 className="text-h4 font-bold">{t('Two-step sign-in')}</h3>
         <span className={`rounded-full px-3 py-0.5 text-caption font-bold ${status.enabled ? 'bg-success-50 text-success-600' : 'bg-bg-muted text-text-secondary'}`}>
-          {status.enabled ? 'On' : 'Off'}
+          {status.enabled ? t('On') : t('Off')}
         </span>
       </div>
       <p className="text-body text-text-secondary">
         {status.enabled
-          ? `After your password (or Google, LinkedIn or GitHub), we email a 6-digit code to ${status.email}. On since ${formatInZone(status.enabledAt!, 'longDate', tz)}.`
-          : 'Each time you log in, we’ll email you a 6-digit code to enter after your password, so your password alone isn’t enough to get in.'}
+          ? t('After your password (or Google, LinkedIn or GitHub), we email a 6-digit code to {email}. On since {formatInZone}.', { email: status.email, formatInZone: dated(t, formatInZone(status.enabledAt!, 'longDate', tz)) })
+          : t('Each time you log in, we’ll email you a 6-digit code to enter after your password, so your password alone isn’t enough to get in.')}
       </p>
-      {required && !status.enabled && <AlertNote>As a member of Qademy staff, you must turn on two-step sign-in before using the admin screens.</AlertNote>}
-      {required && status.enabled && <p className="text-body-sm text-text-secondary">Staff accounts must keep two-step sign-in on.</p>}
+      {required && !status.enabled && <AlertNote>{t('As a member of Qademy staff, you must turn on two-step sign-in before using the admin screens.')}</AlertNote>}
+      {required && status.enabled && <p className="text-body-sm text-text-secondary">{t('Staff accounts must keep two-step sign-in on.')}</p>}
       {status.enabled && !codes && (
         <p className="text-body-sm">
-          Backup codes left: <strong>{status.backupCodesLeft}</strong>
-          {status.backupCodesLeft <= 3 && ' — make new ones so you can still get in without your email.'}
+          {rich(t, 'Backup codes left: {strong}', { strong: <strong>{status.backupCodesLeft}</strong> })}
+          {status.backupCodesLeft <= 3 && ' ' + t('— make new ones so you can still get in without your email.')}
         </p>
       )}
 
@@ -114,8 +118,8 @@ export function TwoStepSettings({ initial, required }: { initial: TwoStepStatus;
 
       {codes && (
         <div className="flex flex-col gap-3 rounded-md border border-amber-300 bg-amber-50 p-4" data-testid="backup-codes">
-          <p className="text-body font-semibold">Save your backup codes now: this is the only time they are shown.</p>
-          <p className="text-body-sm text-text-secondary">Each one logs you in once when you can’t get the emailed code.</p>
+          <p className="text-body font-semibold">{t('Save your backup codes now: this is the only time they are shown.')}</p>
+          <p className="text-body-sm text-text-secondary">{t('Each one logs you in once when you can’t get the emailed code.')}</p>
           <ul className="grid grid-cols-2 gap-x-6 gap-y-1 font-mono text-body sm:w-fit">
             {codes.map((c) => (
               <li key={c}>{c}</li>
@@ -123,13 +127,13 @@ export function TwoStepSettings({ initial, required }: { initial: TwoStepStatus;
           </ul>
           <div className="flex flex-wrap gap-3">
             <button type="button" onClick={download} className={secondaryButton}>
-              Download
+              {t('Download')}
             </button>
             <button type="button" onClick={() => void navigator.clipboard?.writeText(codes.join('\n'))} className={secondaryButton}>
-              Copy
+              {t('Copy')}
             </button>
             <button type="button" onClick={() => setCodes(null)} className={`text-body-sm font-bold ${textLink}`}>
-              I’ve saved them
+              {t('I’ve saved them')}
             </button>
           </div>
         </div>
@@ -138,7 +142,7 @@ export function TwoStepSettings({ initial, required }: { initial: TwoStepStatus;
       {action && sentTo ? (
         <form onSubmit={(e) => void confirm(e)} noValidate className="flex flex-col gap-3">
           <label htmlFor={`${uid}-code`} className="text-label">
-            Code sent to {sentTo}
+            {t('Code sent to {sentTo}', { sentTo })}
           </label>
           <input
             id={`${uid}-code`}
@@ -155,10 +159,10 @@ export function TwoStepSettings({ initial, required }: { initial: TwoStepStatus;
           {error && <ErrorText id={`${uid}-err`}>{error}</ErrorText>}
           <div className="flex flex-wrap gap-3">
             <button type="submit" disabled={busy} className={`${action === 'TURN_OFF' ? 'inline-flex h-11 items-center rounded-md bg-danger-600 px-5 text-button text-white' : primaryButton} disabled:opacity-60`}>
-              {busy ? 'Checking…' : ACTION[action].confirm}
+              {busy ? t('Checking…') : t(ACTION[action].confirm)}
             </button>
             <button type="button" onClick={reset} className={secondaryButton}>
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </form>
@@ -168,21 +172,21 @@ export function TwoStepSettings({ initial, required }: { initial: TwoStepStatus;
           <div className="flex flex-wrap gap-3">
             {!status.enabled && (
               <button type="button" disabled={busy} onClick={() => void sendCode('TURN_ON')} className={`${primaryButton} disabled:opacity-60`}>
-                {ACTION.TURN_ON.start}
+                {t(ACTION.TURN_ON.start)}
               </button>
             )}
             {status.enabled && (
               <button type="button" disabled={busy} onClick={() => void sendCode('NEW_BACKUP_CODES')} className={`${secondaryButton} disabled:opacity-60`}>
-                {ACTION.NEW_BACKUP_CODES.start}
+                {t(ACTION.NEW_BACKUP_CODES.start)}
               </button>
             )}
             {status.enabled && !required && (
               <button type="button" disabled={busy} onClick={() => void sendCode('TURN_OFF')} className={`${secondaryButton} disabled:opacity-60`}>
-                {ACTION.TURN_OFF.start}
+                {t(ACTION.TURN_OFF.start)}
               </button>
             )}
           </div>
-          {!status.enabled && <p className="text-body-sm text-text-secondary">We’ll email a code to {status.email} to check it reaches you.</p>}
+          {!status.enabled && <p className="text-body-sm text-text-secondary">{t('We’ll email a code to {email} to check it reaches you.', { email: status.email })}</p>}
         </>
       )}
     </div>

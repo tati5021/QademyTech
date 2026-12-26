@@ -1,9 +1,10 @@
 'use client';
 
+import { count } from '@/lib/counts';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { allPages, CATEGORY_NEEDED, draftProblems, freePageIds, reviewItems, setFreePage, type CategoryOption, type DraftContent, type DraftDetail, type DraftDetails, type DraftPage } from '@qademy/shared';
+import { cleanTranslations, allPages, CATEGORY_NEEDED, draftProblems, freePageIds, reviewItems, setFreePage, type CategoryOption, type DraftContent, type DraftDetail, type DraftDetails, type DraftPage } from '@qademy/shared';
 import { BEFORE_REFRESH, type BeforeRefreshDetail } from '@/components/refresh-button';
 import { messageOf, problemsOf, studioRequest } from '@/lib/studio-client';
 import { LockIcon, UnlockIcon } from '../icons';
@@ -13,6 +14,8 @@ import { DetailsForm } from './details-form';
 import { PageEditor } from './page-editor';
 import { dangerBtn, formatDate, input, primaryBtn, secondaryBtn, smallBtn, StatusBadge } from './ui';
 import { useTimeZone } from '../time-zone';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
 
 type SaveState = 'saved' | 'dirty' | 'saving' | 'error';
 
@@ -24,6 +27,7 @@ const detailsOf = (d: DraftDetail): DraftDetails => ({
   level: d.level,
   outcomes: d.outcomes,
   requirements: d.requirements,
+  translations: d.translations,
   priceMinor: d.priceMinor,
   codeLanguage: d.codeLanguage,
   language: d.language,
@@ -45,6 +49,7 @@ const cleanDetails = (d: DraftDetails): DraftDetails => ({
   promoVideoUrl: d.promoVideoUrl?.trim(),
   outcomes: d.outcomes.map((s) => s.trim()).filter(Boolean),
   requirements: d.requirements.map((s) => s.trim()).filter(Boolean),
+  translations: d.translations && cleanTranslations(d.translations),
 });
 
 /** What locks a page, if anything: its module or its lesson (with the indexes needed to unlock it). */
@@ -72,6 +77,7 @@ function findPage(content: DraftContent, id: string | null): DraftPage | null {
  * (asStaff, FR-ADM-003) publishes it instead, with a note to its instructor.
  */
 export function CourseBuilder({ initial, categories, priceTiers, asStaff = false, initialPage }: { initial: DraftDetail; categories: CategoryOption[]; priceTiers: number[]; asStaff?: boolean; initialPage?: string | null }) {
+  const tx = useT();
   const router = useRouter();
   const timeZone = useTimeZone();
   const [meta, setMeta] = useState(initial);
@@ -238,7 +244,7 @@ export function CourseBuilder({ initial, categories, priceTiers, asStaff = false
       setSave(version.current === v ? 'saved' : 'dirty');
       return true;
     } catch (err) {
-      setError(messageOf(err));
+      setError(tx(messageOf(err)));
       setSave('error');
       return false;
     }
@@ -327,7 +333,7 @@ export function CourseBuilder({ initial, categories, priceTiers, asStaff = false
       return;
     }
     if (asStaff && publishNote!.trim().length < 10) {
-      setError(`Tell ${meta.instructorName} what you changed (at least 10 characters).`);
+      setError(tx('Tell {instructorName} what you changed (at least 10 characters).', { instructorName: meta.instructorName ?? '' }));
       return;
     }
     if (save !== 'saved' && !(await flush())) return;
@@ -341,7 +347,7 @@ export function CourseBuilder({ initial, categories, priceTiers, asStaff = false
       setPublishNote(null);
       setError(null);
     } catch (err) {
-      setError(messageOf(err));
+      setError(tx(messageOf(err)));
       setServerProblems(problemsOf(err));
     } finally {
       setBusy(false);
@@ -349,32 +355,31 @@ export function CourseBuilder({ initial, categories, priceTiers, asStaff = false
   };
 
   const withdraw = async () => {
-    if (!window.confirm('Take the course out of review? You can change it and submit it again.')) return;
+    if (!window.confirm(tx('Take the course out of review? You can change it and submit it again.'))) return;
     setBusy(true);
     try {
       setMeta(await studioRequest<DraftDetail>('POST', `/studio/drafts/${meta.id}/withdraw`));
       setError(null);
     } catch (err) {
-      setError(messageOf(err));
+      setError(tx(messageOf(err)));
     } finally {
       setBusy(false);
     }
   };
 
   const remove = async () => {
-    const what = meta.isUpdate ? 'these changes (the published course stays as it is)' : 'this course';
-    if (!window.confirm(`Delete ${what}? This can't be undone.`)) return;
+    if (!window.confirm(tx(meta.isUpdate ? 'Delete these changes (the published course stays as it is)? This can’t be undone.' : 'Delete this course? This can’t be undone.'))) return;
     setBusy(true);
     try {
       await studioRequest('DELETE', `/studio/drafts/${meta.id}`);
       window.location.assign(home);
     } catch (err) {
-      setError(messageOf(err));
+      setError(tx(messageOf(err)));
       setBusy(false);
     }
   };
 
-  const saveLabel = !editable ? null : save === 'saving' ? 'Saving…' : save === 'dirty' ? 'Unsaved changes' : save === 'error' ? 'Not saved' : 'All changes saved';
+  const saveLabel = !editable ? null : save === 'saving' ? tx('Saving…') : save === 'dirty' ? tx('Unsaved changes') : save === 'error' ? tx('Not saved') : tx('All changes saved');
 
   return (
     <div ref={root} className="flex min-h-[calc(100vh-4.5rem)] flex-col">
@@ -382,17 +387,17 @@ export function CourseBuilder({ initial, categories, priceTiers, asStaff = false
       <div ref={bar} className="sticky top-16 z-30 border-b border-border bg-bg md:top-18">
         <div className="mx-auto flex max-w-page flex-wrap items-center gap-3 px-4 py-3 md:px-6">
           <Link href={home} className="text-body-sm text-text-secondary hover:text-primary">
-            {asStaff ? '← Courses' : '← My courses'}
+            {asStaff ? tx('← Courses') : tx('← My courses')}
           </Link>
-          <h1 className="min-w-0 flex-1 truncate font-display text-h4">{details.title || 'Untitled course'}</h1>
+          <h1 className="min-w-0 flex-1 truncate font-display text-h4">{details.title || tx('Untitled course')}</h1>
           <StatusBadge status={meta.status} isUpdate={meta.isUpdate} />
           {editable && (
-            <span className="flex items-center gap-1" role="group" aria-label="Undo and redo">
-              <button type="button" className={`${smallBtn} !px-2`} onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)" aria-label="Undo">
-                ↶ Undo
+            <span className="flex items-center gap-1" role="group" aria-label={tx('Undo and redo')}>
+              <button type="button" className={`${smallBtn} !px-2`} onClick={undo} disabled={!canUndo} title={tx('Undo (Ctrl+Z)')} aria-label={tx('Undo')}>
+                {tx('↶ Undo')}
               </button>
-              <button type="button" className={`${smallBtn} !px-2`} onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Y)" aria-label="Redo">
-                ↷ Redo
+              <button type="button" className={`${smallBtn} !px-2`} onClick={redo} disabled={!canRedo} title={tx('Redo (Ctrl+Y)')} aria-label={tx('Redo')}>
+                {tx('↷ Redo')}
               </button>
             </span>
           )}
@@ -401,16 +406,16 @@ export function CourseBuilder({ initial, categories, priceTiers, asStaff = false
               {saveLabel}
             </span>
           )}
-          <button type="button" className={secondaryBtn} onClick={preview} title="Open the course in the player, as learners will see it">
-            Preview
+          <button type="button" className={secondaryBtn} onClick={preview} title={tx('Open the course in the player, as learners will see it')}>
+            {tx('Preview')}
           </button>
           {meta.status === 'IN_REVIEW' ? (
             <button type="button" className={secondaryBtn} onClick={withdraw} disabled={busy}>
-              Withdraw from review
+              {tx('Withdraw from review')}
             </button>
           ) : editable ? (
             <button type="button" className={primaryBtn} onClick={submit} disabled={busy || save === 'saving'}>
-              {asStaff ? (busy && publishNote !== null ? 'Publishing…' : 'Publish') : busy ? 'Submitting…' : 'Submit for review'}
+              {asStaff ? (busy && publishNote !== null ? tx('Publishing…') : tx('Publish')) : busy ? tx('Submitting…') : tx('Submit for review')}
             </button>
           ) : null}
         </div>
@@ -420,62 +425,58 @@ export function CourseBuilder({ initial, categories, priceTiers, asStaff = false
         {meta.status === 'REJECTED' && meta.reviewNote && (
           <div role="status" className="rounded-lg border border-danger-600/30 bg-danger-50 p-4">
             <p className="text-label text-danger-600">
-              {meta.courseUnpublished ? 'A reviewer unpublished this course and sent it back to you' : 'The reviewer asked for changes'}
+              {meta.courseUnpublished ? tx('A reviewer unpublished this course and sent it back to you') : tx('The reviewer asked for changes')}
               {meta.reviewedAt ? ` (${formatDate(meta.reviewedAt, timeZone)})` : ''}
             </p>
             <p className="mt-1 whitespace-pre-line text-body-sm text-text">{meta.reviewNote}</p>
             <p className="mt-2 text-caption text-text-secondary">
               {meta.courseUnpublished
-                ? 'Check the course and make any changes, then submit it for review. It is back in the catalog once it is approved; learners already enrolled can still take it meanwhile.'
-                : 'Make the changes, then submit the course again.'}
+                ? tx('Check the course and make any changes, then submit it for review. It is back in the catalog once it is approved; learners already enrolled can still take it meanwhile.')
+                : tx('Make the changes, then submit the course again.')}
             </p>
           </div>
         )}
         {meta.status === 'IN_REVIEW' && (
           <p role="status" className="rounded-lg border border-amber-400/50 bg-amber-50 p-4 text-body-sm">
-            <b>Submitted for review {formatDate(meta.submittedAt, timeZone)}.</b> A moderator will publish it or send it back with notes. To change something now,
-            withdraw it from review first.
+            {rich(tx, '{b} A moderator will publish it or send it back with notes. To change something now, withdraw it from review first.', { b: <b>{tx('Submitted for review {submittedAt}.', { submittedAt: formatDate(meta.submittedAt, timeZone) })}</b> })}
           </p>
         )}
         {meta.status === 'APPROVED' && (
           <p role="status" className="rounded-lg border border-success-600/30 bg-success-50 p-4 text-body-sm">
-            <b>This version is published</b>
+            <b>{tx('This version is published')}</b>
             {meta.courseSlug && (
               <>
-                {' '}
-                at{' '}
-                <Link className="text-primary underline" href={`/courses/${meta.courseSlug}`}>
+                {' '}{rich(tx, 'at {link}', { link: <Link className="text-primary underline" href={`/courses/${meta.courseSlug}`}>
                   /courses/{meta.courseSlug}
-                </Link>
+                </Link> })}
               </>
             )}
-            . To change the course, start a new edit from <Link className="text-primary underline" href={home}>{asStaff ? 'Courses and instructors' : 'My courses'}</Link>.
+            {rich(tx, '. To change the course, start a new edit from {link}.', { link: <Link className="text-primary underline" href={home}>{asStaff ? tx('Courses and instructors') : tx('My courses')}</Link> })}
           </p>
         )}
         {asStaff && editable && (
           <p className="rounded-lg border border-info-600/30 bg-info-50 p-3 text-body-sm">
-            You are editing {meta.instructorName}’s course directly.{' '}
-            {meta.courseUnpublished ? 'It is unpublished: publishing your changes puts it back in the catalog.' : 'Learners keep seeing the published version until you publish this one.'}{' '}
-            {meta.instructorName} stays its instructor.
+            {tx('You are editing')}{' '}{meta.instructorName}{tx('’s course directly.')}{' '}
+            {meta.courseUnpublished ? tx('It is unpublished: publishing your changes puts it back in the catalog.') : tx('Learners keep seeing the published version until you publish this one.')}{' '}
+            {meta.instructorName}{' '}{tx('stays its instructor.')}
           </p>
         )}
         {editable && meta.courseChangedAt && (
           <p role="status" className="rounded-lg border border-amber-400/50 bg-amber-50 p-3 text-body-sm">
-            <b>The published course changed on {formatDate(meta.courseChangedAt, timeZone)}, after you started this change.</b> Publishing this one replaces that
-            version. Make the same changes here, or delete this change and start again from the published course.
+            {rich(tx, '{b} Publishing this one replaces that version. Make the same changes here, or delete this change and start again from the published course.', { b: <b>{tx('The published course changed on {courseChangedAt}, after you started this change.', { courseChangedAt: formatDate(meta.courseChangedAt, timeZone) })}</b> })}
           </p>
         )}
         {asStaff && editable && publishNote !== null && (
           <form
             className="rounded-lg border border-primary bg-bg p-4"
-            aria-label="Publish your changes"
+            aria-label={tx('Publish your changes')}
             onSubmit={(e) => {
               e.preventDefault();
               void submit();
             }}
           >
             <label htmlFor="publish-note" className="text-label">
-              What did you change? {meta.instructorName} gets this note, and it is kept in the audit log.
+              {tx('What did you change?')}{' '}{meta.instructorName}{' '}{tx('gets this note, and it is kept in the audit log.')}
             </label>
             <TextArea id="publish-note" autoFocus className={`${input} mt-2 scroll-mt-56`} rows={3} maxLength={2000} value={publishNote} onChange={(e) => {
                 setPublishNote(e.target.value);
@@ -483,17 +484,17 @@ export function CourseBuilder({ initial, categories, priceTiers, asStaff = false
               }} />
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="submit" className={primaryBtn} disabled={busy || save === 'saving'}>
-                {busy ? 'Publishing…' : 'Publish now'}
+                {busy ? tx('Publishing…') : tx('Publish now')}
               </button>
               <button type="button" className={secondaryBtn} onClick={() => setPublishNote(null)} disabled={busy}>
-                Not yet
+                {tx('Not yet')}
               </button>
             </div>
           </form>
         )}
         {!asStaff && meta.isUpdate && editable && !meta.courseUnpublished && (
           <p className="rounded-lg border border-info-600/30 bg-info-50 p-3 text-body-sm">
-            You are changing a published course. Learners keep seeing the published version until this one is approved.
+            {tx('You are changing a published course. Learners keep seeing the published version until this one is approved.')}
           </p>
         )}
         {error && (
@@ -502,7 +503,7 @@ export function CourseBuilder({ initial, categories, priceTiers, asStaff = false
             {serverProblems.length > 0 && (
               <ul className="mt-2 list-disc pl-5 text-text">
                 {serverProblems.map((p, i) => (
-                  <li key={`${i}:${p}`}>{p}</li>
+                  <li key={`${i}:${p}`}>{tx(p)}</li>
                 ))}
               </ul>
             )}
@@ -512,26 +513,26 @@ export function CourseBuilder({ initial, categories, priceTiers, asStaff = false
         {editable && (
           <details ref={checklist} open={showChecklist} onToggle={(e) => setShowChecklist((e.target as HTMLDetailsElement).open)} className={`rounded-lg border bg-bg-subtle ${problems.length && showChecklist ? 'border-amber-400 ring-2 ring-amber-400/40' : 'border-border'}`}>
             <summary className="cursor-pointer px-4 py-2.5 text-body-sm font-semibold">
-              {problems.length ? `Before you ${asStaff ? 'publish' : 'submit'}: ${problems.length} thing${problems.length === 1 ? '' : 's'} to finish` : asStaff ? 'Ready to publish ✓' : 'Ready to submit for review ✓'}
+              {problems.length ? asStaff ? count(tx, problems.length, 'Before you publish: {n} thing to finish', 'Before you publish: {n} things to finish') : count(tx, problems.length, 'Before you submit: {n} thing to finish', 'Before you submit: {n} things to finish') : asStaff ? tx('Ready to publish ✓') : tx('Ready to submit for review ✓')}
             </summary>
             {problems.length > 0 && (
               <ul className="list-disc px-4 pb-3 pl-9 text-body-sm text-text-secondary">
                 {problems.slice(0, 30).map((p, i) => (
-                  <li key={`${i}:${p}`}>{p}</li>
+                  <li key={`${i}:${p}`}>{tx(p)}</li>
                 ))}
-                {problems.length > 30 && <li>…and {problems.length - 30} more.</li>}
+                {problems.length > 30 && <li>{tx('…and {n} more.', { n: problems.length - 30 })}</li>}
               </ul>
             )}
           </details>
         )}
         {editable && !asStaff && (
           <details className="rounded-lg border border-border bg-bg-subtle">
-            <summary className="cursor-pointer px-4 py-2.5 text-body-sm font-semibold">What reviewers check</summary>
-            <p className="px-4 text-body-sm text-text-secondary">A reviewer goes through this quality checklist before your course is published. If a point needs changes, you are told what to change.</p>
+            <summary className="cursor-pointer px-4 py-2.5 text-body-sm font-semibold">{tx('What reviewers check')}</summary>
+            <p className="px-4 text-body-sm text-text-secondary">{tx('A reviewer goes through this quality checklist before your course is published. If a point needs changes, you are told what to change.')}</p>
             <ul className="list-disc px-4 pt-2 pb-3 pl-9 text-body-sm text-text-secondary">
               {reviewItems(content).map((i) => (
                 <li key={i.key}>
-                  <b className="text-text">{i.title}.</b> {i.help}
+                  <b className="text-text">{tx(i.title)}.</b> {tx(i.help)}
                 </li>
               ))}
             </ul>
@@ -540,8 +541,8 @@ export function CourseBuilder({ initial, categories, priceTiers, asStaff = false
 
         <Panel
           id="details"
-          title="Course details"
-          summary={details.subtitle || 'Title, address, description, thumbnail, promo video, category, level, language, price and outcomes'}
+          title={tx('Course details')}
+          summary={details.subtitle || tx('Title, address, description, thumbnail, promo video, category, level, language, price and outcomes')}
           open={panels.details}
           onToggle={() => setPanels({ details: !panels.details })}
           bodyClassName={SCROLL_BOX}
@@ -551,13 +552,13 @@ export function CourseBuilder({ initial, categories, priceTiers, asStaff = false
 
         <Panel
           id="curriculum"
-          title={`Curriculum (${allPages(content).length} page${allPages(content).length === 1 ? '' : 's'})`}
-          summary={`${content.modules.length} module${content.modules.length === 1 ? '' : 's'}${page ? ` · editing “${page.title || 'Untitled page'}”` : ''}`}
+          title={tx('Curriculum ({pages})', { pages: count(tx, allPages(content).length, '{n} page', '{n} pages') })}
+          summary={`${count(tx, content.modules.length, '{n} module', '{n} modules')}${page ? tx(' · editing “{title}”', { title: page.title || tx('Untitled page') }) : ''}`}
           open={panels.curriculum}
           onToggle={() => setPanels({ curriculum: !panels.curriculum })}
           actions={
             <button type="button" className={smallBtn} aria-pressed={!panels.outline} onClick={() => setPanels({ outline: !panels.outline })}>
-              {panels.outline ? 'Hide outline' : 'Show outline'}
+              {panels.outline ? tx('Hide outline') : tx('Show outline')}
             </button>
           }
         >
@@ -567,17 +568,17 @@ export function CourseBuilder({ initial, categories, priceTiers, asStaff = false
                 <CurriculumTree content={content} previewPages={details.previewPages} selected={selected} select={setSelected} change={changeOutline} disabled={!editable} />
               </aside>
             )}
-            <section aria-label="Page" className="min-w-0 rounded-lg border border-border p-4 md:p-5">
+            <section aria-label={tx('Page')} className="min-w-0 rounded-lg border border-border p-4 md:p-5">
               {page ? (
                 <>
                   {lock && editable && (
                     <div role="status" className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-amber-400/60 bg-amber-50 px-4 py-2.5 text-body-sm">
                       <LockIcon size={18} className="shrink-0 text-amber-600" />
                       <span className="min-w-0 flex-1">
-                        This page is in the locked {lock.what} <b>“{lock.title || 'Untitled'}”</b>, so it can’t be changed. Unlock the {lock.what} to edit it.
+                        {rich(tx, 'This page is in the locked {what} {b}, so it can’t be changed. Unlock the {what} to edit it.', { what: tx(lock.what), b: <b>“{lock.title || tx('Untitled')}”</b> })}
                       </span>
                       <button type="button" className={smallBtn} onClick={unlockPage}>
-                        <UnlockIcon size={15} /> Unlock {lock.what}
+                        <UnlockIcon size={15} />{' '}{tx('Unlock {what}', { what: tx(lock.what) })}
                       </button>
                     </div>
                   )}
@@ -593,7 +594,7 @@ export function CourseBuilder({ initial, categories, priceTiers, asStaff = false
                   />
                 </>
               ) : (
-                <p className="text-body text-text-secondary">Choose a page in the outline, or add one.</p>
+                <p className="text-body text-text-secondary">{tx('Choose a page in the outline, or add one.')}</p>
               )}
             </section>
           </div>
@@ -602,7 +603,7 @@ export function CourseBuilder({ initial, categories, priceTiers, asStaff = false
         {editable && (
           <div className="mt-4 border-t border-border pt-4">
             <button type="button" className={dangerBtn} onClick={remove} disabled={busy}>
-              {meta.isUpdate ? 'Discard these changes' : 'Delete this course'}
+              {meta.isUpdate ? tx('Discard these changes') : tx('Delete this course')}
             </button>
           </div>
         )}
@@ -675,6 +676,7 @@ function Panel({
   bodyClassName?: string;
   children: React.ReactNode;
 }) {
+  const tx = useT();
   return (
     <section aria-labelledby={`${id}-title`} className="rounded-xl border border-border">
       <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 bg-bg-subtle px-4 py-3 ${open ? 'rounded-t-xl border-b border-border' : 'rounded-xl'}`}>
@@ -692,7 +694,7 @@ function Panel({
         <div className="flex items-center gap-2">
           {open && actions}
           <button type="button" className={smallBtn} onClick={onToggle} aria-expanded={open} aria-controls={`${id}-body`}>
-            {open ? 'Hide' : 'Show'}
+            {open ? tx('Hide') : tx('Show')}
           </button>
         </div>
       </div>

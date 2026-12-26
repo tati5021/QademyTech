@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { ArchiveState } from '@qademy/shared';
 import { ApiError, apiSend } from '@/lib/api';
+import { useT } from '@/components/language';
 
 const ARCHIVE_EVENT = 'qademy:archive';
 
@@ -24,6 +25,7 @@ export function ArchiveNotice() {
 
 /** Archive a course in My learning, or move an archived one back (FR-DSH-005). */
 export function ArchiveButton({ slug, title, archived }: { slug: string; title: string; archived: boolean }) {
+  const t = useT();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +38,7 @@ export function ArchiveButton({ slug, title, archived }: { slug: string; title: 
       window.dispatchEvent(new CustomEvent(ARCHIVE_EVENT, { detail: archived ? `Moved ${title} back to My learning.` : `Archived ${title}. It’s under Archived, with its progress kept.` }));
       router.refresh();
     } catch (err) {
-      setError(err instanceof ApiError || err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setError(err instanceof ApiError || err instanceof Error ? err.message : t('Something went wrong. Please try again.'));
       setBusy(false);
     }
   };
@@ -47,10 +49,10 @@ export function ArchiveButton({ slug, title, archived }: { slug: string; title: 
         type="button"
         onClick={go}
         disabled={busy}
-        aria-label={archived ? `Move back ${title} to My learning` : `Archive ${title}`}
+        aria-label={archived ? t('Move back {title} to My learning', { title }) : t('Archive {title}', { title })}
         className="inline-flex h-10 items-center justify-center rounded-md px-3 text-button text-primary hover:bg-bg-subtle disabled:cursor-wait disabled:opacity-60"
       >
-        {archived ? 'Move back' : 'Archive'}
+        {archived ? t('Move back') : t('Archive')}
       </button>
       {error && (
         <p role="alert" className="w-full text-caption text-danger-600">

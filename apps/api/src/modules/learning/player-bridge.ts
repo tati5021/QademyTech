@@ -211,7 +211,12 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
   // reached from here, so what it draws is corrected as soon as it draws it (before the browser shows it).
   const done = new Set(S.completed || []);
   const videos = new Set(S.videos || []);
-  const setText = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
+  // Already there in the reader's language (player-language.ts) counts too: writing it again would never end.
+  const setText = (el, text) => {
+    if (!el || el.textContent === text) return;
+    const inLanguage = window.__qademyTranslate && window.__qademyTranslate(text);
+    if (!inLanguage || el.textContent !== inLanguage) el.textContent = text;
+  };
   const bar = (name, title, list) => {
     const pct = list.length ? Math.round((100 * list.filter((p) => done.has(p.id)).length) / list.length) : 0;
     setText(document.getElementById(name + "-label"), title + " \u00b7 " + pct + "%");
@@ -232,7 +237,7 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
     new MutationObserver(() => {
       const now = document.querySelector(".toc-page.current[data-id]");
       const page = now && byId.get(now.dataset.id);
-      if (page && page.type !== "quiz" && !page.assignment && !page.checks && !videos.has(page.id)) done.add(page.id);
+      if (page && page.type !== "quiz" && !page.assignment && !page.checks && !page.exam && !page.project && !videos.has(page.id)) done.add(page.id);
       drawProgress();
     }).observe(courseLabel, { childList: true });
   }

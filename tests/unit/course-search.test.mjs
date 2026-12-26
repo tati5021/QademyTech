@@ -9,6 +9,7 @@ const row = {
   id: 'course1',
   title: 'Python File Processing',
   subtitle: null,
+  translations: { hi: { title: 'शीर्षक', subtitle: '', description: '', outcomes: [], requirements: [] } },
   description: 'Read and write files.',
   outcomes: ['Parse CSV files'],
   instructor: { name: 'Test Instructor' },
@@ -34,6 +35,7 @@ tc('UT-SRC-01', async () => {
     id: 'course1',
     title: 'Python File Processing',
     subtitle: '',
+    translations: ['शीर्षक'],
     category: ['Programming languages', 'Python'],
     outcomes: ['Parse CSV files'],
     syllabus: ['Files', 'Opening files', 'Closing files', 'CSV'],
@@ -45,6 +47,7 @@ tc('UT-SRC-01', async () => {
   assert.deepEqual(SEARCHABLE_ATTRIBUTES, [
     'title',
     'subtitle',
+    'translations',
     'category',
     'outcomes',
     'syllabus',
@@ -59,7 +62,7 @@ tc('UT-SRC-01', async () => {
   assert.deepEqual(first.OR[0], { title: { contains: 'csv', mode: 'insensitive' } });
   assert.deepEqual(
     first.OR.map((o) => Object.keys(o)[0]),
-    ['title', 'subtitle', 'description', 'category', 'sections'],
+    ['title', 'subtitle', 'translations', 'translations', 'description', 'category', 'sections'],
   );
   assert.equal(
     databaseSearchWhere(Array.from({ length: 15 }, (_, i) => `w${i}`).join(' ')).AND.length,

@@ -1,0 +1,10 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "types": ["react"],
+    "paths": { "@/*": ["./src/*"], "@shared/*": ["../packages/shared/src/*"] }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "expo-env.d.ts"]
+}

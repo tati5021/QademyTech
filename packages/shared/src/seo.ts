@@ -11,6 +11,9 @@ export interface SitemapData {
   categories: { slug: string; name: string; parent: string | null; updatedAt: string | null }[];
   topics: { slug: string; title: string; updatedAt: string | null }[];
   paths: { slug: string; title: string; updatedAt: string | null }[];
+  /** Skill tests (FR-ADV-006) and career tracks (FR-ADV-007). */
+  tests?: { slug: string; title: string; updatedAt: string | null }[];
+  tracks?: { slug: string; title: string; updatedAt: string | null }[];
 }
 
 /** One sitemap file may list this many addresses (sitemaps.org). */
@@ -23,10 +26,12 @@ export const categoryPath = (slug: string, parent?: string | null) => (parent ? 
 /** Every address in the sitemap, most important first. */
 export function sitemapEntries(data: SitemapData): { path: string; updatedAt: string | null }[] {
   return [
-    ...['/', '/courses', ...(data.paths.length ? ['/paths'] : []), '/business'].map((path) => ({ path, updatedAt: null })),
+    ...['/', '/courses', ...(data.paths.length ? ['/paths'] : []), ...(data.tracks?.length ? ['/career-tracks'] : []), ...(data.tests?.length ? ['/skill-tests'] : []), '/business'].map((path) => ({ path, updatedAt: null })),
     ...data.categories.map((c) => ({ path: categoryPath(c.slug, c.parent), updatedAt: c.updatedAt })),
     ...data.topics.map((t) => ({ path: `/topics/${t.slug}`, updatedAt: t.updatedAt })),
     ...data.paths.map((p) => ({ path: `/paths/${p.slug}`, updatedAt: p.updatedAt })),
+    ...(data.tracks ?? []).map((t) => ({ path: `/career-tracks/${t.slug}`, updatedAt: t.updatedAt })),
+    ...(data.tests ?? []).map((t) => ({ path: `/skill-tests/${t.slug}`, updatedAt: t.updatedAt })),
     ...data.courses.map((c) => ({ path: coursePath(c.slug), updatedAt: c.updatedAt })),
   ].slice(0, SITEMAP_MAX_URLS);
 }

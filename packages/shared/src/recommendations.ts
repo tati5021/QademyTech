@@ -27,23 +27,16 @@ export interface RecommendationReason {
   name: string;
 }
 
-/** The reason as its card says it. */
-export function recommendationText({ kind, name }: RecommendationReason): string {
-  switch (kind) {
-    case 'next':
-      return `Next after ${name}`;
-    case 'interest':
-      return `Matches your interest in ${name}`;
-    case 'together':
-      return `Learners of ${name} also take this`;
-    case 'subject':
-      return `Because you’re learning ${name}`;
-    case 'saved':
-      return `Like ${name}, which you saved`;
-    case 'area':
-      return `More in ${name}`;
-  }
-}
+/** The reason as its card says it, with the {name} to fill in; translated by the site (FR-ADV-008). */
+export const RECOMMENDATION_TEXT: Record<RecommendationReason['kind'], string> = {
+  next: 'Next after {name}',
+  interest: 'Matches your interest in {name}',
+  together: 'Learners of {name} also take this',
+  subject: 'Because you’re learning {name}',
+  saved: 'Like {name}, which you saved',
+  area: 'More in {name}',
+};
+export const recommendationText = ({ kind, name }: RecommendationReason): string => RECOMMENDATION_TEXT[kind].replace('{name}', () => name);
 
 export interface RecommendedCourse extends CourseSummary {
   reason: RecommendationReason;

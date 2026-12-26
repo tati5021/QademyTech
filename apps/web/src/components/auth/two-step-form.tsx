@@ -6,12 +6,14 @@ import { homePathFor, TwoStepErrorCode, type SessionUser } from '@qademy/shared'
 import { ApiError, apiPost } from '@/lib/api';
 import { nextQuery } from '@/lib/next-path';
 import { ErrorText, inputBase, primaryButton, StatusNote, textLink } from './form-parts';
+import { useT } from '@/components/language';
 
 /**
  * Enter the emailed sign-in code (FR-ACC-006), or switch to a backup code. A new code can be sent after a minute. When
  * the sign-in has expired or had too many wrong codes, the form offers to log in again.
  */
 export function TwoStepForm({ next, resendInSeconds }: { next: string | null; resendInSeconds: number }) {
+  const tx = useT();
   const uid = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [backup, setBackup] = useState(false);
@@ -32,13 +34,13 @@ export function TwoStepForm({ next, resendInSeconds }: { next: string | null; re
     const e = err instanceof ApiError ? err : null;
     // Expired, or too many wrong codes or sends: this sign-in is over (waiting a minute to resend is not).
     if (e?.body.code === TwoStepErrorCode.EXPIRED || (e?.body.code === TwoStepErrorCode.TOO_MANY && /Log in again/.test(e.message))) setDead(true);
-    setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+    setError(err instanceof Error ? tx(err.message) : tx('Something went wrong. Please try again.'));
   };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const v = value.trim();
-    if (!v) return setError(backup ? 'Enter a backup code.' : 'Enter the 6-digit code from the email.');
+    if (!v) return setError(backup ? tx('Enter a backup code.') : tx('Enter the 6-digit code from the email.'));
     setError(null);
     setStatus(null);
     setBusy(true);
@@ -60,7 +62,7 @@ export function TwoStepForm({ next, resendInSeconds }: { next: string | null; re
     try {
       const res = await apiPost<{ email: string; resendInSeconds: number }>('/auth/two-step/resend', {});
       setWait(res.resendInSeconds);
-      setStatus(`We sent a new code to ${res.email}. Only the newest code works.`);
+      setStatus(tx('We sent a new code to {email}. Only the newest code works.', { email: res.email }));
     } catch (err) {
       if (err instanceof ApiError && typeof (err.body as { retryAfterSeconds?: number }).retryAfterSeconds === 'number') setWait((err.body as { retryAfterSeconds: number }).retryAfterSeconds);
       failed(err);
@@ -72,7 +74,7 @@ export function TwoStepForm({ next, resendInSeconds }: { next: string | null; re
       <div className="flex flex-col gap-4">
         {error && <ErrorText id={`${uid}-dead`}>{error}</ErrorText>}
         <Link href={`/login${nextQuery(next)}`} className={`${primaryButton} w-fit`}>
-          Log in again
+          {tx('Log in again')}
         </Link>
       </div>
     );
@@ -83,7 +85,7 @@ export function TwoStepForm({ next, resendInSeconds }: { next: string | null; re
     <form onSubmit={(e) => void submit(e)} noValidate className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${uid}-code`} className="text-label">
-          {backup ? 'Backup code' : 'Sign-in code'}
+          {backup ? tx('Backup code') : tx('Sign-in code')}
         </label>
         <input
           ref={inputRef}
@@ -106,18 +108,18 @@ export function TwoStepForm({ next, resendInSeconds }: { next: string | null; re
       </div>
       {status && <StatusNote tone="success">{status}</StatusNote>}
       <button type="submit" disabled={busy} className={`${primaryButton} w-full disabled:opacity-60`}>
-        {busy ? 'Checking…' : 'Log in'}
+        {busy ? tx('Checking…') : tx('Log in')}
       </button>
       <div className="flex flex-wrap items-center justify-between gap-3 text-body-sm">
         {backup ? (
-          <span className="text-text-secondary">Each backup code works once.</span>
+          <span className="text-text-secondary">{tx('Each backup code works once.')}</span>
         ) : wait > 0 ? (
           <span className="text-text-secondary" aria-live="polite">
-            Send a new code in {wait} s
+            {tx('Send a new code in {wait} s', { wait })}
           </span>
         ) : (
           <button type="button" onClick={() => void resend()} className={`font-bold ${textLink}`}>
-            Send a new code
+            {tx('Send a new code')}
           </button>
         )}
         <button
@@ -130,11 +132,11 @@ export function TwoStepForm({ next, resendInSeconds }: { next: string | null; re
           }}
           className={`font-bold ${textLink}`}
         >
-          {backup ? 'Use the emailed code' : 'Use a backup code'}
+          {backup ? tx('Use the emailed code') : tx('Use a backup code')}
         </button>
       </div>
       <p className="text-caption text-text-secondary">
-        Can&apos;t reach your email and have no backup codes? Contact Qademy support: after checking it&apos;s you, they can turn off two-step sign-in.
+        {tx('Can’t reach your email and have no backup codes? Contact Qademy support: after checking it’s you, they can turn off two-step sign-in.')}
       </p>
     </form>
   );

@@ -29,6 +29,22 @@ const PAGE_POLICY = [
   "object-src 'none'",
 ].join('; ');
 
+/** The page that runs hands-on labs, sealed off from the site and from every other one, also when it is opened by itself. */
+const LAB_POLICY = [
+  'sandbox allow-scripts allow-forms',
+  "default-src 'none'",
+  "script-src 'unsafe-inline' 'unsafe-eval' blob:",
+  'worker-src blob:',
+  "style-src 'unsafe-inline'",
+  'img-src data: blob:',
+  'font-src data:',
+  "connect-src 'none'",
+  "frame-src 'none'",
+  "form-action 'none'",
+  "base-uri 'none'",
+  "frame-ancestors 'self'",
+].join('; ');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
@@ -42,11 +58,15 @@ const nextConfig = {
     ];
     return [
       { source: '/:path*', headers: everywhere },
+      // A proctored exam takes photos with the learner's camera (FR-ADV-005): the only page that may use it.
+      { source: '/learn/:slug/exam/:page', headers: [{ key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=()' }] },
       // Not what the API serves at the site's address (the player, files): the API sends a policy of its own with those.
       {
         source: '/((?!learn-player/|course-preview/|certificate-pdf/|media/|verification-document/|submission-files/|purchases/.*/invoice).*)',
         headers: [{ key: 'Content-Security-Policy', value: PAGE_POLICY }],
       },
+      // Hands-on labs (FR-ADV-009): learners' and instructors' code runs on this page, with an origin of its own and no network.
+      { source: '/lab/runner.html', headers: [{ key: 'Content-Security-Policy', value: LAB_POLICY }] },
     ];
   },
   transpilePackages: ['@qademy/shared'],
@@ -69,6 +89,8 @@ const nextConfig = {
       { source: '/media/:kind/:file', destination: `${API}/media/:kind/:file` },
       // The HLS streams of videos instructors upload (FR-INS-003), at the signed addresses the API gives out (NFR-002).
       { source: '/media/videos/:id/:key/:file', destination: `${API}/media/videos/:id/:key/:file` },
+      // Pages shown inside the mobile app, signed in with a code from it (NFR-014).
+      { source: '/app/enter', destination: `${API}/app/enter` },
       // The choice of cookies (NFR-005), sent to the site's own address so the cookies are its own.
       { source: '/cookies/choice', destination: `${API}/consent` },
       // Affiliate links (FR-PAY-011): the API counts the click, sets the cookie and sends the visitor to the page.
@@ -86,6 +108,7 @@ const nextConfig = {
       { source: '/instructor/statements/:month/:format(pdf|csv)', destination: `${API}/instructor/earnings/statements/:month/:format` },
       { source: '/purchases/:id/invoice', destination: `${API}/payments/orders/:id/invoice` },
       // Files learners hand in for assignments (FR-LRN-008), for them, their graders and the course's instructor.
+      { source: '/exam-photos/:file', destination: `${API}/learning/exam-photos/:file` },
       { source: '/submission-files/:file', destination: `${API}/learning/submission-files/:file` },
     ];
   },

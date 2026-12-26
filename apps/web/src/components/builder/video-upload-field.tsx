@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { formatBytes, isVideoUploadType, MAX_VIDEO_UPLOAD_BYTES, uploadedVideoId, VIDEO_ACCEPT, VIDEO_UPLOAD, type UploadedVideo } from '@qademy/shared';
 import { ApiError, apiPutBytes, apiSend } from '@/lib/api';
 import { hint, smallBtn } from './ui';
+import { useT } from '@/components/language';
 
 /** The size limit in GB, as instructors read it (4 GB, not 4096 MB). */
 const MAX_GB = MAX_VIDEO_UPLOAD_BYTES / 1024 ** 3;
@@ -25,6 +26,7 @@ const clock = (s: number) => {
  */
 export function VideoUploadField({
   draftId,
+  startPath = `/studio/drafts/${encodeURIComponent(draftId)}/videos`,
   url,
   what = 'video',
   disabled,
@@ -32,6 +34,8 @@ export function VideoUploadField({
   whenReady,
 }: {
   draftId: string;
+  /** Where an upload is started, when not for a draft: a live class's recording (FR-ADV-004). */
+  startPath?: string;
   /** The video's address now: an uploaded one is followed here, any other hides the upload button. */
   url: string | undefined;
   /** What the buttons call it. */
@@ -42,6 +46,7 @@ export function VideoUploadField({
   /** Shown under the status once the video can be played. */
   whenReady?: React.ReactNode;
 }) {
+  const t = useT();
   const videoId = uploadedVideoId(url?.trim());
   const picker = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | null>(null);
@@ -65,7 +70,7 @@ export function VideoUploadField({
         if (v.status === 'PROCESSING') timer = setTimeout(check, POLL_MS);
       } catch (err) {
         if (!stop) setVideo(null);
-        if (!stop && err instanceof ApiError && err.status === 404) setError('This uploaded video was not found. Upload it again.');
+        if (!stop && err instanceof ApiError && err.status === 404) setError(t('This uploaded video was not found. Upload it again.'));
       }
     };
     void check();
@@ -81,15 +86,15 @@ export function VideoUploadField({
   async function upload(file: File) {
     setError(null);
     if (!isVideoUploadType(file.name)) {
-      setError(`${file.name}: upload a video file (${VIDEO_UPLOAD.extensions.map((e) => `.${e}`).join(', ')}).`);
+      setError(t('{name}: upload a video file ({join}).', { name: file.name, join: VIDEO_UPLOAD.extensions.map((e) => `.${e}`).join(', ') }));
       return;
     }
     if (file.size > MAX_VIDEO_UPLOAD_BYTES) {
-      setError(`${file.name} is ${formatBytes(file.size)}; a video can be at most ${MAX_GB} GB.`);
+      setError(t('{name} is {size}; a video can be at most {value} GB.', { name: file.name, size: formatBytes(file.size), value: MAX_GB }));
       return;
     }
     if (!file.size) {
-      setError(`${file.name} is empty.`);
+      setError(t('{name} is empty.', { name: file.name }));
       return;
     }
     const ctrl = new AbortController();
@@ -97,7 +102,7 @@ export function VideoUploadField({
     setSending({ name: file.name, size: file.size, received: 0 });
     let started: (UploadedVideo & { chunkBytes: number }) | null = null;
     try {
-      started = await apiSend<UploadedVideo & { chunkBytes: number }>('POST', `/studio/drafts/${encodeURIComponent(draftId)}/videos`, { name: file.name, size: file.size });
+      started = await apiSend<UploadedVideo & { chunkBytes: number }>('POST', startPath, { name: file.name, size: file.size });
       let at = 0;
       let tries = 0;
       let last: UploadedVideo = started;
@@ -150,34 +155,34 @@ export function VideoUploadField({
         <div className="rounded-md border border-border p-3">
           <div className="flex items-center gap-2">
             <span className="min-w-0 flex-1 truncate text-body-sm">
-              Uploading {sending.name}: {formatBytes(sending.received)} of {formatBytes(sending.size)}
+              {t('Uploading {name}: {received} of {size}', { name: sending.name, received: formatBytes(sending.received), size: formatBytes(sending.size) })}
             </span>
             <button type="button" className={smallBtn} onClick={() => abort.current?.abort()}>
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
-          <progress className="mt-2 h-2 w-full accent-primary" max={100} value={pct} aria-label={`Uploading ${sending.name}`} aria-valuetext={`${pct}%`} />
+          <progress className="mt-2 h-2 w-full accent-primary" max={100} value={pct} aria-label={t('Uploading {name}', { name: sending.name })} aria-valuetext={`${pct}%`} />
         </div>
       ) : video ? (
         <div className="flex flex-wrap items-center gap-2 rounded-md border border-border p-3 text-body-sm" aria-live="polite">
           <span className="min-w-0 flex-1">
             <span className="font-semibold">{video.name}</span> ({formatBytes(video.size)}
             {video.durationSeconds ? `, ${clock(video.durationSeconds)}` : ''}):{' '}
-            {video.status === 'READY' && <span className="text-success-600">ready in {video.renditions.map((h) => `${h}p`).join(', ')}</span>}
+            {video.status === 'READY' && <span className="text-success-600">{t('ready in {join}', { join: video.renditions.map((h) => `${h}p`).join(', ') })}</span>}
             {video.status === 'PROCESSING' && (
               <span>
-                processing{video.progress ? ` (${video.progress}%)` : ', waiting to start'}. It plays here when it is ready; you can keep working.
+                {t('processing')}{video.progress ? ` (${video.progress}%)` : t(', waiting to start')}{t('. It plays here when it is ready; you can keep working.')}
               </span>
             )}
-            {video.status === 'UPLOADING' && <span className="text-danger-600">the upload did not finish. Remove it and upload the file again.</span>}
-            {video.status === 'FAILED' && <span className="text-danger-600">could not be processed. {video.error}</span>}
+            {video.status === 'UPLOADING' && <span className="text-danger-600">{t('the upload did not finish. Remove it and upload the file again.')}</span>}
+            {video.status === 'FAILED' && <span className="text-danger-600">{t('could not be processed.')}{' '}{video.error}</span>}
           </span>
           {!disabled && (
             <button type="button" className={smallBtn} onClick={removeVideo}>
-              Remove {what}
+              {t('Remove {what}', { what: t(what) })}
             </button>
           )}
-          {video.status === 'PROCESSING' && <progress className="h-2 w-full accent-primary" max={100} value={video.progress} aria-label={`Processing ${video.name}`} />}
+          {video.status === 'PROCESSING' && <progress className="h-2 w-full accent-primary" max={100} value={video.progress} aria-label={t('Processing {name}', { name: video.name })} />}
         </div>
       ) : (
         !disabled &&
@@ -188,7 +193,7 @@ export function VideoUploadField({
               type="file"
               accept={VIDEO_ACCEPT}
               className="sr-only"
-              aria-label={what === 'video' ? 'Choose a video file to upload' : `Choose a ${what} to upload`}
+              aria-label={what === 'video' ? t('Choose a video file to upload') : t('Choose a {what} to upload', { what: t(what) })}
               tabIndex={-1}
               onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -197,9 +202,9 @@ export function VideoUploadField({
               }}
             />
             <button type="button" className={smallBtn} onClick={() => picker.current?.click()}>
-              {what === 'video' ? 'Upload a video file' : `Upload a ${what}`}
+              {what === 'video' ? t('Upload a video file') : t('Upload a {what}', { what: t(what) })}
             </button>
-            <p className={hint}>MP4, MOV, WebM, MKV or AVI, up to {MAX_GB} GB. Qademy converts it to 360p, 720p and 1080p for smooth playback on any connection.</p>
+            <p className={hint}>{t('MP4, MOV, WebM, MKV or AVI, up to {value} GB. Qademy converts it to 360p, 720p and 1080p for smooth playback on any connection.', { value: MAX_GB })}</p>
           </>
         )
       )}

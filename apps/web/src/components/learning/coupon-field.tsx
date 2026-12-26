@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { COUPON_LIMITS, type CouponCheck } from '@qademy/shared';
 import { ApiError, apiPost } from '@/lib/api';
 import { money } from '@/lib/money';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
 
 /** What the coupon itself takes off, without the sales that beat it on some courses (FR-ADM-007). */
 const couponSaves = (c: CouponCheck) => c.courses.reduce((n, x) => n + (x.by === 'coupon' ? x.discountMinor : 0), 0);
@@ -26,6 +28,7 @@ export function CouponField({
   onChange: (applied: CouponCheck | null) => void;
   onUnauthorized?: () => void;
 }) {
+  const t = useT();
   const id = useId();
   const [code, setCode] = useState(initialCode);
   const [applied, setApplied] = useState<CouponCheck | null>(null);
@@ -38,7 +41,7 @@ export function CouponField({
   async function apply(raw: string, quiet = false) {
     const text = raw.trim();
     if (!text) {
-      setError('Enter a coupon code.');
+      setError(t('Enter a coupon code.'));
       inputRef.current?.focus();
       return;
     }
@@ -54,7 +57,7 @@ export function CouponField({
       if (err instanceof ApiError && err.status === 401 && onUnauthorized) return onUnauthorized();
       setApplied(null);
       changeRef.current(null);
-      setError(err instanceof Error ? err.message : 'The coupon could not be checked. Please try again.');
+      setError(err instanceof Error ? t(err.message) : t('The coupon could not be checked. Please try again.'));
       if (!quiet) inputRef.current?.focus();
     } finally {
       setBusy(false);
@@ -91,17 +94,17 @@ export function CouponField({
       {applied ? (
         <div className="rounded-md border border-success-600/40 bg-success-50 px-3 py-2">
           <p className="text-body-sm text-success-600">
-            <span className="font-mono font-bold">{applied.code}</span> applied: {applied.label}, you save {money(couponSaves(applied), applied.currency)}.
-            {applied.courses.some((c) => c.by === 'sale') && ' Courses whose sale price is lower keep it.'}
+            {rich(t, '{span} applied: {label}, you save {money}.', { span: <span className="font-mono font-bold">{applied.code}</span>, label: t(applied.label), money: money(couponSaves(applied), applied.currency) })}
+            {applied.courses.some((c) => c.by === 'sale') && ' ' + t('Courses whose sale price is lower keep it.')}
           </p>
           <button
             type="button"
             onClick={remove}
             disabled={disabled || busy}
-            aria-label={`Remove coupon ${applied.code}`}
+            aria-label={t('Remove coupon {code}', { code: applied.code })}
             className="mt-1 min-h-6 text-body-sm font-semibold text-primary underline underline-offset-3 hover:text-primary-hover disabled:opacity-60"
           >
-            Remove
+            {t('Remove')}
           </button>
         </div>
       ) : (
@@ -113,7 +116,7 @@ export function CouponField({
           noValidate
         >
           <label htmlFor={`${id}-code`} className="text-label">
-            Coupon code
+            {t('Coupon code')}
           </label>
           <div className="mt-1 flex gap-2">
             <input
@@ -135,7 +138,7 @@ export function CouponField({
               aria-busy={busy}
               className="h-11 shrink-0 rounded-md border border-border-strong px-4 text-button text-text hover:bg-bg-muted disabled:opacity-60"
             >
-              {busy ? 'Checking…' : 'Apply'}
+              {busy ? t('Checking…') : t('Apply')}
             </button>
           </div>
         </form>

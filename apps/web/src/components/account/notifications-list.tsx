@@ -7,6 +7,8 @@ import { formatInZone, INBOX_LIMITS, type InAppNotification, type NotificationLi
 import { apiSend } from '@/lib/api';
 import { announceUnread } from '../header-menus';
 import { useTimeZone } from '../time-zone';
+import { useT } from '@/components/language';
+import { count, dated } from '@/lib/counts';
 
 const tab = 'inline-flex h-11 items-center rounded-md px-4 text-button transition-colors';
 const action = 'inline-flex h-11 items-center rounded-md px-3 text-button hover:bg-bg-muted';
@@ -17,6 +19,7 @@ const action = 'inline-flex h-11 items-center rounded-md px-3 text-button hover:
  * confirm step, deleted at once.
  */
 export function NotificationsList({ initial, unreadOnly }: { initial: NotificationList; unreadOnly: boolean }) {
+  const t = useT();
   const router = useRouter();
   const timeZone = useTimeZone();
   const [items, setItems] = useState<InAppNotification[]>(initial.notifications);
@@ -33,7 +36,7 @@ export function NotificationsList({ initial, unreadOnly }: { initial: Notificati
     setUnread(n);
     announceUnread(n);
   };
-  const fail = (err: unknown) => setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+  const fail = (err: unknown) => setError(err instanceof Error ? err.message : t('Something went wrong. Please try again.'));
 
   const more = async () => {
     if (!cursor) return;
@@ -68,7 +71,7 @@ export function NotificationsList({ initial, unreadOnly }: { initial: Notificati
     setError('');
     try {
       await markRead(n);
-      setStatus(`Marked as read: ${n.title}`);
+      setStatus(t('Marked as read: {title}', { title: t(n.title) }));
     } catch (err) {
       fail(err);
     }
@@ -79,7 +82,7 @@ export function NotificationsList({ initial, unreadOnly }: { initial: Notificati
     try {
       counted((await apiSend<UnreadCount>('DELETE', `/notifications/${encodeURIComponent(n.id)}`)).unread);
       setItems((a) => a.filter((m) => m.id !== n.id));
-      setStatus(`Deleted: ${n.title}`);
+      setStatus(t('Deleted: {title}', { title: t(n.title) }));
     } catch (err) {
       fail(err);
     }
@@ -91,7 +94,7 @@ export function NotificationsList({ initial, unreadOnly }: { initial: Notificati
     try {
       counted((await apiSend<UnreadCount>('POST', '/notifications/read-all')).unread);
       setItems((a) => a.map((m) => ({ ...m, read: true })));
-      setStatus('All your notifications are marked as read.');
+      setStatus(t('All your notifications are marked as read.'));
     } catch (err) {
       fail(err);
     } finally {
@@ -114,7 +117,7 @@ export function NotificationsList({ initial, unreadOnly }: { initial: Notificati
       setItems([]);
       setCursor(null);
       setConfirming(false);
-      setStatus(`Deleted ${r.deleted.toLocaleString('en-IN')} notification${r.deleted === 1 ? '' : 's'}.`);
+      setStatus(count(t, r.deleted, 'Deleted {n} notification.', 'Deleted {n} notifications.'));
       // The focused button is gone: go to what happened.
       statusLine.current?.focus();
     } catch (err) {
@@ -127,18 +130,18 @@ export function NotificationsList({ initial, unreadOnly }: { initial: Notificati
   return (
     <div className="mt-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Show" className="flex gap-1">
+        <nav aria-label={t('Show')} className="flex gap-1">
           <Link href="/notifications" aria-current={unreadOnly ? undefined : 'page'} className={`${tab} ${unreadOnly ? 'text-text hover:bg-bg-muted' : 'bg-bg-muted font-semibold text-text'}`}>
-            All
+            {t('All')}
           </Link>
           <Link href="/notifications?show=unread" aria-current={unreadOnly ? 'page' : undefined} className={`${tab} ${unreadOnly ? 'bg-bg-muted font-semibold text-text' : 'text-text hover:bg-bg-muted'}`}>
-            Unread ({unread.toLocaleString('en-IN')})
+            {t('Unread ({unread})', { unread: unread.toLocaleString('en-IN') })}
           </Link>
         </nav>
         <div className="flex flex-wrap gap-2">
           {unread > 0 && (
             <button type="button" onClick={readAll} disabled={busy} className="inline-flex h-11 items-center rounded-md border border-border-strong px-4 text-button text-text hover:bg-bg-subtle disabled:opacity-60">
-              Mark all as read
+              {t('Mark all as read')}
             </button>
           )}
           {items.length > 0 && !confirming && (
@@ -152,7 +155,7 @@ export function NotificationsList({ initial, unreadOnly }: { initial: Notificati
               disabled={busy}
               className="inline-flex h-11 items-center rounded-md border border-border-strong px-4 text-button text-danger-600 hover:bg-bg-subtle disabled:opacity-60"
             >
-              Delete all
+              {t('Delete all')}
             </button>
           )}
         </div>
@@ -161,14 +164,14 @@ export function NotificationsList({ initial, unreadOnly }: { initial: Notificati
       {confirming && items.length > 0 && (
         <div role="group" aria-labelledby="delete-all-question" className="mt-3 rounded-lg border border-danger-600 p-4">
           <p id="delete-all-question" className="text-body">
-            Delete all your notifications, read and unread{unread > 0 ? ` (${unread.toLocaleString('en-IN')} unread)` : ''}? You can’t get them back.
+            {t('Delete all your notifications, read and unread')}{unread > 0 ? t(' ({unread} unread)', { unread: unread.toLocaleString('en-IN') }) : ''}{t('? You can’t get them back.')}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={() => void removeAll()} disabled={busy} className="inline-flex h-11 items-center rounded-md border border-danger-600 px-4 text-button text-danger-600 hover:bg-bg-subtle disabled:cursor-wait disabled:opacity-60">
-              {busy ? 'Deleting…' : 'Yes, delete all'}
+              {busy ? t('Deleting…') : t('Yes, delete all')}
             </button>
             <button type="button" autoFocus onClick={keepAll} disabled={busy} className="inline-flex h-11 items-center rounded-md border border-border-strong px-4 text-button text-text hover:bg-bg-subtle disabled:opacity-60">
-              Keep them
+              {t('Keep them')}
             </button>
           </div>
         </div>
@@ -185,7 +188,7 @@ export function NotificationsList({ initial, unreadOnly }: { initial: Notificati
 
       {items.length === 0 ? (
         <p className="mt-8 text-body text-text-secondary">
-          {unreadOnly ? 'You’ve read all your notifications.' : 'No notifications. Answers to your questions, grades and announcements from your courses will show here.'}
+          {unreadOnly ? t('You’ve read all your notifications.') : t('No notifications. Answers to your questions, grades and announcements from your courses will show here.')}
         </p>
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
@@ -193,25 +196,25 @@ export function NotificationsList({ initial, unreadOnly }: { initial: Notificati
             <li key={n.id}>
               <article aria-labelledby={`n-${n.id}`} className={`rounded-lg border p-4 ${n.read ? 'border-border' : 'border-primary bg-bg-subtle'}`}>
                 <h2 id={`n-${n.id}`} className={`text-body break-words ${n.read ? '' : 'font-semibold'}`}>
-                  {!n.read && <span className="mr-2 inline-block rounded-full bg-primary px-2 text-caption font-bold text-on-primary">New</span>}
+                  {!n.read && <span className="mr-2 inline-block rounded-full bg-primary px-2 text-caption font-bold text-on-primary">{t('New')}</span>}
                   {n.link ? (
                     <Link href={n.link} onClick={(e) => void openOne(e, n)} className="text-text hover:text-primary hover:underline">
-                      {n.title}
+                      {t(n.title)}
                     </Link>
                   ) : (
-                    n.title
+                    t(n.title)
                   )}
                 </h2>
-                <p className="text-caption text-text-secondary">{formatInZone(n.createdAt, 'dateTime', timeZone)}</p>
-                {n.body && <p className="mt-2 line-clamp-4 text-body-sm break-words whitespace-pre-line">{n.body}</p>}
+                <p className="text-caption text-text-secondary">{dated(t, formatInZone(n.createdAt, 'dateTime', timeZone))}</p>
+                {n.body && <p className="mt-2 line-clamp-4 text-body-sm break-words whitespace-pre-line">{t(n.body)}</p>}
                 <div className="mt-2 -ml-3 flex flex-wrap gap-1">
                   {!n.read && (
-                    <button type="button" onClick={() => void readOne(n)} aria-label={`Mark as read: ${n.title}`} className={`${action} text-primary`}>
-                      Mark as read
+                    <button type="button" onClick={() => void readOne(n)} aria-label={t('Mark as read: {title}', { title: t(n.title) })} className={`${action} text-primary`}>
+                      {t('Mark as read')}
                     </button>
                   )}
-                  <button type="button" onClick={() => void remove(n)} aria-label={`Delete: ${n.title}`} className={`${action} text-danger-600`}>
-                    Delete
+                  <button type="button" onClick={() => void remove(n)} aria-label={t('Delete: {title}', { title: t(n.title) })} className={`${action} text-danger-600`}>
+                    {t('Delete')}
                   </button>
                 </div>
               </article>
@@ -222,10 +225,10 @@ export function NotificationsList({ initial, unreadOnly }: { initial: Notificati
 
       {cursor && (
         <button type="button" onClick={more} disabled={busy} className="mt-4 inline-flex h-11 items-center rounded-md border border-border-strong px-5 text-button text-text hover:bg-bg-subtle disabled:cursor-wait disabled:opacity-60">
-          {busy ? 'Loading…' : 'Show older notifications'}
+          {busy ? t('Loading…') : t('Show older notifications')}
         </button>
       )}
-      <p className="mt-6 text-caption text-text-secondary">Read notifications are deleted after {INBOX_LIMITS.keepReadDays} days.</p>
+      <p className="mt-6 text-caption text-text-secondary">{t('Read notifications are deleted after {keepReadDays} days.', { keepReadDays: INBOX_LIMITS.keepReadDays })}</p>
     </div>
   );
 }

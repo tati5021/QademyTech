@@ -5,7 +5,9 @@
  * each module a player module, each lesson a section of it, each page a page. Page ids are random and kept for good,
  * so a learner's progress stays attached when a course is edited and approved again.
  */
+import { translationProblems, type CourseTranslations } from './course-translation';
 import { CHECK_LIMITS, type CodeCheck } from './code-checks';
+import { projectProblems, readProject, type LabProject } from './lab-projects';
 import type { ReviewChecklist } from './review-checklist';
 import type { UserRole, AdminRole } from './roles';
 import { captionProblems, isVideoAddress, VIDEO_ADDRESS_HELP, VIDEO_LIMITS, VIDEO_URL, videoFileKind, type DraftCaption } from './video';
@@ -34,7 +36,7 @@ export type DraftStatus = 'DRAFT' | 'IN_REVIEW' | 'APPROVED' | 'REJECTED';
  * text: reading. code: reading with a code editor beside it. lab: an exercise with a sample solution. quiz: questions.
  * assignment: a brief for work learners hand in, graded by the instructor or by other learners (FR-INS-007, FR-LRN-008).
  */
-export type DraftPageKind = 'text' | 'code' | 'lab' | 'quiz' | 'assignment';
+export type DraftPageKind = 'text' | 'code' | 'lab' | 'project' | 'quiz' | 'assignment';
 
 /**
  * Kinds of quiz question: multiple choice (one or more right choices), true or false (the choices are always True and
@@ -85,6 +87,8 @@ export interface DraftQuiz {
   /** Pass mark, in percent. */
   pass: number;
   intro?: string;
+  /** Taken as a proctored exam (FR-ADV-005): camera photos, full screen, and a pass the instructor accepts. */
+  proctored?: boolean;
   /** 'html': the questions, choices and explanations are HTML (a quiz imported from a course package). */
   format?: 'html';
   questions: DraftQuestion[];
@@ -145,6 +149,8 @@ export interface DraftPage {
   solution?: string;
   /** lab pages: what the learner's program is checked for (FR-LRN-011); passing them all completes the page. */
   checks?: CodeCheck[];
+  /** project pages: the app that learners write browser tests for (FR-ADV-009). */
+  project?: LabProject;
   quiz?: DraftQuiz;
   /** assignment pages: what is handed in and how it is graded; the brief is `markdown`. */
   assignment?: DraftAssignment;
@@ -226,6 +232,8 @@ export interface DraftDetails {
   previewPages: number;
   /** The language the course is taught in, such as "en" (COURSE_LANGUAGE_OPTIONS). Left out of a save: unchanged. */
   language?: string;
+  /** Title and description in the other languages of Qademy's pages (FR-ADV-008). Left out of a save: unchanged. */
+  translations?: CourseTranslations;
   /** The uploaded course picture (COURSE_THUMBNAIL), or null for the drawn one. Left out of a save: unchanged. */
   thumbnailUrl?: string | null;
   /** The promo video: any address a page's video can have (isVideoAddress); kept as typed, checked when submitted. */
@@ -519,7 +527,7 @@ export function parseDraftContent(input: unknown): DraftContent {
             const p = obj(pv, `${where} page ${pi + 1}`);
             const at = `${where} page ${pi + 1}`;
             const kind = p.kind;
-            if (kind !== 'text' && kind !== 'code' && kind !== 'lab' && kind !== 'quiz' && kind !== 'assignment') fail(`${at} has an unknown kind`);
+            if (kind !== 'text' && kind !== 'code' && kind !== 'lab' && kind !== 'project' && kind !== 'quiz' && kind !== 'assignment') fail(`${at} has an unknown kind`);
             const page: DraftPage = {
               id: unique(id(p.id, `${at} id`)),
               title: str(p.title, `${at} title`, LIMITS.title),
@@ -588,6 +596,11 @@ export function parseDraftContent(input: unknown): DraftContent {
                 if (checks.length) page.checks = checks;
               }
             }
+            if (kind === 'project') {
+              const read = readProject(p.project);
+              if (read.ok) page.project = read.project;
+              else fail(`${at}: ${read.message}`);
+            }
             if (kind === 'assignment') {
               const a = obj(p.assignment, `${at} assignment`);
               const accepts = obj(a.accepts, `${at} assignment: what learners hand in`);
@@ -607,6 +620,7 @@ export function parseDraftContent(input: unknown): DraftContent {
                 minutes: int(q.minutes, `${at} time limit`, 0, 240),
                 pass: int(q.pass, `${at} pass mark`, 1, 100),
                 intro: str(q.intro, `${at} introduction`, 2000, true) || undefined,
+                ...(q.proctored === true ? { proctored: true } : {}),
                 ...html(q.format),
                 questions: arr(q.questions, `${at} questions`, LIMITS.questions).map((qv, qi) => {
                   const qq = obj(qv, `${at} question ${qi + 1}`);
@@ -687,6 +701,7 @@ export function draftProblems(details: DraftDetails, content: DraftContent): str
   if (details.description.trim().length < 50) out.push('Add a description of at least 50 characters for the course page.');
   if (!details.outcomes.some((o) => o.trim())) out.push('List at least one thing learners will be able to do.');
   if (details.promoVideoUrl?.trim() && !isVideoAddress(details.promoVideoUrl.trim())) out.push(`Promo video: ${VIDEO_ADDRESS_HELP}`);
+  out.push(...translationProblems(details.translations, details.language ?? 'en'));
   const tooSmall = pageCountProblem(content);
   if (tooSmall) out.push(tooSmall);
   content.modules.forEach((m, mi) => {
@@ -723,9 +738,11 @@ export function draftProblems(details: DraftDetails, content: DraftContent): str
             if (!c.expected.trim()) add(`${at}, check ${ci + 1}: say what the program should print.`);
           });
         }
+        if (p.kind === 'project') for (const problem of p.project ? projectProblems(p.project) : ['add the app.']) add(`${at}: ${problem}`);
         if (p.kind === 'quiz') {
           const qs = p.quiz?.questions ?? [];
           if (!qs.length) add(`${at}: add at least one question.`);
+          if (p.quiz?.proctored && !p.quiz.minutes) add(`${at}: a proctored exam needs a time limit.`);
           qs.forEach((q, qi) => {
             const type = questionType(q);
             const where = `${at}, question ${qi + 1}`;

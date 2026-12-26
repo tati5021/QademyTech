@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import { prisma, type Prisma } from '@qademy/db';
+import { SITE_LANGUAGES, type CourseTranslations } from '@qademy/shared';
 
 /**
  * Course search (FR-DSC-002): typed searches go to Meilisearch, which forgives typos ("pyhton" finds Python) and looks
@@ -19,6 +20,8 @@ export interface CourseSearchDocument {
   id: string;
   title: string;
   subtitle: string;
+  /** The title, subtitle and outcomes in the other languages of Qademy's pages (FR-ADV-008). */
+  translations: string[];
   category: string[];
   outcomes: string[];
   syllabus: string[];
@@ -30,6 +33,7 @@ export interface CourseSearchDocument {
 export const SEARCHABLE_ATTRIBUTES: (keyof CourseSearchDocument)[] = [
   'title',
   'subtitle',
+  'translations',
   'category',
   'outcomes',
   'syllabus',
@@ -44,6 +48,7 @@ export const searchSelect = {
   subtitle: true,
   description: true,
   outcomes: true,
+  translations: true,
   instructor: { select: { name: true } },
   category: { select: { name: true, parent: { select: { name: true } } } },
   sections: {
@@ -70,6 +75,7 @@ export function courseSearchDocument(row: SearchRow): CourseSearchDocument {
     id: row.id,
     title: row.title,
     subtitle: row.subtitle ?? '',
+    translations: Object.values((row.translations ?? {}) as CourseTranslations).flatMap((t) => [t.title, t.subtitle, ...t.outcomes]).filter(Boolean),
     category: [row.category?.parent?.name, row.category?.name].filter((n): n is string => !!n),
     outcomes: row.outcomes,
     syllabus: [...syllabus].filter((t) => t.trim()),
@@ -94,6 +100,7 @@ export function databaseSearchWhere(q: string): Prisma.CourseWhereInput {
       OR: [
         { title: { contains: w, mode: 'insensitive' } },
         { subtitle: { contains: w, mode: 'insensitive' } },
+        ...SITE_LANGUAGES.map((l): Prisma.CourseWhereInput => ({ translations: { path: [l.code, 'title'], string_contains: w, mode: 'insensitive' } })),
         { description: { contains: w, mode: 'insensitive' } },
         { category: { name: { contains: w, mode: 'insensitive' } } },
         {

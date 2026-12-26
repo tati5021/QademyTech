@@ -23,6 +23,7 @@ import {
 } from '@qademy/shared';
 import { ChecksEditor } from './checks-editor';
 import { CodeInsert, MarkdownEditor } from './markdown-editor';
+import { newProject, ProjectEditor } from './project-editor';
 import { ResourcesField } from './resources-field';
 import { SubtitlesField } from './subtitles-field';
 import { VideoUploadField } from './video-upload-field';
@@ -30,6 +31,8 @@ import { Field, iconBtn, input, label, mono, smallBtn } from './ui';
 import { TextArea, TextField } from './clearable';
 import { MinusIcon, PlusIcon, TrashIcon } from '../icons';
 import { CODE_INDENT, handleTabKey, TEXT_INDENT } from './tab-indent';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
 
 export const KINDS: { value: DraftPageKind; label: string; help: string }[] = [
   { value: 'text', label: 'Reading', help: 'Text, with an optional video above it.' },
@@ -38,6 +41,11 @@ export const KINDS: { value: DraftPageKind; label: string; help: string }[] = [
     value: 'lab',
     label: 'Lab',
     help: 'An exercise: starting code, a sample solution learners can reveal, and checks that run their code.',
+  },
+  {
+    value: 'project',
+    label: 'Hands-on lab',
+    help: 'A small web app that learners write browser tests for, as with Playwright, and run in their browser. Their tests must find the bugs you plant.',
   },
   {
     value: 'quiz',
@@ -126,6 +134,7 @@ function QuestionBox({
   onInsertBlank: () => void;
   onChange: (v: string) => void;
 }) {
+  const tx = useT();
   const isHtml = format === 'html';
   const [codeMenu, setCodeMenu] = useState(false);
   const hasCode = isHtml ? /<pre[\s>]/i.test(value) : /^ {0,3}(`{3,}|~{3,})/m.test(value);
@@ -161,12 +170,12 @@ function QuestionBox({
           />
           {blank && (
             <button type="button" className={`${smallBtn} !h-7 !px-2 text-caption`} onClick={onInsertBlank}>
-              Insert a blank
+              {tx('Insert a blank')}
             </button>
           )}
           {!isHtml && (
             <button type="button" className={`${smallBtn} !h-7 !px-2 text-caption ml-auto`} aria-pressed={showPreview} onClick={() => setPreview(!showPreview)}>
-              {showPreview ? 'Hide preview' : 'Preview'}
+              {showPreview ? tx('Hide preview') : tx('Preview')}
             </button>
           )}
         </div>
@@ -174,25 +183,25 @@ function QuestionBox({
       <TextArea
         id={id}
         onKeyDown={(e) => handleTabKey(e, TEXT_INDENT)}
-        aria-label={`Question ${number}`}
+        aria-label={tx('Question {number}', { number })}
         className={`${input} rounded-none border-0 font-mono text-[13px]`}
         rows={Math.min(14, Math.max(3, value.split('\n').length + 1))}
         value={value}
         disabled={disabled}
         placeholder={
           blank
-            ? 'The sentence with ___ where the blank goes, e.g. Use ___ to show text on the screen. Code ▾ adds code, which can hold the blank too.'
+            ? tx('The sentence with ___ where the blank goes, e.g. Use ___ to show text on the screen. Code ▾ adds code, which can hold the blank too.')
             : isHtml
-              ? 'The question, in HTML: <p>…</p>'
-              : 'The question. Use Code ▾ to add code in any language for learners to read.'
+              ? tx('The question, in HTML: <p>…</p>')
+              : tx('The question. Use Code ▾ to add code in any language for learners to read.')
         }
         onChange={(e) => onChange(e.target.value)}
       />
-      {blank && <p className="border-t border-border px-3 py-1.5 text-caption text-text-secondary">Write ___ (three underscores) where the blank goes; learners see an empty box there.</p>}
+      {blank && <p className="border-t border-border px-3 py-1.5 text-caption text-text-secondary">{tx('Write ___ (three underscores) where the blank goes; learners see an empty box there.')}</p>}
       {showPreview && (
         <div className="border-t border-border p-3">
-          <p className="mb-1 text-caption text-text-secondary">What learners see</p>
-          {html ? <div className="lesson-html" dangerouslySetInnerHTML={{ __html: html }} /> : <p className="text-body-sm text-text-secondary">The preview appears here as you write.</p>}
+          <p className="mb-1 text-caption text-text-secondary">{tx('What learners see')}</p>
+          {html ? <div className="lesson-html" dangerouslySetInnerHTML={{ __html: html }} /> : <p className="text-body-sm text-text-secondary">{tx('The preview appears here as you write.')}</p>}
         </div>
       )}
     </div>
@@ -221,6 +230,7 @@ function ExplanationField({
   disabled: boolean;
   onChange: (v: string) => void;
 }) {
+  const tx = useT();
   const [open, setOpen] = useState(false);
   const start = value
     .replace(/<[^>]+>/g, ' ')
@@ -233,19 +243,17 @@ function ExplanationField({
         <span className="inline-flex size-6 shrink-0 items-center justify-center rounded border border-border-strong" aria-hidden>
           {open ? <MinusIcon size={14} /> : <PlusIcon size={14} />}
         </span>
-        <span className="text-label">Explanation</span>
+        <span className="text-label">{tx('Explanation')}</span>
         <span className="min-w-0 flex-1 truncate text-caption text-text-secondary">
-          {start ? start : 'Optional: explain the answer with examples. Learners see it when they review their answers.'}
+          {start ? start : tx('Optional: explain the answer with examples. Learners see it when they review their answers.')}
         </span>
       </button>
       {open && (
         <div id={id} className="border-t border-border p-3">
           <p className="mb-2 text-caption text-text-secondary">
-            Shown to learners under “Why:” when they review their answers after submitting. Use examples: code, program output, tip boxes and lists.
-            Learners get a ▶ Run button under each code example (✓ Check for JSON) and can change it and run it again: Python, JavaScript, SQL, JSON and
-            HTML in every course, C and C++ in C and C++ courses. Pick the language with the Code button. Code examples in lesson pages get the same button.
+            {tx('Shown to learners under “Why:” when they review their answers after submitting. Use examples: code, program output, tip boxes and lists. Learners get a ▶ Run button under each code example (✓ Check for JSON) and can change it and run it again: Python, JavaScript, SQL, JSON and HTML in every course, C and C++ in C and C++ courses. Pick the language with the Code button. Code examples in lesson pages get the same button.')}
           </p>
-          <MarkdownEditor id={`${id}-md`} title={`Question ${number}: explanation`} value={value} format={format} language={language} disabled={disabled} rows={10} onChange={onChange} />
+          <MarkdownEditor id={`${id}-md`} title={tx('Question {number}: explanation', { number })} value={value} format={format} language={language} disabled={disabled} rows={10} onChange={onChange} />
         </div>
       )}
     </div>
@@ -264,24 +272,25 @@ function AcceptedAnswers({
   disabled: boolean;
   change: (fn: (q: DraftQuiz) => void) => void;
 }) {
+  const tx = useT();
   const accept = question.accept?.length ? question.accept : [''];
   return (
     <fieldset className="mt-3">
       <legend className="text-caption text-text-secondary">
-        Accepted answers: what learners can type. Spaces at the ends don’t count
-        {question.matchCase ? '' : ', and neither does letter case'}.
+        {tx('Accepted answers: what learners can type. Spaces at the ends don’t count')}
+        {question.matchCase ? '' : tx(', and neither does letter case')}.
       </legend>
       <ul className="mt-1.5 flex flex-col gap-2">
         {accept.map((a, ai) => (
           <li key={ai} className="flex items-center gap-2">
             <TextField
               wrapperClassName="flex-1"
-              aria-label={`Accepted answer ${ai + 1}`}
+              aria-label={tx('Accepted answer {n}', { n: ai + 1 })}
               className={`${input} font-mono`}
               value={a}
               disabled={disabled}
               maxLength={200}
-              placeholder={ai === 0 ? 'e.g. print' : 'Another answer that also counts'}
+              placeholder={ai === 0 ? tx('e.g. print') : tx('Another answer that also counts')}
               onChange={(e) =>
                 change((q) => {
                   const list = q.questions[qi].accept?.length ? q.questions[qi].accept! : [''];
@@ -294,7 +303,7 @@ function AcceptedAnswers({
               <button
                 type="button"
                 className={`${iconBtn} hover:!text-danger-600`}
-                title="Remove answer"
+                title={tx('Remove answer')}
                 disabled={accept.length <= 1}
                 onClick={() => change((q) => void q.questions[qi].accept?.splice(ai, 1))}
               >
@@ -306,7 +315,7 @@ function AcceptedAnswers({
       </ul>
       {!disabled && accept.length < 8 && (
         <button type="button" className={`${smallBtn} mt-2`} onClick={() => change((q) => void (q.questions[qi].accept = [...accept, '']))}>
-          + Add another accepted answer
+          {tx('+ Add another accepted answer')}
         </button>
       )}
       <label className="mt-2 flex items-center gap-2 text-body-sm">
@@ -322,7 +331,7 @@ function AcceptedAnswers({
             })
           }
         />
-        Letter case must match (for code, such as <code className="font-mono">print</code> but not <code className="font-mono">Print</code>)
+        {rich(tx, 'Letter case must match (for code, such as {code} but not {code2})', { code: <code className="font-mono">print</code>, code2: <code className="font-mono">Print</code> })}
       </label>
     </fieldset>
   );
@@ -348,11 +357,12 @@ const EXTRA_NAMES: Record<string, string> = {
 
 /** A note on settings an imported page keeps that the builder doesn't edit. */
 function KeptSettings({ extra }: { extra?: Record<string, unknown> }) {
+  const tx = useT();
   const names = [...new Set(Object.keys(extra ?? {}).map((k) => EXTRA_NAMES[k] ?? k))];
   if (!names.length) return null;
   return (
     <p className="rounded-md border border-border bg-bg-subtle px-3 py-2 text-caption text-text-secondary">
-      <b className="text-text">Kept from the original course:</b> {names.join(', ')}. These player settings stay as they are; the builder doesn’t change them.
+      {rich(tx, '{b} {join}. These player settings stay as they are; the builder doesn’t change them.', { b: <b className="text-text">{tx('Kept from the original course:')}</b>, join: names.join(', ') })}
     </p>
   );
 }
@@ -376,12 +386,14 @@ export function PageEditor({
   setFree: (free: boolean) => void;
   change: (fn: (p: DraftPage) => void) => void;
 }) {
+  const tx = useT();
   const setKind = (kind: DraftPageKind) =>
     change((p) => {
       p.kind = kind;
       if (kind === 'quiz' && !p.quiz) p.quiz = newQuiz();
       if (kind === 'assignment' && !p.assignment) p.assignment = newAssignment();
       if ((kind === 'code' || kind === 'lab') && p.code === undefined) p.code = '';
+      if (kind === 'project' && !p.project) p.project = newProject();
       if (kind === 'lab' && p.solution === undefined) p.solution = '';
     });
   const codeKinds = KINDS.filter((k) => language !== 'NONE' || (k.value !== 'code' && k.value !== 'lab'));
@@ -389,7 +401,7 @@ export function PageEditor({
   return (
     <div className="flex flex-col gap-5">
       <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
-        <Field id={`title-${page.id}`} title="Page title">
+        <Field id={`title-${page.id}`} title={tx('Page title')}>
           <TextField
             id={`title-${page.id}`}
             className={input}
@@ -399,24 +411,24 @@ export function PageEditor({
             onChange={(e) => change((p) => void (p.title = e.target.value))}
           />
         </Field>
-        <Field id={`kind-${page.id}`} title="Kind of page">
+        <Field id={`kind-${page.id}`} title={tx('Kind of page')}>
           <select id={`kind-${page.id}`} className={input} value={page.kind} disabled={disabled} onChange={(e) => setKind(e.target.value as DraftPageKind)}>
             {codeKinds.map((k) => (
               <option key={k.value} value={k.value}>
-                {k.label}
+                {tx(k.label)}
               </option>
             ))}
           </select>
         </Field>
       </div>
-      <p className="-mt-3 text-caption text-text-secondary">{KINDS.find((k) => k.value === page.kind)?.help}</p>
+      <p className="-mt-3 text-caption text-text-secondary">{tx(KINDS.find((k) => k.value === page.kind)?.help ?? '')}</p>
       <div>
         <label className="inline-flex items-center gap-2 text-body-sm font-semibold">
           <input type="checkbox" className="size-4 accent-primary" checked={free} disabled={disabled} aria-describedby={`free-${page.id}`} onChange={(e) => setFree(e.target.checked)} />
-          Free preview
+          {tx('Free preview')}
         </label>
         <p id={`free-${page.id}`} className="mt-1 text-caption text-text-secondary">
-          {free ? 'Anyone can open this page, with its video and downloads, without enrolling.' : 'Only enrolled learners can open this page.'}
+          {free ? tx('Anyone can open this page, with its video and downloads, without enrolling.') : tx('Only enrolled learners can open this page.')}
         </p>
       </div>
       <KeptSettings extra={page.extra} />
@@ -428,8 +440,8 @@ export function PageEditor({
           {page.kind === 'text' && (
             <Field
               id={`video-${page.id}`}
-              title="Video (optional)"
-              help="Upload a video file, or give a YouTube or Vimeo address, or the https address of a video you host: an HLS stream (.m3u8, with several qualities) or an .mp4 or .webm file. Uploaded and hosted videos play in Qademy's player, with speed, quality, subtitles and full screen. The video is shown above the text."
+              title={tx('Video (optional)')}
+              help={tx('Upload a video file, or give a YouTube or Vimeo address, or the https address of a video you host: an HLS stream (.m3u8, with several qualities) or an .mp4 or .webm file. Uploaded and hosted videos play in Qademy\'s player, with speed, quality, subtitles and full screen. The video is shown above the text.')}
             >
               {/* An uploaded video's address is Qademy's own: it is shown by the upload's status, not typed. */}
               {!uploadedVideoId(page.videoUrl?.trim()) && (
@@ -455,8 +467,8 @@ export function PageEditor({
           )}
           <div>
             <span className={label}>
-              {page.kind === 'lab' ? 'Instructions' : page.kind === 'assignment' ? 'Brief: what learners should do and hand in' : 'Text'}
-              {page.format === 'html' && <span className="ml-2 font-normal text-text-secondary">HTML, as written in the original course</span>}
+              {page.kind === 'lab' || page.kind === 'project' ? tx('Instructions') : page.kind === 'assignment' ? tx('Brief: what learners should do and hand in') : tx('Text')}
+              {page.format === 'html' && <span className="ml-2 font-normal text-text-secondary">{tx('HTML, as written in the original course')}</span>}
             </span>
             <div className="mt-1.5">
               <MarkdownEditor
@@ -475,8 +487,8 @@ export function PageEditor({
             <div className="grid gap-4">
               <Field
                 id={`file-${page.id}`}
-                title="File name"
-                help={`Shown above the editor and used when a learner downloads the code (${page.file || 'main'}${EXT[language]}).`}
+                title={tx('File name')}
+                help={tx('Shown above the editor and used when a learner downloads the code ({n}{n2}).', { n: page.file || 'main', n2: tx(EXT[language]) })}
               >
                 <TextField
                   id={`file-${page.id}`}
@@ -484,18 +496,18 @@ export function PageEditor({
                   className={input}
                   value={page.file ?? ''}
                   disabled={disabled}
-                  placeholder="main"
+                  placeholder={tx('main')}
                   maxLength={40}
                   onChange={(e) => change((p) => void (p.file = e.target.value.replace(/[^A-Za-z0-9_-]/g, '') || undefined))}
                 />
               </Field>
               <Field
                 id={`code-${page.id}`}
-                title="Starting code"
+                title={tx('Starting code')}
                 help={
                   page.extra?.files !== undefined && !page.code
-                    ? 'This page’s code comes as several files, kept from the original course. Leave this empty to keep them.'
-                    : 'What the editor shows when the page opens. Learners can run it, change it and reset it. Tab indents (Shift+Tab undoes it); Esc then Tab moves on.'
+                    ? tx('This page’s code comes as several files, kept from the original course. Leave this empty to keep them.')
+                    : tx('What the editor shows when the page opens. Learners can run it, change it and reset it. Tab indents (Shift+Tab undoes it); Esc then Tab moves on.')
                 }
               >
                 <TextArea
@@ -510,7 +522,7 @@ export function PageEditor({
                 />
               </Field>
               {(page.kind === 'lab' || page.solution) && (
-                <Field id={`sol-${page.id}`} title="Sample solution" help="Learners can show it with the Solution button. Only enrolled learners receive it.">
+                <Field id={`sol-${page.id}`} title={tx('Sample solution')} help={tx('Learners can show it with the Solution button. Only enrolled learners receive it.')}>
                   <TextArea
                     onKeyDown={(e) => handleTabKey(e, CODE_INDENT)}
                     id={`sol-${page.id}`}
@@ -527,6 +539,7 @@ export function PageEditor({
               {page.kind === 'lab' && (page.extra?.files === undefined || !!page.checks?.length) && <ChecksEditor page={page} disabled={disabled} change={change} />}
             </div>
           )}
+          {page.kind === 'project' && <ProjectEditor project={page.project ?? newProject()} pageId={page.id} disabled={disabled} change={(fn) => change((p) => fn((p.project ??= newProject())))} />}
           {page.kind === 'assignment' && (
             <AssignmentEditor
               assignment={page.assignment ?? newAssignment()}
@@ -556,13 +569,14 @@ function QuizEditor({
   pageId: string;
   language: CodeLanguage;
 }) {
+  const tx = useT();
   const num = (v: string, min: number, max: number) => Math.min(max, Math.max(min, Math.round(Number(v) || min)));
   // The time limit to go back to when "No limit" is unticked.
   const lastMinutes = useRef(quiz.minutes > 0 ? quiz.minutes : 15);
   return (
     <div className="flex flex-col gap-5">
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field id={`qk-${pageId}`} title="Kind">
+        <Field id={`qk-${pageId}`} title={tx('Kind')}>
           <select
             id={`qk-${pageId}`}
             className={input}
@@ -570,11 +584,11 @@ function QuizEditor({
             disabled={disabled}
             onChange={(e) => change((q) => void (q.kind = e.target.value as 'Quiz' | 'Test'))}
           >
-            <option value="Quiz">Quiz</option>
-            <option value="Test">Test</option>
+            <option value="Quiz">{tx('Quiz')}</option>
+            <option value="Test">{tx('Test')}</option>
           </select>
         </Field>
-        <Field id={`qm-${pageId}`} title="Time limit (minutes)">
+        <Field id={`qm-${pageId}`} title={tx('Time limit (minutes)')}>
           <input
             id={`qm-${pageId}`}
             type="number"
@@ -582,7 +596,7 @@ function QuizEditor({
             max={240}
             className={input}
             value={quiz.minutes > 0 ? quiz.minutes : ''}
-            placeholder={quiz.minutes > 0 ? undefined : 'No limit'}
+            placeholder={quiz.minutes > 0 ? undefined : tx('No limit')}
             disabled={disabled || quiz.minutes === 0}
             onChange={(e) => change((q) => void (q.minutes = num(e.target.value, 1, 240)))}
           />
@@ -602,10 +616,10 @@ function QuizEditor({
                 })
               }
             />
-            No limit
+            {tx('No limit')}
           </label>
         </Field>
-        <Field id={`qp-${pageId}`} title="Pass mark (%)">
+        <Field id={`qp-${pageId}`} title={tx('Pass mark (%)')}>
           <input
             id={`qp-${pageId}`}
             type="number"
@@ -618,13 +632,34 @@ function QuizEditor({
           />
         </Field>
       </div>
+      <label className="flex items-start gap-2 text-body-sm">
+        <input
+          type="checkbox"
+          className="mt-0.5 size-4 accent-primary"
+          checked={!!quiz.proctored}
+          disabled={disabled}
+          onChange={(e) =>
+            change((q) => {
+              if (e.target.checked) {
+                q.proctored = true;
+                if (!q.minutes) q.minutes = lastMinutes.current; // an exam needs a time limit
+              } else delete q.proctored;
+            })
+          }
+        />
+        <span>
+          <span className="font-semibold">{tx('Proctored exam')}</span>
+          <span className="block text-text-secondary">
+            {tx('Learners take it in full screen with their camera on. The site takes a photo every 30 seconds, and a pass counts once you have looked at the photos and accepted it.')}
+          </span>
+        </span>
+      </label>
       {quiz.format === 'html' && (
         <p className="rounded-md border border-border bg-bg-subtle px-3 py-2 text-caption text-text-secondary">
-          This quiz comes from the original course: its questions, choices and explanations are written in HTML (for example{' '}
-          <code className="font-mono">&lt;code&gt;print()&lt;/code&gt;</code>).
+          {rich(tx, 'This quiz comes from the original course: its questions, choices and explanations are written in HTML (for example {code}).', { code: <code className="font-mono">&lt;code&gt;print()&lt;/code&gt;</code> })}
         </p>
       )}
-      <Field id={`qi-${pageId}`} title="Introduction (optional)" help="One or two sentences shown before the learner starts.">
+      <Field id={`qi-${pageId}`} title={tx('Introduction (optional)')} help={tx('One or two sentences shown before the learner starts.')}>
         <TextField
           id={`qi-${pageId}`}
           className={input}
@@ -653,22 +688,22 @@ function QuizEditor({
           return (
             <li key={qi} className="rounded-lg border border-border p-4">
               <div className="flex items-center gap-2">
-                <span className="text-label">Question {qi + 1}</span>
+                <span className="text-label">{tx('Question {n}', { n: qi + 1 })}</span>
                 <span className="text-caption text-text-secondary">
                   {type === 'blank-typed'
-                    ? 'Typed answer'
+                    ? tx('Typed answer')
                     : type === 'blank-choice'
-                      ? 'Pick the word for the blank'
+                      ? tx('Pick the word for the blank')
                       : multi
-                        ? `${question.answer.length} right answers`
-                        : 'One right answer'}
+                        ? tx('{answer} right answers', { answer: question.answer.length })
+                        : tx('One right answer')}
                 </span>
                 {!disabled && (
                   <span className="ml-auto flex gap-1">
                     <button
                       type="button"
                       className={iconBtn}
-                      title="Move up"
+                      title={tx('Move up')}
                       disabled={qi === 0}
                       onClick={() => change((q) => void q.questions.splice(qi - 1, 0, ...q.questions.splice(qi, 1)))}
                     >
@@ -677,7 +712,7 @@ function QuizEditor({
                     <button
                       type="button"
                       className={iconBtn}
-                      title="Move down"
+                      title={tx('Move down')}
                       disabled={qi === quiz.questions.length - 1}
                       onClick={() => change((q) => void q.questions.splice(qi + 1, 0, ...q.questions.splice(qi, 1)))}
                     >
@@ -686,7 +721,7 @@ function QuizEditor({
                     <button
                       type="button"
                       className={`${iconBtn} hover:!text-danger-600`}
-                      title="Delete question"
+                      title={tx('Delete question')}
                       disabled={quiz.questions.length === 1}
                       onClick={() => change((q) => void q.questions.splice(qi, 1))}
                     >
@@ -696,7 +731,7 @@ function QuizEditor({
                 )}
               </div>
               <select
-                aria-label={`Question ${qi + 1}: kind of question`}
+                aria-label={tx('Question {n}: kind of question', { n: qi + 1 })}
                 className={`${input} mt-2 sm:w-auto`}
                 value={type}
                 disabled={disabled}
@@ -704,7 +739,7 @@ function QuizEditor({
               >
                 {QUESTION_TYPES.map((t) => (
                   <option key={t.value} value={t.value}>
-                    {t.label}
+                    {tx(t.label)}
                   </option>
                 ))}
               </select>
@@ -724,7 +759,7 @@ function QuizEditor({
                 <AcceptedAnswers question={question} qi={qi} disabled={disabled} change={change} />
               ) : type === 'true-false' ? (
                 <fieldset className="mt-3">
-                  <legend className="text-caption text-text-secondary">Write a statement above; is it true or false?</legend>
+                  <legend className="text-caption text-text-secondary">{tx('Write a statement above; is it true or false?')}</legend>
                   <div className="mt-1.5 flex gap-5">
                     {TRUE_FALSE_OPTIONS.map((option, oi) => (
                       <label key={option} className="inline-flex items-center gap-2 text-body-sm font-semibold">
@@ -744,7 +779,7 @@ function QuizEditor({
               ) : (
                 <fieldset className="mt-3">
                   <legend className="text-caption text-text-secondary">
-                    {blank ? 'Choices: select the one that fills the blank' : 'Choices: tick every right answer'}
+                    {blank ? tx('Choices: select the one that fills the blank') : tx('Choices: tick every right answer')}
                   </legend>
                   <ul className="mt-1.5 flex flex-col gap-2">
                     {question.options.map((option, oi) => (
@@ -752,7 +787,7 @@ function QuizEditor({
                         <input
                           type={blank ? 'radio' : 'checkbox'}
                           name={blank ? `qa-${pageId}-${qi}` : undefined}
-                          aria-label={`Choice ${oi + 1} is right`}
+                          aria-label={tx('Choice {n} is right', { n: oi + 1 })}
                           className="size-4 accent-[var(--primary)]"
                           checked={question.answer.includes(oi)}
                           disabled={disabled}
@@ -768,7 +803,7 @@ function QuizEditor({
                         />
                         <TextField
                           wrapperClassName="flex-1"
-                          aria-label={`Choice ${oi + 1}`}
+                          aria-label={tx('Choice {n}', { n: oi + 1 })}
                           className={input}
                           value={option}
                           disabled={disabled}
@@ -779,7 +814,7 @@ function QuizEditor({
                           <button
                             type="button"
                             className={`${iconBtn} hover:!text-danger-600`}
-                            title="Remove choice"
+                            title={tx('Remove choice')}
                             disabled={question.options.length <= 2}
                             onClick={() =>
                               change((q) => {
@@ -797,7 +832,7 @@ function QuizEditor({
                   </ul>
                   {!disabled && question.options.length < 8 && (
                     <button type="button" className={`${smallBtn} mt-2`} onClick={() => change((q) => void q.questions[qi].options.push(''))}>
-                      + Add a choice
+                      {tx('+ Add a choice')}
                     </button>
                   )}
                 </fieldset>
@@ -817,7 +852,7 @@ function QuizEditor({
       </ol>
       {!disabled && (
         <button type="button" className={`${smallBtn} self-start`} onClick={() => change((q) => void q.questions.push(newQuestion()))}>
-          + Add a question
+          {tx('+ Add a question')}
         </button>
       )}
     </div>
@@ -841,6 +876,7 @@ function AssignmentEditor({
   disabled: boolean;
   change: (fn: (a: DraftAssignment) => void) => void;
 }) {
+  const tx = useT();
   const num = (v: string, min: number, max: number) => Math.min(max, Math.max(min, Math.round(Number(v) || min)));
   const forms = [
     ['text', 'Written answer', 'Typed in, up to 20,000 characters'],
@@ -851,9 +887,9 @@ function AssignmentEditor({
   const passPoints = Math.ceil((assignment.pass * assignment.points) / 100);
   return (
     <div className="flex flex-col gap-5 rounded-md border border-border p-4">
-      <h3 className="text-label">Assignment settings</h3>
+      <h3 className="text-label">{tx('Assignment settings')}</h3>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id={`ap-${pageId}`} title="Points" help={`What the work can get at most (1 to ${ASSIGNMENT_LIMITS.points}).`}>
+        <Field id={`ap-${pageId}`} title={tx('Points')} help={tx('What the work can get at most (1 to {points}).', { points: ASSIGNMENT_LIMITS.points })}>
           <input
             id={`ap-${pageId}`}
             type="number"
@@ -865,7 +901,7 @@ function AssignmentEditor({
             onChange={(e) => change((a) => void (a.points = num(e.target.value, 1, ASSIGNMENT_LIMITS.points)))}
           />
         </Field>
-        <Field id={`apass-${pageId}`} title="Pass mark (%)" help={`${passPoints} of ${assignment.points} points passes and completes the page.`}>
+        <Field id={`apass-${pageId}`} title={tx('Pass mark (%)')} help={tx('{passPoints} of {points} points passes and completes the page.', { passPoints, points: assignment.points })}>
           <input
             id={`apass-${pageId}`}
             type="number"
@@ -879,7 +915,7 @@ function AssignmentEditor({
         </Field>
       </div>
       <fieldset>
-        <legend className={label}>What learners hand in</legend>
+        <legend className={label}>{tx('What learners hand in')}</legend>
         <div className="mt-1.5 flex flex-col gap-2">
           {forms.map(([key, title, help]) => (
             <label key={key} className="flex items-start gap-2 text-body-sm">
@@ -892,15 +928,15 @@ function AssignmentEditor({
               />
               <span>
                 <span className="font-semibold">{title}</span>
-                <span className="block text-caption text-text-secondary">{help}</span>
+                <span className="block text-caption text-text-secondary">{tx(help)}</span>
               </span>
             </label>
           ))}
         </div>
-        {none && <p className="mt-1 text-caption text-danger-600">Choose at least one.</p>}
+        {none && <p className="mt-1 text-caption text-danger-600">{tx('Choose at least one.')}</p>}
       </fieldset>
       <fieldset>
-        <legend className={label}>Who grades it</legend>
+        <legend className={label}>{tx('Who grades it')}</legend>
         <div className="mt-1.5 flex flex-col gap-2 text-body-sm">
           <label className="flex items-start gap-2">
             <input
@@ -912,8 +948,8 @@ function AssignmentEditor({
               onChange={() => change((a) => void (a.reviewer = 'instructor'))}
             />
             <span>
-              <span className="font-semibold">You</span>
-              <span className="block text-caption text-text-secondary">Work handed in waits for you in Instructor › Assignments, where you grade it or send it back for changes.</span>
+              <span className="font-semibold">{tx('You')}</span>
+              <span className="block text-caption text-text-secondary">{tx('Work handed in waits for you in Instructor › Assignments, where you grade it or send it back for changes.')}</span>
             </span>
           </label>
           <label className="flex items-start gap-2">
@@ -926,14 +962,14 @@ function AssignmentEditor({
               onChange={() => change((a) => void (a.reviewer = 'peers'))}
             />
             <span>
-              <span className="font-semibold">Other learners</span>
-              <span className="block text-caption text-text-secondary">Learners who have handed in their own work grade others’, without names; the grade is their average. You can still grade any of it yourself.</span>
+              <span className="font-semibold">{tx('Other learners')}</span>
+              <span className="block text-caption text-text-secondary">{tx('Learners who have handed in their own work grade others’, without names; the grade is their average. You can still grade any of it yourself.')}</span>
             </span>
           </label>
         </div>
       </fieldset>
       {assignment.reviewer === 'peers' && (
-        <Field id={`apr-${pageId}`} title="Grades for each piece of work" help={`How many learners grade each piece of work (1 to ${ASSIGNMENT_LIMITS.peerReviews}).`}>
+        <Field id={`apr-${pageId}`} title={tx('Grades for each piece of work')} help={tx('How many learners grade each piece of work (1 to {peerReviews}).', { peerReviews: ASSIGNMENT_LIMITS.peerReviews })}>
           <input
             id={`apr-${pageId}`}
             type="number"
@@ -948,15 +984,15 @@ function AssignmentEditor({
       )}
       <div>
         <span className={label}>
-          Grading guide <span className="font-normal text-text-secondary">(optional)</span>
+          {rich(tx, 'Grading guide {span}', { span: <span className="font-normal text-text-secondary">{tx('(optional)')}</span> })}
         </span>
-        <p className="mt-0.5 text-caption text-text-secondary">How the points are given. Learners see it under the brief, and graders beside the work.</p>
+        <p className="mt-0.5 text-caption text-text-secondary">{tx('How the points are given. Learners see it under the brief, and graders beside the work.')}</p>
         <div className="mt-1.5">
           <MarkdownEditor
             id={`rubric-${pageId}`}
             language={language}
             value={assignment.rubric ?? ''}
-            title="Grading guide"
+            title={tx('Grading guide')}
             disabled={disabled}
             onChange={(v) => change((a) => void (a.rubric = v))}
           />

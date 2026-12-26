@@ -1,12 +1,15 @@
 import Link from 'next/link';
 import type { LearningPathSummary } from '@qademy/shared';
 import { formatHours, plural } from '@/lib/course-format';
+import { getT } from '@/lib/i18n';
+import { count, hours } from '@/lib/counts';
 
 /** A learning path on a card (FR-CRT-004), with the signed-in person's progress. `heading` fits the page's outline. */
-export function PathCard({ path, heading: Heading = 'h2' }: { path: LearningPathSummary; heading?: 'h2' | 'h3' }) {
+export async function PathCard({ path, heading: Heading = 'h2' }: { path: LearningPathSummary; heading?: 'h2' | 'h3' }) {
+  const t = await getT();
   return (
     <article className="relative flex h-full flex-col gap-2 rounded-lg border border-border bg-bg p-5 text-text transition-shadow hover:shadow-md">
-      <p className="text-caption font-bold tracking-wide text-primary uppercase">Learning path</p>
+      <p className="text-caption font-bold tracking-wide text-primary uppercase">{t('Learning path')}</p>
       <Heading className="font-display text-h4 break-words">
         <Link
           href={`/paths/${path.slug}`}
@@ -17,15 +20,15 @@ export function PathCard({ path, heading: Heading = 'h2' }: { path: LearningPath
       </Heading>
       <p className="text-body-sm break-words text-text-secondary">{path.summary}</p>
       <p className="mt-auto pt-2 text-caption text-text-secondary">
-        {plural(path.courses, 'course')}
-        {path.minutes > 0 && ` · about ${formatHours(path.minutes)}`} · one certificate
+        {count(t, path.courses, '{n} course', '{n} courses')}
+        {path.minutes > 0 && t(' · about {minutes}', { minutes: hours(t, path.minutes) })}{' '}{t('· one certificate')}
       </p>
       {path.certificateCode ? (
-        <p className="text-caption font-semibold text-success-600">Certificate earned</p>
+        <p className="text-caption font-semibold text-success-600">{t('Certificate earned')}</p>
       ) : (
         path.completed > 0 && (
           <p className="text-caption font-semibold">
-            {path.completed} of {path.courses} courses completed
+            {t('{completed} of {courses} courses completed', { completed: path.completed, courses: path.courses })}
           </p>
         )
       )}

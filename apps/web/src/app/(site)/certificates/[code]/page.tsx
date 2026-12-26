@@ -4,6 +4,9 @@ import { CERTIFICATE_CODE } from '@qademy/shared';
 import { LinkedInMark } from '@/components/icons';
 import { getCertificate } from '@/lib/catalog';
 import { getCertificateForViewer } from '@/lib/learning';
+import { getT } from '@/lib/i18n';
+import { rich } from '@/lib/rich';
+import { dated } from '@/lib/counts';
 
 type Params = Promise<{ code: string }>;
 
@@ -27,6 +30,7 @@ export async function generateMetadata({ params }: { params: Params }) {
  * earned it for which course or learning path (FR-CRT-004) and when, and download it as a PDF.
  */
 export default async function CertificatePage({ params }: { params: Params }) {
+  const t = await getT();
   const code = (await params).code.toUpperCase();
   if (!CERTIFICATE_CODE.test(code)) notFound();
   // As the signed-in person sees it: its owner also gets the LinkedIn buttons (FR-CRT-003).
@@ -36,16 +40,16 @@ export default async function CertificatePage({ params }: { params: Params }) {
   return (
     <section className="mx-auto max-w-3xl px-4 py-8 md:px-6 md:py-12">
       <p role="status" className="inline-flex items-center gap-2 rounded-full bg-success-50 px-3 py-1 text-label font-semibold text-success-600">
-        ✓ Valid certificate, issued by Qademy
+        {t('✓ Valid certificate, issued by Qademy')}
       </p>
 
       <article className="mt-5 overflow-hidden rounded-xl border-2 border-primary">
-        <div className="bg-primary px-6 py-4 font-display text-h4 text-on-primary">qademy</div>
+        <div className="bg-primary px-6 py-4 font-display text-h4 text-on-primary">{t('qademy')}</div>
         <div className="px-6 py-8 text-center md:px-10">
-          <p className="text-label font-bold uppercase tracking-wider text-primary">Certificate of completion</p>
-          <p className="mt-5 text-body text-text-secondary">This certifies that</p>
+          <p className="text-label font-bold uppercase tracking-wider text-primary">{t('Certificate of completion')}</p>
+          <p className="mt-5 text-body text-text-secondary">{t('This certifies that')}</p>
           <h1 className="mt-1 font-display text-h1">{cert.learnerName}</h1>
-          <p className="mt-3 text-body text-text-secondary">has successfully completed the {cert.path ? 'learning path' : 'course'}</p>
+          <p className="mt-3 text-body text-text-secondary">{t('has successfully completed the')}{' '}{cert.path ? t('learning path') : t('course')}</p>
           <p className="mt-1 font-display text-h3">
             {cert.path?.slug ? (
               <Link href={`/paths/${cert.path.slug}`} className="hover:underline">
@@ -60,11 +64,11 @@ export default async function CertificatePage({ params }: { params: Params }) {
             )}
           </p>
           <p className="mt-3 text-body-sm text-text-secondary">
-            {cert.path ? 'Awarded on' : `Instructor: ${cert.instructorName} · Completed on`} {longDate(cert.issuedAt)}
+            {cert.path ? t('Awarded on') : t('Instructor: {instructorName} · Completed on', { instructorName: cert.instructorName })} {dated(t, longDate(cert.issuedAt))}
           </p>
           {cert.path && (
             <div className="mx-auto mt-5 max-w-md text-left">
-              <h2 className="text-label">The {cert.path.courses.length} courses completed</h2>
+              <h2 className="text-label">{t('The {courses} courses completed', { courses: cert.path.courses.length })}</h2>
               <ol className="mt-2 list-decimal space-y-1 pl-5 text-body-sm">
                 {cert.path.courses.map((title, i) => (
                   <li key={i}>{title}</li>
@@ -75,12 +79,12 @@ export default async function CertificatePage({ params }: { params: Params }) {
         </div>
         <dl className="flex flex-wrap justify-between gap-3 border-t border-border bg-bg-subtle px-6 py-4 text-body-sm">
           <div>
-            <dt className="text-caption text-text-secondary">Certificate ID</dt>
+            <dt className="text-caption text-text-secondary">{t('Certificate ID')}</dt>
             <dd className="font-mono font-semibold">{cert.code}</dd>
           </div>
           <div className="text-right">
-            <dt className="text-caption text-text-secondary">Issued</dt>
-            <dd className="font-semibold">{longDate(cert.issuedAt)}</dd>
+            <dt className="text-caption text-text-secondary">{t('Issued')}</dt>
+            <dd className="font-semibold">{dated(t, longDate(cert.issuedAt))}</dd>
           </div>
         </dl>
       </article>
@@ -91,18 +95,18 @@ export default async function CertificatePage({ params }: { params: Params }) {
           download={`Qademy-certificate-${cert.code}.pdf`}
           className="inline-flex h-11 items-center rounded-md bg-primary px-5 text-button text-on-primary hover:bg-primary-hover"
         >
-          Download PDF
+          {t('Download PDF')}
         </a>
-        <p className="text-body-sm text-text-secondary">Share this page’s address to let others check the certificate.</p>
+        <p className="text-body-sm text-text-secondary">{t('Share this page’s address to let others check the certificate.')}</p>
       </div>
 
       {cert.mine && cert.linkedIn && (
         <section id="share" aria-labelledby="share-h" className="mt-8 scroll-mt-24 rounded-lg border border-border p-5">
           <h2 id="share-h" className="font-display text-h4">
-            Share it on LinkedIn
+            {t('Share it on LinkedIn')}
           </h2>
           <p className="mt-1 text-body-sm text-text-secondary">
-            Add it to your profile’s Licenses &amp; certifications, filled in with the {cert.path ? 'learning path' : 'course'}, Qademy, the date, the ID and this page, or share it in a post. Only you see these buttons. LinkedIn opens in a new tab.
+            {t('Add it to your profile’s Licenses & certifications, filled in with the')}{' '}{cert.path ? t('learning path') : t('course')}{t(', Qademy, the date, the ID and this page, or share it in a post. Only you see these buttons. LinkedIn opens in a new tab.')}
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <a
@@ -111,7 +115,7 @@ export default async function CertificatePage({ params }: { params: Params }) {
               rel="noopener noreferrer"
               className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-5 text-button text-on-primary hover:bg-primary-hover"
             >
-              <LinkedInMark size={18} /> Add to LinkedIn profile<span className="sr-only"> (opens in a new tab)</span>
+              <LinkedInMark size={18} />{' '}{rich(t, 'Add to LinkedIn profile{span}', { span: <span className="sr-only">{' '}{t('(opens in a new tab)')}</span> })}
             </a>
             <a
               href={cert.linkedIn.share}
@@ -119,7 +123,7 @@ export default async function CertificatePage({ params }: { params: Params }) {
               rel="noopener noreferrer"
               className="inline-flex h-11 items-center gap-2 rounded-md border border-border-strong px-5 text-button text-text hover:bg-bg-subtle"
             >
-              Share in a post<span className="sr-only"> (opens in a new tab)</span>
+              {rich(t, 'Share in a post{span}', { span: <span className="sr-only">{' '}{t('(opens in a new tab)')}</span> })}
             </a>
           </div>
         </section>

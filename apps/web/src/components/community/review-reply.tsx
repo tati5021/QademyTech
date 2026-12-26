@@ -5,6 +5,8 @@ import { formatInZone, MODERATION_REASON_TEXT, REVIEW_LIMITS, type CourseReview,
 import { ApiError, apiSend } from '@/lib/api';
 import { useTimeZone } from '../time-zone';
 import { ReportButton } from './report-button';
+import { useT } from '@/components/language';
+import { dated } from '@/lib/counts';
 
 const quiet = 'inline-flex h-11 items-center rounded-md px-3 text-button text-primary hover:bg-bg-subtle disabled:cursor-wait disabled:opacity-60';
 const errorText = (err: unknown) => (err instanceof ApiError || err instanceof Error ? err.message : 'Something went wrong. Please try again.');
@@ -27,6 +29,7 @@ export function ReviewReply({
   canReport: boolean;
   onSaved: (next: CourseReviews) => void;
 }) {
+  const t = useT();
   const id = useId();
   const timeZone = useTimeZone();
   const [editing, setEditing] = useState(false);
@@ -45,15 +48,15 @@ export function ReviewReply({
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const body = text.trim();
-    if (!body) return setError('Write your reply.');
-    if (body.length > REVIEW_LIMITS.reply) return setError(`Keep your reply to ${REVIEW_LIMITS.reply.toLocaleString('en-IN')} characters.`);
+    if (!body) return setError(t('Write your reply.'));
+    if (body.length > REVIEW_LIMITS.reply) return setError(t('Keep your reply to {reply} characters.', { reply: REVIEW_LIMITS.reply.toLocaleString('en-IN') }));
     setBusy(true);
     setError(null);
     try {
       onSaved(await apiSend<CourseReviews>('PUT', path, { body }));
       setEditing(false);
     } catch (err) {
-      setError(errorText(err));
+      setError(t(errorText(err)));
     } finally {
       setBusy(false);
     }
@@ -67,7 +70,7 @@ export function ReviewReply({
       setConfirming(false);
       setText('');
     } catch (err) {
-      setError(errorText(err));
+      setError(t(errorText(err)));
     } finally {
       setBusy(false);
     }
@@ -77,10 +80,10 @@ export function ReviewReply({
     return (
       <form onSubmit={save} noValidate className="mt-3 flex max-w-2xl flex-col gap-2 border-l-2 border-primary pl-4" aria-labelledby={`${id}-h`}>
         <h4 id={`${id}-h`} className="text-label">
-          {reply ? 'Edit your reply' : `Reply to ${review.author.name}`}
+          {reply ? t('Edit your reply') : t('Reply to {name}', { name: review.author.name })}
         </h4>
         <label htmlFor={`${id}-body`} className="sr-only">
-          Your reply
+          {t('Your reply')}
         </label>
         <textarea
           ref={box}
@@ -93,7 +96,7 @@ export function ReviewReply({
           className="rounded-md border border-border-strong bg-bg px-3 py-2 text-body"
         />
         <p id={`${id}-hint`} className={`text-caption ${text.length > REVIEW_LIMITS.reply ? 'text-danger-600' : 'text-text-secondary'}`}>
-          Everyone can read your reply under the review, with your name. {text.length.toLocaleString('en-IN')} / {REVIEW_LIMITS.reply.toLocaleString('en-IN')}
+          {t('Everyone can read your reply under the review, with your name. {text} / {reply}', { text: text.length.toLocaleString('en-IN'), reply: REVIEW_LIMITS.reply.toLocaleString('en-IN') })}
         </p>
         {error && (
           <p role="alert" className="text-body-sm text-danger-600">
@@ -102,7 +105,7 @@ export function ReviewReply({
         )}
         <div className="flex flex-wrap gap-2">
           <button type="submit" disabled={busy} aria-busy={busy} className="inline-flex h-11 items-center rounded-md bg-primary px-5 text-button text-on-primary hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70">
-            {busy ? 'Saving…' : reply ? 'Save reply' : 'Post reply'}
+            {busy ? t('Saving…') : reply ? t('Save reply') : t('Post reply')}
           </button>
           <button
             type="button"
@@ -114,7 +117,7 @@ export function ReviewReply({
               setError(null);
             }}
           >
-            Cancel
+            {t('Cancel')}
           </button>
         </div>
       </form>
@@ -123,18 +126,18 @@ export function ReviewReply({
   return (
     <>
       {reply && (
-        <div className="mt-3 max-w-3xl border-l-2 border-primary pl-4" aria-label={`Reply from the instructor to ${review.author.name}`} role="group">
+        <div className="mt-3 max-w-3xl border-l-2 border-primary pl-4" aria-label={t('Reply from the instructor to {name}', { name: review.author.name })} role="group">
           {reply.hidden && (
             <p className="mb-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-body-sm text-amber-900">
-              A moderator hid your reply: it was found to be {MODERATION_REASON_TEXT[reply.hidden.reason]}. Learners can’t see it. You can delete it and write a new one.
+              {t('A moderator hid your reply: it was found to be {n}. Learners can’t see it. You can delete it and write a new one.', { n: t(MODERATION_REASON_TEXT[reply.hidden.reason]) })}
             </p>
           )}
           <p className="text-body-sm font-semibold text-text">
-            {reply.author?.name ?? 'The instructor'} <span className="font-normal text-text-secondary">· Instructor’s reply</span>
+            {reply.author?.name ?? t('The instructor')} <span className="font-normal text-text-secondary">{t('· Instructor’s reply')}</span>
           </p>
           <p className="text-caption text-text-secondary">
-            {formatInZone(reply.createdAt, 'longDate', timeZone)}
-            {reply.editedAt && ' · edited'}
+            {dated(t, formatInZone(reply.createdAt, 'longDate', timeZone))}
+            {reply.editedAt && ' ' + t('· edited')}
           </p>
           <p className="mt-1 text-body break-words whitespace-pre-line">{reply.body}</p>
           {canReport && !canReply && !reply.hidden && <ReportButton path={`${path}/report`} what="instructor’s reply" />}
@@ -144,28 +147,28 @@ export function ReviewReply({
         <div className="mt-1 flex flex-wrap items-center gap-1">
           {confirming ? (
             <>
-              <span className="text-body-sm">Delete your reply?</span>
+              <span className="text-body-sm">{t('Delete your reply?')}</span>
               <button type="button" disabled={busy} onClick={remove} className={`${quiet} font-semibold text-danger-600`}>
-                Yes, delete it
+                {t('Yes, delete it')}
               </button>
               <button type="button" disabled={busy} onClick={() => setConfirming(false)} className={quiet}>
-                Keep it
+                {t('Keep it')}
               </button>
             </>
           ) : reply ? (
             <>
               {!reply.hidden && (
-                <button type="button" onClick={() => setEditing(true)} className={quiet} aria-label={`Edit reply to ${review.author.name}`}>
-                  Edit reply
+                <button type="button" onClick={() => setEditing(true)} className={quiet} aria-label={t('Edit reply to {name}', { name: review.author.name })}>
+                  {t('Edit reply')}
                 </button>
               )}
-              <button type="button" onClick={() => setConfirming(true)} className={`${quiet} text-danger-600`} aria-label={`Delete reply to ${review.author.name}`}>
-                Delete reply
+              <button type="button" onClick={() => setConfirming(true)} className={`${quiet} text-danger-600`} aria-label={t('Delete reply to {name}', { name: review.author.name })}>
+                {t('Delete reply')}
               </button>
             </>
           ) : (
-            <button type="button" onClick={() => setEditing(true)} className={quiet} aria-label={`Reply to ${review.author.name}’s review`}>
-              Reply
+            <button type="button" onClick={() => setEditing(true)} className={quiet} aria-label={t('Reply to {name}’s review', { name: review.author.name })}>
+              {t('Reply')}
             </button>
           )}
           {error && !editing && (

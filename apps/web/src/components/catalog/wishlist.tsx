@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { WishlistSlugs } from '@qademy/shared';
 import { ApiError, apiSend } from '@/lib/api';
+import { useT } from '../language';
 import { HeartIcon } from '../icons';
 
 /** Fired on window when the wishlist changes, so other parts of the page (the Wishlist page) can follow. */
@@ -26,6 +27,7 @@ const Ctx = createContext<WishlistState | null>(null);
  * One live region says what each change did, for screen readers.
  */
 export function WishlistProvider({ initial, signedIn, children }: { initial: string[]; signedIn: boolean; children: React.ReactNode }) {
+  const t = useT();
   const [slugs, setSlugs] = useState(() => new Set(initial));
   const [said, setSaid] = useState('');
   // The server's list again after a refresh (say, after enrolling, which takes the course off).
@@ -38,7 +40,7 @@ export function WishlistProvider({ initial, signedIn, children }: { initial: str
       try {
         const next = await apiSend<WishlistSlugs>(on ? 'DELETE' : 'PUT', `/wishlist/${encodeURIComponent(slug)}`);
         setSlugs(new Set(next.slugs));
-        setSaid(on ? `Removed ${title} from your wishlist.` : `Added ${title} to your wishlist.`);
+        setSaid(t(on ? 'Removed {title} from your wishlist.' : 'Added {title} to your wishlist.', { title }));
         window.dispatchEvent(new CustomEvent(WISHLIST_EVENT, { detail: next.slugs }));
         return null;
       } catch (err) {
@@ -47,7 +49,7 @@ export function WishlistProvider({ initial, signedIn, children }: { initial: str
         return message;
       }
     },
-    [slugs],
+    [slugs, t],
   );
 
   const value = useMemo(() => ({ signedIn, has: (s: string) => slugs.has(s), toggle, said }), [signedIn, slugs, toggle, said]);
@@ -71,6 +73,7 @@ const loginHref = (path: string) => `/login?next=${encodeURIComponent(path)}`;
 
 /** The heart on a course card: adds the course to the wishlist or takes it off; a guest is sent to log in. */
 export function WishlistHeart({ slug, title, className = '' }: { slug: string; title: string; className?: string }) {
+  const t = useT();
   const { signedIn, has, toggle } = useWishlist();
   const path = usePathname();
   const [busy, setBusy] = useState(false);
@@ -79,7 +82,7 @@ export function WishlistHeart({ slug, title, className = '' }: { slug: string; t
 
   if (!signedIn)
     return (
-      <Link href={loginHref(path)} className={`${look} text-text`} aria-label={`Log in to add ${title} to your wishlist`} title="Add to wishlist">
+      <Link href={loginHref(path)} className={`${look} text-text`} aria-label={t('Log in to add {title} to your wishlist', { title })} title={t('Add to wishlist')}>
         <HeartIcon size={20} />
       </Link>
     );
@@ -88,8 +91,8 @@ export function WishlistHeart({ slug, title, className = '' }: { slug: string; t
       type="button"
       className={`${look} disabled:cursor-wait ${on ? 'text-primary' : 'text-text'}`}
       aria-pressed={on}
-      aria-label={`Wishlist ${title}`}
-      title={on ? 'Remove from wishlist' : 'Add to wishlist'}
+      aria-label={t('Wishlist {title}', { title })}
+      title={on ? t('Remove from wishlist') : t('Add to wishlist')}
       disabled={busy}
       onClick={async () => {
         setBusy(true);
@@ -104,6 +107,7 @@ export function WishlistHeart({ slug, title, className = '' }: { slug: string; t
 
 /** The course page's wishlist button, under Buy or Enrol. */
 export function WishlistButton({ slug, title }: { slug: string; title: string }) {
+  const t = useT();
   const { signedIn, has, toggle } = useWishlist();
   const path = usePathname();
   const [busy, setBusy] = useState(false);
@@ -114,7 +118,7 @@ export function WishlistButton({ slug, title }: { slug: string; title: string })
   if (!signedIn)
     return (
       <Link href={loginHref(path)} className={look}>
-        <HeartIcon size={18} /> Add to wishlist
+        <HeartIcon size={18} /> {t('Add to wishlist')}
       </Link>
     );
   return (
@@ -130,7 +134,7 @@ export function WishlistButton({ slug, title }: { slug: string; title: string })
           setBusy(false);
         }}
       >
-        <HeartIcon size={18} fill={on ? 'currentColor' : 'none'} className={on ? 'text-primary' : ''} /> {on ? 'On your wishlist' : 'Add to wishlist'}
+        <HeartIcon size={18} fill={on ? 'currentColor' : 'none'} className={on ? 'text-primary' : ''} /> {on ? t('On your wishlist') : t('Add to wishlist')}
       </button>
       {error && (
         <p role="alert" className="mt-2 text-body-sm text-danger-600">

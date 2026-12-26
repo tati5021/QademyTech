@@ -6,6 +6,8 @@ import { failedPasswordRules, PasswordErrorCode } from '@qademy/shared';
 import { ApiError, apiPost } from '@/lib/api';
 import { ArrowRightIcon, CheckIcon, EyeIcon, EyeOffIcon } from '../icons';
 import { ErrorText, inputBase, PasswordRulesList, textLink } from './form-parts';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
 
 const fullButton =
   'flex h-12 w-full items-center justify-between rounded-md bg-primary px-4 text-button text-on-primary transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70';
@@ -14,6 +16,7 @@ type Phase = 'checking' | 'invalid' | 'form' | 'done';
 
 /** Step 2 of resetting a password: check the emailed link, then choose a new password that meets every rule. */
 export function ResetPasswordForm({ token }: { token: string }) {
+  const t = useT();
   const uid = useId();
   const [phase, setPhase] = useState<Phase>(token ? 'checking' : 'invalid');
   const [account, setAccount] = useState('');
@@ -50,11 +53,11 @@ export function ResetPasswordForm({ token }: { token: string }) {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (failedPasswordRules(password).length) {
-      setError({ field: 'password', message: 'Your new password doesn’t meet all the rules below yet.' });
+      setError({ field: 'password', message: t('Your new password doesn’t meet all the rules below yet.') });
       return pwRef.current?.focus();
     }
     if (confirm !== password) {
-      setError({ field: 'confirm', message: 'The passwords don’t match.' });
+      setError({ field: 'confirm', message: t('The passwords don’t match.') });
       return confirmRef.current?.focus();
     }
     setError(null);
@@ -70,7 +73,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         setError({ field: 'password', message: err.message });
         pwRef.current?.focus();
       } else {
-        setError({ field: 'form', message: err instanceof Error ? err.message : 'Something went wrong. Please try again.' });
+        setError({ field: 'form', message: err instanceof Error ? t(err.message) : t('Something went wrong. Please try again.') });
       }
     } finally {
       setBusy(false);
@@ -80,7 +83,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
   if (phase === 'checking') {
     return (
       <p role="status" className="text-body text-text-secondary">
-        Checking your reset link…
+        {t('Checking your reset link…')}
       </p>
     );
   }
@@ -89,14 +92,14 @@ export function ResetPasswordForm({ token }: { token: string }) {
     return (
       <div className="flex flex-col gap-5">
         <div role="alert" className="rounded-lg border border-danger-600/30 bg-danger-50 p-5">
-          <p className="font-display text-h4">This link has expired or was already used</p>
-          <p className="mt-2 text-body text-text">Reset links work once and expire after 30 minutes. Request a new one to continue.</p>
+          <p className="font-display text-h4">{t('This link has expired or was already used')}</p>
+          <p className="mt-2 text-body text-text">{t('Reset links work once and expire after 30 minutes. Request a new one to continue.')}</p>
         </div>
         <Link href="/forgot-password" className="inline-flex h-12 items-center justify-center rounded-md bg-primary px-6 text-button text-on-primary hover:bg-primary-hover">
-          Request a new link
+          {t('Request a new link')}
         </Link>
         <Link href="/login" className={`text-body font-bold ${textLink}`}>
-          Back to log in
+          {t('Back to log in')}
         </Link>
       </div>
     );
@@ -111,13 +114,13 @@ export function ResetPasswordForm({ token }: { token: string }) {
               <CheckIcon size={14} strokeWidth={3} />
             </span>
             <span ref={doneRef} tabIndex={-1} className="font-display text-h4 outline-none">
-              Your password has been changed
+              {t('Your password has been changed')}
             </span>
           </p>
-          <p className="mt-2 text-body text-text">You’ve been signed out on all devices. Log in with your new password to continue learning.</p>
+          <p className="mt-2 text-body text-text">{t('You’ve been signed out on all devices. Log in with your new password to continue learning.')}</p>
         </div>
         <Link href="/login" className="inline-flex h-12 items-center justify-center rounded-md bg-primary px-6 text-button text-on-primary hover:bg-primary-hover">
-          Log in
+          {t('Log in')}
         </Link>
       </div>
     );
@@ -130,13 +133,13 @@ export function ResetPasswordForm({ token }: { token: string }) {
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       {account && (
         <p className="rounded-md bg-bg-muted px-4 py-3 text-body-sm text-text-secondary">
-          Resetting the password for <strong className="text-text">{account}</strong>
+          {rich(t, 'Resetting the password for {strong}', { strong: <strong className="text-text">{account}</strong> })}
         </p>
       )}
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${uid}-password`} className="text-label">
-          New password
+          {t('New password')}
         </label>
         <div className="relative">
           <input
@@ -159,7 +162,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           <button
             type="button"
             onClick={() => setShow((s) => !s)}
-            aria-label={show ? 'Hide passwords' : 'Show passwords'}
+            aria-label={show ? t('Hide passwords') : t('Show passwords')}
             aria-pressed={show}
             className="absolute top-1/2 right-1 grid size-9 -translate-y-1/2 place-items-center rounded-md text-text-secondary transition-colors hover:bg-bg-muted hover:text-text"
           >
@@ -174,7 +177,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${uid}-confirm`} className="text-label">
-          Confirm new password
+          {t('Confirm new password')}
         </label>
         <input
           ref={confirmRef}
@@ -196,7 +199,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       </div>
 
       <button type="submit" disabled={busy} className={fullButton}>
-        {busy ? 'Saving…' : 'Save new password'}
+        {busy ? t('Saving…') : t('Save new password')}
         <ArrowRightIcon size={18} />
       </button>
       {error?.field === 'form' && <ErrorText id={`${uid}-form-error`}>{error.message}</ErrorText>}

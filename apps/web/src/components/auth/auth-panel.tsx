@@ -1,8 +1,10 @@
 import Image from 'next/image';
 import mark from '@qademy/brand/logos/qademy-mark.svg';
+import { getT } from '@/lib/i18n';
 
 /** Centered single-column layout used by the password pages: brand mark, heading, intro, then the form. */
-export function AuthPanel({ title, intro, children }: { title: string; intro: React.ReactNode; children: React.ReactNode }) {
+export async function AuthPanel({ title, intro, children }: { title: string; intro: React.ReactNode; children: React.ReactNode }) {
+  const t = await getT();
   return (
     <div className="flex flex-1 justify-center bg-bg-subtle px-4 py-10 md:py-16">
       <section className="w-full max-w-[480px]">
@@ -12,7 +14,7 @@ export function AuthPanel({ title, intro, children }: { title: string; intro: Re
           <div className="mt-2 mb-8 text-body text-text-secondary">{intro}</div>
           {children}
         </div>
-        <p className="mt-6 text-center text-caption text-text-secondary">© {new Date().getFullYear()} Qademy. All rights reserved.</p>
+        <p className="mt-6 text-center text-caption text-text-secondary">{t('© {getFullYear} Qademy. All rights reserved.', { getFullYear: new Date().getFullYear() })}</p>
       </section>
     </div>
   );

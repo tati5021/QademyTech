@@ -7,6 +7,8 @@ import { ApiError, apiPost } from '@/lib/api';
 import { afterAuthDestination } from '@/lib/next-path';
 import { ArrowRightIcon, CheckIcon, EyeIcon, EyeOffIcon } from '../icons';
 import { ErrorText, inputBase, OrDivider, PasswordRulesList, primaryButton, SocialButtons, StatusNote } from './form-parts';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
 
 /**
  * Step-by-step sign-up: account (email, then password) -> verify email -> personal details -> account notice.
@@ -84,6 +86,7 @@ function StepMarker({ state }: { state: 'done' | 'active' | 'upcoming' }) {
 // ---------------------------------------------------------------- the wizard
 
 export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo[]; next: string | null }) {
+  const t = useT();
   const uid = useId();
   const [data, setData] = useState<Data>({ email: '', password: '', code: '', firstName: '', lastName: '', country: 'IN', offers: false, terms: false });
   const [active, setActive] = useState<StepId>('account');
@@ -214,7 +217,7 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
         termsAccepted: data.terms,
       });
       setFinished(true);
-      setStatus(`Welcome to Qademy, ${data.firstName.trim()}! Your account is ready. Taking you to My learning…`);
+      setStatus(t('Welcome to Qademy, {firstName}! Your account is ready. Taking you to My learning…', { firstName: data.firstName.trim() }));
       // Full navigation so the header shows the new session.
       setTimeout(() => window.location.assign(afterAuthDestination()), 1200);
     } catch (err) {
@@ -275,7 +278,7 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
       <>
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${uid}-email`} className="text-label">
-            Email
+            {t('Email')}
           </label>
           <div className="relative">
             <input
@@ -292,7 +295,7 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
               <button
                 type="button"
                 onClick={submitEmail}
-                aria-label="Continue with this email"
+                aria-label={t('Continue with this email')}
                 className="absolute top-1/2 right-1 grid size-9 -translate-y-1/2 place-items-center rounded-md text-primary transition-colors hover:bg-teal-50"
               >
                 <ArrowRightIcon size={18} />
@@ -304,7 +307,7 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
 
         <div className={`flex flex-col gap-1.5 ${passwordOpen ? '' : 'pointer-events-none'}`} aria-hidden={!passwordOpen}>
           <label htmlFor={`${uid}-password`} className="text-label">
-            Password
+            {t('Password')}
           </label>
           <div className="relative">
             <input
@@ -320,7 +323,7 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
               type="button"
               onClick={() => setShowPassword((s) => !s)}
               disabled={!passwordOpen}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? t('Hide password') : t('Show password')}
               aria-pressed={showPassword}
               className="absolute top-1/2 right-1 grid size-9 -translate-y-1/2 place-items-center rounded-md text-text-secondary transition-colors hover:bg-bg-muted hover:text-text"
             >
@@ -343,12 +346,11 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
     verify: (
       <>
         <p className="text-body text-text-secondary">
-          We sent a 6-digit code to <strong className="text-text">{data.email.trim()}</strong>. Enter it below to confirm it&apos;s your email address. The
-          code expires in 10 minutes. (If you already have an account, we emailed you a link to log in instead.)
+          {rich(t, 'We sent a 6-digit code to {strong}. Enter it below to confirm it’s your email address. The code expires in 10 minutes. (If you already have an account, we emailed you a link to log in instead.)', { strong: <strong className="text-text">{data.email.trim()}</strong> })}
         </p>
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${uid}-code`} className="text-label">
-            Verification code
+            {t('Verification code')}
           </label>
           <input
             type="text"
@@ -363,8 +365,7 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
           {errorOf('code') && <ErrorText id={`${uid}-code-error`}>{errorOf('code')}</ErrorText>}
         </div>
         <p className="text-body-sm text-text-secondary">
-          Didn&apos;t get it? Check your spam folder or{' '}
-          <button
+          {rich(t, 'Didn’t get it? Check your spam folder or {button}.', { button: <button
             type="button"
             disabled={busy}
             onClick={async () => {
@@ -374,16 +375,15 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
               setBusy(true);
               const email = data.email.trim().toLowerCase();
               if (await sendCode(email)) {
-                setStatus(`We sent a new code to ${email}. Only the newest code works.`);
+                setStatus(t('We sent a new code to {email}. Only the newest code works.', { email }));
                 inputs.current.code?.focus();
               }
               setBusy(false);
             }}
             className="font-bold text-primary underline underline-offset-2 hover:text-primary-hover disabled:cursor-wait"
           >
-            send a new code
-          </button>
-          .
+            {t('send a new code')}
+          </button> })}
         </p>
       </>
     ),
@@ -396,7 +396,7 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${uid}-country`} className="text-label">
-            Country or region
+            {t('Country or region')}
           </label>
           <select
             autoComplete="country"
@@ -419,16 +419,13 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
     notice: (
       <>
         <p className="text-body text-text-secondary">
-          Qademy uses your details to create and manage your account, keep your progress and certificates, and contact you about your courses. You can read
-          how we handle your data in our{' '}
-          <Link href="#" className="text-primary underline underline-offset-2 hover:text-primary-hover">
-            Privacy Policy
-          </Link>
-          .
+          {rich(t, 'Qademy uses your details to create and manage your account, keep your progress and certificates, and contact you about your courses. You can read how we handle your data in our {link}.', { link: <Link href="#" className="text-primary underline underline-offset-2 hover:text-primary-hover">
+            {t('Privacy Policy')}
+          </Link> })}
         </p>
         <label className="flex cursor-pointer items-start gap-3 text-body-sm">
           <input type="checkbox" checked={data.offers} onChange={(e) => set('offers', e.target.checked)} className="mt-0.5 size-4.5 shrink-0 cursor-pointer accent-primary" />
-          Email me special offers, course recommendations and learning tips. You can unsubscribe at any time.
+          {t('Email me special offers, course recommendations and learning tips. You can unsubscribe at any time.')}
         </label>
         <div className="flex flex-col gap-1.5">
           <label className="flex cursor-pointer items-start gap-3 text-body-sm">
@@ -440,11 +437,9 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
               {...(fieldProps('terms') as React.InputHTMLAttributes<HTMLInputElement>)}
             />
             <span>
-              I agree to the Qademy{' '}
-              <Link href="#" className="text-primary underline underline-offset-2 hover:text-primary-hover">
-                Terms of Use
-              </Link>
-              .
+              {rich(t, 'I agree to the Qademy {link}.', { link: <Link href="#" className="text-primary underline underline-offset-2 hover:text-primary-hover">
+                {t('Terms of Use')}
+              </Link> })}
             </span>
           </label>
           {errorOf('terms') && <ErrorText id={`${uid}-terms-error`}>{errorOf('terms')}</ErrorText>}
@@ -478,10 +473,10 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
               <div className="flex min-h-6 items-center justify-between gap-3">
                 <h2 id={headingId} className={`text-label ${state === 'upcoming' ? 'text-text-secondary' : 'text-text'}`}>
                   <span className="sr-only">
-                    Step {i + 1} of {steps.length}:{' '}
+                    {t('Step {n} of {steps}:', { n: i + 1, steps: steps.length })}{' '}
                   </span>
-                  {step.title}
-                  {state === 'done' && <span className="sr-only"> (complete)</span>}
+                  {t(step.title)}
+                  {state === 'done' && <span className="sr-only">{' '}{t('(complete)')}</span>}
                 </h2>
                 {state === 'done' && !finished && (
                   <button
@@ -491,9 +486,9 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
                       focusNext.current = stepFields[step.id][0];
                     }}
                     className="text-body-sm font-bold text-primary underline underline-offset-2 hover:text-primary-hover"
-                    aria-label={`Edit ${step.title.toLowerCase()}`}
+                    aria-label={t('Edit {title}', { title: step.title.toLowerCase() })}
                   >
-                    Edit
+                    {t('Edit')}
                   </button>
                 )}
               </div>
@@ -508,11 +503,11 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
                   <div>
                     {step.id === 'notice' ? (
                       <button type="submit" className={`${primaryButton} disabled:cursor-wait disabled:opacity-70`} disabled={finished || busy}>
-                        {busy || finished ? 'Creating account…' : 'Create account'}
+                        {busy || finished ? t('Creating account…') : t('Create account')}
                       </button>
                     ) : (
                       <button type="submit" className={`${primaryButton} disabled:cursor-wait disabled:opacity-70`} disabled={busy}>
-                        {busy ? (step.id === 'account' ? 'Sending code…' : step.id === 'verify' ? 'Checking…' : 'Next') : step.id === 'account' && !passwordOpen ? 'Continue' : 'Next'}
+                        {busy ? (step.id === 'account' ? t('Sending code…') : step.id === 'verify' ? t('Checking…') : t('Next')) : step.id === 'account' && !passwordOpen ? t('Continue') : t('Next')}
                         <ArrowRightIcon size={18} />
                       </button>
                     )}

@@ -7,6 +7,8 @@ import { input, label, primaryBtn } from '@/components/builder/ui';
 import { ApiError, apiPost } from '@/lib/api';
 import { money } from '@/lib/money';
 import { useCheckout } from './checkout';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
 
 export type GiftFields = { email: string; name: string; message: string };
 type Problems = Partial<Record<keyof GiftTo, string>>;
@@ -57,6 +59,7 @@ export const without = (problems: Problems, key: keyof GiftFields): Problems => 
 const anyProblem = (problems: Problems) => Object.values(problems).some(Boolean);
 
 export function GiftForm({ slug, priceMinor, currency, testMode }: { slug: string; priceMinor: number; currency: string; testMode: boolean }) {
+  const t = useT();
   const [value, setValue] = useState<GiftFields>({ email: '', name: '', message: '' });
   const [problems, setProblems] = useState<Problems>({});
   /** The API's last answer was about the fields, which show it themselves. */
@@ -86,12 +89,12 @@ export function GiftForm({ slug, priceMinor, currency, testMode }: { slug: strin
   if (sentTo)
     return (
       <div role="status" className="mt-6 rounded-lg border border-primary bg-bg-subtle p-5">
-        <h2 className="font-display text-h4">Thank you. Your gift is on its way</h2>
+        <h2 className="font-display text-h4">{t('Thank you. Your gift is on its way')}</h2>
         <p className="mt-2 text-body">
-          We have emailed it to <b className="break-all">{sentTo}</b>. We’ll tell you when they accept it.
+          {rich(t, 'We have emailed it to {b}. We’ll tell you when they accept it.', { b: <b className="break-all">{sentTo}</b> })}
         </p>
         <Link href="/gifts" className={`${primaryBtn} mt-4`}>
-          See your gifts
+          {t('See your gifts')}
         </Link>
       </div>
     );
@@ -100,11 +103,11 @@ export function GiftForm({ slug, priceMinor, currency, testMode }: { slug: strin
       <form ref={form} onSubmit={submit} noValidate className="mt-2">
         <GiftToFields id="gift" value={value} problems={problems} onChange={(next, key) => { setValue(next); setProblems(without(problems, key)); }} />
         <button type="submit" className={`${primaryBtn} mt-6`} disabled={busy} aria-busy={busy}>
-          Buy the gift for {money(priceMinor, currency)}
+          {t('Buy the gift for {priceMinor}', { priceMinor: money(priceMinor, currency) })}
         </button>
         <p className="mt-3 text-caption text-text-secondary">
-          {testMode ? 'Test mode: no real payment is taken. ' : 'Pay securely through Razorpay. '}
-          The gift is sent as soon as it is paid, and the course is theirs to keep. If the address is wrong, you can change it until the gift is accepted.
+          {testMode ? t('Test mode: no real payment is taken.') + ' ' : t('Pay securely through Razorpay.') + ' '}
+          {t('The gift is sent as soon as it is paid, and the course is theirs to keep. If the address is wrong, you can change it until the gift is accepted.')}
         </p>
       </form>
       {error && !anyProblem(problems) && !fieldsRefused && (

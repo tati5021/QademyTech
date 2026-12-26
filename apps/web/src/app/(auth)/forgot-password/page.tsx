@@ -1,11 +1,16 @@
 import { AuthPanel } from '@/components/auth/auth-panel';
 import { ForgotPasswordForm } from '@/components/auth/forgot-password-form';
+import { getT } from '@/lib/i18n';
 
-export const metadata = { title: 'Forgot password' };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t('Forgot password') };
+}
 
-export default function ForgotPasswordPage() {
+export default async function ForgotPasswordPage() {
+  const t = await getT();
   return (
-    <AuthPanel title="Forgot your password?" intro="Enter the email for your Qademy account and we’ll send you a link to choose a new password.">
+    <AuthPanel title={t('Forgot your password?')} intro={t('Enter the email for your Qademy account and we’ll send you a link to choose a new password.')}>
       <ForgotPasswordForm />
     </AuthPanel>
   );

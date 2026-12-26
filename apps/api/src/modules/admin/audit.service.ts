@@ -85,7 +85,7 @@ export class AuditService {
   /** Name each target: accounts by name, courses by title, drafts by title; with a link where there is a page. */
   private async entries(rows: Row[]): Promise<AuditEntry[]> {
     const ids = (type: string) => [...new Set(rows.filter((r) => r.targetType === type).map((r) => r.targetId))];
-    const [users, courses, drafts, categories, payouts, banners, pages, paths, letters] = await Promise.all([
+    const [users, courses, drafts, categories, payouts, banners, pages, paths, tests, tracks, letters] = await Promise.all([
       prisma.user.findMany({ where: { id: { in: ids('user') } }, select: { id: true, name: true, email: true } }),
       prisma.course.findMany({ where: { id: { in: ids('Course') } }, select: { id: true, title: true, slug: true, status: true } }),
       prisma.courseDraft.findMany({ where: { id: { in: ids('CourseDraft') } }, select: { id: true, title: true } }),
@@ -94,11 +94,15 @@ export class AuditService {
       prisma.homeBanner.findMany({ where: { id: { in: ids('HomeBanner') } }, select: { id: true, title: true } }),
       prisma.landingPage.findMany({ where: { id: { in: ids('LandingPage') } }, select: { id: true, heading: true } }),
       prisma.learningPath.findMany({ where: { id: { in: ids('LearningPath') } }, select: { id: true, title: true } }),
+      prisma.skillTest.findMany({ where: { id: { in: ids('SkillTest') } }, select: { id: true, title: true } }),
+      prisma.careerTrack.findMany({ where: { id: { in: ids('CareerTrack') } }, select: { id: true, title: true } }),
       prisma.newsletter.findMany({ where: { id: { in: ids('Newsletter') } }, select: { id: true, subject: true } }),
     ]);
     const banner = new Map(banners.map((b) => [b.id, b.title]));
     const page = new Map(pages.map((p) => [p.id, p.heading]));
     const path = new Map(paths.map((p) => [p.id, p.title]));
+    const test = new Map(tests.map((t) => [t.id, t.title]));
+    const track = new Map(tracks.map((t) => [t.id, t.title]));
     const letter = new Map(letters.map((l) => [l.id, l.subject]));
     const payout = new Map(payouts.map((p) => [p.id, p]));
     const user = new Map(users.map((u) => [u.id, u]));
@@ -155,6 +159,12 @@ export class AuditService {
       } else if (r.targetType === 'LearningPath') {
         label = path.get(r.targetId) ?? (typeof before.title === 'string' ? `${before.title} (deleted)` : 'A learning path no longer here');
         href = '/admin/learning-paths';
+      } else if (r.targetType === 'SkillTest') {
+        label = test.get(r.targetId) ?? (typeof before.title === 'string' ? `${before.title} (deleted)` : 'A test no longer here');
+        href = '/admin/skill-tests';
+      } else if (r.targetType === 'CareerTrack') {
+        label = track.get(r.targetId) ?? (typeof before.title === 'string' ? `${before.title} (deleted)` : 'A career track no longer here');
+        href = '/admin/career-tracks';
       } else if (r.targetType === 'Newsletter') {
         label = letter.get(r.targetId) ?? (typeof before.subject === 'string' ? `${before.subject} (deleted)` : 'A newsletter no longer here');
         href = '/admin/newsletters';
@@ -165,7 +175,7 @@ export class AuditService {
         action: r.action,
         label: auditActionLabel(r.action),
         actor: r.actor,
-        target: { type: r.targetType === 'user' ? 'Account' : r.targetType === 'CourseDraft' ? 'Course draft' : r.targetType === 'RevenueShare' ? 'Revenue share' : r.targetType === 'PayoutRun' ? 'Payout run' : r.targetType === 'PayoutSettings' ? 'Payout rules' : r.targetType === 'AffiliateSettings' ? 'Affiliate program' : r.targetType === 'PriceTier' ? 'Price tier' : r.targetType === 'HomeBanner' ? 'Home banner' : r.targetType === 'FeaturedCourses' ? 'Featured courses' : r.targetType === 'LandingPage' ? 'Landing page' : r.targetType === 'LearningPath' ? 'Learning path' : r.targetType, id: r.targetId, label, href },
+        target: { type: r.targetType === 'user' ? 'Account' : r.targetType === 'CourseDraft' ? 'Course draft' : r.targetType === 'RevenueShare' ? 'Revenue share' : r.targetType === 'PayoutRun' ? 'Payout run' : r.targetType === 'PayoutSettings' ? 'Payout rules' : r.targetType === 'AffiliateSettings' ? 'Affiliate program' : r.targetType === 'PriceTier' ? 'Price tier' : r.targetType === 'HomeBanner' ? 'Home banner' : r.targetType === 'FeaturedCourses' ? 'Featured courses' : r.targetType === 'LandingPage' ? 'Landing page' : r.targetType === 'LearningPath' ? 'Learning path' : r.targetType === 'SkillTest' ? 'Skill test' : r.targetType === 'CareerTrack' ? 'Career track' : r.targetType, id: r.targetId, label, href },
         reason: reasonOf(r.after),
         before: r.before ?? null,
         after: r.after ?? null,

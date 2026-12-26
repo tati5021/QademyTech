@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 import { HealthController } from './health.controller';
+import { CourseLanguageInterceptor } from './modules/catalog/course-language.interceptor';
 import { LimitsModule } from './modules/limits/limits.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
@@ -19,6 +21,11 @@ import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { InstructorsModule } from './modules/instructors/instructors.module';
 import { MediaModule } from './modules/media/media.module';
+import { MobileAppModule } from './modules/app/app.module';
+import { CareersModule } from './modules/careers/careers.module';
+import { ExamsModule } from './modules/exams/exams.module';
+import { LiveModule } from './modules/live/live.module';
+import { StudyModule } from './modules/study/study.module';
 import { RemindersModule } from './modules/reminders/reminders.module';
 
 @Module({
@@ -43,7 +50,13 @@ import { RemindersModule } from './modules/reminders/reminders.module';
     AdminModule,
     InstructorsModule,
     MediaModule,
+    MobileAppModule,
+    StudyModule,
+    CareersModule,
+    ExamsModule,
+    LiveModule,
   ],
   controllers: [HealthController],
+  providers: [{ provide: APP_INTERCEPTOR, useClass: CourseLanguageInterceptor }],
 })
 export class AppModule {}

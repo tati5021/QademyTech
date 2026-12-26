@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import type { CourseSummary } from '@qademy/shared';
 import { CatalogCourseCard } from '../catalog/catalog-course-card';
+import { useT } from '../language';
 import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
 
 /**
@@ -10,6 +11,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
  * a course's card, by slug.
  */
 export function CourseCarousel({ courses, label, notes }: { courses: CourseSummary[]; label: string; notes?: Record<string, string> }) {
+  const t = useT();
   const track = useRef<HTMLUListElement>(null);
   const scroll = (dir: 1 | -1) => track.current?.scrollBy({ left: dir * track.current.clientWidth * 0.9, behavior: 'smooth' });
 
@@ -33,7 +35,7 @@ export function CourseCarousel({ courses, label, notes }: { courses: CourseSumma
             type="button"
             onClick={() => scroll(-1)}
             className="absolute top-[22%] -left-5 z-20 hidden size-11 place-items-center rounded-full bg-gray-900 text-white shadow-md transition-colors hover:bg-gray-700 dark:bg-gray-700 dark:hover:bg-gray-600 md:grid"
-            aria-label={`Scroll ${label} left`}
+            aria-label={t('Scroll {name} left', { name: label })}
           >
             <ChevronLeftIcon size={22} />
           </button>
@@ -41,7 +43,7 @@ export function CourseCarousel({ courses, label, notes }: { courses: CourseSumma
             type="button"
             onClick={() => scroll(1)}
             className="absolute top-[22%] -right-5 z-20 hidden size-11 place-items-center rounded-full bg-gray-900 text-white shadow-md transition-colors hover:bg-gray-700 dark:bg-gray-700 dark:hover:bg-gray-600 md:grid"
-            aria-label={`Scroll ${label} right`}
+            aria-label={t('Scroll {name} right', { name: label })}
           >
             <ChevronRightIcon size={22} />
           </button>

@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { prisma, type Prisma } from '@qademy/db';
 import { requireTwoStep } from '../auth/staff';
-import {
+import { parseTranslations,
   compareVersions,
   outlineCounts,
   VersionErrorCode,
@@ -32,6 +32,7 @@ const versionSelect = {
   promoVideoUrl: true,
   outcomes: true,
   requirements: true,
+  translations: true,
   content: true,
   reviewedAt: true,
   updatedAt: true,
@@ -142,6 +143,7 @@ function snapshot(row: VersionRow): VersionSnapshot {
     promoVideoUrl: row.promoVideoUrl,
     outcomes: row.outcomes,
     requirements: row.requirements,
+    translations: parseTranslations(row.translations),
     content: row.content as unknown as DraftContent,
   };
 }

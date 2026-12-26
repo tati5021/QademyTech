@@ -227,14 +227,14 @@ tc('UI-57', async () => {
     const { page } = j;
     const uncaught = pageErrors(page);
     await j.go('/');
-    await page.getByRole('banner').getByRole('link', { name: 'Course languages' }).click();
+    await page.getByRole('banner').getByRole('link', { name: 'Languages' }).click();
     await page.waitForURL('**/course-languages');
-    await page.getByRole('heading', { name: 'Course languages', level: 1 }).waitFor();
+    await page.getByRole('heading', { name: 'Languages', level: 1 }).waitFor();
     await page.getByText('They’re saved on this device.').waitFor();
     await page.getByRole('checkbox', { name: `English ${published - 1} courses`, exact: true }).waitFor();
     await page.getByRole('checkbox', { name: 'Hindi (हिन्दी) 1 course', exact: true }).waitFor();
     await page.getByRole('checkbox', { name: 'Tamil (தமிழ்) No courses yet', exact: true }).waitFor();
-    await j.step('The globe opens Course languages, with how many courses each has');
+    await j.step('The globe opens Languages, with how many courses each has');
 
     await page.getByRole('checkbox', { name: /^Hindi/ }).check();
     await page.getByRole('button', { name: 'Save and show courses' }).click();

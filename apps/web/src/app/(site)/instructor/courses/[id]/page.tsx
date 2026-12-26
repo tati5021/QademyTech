@@ -2,11 +2,15 @@ import { notFound, redirect } from 'next/navigation';
 import { CourseBuilder } from '@/components/builder/course-builder';
 import { getSessionUser } from '@/lib/session';
 import { getCategories, getDraft, getPriceTiers } from '@/lib/studio';
+import { getT } from '@/lib/i18n';
 
 type Params = Promise<{ id: string }>;
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
-export const metadata = { title: 'Course builder' };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t('Course builder') };
+}
 
 /** The course builder for one course (FR-INS): its instructor's, or a reviewer's direct edit of it (FR-ADM-003). */
 export default async function CourseBuilderPage({ params, searchParams }: { params: Params; searchParams: Search }) {

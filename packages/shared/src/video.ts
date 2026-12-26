@@ -1,3 +1,4 @@
+import type { VideoCaptions } from './captions';
 /**
  * Lesson videos (FR-LRN-001). A page's video is either
  *  - a YouTube or Vimeo link, shown in that site's own embedded player, or
@@ -168,4 +169,6 @@ export interface UploadedVideo {
   error: string | null;
   /** The address for the page's video. */
   url: string;
+  /** Captions made from what is said (FR-INS-008); null where the server can't make them. */
+  captions: VideoCaptions | null;
 }

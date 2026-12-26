@@ -164,14 +164,14 @@ tc('API-GOAL-02', async () => {
 
 tc('API-GOAL-03', async () => {
   const topic = async () => (await ok('due', 'GET', '/account/notifications')).topics.find((t) => t.key === 'learning-goals');
-  assert.deepEqual([(await topic()).label, (await topic()).channels], ['Weekly goal reminders', { email: true, inApp: true }]);
+  assert.deepEqual([(await topic()).label, (await topic()).channels], ['Weekly goal reminders', { email: true, inApp: true, push: true }]);
   const [mail] = await goalMails('due');
   const full = (await waitForMail(emails.due, { subject: mail.subject ?? 'your weekly goal' }))[0];
   const link = /(https?:\/\/\S+\/unsubscribe\?token=[A-Za-z0-9_.%-]+)/.exec(full.text)?.[1];
   assert.ok(link, 'the email has an unsubscribe link');
   const token = decodeURIComponent(new URL(link).searchParams.get('token'));
   assert.equal((await ok(null, 'POST', '/notifications/unsubscribe', { token, subscribed: false })).subscribed, false);
-  assert.deepEqual((await topic()).channels, { email: false, inApp: true });
+  assert.deepEqual((await topic()).channels, { email: false, inApp: true, push: true });
 });
 
 tc('UI-126', async () => {

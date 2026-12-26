@@ -7,15 +7,19 @@
  * FR-NOT-003). Optional emails carry a one-click unsubscribe link and the List-Unsubscribe headers (RFC 8058), so a
  * mail app's Unsubscribe button works without logging in.
  *
+ * The mobile app gets reminders, replies and news of the learner's courses as push notifications (FR-NOT-006).
+ *
  * Marketing email (offers and news) is the sign-up opt-in, User.marketingOptIn; the other choices are kept in
  * User.notificationPrefs, as changes from the defaults.
  */
 
-export type NotificationChannel = 'email' | 'inApp';
+export type NotificationChannel = 'email' | 'inApp' | 'push';
 
 export const NOTIFICATION_CHANNELS: { key: NotificationChannel; label: string }[] = [
   { key: 'email', label: 'Email' },
   { key: 'inApp', label: 'On Qademy' },
+  /** Push notifications of the mobile app (FR-NOT-006): sent only to phones that are signed in to it. */
+  { key: 'push', label: 'Phone app' },
 ];
 
 export type NotificationTopicKey =
@@ -27,6 +31,7 @@ export type NotificationTopicKey =
   | 'assignment-submissions'
   | 'assignment-results'
   | 'course-announcements'
+  | 'live-classes'
   | 'review-replies'
   | 'study-groups'
   | 'learning-reminders'
@@ -77,7 +82,7 @@ export const NOTIFICATION_TOPICS: NotificationTopic[] = [
     label: 'Answers to your questions',
     description: 'Someone answers a question you asked in a course’s Q&A, or the instructor accepts your answer.',
     audience: 'everyone',
-    defaults: { email: true, inApp: true },
+    defaults: { email: true, inApp: true, push: true },
     reason: 'You get this email because you asked a question in a course on Qademy.',
   },
   {
@@ -91,7 +96,7 @@ export const NOTIFICATION_TOPICS: NotificationTopic[] = [
   {
     key: 'assignment-submissions',
     label: 'Assignments handed in',
-    description: 'A learner hands in work, or hands it in again, for an assignment in one of your courses.',
+    description: 'A learner hands in work, or hands it in again, for an assignment in one of your courses, or passes a proctored exam you need to review.',
     audience: 'teachers',
     defaults: { email: true, inApp: true },
     reason: 'You get this email because you teach on Qademy and learners hand in work for your assignments.',
@@ -99,9 +104,9 @@ export const NOTIFICATION_TOPICS: NotificationTopic[] = [
   {
     key: 'assignment-results',
     label: 'Grades and feedback',
-    description: 'Work you handed in for an assignment is graded, or sent back for changes.',
+    description: 'Work you handed in for an assignment is graded or sent back for changes, or your proctored exam is reviewed.',
     audience: 'everyone',
-    defaults: { email: true, inApp: true },
+    defaults: { email: true, inApp: true, push: true },
     reason: 'You get this email because you handed in work for an assignment on Qademy.',
   },
   {
@@ -109,15 +114,23 @@ export const NOTIFICATION_TOPICS: NotificationTopic[] = [
     label: 'Announcements from your courses',
     description: 'The instructor of a course you are enrolled in posts an announcement to its learners.',
     audience: 'everyone',
-    defaults: { email: true, inApp: true },
+    defaults: { email: true, inApp: true, push: true },
     reason: 'You get this email because you are enrolled in this course on Qademy and its instructor sent an announcement.',
+  },
+  {
+    key: 'live-classes',
+    label: 'Live classes and webinars',
+    description: 'A live class in a course you are enrolled in, or a webinar you took a place in: when it is scheduled, moved or cancelled, an hour before it starts, and when its recording can be watched.',
+    audience: 'everyone',
+    defaults: { email: true, inApp: true, push: true },
+    reason: 'You get this email because you are enrolled in this course on Qademy or took a place in its webinar.',
   },
   {
     key: 'review-replies',
     label: 'Replies to your reviews',
     description: 'The instructor of a course you reviewed replies to your review.',
     audience: 'everyone',
-    defaults: { email: true, inApp: true },
+    defaults: { email: true, inApp: true, push: true },
     reason: 'You get this email because you reviewed a course on Qademy and its instructor replied.',
   },
   {
@@ -125,7 +138,7 @@ export const NOTIFICATION_TOPICS: NotificationTopic[] = [
     label: 'Your study groups',
     description: 'Someone writes in a study group you are in: one notification, then no more until you open the group. Also when you are removed from a group or it is deleted.',
     audience: 'everyone',
-    defaults: { email: true, inApp: true },
+    defaults: { email: true, inApp: true, push: true },
     reason: 'You get this email because you are in a study group on Qademy.',
   },
   {
@@ -133,7 +146,7 @@ export const NOTIFICATION_TOPICS: NotificationTopic[] = [
     label: 'Learning reminders',
     description: 'You have an unfinished course and haven’t learned for 7 days: a reminder to pick up where you left off, and one last one after 30 days.',
     audience: 'everyone',
-    defaults: { email: true },
+    defaults: { email: true, push: true },
     reason: 'You get this email because you have an unfinished course on Qademy and haven’t learned for a while.',
   },
   {
@@ -141,7 +154,7 @@ export const NOTIFICATION_TOPICS: NotificationTopic[] = [
     label: 'Weekly goal reminders',
     description: 'You set a weekly learning goal and can still reach it: a reminder at most once a week.',
     audience: 'everyone',
-    defaults: { email: true, inApp: true },
+    defaults: { email: true, inApp: true, push: true },
     reason: 'You get this email because you set a weekly learning goal on Qademy.',
   },
   {
@@ -220,7 +233,10 @@ export function topicOfNotificationType(type: string): NotificationTopicKey | nu
   if (type.startsWith('qa.')) return 'qa-replies';
   if (type === 'assignment.submitted') return 'assignment-submissions';
   if (type.startsWith('assignment.')) return 'assignment-results';
+  if (type === 'exam.submitted') return 'assignment-submissions';
+  if (type.startsWith('exam.')) return 'assignment-results';
   if (type === 'course.announcement') return 'course-announcements';
+  if (type.startsWith('live.')) return 'live-classes';
   if (type.startsWith('goal.')) return 'learning-goals';
   if (type.startsWith('badge.')) return 'achievements';
   if (type.startsWith('learning.')) return 'learning-reminders';

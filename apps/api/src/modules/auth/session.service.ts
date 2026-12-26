@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { prisma, type AdminRole, type UserRole } from '@qademy/db';
 import { canManageUsers, canReview, canVerifyInstructors, canViewAudit, canTeach, currencyOfCountry, DEFAULT_TIME_ZONE, initialsOf, isDisplayCurrency, isTimeZone, priceCountryOf, SESSION_COOKIE, twoStepRequired, visitorCountry, type SessionUser } from '@qademy/shared';
 
-const SESSION_DAYS = 30;
+const SESSION_HOURS = 30 * 24;
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 
 /** The parts of the Express request/response the auth controller uses (avoids a dependency on @types/express). */
@@ -42,6 +42,13 @@ export function readCookie(req: HttpRequest, name: string): string | undefined {
     }
   }
   return undefined;
+}
+
+/** The session's token: the mobile app sends it as "Authorization: Bearer …", a browser in its cookie. */
+function tokenOf(req: HttpRequest): string | undefined {
+  const { authorization } = req.headers;
+  const bearer = typeof authorization === 'string' ? /^Bearer ([\w-]{20,100})$/.exec(authorization)?.[1] : undefined;
+  return bearer ?? readCookie(req, SESSION_COOKIE);
 }
 
 /** The fields of a User that make up a SessionUser (select these wherever a SessionUser is built). */
@@ -86,7 +93,13 @@ export const toSessionUser = (u: {
  */
 @Injectable()
 export class SessionService {
-  async start(userId: string, req: HttpRequest, res: HttpResponse): Promise<void> {
+  /** Sign the browser in, for 30 days or for `hours`. */
+  async start(userId: string, req: HttpRequest, res: HttpResponse, hours = SESSION_HOURS): Promise<void> {
+    res.cookie(SESSION_COOKIE, await this.create(userId, req, hours), { ...cookieOptions(), maxAge: hours * 60 * 60 * 1000 });
+  }
+
+  /** A new session's token: for the cookie, or for the mobile app, which keeps it itself. */
+  async create(userId: string, req: HttpRequest, hours = SESSION_HOURS): Promise<string> {
     const token = randomBytes(32).toString('base64url');
     const userAgent = req.headers['user-agent'];
     await prisma.session.create({
@@ -95,15 +108,21 @@ export class SessionService {
         refreshTokenHash: sha256(token),
         userAgent: (Array.isArray(userAgent) ? userAgent[0] : userAgent)?.slice(0, 500),
         ipAddress: req.ip?.slice(0, 64),
-        expiresAt: new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000),
+        expiresAt: new Date(Date.now() + hours * 60 * 60 * 1000),
       },
     });
-    res.cookie(SESSION_COOKIE, token, { ...cookieOptions(), maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000 });
+    return token;
+  }
+
+  /** The id of this request's session, or null. */
+  async idOf(req: HttpRequest): Promise<string | null> {
+    const token = tokenOf(req);
+    return token ? ((await prisma.session.findUnique({ where: { refreshTokenHash: sha256(token) }, select: { id: true } }))?.id ?? null) : null;
   }
 
   /** The signed-in user for this request, or null. */
   async current(req: HttpRequest): Promise<SessionUser | null> {
-    const token = readCookie(req, SESSION_COOKIE);
+    const token = tokenOf(req);
     if (!token) return null;
     const session = await prisma.session.findUnique({
       where: { refreshTokenHash: sha256(token) },
@@ -129,7 +148,7 @@ export class SessionService {
   }
 
   async end(req: HttpRequest, res: HttpResponse): Promise<void> {
-    const token = readCookie(req, SESSION_COOKIE);
+    const token = tokenOf(req);
     if (token) await prisma.session.deleteMany({ where: { refreshTokenHash: sha256(token) } });
     res.clearCookie(SESSION_COOKIE, cookieOptions());
   }

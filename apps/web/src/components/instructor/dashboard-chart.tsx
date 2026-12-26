@@ -1,8 +1,10 @@
 'use client';
 
+import { dated } from '@/lib/counts';
 import { useState } from 'react';
 import { bucketLabel, ratingLabel, type AdminBucket, type DashboardBucket } from '@qademy/shared';
 import { money } from '@/lib/money';
+import { useT } from '@/components/language';
 
 /** The instructor dashboard's measures (FR-INS-017), and the admin dashboard's (FR-ADM-008). */
 export type ChartMeasure = 'enrolments' | 'earnedMinor' | 'reviews' | 'newUsers' | 'activeLearners' | 'revenueMinor';
@@ -29,6 +31,7 @@ const axisValue = (n: number, m: ChartMeasure, currency: string) => (isMoney(m) 
  * share a scale). Hover or focus a bar, or use the arrow keys, to read it; the page's table view has every figure.
  */
 export function DashboardChart({ title, measure, series, currency }: { title: string; measure: ChartMeasure; series: Bucket[]; currency: string }) {
+  const t = useT();
   const [active, setActive] = useState<number | null>(null);
   const max = Math.max(0, ...series.map((b) => valueOf(b, measure)));
   const shown = active === null ? null : series[active];
@@ -48,16 +51,16 @@ export function DashboardChart({ title, measure, series, currency }: { title: st
         {title}
       </figcaption>
       {max === 0 ? (
-        <p className="mt-6 mb-4 text-body-sm text-text-secondary">Nothing in this period.</p>
+        <p className="mt-6 mb-4 text-body-sm text-text-secondary">{t('Nothing in this period.')}</p>
       ) : (
         <>
           <p aria-live="polite" className="mt-1 min-h-10 text-body-sm text-text-secondary">
             {shown ? (
               <>
-                <span className="font-semibold text-text">{bucketLabel(shown.key)}</span>: {describe(shown, measure, currency)}
+                <span className="font-semibold text-text">{dated(t, bucketLabel(shown.key))}</span>: {describe(shown, measure, currency)}
               </>
             ) : (
-              'Point at a bar, or focus the chart and use the arrow keys.'
+              t('Point at a bar, or focus the chart and use the arrow keys.')
             )}
           </p>
           <div className="mt-2 flex gap-2">
@@ -90,11 +93,11 @@ export function DashboardChart({ title, measure, series, currency }: { title: st
             </div>
           </div>
           <div className="mt-1 flex justify-between pl-10 text-caption text-text-secondary" aria-hidden>
-            <span>{bucketLabel(series[0].key)}</span>
-            {series.length > 1 && <span>{bucketLabel(series[series.length - 1].key)}</span>}
+            <span>{dated(t, bucketLabel(series[0].key))}</span>
+            {series.length > 1 && <span>{dated(t, bucketLabel(series[series.length - 1].key))}</span>}
           </div>
           <p id={`${id}-desc`} className="sr-only">
-            {`${title} from ${bucketLabel(series[0].key)} to ${bucketLabel(series[series.length - 1].key)}; the most in one ${series[0].key.length > 7 ? 'day' : 'month'} is ${axisValue(max, measure, currency)}. The table below the charts has every figure.`}
+            {t(series[0].key.length > 7 ? '{title} from {from} to {to}; the most in one day is {most}. The table below the charts has every figure.' : '{title} from {from} to {to}; the most in one month is {most}. The table below the charts has every figure.', { title, from: dated(t, bucketLabel(series[0].key)), to: dated(t, bucketLabel(series[series.length - 1].key)), most: axisValue(max, measure, currency) })}
           </p>
         </>
       )}

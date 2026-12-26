@@ -9,5 +9,6 @@ import { LearningPathsService } from './learning-paths.service';
   imports: [AuthModule, CertificatesModule],
   controllers: [LearningPathsController, AdminLearningPathsController],
   providers: [LearningPathsService],
+  exports: [LearningPathsService],
 })
 export class LearningPathsModule {}

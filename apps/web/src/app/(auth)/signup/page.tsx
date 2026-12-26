@@ -7,10 +7,16 @@ import { getOAuthProviders } from '@/lib/oauth';
 import Link from 'next/link';
 import { SignupWizard } from '@/components/auth/signup-wizard';
 import { SignupIllustration } from '@/components/auth/signup-illustration';
+import { getT } from '@/lib/i18n';
+import { rich } from '@/lib/rich';
 
-export const metadata = { title: 'Sign up' };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t('Sign up') };
+}
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const t = await getT();
   const params = await searchParams;
   const next = safeNextPath(params.next);
   const oauthError = oauthErrorMessage(params.oauth_error);
@@ -22,12 +28,11 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       {/* Form side: on the right from lg up */}
       <section className="bg-bg-subtle px-4 py-10 md:px-12 md:py-14 lg:order-2">
         <div className="mx-auto w-full max-w-[520px]">
-          <h1 className="font-display text-h2 md:text-h1">Create your Qademy account</h1>
+          <h1 className="font-display text-h2 md:text-h1">{t('Create your Qademy account')}</h1>
           <p className="mt-2 text-body text-text-secondary">
-            Already have an account?{' '}
-            <Link href={`/login${nextQuery(next)}`} className="font-bold text-primary underline underline-offset-2 hover:text-primary-hover">
-              Log in
-            </Link>
+            {rich(t, 'Already have an account? {link}', { link: <Link href={`/login${nextQuery(next)}`} className="font-bold text-primary underline underline-offset-2 hover:text-primary-hover">
+              {t('Log in')}
+            </Link> })}
           </p>
           <div className="mt-10">
             {oauthError && (
@@ -37,7 +42,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
           )}
           <SignupWizard providers={providers} next={next} />
           </div>
-          <p className="mt-12 text-caption text-text-secondary">© {new Date().getFullYear()} Qademy. All rights reserved.</p>
+          <p className="mt-12 text-caption text-text-secondary">{t('© {getFullYear} Qademy. All rights reserved.', { getFullYear: new Date().getFullYear() })}</p>
         </div>
       </section>
 

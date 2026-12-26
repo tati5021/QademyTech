@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, prisma, type Enrollment } from '@qademy/db';
-import { checkPasses, checkQuizAnswers, checkRunsProblem, joinWatched, LECTURE_COMPLETE_THRESHOLD, markQuiz, QUIZ_LIMITS, quizKey, watchedShare, type CheckResultReply, type CheckRun, type CourseLearningState, type MarkableQuestion, type QuizAnswer, type QuizResultReply, type QuizStartReply, type MyCourse, type ArchiveState, type ProgressReply, type SessionUser, type WatchedVideo } from '@qademy/shared';
+import { checkPasses, checkQuizAnswers, checkRunsProblem, joinWatched, LECTURE_COMPLETE_THRESHOLD, markQuiz, QUIZ_LIMITS, quizKey, watchedShare, type CheckResultReply, type CheckRun, type CourseLearningState, type MarkableQuestion, type QuizAnswer, type QuizResultReply, type QuizStartReply, type LectureSummary, type MyCourse, type ArchiveState, type ProgressReply, type SessionUser, type WatchedVideo } from '@qademy/shared';
 import { AchievementsService } from '../achievements/achievements.service';
 import { CertificatesService } from '../certificates/certificates.service';
 import { PlayerService } from './player.service';
@@ -179,7 +179,7 @@ export class LearningService {
   }
 
   /** A page of a course this learner is enrolled in; 403 when they are not, 404 when there is no such page. */
-  private async enrolledPage(user: SessionUser, slug: string, pageId: string) {
+  async enrolledPage(user: SessionUser, slug: string, pageId: string) {
     const course = await this.openCourse(slug, user);
     const enrollment = await this.enrollment(user.id, course.id);
     if (!enrollment) throw new ForbiddenException({ code: 'NOT_ENROLLED', message: 'Enrol in this course to keep track of your progress.' });
@@ -267,6 +267,7 @@ export class LearningService {
     const quiz = found.lecture.quiz;
     const content = quiz ? this.player.quizOf(found.course.contentPath, pageId) : null;
     if (!quiz || !content) throw new BadRequestException({ code: 'NOT_A_QUIZ', message: 'This page has no quiz.' });
+    if (content.proctored) throw new BadRequestException({ code: 'PROCTORED_EXAM', message: 'This is a proctored exam: take it on its own page.' });
     const minutes = typeof content.minutes === 'number' && content.minutes > 0 ? content.minutes : 0;
     return { ...found, quiz, minutes, questions: content.questions as MarkableQuestion[] };
   }
@@ -345,6 +346,11 @@ export class LearningService {
     await this.updateCourse({ id: userId }, lecture.section.courseId, enrollment, lectureId, { completes: true });
   }
 
+  /** After work on a page of enrolledPage's: the course's progress, with the page completed when `completes`. */
+  async recordWork(user: SessionUser, at: Awaited<ReturnType<LearningService['enrolledPage']>>, completes: boolean): Promise<ProgressReply> {
+    return this.updateCourse(user, at.course.id, at.enrollment, at.lecture.id, { completes });
+  }
+
   /** Touch a page's progress, completing it when `completes`, and bring the enrolment up to date with it. */
   private async updateCourse(user: Pick<SessionUser, 'id'>, courseId: string, enrollment: Enrollment, lectureId: string, { completes, opened }: { completes: boolean; opened?: boolean }): Promise<ProgressReply> {
     const now = new Date().toISOString();
@@ -378,6 +384,12 @@ export class LearningService {
   }
 
   /** The learner's courses, most recently used first. */
+  /** What each lecture of the course teaches, written by AI (FR-ADV-002), unless its instructor hid it. */
+  async summaries(courseId: string): Promise<Record<string, LectureSummary>> {
+    const rows = await prisma.studyAid.findMany({ where: { courseId, kind: 'SUMMARY', status: 'APPROVED' }, select: { pageId: true, data: true } });
+    return Object.fromEntries(rows.map((r) => [r.pageId, r.data as unknown as LectureSummary]));
+  }
+
   /** My learning's courses, or with `archived` the ones the learner archived (FR-DSH-005), last archived first. */
   async myCourses(user: SessionUser, archived = false): Promise<MyCourse[]> {
     await this.certificates.issueMissing(user.id);

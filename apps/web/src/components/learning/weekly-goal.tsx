@@ -4,15 +4,18 @@ import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ACTIVITY_TIME_ZONE, goalMessage, goalProgress, LEARNING_GOAL_RULES, weekDays, type LearningGoalView } from '@qademy/shared';
 import { apiSend } from '@/lib/api';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
+import { dated, dayCount } from '@/lib/counts';
 
 const primary = 'inline-flex h-11 items-center rounded-md bg-primary px-5 text-button text-on-primary hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60';
 const secondary = 'inline-flex h-11 items-center rounded-md border border-border-strong px-5 text-button text-text hover:bg-bg-subtle disabled:cursor-wait disabled:opacity-60';
-const dayCount = (n: number) => `${n} day${n === 1 ? '' : 's'}`;
 const dayName = (day: string, weekday: 'short' | 'long') => new Intl.DateTimeFormat('en-IN', { weekday, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 const choices = Array.from({ length: LEARNING_GOAL_RULES.maxDays - LEARNING_GOAL_RULES.minDays + 1 }, (_, i) => LEARNING_GOAL_RULES.minDays + i);
 
 /** The learner's weekly goal in My learning (FR-DSH-004): set, change or remove it, and see this week's learning days. */
 export function WeeklyGoal({ initial, timeZone }: { initial: LearningGoalView; timeZone: string }) {
+  const t = useT();
   const id = useId();
   const [view, setView] = useState(initial);
   const [editing, setEditing] = useState(false);
@@ -49,9 +52,9 @@ export function WeeklyGoal({ initial, timeZone }: { initial: LearningGoalView; t
       const next = await apiSend<LearningGoalView>(method, '/learning/goal', method === 'PUT' ? { daysPerWeek: chosen } : undefined);
       setView(next);
       setEditing(false);
-      setSaid(next.daysPerWeek === null ? 'Weekly goal removed.' : `Weekly goal saved: ${dayCount(next.daysPerWeek)} a week.`);
+      setSaid(next.daysPerWeek === null ? t('Weekly goal removed.') : t('Weekly goal saved: {daysPerWeek} a week.', { daysPerWeek: dayCount(t, next.daysPerWeek) }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setError(err instanceof Error ? err.message : t('Something went wrong. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -62,28 +65,28 @@ export function WeeklyGoal({ initial, timeZone }: { initial: LearningGoalView; t
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div className="min-w-0 flex-1 basis-64">
           <h2 id={`${id}-title`} className="font-display text-h4">
-            Weekly goal
+            {t('Weekly goal')}
           </h2>
           {progress && goal !== null ? (
             <>
               <p className="mt-1 text-body font-semibold">
-                {progress.done > goal ? `${dayCount(progress.done)} this week, past your goal of ${goal}` : `${progress.done} of ${dayCount(goal)} this week`}
+                {progress.done > goal ? t('{done} this week, past your goal of {goal}', { done: dayCount(t, progress.done), goal }) : t('{done} of {goal} this week', { done: progress.done, goal: dayCount(t, goal) })}
               </p>
-              <p className={`mt-1 text-body-sm ${progress.needed === 0 ? 'font-semibold text-success-600' : 'text-text-secondary'}`}>{goalMessage(progress)}</p>
+              <p className={`mt-1 text-body-sm ${progress.needed === 0 ? 'font-semibold text-success-600' : 'text-text-secondary'}`}>{t(goalMessage(progress))}</p>
             </>
           ) : (
-            <p className="mt-1 text-body-sm text-text-secondary">Choose how many days a week you want to learn. We’ll show how your week is going, and remind you if you’re falling behind.</p>
+            <p className="mt-1 text-body-sm text-text-secondary">{t('Choose how many days a week you want to learn. We’ll show how your week is going, and remind you if you’re falling behind.')}</p>
           )}
         </div>
         {goal !== null && (
-          <ol aria-label="This week" className="flex gap-1 sm:gap-1.5">
+          <ol aria-label={t('This week')} className="flex gap-1 sm:gap-1.5">
             {weekDays(view.weekStart).map((day) => {
               const learned = view.learnedDays.includes(day);
               const isToday = day === view.today;
               return (
                 <li key={day} className="flex w-8 flex-col sm:w-9 items-center gap-1 text-caption" aria-current={isToday ? 'date' : undefined}>
                   <span aria-hidden="true" className={isToday ? 'font-semibold text-text' : 'text-text-secondary'}>
-                    {dayName(day, 'short')}
+                    {dated(t, dayName(day, 'short'))}
                   </span>
                   <span
                     aria-hidden="true"
@@ -96,8 +99,8 @@ export function WeeklyGoal({ initial, timeZone }: { initial: LearningGoalView; t
                     )}
                   </span>
                   <span className="sr-only">
-                    {dayName(day, 'long')}
-                    {isToday ? ', today' : ''}: {learned ? 'learned' : day > view.today ? 'still to come' : isToday ? 'not learned yet' : 'not learned'}
+                    {dated(t, dayName(day, 'long'))}
+                    {isToday ? t(', today') : ''}: {learned ? t('learned') : day > view.today ? t('still to come') : isToday ? t('not learned yet') : t('not learned')}
                   </span>
                 </li>
               );
@@ -115,7 +118,7 @@ export function WeeklyGoal({ initial, timeZone }: { initial: LearningGoalView; t
           }}
         >
           <label htmlFor={`${id}-days`} className="text-label">
-            Days a week
+            {t('Days a week')}
           </label>
           <div className="mt-1.5 flex flex-wrap gap-3">
             <select
@@ -128,34 +131,31 @@ export function WeeklyGoal({ initial, timeZone }: { initial: LearningGoalView; t
             >
               {choices.map((n) => (
                 <option key={n} value={n}>
-                  {n === 7 ? 'Every day' : dayCount(n)}
+                  {n === 7 ? t('Every day') : dayCount(t, n)}
                 </option>
               ))}
             </select>
             <button type="submit" disabled={busy} className={primary}>
-              Save goal
+              {t('Save goal')}
             </button>
             <button type="button" disabled={busy} onClick={() => setEditing(false)} className={secondary}>
-              Cancel
+              {t('Cancel')}
             </button>
             {goal !== null && (
               <button type="button" disabled={busy} onClick={() => void send('DELETE')} className="inline-flex h-11 items-center rounded-md px-3 text-button text-danger-600 hover:bg-bg-subtle disabled:cursor-wait disabled:opacity-60">
-                Remove goal
+                {t('Remove goal')}
               </button>
             )}
           </div>
           <p id={`${id}-hint`} className="mt-3 text-caption text-text-secondary">
-            A day counts when you open or complete a page, play a video, try a quiz or hand in work. Weeks run from Monday to Sunday{timeZone === ACTIVITY_TIME_ZONE ? '' : ', in India time'}. If you’re falling behind, we remind you at most once a week; turn
-            that off in{' '}
-            <Link href="/account#notifications" className="font-semibold text-primary underline underline-offset-2">
-              your notification settings
-            </Link>
-            .
+            {t('A day counts when you open or complete a page, play a video, try a quiz or hand in work. Weeks run from Monday to Sunday')}{timeZone === ACTIVITY_TIME_ZONE ? '' : t(', in India time')}{rich(t, '. If you’re falling behind, we remind you at most once a week; turn that off in {link}.', { link: <Link href="/account#notifications" className="font-semibold text-primary underline underline-offset-2">
+              {t('your notification settings')}
+            </Link> })}
           </p>
         </form>
       ) : (
         <button ref={opener} type="button" onClick={open} className={`mt-4 ${goal === null ? primary : secondary}`}>
-          {goal === null ? 'Set a weekly goal' : 'Change goal'}
+          {goal === null ? t('Set a weekly goal') : t('Change goal')}
         </button>
       )}
       {error && (

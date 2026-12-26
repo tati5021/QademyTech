@@ -23,8 +23,8 @@ export const MOBILE = { width: 360, height: 760 };
 
 let browser;
 /** One Chrome for the whole file; each journey gets its own context (cookies), so journeys do not share a session. */
-export async function launch() {
-  browser ??= await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL ?? 'chrome', headless: !process.env.TEST_HEADED });
+export async function launch(args = []) {
+  browser ??= await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL ?? 'chrome', headless: !process.env.TEST_HEADED, args });
   return browser;
 }
 export async function closeBrowser() {

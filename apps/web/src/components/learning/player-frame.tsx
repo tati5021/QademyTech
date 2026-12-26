@@ -5,14 +5,17 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import logo from '@qademy/brand/logos/qademy-logo.svg';
 import logoReversed from '@qademy/brand/logos/qademy-logo-reversed.svg';
-import { VIDEO_LIMITS, type CourseLearningState, type HostMessage, type PlayerMessage, type TranscriptSource } from '@qademy/shared';
+import { VIDEO_LIMITS, type CourseLearningState, type CourseStudy, type HostMessage, type PlayerMessage, type TranscriptSource } from '@qademy/shared';
 import { BuyButton } from './buy-button';
 import { ThemeSwitch } from '../theme-switch';
 import { EnrolButton } from './enrol-button';
 import { AssignmentPanel } from './assignment-panel';
 import { NotesPanel, type VideoPlace } from './notes-panel';
 import { QaPanel } from './qa-panel';
+import { PracticePanel } from './practice-panel';
+import { TutorPanel } from './tutor-panel';
 import { TranscriptPanel } from './transcript-panel';
+import { useT } from '@/components/language';
 
 const barButton = 'inline-flex h-9 items-center rounded-md px-3 text-body-sm font-semibold transition-colors';
 
@@ -32,6 +35,7 @@ export function PlayerFrame({
   page,
   question,
   assignment,
+  study,
 }: {
   slug: string;
   title: string;
@@ -44,7 +48,10 @@ export function PlayerFrame({
   question: string | null;
   /** ?assignment=1: open the Assignment panel (the link in a grade notification, FR-LRN-008). */
   assignment?: boolean;
+  /** The AI tutor and practice (FR-ADV-001, FR-ADV-003); null for people who aren't enrolled. */
+  study: CourseStudy | null;
 }) {
+  const tx = useT();
   const frame = useRef<HTMLIFrameElement>(null);
   const [pct, setPct] = useState(state.progressPct);
   const [done, setDone] = useState(!!state.completedAt);
@@ -55,7 +62,7 @@ export function PlayerFrame({
   });
   // One panel beside the player at a time: Q&A (FR-COM-001), the page's assignment (FR-LRN-008), notes (FR-LRN-009) or
   // the transcript of its video (FR-LRN-010).
-  const [side, setSide] = useState<'qa' | 'assignment' | 'notes' | 'transcript' | null>(() => (!state.signedIn ? null : question ? 'qa' : assignment ? 'assignment' : null));
+  const [side, setSide] = useState<'qa' | 'assignment' | 'notes' | 'transcript' | 'tutor' | 'practice' | null>(() => (!state.signedIn ? null : question ? 'qa' : assignment ? 'assignment' : null));
   const qaOpen = side === 'qa';
   const onAssignment = !!current && state.assignmentPageIds.includes(current.pageId);
   const assignmentOpen = side === 'assignment' && onAssignment;
@@ -65,6 +72,9 @@ export function PlayerFrame({
   // The captions files of each page's video, as the player lists them when it sets the video up (FR-LRN-010).
   const [captions, setCaptions] = useState<Record<string, TranscriptSource[]>>({});
   const sources = current ? (captions[current.pageId] ?? []) : [];
+  const canPractise = !!current && !!study?.practicePageIds.includes(current.pageId);
+  const practiceOpen = side === 'practice' && canPractise;
+  const tutorOpen = side === 'tutor' && !!study?.tutor.on;
   const transcriptOpen = side === 'transcript' && sources.length > 0;
   const tell = (msg: HostMessage) => frame.current?.contentWindow?.postMessage(msg, window.location.origin);
   const openPage = (pageId: string) => {
@@ -109,17 +119,17 @@ export function PlayerFrame({
   return (
     <>
       <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-bg px-3 md:px-4">
-        <Link href="/" aria-label="Qademy home" className="shrink-0">
-          <Image src={logo} alt="Qademy" className="h-6 w-auto dark:hidden" priority />
-          <Image src={logoReversed} alt="Qademy" className="hidden h-6 w-auto dark:block" priority />
+        <Link href="/" aria-label={tx('Qademy home')} className="shrink-0">
+          <Image src={logo} alt={tx('Qademy')} className="h-6 w-auto dark:hidden" priority />
+          <Image src={logoReversed} alt={tx('Qademy')} className="hidden h-6 w-auto dark:block" priority />
         </Link>
         <span aria-hidden="true" className="h-6 w-px bg-border" />
         {state.published ? (
-          <Link href={`/courses/${slug}`} className="min-w-0 truncate font-display text-card-title hover:underline hover:underline-offset-3" title="Course page">
+          <Link href={`/courses/${slug}`} className="min-w-0 truncate font-display text-card-title hover:underline hover:underline-offset-3" title={tx('Course page')}>
             {title}
           </Link>
         ) : (
-          <span className="min-w-0 truncate font-display text-card-title" title="No longer in the catalog">
+          <span className="min-w-0 truncate font-display text-card-title" title={tx('No longer in the catalog')}>
             {title}
           </span>
         )}
@@ -134,7 +144,29 @@ export function PlayerFrame({
               onClick={() => setSide((s) => (s === 'assignment' ? null : 'assignment'))}
               className={`${barButton} ${assignmentOpen ? 'bg-bg-muted text-text' : 'text-primary hover:bg-bg-muted'}`}
             >
-              Assignment
+              {tx('Assignment')}
+            </button>
+          )}
+          {study?.tutor.on && (
+            <button
+              type="button"
+              aria-expanded={tutorOpen}
+              aria-controls="tutor-panel"
+              onClick={() => setSide((s) => (s === 'tutor' ? null : 'tutor'))}
+              className={`${barButton} ${tutorOpen ? 'bg-bg-muted text-text' : 'text-text hover:bg-bg-muted'}`}
+            >
+              {tx('AI tutor')}
+            </button>
+          )}
+          {canPractise && (
+            <button
+              type="button"
+              aria-expanded={practiceOpen}
+              aria-controls="practice-panel"
+              onClick={() => setSide((s) => (s === 'practice' ? null : 'practice'))}
+              className={`${barButton} ${practiceOpen ? 'bg-bg-muted text-text' : 'text-text hover:bg-bg-muted'}`}
+            >
+              {tx('Practice')}
             </button>
           )}
           {sources.length > 0 && (
@@ -145,7 +177,7 @@ export function PlayerFrame({
               onClick={() => setSide((s) => (s === 'transcript' ? null : 'transcript'))}
               className={`${barButton} ${transcriptOpen ? 'bg-bg-muted text-text' : 'text-text hover:bg-bg-muted'}`}
             >
-              Transcript
+              {tx('Transcript')}
             </button>
           )}
           {state.enrolled && (
@@ -156,7 +188,7 @@ export function PlayerFrame({
               onClick={() => setSide((s) => (s === 'notes' ? null : 'notes'))}
               className={`${barButton} ${notesOpen ? 'bg-bg-muted text-text' : 'text-text hover:bg-bg-muted'}`}
             >
-              Notes
+              {tx('Notes')}
             </button>
           )}
           {state.signedIn && (
@@ -167,47 +199,47 @@ export function PlayerFrame({
               onClick={() => setSide((s) => (s === 'qa' ? null : 'qa'))}
               className={`${barButton} ${qaOpen ? 'bg-bg-muted text-text' : 'text-text hover:bg-bg-muted'}`}
             >
-              Q&amp;A
+              {tx('Q&A')}
             </button>
           )}
           {state.enrolled ? (
             <>
               <div className="hidden items-center gap-2 sm:flex" aria-live="polite">
-                <div className="h-2 w-28 overflow-hidden rounded-full bg-bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Course progress">
+                <div className="h-2 w-28 overflow-hidden rounded-full bg-bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={tx('Course progress')}>
                   <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${pct}%` }} />
                 </div>
-                <span className="text-caption text-text-secondary">{done ? 'Completed' : `${pct}% complete`}</span>
+                <span className="text-caption text-text-secondary">{done ? tx('Completed') : tx('{pct}% complete', { pct })}</span>
               </div>
               <Link href="/my-learning" className={`${barButton} text-text hover:bg-bg-muted`}>
-                My learning
+                {tx('My learning')}
               </Link>
             </>
           ) : (
             <>
-              <span className="hidden rounded-sm bg-amber-100 px-2 py-0.5 text-caption font-bold text-amber-900 sm:inline">Preview</span>
+              <span className="hidden rounded-sm bg-amber-100 px-2 py-0.5 text-caption font-bold text-amber-900 sm:inline">{tx('Preview')}</span>
               {state.free && state.signedIn ? (
                 <EnrolButton slug={slug} className="!px-3 !py-2 text-body-sm">
-                  Enrol for free
+                  {tx('Enrol for free')}
                 </EnrolButton>
               ) : state.free ? (
                 <Link href={`/login?next=${encodeURIComponent(`/courses/${slug}`)}`} className={`${barButton} bg-primary text-on-primary hover:bg-primary-hover`}>
-                  Log in to enrol
+                  {tx('Log in to enrol')}
                 </Link>
               ) : state.subscription.included && state.subscription.active ? (
                 <EnrolButton slug={slug} className="!px-3 !py-2 text-body-sm">
-                  Start with your subscription
+                  {tx('Start with your subscription')}
                 </EnrolButton>
               ) : state.subscription.ended ? (
                 <Link href="/subscribe" className={`${barButton} bg-primary text-on-primary hover:bg-primary-hover`}>
-                  Subscribe again
+                  {tx('Subscribe again')}
                 </Link>
               ) : state.signedIn ? (
                 <BuyButton slug={slug} className="!px-3 !py-2 text-body-sm">
-                  Buy for {priceLabel}
+                  {tx('Buy for {priceLabel}', { priceLabel })}
                 </BuyButton>
               ) : (
                 <Link href={`/login?next=${encodeURIComponent(`/courses/${slug}`)}`} className={`${barButton} bg-primary text-on-primary hover:bg-primary-hover`}>
-                  Log in to buy
+                  {tx('Log in to buy')}
                 </Link>
               )}
             </>
@@ -220,7 +252,7 @@ export function PlayerFrame({
           key={state.enrolled ? 'enrolled' : 'preview'}
           ref={frame}
           src={src}
-          title={`${title}: course player`}
+          title={tx('{title}: course player', { title })}
           className="block min-w-0 flex-1 border-0"
           allow="clipboard-write; fullscreen"
           onLoad={() => tell({ type: 'qademy:hello' })}
@@ -262,6 +294,26 @@ export function PlayerFrame({
               onPause={() => tell({ type: 'qademy:pause' })}
               onClose={() => setSide(null)}
             />
+          </div>
+        )}
+        {study?.tutor.on && (
+          // Stays while another panel is open, so the conversation does.
+          <div id="tutor-panel" className="contents">
+            <TutorPanel
+              slug={slug}
+              pageId={current?.pageId ?? null}
+              pageTitle={current?.title ?? null}
+              standIn={study.tutor.standIn}
+              open={tutorOpen}
+              onOpenPage={openPage}
+              onSeek={(pageId, seconds) => tell({ type: 'qademy:seek', pageId, seconds })}
+              onClose={() => setSide(null)}
+            />
+          </div>
+        )}
+        {practiceOpen && current && (
+          <div id="practice-panel" className="contents">
+            <PracticePanel key={current.pageId} slug={slug} pageId={current.pageId} pageTitle={current.title} onClose={() => setSide(null)} />
           </div>
         )}
         {assignmentOpen && current && (

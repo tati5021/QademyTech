@@ -16,6 +16,8 @@ import { useDiagrams } from './use-diagrams';
 import { fileToMarkdown, NotInsertable } from './file-to-markdown';
 import { CODE_INDENT, handleTabKey, TEXT_INDENT } from './tab-indent';
 import { addColumn, addRow, newTable, removeColumn, removeRow, tableAt, type Edited, type TableAt } from './table-tools';
+import { useT } from '@/components/language';
+import { rich } from '@/lib/rich';
 
 type Edit = { before: string; after: string; placeholder: string; block?: boolean };
 /** What inserting a Markdown file did: how much went in and any notes about it, or why it didn't. */
@@ -169,6 +171,7 @@ export function CodeInsert({
   /** The new text, and where the cursor goes (after the block). */
   onInsert: (text: string, cursor: number) => void;
 }) {
+  const tx = useT();
   const [snippet, setSnippet] = useState({ lang: COURSE_SNIPPET_LANGUAGE[language ?? 'NONE'], other: '', code: '' });
   /** The selection the code box replaces, kept from when it opened (focus moves to the box). */
   const codeAt = useRef<[number, number]>([0, 0]);
@@ -204,17 +207,17 @@ export function CodeInsert({
     <span className="relative">
       <button
         type="button"
-        title="Insert a code block: choose the language and type or paste the code"
+        title={tx('Insert a code block: choose the language and type or paste the code')}
         aria-expanded={open}
         onClick={openCodeMenu}
         className={`${smallBtn} !h-7 !px-2 text-caption ${open ? '!bg-bg-muted' : ''}`}
       >
-        Code ▾
+        {tx('Code ▾')}
       </button>
       {open && (
         <div
           role="dialog"
-          aria-label="Insert a code block"
+          aria-label={tx('Insert a code block')}
           className="absolute top-full left-0 z-30 mt-1 w-[min(36rem,calc(100vw-2rem))] rounded-md border border-border bg-bg p-3 shadow-lg"
           onKeyDown={(e) => {
             if (e.key === 'Escape') {
@@ -231,21 +234,21 @@ export function CodeInsert({
         >
           <div className="flex flex-wrap items-center gap-2">
             <label className="flex items-center gap-2 text-caption text-text-secondary">
-              Language
+              {tx('Language')}
               <select className={`${input} !w-auto !py-1`} value={snippet.lang} onChange={(e) => setSnippet((z) => ({ ...z, lang: e.target.value }))}>
                 {SNIPPET_LANGUAGES.map((l) => (
                   <option key={l.label} value={l.value}>
-                    {l.label}
+                    {tx(l.label)}
                   </option>
                 ))}
-                <option value={OTHER}>Other…</option>
+                <option value={OTHER}>{tx('Other…')}</option>
               </select>
             </label>
             {snippet.lang === OTHER && (
               <input
                 autoFocus
-                aria-label="Language name"
-                placeholder="Its name, e.g. scala, dart, haskell"
+                aria-label={tx('Language name')}
+                placeholder={tx('Its name, e.g. scala, dart, haskell')}
                 maxLength={30}
                 className={`${input} !w-56 !py-1`}
                 value={snippet.other}
@@ -254,13 +257,13 @@ export function CodeInsert({
             )}
           </div>
           <label className="mt-2 block text-caption text-text-secondary">
-            Code
+            {tx('Code')}
             <textarea
               autoFocus={snippet.lang !== OTHER}
               rows={10}
               spellCheck={false}
-              aria-label="Code"
-              placeholder="Type or paste the code here."
+              aria-label={tx('Code')}
+              placeholder={tx('Type or paste the code here.')}
               className={`${input} mt-1 resize-y font-mono text-[13px] leading-6`}
               value={snippet.code}
               onChange={(e) => setSnippet((z) => ({ ...z, code: e.target.value }))}
@@ -269,7 +272,7 @@ export function CodeInsert({
               }}
             />
           </label>
-          <p className="mt-1 text-caption text-text-secondary">Learners see it in a code box, exactly as written. Tab indents; Ctrl+Enter inserts.</p>
+          <p className="mt-1 text-caption text-text-secondary">{tx('Learners see it in a code box, exactly as written. Tab indents; Ctrl+Enter inserts.')}</p>
           <div className="mt-2 flex gap-2">
             <button
               type="button"
@@ -277,10 +280,10 @@ export function CodeInsert({
               disabled={!ready}
               className={`${smallBtn} !h-7 bg-primary !text-on-primary hover:!bg-primary-hover disabled:opacity-50`}
             >
-              Insert
+              {tx('Insert')}
             </button>
             <button type="button" onClick={() => onOpenChange(false)} className={`${smallBtn} !h-7`}>
-              Cancel
+              {tx('Cancel')}
             </button>
           </div>
         </div>
@@ -319,6 +322,7 @@ export function MarkdownEditor({
   /** The course's code language: the code box starts with it. */
   language?: CodeLanguage;
 }) {
+  const tx = useT();
   const area = useRef<HTMLTextAreaElement>(null);
   const [view, setView] = useState<'split' | 'write' | 'preview'>('split');
   const isHtml = format === 'html';
@@ -475,8 +479,8 @@ export function MarkdownEditor({
   };
 
   const toolButton = (t: (typeof TOOLS)[number]) => (
-    <button key={t.title} type="button" title={t.title} onClick={() => apply(t.edit)} className={`${smallBtn} !h-7 !px-2 text-caption ${t.className ?? ''}`}>
-      {t.label}
+    <button key={t.title} type="button" title={tx(t.title)} onClick={() => apply(t.edit)} className={`${smallBtn} !h-7 !px-2 text-caption ${t.className ?? ''}`}>
+      {tx(t.label)}
     </button>
   );
 
@@ -515,7 +519,7 @@ export function MarkdownEditor({
             <span className="relative">
               <button
                 type="button"
-                title="Insert a table"
+                title={tx('Insert a table')}
                 aria-expanded={tableMenu}
                 onClick={() => {
                   setCodeMenu(false);
@@ -523,12 +527,12 @@ export function MarkdownEditor({
                 }}
                 className={`${smallBtn} !h-7 !px-2 text-caption ${tableMenu ? '!bg-bg-muted' : ''}`}
               >
-                Table ▾
+                {tx('Table ▾')}
               </button>
               {tableMenu && (
                 <div
                   role="dialog"
-                  aria-label="Insert a table"
+                  aria-label={tx('Insert a table')}
                   className="absolute top-full left-0 z-30 mt-1 w-56 rounded-md border border-border bg-bg p-3 shadow-lg"
                   onKeyDown={(e) => {
                     if (e.key === 'Escape') setTableMenu(false);
@@ -540,7 +544,7 @@ export function MarkdownEditor({
                 >
                   <div className="grid grid-cols-2 gap-2">
                     <label className="text-caption text-text-secondary">
-                      Columns
+                      {tx('Columns')}
                       <input
                         type="number"
                         min={1}
@@ -552,7 +556,7 @@ export function MarkdownEditor({
                       />
                     </label>
                     <label className="text-caption text-text-secondary">
-                      Rows
+                      {tx('Rows')}
                       <input
                         type="number"
                         min={1}
@@ -564,44 +568,44 @@ export function MarkdownEditor({
                     </label>
                   </div>
                   <p className="mt-2 text-caption text-text-secondary">
-                    {isHtml ? 'Plus a heading row.' : 'Plus a heading row. Add or remove columns and rows later from the toolbar.'}
+                    {isHtml ? tx('Plus a heading row.') : tx('Plus a heading row. Add or remove columns and rows later from the toolbar.')}
                   </p>
                   <div className="mt-2 flex gap-2">
                     <button type="button" onClick={insertTable} className={`${smallBtn} !h-7 bg-primary !text-on-primary hover:!bg-primary-hover`}>
-                      Insert
+                      {tx('Insert')}
                     </button>
                     <button type="button" onClick={() => setTableMenu(false)} className={`${smallBtn} !h-7`}>
-                      Cancel
+                      {tx('Cancel')}
                     </button>
                   </div>
                 </div>
               )}
             </span>
             {inTable && (
-              <span className="flex items-center gap-1 rounded-md bg-primary-subtle px-1 py-0.5" role="group" aria-label="Table under the cursor">
-                <span className="px-1 text-caption font-semibold text-primary">Table:</span>
-                <button type="button" title="Add a column to the right of the cursor" onClick={() => editTable(addColumn)} className={`${smallBtn} !h-7 !px-2 text-caption`}>
-                  + Column
+              <span className="flex items-center gap-1 rounded-md bg-primary-subtle px-1 py-0.5" role="group" aria-label={tx('Table under the cursor')}>
+                <span className="px-1 text-caption font-semibold text-primary">{tx('Table:')}</span>
+                <button type="button" title={tx('Add a column to the right of the cursor')} onClick={() => editTable(addColumn)} className={`${smallBtn} !h-7 !px-2 text-caption`}>
+                  {tx('+ Column')}
                 </button>
-                <button type="button" title="Add a row below the cursor" onClick={() => editTable(addRow)} className={`${smallBtn} !h-7 !px-2 text-caption`}>
-                  + Row
+                <button type="button" title={tx('Add a row below the cursor')} onClick={() => editTable(addRow)} className={`${smallBtn} !h-7 !px-2 text-caption`}>
+                  {tx('+ Row')}
                 </button>
-                <button type="button" title="Remove the cursor's column" onClick={() => editTable(removeColumn)} className={`${smallBtn} !h-7 !px-2 text-caption`}>
-                  − Column
+                <button type="button" title={tx('Remove the cursor\'s column')} onClick={() => editTable(removeColumn)} className={`${smallBtn} !h-7 !px-2 text-caption`}>
+                  {tx('− Column')}
                 </button>
-                <button type="button" title="Remove the cursor's row (not the heading row)" onClick={() => editTable(removeRow)} className={`${smallBtn} !h-7 !px-2 text-caption`}>
-                  − Row
+                <button type="button" title={tx('Remove the cursor\'s row (not the heading row)')} onClick={() => editTable(removeRow)} className={`${smallBtn} !h-7 !px-2 text-caption`}>
+                  {tx('− Row')}
                 </button>
               </span>
             )}
             {tools.slice(TABLE_AFTER).map(toolButton)}
             <button
               type="button"
-              title="Insert a Markdown, Word (.docx) or PDF file at the cursor. You can also drop the file onto the text box."
+              title={tx('Insert a Markdown, Word (.docx) or PDF file at the cursor. You can also drop the file onto the text box.')}
               onClick={() => filePicker.current?.click()}
               className={`${smallBtn} !h-7 !px-2 text-caption`}
             >
-              Insert file
+              {tx('Insert file')}
             </button>
             <input
               ref={filePicker}
@@ -620,7 +624,7 @@ export function MarkdownEditor({
             />
           </>
         )}
-        <div className="ml-auto flex rounded-md border border-border bg-bg p-0.5" role="group" aria-label="Editor layout">
+        <div className="ml-auto flex rounded-md border border-border bg-bg p-0.5" role="group" aria-label={tx('Editor layout')}>
           {(['write', 'split', 'preview'] as const).map((v) => (
             <button
               key={v}
@@ -629,7 +633,7 @@ export function MarkdownEditor({
               onClick={() => setView(v)}
               className={`rounded px-2 py-0.5 text-caption font-semibold ${view === v ? 'bg-primary text-on-primary' : 'text-text-secondary hover:text-text'}`}
             >
-              {v === 'write' ? 'Write' : v === 'split' ? 'Side by side' : 'Preview'}
+              {v === 'write' ? tx('Write') : v === 'split' ? tx('Side by side') : tx('Preview')}
             </button>
           ))}
         </div>
@@ -642,27 +646,27 @@ export function MarkdownEditor({
           <div className="min-w-0 flex-1">
             {fileReport.reading ? (
               <p>
-                Reading <b>{fileReport.name}</b>…
+                {rich(tx, 'Reading {b}…', { b: <b>{fileReport.name}</b> })}
               </p>
             ) : fileReport.error ? (
               <p>
-                <b>{fileReport.name}</b> wasn’t inserted. {fileReport.error}
+                {rich(tx, '{b} wasn’t inserted. {error}', { b: <b>{fileReport.name}</b>, error: tx(fileReport.error) })}
               </p>
             ) : (
               <p>
-                Inserted <b>{fileReport.name}</b> ({fileReport.from}
-                {(fileReport.chars ?? 0).toLocaleString('en-IN')} characters). Undo (Ctrl+Z) takes it out again.
+                {rich(tx, 'Inserted {b} (', { b: <b>{fileReport.name}</b> })}{fileReport.from}
+                {tx('{n} characters). Undo (Ctrl+Z) takes it out again.', { n: (fileReport.chars ?? 0).toLocaleString('en-IN') })}
               </p>
             )}
             {!!fileReport.notes?.length && (
               <ul className="mt-1 list-disc pl-5 text-text">
                 {fileReport.notes.map((n) => (
-                  <li key={n}>{n}</li>
+                  <li key={n}>{tx(n)}</li>
                 ))}
               </ul>
             )}
           </div>
-          <button type="button" aria-label="Close this message" title="Close" onClick={() => setFileReport(null)} className={`${smallBtn} !h-6 !px-1.5 text-caption`}>
+          <button type="button" aria-label={tx('Close this message')} title={tx('Close')} onClick={() => setFileReport(null)} className={`${smallBtn} !h-6 !px-1.5 text-caption`}>
             ×
           </button>
         </div>
@@ -687,18 +691,18 @@ export function MarkdownEditor({
             spellCheck
             placeholder={
               isHtml
-                ? 'Write the page in HTML. The buttons above insert headings, lists, code, tables and tip boxes. Tab indents; Esc then Tab moves on.'
-                : 'Write the page here. Use the buttons above for headings, lists, code, tables and tip boxes. Tab indents; Esc then Tab moves on.'
+                ? tx('Write the page in HTML. The buttons above insert headings, lists, code, tables and tip boxes. Tab indents; Esc then Tab moves on.')
+                : tx('Write the page here. Use the buttons above for headings, lists, code, tables and tip boxes. Tab indents; Esc then Tab moves on.')
             }
             className={`${input} ${TEXT_BOX_MAX} min-h-64 resize-none overflow-y-auto overscroll-contain rounded-none border-0 font-mono text-[13px] leading-6 focus:outline-none`}
           />
         )}
         {view !== 'write' && (
-          <div tabIndex={0} role="region" aria-label="Preview" className={`relative ${TEXT_BOX_MAX} min-h-64 min-w-0 overflow-auto overscroll-contain rounded-b-lg bg-bg p-4 ${view === 'split' ? 'border-t border-border md:border-t-0 md:border-l' : ''}`}>
+          <div tabIndex={0} role="region" aria-label={tx('Preview')} className={`relative ${TEXT_BOX_MAX} min-h-64 min-w-0 overflow-auto overscroll-contain rounded-b-lg bg-bg p-4 ${view === 'split' ? 'border-t border-border md:border-t-0 md:border-l' : ''}`}>
             {html ? (
               <div ref={previewBox} className="lesson-html" dangerouslySetInnerHTML={{ __html: html }} />
             ) : (
-              <p className="text-body-sm text-text-secondary">The preview appears here as you write.</p>
+              <p className="text-body-sm text-text-secondary">{tx('The preview appears here as you write.')}</p>
             )}
           </div>
         )}
