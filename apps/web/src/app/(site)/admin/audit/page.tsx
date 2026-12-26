@@ -46,7 +46,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
         the values before and after. Open an entry to see them. Times are India time.
       </p>
 
-      <form role="search" action="/admin/audit" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_auto_auto_auto] lg:items-end">
+      <form role="search" aria-label="Audit log" action="/admin/audit" className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_auto_auto_auto] lg:items-end">
         <label>
           <span className="block text-label text-text">Action</span>
           <select name="action" defaultValue={filters.action} className={`${input} mt-1`}>
@@ -110,22 +110,16 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
               {log.entries.map((e) => (
                 <li key={e.id}>
                   <details className="group">
-                    <summary className="grid cursor-pointer list-none gap-1 px-4 py-3 hover:bg-bg-subtle sm:grid-cols-[11rem_1fr] sm:gap-4">
+                    <summary className="grid cursor-pointer list-none grid-cols-1 gap-1 px-4 py-3 hover:bg-bg-subtle sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-4">
                       <span className="text-caption tabular-nums text-text-secondary">{when(e.at, tz)}</span>
-                      <span className="text-body-sm">
-                        <b>{e.label}</b> · {e.target.href ? (
-                          <Link href={e.target.href} className="text-primary hover:underline">
-                            {e.target.label}
-                          </Link>
-                        ) : (
-                          e.target.label
-                        )}{' '}
+                      <span className="min-w-0 text-body-sm break-words">
+                        <b>{e.label}</b> · {e.target.label}{' '}
                         <span className="text-text-secondary">by {e.actor.name}</span>
                         {e.reason && <span className="mt-0.5 block truncate text-text-secondary">“{e.reason}”</span>}
                       </span>
                     </summary>
-                    <div className="grid gap-4 bg-bg-subtle px-4 pb-4 pt-2 text-caption sm:grid-cols-2">
-                      <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1 sm:col-span-2">
+                    <div className="grid grid-cols-1 gap-4 bg-bg-subtle px-4 pb-4 pt-2 text-caption sm:grid-cols-2">
+                      <dl className="grid grid-cols-[5rem_minmax(0,1fr)] break-words sm:grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-1 sm:col-span-2">
                         <dt className="text-text-secondary">Action code</dt>
                         <dd className="font-mono">{e.action}</dd>
                         <dt className="text-text-secondary">Done by</dt>
@@ -133,7 +127,15 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                           {e.actor.name} ({e.actor.email}) · <span className="font-mono">{e.actor.id}</span>
                         </dd>
                         <dt className="text-text-secondary">Done to</dt>
-                        <dd>
+                        <dd className="min-w-0 break-words">
+                          {e.target.href && (
+                            <>
+                              <Link href={e.target.href} className="text-primary underline underline-offset-2 hover:text-primary-hover">
+                                {e.target.label}
+                              </Link>{' '}
+                              ·{' '}
+                            </>
+                          )}
                           {e.target.type} · <span className="font-mono">{e.target.id}</span>
                         </dd>
                         {e.reason && (

@@ -631,7 +631,7 @@ tc('UI-92', async () => {
     await panel.getByRole('button', { name: 'All pages' }).click();
     const row = panel.getByRole('list', { name: 'Questions' }).getByRole('button').filter({ hasText: 'Why does range(3) stop at 2?' });
     await row.getByLabel('1 upvote').waitFor();
-    await row.getByLabel('1 answer').waitFor();
+    await row.getByText('1 answer', { exact: true }).waitFor();
     await row.getByText('On “Loops”').waitFor();
     await jc.step('A, on another page, lists all pages: the question has 1 upvote and 1 answer');
     await row.click();

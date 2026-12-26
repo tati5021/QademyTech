@@ -61,7 +61,7 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
                   aria-current={f.key === filter ? 'page' : undefined}
                   className={`rounded-md px-3 py-1.5 text-body-sm font-semibold ${f.key === filter ? 'bg-primary text-on-primary' : 'text-text hover:bg-bg-muted'}`}
                 >
-                  {f.label} <span className="tabular-nums opacity-80">({COUNT_OF[f.key](list.counts)})</span>
+                  {f.label} <span className="tabular-nums">({COUNT_OF[f.key](list.counts)})</span>
                 </Link>
               ))}
             </nav>

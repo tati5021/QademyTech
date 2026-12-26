@@ -439,11 +439,12 @@ export function PageEditor({
                   disabled={disabled}
                   placeholder="https://www.youtube.com/watch?v=… or https://…/video.m3u8"
                   aria-invalid={!!page.videoUrl && !isVideoAddress(page.videoUrl.trim())}
+                  aria-describedby={page.videoUrl && !isVideoAddress(page.videoUrl.trim()) ? `video-${page.id}-error` : undefined}
                   onChange={(e) => change((p) => void (p.videoUrl = e.target.value || undefined))}
                 />
               )}
               {page.videoUrl && !isVideoAddress(page.videoUrl.trim()) && (
-                <p className="mt-1 text-caption text-danger-600">{VIDEO_ADDRESS_HELP}</p>
+                <p id={`video-${page.id}-error`} className="mt-1 text-caption text-danger-600">{VIDEO_ADDRESS_HELP}</p>
               )}
               <VideoUploadField draftId={draftId} url={page.videoUrl} disabled={disabled} onChange={(u) => change((p) => void (p.videoUrl = u))} />
             </Field>

@@ -175,6 +175,7 @@ export function QaPanel({
             </div>
             <form
               role="search"
+              aria-label="Questions"
               className="mt-3"
               onSubmit={(e) => {
                 e.preventDefault();
@@ -286,8 +287,8 @@ function QuestionRow({ q, showPage, onOpen }: { q: QaQuestionSummary; showPage: 
         {showPage && <span className="mt-0.5 block truncate text-caption text-text-secondary">On “{q.page.title}”</span>}
       </span>
       <span className="flex shrink-0 flex-col items-end gap-1 text-caption text-text-secondary">
-        <span aria-label={`${q.upvotes} ${q.upvotes === 1 ? 'upvote' : 'upvotes'}`}>▲ {q.upvotes}</span>
-        <span aria-label={`${q.answerCount} ${q.answerCount === 1 ? 'answer' : 'answers'}`}>
+        <span role="img" aria-label={`${q.upvotes} ${q.upvotes === 1 ? 'upvote' : 'upvotes'}`}>▲ {q.upvotes}</span>
+        <span>
           {q.answerCount} {q.answerCount === 1 ? 'answer' : 'answers'}
         </span>
         {q.hasAccepted ? (

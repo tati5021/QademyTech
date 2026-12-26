@@ -240,7 +240,7 @@ tc('UI-110', async () => {
     await main.getByRole('heading', { name: 'Wishlist', level: 1 }).waitFor();
     const list = main.getByRole('list', { name: 'Courses on your wishlist' });
     await list.getByRole('listitem').nth(1).waitFor();
-    assert.deepEqual(await list.getByRole('heading', { level: 3 }).allInnerTexts(), ['TB Home Paid Course', 'TB Home Old Course']);
+    assert.deepEqual(await list.getByRole('heading', { level: 2 }).allInnerTexts(), ['TB Home Paid Course', 'TB Home Old Course']);
     await settle(p);
     const onPage = await axeViolations(p);
     assert.deepEqual(onPage, [], describeViolations(onPage));

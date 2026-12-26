@@ -65,8 +65,8 @@ export default async function HomePage() {
                     <CourseThumb art={cat.art} />
                   </div>
                   <span className="flex items-center justify-between gap-2 bg-bg px-4 py-3 font-display text-h4">
-                    {cat.title}
-                    <ArrowRightIcon size={18} className="text-primary transition-transform group-hover:translate-x-0.5" />
+                    <span className="min-w-0 break-words hyphens-auto">{cat.title}</span>
+                    <ArrowRightIcon size={18} className="shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </Link>
               </li>

@@ -87,6 +87,8 @@ function previewHtml(html: string): string {
       }
     }
   });
+  // Long lines of code scroll sideways: a Tab stop lets the keyboard do it.
+  doc.querySelectorAll('pre').forEach((el) => el.setAttribute('tabindex', '0'));
   return doc.body.innerHTML;
 }
 
@@ -692,7 +694,7 @@ export function MarkdownEditor({
           />
         )}
         {view !== 'write' && (
-          <div className={`relative ${TEXT_BOX_MAX} min-h-64 min-w-0 overflow-auto overscroll-contain rounded-b-lg bg-bg p-4 ${view === 'split' ? 'border-t border-border md:border-t-0 md:border-l' : ''}`}>
+          <div tabIndex={0} role="region" aria-label="Preview" className={`relative ${TEXT_BOX_MAX} min-h-64 min-w-0 overflow-auto overscroll-contain rounded-b-lg bg-bg p-4 ${view === 'split' ? 'border-t border-border md:border-t-0 md:border-l' : ''}`}>
             {html ? (
               <div ref={previewBox} className="lesson-html" dangerouslySetInnerHTML={{ __html: html }} />
             ) : (

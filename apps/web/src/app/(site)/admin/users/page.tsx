@@ -41,7 +41,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
         deleting their own account does. They get an email each time, with your reason. Tick several accounts to do one of these to them all at once.
       </p>
 
-      <form role="search" action="/admin/users" className="mt-6 flex flex-wrap items-end gap-3">
+      <form role="search" aria-label="Accounts" action="/admin/users" className="mt-6 flex flex-wrap items-end gap-3">
         <label className="min-w-64 flex-1">
           <span className="block text-label text-text">Search</span>
           <input name="q" type="search" defaultValue={q} maxLength={ADMIN_USER_LIMITS.query} placeholder="Name, email or account id" className={`${input} mt-1`} />

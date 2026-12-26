@@ -77,7 +77,7 @@ export function WishlistList({ initial }: { initial: WishlistCourse[] }) {
           {courses.map((c) => (
             <li key={c.slug} className="flex flex-col gap-2">
               <div className="flex-1">
-                <CatalogCourseCard course={c} />
+                <CatalogCourseCard course={c} heading="h2" />
               </div>
               <div className="flex flex-wrap gap-2">
                 {c.priceMinor === 0 ? (

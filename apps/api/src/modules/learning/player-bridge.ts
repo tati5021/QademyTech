@@ -131,6 +131,29 @@ export const PLAYER_BRIDGE = String.raw`/* Qademy site bridge for the course pla
     new MutationObserver(sync).observe(a, { attributes: true, attributeFilter: ["class"] });
   });
 
+  // What the player draws for each page (NFR-012): a quiz's Prev on its first question is disabled, a question has the
+  // quiz's title as its main heading, and boxes that scroll (code, tables, a program's output) can be scrolled by keyboard.
+  const tidy = () => {
+    const prev = document.getElementById("q-prev");
+    if (prev && prev.classList.contains("off") && !prev.disabled) prev.disabled = true;
+    const question = prev && document.querySelector(".quiz-q");
+    if (question && !question.querySelector("h1")) {
+      const h = document.createElement("h1"), at = byId.get(decodeURIComponent(location.hash.slice(1)));
+      h.textContent = (at && at.title) || "Quiz";
+      h.style.cssText = "position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+      question.prepend(h);
+    }
+    document.querySelectorAll("pre:not([tabindex])").forEach((el) => {
+      if (el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1) return;
+      el.setAttribute("tabindex", "0");
+      if (el.id === "console" && !el.hasAttribute("aria-label")) { el.setAttribute("role", "log"); el.setAttribute("aria-label", "Output"); }
+    });
+  };
+  let tidying = 0;
+  const later = () => { if (!tidying) tidying = setTimeout(() => { tidying = 0; tidy(); }, 100); };
+  document.addEventListener("DOMContentLoaded", () => { later(); new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); });
+  window.addEventListener("resize", later);
+
   const pages = [];
   Q.modules.forEach((m) => m.sections.forEach((s) => s.pages.forEach((p) => pages.push(p))));
   const byId = new Map(pages.map((p) => [p.id, p]));

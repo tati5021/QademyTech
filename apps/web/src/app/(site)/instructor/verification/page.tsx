@@ -47,7 +47,7 @@ export default async function VerificationPage({ searchParams }: { searchParams:
       ) : (
         <>
           {v && (
-            <div className="mt-6 rounded-lg border border-border p-5" aria-label="Your details">
+            <div className="mt-6 rounded-lg border border-border p-5" role="group" aria-label="Your details">
               <div className="flex flex-wrap items-center gap-3">
                 <span className={`rounded-sm px-2 py-0.5 text-caption font-bold ${badge}`}>{VERIFICATION_STATUS_LABEL[v.status]}</span>
                 <span className="text-body-sm text-text-secondary">

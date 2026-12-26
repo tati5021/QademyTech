@@ -30,7 +30,7 @@ export async function SiteHeader() {
           Subscribe
         </Link>
 
-        <form action="/courses" role="search" className="hidden min-w-0 flex-1 md:block">
+        <form action="/courses" role="search" aria-label="Courses" className="hidden min-w-0 flex-1 md:block">
           <label className="flex h-11 items-center gap-2 rounded-full border border-border-strong bg-bg px-4 text-text-secondary focus-within:border-focus focus-within:outline-2 focus-within:outline-focus">
             <SearchIcon size={18} />
             <span className="sr-only">Search courses</span>

@@ -119,10 +119,11 @@ export function PromoVideoField({ draftId, value, title, disabled, onChange }: {
           disabled={disabled}
           placeholder="https://www.youtube.com/watch?v=… or https://…/promo.mp4"
           aria-invalid={!!url && !valid}
+          aria-describedby={url && !valid ? 'd-promo-error' : undefined}
           onChange={(e) => onChange(e.target.value)}
         />
       )}
-      {url && !valid && <p className="mt-1 text-caption text-danger-600">{VIDEO_ADDRESS_HELP}</p>}
+      {url && !valid && <p id="d-promo-error" className="mt-1 text-caption text-danger-600">{VIDEO_ADDRESS_HELP}</p>}
       <VideoUploadField draftId={draftId} url={value} what="promo video" disabled={disabled} onChange={(u) => onChange(u ?? '')} whenReady={player} />
       {!uploaded && player}
     </Field>

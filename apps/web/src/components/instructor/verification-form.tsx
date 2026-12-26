@@ -102,7 +102,7 @@ export function VerificationForm({ before }: { before: MyVerification | null }) 
           type="file"
           accept={VERIFICATION_DOCUMENT_ACCEPT}
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="mt-1 block text-body-sm file:mr-3 file:rounded-md file:border file:border-border-strong file:bg-bg file:px-3 file:py-1.5 file:text-body-sm file:font-semibold"
+          className="mt-1 block w-full min-w-0 text-body-sm file:mr-3 file:rounded-md file:border file:border-border-strong file:bg-bg file:px-3 file:py-1.5 file:text-body-sm file:font-semibold"
         />
         <p className={hint}>A clear photo (JPEG or PNG) or a PDF, up to 5 MB. Only the person who checks it sees it, and it is deleted once they decide.</p>
       </div>

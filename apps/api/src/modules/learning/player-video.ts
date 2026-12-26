@@ -269,7 +269,7 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
     ".qv-bar{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:22px 8px 8px;background:linear-gradient(transparent,rgba(0,0,0,.78));transition:opacity .2s}",
     ".qv.qv-idle.qv-playing .qv-bar{opacity:0}",
     ".qv-seek{flex:1 1 100%;width:100%;margin:0 0 4px;accent-color:#14b8a6;height:4px;cursor:pointer}",
-    ".qv button,.qv select{flex:none;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;height:30px;padding:0 8px;font:inherit;cursor:pointer}",
+    ".qv button,.qv select{flex:none;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:6px;height:30px;padding:0 8px;font:inherit;cursor:pointer}",
     ".qv select{max-width:118px;padding:0 4px}",
     ".qv button:hover,.qv select:hover{background:rgba(255,255,255,.22)}",
     ".qv button:focus-visible,.qv select:focus-visible,.qv input:focus-visible{outline:2px solid #f5b041;outline-offset:1px}",

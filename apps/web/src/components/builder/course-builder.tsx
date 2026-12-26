@@ -696,7 +696,13 @@ function Panel({
           </button>
         </div>
       </div>
-      <div id={`${id}-body`} hidden={!open} className={`p-4 md:p-5 ${bodyClassName}`}>
+      {/* A body that scrolls is a Tab stop, so the keyboard can scroll it, also when its fields can't be changed. */}
+      <div
+        id={`${id}-body`}
+        hidden={!open}
+        className={`p-4 md:p-5 ${bodyClassName}`}
+        {...(bodyClassName ? { tabIndex: 0, role: 'group', 'aria-labelledby': `${id}-title` } : {})}
+      >
         {children}
       </div>
     </section>

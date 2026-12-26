@@ -25,23 +25,24 @@ export function BestsellerBadge() {
 
 /**
  * A course card, in the catalog grid and the home page's rows: picture, title, subtitle, instructor, size, level and
- * price, with a heart to add it to the wishlist (FR-DSC-006). The title's link covers the whole card.
+ * price, with a heart to add it to the wishlist (FR-DSC-006). The title's link covers the whole card. `heading` fits the
+ * page's outline.
  */
-export function CatalogCourseCard({ course, wishlist = true }: { course: CourseSummary; wishlist?: boolean }) {
+export function CatalogCourseCard({ course, wishlist = true, heading: Heading = 'h3' }: { course: CourseSummary; wishlist?: boolean; heading?: 'h2' | 'h3' }) {
   const { stats } = course;
   return (
     <article className="group relative flex h-full flex-col gap-2 rounded-lg border border-border bg-bg p-3 text-text transition-shadow hover:shadow-md">
       <div className="aspect-video overflow-hidden rounded-md">
         <CourseImage thumbnailUrl={course.thumbnailUrl} subcategory={course.category?.slug} level={levelBars[course.level]} />
       </div>
-      <h3 className="mt-1 font-display text-card-title">
+      <Heading className="mt-1 font-display text-card-title">
         <Link
           href={`/courses/${course.slug}`}
           className="after:absolute after:inset-0 after:rounded-lg group-hover:underline group-hover:underline-offset-3 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus"
         >
           {course.title}
         </Link>
-      </h3>
+      </Heading>
       {course.subtitle && <p className="line-clamp-2 text-body-sm text-text-secondary">{course.subtitle}</p>}
       <p className="text-caption text-text-secondary">{course.instructor}</p>
       <RatingOrNew ratingAvg={course.ratingAvg} ratingCount={course.ratingCount} />
