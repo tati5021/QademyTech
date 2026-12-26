@@ -27,7 +27,7 @@ export function BannerPanel() {
     setBusy(true);
     setError('');
     try {
-      await saveConsent({ partners: all, videos: all });
+      await saveConsent({ partners: all, videos: all, statistics: all });
       document.getElementById('main')?.focus({ preventScroll: true });
       router.refresh();
     } catch (err) {
@@ -44,7 +44,7 @@ export function BannerPanel() {
             {t('Cookies on Qademy')}
           </h2>
           <p className="mt-1 text-body-sm text-text-secondary">
-            {t('Some cookies are needed to run Qademy. If you agree, we also use cookies to remember a partner’s link you came by, and show videos from YouTube and Vimeo, which can set their own.')}{' '}
+            {t('Some cookies are needed to run Qademy. If you agree, we also use cookies to remember a partner’s link you came by, show videos from YouTube and Vimeo, which can set their own, and count what people do, without names.')}{' '}
             <Link href="/cookies" className="text-primary underline underline-offset-2 hover:text-primary-hover">
               {t('Choose cookies')}
             </Link>

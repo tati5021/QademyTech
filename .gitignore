@@ -32,5 +32,8 @@ Thumbs.db
 # Files people upload in development (profile photos)
 apps/api/uploads/
 
+# What npm run watch remembers
+/scripts/watch-state.json*
+
 # Backups (scripts/backup.mjs): personal data, never in git
 /backups/

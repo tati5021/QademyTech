@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
-import { HealthController } from './health.controller';
+import { SystemModule } from './modules/system/system.module';
 import { CourseLanguageInterceptor } from './modules/catalog/course-language.interceptor';
 import { LimitsModule } from './modules/limits/limits.module';
 import { AuthModule } from './modules/auth/auth.module';
@@ -31,6 +31,7 @@ import { RemindersModule } from './modules/reminders/reminders.module';
 @Module({
   imports: [
     LimitsModule,
+    SystemModule,
     AuthModule,
     UsersModule,
     CatalogModule,
@@ -56,7 +57,6 @@ import { RemindersModule } from './modules/reminders/reminders.module';
     ExamsModule,
     LiveModule,
   ],
-  controllers: [HealthController],
   providers: [{ provide: APP_INTERCEPTOR, useClass: CourseLanguageInterceptor }],
 })
 export class AppModule {}

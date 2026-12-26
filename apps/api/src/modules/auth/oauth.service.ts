@@ -4,6 +4,7 @@ import { AuthErrorCode, OAUTH_PROVIDER_NAMES, type OAuthErrorCode, type OAuthPro
 import { NotificationsService } from '../notifications/notifications.service';
 import type { OAuthProfile } from './oauth-providers';
 import { SESSION_USER_FIELDS, toSessionUser } from './session.service';
+import { track } from '../../product-events';
 
 const appUrl = () => (process.env.APP_URL ?? process.env.CORS_ORIGIN ?? 'http://localhost:3000').replace(/\/$/, '');
 const dbProvider = (p: OAuthProviderId) => p.toUpperCase() as AuthProvider;
@@ -97,6 +98,7 @@ export class OAuthService {
         select: SESSION_USER_FIELDS,
       });
       this.logger.log(`New account ${user.id} (${pending.providerName})`);
+      track('signed_up', user.id, { with: pending.providerName });
       await this.notifications
         .sendEmail({ to: user.email, template: 'welcome', data: { name: user.name, coursesUrl: `${appUrl()}/courses`, learningUrl: `${appUrl()}/my-learning` } })
         .catch((e: unknown) => this.logger.warn(`Welcome email for ${user.id} was not queued: ${(e as Error).message}`));

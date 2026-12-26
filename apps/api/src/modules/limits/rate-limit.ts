@@ -13,6 +13,8 @@ export const RATE_LIMITS = {
   email: { max: 100, windowMs: 15 * MINUTE_MS },
   /** Everything else about signing up and logging in that sends something. */
   auth: { max: 120, windowMs: MINUTE_MS },
+  /** Errors that browsers and the mobile app report (NFR-016). */
+  report: { max: 60, windowMs: MINUTE_MS },
   /** Any other change. */
   write: { max: 600, windowMs: MINUTE_MS },
   read: { max: 3_000, windowMs: MINUTE_MS },
@@ -31,6 +33,7 @@ export function rateLimitClass(method: string, rawPath: string): RateLimitClass 
     return path.startsWith('/api/media/') || path.startsWith('/api/learning/player/') || /^\/api\/studio\/drafts\/[^/]+\/preview(\/|$)/.test(path) ? 'file' : 'read';
   }
   if (path === '/api/auth/signup/code' || path === '/api/auth/password/forgot') return 'email';
+  if (path === '/api/client-errors') return 'report';
   return path.startsWith('/api/auth/') && path !== '/api/auth/logout' ? 'auth' : 'write';
 }
 

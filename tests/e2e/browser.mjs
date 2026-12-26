@@ -5,12 +5,15 @@
  * Screenshots go to docs/testing/screenshots/<test id>/NN-<step>.jpg, and the steps of every journey to
  * docs/testing/results/browser-evidence.json, which the runner (scripts/run.mjs) adds to the test report.
  *
+ * A journey can also run in Edge, Firefox or WebKit, Safari's engine (NFR-013). Firefox and WebKit are Playwright's own:
+ *   npx playwright-core install firefox webkit
+ *
  * TEST_BROWSER_CHANNEL picks the browser (chrome by default; msedge also works). TEST_HEADED=1 shows the window.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright-core';
+import { chromium, firefox, webkit } from 'playwright-core';
 import { SESSION_COOKIE } from '@qademy/shared';
 import { WEB } from './helpers.mjs';
 
@@ -22,6 +25,16 @@ export const DESKTOP = { width: 1366, height: 860 };
 export const MOBILE = { width: 360, height: 760 };
 
 let browser;
+const engines = {};
+/** Edge as installed, or Playwright's Firefox or WebKit; null when this computer doesn't have it. */
+export async function launchEngine(name) {
+  const options = { headless: !process.env.TEST_HEADED };
+  engines[name] ??= await { edge: () => chromium.launch({ ...options, channel: 'msedge' }), firefox: () => firefox.launch(options), webkit: () => webkit.launch(options) }[name]().catch((err) => {
+    if (/Executable doesn't exist|is not found at/.test(err.message)) return null;
+    throw err;
+  });
+  return engines[name];
+}
 /** One Chrome for the whole file; each journey gets its own context (cookies), so journeys do not share a session. */
 export async function launch(args = []) {
   browser ??= await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL ?? 'chrome', headless: !process.env.TEST_HEADED, args });
@@ -30,6 +43,10 @@ export async function launch(args = []) {
 export async function closeBrowser() {
   await browser?.close();
   browser = undefined;
+  for (const name of Object.keys(engines)) {
+    await engines[name]?.close();
+    delete engines[name];
+  }
 }
 
 /** @type {Record<string, object>} evidence recorded in this run, by test case ID */
@@ -51,10 +68,11 @@ const pathOf = (url) => {
  * @param {string} id test case ID, e.g. UI-05
  * @param {{ viewport?: {width: number, height: number}, session?: string, joins?: object }} [options] session: sign in with this session token;
  *   consent: the cookie choices already made (NFR-005), all allowed unless given; null: none yet, so the banner asks
+ *   engine: edge, firefox or webkit instead of Chrome
  *   joins: another journey of the same case, for a second device: its steps and screenshots go with that journey's
  */
-export async function journey(id, { viewport = DESKTOP, session, timezoneId = 'Asia/Kolkata', joins, consent = 'v1.partners.videos' } = {}) {
-  const b = await launch();
+export async function journey(id, { viewport = DESKTOP, session, timezoneId = 'Asia/Kolkata', joins, engine, consent = 'v2.partners.videos.statistics' } = {}) {
+  const b = engine ? await launchEngine(engine) : await launch();
   // The browser's time zone: India unless a case sets another (FR-ACC-007 suggests the device's).
   const context = await b.newContext({ viewport, deviceScaleFactor: 1, locale: 'en-IN', timezoneId });
   if (session) await context.addCookies([{ name: SESSION_COOKIE, value: session, url: WEB }]);

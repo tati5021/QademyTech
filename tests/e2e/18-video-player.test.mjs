@@ -793,7 +793,7 @@ tc('UI-29', async () => {
 
 tc('UI-147', async () => {
   // Until videos from YouTube are allowed, a lesson with one asks first, and nothing goes to YouTube (NFR-005).
-  const j = await journey('UI-147', { session: learner.session, consent: 'v1' });
+  const j = await journey('UI-147', { session: learner.session, consent: 'v2' });
   const outside = [];
   await j.context.route(/youtube|vimeo/, (r) => (outside.push(r.request().url()), r.fulfill({ contentType: 'text/html', body: FAKE_YOUTUBE })));
   try {
@@ -823,13 +823,13 @@ tc('UI-147', async () => {
     await j.go(`/learn/${SLUG}?page=${pages.youtube}`);
     frame = await playerFrame(j.page);
     await frame.locator('.qv-ask').waitFor();
-    await j.context.addCookies([{ name: 'qademy_consent', value: 'v1.videos', url: WEB }]);
+    await j.context.addCookies([{ name: 'qademy_consent', value: 'v2.videos', url: WEB }]);
     await j.go(`/learn/${SLUG}?page=${pages.youtube}`);
     frame = await playerFrame(j.page);
     await frame.locator('iframe[src*="youtube-nocookie.com/embed/"]').waitFor();
     assert.equal(await frame.locator('.qv-ask').count(), 0);
     // Qademy's own videos never ask.
-    await j.context.addCookies([{ name: 'qademy_consent', value: 'v1', url: WEB }]);
+    await j.context.addCookies([{ name: 'qademy_consent', value: 'v2', url: WEB }]);
     const { fig } = await openPage(j, pages.mp4);
     await fig.waitFor();
     assert.equal(await (await playerFrame(j.page)).locator('.qv-ask').count(), 0);

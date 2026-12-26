@@ -4,7 +4,8 @@ import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { prisma } from '@qademy/db';
-import { parseVtt, uploadedSubtitlesUrl, writeVtt, type TranscriptLine, type VideoCaptionsJob } from '@qademy/shared';
+import { QueueName, parseVtt, uploadedSubtitlesUrl, writeVtt, type TranscriptLine, type VideoCaptionsJob } from '@qademy/shared';
+import { reportError } from '../error-tracking';
 
 /**
  * Automatic captions for an uploaded video (FR-INS-008), made on this server with Whisper, an open-source speech
@@ -147,6 +148,7 @@ export async function captionVideo(job: VideoCaptionsJob): Promise<void> {
     console.log(`Captions of ${videoId}: ${lines.length} lines (${language}) from ${Math.round(duration)} s, in ${Math.round((Date.now() - started) / 1000)} s`);
   } catch (err) {
     console.error(`Captions of ${videoId} failed: ${(err as Error).message}`);
+    if (!(err instanceof CaptionsError)) reportError(err, QueueName.VIDEO_CAPTIONS);
     await set({ captionsStatus: 'FAILED', captionsError: err instanceof CaptionsError ? err.message : 'The captions could not be made. Try again, or upload a subtitles file.' }).catch(() => {});
   } finally {
     await rm(tmp, { recursive: true, force: true }).catch(() => {});

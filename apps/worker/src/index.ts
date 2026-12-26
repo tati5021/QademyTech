@@ -1,6 +1,6 @@
 import { Queue, Worker } from 'bullmq';
 import IORedis from 'ioredis';
-import { QueueName, type LiveRecordingJob, type PushJob, type StudyAidsJob, type VideoCaptionsJob, type VideoTranscodeJob } from '@qademy/shared';
+import { QueueName, WORKER_SEEN_KEY, WORKER_SEEN_MS, type LiveRecordingJob, type PushJob, type StudyAidsJob, type VideoCaptionsJob, type VideoTranscodeJob } from '@qademy/shared';
 import { transcodeVideo } from './jobs/video-transcode';
 import { captionVideo } from './jobs/video-captions';
 import { offlineVideo } from './jobs/video-offline';
@@ -11,6 +11,9 @@ import { sendEmail } from './jobs/email';
 import { issueCertificate } from './jobs/certificate';
 import { indexCourse } from './jobs/search-index';
 import { housekeeping } from './jobs/housekeeping';
+import { flushErrors, givenUp, reportError, startErrorTracking } from './error-tracking';
+
+startErrorTracking();
 
 const connection = new IORedis(process.env.REDIS_URL ?? 'redis://localhost:6379', {
   maxRetriesPerRequest: null,
@@ -42,11 +45,27 @@ const workers = [
 const housekeepingQueue = new Queue(QueueName.HOUSEKEEPING, { connection });
 void housekeepingQueue
   .upsertJobScheduler('daily', { pattern: '30 3 * * *', tz: 'Asia/Kolkata' }, { name: 'daily', opts: { removeOnComplete: 30, removeOnFail: 30 } })
-  .catch((err: Error) => console.error('[housekeeping] could not be scheduled:', err.message));
+  .catch((err: Error) => {
+    console.error('[housekeeping] could not be scheduled:', err.message);
+    reportError(err, QueueName.HOUSEKEEPING);
+  });
 
 for (const w of workers) {
-  w.on('failed', (job, err) => console.error(`[${w.name}] job ${job?.id} failed:`, err.message));
+  w.on('failed', (job, err) => {
+    console.error(`[${w.name}] job ${job?.id} failed:`, err.message);
+    if (givenUp(job, err)) reportError(err, w.name);
+  });
+  // Such as Redis not answering: the worker tries again by itself.
+  w.on('error', (err) => {
+    console.error(`[${w.name}]`, err.message);
+    reportError(err, w.name);
+  });
 }
+
+/** Tells the API's status check that a worker is at work (NFR-016). */
+const seen = () => void connection.set(WORKER_SEEN_KEY, Date.now(), 'PX', 10 * WORKER_SEEN_MS).catch(() => undefined);
+seen();
+setInterval(seen, WORKER_SEEN_MS);
 
 console.log(`Qademy worker started: ${workers.map((w) => w.name).join(', ')}`);
 
@@ -58,6 +77,7 @@ async function shutdown() {
   await studyQueue.close();
   await transcodeQueue.close();
   await connection.quit();
+  await flushErrors();
   process.exit(0);
 }
 process.on('SIGINT', shutdown);

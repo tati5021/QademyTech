@@ -13,7 +13,7 @@ const box = 'mt-1 size-5 shrink-0 accent-primary';
 export function ConsentForm({ initial }: { initial: ConsentChoices | null }) {
   const t = useT();
   const router = useRouter();
-  const [choices, setChoices] = useState<ConsentChoices>(initial ?? { partners: false, videos: false });
+  const [choices, setChoices] = useState<ConsentChoices>(initial ?? { partners: false, videos: false, statistics: false });
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
 

@@ -22,6 +22,7 @@ import { enrolPaid } from './enrol-paid';
 import { GiftMailer } from './gift-mailer';
 import { atRegionalPrice, regionalPrices } from './regional-prices';
 import { checkoutGateway, createRazorpayOrder, describePayment, fetchRazorpayPayment, isValidPaymentSignature, isValidWebhookSignature } from './razorpay';
+import { track } from '../../product-events';
 
 /** What an invoice needs from an order. */
 const invoiceInclude = { user: { select: { name: true, email: true } }, coupon: { select: { code: true } }, subscriptionPeriod: true, gift: { select: { orderId: true } }, company: { select: { name: true, address: true, gstin: true } }, items: { include: { course: { select: { title: true } }, sale: { select: { name: true } } } } } as const;
@@ -513,6 +514,9 @@ export class CommerceService {
     });
     if (!done) return;
     this.logger.log(`Order ${orderId} paid`);
+    const what = done.subscriptionPeriod ? 'subscription' : done.gift ? 'gift' : done.items.some((i) => i.seats) ? 'seats' : 'courses';
+    track('purchased', done.userId, { what, items: done.items.length, amount: done.totalMinor / 100, currency: 'INR' });
+    if (what === 'courses') for (const i of done.items) track('enrolled', done.userId, { course: i.courseId, through: 'purchase' });
     // If this fails, the buyer can send it from Gifts.
     if (done.gift) await this.giftMailer.send(orderId).catch((err) => this.logger.error(`Gift ${orderId} not sent: ${(err as Error).message}`));
     await this.sendReceipt(orderId).catch((err) => this.logger.error(`Receipt for ${orderId} not queued: ${(err as Error).message}`));

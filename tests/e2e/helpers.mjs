@@ -5,7 +5,7 @@
  * Needs the local stack: npm run infra:up, npm run dev, and DATABASE_URL in .env (the runner loads it).
  * Accounts the tests create use emails starting with "tb-" on qademy.test, and are deleted afterwards.
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -58,7 +58,7 @@ function parseSessionCookie(setCookies) {
  * @param {{ body?: unknown, session?: string, cookies?: Record<string, string> }} [options] session: a session token to
  *   send as the cookie; cookies: other cookies to send (such as the two-step sign-in cookie)
  */
-export async function api(method, path, { body, session, cookies = {}, headers: sent = {} } = {}) {
+export async function api(method, path, { body, session, cookies = {}, headers: sent = {}, base = API } = {}) {
   const headers = { ...sent };
   if (body !== undefined) headers['content-type'] = 'application/json';
   const jar = { ...(session ? { [SESSION_COOKIE]: session } : {}), ...cookies };
@@ -68,7 +68,7 @@ export async function api(method, path, { body, session, cookies = {}, headers: 
   for (const until = Date.now() + 30_000; ; await sleep(500)) {
     t0 = performance.now();
     try {
-      res = await fetch(API + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+      res = await fetch(base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
       break;
     } catch (err) {
       // On Windows the dev server's file watcher sometimes restarts the API though nothing changed. A refused connection
@@ -322,3 +322,27 @@ export async function assertStackUp() {
   }
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not set. Add it to .env (see .env.example).');
 }
+
+const apis = [];
+/** Another API process, on its own port with its own settings; stopApis ends them all. */
+export async function startApi(port, env = {}) {
+  const cwd = fileURLToPath(new URL('../../apps/api/', import.meta.url));
+  const child = spawn(process.execPath, ['dist/main.js'], { cwd, env: { ...process.env, ...env, API_PORT: String(port) }, stdio: 'ignore' });
+  apis.push(child);
+  const base = `http://localhost:${port}/api`;
+  for (const until = Date.now() + 60_000; ; await sleep(300)) {
+    if (await fetch(`${base}/health`).then((r) => r.ok, () => false)) return base;
+    if (child.exitCode !== null || Date.now() > until) throw new Error(`A second API did not start on port ${port}.`);
+  }
+}
+export const stopApis = () =>
+  Promise.all(
+    apis.splice(0).map(
+      (child) =>
+        new Promise((done) => {
+          if (child.exitCode !== null || child.signalCode) return done();
+          child.once('exit', done);
+          child.kill();
+        }),
+    ),
+  );

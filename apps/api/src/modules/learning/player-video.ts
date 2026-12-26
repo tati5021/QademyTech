@@ -597,7 +597,7 @@ export const PLAYER_VIDEO = String.raw`/* Qademy video player. Served by the API
    */
   // Their frames come without an address (data-outside-src): it is given once the person allows videos from YouTube and
   // Vimeo in Cookie settings, or shows this one (NFR-005; the cookie is written by writeConsent in @qademy/shared).
-  const allowsOutside = () => /(?:^|; )__CONSENT__(?:\.\w+)*\.videos(?:;|$)/.test(document.cookie);
+  const allowsOutside = () => /(?:^|; )__CONSENT__(?:\.\w+)*\.videos(?:[.;]|$)/.test(document.cookie);
   function ask(frame) {
     if (frame.dataset.asked) return;
     if (allowsOutside()) return follow(frame);

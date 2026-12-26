@@ -6,9 +6,9 @@ import { CONSENT_COOKIE, OPTIONAL_COOKIES, readConsent, STORED_ON_DEVICE, writeC
 import { tc } from '../scripts/tc.mjs';
 
 tc('UT-CKC-01', () => {
-  for (const partners of [true, false]) for (const videos of [true, false]) assert.deepEqual(readConsent(writeConsent({ partners, videos })), { partners, videos });
-  assert.equal(writeConsent({ partners: false, videos: false }), 'v1');
-  for (const none of [undefined, null, '', 'v0.partners', 'v2.partners', 'partners', 'v1.everything', 'true']) assert.equal(readConsent(none), null, String(none));
+  for (const partners of [true, false]) for (const videos of [true, false]) for (const statistics of [true, false]) assert.deepEqual(readConsent(writeConsent({ partners, videos, statistics })), { partners, videos, statistics });
+  assert.equal(writeConsent({ partners: false, videos: false, statistics: false }), 'v2');
+  for (const none of [undefined, null, '', 'v0.partners', 'v1.partners', 'partners', 'v2.everything', 'true']) assert.equal(readConsent(none), null, String(none));
 });
 
 tc('UT-CKC-02', () => {

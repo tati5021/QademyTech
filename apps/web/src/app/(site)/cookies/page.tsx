@@ -40,7 +40,7 @@ export default async function CookiesPage() {
               {STORED_ON_DEVICE.map((c) => (
                 <tr key={c.name}>
                   <th scope="row" className={`${cell} max-w-56 break-words font-semibold`}>
-                    {c.name}
+                    {c.name.startsWith('(') ? t(c.name) : c.name}
                   </th>
                   <td className={cell}>{t(c.purpose)}</td>
                   <td className={cell}>{t(c.kept)}</td>

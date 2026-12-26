@@ -1,6 +1,6 @@
 /** Server-side reads for the course builder and course review (the session cookie is passed along). */
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, type AffiliateHome, type AffiliateLinkParts, type AffiliatesBoard, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type AnnouncementCourse, type CouponsAndSales, type InstructorReviews, type InstructorAnnouncements, type ModerationQueue, type InstructorCoupons, type InstructorDashboard, type InstructorAnalytics, type CourseAnalytics, type AdminDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type ExamDetail, type ExamList, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse, type CourseVersions, type CourseStudyAids, type HostLiveClasses, type VersionComparison, type SiteContent, type LandingPage, type LearningPathBoard, type NewsletterBoard, type LearningPathView, type InstructorPrograms, type SubscriptionsBoard } from '@qademy/shared';
+import { SESSION_COOKIE, type AffiliateHome, type AffiliateLinkParts, type AffiliatesBoard, type AdminCategory, type AdminCourseRow, type AdminUserDetail, type AdminUserList, type AuditPage, type SystemStatus, type CategoryOption, type DraftDetail, type DraftSummary, type EarningsOverview, type AnnouncementCourse, type CouponsAndSales, type InstructorReviews, type InstructorAnnouncements, type ModerationQueue, type InstructorCoupons, type InstructorDashboard, type InstructorAnalytics, type CourseAnalytics, type AdminDashboard, type InstructorOption, type InstructorStatus, type MyVerification, type PayoutsBoard, type PriceTiersBoard, type QaInbox, type QaInboxDetail, type RevenueShareSettings, type ExamDetail, type ExamList, type SubmissionDetail, type SubmissionList, type TransactionsPage, type ReviewBoard, type VerificationDetail, type VerificationStatus, type VerificationSummary, type TaughtCourse, type CourseVersions, type CourseStudyAids, type HostLiveClasses, type VersionComparison, type SiteContent, type LandingPage, type LearningPathBoard, type NewsletterBoard, type LearningPathView, type InstructorPrograms, type SubscriptionsBoard } from '@qademy/shared';
 import { apiFetch } from './api-server';
 
 async function get<T>(path: string): Promise<T | null> {
@@ -139,6 +139,9 @@ export const getTransactions = (query: string) => get<TransactionsPage>(`/admin/
 /** Admin › Users (FR-ADM-001): a page of accounts matching the search, and one account. */
 export const getAdminUsers = (params: URLSearchParams) => get<AdminUserList>(`/admin/users?${params}`);
 export const getAdminUser = (id: string) => get<AdminUserDetail>(`/admin/users/${encodeURIComponent(id)}`);
+
+/** Admin › System (NFR-016): whether every part works, and how fast. */
+export const getSystemStatus = () => get<SystemStatus>('/admin/system');
 
 /** Admin › Audit log (FR-ADM-012): a page of entries; `query` is the filters as a query string. */
 export const getAudit = (query: string) => get<AuditPage>(`/admin/audit${query ? `?${query}` : ''}`);
