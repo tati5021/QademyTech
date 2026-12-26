@@ -1096,6 +1096,27 @@ server's: one kept only in the browser is never sent. Guests on a free preview q
 are marked in the browser as before, and nothing is recorded. Every player in the templates and packages takes the change
 (test UT-QZM-02); one that didn't would be served as it is.
 
+## Code checks
+
+A lab can have up to 10 automatic checks (FR-LRN-011; `ChecksEditor` in the course builder, `page.checks` in the draft and the
+package). Each has a name, the input for the program (one line for each input) and the output to expect; the output has to
+match, or with `match: 'contains'` only contain it. Spaces at the ends of lines and empty lines around don't count. Of a
+`hidden` check learners see only the name and whether it passed. The rules and limits are in
+`packages/shared/src/code-checks.ts`.
+
+The player's Check button (`qademy-checks.js`, from `apps/api/src/modules/learning/player-checks.ts`) runs what is in the
+editor once for each check, in a worker inside a sealed frame (`player-sealed.ts`), stopped after 10 seconds: Python in
+Pyodide, C and C++ in the package's interpreters, JavaScript in the worker, without a web page. A program that ends with an
+error fails the check. The output goes to `POST /api/learning/player/<slug>/checks` (`{ pageId, runs: [{ output, error? }] }`,
+one run per check), and `LearningService.submitChecks` compares it with the course package and completes the page when every
+check passes. A lab changed since the page opened gives 409 `CHECKS_CHANGED`; marking it complete by hand gives 400
+`CHECKS_NOT_PASSED`.
+
+`content.js` leaves out what hidden checks expect for enrolled learners. Visitors on a free preview get only the checks that
+aren't hidden, and instructors previewing a draft get all of them; both are compared in the browser and nothing is recorded.
+Programs run on the learner's own computer, so someone set on it could send output their program never printed. Labs whose
+code comes as several files can't have checks. To try a lab's checks, open the draft's preview, press Solution, then Check.
+
 ## Course builder and course review
 
 Instructors build courses at `/instructor`. A draft is stored in the `CourseDraft` table, never in the course folders,
@@ -1280,7 +1301,8 @@ published or imported: reading at 180 words a minute, the length of an uploaded 
 The course page and the contents list of the player show the same time (`Lecture.durationSeconds`). The length of a video on
 another site is not known, so the player adds "+ video" to its page and to the totals over it.
 
-**When a page is complete (FR-LRN-003).** Text and lab pages complete when opened, quiz pages at their pass mark (marked on the server: see Quizzes). A page
+**When a page is complete (FR-LRN-003).** Text pages and labs without checks complete when opened, labs with checks when they
+all pass (see Code checks), quiz pages at their pass mark (marked on the server: see Quizzes). A page
 with a video completes once 90% of it has been watched (`LECTURE_COMPLETE_THRESHOLD`), or when the learner presses Mark as
 complete under it (`POST …/progress` with `{ pageId, complete: true }`). The player notes the parts that really play, not
 those skipped over, and sends them with the place (`watched: { video, duration, parts }`); the API joins them with the

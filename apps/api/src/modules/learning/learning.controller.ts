@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException,
 import type { SessionUser } from '@qademy/shared';
 import { signedVideo } from '../media/video-address';
 import { SessionService, type HttpRequest } from '../auth/session.service';
-import { EnrollDto, isCourseSlug, PositionDto, ProgressDto, QuizStartDto, QuizSubmitDto } from './learning.dto';
+import { ChecksDto, EnrollDto, isCourseSlug, PositionDto, ProgressDto, QuizStartDto, QuizSubmitDto } from './learning.dto';
 import { LearningService } from './learning.service';
 import { PlayerService, PRIVATE, sendResource, sendSubtitles, type PlayerFile } from './player.service';
 
@@ -104,6 +104,13 @@ export class LearningController {
   @HttpCode(HttpStatus.OK)
   async submitQuiz(@Param('slug') slug: string, @Body() body: QuizSubmitDto, @Req() req: HttpRequest) {
     return this.learning.submitQuiz(await this.requireUser(req), this.slug(slug), body.pageId, body.answers);
+  }
+
+  /** POST /api/learning/player/:slug/checks { pageId, runs }: compare what a learner's program printed with a lab's checks (FR-LRN-011). */
+  @Post('player/:slug/checks')
+  @HttpCode(HttpStatus.OK)
+  async submitChecks(@Param('slug') slug: string, @Body() body: ChecksDto, @Req() req: HttpRequest) {
+    return this.learning.submitChecks(await this.requireUser(req), this.slug(slug), body.pageId, body.runs);
   }
 
   /**

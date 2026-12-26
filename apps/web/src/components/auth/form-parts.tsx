@@ -78,7 +78,7 @@ export function SocialButtons({
             key={id}
             href={`/auth/oauth/${id}/start?${q}`}
             aria-label={`${verb} ${name}`}
-            className="flex h-12 items-center justify-center gap-2 rounded-md border border-border-strong bg-bg px-3 text-label text-text transition-colors hover:border-primary hover:bg-teal-50"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-md border border-border-strong bg-bg px-3 py-1 text-label text-text transition-colors hover:border-primary hover:bg-teal-50"
           >
             <Mark />
             <span aria-hidden="true">

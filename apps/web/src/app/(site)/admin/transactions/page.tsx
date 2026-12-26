@@ -57,7 +57,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         </Link>
       </p>
 
-      <form role="search" action="/admin/transactions" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1.5fr_auto_auto_auto] lg:items-end">
+      <form role="search" aria-label="Transactions" action="/admin/transactions" className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1.5fr_auto_auto_auto] lg:items-end">
         <label>
           <span className="block text-label text-text">Status</span>
           <select name="status" defaultValue={filters.status} className={`${input} mt-1`}>

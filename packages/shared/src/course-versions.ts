@@ -195,6 +195,7 @@ const PAGE_PARTS: [string, (p: DraftPage) => unknown][] = [
   ['Captions', (p) => p.captions ?? []],
   ['Starting code', (p) => [p.file ?? '', p.code ?? '']],
   ['Sample solution', (p) => p.solution ?? ''],
+  ['Checks', (p) => p.checks ?? []],
   ['Quiz', (p) => p.quiz ?? null],
   ['Assignment', (p) => p.assignment ?? null],
   ['Downloads', (p) => p.resources ?? []],

@@ -50,7 +50,7 @@ export default async function QuestionsPage({ searchParams }: { searchParams: Pr
                   aria-current={f.key === filter ? 'page' : undefined}
                   className={`rounded-md px-3 py-1.5 text-body-sm font-semibold ${f.key === filter ? 'bg-primary text-on-primary' : 'text-text hover:bg-bg-muted'}`}
                 >
-                  {f.label} <span className="tabular-nums opacity-80">({list.counts[f.key]})</span>
+                  {f.label} <span className="tabular-nums">({list.counts[f.key]})</span>
                 </Link>
               ))}
             </nav>

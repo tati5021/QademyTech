@@ -18,6 +18,8 @@ export function HeroCarousel({ banners }: { banners: HomeBanner[] }) {
       <div className="relative">
         <div
           className="grid overflow-hidden rounded-lg bg-teal-100 md:min-h-[380px] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+          role="group"
+          aria-live="polite"
           aria-roledescription="slide"
           aria-label={`${index + 1} of ${count}`}
         >
@@ -67,7 +69,7 @@ export function HeroCarousel({ banners }: { banners: HomeBanner[] }) {
             key={s.id}
             type="button"
             onClick={() => go(i)}
-            className={`h-2 rounded-full transition-all ${i === index ? 'w-6 bg-primary' : 'w-2 bg-gray-300 hover:bg-gray-400'}`}
+            className={`h-2 rounded-full transition-all ${i === index ? 'w-6 bg-primary' : 'w-2 bg-border-strong hover:bg-text-secondary'}`}
             aria-label={`Show slide ${i + 1}: ${s.title}`}
             aria-current={i === index}
           />

@@ -111,7 +111,7 @@ export function LoginForm({ providers, next }: { providers: OAuthProviderInfo[];
         <input type="email" name="username" autoComplete="username" value={identifier.trim()} readOnly hidden />
         <div className="flex items-center justify-between gap-3 rounded-md bg-bg-muted px-4 py-3">
           <p className="min-w-0 text-body-sm text-text-secondary">
-            Logging in as <strong className="block truncate text-body text-text">{identifier.trim()}</strong>
+            Logging in as <strong className="block text-body [overflow-wrap:anywhere] text-text">{identifier.trim()}</strong>
           </p>
           <button
             type="button"

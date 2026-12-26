@@ -5,7 +5,7 @@ import { LearningPathsEditor } from '@/components/admin/learning-paths';
 import { getSessionUser } from '@/lib/session';
 import { getLearningPathBoard } from '@/lib/studio';
 
-export const metadata = { title: 'Learning paths' };
+export const metadata = { title: 'Edit learning paths' };
 
 /** Admin › Learning paths (FR-CRT-004): courses grouped in order, that award one combined certificate. */
 export default async function AdminLearningPathsPage() {

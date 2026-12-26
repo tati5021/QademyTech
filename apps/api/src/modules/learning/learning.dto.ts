@@ -1,4 +1,4 @@
-import { WATCHED_PARTS_MAX, type WatchedPart } from '@qademy/shared';
+import { CHECK_LIMITS, WATCHED_PARTS_MAX, type WatchedPart } from '@qademy/shared';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, Equals, IsArray, IsInt, IsNumber, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateBy, ValidateNested } from 'class-validator';
 
@@ -45,6 +45,12 @@ export class PositionDto {
   /** Whole seconds into the page's video; 0 once it has been watched to the end. */
   @IsInt() @Min(0) @Max(DAY) seconds!: number;
   @IsOptional() @ValidateNested() @Type(() => WatchedDto) watched?: WatchedDto;
+}
+
+/** POST /api/learning/player/:slug/checks: what the learner's program did in each check of a lab (FR-LRN-011); looked at by the service. */
+export class ChecksDto {
+  @IsString() @Matches(/^[A-Za-z0-9_-]{1,120}$/) pageId!: string;
+  @IsArray() @ArrayMaxSize(CHECK_LIMITS.perPage) runs!: unknown[];
 }
 
 /** POST /api/learning/player/:slug/quiz/start, sent by the player when a try at a quiz starts (FR-LRN-007). */

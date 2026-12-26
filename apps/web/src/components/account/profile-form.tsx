@@ -116,7 +116,7 @@ export function ProfileForm({ profile, email, suggestions }: { profile: Profile;
             // eslint-disable-next-line @next/next/no-img-element -- a small square photo already sized by the API
             <img src={photo} alt="Your profile photo" width={96} height={96} className="size-full object-cover" />
           ) : (
-            <span aria-label="No photo yet: your initials are shown">{initialsOf(form.name || profile.name, email)}</span>
+            <span role="img" aria-label="No photo yet: your initials are shown">{initialsOf(form.name || profile.name, email)}</span>
           )}
         </span>
         <div className="flex flex-col gap-2">

@@ -84,6 +84,7 @@
   h2,
   h3,
   h4 {
+    overflow-wrap: break-word; /* a long word with wide text spacing never makes a phone scroll sideways */
     font-family: var(--font-display);
   }
 

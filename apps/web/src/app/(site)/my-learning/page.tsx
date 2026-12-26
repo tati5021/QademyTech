@@ -160,6 +160,11 @@ function EnrolledCourseCard({ course }: { course: MyCourse }) {
                   : `Pass the ${course.quizzesToPass} quizzes and tests still open to complete the course and get your certificate.`}
               </p>
             )}
+            {started && course.labsToSolve > 0 && (
+              <p className="text-caption text-text-secondary">
+                {course.labsToSolve === 1 ? 'Pass the checks of the 1 lab still open.' : `Pass the checks of the ${course.labsToSolve} labs still open.`}
+              </p>
+            )}
             {started && course.videosToWatch > 0 && (
               <p className="text-caption text-text-secondary">
                 {course.videosToWatch === 1

@@ -35,6 +35,7 @@ export * from './instructor-dashboard';
 export * from './qa';
 export * from './assignments';
 export * from './quiz-marking';
+export * from './code-checks';
 export * from './coupons';
 export * from './moderation';
 export * from './announcements';

@@ -4,12 +4,13 @@ import { createRequire } from 'node:module';
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { contentScripts, contentVersion, loadCoursePackage, minutesFor, packageDir, packagePages, pageIdOf, prisma, videoLengths, type PackageCourse, type PackagePage, type PackageQuiz } from '@qademy/db';
-import { extensionOf, formatBytes, formatDuration, hasLessonVideo, hideQuizAnswers, RESOURCE_FILE, RESOURCE_TYPES, SUBTITLE_FILE, uploadedVideoUrl, VIDEO_ID, type CourseLearningState, type MarkableQuestion } from '@qademy/shared';
+import { checksOf, extensionOf, formatBytes, formatDuration, hasLessonVideo, hideExpected, hideQuizAnswers, RESOURCE_FILE, RESOURCE_TYPES, SUBTITLE_FILE, uploadedVideoUrl, VIDEO_ID, type CodeCheck, type CourseLearningState, type MarkableQuestion } from '@qademy/shared';
 import { resourcePath, subtitlesPath } from '../media/media-store';
 import { BRAND_LINKS, brandFileFor } from './player-brand';
 import { patchPlayerQuiz } from './player-quiz';
 import { PLAYER_SEALED, sealPlayer, sealTryIt } from './player-sealed';
 import { PLAYER_BRIDGE } from './player-bridge';
+import { PLAYER_CHECKS } from './player-checks';
 import { PLAYER_VIDEO } from './player-video';
 
 /** hls.js (Apache-2.0), for HLS streams in browsers that can't play them themselves; read once. */
@@ -62,6 +63,8 @@ export interface ContentAccess {
    * player sends the learner's answers to be marked. Only for an enrolled learner; a preview marks in the browser.
    */
   markOnServer?: boolean;
+  /** A draft's preview, for its author and reviewers: a lab's hidden checks are shown and run too (FR-LRN-011). */
+  draft?: boolean;
 }
 
 /** YouTube's and Vimeo's frames get no address: the player's script gives it, once the person allows them (NFR-005). */
@@ -79,6 +82,7 @@ export class PlayerService {
   private cache = new Map<string, { version: number; course: PackageCourse }>();
   /** Worked out once for each version of a course: every page a learner opens asks (NFR-009). */
   private videoPages = new WeakMap<PackageCourse, Set<string>>();
+  private checkPages = new WeakMap<PackageCourse, Map<string, CodeCheck[]>>();
   /** The package scripts changed as they are served, kept until the file changes. */
   private changed = new Map<string, { mtimeMs: number; size: number; body: string }>();
 
@@ -114,18 +118,41 @@ export class PlayerService {
     return found?.page.quiz && Array.isArray(found.page.quiz.questions) ? found.page.quiz : null;
   }
 
-  /** The ids of the pages that show a video (FR-LRN-003), read from the course's package; quiz pages never count. */
+  /** The ids of the pages that show a video (FR-LRN-003), read from the course's package; quiz pages and labs with checks never count. */
   videoPageIds(contentPath: string | null): ReadonlySet<string> {
     const dir = contentPath ? packageDir(contentPath) : null;
     if (!dir) return new Set();
     const course = this.course(dir);
     let ids = this.videoPages.get(course);
     if (!ids) {
-      const pages = packagePages(course).filter(({ page }) => !page.quiz && hasLessonVideo(page.html));
+      const pages = packagePages(course).filter(({ page }) => !page.quiz && !checksOf(page).length && hasLessonVideo(page.html));
       ids = new Set(pages.map(({ page, mi, si, pi }) => pageIdOf(page, mi, si, pi)));
       this.videoPages.set(course, ids);
     }
     return ids;
+  }
+
+  /** The labs with checks (FR-LRN-011) and their checks, by page id. */
+  private checkedLabs(contentPath: string | null): ReadonlyMap<string, CodeCheck[]> {
+    const dir = contentPath ? packageDir(contentPath) : null;
+    if (!dir) return new Map();
+    const course = this.course(dir);
+    let labs = this.checkPages.get(course);
+    if (!labs) {
+      labs = new Map(packagePages(course).flatMap(({ page, mi, si, pi }) => (checksOf(page).length ? [[pageIdOf(page, mi, si, pi), checksOf(page)] as const] : [])));
+      this.checkPages.set(course, labs);
+    }
+    return labs;
+  }
+
+  /** The pages that complete only when their checks pass. */
+  checkPageIds(contentPath: string | null): { has(pageId: string): boolean } {
+    return this.checkedLabs(contentPath);
+  }
+
+  /** A page's checks with the output they expect, for comparing on the server; none for other pages. */
+  checksFor(contentPath: string | null, pageId: string): CodeCheck[] {
+    return this.checkedLabs(contentPath).get(pageId) ?? [];
   }
 
   /** Each page's estimated length in seconds, worked out as when a course is published: for the preview of a draft. */
@@ -152,7 +179,7 @@ export class PlayerService {
     if (!scripts.length || !html.includes(playerTag)) throw new NotFoundException({ code: 'PLAYER_NOT_FOUND', message: 'This course package has no player.' });
     html = html.replace(playerTag, `<script src="qademy-site.js"></script>\n<script src="qademy-sealed.js"></script>\n${playerTag}`);
     // Qademy's video player (FR-LRN-001) after the package's player, which renders the pages it works on.
-    html = html.replace(playerTag, `${playerTag}\n<script src="qademy-video.js"></script>`);
+    html = html.replace(playerTag, `${playerTag}\n<script src="qademy-video.js"></script>\n<script src="qademy-checks.js"></script>`);
     // The brand is "Qademy" (the packages still say Qademy.tech in the title and the logo's alt text).
     html = html.replace(/Qademy\.tech/g, 'Qademy');
     // The brand layer goes after the package's own stylesheet, so it wins.
@@ -178,6 +205,13 @@ export class PlayerService {
         addDownloads(page);
         // An uploaded video's own address plays nothing (NFR-002): its player asks for a signed one.
         if (typeof page.html === 'string') page.html = page.html.replace(/<source src="\/media\/videos\/[^>]*>/g, '').replace(OUTSIDE_FRAME, '$1 data-outside-src=');
+        const checks = checksOf(page);
+        if (checks.length) {
+          // The server compares for an enrolled learner, whose hidden checks come without the output they expect. In a
+          // free preview the browser compares, so a visitor gets only the checks that aren't hidden.
+          page.checks = access.markOnServer ? checks.map(hideExpected) : access.draft ? checks : checks.filter((c) => !c.hidden);
+          if (!access.markOnServer && !access.draft) page.moreChecks = checks.filter((c) => c.hidden).length;
+        }
         if (access.markOnServer && page.quiz && Array.isArray(page.quiz.questions)) {
           page.quiz.questions = (page.quiz.questions as MarkableQuestion[]).map((q) => (q && typeof q === 'object' ? hideQuizAnswers(q) : q));
         }
@@ -246,6 +280,7 @@ export class PlayerService {
     if (file === 'qademy-site.js') return this.bridgeJs();
     if (file === 'qademy-sealed.js') return { body: PLAYER_SEALED, contentType: TYPES['.js'], cacheControl: PRIVATE };
     if (file === 'qademy-video.js') return { body: PLAYER_VIDEO, contentType: TYPES['.js'], cacheControl: PRIVATE };
+    if (file === 'qademy-checks.js') return { body: PLAYER_CHECKS, contentType: TYPES['.js'], cacheControl: PRIVATE };
     if (file === 'qademy-hls.js') return { body: hlsJs(), contentType: TYPES['.js'], cacheControl: STATIC_CACHE };
     return null;
   }

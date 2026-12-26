@@ -58,6 +58,8 @@ export interface MyCourse {
   quizzesToPass: number;
   /** Pages with a video that are not complete yet: not watched to 90%, nor marked complete (FR-LRN-003). */
   videosToWatch: number;
+  /** Labs with checks that have not all passed yet (FR-LRN-011). */
+  labsToSolve: number;
   /** The page Continue opens, and its title. */
   resumePageId: string | null;
   resumePageTitle: string | null;

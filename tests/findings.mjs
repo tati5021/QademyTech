@@ -67,11 +67,11 @@ export const findings = [
   },
   {
     id: 'F-13', severity: 'Info', requirements: ['FR-LRN-003', 'FR-LRN-011'],
-    title: 'Labs count as complete when they are opened',
+    title: 'Labs without checks count as complete when they are opened',
     detail:
-      'The player does not check a learner’s lab code against expected results, and reports nothing about it, so a lab page ' +
-      'is complete as soon as it is opened, like a text page. Automatic checks (FR-LRN-011) would let labs complete only ' +
-      'when solved.',
+      'A lab completes only when its checks pass, if its instructor gave it any (FR-LRN-011). The labs of the courses ' +
+      'published so far have none yet, so they are complete as soon as they are opened, like a text page. Add checks to them ' +
+      'in the course builder; learners who completed such a page before keep it complete.',
   },
   {
     id: 'F-14', severity: 'Info', requirements: ['FR-LRN-001', 'NFR-005'],

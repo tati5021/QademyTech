@@ -119,7 +119,7 @@ export function SubscriptionPanel({ initial, timeZone }: { initial: Subscription
               const saved = p.plan === 'ANNUAL' ? Math.round((1 - p.priceMinor / (monthly * 12)) * 100) : 0;
               return (
                 <li key={p.plan} className="flex flex-col rounded-lg border border-border p-5">
-                  <h3 className="font-display text-h4">{SUBSCRIPTION_PLAN_LABEL[p.plan]}</h3>
+                  <h2 className="font-display text-h4">{SUBSCRIPTION_PLAN_LABEL[p.plan]}</h2>
                   <p className="mt-2 text-price">
                     {money(p.priceMinor, offer.currency)} <span className="text-body-sm font-normal text-text-secondary">for {p.plan === 'ANNUAL' ? 'a year' : 'a month'}, GST included</span>
                   </p>

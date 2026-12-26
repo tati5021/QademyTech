@@ -27,6 +27,8 @@ export interface PackagePage {
   quiz?: PackageQuiz;
   /** An assignment page (written by the course builder, FR-INS-007): its brief is `html`. */
   assignment?: PackageAssignment;
+  /** A lab's automatic checks (FR-LRN-011): read with checksOf. */
+  checks?: unknown;
   [key: string]: unknown;
 }
 export interface PackageAssignment {

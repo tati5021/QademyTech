@@ -1,8 +1,8 @@
 # Qademy test bed
 
 Automated test cases, each mapped to the requirements in `Qademy_Functional_Requirements_Document.docx` (the FRD),
-and the tools that turn a run into the test report in `docs/testing/`. There are 722 test cases: 171 unit tests in
-`unit/`, and 551 API, web page and browser tests in `e2e/`.
+and the tools that turn a run into the test report in `docs/testing/`. There are 737 test cases: 174 unit tests in
+`unit/`, and 563 API, web page and browser tests in `e2e/`.
 
 ## Run it
 
@@ -114,6 +114,8 @@ From the repository root:
 | `e2e/79-security.test.mjs` | Security: other people’s things by their id, staff routes, changes from other sites, guessing codes at once, security headers, lesson code sealed off from the account, and log-in links to other sites (API-SEC-01 to API-SEC-04, WEB-30, UI-149, UI-150, NFR-004) |
 | `e2e/80-speed.test.mjs` | Speed: pages of courses, search within 300 ms and in step with every change, and pictures that fit the screen (API-SPD-01 to API-SPD-03, UI-151, UI-152, NFR-007, NFR-008). How fast pages load is measured with `tools/page-speed.mjs` on a production build |
 | `e2e/81-load.test.mjs` | Many learners at once: progress and badges stay right when pages are opened at the same moment, and what visits look up has an index (API-LOD-01 to API-LOD-03, NFR-009). How many learners the servers carry is measured with `tools/load.mjs` on a copy of the database |
+| `e2e/82-wcag.test.mjs` | WCAG 2.1 AA on the pages `23-accessibility` leaves out, with wide text spacing; the page for a wrong address, pausing the log-in suggestions, and the player’s quiz and the course builder by keyboard (UI-153 to UI-158, NFR-012) |
+| `e2e/83-code-checks.test.mjs` | Automatic checks of a lab’s code: hidden checks kept back, a lab completing only when they all pass, the four languages, programs that never end, and adding checks in the course builder (API-CCK-01 to API-CCK-03, UI-159 to UI-161, FR-LRN-011). Python loads from the internet |
 | `e2e/quiz.mjs` | A course's quizzes with their answers, read from its package, and taking a quiz in the player |
 | `e2e/browser.mjs` | Drives Chrome with `playwright-core` and keeps the evidence: the address and a screenshot of each step (`j.step('what was done and seen')`) |
 | `e2e/helpers.mjs` | HTTP calls, the Mailpit inbox, database checks, test data set-up and clean-up |

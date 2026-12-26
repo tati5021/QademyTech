@@ -60,7 +60,7 @@ Qademy is **neutral-first**: about 90% of any screen is white and gray, so teal 
 | Rating stars | `amber-500` | `#C77F00` | Stars only |
 | Text | `gray-900` | `#16191D` | Headings and body |
 | Secondary text | `gray-600` | `#5B616B` | Instructor names, meta, helper text |
-| Borders | `gray-200` / `gray-400` | `#E1E4E8` / `#8A919B` | Card borders / form controls |
+| Borders | `gray-200` / `gray-400` | `#E1E4E8` / `#7F8691` | Card borders / form controls |
 | Page | `white`, `gray-50` | `#FFFFFF`, `#F7F8F9` | Page and alternating sections |
 | Dark band | `gray-900` | `#16191D` | Footer, dark hero, player chrome |
 
