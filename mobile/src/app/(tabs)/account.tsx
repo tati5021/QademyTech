@@ -28,6 +28,9 @@ export default function Account() {
         <View style={{ marginTop: 12 }}>
           <Button kind="quiet" title={t('Account settings')} onPress={() => site('/account', t('Account'))} />
         </View>
+        <View style={{ marginTop: 12 }}>
+          <Button kind="quiet" title={t('Privacy policy')} onPress={() => site('/privacy', t('Privacy policy'))} />
+        </View>
       </View>
       <View style={{ gap: 12 }}>
         <Text as="h2">{t('Notifications on this phone')}</Text>

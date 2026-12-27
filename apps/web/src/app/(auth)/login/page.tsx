@@ -49,7 +49,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
 
         <p className="mt-12 text-caption text-text-secondary">
-          {rich(t, '© {getFullYear} Qademy. All rights reserved. {link}', { getFullYear: new Date().getFullYear(), link: <Link href="#" className="underline underline-offset-2 hover:text-text">
+          {rich(t, '© {getFullYear} Qademy. All rights reserved. {link}', { getFullYear: new Date().getFullYear(), link: <Link href="/privacy" className="underline underline-offset-2 hover:text-text">
             {t('Privacy')}
           </Link> })}
         </p>

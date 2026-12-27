@@ -186,7 +186,7 @@
   },
   "UI-06": {
     "id": "UI-06",
-    "ranAt": "2026-12-26T15:29:31.305Z",
+    "ranAt": "2026-12-27T00:41:31.963Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -957,7 +957,7 @@
   },
   "UI-23": {
     "id": "UI-23",
-    "ranAt": "2026-12-26T15:33:27.549Z",
+    "ranAt": "2026-12-27T00:40:20.426Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -969,7 +969,7 @@
       {
         "n": 2,
         "action": "Choose LinkedIn: the test sign-in page stands in for LinkedIn (no keys in development)",
-        "path": "/auth/oauth/test/authorize?provider=linkedin&state=IFANPLQ2Uc8p8Lryrfp1Xw7TqAhqXJlD&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
+        "path": "/auth/oauth/test/authorize?provider=linkedin&state=8-ativEM6iFVR-4OZ0-vs8ZXawBvHb3G&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
         "screenshot": "screenshots/UI-23/02-choose-linkedin-the-test-sign-in-page-stands-in-.jpg"
       },
       {
@@ -993,11 +993,11 @@
     ],
     "paths": [
       "/signup",
-      "/auth/oauth/test/authorize?provider=linkedin&state=IFANPLQ2Uc8p8Lryrfp1Xw7TqAhqXJlD&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
+      "/auth/oauth/test/authorize?provider=linkedin&state=8-ativEM6iFVR-4OZ0-vs8ZXawBvHb3G&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
       "/signup/social",
       "/my-learning",
       "/login?oauth_error=CANCELLED",
-      "/auth/oauth/test/authorize?provider=linkedin&state=mGJsTtMHwazh9PQiHEFYK2jvXWvt8fCy&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
+      "/auth/oauth/test/authorize?provider=linkedin&state=eRDT5vUN15ujySFpHo_0u2bEcAZXQ5pC&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
       "/my-learning"
     ],
     "failedRequests": [],
@@ -5972,7 +5972,7 @@
   },
   "UI-146": {
     "id": "UI-146",
-    "ranAt": "2026-12-26T16:03:39.241Z",
+    "ranAt": "2026-12-27T00:42:34.116Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -6013,7 +6013,7 @@
       }
     ],
     "paths": [
-      "/courses/tb-ckc-course?ref=cmy4lzuym02yacgqaqpr0yi6e",
+      "/courses/tb-ckc-course?ref=cmy54j6ta000u14qax2ce1v3w",
       "/courses/tb-ckc-course",
       "/cookies",
       "/courses/tb-ckc-course",
@@ -6272,14 +6272,14 @@
   },
   "UI-153": {
     "id": "UI-153",
-    "ranAt": "2026-12-26T16:05:34.343Z",
+    "ranAt": "2026-12-27T00:41:47.941Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
-        "action": "visitor: 8 pages checked in both themes; this is the last, in the dark theme",
+        "action": "visitor: 9 pages checked in both themes; this is the last, in the dark theme",
         "path": "/no-such-page",
-        "screenshot": "screenshots/UI-153/01-visitor-8-pages-checked-in-both-themes-this-is-t.jpg"
+        "screenshot": "screenshots/UI-153/01-visitor-9-pages-checked-in-both-themes-this-is-t.jpg"
       },
       {
         "n": 2,
@@ -6293,6 +6293,7 @@
       "/subscribe",
       "/sitemap",
       "/cookies",
+      "/privacy",
       "/currency",
       "/business",
       "/affiliate/terms",
@@ -6301,6 +6302,7 @@
       "/subscribe",
       "/sitemap",
       "/cookies",
+      "/privacy",
       "/currency",
       "/business",
       "/affiliate/terms",
@@ -7819,6 +7821,42 @@
     "steps": [],
     "paths": [
       "/learn/tb-sig-course?page=36e22a54f921"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-194": {
+    "id": "UI-194",
+    "ranAt": "2026-12-27T00:39:28.348Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "The policy, from the footer",
+        "path": "/privacy",
+        "screenshot": "screenshots/UI-194/01-the-policy-from-the-footer.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Its list of parts leads to “Your rights”",
+        "path": "/privacy#your-rights",
+        "screenshot": "screenshots/UI-194/02-its-list-of-parts-leads-to-your-rights.jpg"
+      },
+      {
+        "n": 3,
+        "action": "On a phone, in the dark theme",
+        "path": "/privacy",
+        "screenshot": "screenshots/UI-194/03-on-a-phone-in-the-dark-theme.jpg"
+      }
+    ],
+    "paths": [
+      "/",
+      "/privacy",
+      "/privacy#your-rights",
+      "/privacy",
+      "/login",
+      "/cookies",
+      "/privacy"
     ],
     "failedRequests": [],
     "consoleErrors": []

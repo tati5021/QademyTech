@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import Link from 'next/link';
 import { CONSENT_COOKIE, CONSENT_DAYS, OPTIONAL_COOKIE_INFO, readConsent, STORED_ON_DEVICE } from '@qademy/shared';
 import { ConsentForm } from '@/components/cookies/consent-form';
 import { getT } from '@/lib/i18n';
@@ -50,6 +51,11 @@ export default async function CookiesPage() {
             </tbody>
           </table>
         </div>
+        <p className="mt-4 text-body">
+          <Link href="/privacy" className="text-primary underline underline-offset-2 hover:text-primary-hover">
+            {t('Privacy policy')}
+          </Link>
+        </p>
       </div>
     </section>
   );

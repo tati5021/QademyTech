@@ -63,6 +63,7 @@ export const suites = {
   'API-CRD': 'Card data',
   'API-STA': 'Product statistics',
   'API-RET': 'How long data is kept',
+  'UT-PRV': 'The privacy policy (unit)',
   'UT-LAB': 'Hands-on labs (unit)',
   'API-LAB': 'Hands-on labs',
   'UT-CAR': 'Skill tests and career tracks (unit)',
@@ -5205,6 +5206,18 @@ export const testCases = [
     level: 'API', type: 'Positive',
     steps: 'Give two accounts sign-ins, emailed codes and password links that ended 29 to 170 days ago, and run the daily clean-up twice.',
     expected: 'What ended over 30 days ago is gone. Somebody’s newest sign-in stays as a date only, without its address and browser. People who are signed in stay so, and the second run finds nothing.',
+  },
+  {
+    id: 'UT-PRV-01', title: 'The privacy policy has no blanks once published, and names every outside service', requirements: ['NFR-005'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Read the policy: its version, its blanks, its addresses, and the services and time limits the code uses.',
+    expected: 'A published policy has no [blank] left; a draft may. Every outside service and automatic time limit in the code is in it.',
+  },
+  {
+    id: 'UI-194', title: 'The privacy policy can be read and is linked where people need it', requirements: ['NFR-005', 'NFR-012'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Open the privacy policy from the footer, the log-in page, both sign-up forms’ notice and Cookie settings; read it on a computer and a phone, in the light and dark theme.',
+    expected: 'Each link opens it, at sign-up in a new tab. While it is a draft it says so, marks its blanks and stays out of search engines. The list of parts leads to each part, tables can be scrolled on a phone, and no accessibility problems are found.',
   },
 ];
 

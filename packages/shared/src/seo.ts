@@ -3,6 +3,7 @@
  * says what the page itself shows.
  */
 import type { CourseDetail } from './catalog';
+import { PRIVACY_POLICY_DRAFT } from './privacy';
 
 /** The pages worth finding, from GET /api/catalog/sitemap. Dates are ISO 8601, null when not known. */
 export interface SitemapData {
@@ -26,7 +27,7 @@ export const categoryPath = (slug: string, parent?: string | null) => (parent ? 
 /** Every address in the sitemap, most important first. */
 export function sitemapEntries(data: SitemapData): { path: string; updatedAt: string | null }[] {
   return [
-    ...['/', '/courses', ...(data.paths.length ? ['/paths'] : []), ...(data.tracks?.length ? ['/career-tracks'] : []), ...(data.tests?.length ? ['/skill-tests'] : []), '/business'].map((path) => ({ path, updatedAt: null })),
+    ...['/', '/courses', ...(data.paths.length ? ['/paths'] : []), ...(data.tracks?.length ? ['/career-tracks'] : []), ...(data.tests?.length ? ['/skill-tests'] : []), '/business', ...(PRIVACY_POLICY_DRAFT ? [] : ['/privacy'])].map((path) => ({ path, updatedAt: null })),
     ...data.categories.map((c) => ({ path: categoryPath(c.slug, c.parent), updatedAt: c.updatedAt })),
     ...data.topics.map((t) => ({ path: `/topics/${t.slug}`, updatedAt: t.updatedAt })),
     ...data.paths.map((p) => ({ path: `/paths/${p.slug}`, updatedAt: p.updatedAt })),
