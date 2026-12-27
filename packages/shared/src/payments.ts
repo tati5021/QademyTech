@@ -53,7 +53,9 @@ export interface CheckoutReply {
   /** The coupon applied (FR-PAY-005), with what it takes off in all. */
   coupon: { code: string; discountMinor: number } | null;
   /** For Razorpay Checkout (checkout.razorpay.com): the public key id and the Razorpay order to pay. */
-  razorpay?: { keyId: string; orderId: string };
+  razorpay?: { keyId: string; orderId?: string; subscriptionId?: string };
+  /** Automatic renewal is being agreed to (FR-PAY-008): what is charged each time. With `from`, nothing is paid now and the first charge is on that day. */
+  renewal?: { mandateId: string; plan: import('./subscriptions').SubscriptionPlan; priceMinor: number; from: string | null };
   prefill: { name: string; email: string };
 }
 

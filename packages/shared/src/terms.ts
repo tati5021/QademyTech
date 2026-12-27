@@ -71,8 +71,9 @@ export const TERMS: PolicySection[] = [
     id: 'subscriptions',
     heading: 'Subscriptions',
     blocks: [
-      'A subscription opens every course in the subscription catalog for a month or a year, paid in advance. It never renews by itself. We remind you 3 days before a month ends and 14 days before a year ends, and nothing is charged unless you pay again.',
-      'You can cancel at any time. This stops the reminders, and the courses stay open until the time you paid for is over. After that they close, but your progress is kept and courses you bought stay yours. Courses can join or leave the subscription catalog.',
+      'A subscription opens every course in the subscription catalog for a month or a year, paid in advance. It doesn’t renew by itself unless you choose automatic renewal. We remind you 3 days before a month ends and 14 days before a year ends, and nothing is charged unless you pay again.',
+      'If you choose automatic renewal, we charge the payment method you chose the same price each time the month or year ends, until you cancel. We email you the date and the amount before each charge. If a charge fails, we try again over the next days and your courses stay open for up to 4 days; if it still fails, the subscription ends. A new price never applies to a renewal you already agreed to. [Lawyer to confirm this meets the RBI’s rules on recurring payments and the consumer rules on automatic renewals.]',
+      'You can cancel at any time on the Subscribe page. This stops automatic charges and the reminders, and the courses stay open until the time you paid for is over. After that they close, but your progress is kept and courses you bought stay yours. Courses can join or leave the subscription catalog.',
     ],
   },
   {

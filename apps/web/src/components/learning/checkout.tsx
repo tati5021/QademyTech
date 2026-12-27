@@ -8,7 +8,9 @@ import { useT } from '@/components/language';
 
 /** The parts of Razorpay Checkout (https://checkout.razorpay.com/v1/checkout.js) this button uses. */
 interface RazorpayResponse {
-  razorpay_order_id: string;
+  razorpay_order_id?: string;
+  /** Instead of the order when automatic renewal is agreed to. */
+  razorpay_subscription_id?: string;
   razorpay_payment_id: string;
   razorpay_signature: string;
 }
@@ -79,20 +81,19 @@ export function useCheckout({ onPaid, onError }: { onPaid: (result: PaymentResul
       const Razorpay = await loadRazorpay();
       const rzp = new Razorpay({
         key: checkout.razorpay!.keyId,
-        order_id: checkout.razorpay!.orderId,
-        amount: checkout.amountMinor,
-        currency: checkout.currency,
+        ...(checkout.razorpay!.subscriptionId
+          ? { subscription_id: checkout.razorpay!.subscriptionId }
+          : { order_id: checkout.razorpay!.orderId, amount: checkout.amountMinor, currency: checkout.currency }),
         name: 'Qademy',
         description: whatIsBought(checkout),
         prefill: checkout.prefill,
         theme: { color: '#0D6B63' },
         handler: (r: RazorpayResponse) => {
-          apiPost<PaymentResult>('/payments/verify', {
-            orderId: checkout.orderId,
-            razorpayOrderId: r.razorpay_order_id,
-            razorpayPaymentId: r.razorpay_payment_id,
-            razorpaySignature: r.razorpay_signature,
-          }).then(done, fail);
+          const paid = { razorpayPaymentId: r.razorpay_payment_id, razorpaySignature: r.razorpay_signature };
+          (checkout.renewal?.from
+            ? apiPost<PaymentResult>('/subscription/auto-renew/confirm', { mandateId: checkout.renewal.mandateId, ...paid })
+            : apiPost<PaymentResult>('/payments/verify', { orderId: checkout.orderId, razorpayOrderId: r.razorpay_order_id, razorpaySubscriptionId: r.razorpay_subscription_id, ...paid })
+          ).then(done, fail);
         },
         modal: { ondismiss: () => setBusy(false) },
       });
@@ -108,7 +109,11 @@ export function useCheckout({ onPaid, onError }: { onPaid: (result: PaymentResul
     if (!sandbox) return;
     dialogRef.current?.close();
     try {
-      done(await apiPost<PaymentResult>('/payments/sandbox/complete', { orderId: sandbox.orderId, outcome, ...how }));
+      done(
+        sandbox.renewal?.from
+          ? await apiPost<PaymentResult>('/subscription/auto-renew/confirm', { mandateId: sandbox.renewal.mandateId, outcome })
+          : await apiPost<PaymentResult>('/payments/sandbox/complete', { orderId: sandbox.orderId, outcome, ...how }),
+      );
     } catch (err) {
       fail(err);
     }
@@ -135,6 +140,11 @@ export function useCheckout({ onPaid, onError }: { onPaid: (result: PaymentResul
             </ul>
           )}
           <p className="mt-1 text-price">{money(sandbox.amountMinor, sandbox.currency)}</p>
+          {sandbox.renewal && (
+            <p className="mt-1 text-body-sm">
+              {t(sandbox.renewal.plan === 'ANNUAL' ? 'Renews automatically: {price} each year, until you cancel.' : 'Renews automatically: {price} each month, until you cancel.', { price: money(sandbox.renewal.priceMinor, sandbox.currency) })}
+            </p>
+          )}
           <p className="mt-3 text-body-sm text-text-secondary">
             {t('This site is in test mode: no real payment is taken. Choose what the payment should do.')}
           </p>
@@ -180,7 +190,7 @@ export function useCheckout({ onPaid, onError }: { onPaid: (result: PaymentResul
           </fieldset>
           <div className="mt-5 flex flex-col gap-2">
             <button type="button" onClick={() => finishSandbox('paid')} className="rounded-md bg-primary px-4 py-3 text-button text-on-primary hover:bg-primary-hover">
-              {t('Pay {amountMinor} (test)', { amountMinor: money(sandbox.amountMinor, sandbox.currency) })}
+              {sandbox.renewal?.from ? t('Agree (test)') : t('Pay {amountMinor} (test)', { amountMinor: money(sandbox.amountMinor, sandbox.currency) })}
             </button>
             <button type="button" onClick={() => finishSandbox('failed')} className="rounded-md border border-text px-4 py-3 text-button text-text hover:bg-bg-muted">
               {t('Simulate a failed payment')}

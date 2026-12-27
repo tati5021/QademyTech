@@ -1005,7 +1005,7 @@
   },
   "UI-24": {
     "id": "UI-24",
-    "ranAt": "2026-12-26T15:33:44.365Z",
+    "ranAt": "2026-12-27T05:10:57.310Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -1016,9 +1016,9 @@
       },
       {
         "n": 2,
-        "action": "Download my data: qademy-data-2026-12-26.json with the account, 1 course, its certificate and the purchase",
+        "action": "Download my data: qademy-data-2026-12-27.json with the account, 1 course, its certificate and the purchase",
         "path": "/account",
-        "screenshot": "screenshots/UI-24/02-download-my-data-qademy-data-2026-12-26-json-wit.jpg"
+        "screenshot": "screenshots/UI-24/02-download-my-data-qademy-data-2026-12-27-json-wit.jpg"
       },
       {
         "n": 3,
@@ -1478,7 +1478,7 @@
   },
   "UI-30": {
     "id": "UI-30",
-    "ranAt": "2026-12-26T15:37:19.217Z",
+    "ranAt": "2026-12-27T05:11:14.789Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -1490,65 +1490,65 @@
       {
         "n": 2,
         "action": "Search by email: one account found",
-        "path": "/admin/users?q=tb-usr-ui-my4l1qi5-a9a4%40qademy.test&status=current&role=any",
+        "path": "/admin/users?q=tb-usr-ui-my5e4ick-a32f%40qademy.test&status=current&role=any",
         "screenshot": "screenshots/UI-30/02-search-by-email-one-account-found.jpg"
       },
       {
         "n": 3,
         "action": "The account: its details, sign-ins and actions",
-        "path": "/admin/users/cmy4l1zfa00kbcgqaa0k061pg",
+        "path": "/admin/users/cmy5e4paw0080r4qaytgzj51e",
         "screenshot": "screenshots/UI-30/03-the-account-its-details-sign-ins-and-actions.jpg"
       },
       {
         "n": 4,
         "action": "A reason under 10 characters is flagged",
-        "path": "/admin/users/cmy4l1zfa00kbcgqaa0k061pg",
+        "path": "/admin/users/cmy5e4paw0080r4qaytgzj51e",
         "screenshot": "screenshots/UI-30/04-a-reason-under-10-characters-is-flagged.jpg"
       },
       {
         "n": 5,
         "action": "Suspended: the banner gives the reason, and the history the admin",
-        "path": "/admin/users/cmy4l1zfa00kbcgqaa0k061pg",
+        "path": "/admin/users/cmy5e4paw0080r4qaytgzj51e",
         "screenshot": "screenshots/UI-30/05-suspended-the-banner-gives-the-reason-and-the-hi.jpg"
       },
       {
         "n": 6,
         "action": "Reactivate: the account is Active again",
-        "path": "/admin/users/cmy4l1zfa00kbcgqaa0k061pg",
+        "path": "/admin/users/cmy5e4paw0080r4qaytgzj51e",
         "screenshot": "screenshots/UI-30/06-reactivate-the-account-is-active-again.jpg"
       },
       {
         "n": 7,
         "action": "Delete: it asks for DELETE first",
-        "path": "/admin/users/cmy4l1zfa00kbcgqaa0k061pg",
+        "path": "/admin/users/cmy5e4paw0080r4qaytgzj51e",
         "screenshot": "screenshots/UI-30/07-delete-it-asks-for-delete-first.jpg"
       },
       {
         "n": 8,
         "action": "Deleted: an anonymous \"Deleted user\" with its history",
-        "path": "/admin/users/cmy4l1zfa00kbcgqaa0k061pg",
+        "path": "/admin/users/cmy5e4paw0080r4qaytgzj51e",
         "screenshot": "screenshots/UI-30/08-deleted-an-anonymous-deleted-user-with-its-histo.jpg"
       },
       {
         "n": 9,
         "action": "The Deleted filter lists it",
-        "path": "/admin/users?status=deleted&q=cmy4l1zfa00kbcgqaa0k061pg",
+        "path": "/admin/users?status=deleted&q=cmy5e4paw0080r4qaytgzj51e",
         "screenshot": "screenshots/UI-30/09-the-deleted-filter-lists-it.jpg"
       }
     ],
     "paths": [
       "/admin",
       "/admin/users",
-      "/admin/users?q=tb-usr-ui-my4l1qi5-a9a4%40qademy.test&status=current&role=any",
-      "/admin/users/cmy4l1zfa00kbcgqaa0k061pg",
-      "/admin/users?status=deleted&q=cmy4l1zfa00kbcgqaa0k061pg"
+      "/admin/users?q=tb-usr-ui-my5e4ick-a32f%40qademy.test&status=current&role=any",
+      "/admin/users/cmy5e4paw0080r4qaytgzj51e",
+      "/admin/users?status=deleted&q=cmy5e4paw0080r4qaytgzj51e"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-31": {
     "id": "UI-31",
-    "ranAt": "2026-12-26T15:37:28.208Z",
+    "ranAt": "2026-12-27T05:11:22.887Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -1575,67 +1575,67 @@
   },
   "UI-32": {
     "id": "UI-32",
-    "ranAt": "2026-12-26T15:37:40.864Z",
+    "ranAt": "2026-12-27T05:11:32.375Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "Support opens the edit form: name, email, verified and instructor, but no admin role",
-        "path": "/admin/users/cmy4l2gdx00m2cgqaemslg38z",
+        "path": "/admin/users/cmy5e531x009rr4qabswn5qrl",
         "screenshot": "screenshots/UI-32/01-support-opens-the-edit-form-name-email-verified-.jpg"
       },
       {
         "n": 2,
         "action": "Rename and make an instructor: saved, with the note in the history",
-        "path": "/admin/users/cmy4l2gdx00m2cgqaemslg38z",
+        "path": "/admin/users/cmy5e531x009rr4qabswn5qrl",
         "screenshot": "screenshots/UI-32/02-rename-and-make-an-instructor-saved-with-the-not.jpg"
       },
       {
         "n": 3,
         "action": "A super admin makes them a content moderator (after confirming)",
-        "path": "/admin/users/cmy4l2gdx00m2cgqaemslg38z",
+        "path": "/admin/users/cmy5e531x009rr4qabswn5qrl",
         "screenshot": "screenshots/UI-32/03-a-super-admin-makes-them-a-content-moderator-aft.jpg"
       }
     ],
     "paths": [
-      "/admin/users/cmy4l2gdx00m2cgqaemslg38z"
+      "/admin/users/cmy5e531x009rr4qabswn5qrl"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-33": {
     "id": "UI-33",
-    "ranAt": "2026-12-26T15:37:47.228Z",
+    "ranAt": "2026-12-27T05:11:37.725Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "Tick every account on the page: the bulk action bar appears",
-        "path": "/admin/users?q=Bulk39a838",
+        "path": "/admin/users?q=Bulkccd776",
         "screenshot": "screenshots/UI-33/01-tick-every-account-on-the-page-the-bulk-action-b.jpg"
       },
       {
         "n": 2,
         "action": "Suspend them with a reason: two are suspended, the staff account is skipped and says why",
-        "path": "/admin/users?q=Bulk39a838",
+        "path": "/admin/users?q=Bulkccd776",
         "screenshot": "screenshots/UI-33/02-suspend-them-with-a-reason-two-are-suspended-the.jpg"
       },
       {
         "n": 3,
         "action": "Delete two after typing DELETE: they leave the list",
-        "path": "/admin/users?q=Bulk39a838",
+        "path": "/admin/users?q=Bulkccd776",
         "screenshot": "screenshots/UI-33/03-delete-two-after-typing-delete-they-leave-the-li.jpg"
       }
     ],
     "paths": [
-      "/admin/users?q=Bulk39a838"
+      "/admin/users?q=Bulkccd776"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-34": {
     "id": "UI-34",
-    "ranAt": "2026-12-26T15:37:51.572Z",
+    "ranAt": "2026-12-27T05:11:41.390Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -1647,20 +1647,20 @@
       {
         "n": 2,
         "action": "Filter by action and account: one entry",
-        "path": "/admin/audit?action=user.suspend&actor=&target=cmy4l2omf00mocgqazd3my4up&from=&to=",
+        "path": "/admin/audit?action=user.suspend&actor=&target=cmy5e5a0000adr4qahpanmfrf&from=&to=",
         "screenshot": "screenshots/UI-34/02-filter-by-action-and-account-one-entry.jpg"
       },
       {
         "n": 3,
         "action": "Open it: who, the reason, and the values before and after",
-        "path": "/admin/audit?action=user.suspend&actor=&target=cmy4l2omf00mocgqazd3my4up&from=&to=",
+        "path": "/admin/audit?action=user.suspend&actor=&target=cmy5e5a0000adr4qahpanmfrf&from=&to=",
         "screenshot": "screenshots/UI-34/03-open-it-who-the-reason-and-the-values-before-and.jpg"
       },
       {
         "n": 4,
-        "action": "Download CSV: qademy-audit-log-2026-12-26.csv",
-        "path": "/admin/audit?action=user.suspend&actor=&target=cmy4l2omf00mocgqazd3my4up&from=&to=",
-        "screenshot": "screenshots/UI-34/04-download-csv-qademy-audit-log-2026-12-26-csv.jpg"
+        "action": "Download CSV: qademy-audit-log-2026-12-27.csv",
+        "path": "/admin/audit?action=user.suspend&actor=&target=cmy5e5a0000adr4qahpanmfrf&from=&to=",
+        "screenshot": "screenshots/UI-34/04-download-csv-qademy-audit-log-2026-12-27-csv.jpg"
       },
       {
         "n": 5,
@@ -1672,7 +1672,7 @@
     "paths": [
       "/admin",
       "/admin/audit",
-      "/admin/audit?action=user.suspend&actor=&target=cmy4l2omf00mocgqazd3my4up&from=&to=",
+      "/admin/audit?action=user.suspend&actor=&target=cmy5e5a0000adr4qahpanmfrf&from=&to=",
       "/admin"
     ],
     "failedRequests": [],
@@ -4195,7 +4195,7 @@
   },
   "UI-98": {
     "id": "UI-98",
-    "ranAt": "2026-12-27T02:02:48.507Z",
+    "ranAt": "2026-12-27T05:12:12.773Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -4226,25 +4226,25 @@
   },
   "UI-99": {
     "id": "UI-99",
-    "ranAt": "2026-12-27T02:02:53.779Z",
+    "ranAt": "2026-12-27T05:12:16.792Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "A learner opens the shared link: the coupon is applied and the price is ₹375",
-        "path": "/courses/tb-coupon-ann2?coupon=TBE66Q-UI",
+        "path": "/courses/tb-coupon-ann2?coupon=TB5SNR-UI",
         "screenshot": "screenshots/UI-99/01-a-learner-opens-the-shared-link-the-coupon-is-ap.jpg"
       },
       {
         "n": 2,
         "action": "Another course’s coupon is refused, with the reason",
-        "path": "/courses/tb-coupon-ann2?coupon=TBE66Q-UI",
+        "path": "/courses/tb-coupon-ann2?coupon=TB5SNR-UI",
         "screenshot": "screenshots/UI-99/02-another-course-s-coupon-is-refused-with-the-reas.jpg"
       },
       {
         "n": 3,
         "action": "The test checkout asks for ₹375",
-        "path": "/courses/tb-coupon-ann2?coupon=TBE66Q-UI",
+        "path": "/courses/tb-coupon-ann2?coupon=TB5SNR-UI",
         "screenshot": "screenshots/UI-99/03-the-test-checkout-asks-for-375.jpg"
       },
       {
@@ -4261,7 +4261,7 @@
       }
     ],
     "paths": [
-      "/courses/tb-coupon-ann2?coupon=TBE66Q-UI",
+      "/courses/tb-coupon-ann2?coupon=TB5SNR-UI",
       "/learn/tb-coupon-ann2",
       "/purchases"
     ],
@@ -5132,7 +5132,7 @@
   },
   "UI-127": {
     "id": "UI-127",
-    "ranAt": "2026-12-27T02:03:13.776Z",
+    "ranAt": "2026-12-27T05:18:35.980Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -5195,7 +5195,7 @@
   },
   "UI-128": {
     "id": "UI-128",
-    "ranAt": "2026-12-27T02:03:28.402Z",
+    "ranAt": "2026-12-27T05:18:47.686Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -7873,7 +7873,7 @@
   },
   "UI-195": {
     "id": "UI-195",
-    "ranAt": "2026-12-27T01:36:31.540Z",
+    "ranAt": "2026-12-27T05:15:59.373Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -7905,7 +7905,7 @@
   },
   "UI-196": {
     "id": "UI-196",
-    "ranAt": "2026-12-27T01:52:39.231Z",
+    "ranAt": "2026-12-27T05:17:54.195Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -7991,6 +7991,42 @@
       "/business/buy?course=tb-nrf-course",
       "/subscribe",
       "/courses/tb-nrf-course"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-197": {
+    "id": "UI-197",
+    "ranAt": "2026-12-27T05:18:21.562Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Automatic renewal is chosen, not given",
+        "path": "/subscribe",
+        "screenshot": "screenshots/UI-197/01-automatic-renewal-is-chosen-not-given.jpg"
+      },
+      {
+        "n": 2,
+        "action": "The checkout says what is charged each month",
+        "path": "/subscribe",
+        "screenshot": "screenshots/UI-197/02-the-checkout-says-what-is-charged-each-month.jpg"
+      },
+      {
+        "n": 3,
+        "action": "When the next charge is, and how to stop it",
+        "path": "/subscribe",
+        "screenshot": "screenshots/UI-197/03-when-the-next-charge-is-and-how-to-stop-it.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Cancelled, then turned on again without paying, on a phone",
+        "path": "/subscribe",
+        "screenshot": "screenshots/UI-197/04-cancelled-then-turned-on-again-without-paying-on.jpg"
+      }
+    ],
+    "paths": [
+      "/subscribe"
     ],
     "failedRequests": [],
     "consoleErrors": []

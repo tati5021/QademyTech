@@ -23,6 +23,7 @@ import {
   type SessionUser,
 } from '@qademy/shared';
 import { NotificationsService } from '../notifications/notifications.service';
+import { RenewalsService } from '../commerce/renewals.service';
 import { eraseAccount } from '../users/erase-account';
 import { TwoStepService } from '../auth/two-step.service';
 
@@ -100,6 +101,7 @@ export class AdminService {
   constructor(
     private readonly notifications: NotificationsService,
     private readonly twoStep: TwoStepService,
+    private readonly renewals: RenewalsService,
   ) {}
 
   /** Search by name, email or exact account id; newest first, a page at a time. */
@@ -381,6 +383,7 @@ export class AdminService {
       prisma.auditLog.create({ data: { actorId: me.id, action: 'user.suspend', targetType: 'user', targetId: u.id, before: { suspendedAt: null }, after: { suspendedAt: now.toISOString(), reason: text } } }),
     ]);
     this.logger.log(`Account ${u.id} suspended by ${me.id}`);
+    await this.stopRenewal(u.id);
     await this.mail(u.email, 'account-suspended', { name: u.name, reason: text }, u.id);
   }
 
@@ -394,6 +397,11 @@ export class AdminService {
     await this.mail(u.email, 'account-reactivated', { name: u.name, loginUrl: `${appUrl()}/login` }, u.id);
   }
 
+  /** No more automatic charges (FR-PAY-008). If Razorpay can't be reached, the hourly check tries again. */
+  private stopRenewal(userId: string) {
+    return this.renewals.stopFor(userId).catch((e: unknown) => this.logger.warn(`Automatic renewal of ${userId} is still to be stopped: ${(e as Error).message}`));
+  }
+
   private async doRemove(me: SessionUser, u: Target, reason: string) {
     const taught = await prisma.course.count({ where: { instructorId: u.id } });
     if (taught) {
@@ -403,6 +411,7 @@ export class AdminService {
       });
     }
     const text = reason.trim();
+    await this.stopRenewal(u.id);
     await eraseAccount(u, { actorId: me.id, action: 'user.delete', reason: text, drafts: true });
     this.logger.log(`Account ${u.id} deleted by ${me.id}`);
     await this.mail(u.email, 'account-closed', { name: u.name, reason: text }, u.id);

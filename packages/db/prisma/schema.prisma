@@ -230,6 +230,7 @@ model User {
   affiliate           Affiliate?
   affiliateSales      OrderItem[] @relation("AffiliateSales")
   subscription        Subscription?
+  subscriptionMandates SubscriptionMandate[]
   subscriptionEarnings SubscriptionEarning[]
   giftsAccepted       Gift[]
   company             Company?       @relation("CompanyManager")
@@ -1622,6 +1623,8 @@ model Subscription {
   /// The `accessUntil` the reminder to renew, and the notice that it ended, went out for: one of each per period.
   remindedFor DateTime?
   endedFor    DateTime?
+  /// With automatic renewal: the courses stay open until then while the gateway tries a failed charge again.
+  graceUntil  DateTime?
   user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([accessUntil])
@@ -1637,9 +1640,47 @@ model SubscriptionPeriod {
   netMinor  Int              @default(0)
   poolPct   Int?
   poolMinor Int              @default(0)
+  /// Paid through automatic renewal: its first payment, or a renewal.
+  mandateId String?
+  mandate   SubscriptionMandate? @relation(fields: [mandateId], references: [id], onDelete: SetNull)
   order     Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([startsAt, endsAt])
+  @@index([mandateId])
+}
+
+/// FR-PAY-008: a learner's permission to renew their subscription automatically, at the price they agreed to. Razorpay
+/// (a Razorpay subscription) makes the charges and tells the API; the sandbox's are made by the hourly check.
+model SubscriptionMandate {
+  id             String           @id @default(cuid())
+  userId         String
+  plan           SubscriptionPlan
+  priceMinor     Int
+  gateway        PaymentGateway
+  /// Razorpay's subscription (sub_...) and plan (plan_...).
+  gatewayRef     String?          @unique
+  gatewayPlanRef String?
+  status         MandateStatus    @default(PENDING)
+  /// Set when it was turned on for a subscription already paid for: the first charge is on that day. Null: paid at once.
+  startsAt       DateTime?
+  /// The last charge failed, and the gateway is trying again.
+  failedAt       DateTime?
+  activatedAt    DateTime?
+  endedAt        DateTime?
+  /// cancelled, unpaid, account, replaced or gateway.
+  endReason      String?
+  createdAt      DateTime         @default(now())
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  periods        SubscriptionPeriod[]
+
+  @@index([userId, status])
+  @@index([status])
+}
+
+enum MandateStatus {
+  PENDING
+  ACTIVE
+  ENDED
 }
 
 /// FR-PAY-008: a month (India time, "2026-12") whose pool was split between courses by learning days.

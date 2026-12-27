@@ -168,6 +168,7 @@ export const suites = {
   'API-TEAM': 'Seats for teams: buying, inviting, joining and progress (API)',
   'API-RGN': 'Regional prices: regions, prices shown and paid, sales and coupons (API)',
   'API-GIFT': 'Gifts: paying, sending, accepting and sending again (API)',
+  'API-REN': 'Automatic renewal of subscriptions: agreeing, charges, failures and stopping (API)',
   'API-SUB': 'Subscriptions: paying, access, cancelling, pay by learning, reminders and instructors opting in (API)',
   'API-NTE': 'Notes and bookmarks on course pages, for learners enrolled in the course (API)',
   'API-CVR': 'Course versions: the list of a course’s versions and comparing two of them, for its instructor and reviewers (API)',
@@ -5237,6 +5238,36 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'Logged in, open every place with a button that takes a payment: a paid course’s page, its player, the cart, a gift, company seats and the subscription. Do it on a computer and at 360 px, in English and in Hindi.',
     expected: 'Beside each button it says that payments are not refunded, with a link that opens the refund part of the Terms of Use in a new tab; screen readers hear it with the button. Nothing overflows, and no accessibility problems are found.',
+  },
+  {
+    id: 'UT-SUB-04', title: 'When an automatically renewed period ends, and when renewal can still be turned on', requirements: ['FR-PAY-008'],
+    level: 'Unit', type: 'Boundary',
+    steps: 'Work out the end of a renewed month with Razorpay’s own end, without one and with one that makes no sense; the days it stays open; turn renewal on two days before the end and a second later.',
+    expected: 'Razorpay’s end is used when it is near ours, so the next charge falls on it. The courses stay open 4 more days. Two days before is the last moment to turn it on.',
+  },
+  {
+    id: 'API-REN-01', title: 'A subscription renews by itself for who chose it, until they cancel', requirements: ['FR-PAY-008', 'FR-PAY-009'],
+    level: 'API', type: 'Positive',
+    steps: 'Subscribe with automatic renewal in the test checkout; change the price; run the reminders twice at once two days before the end, and the hourly check twice after it; cancel, resume and let it end.',
+    expected: 'One email says when and how much. One charge at the agreed price, with its own invoice, starts where the last period ended. After cancelling nothing is charged, also after resuming.',
+  },
+  {
+    id: 'API-REN-02', title: 'Razorpay’s automatic charges count once, and failed ones are tried again', requirements: ['FR-PAY-008', 'NFR-006'],
+    level: 'API', type: 'Security',
+    steps: 'With a made-up Razorpay, agree to renewal, confirm with wrong and right signatures; send its messages of a charge, one failed twice, one charged three times at once, one of another amount, an unsigned one and one that gives up.',
+    expected: 'Only the right signature counts. Each charge makes one order. While a failed charge is tried again the courses stay open and the learner is told once; when Razorpay gives up, renewal is off and they are told.',
+  },
+  {
+    id: 'API-REN-03', title: 'Renewal is turned on for a running subscription, and ends with a cancellation or the account', requirements: ['FR-PAY-008', 'FR-PAY-009', 'FR-ACC-008'],
+    level: 'API', type: 'Negative',
+    steps: 'Turn renewal on with wrong prices, signatures and someone else’s request, then rightly; cancel while Razorpay can’t be reached and again when it can; suspend one account and delete another.',
+    expected: 'Nothing is charged before the paid time ends. It never says cancelled while Razorpay could still charge. A suspended or deleted account is charged no more, and none is deleted while the charges can’t be stopped.',
+  },
+  {
+    id: 'UI-197', title: 'A learner chooses automatic renewal, cancels it and turns it on again', requirements: ['FR-PAY-008', 'FR-PAY-009', 'NFR-013'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In Chrome, tick Renew automatically and pay for a month; cancel at 320 px and turn automatic renewal on again.',
+    expected: 'The box starts empty. The checkout and the page say how much is charged and when. Turning it on again costs nothing now. No sideways scroll and no accessibility problems.',
   },
 ];
 

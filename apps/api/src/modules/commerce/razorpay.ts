@@ -41,6 +41,11 @@ export function isValidPaymentSignature(orderId: string, paymentId: string, sign
   return sameHex(hmacHex(keySecret, `${orderId}|${paymentId}`), signature);
 }
 
+/** Checkout's reply for a subscription (automatic renewal): HMAC-SHA256(payment_id + "|" + subscription_id) with the key secret. */
+export function isValidSubscriptionSignature(paymentId: string, subscriptionId: string, signature: string, keySecret: string): boolean {
+  return sameHex(hmacHex(keySecret, `${paymentId}|${subscriptionId}`), signature);
+}
+
 /** Webhooks: X-Razorpay-Signature = HMAC-SHA256(raw request body) with the webhook secret. */
 export function isValidWebhookSignature(rawBody: Buffer | string, signature: string, webhookSecret: string): boolean {
   return sameHex(hmacHex(webhookSecret, rawBody), signature);
@@ -68,6 +73,54 @@ export async function createRazorpayOrder(input: { amountMinor: number; currency
   if (!res.ok || !body.id) throw new Error(`Razorpay order failed (${res.status}): ${body.error?.description ?? 'no description'}`);
   if (body.amount !== input.amountMinor) throw new Error('Razorpay order amount does not match');
   return body as RazorpayOrder;
+}
+
+async function call<T extends { id?: string }>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+  const { RAZORPAY_KEY_ID: id, RAZORPAY_KEY_SECRET: secret } = process.env;
+  if (!id || !secret) throw new Error('Razorpay keys are not set');
+  const base = (process.env.RAZORPAY_API_URL ?? 'https://api.razorpay.com').replace(/\/$/, '');
+  const res = await fetch(`${base}/v1${path}`, {
+    method,
+    headers: { 'content-type': 'application/json', authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString('base64')}` },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(15_000),
+  });
+  const reply = (await res.json().catch(() => ({}))) as T & { error?: { description?: string } };
+  if (!res.ok || !reply.id) throw new Error(`Razorpay ${method} ${path} failed (${res.status}): ${reply.error?.description ?? 'no description'}`);
+  return reply;
+}
+
+/** A plan of Razorpay Subscriptions: what is charged each month or year (POST /v1/plans). Returns its id. */
+export async function createRazorpayPlan(input: { yearly: boolean; name: string; amountMinor: number }): Promise<string> {
+  const plan = await call<{ id: string }>('POST', '/plans', { period: input.yearly ? 'yearly' : 'monthly', interval: 1, item: { name: input.name, amount: input.amountMinor, currency: 'INR' } });
+  return plan.id;
+}
+
+/**
+ * A Razorpay subscription, for the learner to agree to in Checkout (POST /v1/subscriptions). Without `startAt` the first
+ * period is charged there; with it, only a small amount that Razorpay gives back, and the first charge is on that day.
+ */
+export async function createRazorpaySubscription(input: { planId: string; totalCount: number; startAt: Date | null; notes: Record<string, string> }): Promise<string> {
+  const sub = await call<{ id: string }>('POST', '/subscriptions', {
+    plan_id: input.planId,
+    total_count: input.totalCount,
+    quantity: 1,
+    customer_notify: true,
+    ...(input.startAt ? { start_at: Math.floor(input.startAt.getTime() / 1000) } : {}),
+    notes: input.notes,
+  });
+  return sub.id;
+}
+
+/** No more charges, from now on. A subscription that already ended at Razorpay, or that it no longer charges (halted), is fine too. */
+export async function cancelRazorpaySubscription(id: string): Promise<void> {
+  const path = `/subscriptions/${encodeURIComponent(id)}`;
+  try {
+    await call('POST', `${path}/cancel`, { cancel_at_cycle_end: false });
+  } catch (err) {
+    const { status } = await call<{ id: string; status?: string }>('GET', path).catch(() => ({ status: undefined }));
+    if (!['cancelled', 'completed', 'expired', 'halted'].includes(status ?? '')) throw err;
+  }
 }
 
 /** The parts of a Razorpay payment (GET /v1/payments/:id, webhook payload.payment.entity) the site uses. */

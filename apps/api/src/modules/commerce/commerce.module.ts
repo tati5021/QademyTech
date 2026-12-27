@@ -29,6 +29,7 @@ import { PromotionsController } from './promotions.controller';
 import { PromotionsService } from './promotions.service';
 import { RevenueShareController } from './revenue-share.controller';
 import { RevenueShareService } from './revenue-share.service';
+import { RenewalsService } from './renewals.service';
 import { SubscriptionIncomeService } from './subscription-income.service';
 import { AdminSubscriptionsController, ProgramsController, SubscriptionController } from './subscriptions.controller';
 import { SubscriptionsService } from './subscriptions.service';
@@ -38,7 +39,7 @@ import { WishlistService } from './wishlist.service';
 @Module({
   imports: [AuthModule, NotificationsModule],
   controllers: [CommerceController, CartController, RevenueShareController, EarningsController, PayoutsController, TransactionsController, PayoutWebhookController, PriceTiersController, DashboardController, CouponsController, PromotionsController, WishlistController, SubscriptionController, ProgramsController, AdminSubscriptionsController, GiftsController, RegionalPricesController, BusinessController, AffiliateController, AdminAffiliatesController, ConsentController],
-  providers: [CommerceService, CartService, RevenueShareService, EarningsService, PayoutsService, PriceTiersService, DashboardService, CouponsService, PromotionsService, WishlistService, SubscriptionIncomeService, SubscriptionsService, GiftMailer, GiftsService, RegionalPricesService, BusinessService, AffiliatesService],
-  exports: [CommerceService],
+  providers: [CommerceService, CartService, RevenueShareService, EarningsService, PayoutsService, PriceTiersService, DashboardService, CouponsService, PromotionsService, WishlistService, SubscriptionIncomeService, RenewalsService, SubscriptionsService, GiftMailer, GiftsService, RegionalPricesService, BusinessService, AffiliatesService],
+  exports: [CommerceService, RenewalsService],
 })
 export class CommerceModule {}
