@@ -127,9 +127,6 @@ export function parseCourseLanguages(value: unknown): string[] | null {
   return out.length > MAX_COURSE_LANGUAGES ? null : out;
 }
 
-/** Guests' course languages are kept in this cookie ("en,hi"), as signed-in people's are kept with their account. */
-export const COURSE_LANGUAGES_COOKIE = 'qademy_course_languages';
-
 /** GET and PUT /api/account/preferences. */
 export interface Preferences {
   timeZone: string;

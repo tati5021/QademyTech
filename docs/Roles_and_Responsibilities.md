@@ -55,7 +55,7 @@ Who uses qademy.tech, what each of them is responsible for, and what each can do
 | Buy seats for a company, invite people and see their progress in its courses | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Join a company’s team from an invitation, and leave it | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Edit profile, download own data | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Choose the languages they learn in | ✅ (kept on the device) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Choose the languages they learn in | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Set own time zone for dates, times and emails | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Choose the currency shown beside rupee prices | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Choose which optional cookies Qademy may use | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -146,7 +146,6 @@ Notes:
   - filter it by topic, level, price, rating, study time and language, and sort it by relevance, rating or price;
   - open course pages (outcomes, syllabus, requirements, instructor, price, rating and reviews);
   - try a course's free preview pages;
-  - choose the languages they learn in (from the globe in the header or footer), kept on their device: the catalog and search start with courses in those languages;
   - check a certificate on its public verification page;
   - use the site in English or Hindi, chosen in the footer (FR-ADV-008);
   - take skill and placement tests and see career tracks, without an account (FR-ADV-006, FR-ADV-007);
@@ -210,7 +209,7 @@ Notes:
     - take skill and placement tests (`/skill-tests`) and see their level, what to work on and courses to start with (FR-ADV-006);
     - follow a career track (`/career-tracks`): its learning paths, projects and interview questions, ticking off what they have done (FR-ADV-007);
     - use the mobile app: learn, keep lectures on the phone to watch without a connection, and get push notifications (NFR-014, FR-LRN-012, FR-NOT-006, partly built);
-    - use the site in English or Hindi, chosen in the footer or Account › Preferences (FR-ADV-008);
+    - use the site in English or Hindi, chosen in the footer (FR-ADV-008);
     - hand in work for an assignment page (a written answer, a link or files, as it asks) with the Assignment button beside the player, change it until it is graded, and hand it in again if the instructor sends it back; see the grade and feedback, and are told of them; a pass completes the page (FR-LRN-008);
     - grade other learners' work, without names, for an assignment graded by peers, once they have handed in their own (FR-LRN-008);
     - get a PDF certificate with a public verification link when they finish a course, and add it to their LinkedIn profile or share it in a LinkedIn post from its page (FR-CRT-003).

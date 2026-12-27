@@ -405,7 +405,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
             <p className="mt-3 text-body-sm text-text-secondary" data-testid="language-preference">
               {rich(t, 'Showing courses in {preferred}, your course languages. {link} · {link2}', { preferred: languageList(preferred), link: <Link href={hrefWith(filters, { languages: 'all' })} className="font-semibold text-primary underline underline-offset-2">
                 {t('Show all languages')}
-              </Link>, link2: <Link href="/course-languages" className="font-semibold text-primary underline underline-offset-2">
+              </Link>, link2: <Link href="/account#preferences" className="font-semibold text-primary underline underline-offset-2">
                 {t('Change')}
               </Link> })}
             </p>

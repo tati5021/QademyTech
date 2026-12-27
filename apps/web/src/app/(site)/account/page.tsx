@@ -74,7 +74,7 @@ export default async function AccountPage() {
           </p>
         </div>
         <TimeZoneSetting initial={user.timeZone} zones={getTimeZoneChoices(user.timeZone)} />
-        <CourseLanguagesSetting initial={user.courseLanguages} offered={languages} signedIn />
+        <CourseLanguagesSetting initial={user.courseLanguages} offered={languages} />
         <CurrencySetting initial={currency.chosen} automatic={currency.automatic} signedIn />
       </div>
 

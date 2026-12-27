@@ -8,7 +8,7 @@ import { getCategories } from '@/lib/catalog';
 import { getCart, getUnreadCount } from '@/lib/learning';
 import { AccountMenu, BusinessMenu, CartMenu, ExploreMenu, NotificationsMenu, TeachMenu } from './header-menus';
 import { headerIconItem as iconButton, headerItem } from './header-styles';
-import { GlobeIcon, HeartIcon, SearchIcon } from './icons';
+import { HeartIcon, SearchIcon } from './icons';
 import { ThemeSwitch } from './theme-switch';
 
 const button = 'h-10 items-center rounded-md px-4 text-button transition-colors';
@@ -72,14 +72,6 @@ export async function SiteHeader() {
             </>
           )}
           <ThemeSwitch className="hidden sm:block" />
-          <Link
-            href="/course-languages"
-            className={`${iconButton} ml-1 hidden border border-text md:grid`}
-            aria-label={t('Languages')}
-            title={t('Languages')}
-          >
-            <GlobeIcon />
-          </Link>
         </div>
       </nav>
     </header>
