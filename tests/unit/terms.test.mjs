@@ -11,6 +11,7 @@ tc('UT-TRM-01', () => {
   assert.equal(new Set(TERMS.map((s) => s.id)).size, TERMS.length);
   const says = (id, text) => assert.ok(JSON.stringify(TERMS.find((s) => s.id === id)).includes(text), text);
   says('subscriptions', `${RENEWAL_REMINDER_DAYS.MONTHLY} days before a month ends and ${RENEWAL_REMINDER_DAYS.ANNUAL} days before a year ends`);
+  says('refunds', 'Payments are not refunded.');
   says('gifts-and-teams', `${WORDS[GIFT_LIMITS.sends]} times in all`);
   says('exams', `leaving the exam ${WORDS[EXAM_LIMITS.leaves]} times hands it in`);
 });

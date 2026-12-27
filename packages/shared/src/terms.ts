@@ -48,7 +48,7 @@ export const TERMS: PolicySection[] = [
           'You may not copy, record, sell, share or publish a course, or teach from it, without its owner’s permission.',
         ],
       },
-      'A course you bought, or joined for free, stays open to you for as long as Qademy runs it, even if it is no longer on sale. We may take a course away if the law or somebody’s rights require it. [If you paid for it, we will then (give a refund, in full or in part).] Instructors can change their courses, and each change is reviewed before you see it.',
+      'A course you bought, or joined for free, stays open to you for as long as Qademy runs it, even if it is no longer on sale. We may take a course away if the law or somebody’s rights require it. [Lawyer to confirm: whether money must be given back if you paid for it.] Instructors can change their courses, and each change is reviewed before you see it.',
     ],
   },
   {
@@ -77,18 +77,11 @@ export const TERMS: PolicySection[] = [
   },
   {
     id: 'refunds',
-    heading: 'Cancelling and refunds',
+    heading: 'No refunds',
     blocks: [
-      '[Company to decide. Qademy has no refund rule today, and refunds are made by hand. The text below is a proposal.]',
-      {
-        list: [
-          'We give your money back if you were charged twice, if you paid but didn’t get the course, or if the course is broken or clearly not as described and we can’t put it right in a reasonable time.',
-          'If you change your mind about a course: [no refund, or a refund within (number) days if you have opened less than (part) of it].',
-          'For a subscription, a gift or company seats: [the rule for each].',
-          'Write to [support email address] with your receipt number. We answer within [number of days], and send the money back the way you paid, within [number of days].',
-          'After a refund, [the course closes for you].',
-        ],
-      },
+      'Payments are not refunded. This goes for courses, subscriptions, gifts and company seats, also if you change your mind or don’t finish. Before you pay, look at the course’s page and open its free preview pages, if it has any.',
+      'You can cancel a subscription at any time, and it stays open until the time you paid for is over.',
+      '[Lawyer to confirm which cases the law still requires money back for, such as being charged twice, paying without getting the course, or a course that is broken or not as described.] If one of these happens to you, write to [support email address] with your receipt number.',
       'If you live in the EU or the UK, you may have 14 days to withdraw from a purchase. [Lawyer to complete: whether this right ends once you open the course, the consent needed at checkout, and the withdrawal button the EU has asked for since 19 June 2026. Checkout has neither today.]',
       'Nothing here takes away a right the law gives you as a consumer.',
     ],
@@ -150,7 +143,7 @@ export const TERMS: PolicySection[] = [
     heading: 'If something goes wrong with an account',
     blocks: [
       'We may remove what you posted, or suspend or close your account, if you seriously or repeatedly break these terms, or if the law requires it. We tell you the reason by email. Where we can, we warn you first. If you think we are wrong, write to us and a person will look at it again.',
-      'If we close your account and you had paid for courses, [the rule on giving money back].',
+      'If we close your account for breaking these terms, what you paid is not refunded. [Lawyer to confirm.]',
     ],
   },
   {

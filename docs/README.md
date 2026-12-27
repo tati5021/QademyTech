@@ -408,7 +408,8 @@ Everyone accepts them at sign-up. The text is in `packages/shared/src/terms.ts` 
 layout (`components/legal/legal-page.tsx`) and the same draft rules as the privacy policy: `TERMS_DRAFT`, `TERMS_VERSION`,
 `UT-TRM-01`. The copy for the lawyer, with questions, is `docs/legal/Qademy_Terms_of_Use_Draft.docx`.
 
-- **To decide:** the refund rule. There is none today, and refunds are made by hand in Razorpay.
+- **Refunds:** none, as the company decided on 27 December 2026. The lawyer still has to say when the law requires money back
+  all the same, such as for a double charge; those are made by hand in Razorpay.
 - **Not built:** asking people to accept a new version, and for buyers in the EU the consent and the withdrawal button that
   their law may require at checkout.
 
