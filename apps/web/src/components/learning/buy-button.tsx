@@ -1,18 +1,20 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { CheckoutReply, CouponCheck } from '@qademy/shared';
 import { ApiError, apiPost } from '@/lib/api';
 import { money } from '@/lib/money';
 import { useCheckout } from './checkout';
 import { CouponField } from './coupon-field';
+import { NoRefunds } from './no-refunds';
 import { useT } from '@/components/language';
 import { rich } from '@/lib/rich';
 
 /**
  * Buy one paid course straight away: collects the payment, then opens the course. With `coupons`, the learner can
- * apply a coupon code first (FR-PAY-005); `initialCoupon` comes from a shared ?coupon= link.
+ * apply a coupon code first (FR-PAY-005); `initialCoupon` comes from a shared ?coupon= link. A page that shows the
+ * note about refunds elsewhere gives its id as `noteId`.
  */
 export function BuyButton({
   slug,
@@ -20,15 +22,18 @@ export function BuyButton({
   children,
   coupons = false,
   initialCoupon = '',
+  noteId,
 }: {
   slug: string;
   className?: string;
   children: React.ReactNode;
   coupons?: boolean;
   initialCoupon?: string;
+  noteId?: string;
 }) {
   const t = useT();
   const router = useRouter();
+  const ownNote = useId();
   const [coupon, setCoupon] = useState<CouponCheck | null>(null);
   const open = () => {
     router.push(`/learn/${slug}`);
@@ -63,6 +68,7 @@ export function BuyButton({
         onClick={() => pay(() => apiPost<CheckoutReply>('/payments/checkout', { slug, ...(coupon ? { coupon: coupon.code } : {}) }))}
         disabled={busy}
         aria-busy={busy}
+        aria-describedby={noteId ?? ownNote}
         className={`rounded-md bg-primary px-4 py-3 text-button text-on-primary transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70 ${className}`}
       >
         {busy ? (
@@ -78,6 +84,11 @@ export function BuyButton({
           children
         )}
       </button>
+      {!noteId && (
+        <p className="text-caption text-text-secondary">
+          <NoRefunds id={ownNote} />
+        </p>
+      )}
       {error && (
         <p role="alert" className="mt-2 text-body-sm text-danger-600">
           {error}

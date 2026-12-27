@@ -5232,6 +5232,12 @@ export const testCases = [
     steps: 'Open the Terms of Use from the footer; read them on a computer and a phone, in the light and dark theme; follow their links to the other terms and the privacy policy.',
     expected: 'The page opens. While it is a draft it says so, marks its blanks and stays out of search engines. The other terms and the policy open from it, and no accessibility problems are found.',
   },
+  {
+    id: 'UI-196', title: 'Buyers are told that payments are not refunded before they pay', requirements: ['FR-PAY-001', 'FR-PAY-002'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Logged in, open every place with a button that takes a payment: a paid course’s page, its player, the cart, a gift, company seats and the subscription. Do it on a computer and at 360 px, in English and in Hindi.',
+    expected: 'Beside each button it says that payments are not refunded, with a link that opens the refund part of the Terms of Use in a new tab; screen readers hear it with the button. Nothing overflows, and no accessibility problems are found.',
+  },
 ];
 
 for (const c of testCases) c.suite = c.id.replace(/-\d+$/, '');

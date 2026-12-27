@@ -7,6 +7,7 @@ import { input, label, primaryBtn } from '@/components/builder/ui';
 import { ApiError, apiPost } from '@/lib/api';
 import { money } from '@/lib/money';
 import { useCheckout } from './checkout';
+import { NoRefunds } from './no-refunds';
 import { useT } from '@/components/language';
 import { rich } from '@/lib/rich';
 
@@ -102,12 +103,13 @@ export function GiftForm({ slug, priceMinor, currency, testMode }: { slug: strin
     <>
       <form ref={form} onSubmit={submit} noValidate className="mt-2">
         <GiftToFields id="gift" value={value} problems={problems} onChange={(next, key) => { setValue(next); setProblems(without(problems, key)); }} />
-        <button type="submit" className={`${primaryBtn} mt-6`} disabled={busy} aria-busy={busy}>
+        <button type="submit" className={`${primaryBtn} mt-6`} disabled={busy} aria-busy={busy} aria-describedby="gift-refunds">
           {t('Buy the gift for {priceMinor}', { priceMinor: money(priceMinor, currency) })}
         </button>
         <p className="mt-3 text-caption text-text-secondary">
           {testMode ? t('Test mode: no real payment is taken.') + ' ' : t('Pay securely through Razorpay.') + ' '}
-          {t('The gift is sent as soon as it is paid, and the course is theirs to keep. If the address is wrong, you can change it until the gift is accepted.')}
+          {t('The gift is sent as soon as it is paid, and the course is theirs to keep. If the address is wrong, you can change it until the gift is accepted.')}{' '}
+          <NoRefunds id="gift-refunds" />
         </p>
       </form>
       {error && !anyProblem(problems) && !fieldsRefused && (

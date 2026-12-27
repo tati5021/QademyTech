@@ -9,6 +9,7 @@ import { apiPost } from '@/lib/api';
 import { money } from '@/lib/money';
 import { messageOf, studioRequest } from '@/lib/studio-client';
 import { useCheckout } from './checkout';
+import { NoRefunds } from './no-refunds';
 import { useT } from '@/components/language';
 import { rich } from '@/lib/rich';
 import { dated } from '@/lib/counts';
@@ -128,7 +129,7 @@ export function SubscriptionPanel({ initial, timeZone }: { initial: Subscription
                   <p className="mt-1 min-h-5 text-body-sm text-success-600">{saved > 0 && t('{saved}% less than paying monthly', { saved })}</p>
                   <div className="mt-4">
                     {offer.signedIn ? (
-                      <button type="button" className={`${primaryBtn} w-full`} disabled={busy} aria-busy={busy} onClick={() => subscribe(p.plan, p.priceMinor)}>
+                      <button type="button" className={`${primaryBtn} w-full`} disabled={busy} aria-busy={busy} aria-describedby="subscribe-refunds" onClick={() => subscribe(p.plan, p.priceMinor)}>
                         {t('{action} {period}', { action: mine?.active ? t('Renew') : t('Subscribe'), period: p.plan === 'ANNUAL' ? t('for a year') : t('for a month') })}
                       </button>
                     ) : (
@@ -143,7 +144,8 @@ export function SubscriptionPanel({ initial, timeZone }: { initial: Subscription
           </ul>
           <p className="mt-3 max-w-3xl text-caption text-text-secondary">
             {offer.gateway === 'SANDBOX' ? t('Test mode: no real payment is taken.') + ' ' : t('Pay securely through Razorpay.') + ' '}
-            {t('You can cancel at any time and keep your courses open until the paid time ends. Certificates you earn, and courses you buy, stay yours.')}
+            {t('You can cancel at any time and keep your courses open until the paid time ends. Certificates you earn, and courses you buy, stay yours.')}{' '}
+            <NoRefunds id="subscribe-refunds" />
           </p>
         </>
       )}

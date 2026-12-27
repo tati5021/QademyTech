@@ -410,6 +410,7 @@ layout (`components/legal/legal-page.tsx`) and the same draft rules as the priva
 
 - **Refunds:** none, as the company decided on 27 December 2026. The lawyer still has to say when the law requires money back
   all the same, such as for a double charge; those are made by hand in Razorpay.
+  Every button that takes a payment has the `NoRefunds` line beside it (UI-196); a new one needs it too.
 - **Not built:** asking people to accept a new version, and for buyers in the EU the consent and the withdrawal button that
   their law may require at checkout.
 
