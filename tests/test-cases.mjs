@@ -64,6 +64,7 @@ export const suites = {
   'API-STA': 'Product statistics',
   'API-RET': 'How long data is kept',
   'UT-PRV': 'The privacy policy (unit)',
+  'UT-TRM': 'The Terms of Use (unit)',
   'UT-LAB': 'Hands-on labs (unit)',
   'API-LAB': 'Hands-on labs',
   'UT-CAR': 'Skill tests and career tracks (unit)',
@@ -5218,6 +5219,18 @@ export const testCases = [
     level: 'Browser', type: 'Positive',
     steps: 'Open the privacy policy from the footer, the log-in page, both sign-up forms’ notice and Cookie settings; read it on a computer and a phone, in the light and dark theme.',
     expected: 'Each link opens it, at sign-up in a new tab. While it is a draft it says so, marks its blanks and stays out of search engines. The list of parts leads to each part, tables can be scrolled on a phone, and no accessibility problems are found.',
+  },
+  {
+    id: 'UT-TRM-01', title: 'The Terms of Use have no blanks once published, and agree with the site’s rules', requirements: ['FR-ACC-001', 'NFR-005'],
+    level: 'Unit', type: 'Positive',
+    steps: 'Read the terms: their version, blanks and addresses, and the numbers the code uses for reminders, gifts and exams.',
+    expected: 'Published terms have no [blank] left; a draft may. The numbers in them are the ones in the code.',
+  },
+  {
+    id: 'UI-195', title: 'The Terms of Use can be read and are linked where people accept them', requirements: ['FR-ACC-001', 'NFR-012'],
+    level: 'Browser', type: 'Positive',
+    steps: 'Open the Terms of Use from the footer; read them on a computer and a phone, in the light and dark theme; follow their links to the other terms and the privacy policy.',
+    expected: 'The page opens. While it is a draft it says so, marks its blanks and stays out of search engines. The other terms and the policy open from it, and no accessibility problems are found.',
   },
 ];
 

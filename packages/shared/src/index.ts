@@ -73,3 +73,4 @@ export * from './error-reports';
 export * from './logs';
 export * from './system-health';
 export * from './privacy';
+export * from './terms';

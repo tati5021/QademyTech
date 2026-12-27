@@ -186,7 +186,7 @@
   },
   "UI-06": {
     "id": "UI-06",
-    "ranAt": "2026-12-27T00:41:31.963Z",
+    "ranAt": "2026-12-27T01:05:22.783Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -957,7 +957,7 @@
   },
   "UI-23": {
     "id": "UI-23",
-    "ranAt": "2026-12-27T00:40:20.426Z",
+    "ranAt": "2026-12-27T01:05:33.831Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -969,7 +969,7 @@
       {
         "n": 2,
         "action": "Choose LinkedIn: the test sign-in page stands in for LinkedIn (no keys in development)",
-        "path": "/auth/oauth/test/authorize?provider=linkedin&state=8-ativEM6iFVR-4OZ0-vs8ZXawBvHb3G&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
+        "path": "/auth/oauth/test/authorize?provider=linkedin&state=7AjgsKP8Fs-eA4C5JTbPPKtvkrtdp08K&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
         "screenshot": "screenshots/UI-23/02-choose-linkedin-the-test-sign-in-page-stands-in-.jpg"
       },
       {
@@ -993,11 +993,11 @@
     ],
     "paths": [
       "/signup",
-      "/auth/oauth/test/authorize?provider=linkedin&state=8-ativEM6iFVR-4OZ0-vs8ZXawBvHb3G&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
+      "/auth/oauth/test/authorize?provider=linkedin&state=7AjgsKP8Fs-eA4C5JTbPPKtvkrtdp08K&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
       "/signup/social",
       "/my-learning",
       "/login?oauth_error=CANCELLED",
-      "/auth/oauth/test/authorize?provider=linkedin&state=eRDT5vUN15ujySFpHo_0u2bEcAZXQ5pC&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
+      "/auth/oauth/test/authorize?provider=linkedin&state=2vfGmWpKrfEOHmvEOSVEChLFfG0dPOgH&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Foauth%2Flinkedin%2Fcallback",
       "/my-learning"
     ],
     "failedRequests": [],
@@ -6272,14 +6272,14 @@
   },
   "UI-153": {
     "id": "UI-153",
-    "ranAt": "2026-12-27T00:41:47.941Z",
+    "ranAt": "2026-12-27T01:05:53.733Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
-        "action": "visitor: 9 pages checked in both themes; this is the last, in the dark theme",
+        "action": "visitor: 10 pages checked in both themes; this is the last, in the dark theme",
         "path": "/no-such-page",
-        "screenshot": "screenshots/UI-153/01-visitor-9-pages-checked-in-both-themes-this-is-t.jpg"
+        "screenshot": "screenshots/UI-153/01-visitor-10-pages-checked-in-both-themes-this-is-.jpg"
       },
       {
         "n": 2,
@@ -6294,6 +6294,7 @@
       "/sitemap",
       "/cookies",
       "/privacy",
+      "/terms",
       "/currency",
       "/business",
       "/affiliate/terms",
@@ -6303,6 +6304,7 @@
       "/sitemap",
       "/cookies",
       "/privacy",
+      "/terms",
       "/currency",
       "/business",
       "/affiliate/terms",
@@ -7827,7 +7829,7 @@
   },
   "UI-194": {
     "id": "UI-194",
-    "ranAt": "2026-12-27T00:39:28.348Z",
+    "ranAt": "2026-12-27T01:05:09.818Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -7856,6 +7858,38 @@
       "/privacy",
       "/login",
       "/cookies",
+      "/privacy"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-195": {
+    "id": "UI-195",
+    "ranAt": "2026-12-27T01:07:26.577Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "The terms, from the footer",
+        "path": "/terms",
+        "screenshot": "screenshots/UI-195/01-the-terms-from-the-footer.jpg"
+      },
+      {
+        "n": 2,
+        "action": "Refunds, on a phone in the dark theme",
+        "path": "/terms#refunds",
+        "screenshot": "screenshots/UI-195/02-refunds-on-a-phone-in-the-dark-theme.jpg"
+      }
+    ],
+    "paths": [
+      "/",
+      "/terms",
+      "/terms#refunds",
+      "/terms",
+      "/instructor/terms",
+      "/terms",
+      "/affiliate/terms",
+      "/terms",
       "/privacy"
     ],
     "failedRequests": [],

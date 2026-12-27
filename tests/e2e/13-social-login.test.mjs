@@ -212,6 +212,7 @@ tc('UI-23', async () => {
     assert.ok(await page.getByText(email).isVisible(), 'the email from LinkedIn');
     assert.equal(await page.getByLabel('First name').inputValue(), 'Ada');
     assert.deepEqual(await page.getByRole('link', { name: 'Privacy Policy', exact: true }).evaluate((a) => [a.getAttribute('href'), a.target]), ['/privacy', '_blank'], 'read without losing the form');
+    assert.deepEqual(await page.getByRole('link', { name: 'Terms of Use', exact: true }).evaluate((a) => [a.getAttribute('href'), a.target]), ['/terms', '_blank'], 'read without losing the form');
     await page.getByRole('button', { name: 'Create account' }).click();
     assert.ok(await page.getByText('Agree to the Terms of Use to create your account.').isVisible());
     await j.step('Finish creating the account: name filled in from LinkedIn; the Terms must be accepted');

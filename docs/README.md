@@ -399,8 +399,18 @@ says so and search engines leave it out. The copy for the lawyer, with questions
 - **When the site changes** what it collects, how long it keeps it or which outside service it uses, change the policy too.
 - **To publish the checked version:** fill every blank, set `PRIVACY_POLICY_DRAFT` to false and `PRIVACY_POLICY_VERSION` to its
   date. `UT-PRV-01` fails while a published policy has a blank.
-- **Still open:** sign-up doesn't ask for age, the Terms of Use have no page, and the audit log keeps an old name or email
-  address after an account is deleted.
+- **Still open:** sign-up doesn't ask for age, and the audit log keeps an old name or email address after an account is
+  deleted.
+
+## Terms of Use
+
+Everyone accepts them at sign-up. The text is in `packages/shared/src/terms.ts` and shown at `/terms`, with the same page
+layout (`components/legal/legal-page.tsx`) and the same draft rules as the privacy policy: `TERMS_DRAFT`, `TERMS_VERSION`,
+`UT-TRM-01`. The copy for the lawyer, with questions, is `docs/legal/Qademy_Terms_of_Use_Draft.docx`.
+
+- **To decide:** the refund rule. There is none today, and refunds are made by hand in Razorpay.
+- **Not built:** asking people to accept a new version, and for buyers in the EU the consent and the withdrawal button that
+  their law may require at checkout.
 
 ## Card data
 

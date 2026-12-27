@@ -81,4 +81,5 @@ export const HINDI: Messages = {
   'You are not enrolled in this course.': 'आप इस कोर्स में नामांकित नहीं हैं।',
   'Log in to continue.': 'जारी रखने के लिए लॉग इन करें।',
   'Privacy policy': 'गोपनीयता नीति',
+  'Terms of Use': 'उपयोग की शर्तें',
 };
