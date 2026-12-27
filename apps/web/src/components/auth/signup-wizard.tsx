@@ -437,7 +437,7 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
               {...(fieldProps('terms') as React.InputHTMLAttributes<HTMLInputElement>)}
             />
             <span>
-              {rich(t, 'I agree to the Qademy {link}.', { link: <Link href="#" className="text-primary underline underline-offset-2 hover:text-primary-hover">
+              {rich(t, 'I agree to the Qademy {link}.', { link: <Link href="/terms" target="_blank" className="text-primary underline underline-offset-2 hover:text-primary-hover">
                 {t('Terms of Use')}
               </Link> })}
             </span>

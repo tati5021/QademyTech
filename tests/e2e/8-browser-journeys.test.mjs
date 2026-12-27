@@ -218,6 +218,7 @@ tc('UI-06', () =>
     await page.getByRole('button', { name: /^Next/ }).click();
     await page.getByRole('button', { name: 'Create account' }).waitFor();
     assert.deepEqual(await page.getByRole('link', { name: 'Privacy Policy', exact: true }).evaluate((a) => [a.getAttribute('href'), a.target]), ['/privacy', '_blank'], 'read without losing the form');
+    assert.deepEqual(await page.getByRole('link', { name: 'Terms of Use', exact: true }).evaluate((a) => [a.getAttribute('href'), a.target]), ['/terms', '_blank'], 'read without losing the form');
     await j.step('Fill in name and country: step 4, Account notice');
 
     await page.getByRole('button', { name: 'Create account' }).click();
