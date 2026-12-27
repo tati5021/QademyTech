@@ -3466,7 +3466,7 @@ export const hi: Messages = {
   // No refunds, beside every pay button
   'Payments are not refunded. See the {link}.': 'भुगतान वापस नहीं किया जाता। {link} देखें।',
 
-  // Automatic renewal (FR-PAY-008)
+  // Automatic renewal and promo subtitles (FR-PAY-008, FR-ADV-008)
   'Automatic renewal is on. Nothing was charged now.': 'स्वचालित नवीनीकरण चालू है। अभी कोई पैसा नहीं लिया गया।',
   'Cancelled. Nothing more is charged.': 'रद्द हो गई। अब और कोई पैसा नहीं लिया जाएगा।',
   'Cancelled. Nothing more is charged, and your courses stay open until {accessUntil}.': 'रद्द हो गई। अब और कोई पैसा नहीं लिया जाएगा, और आपके कोर्स {accessUntil} तक खुले रहेंगे।',
@@ -3484,6 +3484,7 @@ export const hi: Messages = {
   'Renews automatically: {price} each month, until you cancel.': 'अपने आप नवीनीकृत होती है: हर महीने {price}, जब तक आप रद्द न करें।',
   'Agree (test)': 'सहमत हों (टेस्ट)',
   'Open every course in the subscription, as many as you like, for a month or a year. It renews automatically only if you choose that.': 'सदस्यता के सभी कोर्स, जितने चाहें, एक महीने या एक साल के लिए खोलें। यह अपने आप तभी नवीनीकृत होती है जब आप ऐसा चुनें।',
+  'One file per language, as WebVTT (.vtt) or SubRip (.srt), up to {bytes} each. Visitors choose the language in the promo video’s player.': 'हर भाषा के लिए एक फ़ाइल, WebVTT (.vtt) या SubRip (.srt) में, हर एक {bytes} तक। देखने वाले प्रोमो वीडियो के प्लेयर में भाषा चुनते हैं।',
   'Your subscription renews on {day}##said': 'आपकी सदस्यता {day} को नवीनीकृत होगी',
   '{price} will be charged. If you don’t want that, cancel before that day.##said': '{price} लिए जाएँगे। अगर आप यह नहीं चाहते, तो उस दिन से पहले रद्द करें।',
   'Your subscription payment didn’t go through': 'आपकी सदस्यता का भुगतान नहीं हो पाया',

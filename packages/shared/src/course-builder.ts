@@ -10,7 +10,7 @@ import { CHECK_LIMITS, type CodeCheck } from './code-checks';
 import { projectProblems, readProject, type LabProject } from './lab-projects';
 import type { ReviewChecklist } from './review-checklist';
 import type { UserRole, AdminRole } from './roles';
-import { captionProblems, isVideoAddress, VIDEO_ADDRESS_HELP, VIDEO_LIMITS, VIDEO_URL, videoFileKind, type DraftCaption } from './video';
+import { captionProblems, isVideoAddress, takesSubtitles, VIDEO_ADDRESS_HELP, VIDEO_LIMITS, VIDEO_URL, videoFileKind, type DraftCaption } from './video';
 import { cleanResourceName, extensionOf, RESOURCE_FILE, RESOURCE_LIMITS, type DraftResource } from './resources';
 
 export type CodeLanguage = 'NONE' | 'PYTHON' | 'C' | 'CPP' | 'JAVASCRIPT';
@@ -238,6 +238,8 @@ export interface DraftDetails {
   thumbnailUrl?: string | null;
   /** The promo video: any address a page's video can have (isVideoAddress); kept as typed, checked when submitted. */
   promoVideoUrl?: string;
+  /** The promo video's subtitles, one file per language (FR-ADV-008). Left out of a save: unchanged. */
+  promoCaptions?: DraftCaption[];
   /** Suggested subcategory. */
   categoryId: string | null;
   /** When no subcategory fits: the name of a new one the instructor proposes (the reviewer creates it). */
@@ -701,6 +703,10 @@ export function draftProblems(details: DraftDetails, content: DraftContent): str
   if (details.description.trim().length < 50) out.push('Add a description of at least 50 characters for the course page.');
   if (!details.outcomes.some((o) => o.trim())) out.push('List at least one thing learners will be able to do.');
   if (details.promoVideoUrl?.trim() && !isVideoAddress(details.promoVideoUrl.trim())) out.push(`Promo video: ${VIDEO_ADDRESS_HELP}`);
+  if (details.promoCaptions?.length) {
+    if (!takesSubtitles(details.promoVideoUrl)) out.push('Promo video: subtitles need a hosted video file or stream (YouTube and Vimeo show their own).');
+    for (const problem of captionProblems(details.promoCaptions, 'Promo video')) out.push(`${problem}.`);
+  }
   out.push(...translationProblems(details.translations, details.language ?? 'en'));
   const tooSmall = pageCountProblem(content);
   if (tooSmall) out.push(tooSmall);

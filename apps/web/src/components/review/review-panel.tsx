@@ -320,8 +320,9 @@ export function ReviewPanel({ initial, categories: initialCategories, isOwn }: {
               <>
                 <p className="mt-3 text-label">Promo video</p>
                 <div className="mt-1 overflow-hidden rounded-md">
-                  <VideoView url={draft.promoVideoUrl} addressPath={`/studio/drafts/${encodeURIComponent(draft.id)}/videos/${uploadedVideoId(draft.promoVideoUrl)}/address`} title={`Promo video: ${draft.title}`} />
+                  <VideoView url={draft.promoVideoUrl} addressPath={`/studio/drafts/${encodeURIComponent(draft.id)}/videos/${uploadedVideoId(draft.promoVideoUrl)}/address`} captions={draft.promoCaptions} captionsPath={`/course-preview/${encodeURIComponent(draft.id)}/subtitles`} title={`Promo video: ${draft.title}`} />
                 </div>
+                {!!draft.promoCaptions?.length && <p className="mt-1 text-caption text-text-secondary">Subtitles: {draft.promoCaptions.map((c) => c.label || c.lang).join(', ')}</p>}
               </>
             )}
             <p className="mt-3 text-body-sm font-semibold">{draft.subtitle}</p>

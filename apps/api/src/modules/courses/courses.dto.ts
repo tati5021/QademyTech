@@ -1,6 +1,6 @@
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested } from 'class-validator';
-import { type CourseTranslations, COURSE_THUMBNAIL, LANGUAGE_CODE, LIMITS, PREVIEW_ALL, SLUG, type CodeLanguage, type CourseLevelValue, type DraftDetails, VIDEO_LIMITS } from '@qademy/shared';
+import { type CourseTranslations, COURSE_THUMBNAIL, LANGUAGE_CODE, LIMITS, PREVIEW_ALL, SLUG, type CodeLanguage, type CourseLevelValue, type DraftCaption, type DraftDetails, VIDEO_LIMITS } from '@qademy/shared';
 
 /** POST /api/studio/drafts */
 export class CreateDraftDto {
@@ -27,6 +27,8 @@ export class DraftDetailsDto implements DraftDetails {
   @IsOptional() @ValidateIf((_, v) => v !== null) @Matches(COURSE_THUMBNAIL, { message: 'Upload the thumbnail to Qademy.' }) thumbnailUrl?: string | null;
   /** Kept as typed; submitting asks for a video address. */
   @IsOptional() @IsString() @MaxLength(VIDEO_LIMITS.url) promoVideoUrl?: string;
+  /** Checked by parseCaptions (@qademy/shared). */
+  @IsOptional() @IsArray() @ArrayMaxSize(VIDEO_LIMITS.captions) promoCaptions?: DraftCaption[];
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(60) newCategoryName?: string | null;
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(40) newCategoryParentId?: string | null;
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsString() @MaxLength(60) newCategoryParentName?: string | null;

@@ -1,12 +1,13 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { formatBytes, isVideoAddress, THUMBNAIL, uploadedVideoId, VIDEO_ADDRESS_HELP, VIDEO_LIMITS } from '@qademy/shared';
+import { formatBytes, isVideoAddress, takesSubtitles, THUMBNAIL, uploadedVideoId, VIDEO_ADDRESS_HELP, VIDEO_LIMITS, type DraftCaption } from '@qademy/shared';
 import { apiSend } from '@/lib/api';
 import { CourseImage } from '../catalog/course-image';
 import { VideoView } from '../video/video-view';
 import { TextField } from './clearable';
 import { Field, hint, input, label, smallBtn } from './ui';
+import { SubtitlesField, type VideoWithSubtitles } from './subtitles-field';
 import { VideoUploadField } from './video-upload-field';
 import { useT } from '@/components/language';
 
@@ -90,12 +91,14 @@ export function ThumbnailField({ draftId, value, subcategory, disabled, onChange
 }
 
 /** The promo video (FR-INS-005): an upload or an address, as for a page's video. Optional. */
-export function PromoVideoField({ draftId, value, title, disabled, onChange }: {
+export function PromoVideoField({ draftId, value, captions, title, disabled, onChange, changeCaptions }: {
   draftId: string;
   value: string;
+  captions: DraftCaption[];
   title: string;
   disabled: boolean;
   onChange: (url: string) => void;
+  changeCaptions: (fn: (video: VideoWithSubtitles) => void) => void;
 }) {
   const t = useT();
   const url = value.trim();
@@ -103,7 +106,7 @@ export function PromoVideoField({ draftId, value, title, disabled, onChange }: {
   const valid = isVideoAddress(url);
   const player = valid && (
     <div className="mt-2 max-w-md overflow-hidden rounded-md">
-      <VideoView url={url} addressPath={`/studio/drafts/${encodeURIComponent(draftId)}/videos/${uploadedVideoId(url)}/address`} title={t('Promo video: {title}', { title })} />
+      <VideoView url={url} addressPath={`/studio/drafts/${encodeURIComponent(draftId)}/videos/${uploadedVideoId(url)}/address`} captions={captions} captionsPath={`/course-preview/${encodeURIComponent(draftId)}/subtitles`} title={t('Promo video: {title}', { title })} />
     </div>
   );
   return (
@@ -128,6 +131,11 @@ export function PromoVideoField({ draftId, value, title, disabled, onChange }: {
       {url && !valid && <p id="d-promo-error" className="mt-1 text-caption text-danger-600">{VIDEO_ADDRESS_HELP}</p>}
       <VideoUploadField draftId={draftId} url={value} what="promo video" disabled={disabled} onChange={(u) => onChange(u ?? '')} whenReady={player} />
       {!uploaded && player}
+      {(takesSubtitles(url) || captions.length > 0) && (
+        <div className="mt-3">
+          <SubtitlesField draftId={draftId} page={{ videoUrl: url, captions }} disabled={disabled} change={changeCaptions} promo />
+        </div>
+      )}
     </Field>
   );
 }

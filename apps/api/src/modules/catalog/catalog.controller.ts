@@ -1,6 +1,7 @@
-import { Controller, Get, Header, NotFoundException, Param, Query, Req } from '@nestjs/common';
+import { Controller, Get, Header, NotFoundException, Param, Query, Req, Res } from '@nestjs/common';
 import { SessionService, type HttpRequest } from '../auth/session.service';
 import { requireSignedIn } from '../auth/staff';
+import { sendSubtitles } from '../learning/player.service';
 import { CatalogService } from './catalog.service';
 import { CourseListQuery, isCourseSlug } from './catalog.dto';
 import { ExchangeRatesService } from './exchange-rates.service';
@@ -67,6 +68,13 @@ export class CatalogController {
   promoVideo(@Param('slug') slug: string) {
     if (!isCourseSlug(slug)) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no published course at this address.' });
     return this.catalog.promoVideo(slug);
+  }
+
+  /** GET /api/catalog/courses/:slug/promo-subtitles/:file: uploaded subtitles of the promo video, for anyone (FR-ADV-008). */
+  @Get('courses/:slug/promo-subtitles/:file')
+  async promoSubtitles(@Param('slug') slug: string, @Param('file') file: string, @Res() res: { setHeader(name: string, value: string): void; sendFile(path: string): void }) {
+    if (!isCourseSlug(slug)) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'There is no published course at this address.' });
+    sendSubtitles(res, await this.catalog.promoSubtitles(slug, file));
   }
 
   /** GET /api/catalog/courses/:slug: one published course with its syllabus. */

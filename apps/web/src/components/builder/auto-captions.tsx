@@ -14,7 +14,7 @@ const LANGUAGES = COURSE_LANGUAGE_OPTIONS.filter((code) => captionLanguage(code)
  * ready, a button that adds them to the page, where they are corrected like any other subtitles. Nothing is shown for a
  * video elsewhere, or where the server can't make them.
  */
-export function AutoCaptions({ page, disabled, room, onAdd }: { page: DraftPage; disabled: boolean; room: boolean; onAdd: (captions: { lang: string; label: string; url: string }) => void }) {
+export function AutoCaptions({ page, disabled, room, onAdd }: { page: Pick<DraftPage, 'videoUrl' | 'captions'>; disabled: boolean; room: boolean; onAdd: (captions: { lang: string; label: string; url: string }) => void }) {
   const t = useT();
   const videoId = uploadedVideoId(page.videoUrl?.trim());
   const [video, setVideo] = useState<UploadedVideo | null>(null);

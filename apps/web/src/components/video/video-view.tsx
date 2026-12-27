@@ -1,11 +1,50 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { uploadedVideoId, videoEmbedUrl, videoFileKind } from '@qademy/shared';
+import { uploadedSubtitles, uploadedVideoId, videoEmbedUrl, videoFileKind, type DraftCaption } from '@qademy/shared';
 import { useConsent } from '@/lib/consent';
 import { signedVideoSource } from '@/lib/signed-video';
 import { useT } from '@/components/language';
 import { rich } from '@/lib/rich';
+
+const NO_CAPTIONS: DraftCaption[] = [];
+
+/**
+ * The captions as addresses of this page's own, for <track>: a browser loads subtitles from another site only for a video
+ * it may read from there too, which many aren't. Any that can't be loaded are left out. Uploaded ones are at `path`.
+ */
+function useTracks(captions: DraftCaption[], path: string | undefined) {
+  const [tracks, setTracks] = useState<{ lang: string; label: string; src: string }[]>([]);
+  const key = JSON.stringify(captions);
+  useEffect(() => {
+    let stop = false;
+    let made: string[] = [];
+    void Promise.all(
+      (JSON.parse(key) as DraftCaption[]).map(async ({ lang, label, url }) => {
+        const file = uploadedSubtitles(url);
+        const at = file ? path && `${path}/${file}` : url;
+        const load = () => (at ? fetch(at, { credentials: file ? 'same-origin' : 'omit' }).catch(() => null) : null);
+        let res = await load();
+        // In the builder, subtitles uploaded a moment ago can be read once the draft has saved itself.
+        for (let i = 0; i < 6 && !stop && res?.status === 404 && at && at.startsWith('/course-preview/'); i++) {
+          await new Promise((r) => setTimeout(r, 1500));
+          res = await load();
+        }
+        return res?.ok ? { lang, label, text: await res.text() } : null;
+      }),
+    ).then((all) => {
+      if (stop) return;
+      const loaded = all.flatMap((c) => (c ? [{ lang: c.lang, label: c.label, src: URL.createObjectURL(new Blob([c.text], { type: 'text/vtt' })) }] : []));
+      made = loaded.map((c) => c.src);
+      setTracks(loaded);
+    });
+    return () => {
+      stop = true;
+      made.forEach((src) => URL.revokeObjectURL(src));
+    };
+  }, [key, path]);
+  return tracks;
+}
 
 /**
  * A video at any address a course can use (isVideoAddress), filling its 16:9 box: YouTube and Vimeo in their own
@@ -13,8 +52,9 @@ import { rich } from '@/lib/rich';
  * only when one is shown, except where the browser plays them itself (Safari). Nothing is shown for any other address.
  * YouTube and Vimeo are asked for nothing until the person allows their cookies or this one video (NFR-005).
  * An uploaded video plays from a signed address (NFR-002), which the API gives at `addressPath` to those who may watch.
+ * `captions` (not for YouTube and Vimeo, which have their own) are chosen in the player's menu; uploaded ones load from `captionsPath`.
  */
-export function VideoView({ url, title, addressPath, autoPlay = false }: { url: string; title: string; addressPath: string; autoPlay?: boolean }) {
+export function VideoView({ url, title, addressPath, autoPlay = false, captions = NO_CAPTIONS, captionsPath }: { url: string; title: string; addressPath: string; autoPlay?: boolean; captions?: DraftCaption[]; captionsPath?: string }) {
   const t = useT();
   const video = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
@@ -22,6 +62,7 @@ export function VideoView({ url, title, addressPath, autoPlay = false }: { url: 
   const [shown, setShown] = useState('');
   const embed = videoEmbedUrl(url);
   const kind = embed ? null : videoFileKind(url);
+  const tracks = useTracks(kind ? captions : NO_CAPTIONS, captionsPath);
 
   useEffect(() => {
     setFailed(false);
@@ -94,7 +135,11 @@ export function VideoView({ url, title, addressPath, autoPlay = false }: { url: 
         aria-label={title}
         className="size-full"
         onError={() => setFailed(true)}
-      />
+      >
+        {tracks.map((c) => (
+          <track key={c.src} kind="captions" src={c.src} srcLang={c.lang} label={c.label} />
+        ))}
+      </video>
       {failed && (
         <p role="alert" className="absolute inset-0 grid place-items-center bg-black p-4 text-center text-body-sm text-white">
           {t('This video can’t be played just now.')}

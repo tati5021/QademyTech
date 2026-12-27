@@ -29,8 +29,11 @@ import { useT } from '@/components/language';
 const KNOWN: readonly string[] = COURSE_LANGUAGE_OPTIONS;
 const OTHER = 'other';
 
+/** What of a page the field reads and changes; a promo video has the same two. */
+export type VideoWithSubtitles = Pick<DraftPage, 'videoUrl' | 'captions'>;
+
 /**
- * Subtitles of a lesson video (FR-ADV-008): one file per language, uploaded as .vtt or .srt, or the address of a .vtt
+ * Subtitles of a lesson video or a course's promo video (FR-ADV-008): one file per language, uploaded as .vtt or .srt, or the address of a .vtt
  * file elsewhere. A file is uploaded as soon as it is chosen, and its language is read from its name when it says so.
  */
 export function SubtitlesField({
@@ -38,11 +41,13 @@ export function SubtitlesField({
   page,
   disabled,
   change,
+  promo = false,
 }: {
   draftId: string;
-  page: DraftPage;
+  page: VideoWithSubtitles;
   disabled: boolean;
-  change: (fn: (p: DraftPage) => void) => void;
+  change: (fn: (p: VideoWithSubtitles) => void) => void;
+  promo?: boolean;
 }) {
   const t = useT();
   const id = useId();
@@ -107,7 +112,9 @@ export function SubtitlesField({
     <fieldset className="rounded-lg border border-border p-3">
       <legend className={`${label} px-1`}>{t('Subtitles (optional)')}</legend>
       <p className={`${hint} !mt-0`}>
-        {t('One file per language, as WebVTT (.vtt) or SubRip (.srt), up to {bytes} each. Learners choose the language in the player, and the transcript shows it. The course page lists the languages.', { bytes: formatBytes(SUBTITLE_LIMITS.bytes) })}
+        {promo
+          ? t('One file per language, as WebVTT (.vtt) or SubRip (.srt), up to {bytes} each. Visitors choose the language in the promo video’s player.', { bytes: formatBytes(SUBTITLE_LIMITS.bytes) })
+          : t('One file per language, as WebVTT (.vtt) or SubRip (.srt), up to {bytes} each. Learners choose the language in the player, and the transcript shows it. The course page lists the languages.', { bytes: formatBytes(SUBTITLE_LIMITS.bytes) })}
       </p>
       {list.length > 0 && (
         <ul className="mt-3 flex flex-col gap-3" aria-label={t('Subtitles of this video')}>

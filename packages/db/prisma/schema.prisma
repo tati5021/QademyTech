@@ -463,6 +463,8 @@ model Course {
   thumbnailUrl     String?
   /// The promo video's address: YouTube, Vimeo, a hosted file or stream, or an uploaded video.
   promoVideoUrl    String?
+  /// Its subtitles, as a page keeps its own (FR-ADV-008): [{ lang, label, url }].
+  promoCaptions Json @default("[]")
   priceMinor       Int          @default(0) // 0 = free
   currency         String       @default("INR")
   status           CourseStatus @default(DRAFT)
@@ -649,6 +651,8 @@ model CourseDraft {
   language     String       @default("en")
   thumbnailUrl  String?
   promoVideoUrl String?
+  /// Its subtitles, as a page keeps its own (FR-ADV-008): [{ lang, label, url }].
+  promoCaptions Json @default("[]")
   /// How many pages at the start anyone can open without enrolling.
   previewPages Int          @default(5)
   /// Subcategory the instructor suggests; the moderator confirms or changes it when approving.

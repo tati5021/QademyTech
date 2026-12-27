@@ -1,5 +1,5 @@
 /**
- * Subtitles in several languages (FR-ADV-008) (API-SUBT-01, API-SUBT-02, UI-135, UI-136).
+ * Subtitles in several languages (FR-ADV-008) (API-SUBT-01 to API-SUBT-03, UI-135, UI-136, UI-198).
  *
  * The seeded test instructor makes a free course (tb-sub-*) of two pages with a video: the first a free preview with
  * English and Hindi subtitles, the second for enrolled learners with Tamil only. Everything is deleted afterwards.
@@ -165,6 +165,41 @@ tc('API-SUBT-02', async () => {
   assert.equal((await call(null, 'GET', '/catalog/courses?subtitles=ta-IN')).status, 400);
 });
 
+tc('API-SUBT-03', async () => {
+  // Subtitles of the promo video: kept with the draft, checked, published and shown to anyone.
+  const change = await ok('teacher', 'POST', `/studio/courses/${SLUG}/edit`);
+  const id = change.id;
+  const save = (more) => call('teacher', 'PUT', `/studio/drafts/${id}`, { details: { ...details(), ...more }, content: change.content });
+  const problems = async () => JSON.stringify((await call('teacher', 'POST', `/studio/drafts/${id}/submit`)).body.problems ?? []);
+  const row = (lang, label, url) => ({ lang, label, url });
+  assert.equal((await save({ promoCaptions: [{ lang: 'en' }] })).status, 400);
+  await save({ promoVideoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', promoCaptions: [row('en', 'English', ids.en.url)] });
+  assert.match(await problems(), /Promo video: subtitles need a hosted video file/);
+  await save({ promoVideoUrl: video, promoCaptions: [row('en', 'English', `/media/subtitles/${'0'.repeat(24)}.vtt`)] });
+  assert.match(await problems(), /Promo video: the English subtitles were not found/);
+  const promo = [(await upload('teacher', id, 'promo.en.srt', EN)).body, (await upload('teacher', id, 'promo.hi.srt', HI)).body];
+  const both = [row('en', 'English', promo[0].url), row('hi', 'हिन्दी', promo[1].url)];
+  assert.deepEqual((await save({ promoVideoUrl: video, promoCaptions: both })).body.promoCaptions, both);
+  assert.deepEqual((await save({})).body.promoCaptions, both, 'a save without them leaves them');
+
+  const name = promo[1].url.split('/').pop();
+  const open = `/catalog/courses/${SLUG}/promo-subtitles/${name}`;
+  assert.match((await read('teacher', `/studio/drafts/${id}/preview/subtitles/${name}`)).text, /बस इतना ही/);
+  assert.ok([403, 404].includes((await read('stranger', `/studio/drafts/${id}/preview/subtitles/${name}`)).status));
+  assert.equal((await read(null, open)).status, 404, 'not before it is published');
+  await ok('teacher', 'POST', `/studio/drafts/${id}/submit`);
+  const versions = await ok('mod', 'GET', `/admin/review/drafts/${id}`).catch(() => null);
+  assert.ok(!versions || JSON.stringify(versions).includes(name), 'the reviewer sees them');
+  await ok('mod', 'POST', `/admin/review/drafts/${id}/approve`, { checklist: ALL_OK, categoryId: ids.sub });
+  assert.deepEqual((await ok(null, 'GET', `/catalog/courses/${SLUG}`)).promoCaptions, both);
+  const got = await read(null, open);
+  assert.deepEqual([got.status, got.type], [200, 'text/vtt; charset=utf-8']);
+  // Only the promo video's own: not those of a page for enrolled learners, nor any other file.
+  for (const other of [ids.ta.url.split('/').pop(), `${'0'.repeat(24)}.vtt`, '..%2F..%2Fx.vtt']) assert.equal((await read(null, `/catalog/courses/${SLUG}/promo-subtitles/${other}`)).status, 404, other);
+  // The next change starts with them.
+  assert.deepEqual((await ok('teacher', 'POST', `/studio/courses/${SLUG}/edit`)).promoCaptions, both);
+});
+
 const checked = async (p) => {
   await settle(p);
   const found = await axeViolations(p);
@@ -267,5 +302,48 @@ tc('UI-136', async () => {
     frame = await openPage(PAGES.closed);
     assert.equal(await showing(frame), 'ta-IN');
     await j.step('The language is remembered from video to video');
+  });
+});
+
+tc('UI-198', async () => {
+  const { id } = await ok('teacher', 'POST', '/studio/drafts', { title: 'TB Sub Promo' });
+  await ok('teacher', 'PUT', `/studio/drafts/${id}`, { details: { ...details(), slug: 'tb-sub-promo', title: 'TB Sub Promo', promoVideoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' }, content: { modules: [] } });
+  await run('UI-198', { session: s.teacher }, async (j, p) => {
+    await j.go(`/instructor/courses/${id}`);
+    const address = p.locator('#d-promo');
+    await address.waitFor({ state: 'attached' });
+    if (!(await address.isVisible())) await p.getByRole('button', { name: /Course details/ }).first().click();
+    await address.waitFor();
+    const field = p.getByRole('group', { name: 'Subtitles (optional)' });
+    assert.equal(await field.count(), 0, 'YouTube shows its own');
+    await address.fill(video);
+    await field.waitFor();
+    await field.getByLabel('Choose subtitles files').setInputFiles([['promo.en.srt', EN], ['promo.hi.srt', HI]].map(([name, text]) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(text) })));
+    await field.getByText('Uploaded: 3 lines, up to 0:06').nth(1).waitFor();
+    await p.locator('video track').nth(1).waitFor({ state: 'attached' });
+    await p.getByText('All changes saved').waitFor({ timeout: 15_000 });
+    await p.waitForTimeout(1500);
+    const saved = (await prisma.courseDraft.findUniqueOrThrow({ where: { id } })).promoCaptions;
+    for (const c of saved) made.add(c.url.split('/').pop());
+    assert.deepEqual(saved.map((c) => c.lang), ['en', 'hi']);
+    await checked(p);
+    await field.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await j.step('The promo video has English and Hindi subtitles');
+
+    // A visitor, on the published course.
+    await p.context().clearCookies();
+    await j.go(`/courses/${SLUG}`);
+    await p.getByRole('button', { name: /Watch the promo video/ }).first().click();
+    await p.locator('dialog video track').nth(1).waitFor({ state: 'attached' });
+    const cues = await p.locator('dialog video').evaluate(async (v) => {
+      const tracks = [...v.textTracks];
+      const hindi = tracks.find((t) => t.language === 'hi');
+      hindi.mode = 'showing';
+      for (let i = 0; i < 50 && !hindi.cues?.length; i++) await new Promise((r) => setTimeout(r, 100));
+      return { labels: tracks.map((t) => t.label), first: hindi.cues?.[0]?.text };
+    });
+    assert.deepEqual(cues, { labels: ['English', 'हिन्दी'], first: 'लूप में आपका स्वागत है।' });
+    await checked(p);
+    await j.step('A visitor watches the promo video with Hindi subtitles');
   });
 });

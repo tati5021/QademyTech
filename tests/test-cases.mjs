@@ -5246,6 +5246,24 @@ export const testCases = [
     expected: 'Razorpay’s end is used when it is near ours, so the next charge falls on it. The courses stay open 4 more days. Two days before is the last moment to turn it on.',
   },
   {
+    id: 'UT-SUBT-03', title: 'Subtitles of a promo video are checked', requirements: ['FR-ADV-008'],
+    level: 'Unit', type: 'Negative',
+    steps: 'Check a course’s details with promo subtitles on a video file, on YouTube, without a language and in the wrong form; compare two versions.',
+    expected: 'They need a video that plays in Qademy, and a language and a file each. A comparison shows that they changed.',
+  },
+  {
+    id: 'API-SUBT-03', title: 'The promo video’s subtitles are kept, reviewed, published and open to anyone', requirements: ['FR-ADV-008'],
+    level: 'API', type: 'Security',
+    steps: 'Save promo subtitles in the wrong form, on a YouTube video and without their file; upload two, submit and approve; read them as a visitor; ask for the subtitles of a page for enrolled learners at the same address.',
+    expected: 'Wrong ones are refused with the reason. After the approval anyone can read the promo video’s own subtitles and no others, and the next change starts with them.',
+  },
+  {
+    id: 'UI-198', title: 'A promo video gets subtitles, and a visitor watches with them', requirements: ['FR-ADV-008', 'FR-INS-005', 'NFR-013'],
+    level: 'Browser', type: 'Positive',
+    steps: 'In Chrome, replace a YouTube promo video with a video file, upload English and Hindi subtitles; as a visitor, open the promo video of a published course and choose Hindi.',
+    expected: 'YouTube videos have no subtitles field. The player offers both languages and shows the Hindi lines. No accessibility problems.',
+  },
+  {
     id: 'API-REN-01', title: 'A subscription renews by itself for who chose it, until they cancel', requirements: ['FR-PAY-008', 'FR-PAY-009'],
     level: 'API', type: 'Positive',
     steps: 'Subscribe with automatic renewal in the test checkout; change the price; run the reminders twice at once two days before the end, and the hourly check twice after it; cancel, resume and let it end.',

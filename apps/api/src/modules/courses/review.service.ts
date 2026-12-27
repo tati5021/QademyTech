@@ -522,6 +522,7 @@ export class ReviewService {
         language: row.language,
         thumbnailUrl: row.thumbnailUrl,
         promoVideoUrl: row.promoVideoUrl,
+        promoCaptions: row.promoCaptions as Prisma.InputJsonValue,
         status: 'PUBLISHED' as const,
         rejectionReason: null,
         contentPath,

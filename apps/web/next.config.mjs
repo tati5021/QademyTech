@@ -87,6 +87,8 @@ const nextConfig = {
       { source: '/account/download-data', destination: `${API}/account/export` },
       // One-click unsubscribe from a mail app (FR-NOT-007, RFC 8058): its POST goes straight to the API.
       { source: '/unsubscribe/one-click', destination: `${API}/notifications/unsubscribe/one-click` },
+      // Uploaded subtitles of a published course's promo video (FR-ADV-008).
+      { source: '/promo-subtitles/:slug/:file', destination: `${API}/catalog/courses/:slug/promo-subtitles/:file` },
       // Uploaded files such as profile photos (FR-ACC-005).
       { source: '/media/:kind/:file', destination: `${API}/media/:kind/:file` },
       // The HLS streams of videos instructors upload (FR-INS-003), at the signed addresses the API gives out (NFR-002).

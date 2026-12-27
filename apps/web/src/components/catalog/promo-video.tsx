@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import type { DraftCaption } from '@qademy/shared';
 import { VideoView } from '../video/video-view';
 import { useT } from '@/components/language';
 
@@ -8,7 +9,7 @@ import { useT } from '@/components/language';
  * The course picture with a play button that opens the promo video in a dialog (FR-INS-005). Nothing is loaded from
  * YouTube or Vimeo before the button is pressed; closing the dialog (×, Esc or a click beside it) stops the video.
  */
-export function PromoVideo({ slug, url, title, children }: { slug: string; url: string; title: string; children: React.ReactNode }) {
+export function PromoVideo({ slug, url, captions, title, children }: { slug: string; url: string; captions: DraftCaption[]; title: string; children: React.ReactNode }) {
   const t = useT();
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -44,7 +45,7 @@ export function PromoVideo({ slug, url, title, children }: { slug: string; url: 
               ×
             </button>
           </div>
-          <VideoView url={url} title={t('Promo video: {title}', { title })} addressPath={`/catalog/courses/${encodeURIComponent(slug)}/promo-video`} autoPlay />
+          <VideoView url={url} title={t('Promo video: {title}', { title })} addressPath={`/catalog/courses/${encodeURIComponent(slug)}/promo-video`} captions={captions} captionsPath={`/promo-subtitles/${encodeURIComponent(slug)}`} autoPlay />
         </dialog>
       )}
     </>

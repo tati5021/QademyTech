@@ -808,7 +808,11 @@ Lesson videos can have subtitles in several languages (FR-ADV-008, the part of i
 - **Finding courses:** publishing counts a course's videos, and those with subtitles in each language, into `Course.stats`
   (`subtitleCounts` in `packages/db/src/course-sync.ts`). The course page lists them, and the catalog filters with
   `?subtitles=hi`. A course published before this shows them once it is published again. No migration is needed.
-- **Not built:** subtitles for promo videos. YouTube and Vimeo videos show their own.
+- **Promo videos** can have subtitles too, under the promo video in Course details: `promoCaptions` on the draft and the course,
+  in the form a page keeps them. They go through the review and show in a comparison of versions. Anyone can read those of a
+  published course at `GET /api/catalog/courses/:slug/promo-subtitles/:file`, which serves only the files the promo video lists.
+  Migration `20270118090000_promo_subtitles`.
+- YouTube and Vimeo videos show their own subtitles.
 
 ## Automatic captions
 
