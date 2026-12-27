@@ -13,6 +13,8 @@ import {
   extensionOf,
   isResourceType,
   isSubtitleType,
+  parseCaptions,
+  type DraftCaption,
   readSubtitles,
   uploadedSubtitles,
   uploadedSubtitlesUrl,
@@ -41,7 +43,7 @@ import {
   type UploadedSubtitles,
 } from '@qademy/shared';
 import { isStaffEdit, mayChangeDraft } from '../auth/staff';
-import { mediaPath, saveMedia, saveResource, saveSubtitles, subtitlesPath } from '../media/media-store';
+import { mediaPath, promoSubtitlesFile, saveMedia, saveResource, saveSubtitles, subtitlesPath } from '../media/media-store';
 import { draftVideoAddress, uploadedVideoProblems } from '../media/videos.service';
 import { priceTiers } from '../commerce/price-tiers.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -49,8 +51,12 @@ import { builtByBuilder, draftToPackage, inside, previewsDir, writePackage } fro
 import { packageLanguage, packageToDraft } from './course-import';
 
 /** Uploaded subtitles a page names whose file isn't there, worded like the builder's other checks. */
-const missingSubtitles = (content: DraftContent): string[] =>
-  content.modules.flatMap((m) =>
+const missingSubtitles = (content: DraftContent, promo: DraftCaption[]): string[] => [
+  ...promo.flatMap((c) => {
+    const file = uploadedSubtitles(c.url);
+    return file && !existsSync(subtitlesPath(file)) ? [`Promo video: the ${c.label || c.lang} subtitles were not found. Upload them again.`] : [];
+  }),
+  ...content.modules.flatMap((m) =>
     m.lessons.flatMap((l) =>
       l.pages.flatMap((p) =>
         (p.captions ?? []).flatMap((c) => {
@@ -59,7 +65,8 @@ const missingSubtitles = (content: DraftContent): string[] =>
         }),
       ),
     ),
-  );
+  ),
+];
 
 export const draftInclude = {
   author: { select: { name: true, email: true } },
@@ -133,6 +140,7 @@ export class DraftsService {
       language: row.language,
       thumbnailUrl: row.thumbnailUrl,
       promoVideoUrl: row.promoVideoUrl ?? '',
+      promoCaptions: parseCaptions(row.promoCaptions),
       previewPages: row.previewPages,
       categoryId: row.categoryId,
       newCategoryName: row.newCategoryName,
@@ -228,7 +236,7 @@ export class DraftsService {
   }
 
   /**
-   * Store subtitles for a lesson video (FR-ADV-008) and return their address; the builder adds them to the page and
+   * Store subtitles for a lesson or promo video (FR-ADV-008) and return their address; the builder adds them to it and
    * saves. Kept as WebVTT whichever of the two kinds of file was sent.
    */
   async addSubtitles(user: SessionUser, id: string, upload: { buffer: Buffer; originalname: string }): Promise<UploadedSubtitles> {
@@ -340,6 +348,12 @@ export class DraftsService {
         throw new BadRequestException({ code: 'BAD_CATEGORY', message: 'Give the subcategory a different name from its new top-level category, such as AI › Machine learning.' });
       }
     }
+    let promoCaptions: DraftCaption[] | undefined;
+    try {
+      promoCaptions = details.promoCaptions && parseCaptions(details.promoCaptions);
+    } catch (err) {
+      throw new BadRequestException({ code: 'BAD_SUBTITLES', message: `The promo video’s subtitles can’t be saved: ${(err as Error).message}.` });
+    }
     const saved = await prisma.courseDraft.update({
       where: { id: row.id },
       data: {
@@ -357,6 +371,7 @@ export class DraftsService {
         language: details.language ?? undefined,
         thumbnailUrl: details.thumbnailUrl,
         promoVideoUrl: details.promoVideoUrl == null ? undefined : details.promoVideoUrl.trim() || null,
+        promoCaptions: promoCaptions as unknown as Prisma.InputJsonValue | undefined,
         previewPages: details.previewPages,
         categoryId: details.categoryId,
         newCategoryName: newName,
@@ -374,7 +389,7 @@ export class DraftsService {
   /** What keeps a draft from being submitted or published: its details, its pages, and uploaded videos not ready yet (FR-INS-003). */
   private async problems(row: DraftRow): Promise<string[]> {
     const detail = this.detail(row);
-    return [...draftProblems(detail, detail.content), ...(await uploadedVideoProblems(row, detail.content, row.promoVideoUrl)), ...missingSubtitles(detail.content)];
+    return [...draftProblems(detail, detail.content), ...(await uploadedVideoProblems(row, detail.content, row.promoVideoUrl)), ...missingSubtitles(detail.content, detail.promoCaptions ?? [])];
   }
 
   /** A reviewer's direct edit, checked and ready to publish (FR-ADM-003); ReviewService publishes it. */
@@ -522,6 +537,7 @@ export class DraftsService {
         language: true,
         thumbnailUrl: true,
         promoVideoUrl: true,
+        promoCaptions: true,
         categoryId: true,
         contentPath: true,
       },
@@ -545,7 +561,7 @@ export class DraftsService {
   private async importPublished(
     authorId: string,
     slug: string,
-    course: Pick<Prisma.CourseGetPayload<object>, 'id' | 'title' | 'subtitle' | 'description' | 'level' | 'outcomes' | 'requirements' | 'translations' | 'priceMinor' | 'currency' | 'language' | 'thumbnailUrl' | 'promoVideoUrl' | 'categoryId' | 'contentPath'>,
+    course: Pick<Prisma.CourseGetPayload<object>, 'id' | 'title' | 'subtitle' | 'description' | 'level' | 'outcomes' | 'requirements' | 'translations' | 'priceMinor' | 'currency' | 'language' | 'thumbnailUrl' | 'promoVideoUrl' | 'promoCaptions' | 'categoryId' | 'contentPath'>,
   ): Promise<DraftRow> {
     const dir = course.contentPath ? packageDir(course.contentPath) : null;
     if (!dir) throw new ConflictException({ code: 'PACKAGE_MISSING', message: 'The files of this course are not on the server, so it cannot be opened in the builder.' });
@@ -583,6 +599,7 @@ export class DraftsService {
         language: course.language,
         thumbnailUrl: course.thumbnailUrl,
         promoVideoUrl: course.promoVideoUrl,
+        promoCaptions: course.promoCaptions as Prisma.InputJsonValue,
         codeLanguage: packageLanguage(pkg),
         previewPages: lectures > 0 && previewPages >= lectures ? PREVIEW_ALL : previewPages,
         categoryId: course.categoryId,
@@ -637,6 +654,11 @@ export class DraftsService {
     return draftVideoAddress(await this.find(user, id), videoId);
   }
 
+  /** The stored file of subtitles uploaded for a draft's promo video, or null. */
+  promoSubtitles(row: CourseDraft, file: string): string | null {
+    return promoSubtitlesFile(row.promoCaptions, file);
+  }
+
   /** Page ids of a draft, in order (all of them are open in a preview). */
   pageIds(row: CourseDraft): string[] {
     return allPages(row.content as unknown as DraftContent).map((p) => p.id);
@@ -660,6 +682,7 @@ function pick(d: CourseDraft) {
     language: d.language,
     thumbnailUrl: d.thumbnailUrl,
     promoVideoUrl: d.promoVideoUrl,
+    promoCaptions: d.promoCaptions as Prisma.InputJsonValue,
     previewPages: d.previewPages,
     categoryId: d.categoryId,
     newCategoryName: d.newCategoryName,

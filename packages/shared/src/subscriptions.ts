@@ -1,9 +1,11 @@
 /**
  * Subscriptions (FR-PAY-008, FR-PAY-009) and the courses instructors put in them (FR-INS-012).
  *
- * A subscription opens every course in the subscription catalog for a month or a year, paid in advance. It never renews
- * by itself: the learner is reminded before it ends and pays for the next period, which starts when the current one
- * ends. Cancelling stops the reminders; the courses stay open until the paid time is over. Progress is always kept.
+ * A subscription opens every course in the subscription catalog for a month or a year, paid in advance. By default it
+ * doesn't renew by itself: the learner is reminded before it ends and pays for the next period, which starts when the
+ * current one ends. Who chooses automatic renewal is charged for each next period, at the price they agreed to, and told
+ * before every charge. Cancelling stops the charges and the reminders; the courses stay open until the paid time is
+ * over. Progress is always kept.
  *
  * Instructors are paid by learning. A fixed share of what subscribers paid, after GST, is the instructors' pool. Each
  * payment counts towards the months it covers, in proportion to the time; when a month is over its pool is split
@@ -72,6 +74,26 @@ export const RENEWAL_REMINDER_DAYS: Record<SubscriptionPlan, number> = { MONTHLY
 export const renewalReminderDue = (s: { plan: SubscriptionPlan; accessUntil: Date; cancelled: boolean }, now: Date): boolean =>
   !s.cancelled && s.accessUntil > now && s.accessUntil.getTime() - now.getTime() <= RENEWAL_REMINDER_DAYS[s.plan] * DAY_MS;
 
+/** While a failed automatic charge is tried again (Razorpay: on three more days), the courses stay open this long. */
+export const RENEWAL_GRACE_DAYS = 4;
+export const graceEnd = (accessUntil: Date): Date => new Date(accessUntil.getTime() + RENEWAL_GRACE_DAYS * DAY_MS);
+
+/** Automatic renewal can be turned on for a running subscription until this long before its end: the bank is told of a charge before it is made. */
+export const RENEWAL_LEAD_DAYS = 2;
+export const canTurnOnRenewal = (accessUntil: Date, now: Date): boolean => accessUntil.getTime() - now.getTime() >= RENEWAL_LEAD_DAYS * DAY_MS;
+
+/** How many charges an automatic renewal is set up for: ten years, the most Razorpay takes. */
+export const RENEWAL_CHARGES: Record<SubscriptionPlan, number> = { MONTHLY: 120, ANNUAL: 10 };
+
+/**
+ * When a period paid by an automatic charge ends: the gateway's own end of it, so its next charge falls on that day, or
+ * ours when it gives none that makes sense.
+ */
+export function renewedPeriodEnd(start: Date, plan: SubscriptionPlan, gatewayEnd: Date | null): Date {
+  const ours = subscriptionPeriodEnd(start, plan);
+  return gatewayEnd && Math.abs(gatewayEnd.getTime() - ours.getTime()) <= 5 * DAY_MS ? gatewayEnd : ours;
+}
+
 /** The instructors' part of a payment, GST already taken off. */
 export const poolOf = (netMinor: number, poolPct: number): number => Math.round((netMinor * poolPct) / 100);
 
@@ -116,6 +138,10 @@ export interface SubscriptionView {
   /** Whether they can pay for the next period now, and otherwise from when. */
   canPay: boolean;
   payFrom: string | null;
+  /** Automatic renewal, when it is on: what is charged and when. `failed`: the last charge didn't go through, and is tried again. */
+  renewal: { priceMinor: number; chargeOn: string; failed: boolean; openUntil: string } | null;
+  /** Whether automatic renewal can be turned on for it now, at `priceMinor` from its end. */
+  canTurnOnRenewal: boolean;
 }
 
 export interface SubscriptionCourse {
@@ -136,6 +162,8 @@ export interface SubscriptionOffer {
   courses: SubscriptionCourse[];
   gateway: CheckoutGateway | null;
   signedIn: boolean;
+  /** Whether automatic renewal can be chosen. */
+  autoRenewal: boolean;
   mine: SubscriptionView | null;
 }
 
@@ -173,6 +201,8 @@ export interface SubscriptionsBoard {
   active: Record<SubscriptionPlan, number>;
   /** Active, but not to be renewed. */
   cancelled: number;
+  /** Active, and renewed automatically. */
+  renewing: number;
   /** Courses in the catalog, Qademy's own and instructors'. */
   courses: number;
   current: SubscriptionMonthRow;
@@ -218,5 +248,6 @@ export const SubscriptionErrorCode = {
   CLOSED: 'SUBSCRIPTIONS_CLOSED',
   TOO_EARLY: 'SUBSCRIPTION_PAID_AHEAD',
   NONE: 'NO_SUBSCRIPTION',
+  NO_RENEWAL: 'AUTO_RENEWAL_UNAVAILABLE',
   UNKNOWN_COURSE: 'PROGRAM_COURSE_NOT_FOUND',
 } as const;

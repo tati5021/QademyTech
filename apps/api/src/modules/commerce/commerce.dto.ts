@@ -60,9 +60,16 @@ export class VerifyDto {
   @Matches(ID)
   orderId!: string;
 
+  @ValidateIf((o: VerifyDto) => o.razorpaySubscriptionId === undefined)
   @IsString()
   @Matches(/^order_[A-Za-z0-9]{1,40}$/)
-  razorpayOrderId!: string;
+  razorpayOrderId?: string;
+
+  /** Instead of the order, for the first payment of an automatic renewal (FR-PAY-008). */
+  @IsOptional()
+  @IsString()
+  @Matches(/^sub_[A-Za-z0-9]{1,40}$/)
+  razorpaySubscriptionId?: string;
 
   @IsString()
   @Matches(/^pay_[A-Za-z0-9]{1,40}$/)

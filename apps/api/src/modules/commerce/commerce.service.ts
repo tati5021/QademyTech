@@ -21,7 +21,7 @@ import { extendSubscription, subscriptionRules } from './subscription-rules';
 import { enrolPaid } from './enrol-paid';
 import { GiftMailer } from './gift-mailer';
 import { atRegionalPrice, regionalPrices } from './regional-prices';
-import { checkoutGateway, createRazorpayOrder, describePayment, fetchRazorpayPayment, isValidPaymentSignature, isValidWebhookSignature } from './razorpay';
+import { checkoutGateway, createRazorpayOrder, describePayment, fetchRazorpayPayment, isValidPaymentSignature, isValidSubscriptionSignature, isValidWebhookSignature } from './razorpay';
 import { track } from '../../product-events';
 
 /** What an invoice needs from an order. */
@@ -85,6 +85,8 @@ const money = (minor: number, currency: string) =>
 @Injectable()
 export class CommerceService {
   private readonly logger = new Logger(CommerceService.name);
+  /** Set by RenewalsService: Razorpay's events about automatic renewals. */
+  onSubscriptionEvent?: (event: unknown) => Promise<void>;
 
   constructor(
     private readonly notifications: NotificationsService,
@@ -327,12 +329,17 @@ export class CommerceService {
   }
 
   /** Razorpay Checkout's reply, passed on by the browser: accepted only with a valid signature for this order. */
-  async verify(user: SessionUser, input: { orderId: string; razorpayOrderId: string; razorpayPaymentId: string; razorpaySignature: string }): Promise<PaymentResult> {
+  async verify(user: SessionUser, input: { orderId: string; razorpayOrderId?: string; razorpaySubscriptionId?: string; razorpayPaymentId: string; razorpaySignature: string }): Promise<PaymentResult> {
     const order = await this.ownOrder(user, input.orderId);
     const secret = process.env.RAZORPAY_KEY_SECRET;
     if (order.gateway !== 'RAZORPAY' || !secret) throw new BadRequestException({ code: 'PAYMENT_NOT_VERIFIED', message: 'This payment could not be confirmed.' });
-    if (order.gatewayOrderRef !== input.razorpayOrderId) throw new BadRequestException({ code: 'PAYMENT_MISMATCH', message: 'This payment is for a different order.' });
-    if (!isValidPaymentSignature(input.razorpayOrderId, input.razorpayPaymentId, input.razorpaySignature, secret)) {
+    // The first payment of an automatic renewal is for a Razorpay subscription instead of an order.
+    const forSubscription = !!order.gatewayOrderRef?.startsWith('sub_');
+    if (!order.gatewayOrderRef || order.gatewayOrderRef !== (forSubscription ? input.razorpaySubscriptionId : input.razorpayOrderId)) throw new BadRequestException({ code: 'PAYMENT_MISMATCH', message: 'This payment is for a different order.' });
+    const valid = forSubscription
+      ? isValidSubscriptionSignature(input.razorpayPaymentId, order.gatewayOrderRef, input.razorpaySignature, secret)
+      : isValidPaymentSignature(order.gatewayOrderRef, input.razorpayPaymentId, input.razorpaySignature, secret);
+    if (!valid) {
       this.logger.warn(`Rejected a payment signature for order ${order.id}`);
       throw new BadRequestException({ code: 'PAYMENT_NOT_VERIFIED', message: 'This payment could not be confirmed.' });
     }
@@ -341,7 +348,7 @@ export class CommerceService {
     let paidWith = UNKNOWN;
     try {
       const payment = await fetchRazorpayPayment(input.razorpayPaymentId);
-      if (payment.order_id !== order.gatewayOrderRef || payment.amount !== order.totalMinor) {
+      if ((!forSubscription && payment.order_id !== order.gatewayOrderRef) || payment.amount !== order.totalMinor) {
         this.logger.error(`Payment ${payment.id} does not match order ${order.id}; not fulfilled`);
         throw new BadRequestException({ code: 'PAYMENT_MISMATCH', message: 'This payment is for a different order.' });
       }
@@ -379,6 +386,10 @@ export class CommerceService {
       event = JSON.parse(rawBody.toString('utf8'));
     } catch {
       return false;
+    }
+    if (event.event?.startsWith('subscription.')) {
+      await this.onSubscriptionEvent?.(event);
+      return true;
     }
     const payment = event.payload?.payment?.entity;
     const gatewayOrderRef = payment?.order_id ?? event.payload?.order?.entity?.id;
@@ -475,9 +486,9 @@ export class CommerceService {
   /**
    * Mark an order paid and enrol its learner in its courses, extend their subscription (FR-PAY-008), or send
    * their gift (FR-PAY-010), once. A failed order can still be paid: Razorpay lets the
-   * learner retry on the same order after a declined payment.
+   * learner retry on the same order after a declined payment. `gatewayEnd` is when Razorpay ends a period it renewed.
    */
-  private async fulfil(orderId: string, paymentRef: string | null, paidWith: PaidWith): Promise<void> {
+  async fulfil(orderId: string, paymentRef: string | null, paidWith: PaidWith, gatewayEnd: Date | null = null): Promise<void> {
     const paidAt = new Date();
     const done = await prisma.$transaction(async (tx) => {
       const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true, subscriptionPeriod: true, gift: true } });
@@ -488,7 +499,7 @@ export class CommerceService {
       });
       if (claimed.count === 0) return null; // already paid (or refunded)
       const period = order.subscriptionPeriod;
-      if (period) await extendSubscription(tx, order.userId, orderId, period.plan, paidAt); // before the invoice, which gives its dates
+      if (period) await extendSubscription(tx, order.userId, orderId, period.plan, paidAt, period.mandateId, gatewayEnd); // before the invoice, which gives its dates
       // The invoice (FR-PAY-004), with the tax invoice number taken in the same transaction as the payment.
       const paid = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: invoiceInclude });
       const invoice = await issueInvoice(tx, paid);
@@ -529,7 +540,7 @@ export class CommerceService {
   private async sendReceipt(orderId: string) {
     const order = await prisma.order.findUniqueOrThrow({
       where: { id: orderId },
-      include: { user: { select: { name: true, email: true, timeZone: true } }, coupon: { select: { code: true } }, subscriptionPeriod: true, gift: true, items: { include: { course: { select: { slug: true, title: true } }, sale: { select: { name: true } } } } },
+      include: { user: { select: { name: true, email: true, timeZone: true } }, coupon: { select: { code: true } }, subscriptionPeriod: { include: { mandate: { select: { status: true, priceMinor: true } } } }, gift: true, items: { include: { course: { select: { slug: true, title: true } }, sale: { select: { name: true } } } } },
     });
     const first = order.items[0]?.course;
     const seats = order.items.reduce((n, i) => n + (i.seats ?? 0), 0);
@@ -559,7 +570,7 @@ export class CommerceService {
           ? [{ title: subscriptionTitle(period.plan), price: money(order.totalMinor, order.currency) }]
           : order.items.map((i) => ({ title: i.seats ? `${i.course.title} (${seatCount(i.seats)})` : i.course.title, price: money(i.priceMinor, order.currency) })),
         // FR-PAY-008: what a subscription payment gives.
-        access: period ? `Your subscription is paid for until ${until}. It doesn’t renew by itself: we remind you before it ends.` : order.gift ? `We have emailed your gift to ${order.gift.recipientEmail}. You can see when it is accepted, or send it again, under Gifts.` : seats ? 'Your seats are ready. Invite your people under Qademy Business and choose their courses.' : null,
+        access: period ? period.mandate?.status === 'ACTIVE' ? `Your subscription is paid for until ${until}. It then renews automatically for ${money(period.mandate.priceMinor, order.currency)}, unless you cancel before that day. We email you before each charge.` : `Your subscription is paid for until ${until}. It doesn’t renew by itself: we remind you before it ends.` : order.gift ? `We have emailed your gift to ${order.gift.recipientEmail}. You can see when it is accepted, or send it again, under Gifts.` : seats ? 'Your seats are ready. Invite your people under Qademy Business and choose their courses.' : null,
         ...(order.gift ? { action: 'See your gifts' } : seats ? { action: 'Give out the seats' } : {}),
         coupon: order.coupon ? { code: order.coupon.code, discount: money(couponPart(order.items.map((i) => ({ ...i, by: discountBy(i) }))), order.currency) } : null,
         // FR-ADM-007: what sales took off, one line for each sale.

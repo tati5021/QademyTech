@@ -1,7 +1,7 @@
 /** Subtitles in several languages (FR-ADV-008): suite UT-SUBT. */
 import assert from 'node:assert/strict';
 import { subtitleCounts } from '@qademy/db/dist/course-sync.js';
-import { captionProblems, inLanguage, isCaptionsAddress, languageOfFile, parseVtt, readSubtitles, searchTranscript, subtitleLabel, uploadedSubtitles, videoFileHtml } from '@qademy/shared';
+import { captionProblems, compareVersions, draftProblems, inLanguage, isCaptionsAddress, languageOfFile, parseCaptions, parseVtt, readSubtitles, searchTranscript, subtitleLabel, takesSubtitles, uploadedSubtitles, videoFileHtml } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
 
 const FILE = `${'ab12'.repeat(6)}.vtt`;
@@ -50,4 +50,26 @@ tc('UT-SUBT-02', () => {
   const yt = '<div><iframe src="https://www.youtube-nocookie.com/embed/abcdefgh"></iframe></div>';
   assert.deepEqual(subtitleCounts(pkg(own, mixed, yt, '<p>srclang="fr"</p>')), { videos: 3, subtitles: [{ lang: 'hi', videos: 2 }, { lang: 'en', videos: 1 }] });
   assert.deepEqual(subtitleCounts(pkg(yt, videoFileHtml(mp4, 'V'))), {}, 'none: nothing is said');
+});
+
+tc('UT-SUBT-03', () => {
+  const mp4 = 'https://cdn.example.com/promo.mp4';
+  const row = { lang: 'hi', label: 'हिन्दी', url: UP };
+  for (const [url, takes] of [[mp4, true], ['https://youtu.be/dQw4w9WgXcQ', false], ['https://vimeo.com/12345', false], ['', false], [null, false], ['nonsense', false]]) assert.equal(takesSubtitles(url), takes, String(url));
+
+  const details = { slug: 'a', title: 'A', subtitle: 'S', description: 'd'.repeat(60), level: 'BEGINNER', outcomes: ['o'], requirements: [], priceMinor: 0, codeLanguage: 'NONE', previewPages: 0, categoryId: null };
+  const promo = (more) => draftProblems({ ...details, ...more }, { modules: [] }).filter((p) => p.startsWith('Promo video'));
+  assert.deepEqual(promo({ promoVideoUrl: mp4, promoCaptions: [row] }), []);
+  assert.equal(promo({ promoVideoUrl: 'https://youtu.be/dQw4w9WgXcQ', promoCaptions: [row] }).length, 1);
+  assert.equal(promo({ promoVideoUrl: mp4, promoCaptions: [{ ...row, lang: '' }] }).length, 1);
+
+  // Only the three texts are kept; anything else in the wrong form is refused.
+  assert.deepEqual(parseCaptions([{ ...row, extra: 1 }]), [row]);
+  assert.deepEqual(parseCaptions(null), []);
+  for (const bad of ['x', {}, [null], [{ lang: 'hi' }], [{ ...row, url: 5 }], [{ ...row, url: 'x'.repeat(301) }], Array(21).fill(row)]) assert.throws(() => parseCaptions(bad));
+
+  const version = { ...details, currency: 'INR', language: 'en', category: null, thumbnailUrl: null, promoVideoUrl: mp4, content: { modules: [] } };
+  const fields = (a, b) => compareVersions(a, b).details.map((f) => f.field);
+  assert.deepEqual(fields(version, { ...version, promoCaptions: [] }), []);
+  assert.deepEqual(fields(version, { ...version, promoCaptions: [row] }), ['promoCaptions']);
 });

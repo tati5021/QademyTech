@@ -27,9 +27,11 @@ import {
   type HomeBanner,
   type SignedVideo,
   baseLanguage,
+  parseCaptions,
   uploadedVideoId,
   type SitemapData,
 } from '@qademy/shared';
+import { promoSubtitlesFile } from '../media/media-store';
 import { signedVideo } from '../media/video-address';
 import { CourseSearch, databaseSearchWhere } from './course-search';
 import { activeSales, courseSale, topCategoryOf } from '../commerce/sales';
@@ -387,6 +389,14 @@ export class CatalogService {
     return signedVideo(id);
   }
 
+  /** The stored file of subtitles uploaded for a published course's promo video (FR-ADV-008). */
+  async promoSubtitles(slug: string, file: string): Promise<string> {
+    const row = await prisma.course.findFirst({ where: { slug, status: 'PUBLISHED' }, select: { promoCaptions: true } });
+    const path = row && promoSubtitlesFile(row.promoCaptions, file);
+    if (!path) throw new NotFoundException({ code: 'SUBTITLES_NOT_FOUND', message: 'This promo video has no such subtitles.' });
+    return path;
+  }
+
   async course(slug: string, country: string | null = null): Promise<CourseDetail> {
     const found = await prisma.course.findFirst({
       where: { slug, status: 'PUBLISHED' },
@@ -394,6 +404,7 @@ export class CatalogService {
         ...summarySelect,
         description: true,
         promoVideoUrl: true,
+        promoCaptions: true,
         outcomes: true,
         requirements: true,
         categoryId: true,
@@ -461,6 +472,7 @@ export class CatalogService {
       ),
       description: row.description,
       promoVideoUrl: row.promoVideoUrl,
+      promoCaptions: parseCaptions(row.promoCaptions),
       outcomes: row.outcomes,
       requirements: row.requirements,
       instructorProfile: row.instructor,

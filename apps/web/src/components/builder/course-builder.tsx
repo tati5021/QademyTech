@@ -33,6 +33,7 @@ const detailsOf = (d: DraftDetail): DraftDetails => ({
   language: d.language,
   thumbnailUrl: d.thumbnailUrl,
   promoVideoUrl: d.promoVideoUrl,
+  promoCaptions: d.promoCaptions,
   previewPages: d.previewPages,
   categoryId: d.categoryId,
   newCategoryName: d.newCategoryName ?? null,

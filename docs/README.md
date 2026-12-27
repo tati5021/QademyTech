@@ -586,7 +586,7 @@ tables; run it before the new API starts.
 - **Off until finance turns it on:** without a saved `SubscriptionSettings` row the values are placeholders (₹499 a month,
   ₹4,990 a year, 50% to instructors) and nothing is on sale. It also needs a payment gateway and at least one course.
 - **Paying:** an `Order` without items and with one `SubscriptionPeriod`, through the same checkout, invoice and receipt as
-  a course. It never renews by itself. A period starts when the paid time ends, or now, and ends on the same day a month or
+  a course. A period starts when the paid time ends, or now, and ends on the same day a month or
   a year later in India (or the month's last day). The next one can be paid when at most 31 days are left. Taking
   subscriptions off sale never closes one that is paid for.
 - **Access:** `POST /api/learning/enrollments` enrols a subscriber in a course of the subscription with
@@ -611,10 +611,21 @@ tables; run it before the new API starts.
   Admin › Subscriptions or Payouts is opened, and before the payout run.
 - **Shown:** Instructor › Earnings, statements and dashboard (never who learned); Purchases; Admin › Transactions; the data
   download. Erasing an account deletes its subscription and keeps its orders.
-- **Not built:** automatic renewal, which needs recurring payments on the live Razorpay account. The Instructor Terms don't
-  mention subscriptions yet.
+- **Automatic renewal:** only for learners who tick it when they subscribe, or turn it on later at `/subscribe`. Each one's
+  permission is a `SubscriptionMandate`, at the price they agreed to; a new price never changes it. With Razorpay it is a
+  Razorpay subscription, so Razorpay makes the charges, and its `subscription.*` webhook events make an order, invoice and
+  period for each, once per payment. In the test checkout the hourly check makes them. Before each charge the learner gets the
+  email `subscription-renewing`. While a failed charge is tried again (`subscription-renewal-failed`), courses stay open until
+  `Subscription.graceUntil`, 4 days after the paid time. Cancelling, suspending or deleting the account ends the charges at
+  Razorpay first; if Razorpay can't be reached, the learner is told that renewal is still on. Code: `renewals.service.ts`.
+- **To switch it on with Razorpay:** ask Razorpay to enable Subscriptions (and Flash Checkout) for the account, set
+  `RAZORPAY_SUBSCRIPTIONS=on`, and add `subscription.authenticated`, `.charged`, `.pending`, `.halted`, `.cancelled`, `.paused`
+  and `.completed` to the webhook. Until then learners can only pay by hand. It has been tested with a stand-in for Razorpay, not
+  with Razorpay itself. Migration `20270117090000_auto_renewal`.
+- The Instructor Terms don't mention subscriptions yet.
 
-API: `GET /api/subscription`, `POST /api/subscription/checkout { plan, priceMinor }`, `/cancel` and `/resume`;
+API: `GET /api/subscription`, `POST /api/subscription/checkout { plan, priceMinor, autoRenew? }`, `/auto-renew { priceMinor }`,
+`/auto-renew/confirm`, `/cancel` and `/resume`;
 `GET /api/instructor/programs`, `PUT /api/instructor/programs/:slug { inSubscription, inSales }`; for finance and super
 admins `GET` and `PUT /api/admin/subscriptions { open, monthlyMinor, annualMinor, poolPct }` and
 `PUT /api/admin/subscriptions/courses/:slug`.
@@ -797,7 +808,11 @@ Lesson videos can have subtitles in several languages (FR-ADV-008, the part of i
 - **Finding courses:** publishing counts a course's videos, and those with subtitles in each language, into `Course.stats`
   (`subtitleCounts` in `packages/db/src/course-sync.ts`). The course page lists them, and the catalog filters with
   `?subtitles=hi`. A course published before this shows them once it is published again. No migration is needed.
-- **Not built:** subtitles for promo videos. YouTube and Vimeo videos show their own.
+- **Promo videos** can have subtitles too, under the promo video in Course details: `promoCaptions` on the draft and the course,
+  in the form a page keeps them. They go through the review and show in a comparison of versions. Anyone can read those of a
+  published course at `GET /api/catalog/courses/:slug/promo-subtitles/:file`, which serves only the files the promo video lists.
+  Migration `20270118090000_promo_subtitles`.
+- YouTube and Vimeo videos show their own subtitles.
 
 ## Automatic captions
 

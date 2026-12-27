@@ -96,17 +96,18 @@ export function SubscriptionsEditor({ initial }: { initial: SubscriptionsBoard }
           Subscriptions are on sale
         </label>
         <p className="mt-1 text-caption text-text-secondary">
-          Learners can subscribe while this is on and at least one course is in the subscription. Turning it off never closes a subscription already paid for.
+          Learners can subscribe while this is on and at least one course is in the subscription. Turning it off never closes a subscription already paid for, and doesn’t stop automatic renewals. Those also keep the price each learner agreed to.
         </p>
         <button type="submit" className={`${primaryBtn} mt-4`}>
           Save settings
         </button>
       </form>
 
-      <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {[
           { name: 'Monthly subscribers', value: board.active.MONTHLY },
           { name: 'Annual subscribers', value: board.active.ANNUAL },
+          { name: 'Renewing automatically', value: board.renewing },
           { name: 'Cancelled, still running', value: board.cancelled },
           { name: 'Courses in the subscription', value: board.courses },
         ].map(({ name, value }) => (

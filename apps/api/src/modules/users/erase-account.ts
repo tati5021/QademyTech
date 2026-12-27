@@ -49,6 +49,8 @@ export async function eraseAccount(
     prisma.careerProgress.deleteMany({ where: { userId: id } }), // projects and interview questions ticked in career tracks (FR-ADV-007)
     prisma.pathCertificate.deleteMany({ where: { userId: id } }),
     prisma.newsletterDelivery.deleteMany({ where: { userId: id } }),
+    // One that Razorpay couldn't be told to end yet stays until the hourly check has done so.
+    prisma.subscriptionMandate.deleteMany({ where: { userId: id, status: { not: 'ACTIVE' } } }),
     prisma.subscription.deleteMany({ where: { userId: id } }), // what was paid for it stays with its orders (FR-PAY-008)
     // Gifts (FR-PAY-010): who they were for. One not accepted yet can still be, with the link that was sent.
     prisma.gift.updateMany({ where: { OR: [{ order: { userId: id } }, { claimedById: id }] }, data: { recipientEmail: null, recipientName: null, message: null } }),

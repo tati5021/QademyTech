@@ -76,6 +76,8 @@ export interface SectionOutline {
 export interface CourseDetail extends CourseSummary {
   /** The promo video anyone can watch on the course page (FR-INS-005), or null. */
   promoVideoUrl: string | null;
+  /** The promo video's subtitles (FR-ADV-008); uploaded ones load from /catalog/courses/<slug>/promo-subtitles/<file>. */
+  promoCaptions: import('./video').DraftCaption[];
   description: string | null;
   outcomes: string[];
   requirements: string[];

@@ -21,6 +21,7 @@ import {
 } from '@qademy/shared';
 import { currentZoneName, parseCourseLanguages, preferenceProblems, type Preferences } from '@qademy/shared';
 import { removeMedia, saveMedia } from '../media/media-store';
+import { RenewalsService } from '../commerce/renewals.service';
 import { eraseAccount } from './erase-account';
 import { NotificationsService } from '../notifications/notifications.service';
 
@@ -52,7 +53,10 @@ const profileOf = (u: { name: string; headline: string | null; bio: string | nul
 export class UsersService {
   private readonly logger = new Logger(UsersService.name);
 
-  constructor(private readonly notifications: NotificationsService) {}
+  constructor(
+    private readonly notifications: NotificationsService,
+    private readonly renewals: RenewalsService,
+  ) {}
 
   async summary(me: SessionUser): Promise<AccountSummary> {
     const user = await this.load(me.id);
@@ -317,6 +321,7 @@ export class UsersService {
       affiliateCommissions: (await prisma.orderItem.findMany({ where: { affiliateId: id, commissionPct: { not: null } }, orderBy: { order: { paidAt: 'asc' } }, select: { priceMinor: true, taxMinor: true, commissionPct: true, commissionMinor: true, course: { select: { slug: true } }, order: { select: { paidAt: true } } } })).map((i) => ({ course: i.course.slug, soldAt: iso(i.order.paidAt), price: i.priceMinor / 100, tax: i.taxMinor / 100, commissionPct: i.commissionPct, earned: i.commissionMinor / 100 })),
       // FR-PAY-008, FR-PAY-009
       subscription: await prisma.subscription.findUnique({ where: { userId: id } }).then((s) => (s ? { plan: s.plan, startedAt: iso(s.startedAt), paidUntil: iso(s.accessUntil), cancelledAt: iso(s.cancelledAt) } : null)),
+      automaticRenewals: (await prisma.subscriptionMandate.findMany({ where: { userId: id, status: { not: 'PENDING' } }, orderBy: { createdAt: 'asc' } })).map((m) => ({ plan: m.plan, priceMinor: m.priceMinor, status: m.status, from: iso(m.activatedAt), until: iso(m.endedAt) })),
       wishlist: wishlist.map((w) => ({ course: w.course.slug, title: w.course.title, addedAt: iso(w.createdAt) })),
       // The days they learned in each course (FR-ADM-008), India time.
       learningDays: (await prisma.learnerActivity.findMany({ where: { userId: id }, orderBy: [{ day: 'asc' }], select: { day: true, course: { select: { slug: true } } } })).map((a) => ({ course: a.course.slug, day: a.day.toISOString().slice(0, 10) })),
@@ -403,6 +408,7 @@ export class UsersService {
     }
 
     const id = user.id;
+    await this.renewals.stopFor(id); // or nothing is deleted: a deleted account must not be charged (FR-PAY-008)
     await eraseAccount(user, { actorId: id, action: 'account.delete' });
     this.logger.log(`Account ${id} deleted by its owner`);
     // Sent to the address the account had, as a record for the person. A failure to queue it is logged, not shown.

@@ -20,7 +20,7 @@ export default async function AdminSubscriptionsPage() {
       </Link>
       <h1 className="mt-2 font-display text-h1">Subscriptions</h1>
       <p className="mt-2 max-w-3xl text-body text-text-secondary">
-        Learners pay for a month or a year; it doesn’t renew by itself. GST comes off first, and the instructors’ share of the rest is split between courses by how much
+        Learners pay for a month or a year; it renews automatically only for those who choose that. GST comes off first, and the instructors’ share of the rest is split between courses by how much
         subscribers learned in them. Each month is split when it is over, India time, before its payout run.
       </p>
       {board === null ? (

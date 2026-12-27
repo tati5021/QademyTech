@@ -239,7 +239,47 @@ Qademy`,
       html: layout(`Learn with ${company}`, [`Hi ${escape(name)},`, `${escape(lead)}<br>${courses.map((c) => `• <b>${escape(c)}</b>`).join('<br>')}`, escape(sees)], { label: 'See the invitation', url }, escape(note)),
     };
   },
-  // FR-PAY-009: before a subscription ends. It doesn't renew by itself.
+  // FR-PAY-008: before each automatic charge.
+  'subscription-renewing': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const [plan, price, until, url] = [d.plan, d.price, d.until, d.url].map(String);
+    const what = `Your ${plan.toLowerCase()} renews automatically on ${until}. ${price} will be charged to the payment method you chose.`;
+    const then = 'You don’t need to do anything. If you don’t want to renew, cancel before that day: nothing more is charged, and your courses stay open until then. Payments are not refunded.';
+    return {
+      subject: `Your Qademy subscription renews on ${until}`,
+      text: `Hi ${name},
+
+${what}
+
+${then}
+
+See or cancel your subscription: ${url}
+
+Qademy`,
+      html: layout('Your subscription renews soon', [`Hi ${escape(name)},`, escape(what), escape(then)], { label: 'See or cancel my subscription', url }, 'You get this email before each automatic charge because you chose automatic renewal.'),
+    };
+  },
+  // FR-PAY-008: an automatic charge failed, and is tried again.
+  'subscription-renewal-failed': (d) => {
+    const name = String(d.name ?? '').split(' ')[0] || 'there';
+    const [plan, price, until, url] = [d.plan, d.price, d.until, d.url].map(String);
+    const what = `We couldn’t take the payment of ${price} for your ${plan.toLowerCase()}. We’ll try again over the next days, so please check that your account has enough money.`;
+    const then = `Your courses stay open until ${until}. If the payment still hasn’t gone through by then, your subscription ends and nothing more is charged. Your progress is kept.`;
+    return {
+      subject: 'Your Qademy subscription payment didn’t go through',
+      text: `Hi ${name},
+
+${what}
+
+${then}
+
+See your subscription: ${url}
+
+Qademy`,
+      html: layout('Your payment didn’t go through', [`Hi ${escape(name)},`, escape(what), escape(then)], { label: 'See my subscription', url }, 'If you don’t want to renew, cancel your subscription on the same page.'),
+    };
+  },
+  // FR-PAY-009: before a subscription ends, for those without automatic renewal.
   'subscription-ending': (d) => {
     const name = String(d.name ?? '').split(' ')[0] || 'there';
     const [plan, until, url] = [d.plan, d.until, d.url].map(String);

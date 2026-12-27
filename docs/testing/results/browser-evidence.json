@@ -1005,7 +1005,7 @@
   },
   "UI-24": {
     "id": "UI-24",
-    "ranAt": "2026-12-26T15:33:44.365Z",
+    "ranAt": "2026-12-27T05:10:57.310Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -1016,9 +1016,9 @@
       },
       {
         "n": 2,
-        "action": "Download my data: qademy-data-2026-12-26.json with the account, 1 course, its certificate and the purchase",
+        "action": "Download my data: qademy-data-2026-12-27.json with the account, 1 course, its certificate and the purchase",
         "path": "/account",
-        "screenshot": "screenshots/UI-24/02-download-my-data-qademy-data-2026-12-26-json-wit.jpg"
+        "screenshot": "screenshots/UI-24/02-download-my-data-qademy-data-2026-12-27-json-wit.jpg"
       },
       {
         "n": 3,
@@ -1478,7 +1478,7 @@
   },
   "UI-30": {
     "id": "UI-30",
-    "ranAt": "2026-12-26T15:37:19.217Z",
+    "ranAt": "2026-12-27T05:11:14.789Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -1490,65 +1490,65 @@
       {
         "n": 2,
         "action": "Search by email: one account found",
-        "path": "/admin/users?q=tb-usr-ui-my4l1qi5-a9a4%40qademy.test&status=current&role=any",
+        "path": "/admin/users?q=tb-usr-ui-my5e4ick-a32f%40qademy.test&status=current&role=any",
         "screenshot": "screenshots/UI-30/02-search-by-email-one-account-found.jpg"
       },
       {
         "n": 3,
         "action": "The account: its details, sign-ins and actions",
-        "path": "/admin/users/cmy4l1zfa00kbcgqaa0k061pg",
+        "path": "/admin/users/cmy5e4paw0080r4qaytgzj51e",
         "screenshot": "screenshots/UI-30/03-the-account-its-details-sign-ins-and-actions.jpg"
       },
       {
         "n": 4,
         "action": "A reason under 10 characters is flagged",
-        "path": "/admin/users/cmy4l1zfa00kbcgqaa0k061pg",
+        "path": "/admin/users/cmy5e4paw0080r4qaytgzj51e",
         "screenshot": "screenshots/UI-30/04-a-reason-under-10-characters-is-flagged.jpg"
       },
       {
         "n": 5,
         "action": "Suspended: the banner gives the reason, and the history the admin",
-        "path": "/admin/users/cmy4l1zfa00kbcgqaa0k061pg",
+        "path": "/admin/users/cmy5e4paw0080r4qaytgzj51e",
         "screenshot": "screenshots/UI-30/05-suspended-the-banner-gives-the-reason-and-the-hi.jpg"
       },
       {
         "n": 6,
         "action": "Reactivate: the account is Active again",
-        "path": "/admin/users/cmy4l1zfa00kbcgqaa0k061pg",
+        "path": "/admin/users/cmy5e4paw0080r4qaytgzj51e",
         "screenshot": "screenshots/UI-30/06-reactivate-the-account-is-active-again.jpg"
       },
       {
         "n": 7,
         "action": "Delete: it asks for DELETE first",
-        "path": "/admin/users/cmy4l1zfa00kbcgqaa0k061pg",
+        "path": "/admin/users/cmy5e4paw0080r4qaytgzj51e",
         "screenshot": "screenshots/UI-30/07-delete-it-asks-for-delete-first.jpg"
       },
       {
         "n": 8,
         "action": "Deleted: an anonymous \"Deleted user\" with its history",
-        "path": "/admin/users/cmy4l1zfa00kbcgqaa0k061pg",
+        "path": "/admin/users/cmy5e4paw0080r4qaytgzj51e",
         "screenshot": "screenshots/UI-30/08-deleted-an-anonymous-deleted-user-with-its-histo.jpg"
       },
       {
         "n": 9,
         "action": "The Deleted filter lists it",
-        "path": "/admin/users?status=deleted&q=cmy4l1zfa00kbcgqaa0k061pg",
+        "path": "/admin/users?status=deleted&q=cmy5e4paw0080r4qaytgzj51e",
         "screenshot": "screenshots/UI-30/09-the-deleted-filter-lists-it.jpg"
       }
     ],
     "paths": [
       "/admin",
       "/admin/users",
-      "/admin/users?q=tb-usr-ui-my4l1qi5-a9a4%40qademy.test&status=current&role=any",
-      "/admin/users/cmy4l1zfa00kbcgqaa0k061pg",
-      "/admin/users?status=deleted&q=cmy4l1zfa00kbcgqaa0k061pg"
+      "/admin/users?q=tb-usr-ui-my5e4ick-a32f%40qademy.test&status=current&role=any",
+      "/admin/users/cmy5e4paw0080r4qaytgzj51e",
+      "/admin/users?status=deleted&q=cmy5e4paw0080r4qaytgzj51e"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-31": {
     "id": "UI-31",
-    "ranAt": "2026-12-26T15:37:28.208Z",
+    "ranAt": "2026-12-27T05:11:22.887Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -1575,67 +1575,67 @@
   },
   "UI-32": {
     "id": "UI-32",
-    "ranAt": "2026-12-26T15:37:40.864Z",
+    "ranAt": "2026-12-27T05:11:32.375Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "Support opens the edit form: name, email, verified and instructor, but no admin role",
-        "path": "/admin/users/cmy4l2gdx00m2cgqaemslg38z",
+        "path": "/admin/users/cmy5e531x009rr4qabswn5qrl",
         "screenshot": "screenshots/UI-32/01-support-opens-the-edit-form-name-email-verified-.jpg"
       },
       {
         "n": 2,
         "action": "Rename and make an instructor: saved, with the note in the history",
-        "path": "/admin/users/cmy4l2gdx00m2cgqaemslg38z",
+        "path": "/admin/users/cmy5e531x009rr4qabswn5qrl",
         "screenshot": "screenshots/UI-32/02-rename-and-make-an-instructor-saved-with-the-not.jpg"
       },
       {
         "n": 3,
         "action": "A super admin makes them a content moderator (after confirming)",
-        "path": "/admin/users/cmy4l2gdx00m2cgqaemslg38z",
+        "path": "/admin/users/cmy5e531x009rr4qabswn5qrl",
         "screenshot": "screenshots/UI-32/03-a-super-admin-makes-them-a-content-moderator-aft.jpg"
       }
     ],
     "paths": [
-      "/admin/users/cmy4l2gdx00m2cgqaemslg38z"
+      "/admin/users/cmy5e531x009rr4qabswn5qrl"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-33": {
     "id": "UI-33",
-    "ranAt": "2026-12-26T15:37:47.228Z",
+    "ranAt": "2026-12-27T05:11:37.725Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "Tick every account on the page: the bulk action bar appears",
-        "path": "/admin/users?q=Bulk39a838",
+        "path": "/admin/users?q=Bulkccd776",
         "screenshot": "screenshots/UI-33/01-tick-every-account-on-the-page-the-bulk-action-b.jpg"
       },
       {
         "n": 2,
         "action": "Suspend them with a reason: two are suspended, the staff account is skipped and says why",
-        "path": "/admin/users?q=Bulk39a838",
+        "path": "/admin/users?q=Bulkccd776",
         "screenshot": "screenshots/UI-33/02-suspend-them-with-a-reason-two-are-suspended-the.jpg"
       },
       {
         "n": 3,
         "action": "Delete two after typing DELETE: they leave the list",
-        "path": "/admin/users?q=Bulk39a838",
+        "path": "/admin/users?q=Bulkccd776",
         "screenshot": "screenshots/UI-33/03-delete-two-after-typing-delete-they-leave-the-li.jpg"
       }
     ],
     "paths": [
-      "/admin/users?q=Bulk39a838"
+      "/admin/users?q=Bulkccd776"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-34": {
     "id": "UI-34",
-    "ranAt": "2026-12-26T15:37:51.572Z",
+    "ranAt": "2026-12-27T05:11:41.390Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -1647,20 +1647,20 @@
       {
         "n": 2,
         "action": "Filter by action and account: one entry",
-        "path": "/admin/audit?action=user.suspend&actor=&target=cmy4l2omf00mocgqazd3my4up&from=&to=",
+        "path": "/admin/audit?action=user.suspend&actor=&target=cmy5e5a0000adr4qahpanmfrf&from=&to=",
         "screenshot": "screenshots/UI-34/02-filter-by-action-and-account-one-entry.jpg"
       },
       {
         "n": 3,
         "action": "Open it: who, the reason, and the values before and after",
-        "path": "/admin/audit?action=user.suspend&actor=&target=cmy4l2omf00mocgqazd3my4up&from=&to=",
+        "path": "/admin/audit?action=user.suspend&actor=&target=cmy5e5a0000adr4qahpanmfrf&from=&to=",
         "screenshot": "screenshots/UI-34/03-open-it-who-the-reason-and-the-values-before-and.jpg"
       },
       {
         "n": 4,
-        "action": "Download CSV: qademy-audit-log-2026-12-26.csv",
-        "path": "/admin/audit?action=user.suspend&actor=&target=cmy4l2omf00mocgqazd3my4up&from=&to=",
-        "screenshot": "screenshots/UI-34/04-download-csv-qademy-audit-log-2026-12-26-csv.jpg"
+        "action": "Download CSV: qademy-audit-log-2026-12-27.csv",
+        "path": "/admin/audit?action=user.suspend&actor=&target=cmy5e5a0000adr4qahpanmfrf&from=&to=",
+        "screenshot": "screenshots/UI-34/04-download-csv-qademy-audit-log-2026-12-27-csv.jpg"
       },
       {
         "n": 5,
@@ -1672,7 +1672,7 @@
     "paths": [
       "/admin",
       "/admin/audit",
-      "/admin/audit?action=user.suspend&actor=&target=cmy4l2omf00mocgqazd3my4up&from=&to=",
+      "/admin/audit?action=user.suspend&actor=&target=cmy5e5a0000adr4qahpanmfrf&from=&to=",
       "/admin"
     ],
     "failedRequests": [],
@@ -3114,45 +3114,45 @@
   },
   "UI-69": {
     "id": "UI-69",
-    "ranAt": "2026-12-26T15:45:14.500Z",
+    "ranAt": "2026-12-27T05:11:50.867Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "Course details: no thumbnail yet, so the drawn picture shows",
-        "path": "/instructor/courses/cmy4lc659013kcgqa4gluzood",
+        "path": "/instructor/courses/cmy5e5h4g00b5r4qa8iaqxpvm",
         "screenshot": "screenshots/UI-69/01-course-details-no-thumbnail-yet-so-the-drawn-pic.jpg"
       },
       {
         "n": 2,
         "action": "Choose a 300 × 200 picture: refused, with the size it needs",
-        "path": "/instructor/courses/cmy4lc659013kcgqa4gluzood",
+        "path": "/instructor/courses/cmy5e5h4g00b5r4qa8iaqxpvm",
         "screenshot": "screenshots/UI-69/02-choose-a-300-200-picture-refused-with-the-size-i.jpg"
       },
       {
         "n": 3,
         "action": "Upload a 1600 × 1200 picture (cropped to 16:9), and give a promo video: it plays here",
-        "path": "/instructor/courses/cmy4lc659013kcgqa4gluzood",
+        "path": "/instructor/courses/cmy5e5h4g00b5r4qa8iaqxpvm",
         "screenshot": "screenshots/UI-69/03-upload-a-1600-1200-picture-cropped-to-16-9-and-g.jpg"
       }
     ],
     "paths": [
-      "/instructor/courses/cmy4lc659013kcgqa4gluzood"
+      "/instructor/courses/cmy5e5h4g00b5r4qa8iaqxpvm"
     ],
     "failedRequests": [
-      "400 POST http://localhost:4000/api/studio/drafts/cmy4lc659013kcgqa4gluzood/thumbnail"
+      "400 POST http://localhost:4000/api/studio/drafts/cmy5e5h4g00b5r4qa8iaqxpvm/thumbnail"
     ],
     "consoleErrors": []
   },
   "UI-70": {
     "id": "UI-70",
-    "ranAt": "2026-12-26T15:45:22.308Z",
+    "ranAt": "2026-12-27T05:11:57.669Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "The reviewer sees the thumbnail, the promo video and the course language",
-        "path": "/admin/review/cmy4lc659013kcgqa4gluzood",
+        "path": "/admin/review/cmy5e5h4g00b5r4qa8iaqxpvm",
         "screenshot": "screenshots/UI-70/01-the-reviewer-sees-the-thumbnail-the-promo-video-.jpg"
       },
       {
@@ -3175,7 +3175,7 @@
       }
     ],
     "paths": [
-      "/admin/review/cmy4lc659013kcgqa4gluzood",
+      "/admin/review/cmy5e5h4g00b5r4qa8iaqxpvm",
       "/courses?category=tb-med-topic",
       "/courses/tb-med-ui"
     ],
@@ -4195,7 +4195,7 @@
   },
   "UI-98": {
     "id": "UI-98",
-    "ranAt": "2026-12-27T02:02:48.507Z",
+    "ranAt": "2026-12-27T05:12:12.773Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -4226,25 +4226,25 @@
   },
   "UI-99": {
     "id": "UI-99",
-    "ranAt": "2026-12-27T02:02:53.779Z",
+    "ranAt": "2026-12-27T05:12:16.792Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "A learner opens the shared link: the coupon is applied and the price is ₹375",
-        "path": "/courses/tb-coupon-ann2?coupon=TBE66Q-UI",
+        "path": "/courses/tb-coupon-ann2?coupon=TB5SNR-UI",
         "screenshot": "screenshots/UI-99/01-a-learner-opens-the-shared-link-the-coupon-is-ap.jpg"
       },
       {
         "n": 2,
         "action": "Another course’s coupon is refused, with the reason",
-        "path": "/courses/tb-coupon-ann2?coupon=TBE66Q-UI",
+        "path": "/courses/tb-coupon-ann2?coupon=TB5SNR-UI",
         "screenshot": "screenshots/UI-99/02-another-course-s-coupon-is-refused-with-the-reas.jpg"
       },
       {
         "n": 3,
         "action": "The test checkout asks for ₹375",
-        "path": "/courses/tb-coupon-ann2?coupon=TBE66Q-UI",
+        "path": "/courses/tb-coupon-ann2?coupon=TB5SNR-UI",
         "screenshot": "screenshots/UI-99/03-the-test-checkout-asks-for-375.jpg"
       },
       {
@@ -4261,7 +4261,7 @@
       }
     ],
     "paths": [
-      "/courses/tb-coupon-ann2?coupon=TBE66Q-UI",
+      "/courses/tb-coupon-ann2?coupon=TB5SNR-UI",
       "/learn/tb-coupon-ann2",
       "/purchases"
     ],
@@ -4743,7 +4743,7 @@
   },
   "UI-116": {
     "id": "UI-116",
-    "ranAt": "2026-12-26T15:53:56.211Z",
+    "ranAt": "2026-12-27T05:12:26.201Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -4761,23 +4761,23 @@
       {
         "n": 3,
         "action": "Version 1 → Version 2: the new title and price, a new lesson, a renamed page and its changed text",
-        "path": "/instructor/versions/tb-cvr-course?from=cmy4lncb60268cgqap0lxlr6k&to=cmy4lnchk026hcgqacgj5tsz9",
+        "path": "/instructor/versions/tb-cvr-course?from=cmy5e683n00dlr4qabzc7v58c&to=cmy5e687600dur4qaeky2bdys",
         "screenshot": "screenshots/UI-116/03-version-1-version-2-the-new-title-and-price-a-ne.jpg"
       },
       {
         "n": 4,
         "action": "The moderator compares Version 2 with the change waiting for review: one outcome added",
-        "path": "/admin/courses/tb-cvr-course/versions?from=cmy4lnchk026hcgqacgj5tsz9&to=cmy4lncn8026qcgqark4icqf4",
+        "path": "/admin/courses/tb-cvr-course/versions?from=cmy5e687600dur4qaeky2bdys&to=cmy5e68ad00e3r4qa24imhea0",
         "screenshot": "screenshots/UI-116/04-the-moderator-compares-version-2-with-the-change.jpg"
       }
     ],
     "paths": [
       "/instructor",
       "/instructor/versions/tb-cvr-course",
-      "/instructor/versions/tb-cvr-course?from=cmy4lncb60268cgqap0lxlr6k&to=cmy4lnchk026hcgqacgj5tsz9",
+      "/instructor/versions/tb-cvr-course?from=cmy5e683n00dlr4qabzc7v58c&to=cmy5e687600dur4qaeky2bdys",
       "/admin/courses",
       "/admin/courses/tb-cvr-course/versions",
-      "/admin/courses/tb-cvr-course/versions?from=cmy4lnchk026hcgqacgj5tsz9&to=cmy4lncn8026qcgqark4icqf4"
+      "/admin/courses/tb-cvr-course/versions?from=cmy5e687600dur4qaeky2bdys&to=cmy5e68ad00e3r4qa24imhea0"
     ],
     "failedRequests": [],
     "consoleErrors": []
@@ -4987,19 +4987,19 @@
   },
   "UI-123": {
     "id": "UI-123",
-    "ranAt": "2026-12-26T15:56:27.544Z",
+    "ranAt": "2026-12-27T05:12:49.819Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "An enrolled learner opens a lesson and plays its uploaded video",
-        "path": "/learn/tb-sig-course?page=36e22a54f921",
+        "path": "/learn/tb-sig-course?page=35a078446ff0",
         "screenshot": "screenshots/UI-123/01-an-enrolled-learner-opens-a-lesson-and-plays-its.jpg"
       },
       {
         "n": 2,
         "action": "The address ends while they watch: the player asks for a new one, and the video plays on",
-        "path": "/learn/tb-sig-course?page=36e22a54f921",
+        "path": "/learn/tb-sig-course?page=35a078446ff0",
         "screenshot": "screenshots/UI-123/02-the-address-ends-while-they-watch-the-player-ask.jpg"
       },
       {
@@ -5010,7 +5010,7 @@
       }
     ],
     "paths": [
-      "/learn/tb-sig-course?page=36e22a54f921",
+      "/learn/tb-sig-course?page=35a078446ff0",
       "/courses/tb-sig-course"
     ],
     "failedRequests": [],
@@ -5132,7 +5132,7 @@
   },
   "UI-127": {
     "id": "UI-127",
-    "ranAt": "2026-12-27T02:03:13.776Z",
+    "ranAt": "2026-12-27T05:18:35.980Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -5195,7 +5195,7 @@
   },
   "UI-128": {
     "id": "UI-128",
-    "ranAt": "2026-12-27T02:03:28.402Z",
+    "ranAt": "2026-12-27T05:18:47.686Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -5459,33 +5459,33 @@
   },
   "UI-135": {
     "id": "UI-135",
-    "ranAt": "2026-12-26T15:59:47.219Z",
+    "ranAt": "2026-12-27T05:09:31.747Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "Three files uploaded; the third needs its language",
-        "path": "/instructor/courses/cmy4luvi502kucgqatli7n3di",
+        "path": "/instructor/courses/cmy5e2hqr005wr4qaw2mzik01",
         "screenshot": "screenshots/UI-135/01-three-files-uploaded-the-third-needs-its-languag.jpg"
       },
       {
         "n": 2,
         "action": "Hindi and Tamil are left, each with Download, Replace and Remove",
-        "path": "/instructor/courses/cmy4luvi502kucgqatli7n3di",
+        "path": "/instructor/courses/cmy5e2hqr005wr4qaw2mzik01",
         "screenshot": "screenshots/UI-135/02-hindi-and-tamil-are-left-each-with-download-repl.jpg"
       }
     ],
     "paths": [
-      "/instructor/courses/cmy4luvi502kucgqatli7n3di"
+      "/instructor/courses/cmy5e2hqr005wr4qaw2mzik01"
     ],
     "failedRequests": [
-      "400 POST http://localhost:4000/api/studio/drafts/cmy4luvi502kucgqatli7n3di/subtitles"
+      "400 POST http://localhost:4000/api/studio/drafts/cmy5e2hqr005wr4qaw2mzik01/subtitles"
     ],
     "consoleErrors": []
   },
   "UI-136": {
     "id": "UI-136",
-    "ranAt": "2026-12-26T15:59:54.401Z",
+    "ranAt": "2026-12-27T05:09:38.327Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -6071,7 +6071,7 @@
   },
   "UI-149": {
     "id": "UI-149",
-    "ranAt": "2026-12-26T16:04:18.278Z",
+    "ranAt": "2026-12-27T05:14:23.387Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -6128,7 +6128,7 @@
   },
   "UI-150": {
     "id": "UI-150",
-    "ranAt": "2026-12-26T16:04:58.955Z",
+    "ranAt": "2026-12-27T05:15:05.536Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -6471,7 +6471,7 @@
   },
   "UI-162": {
     "id": "UI-162",
-    "ranAt": "2026-12-27T02:12:46.713Z",
+    "ranAt": "2026-12-27T05:16:24.810Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -6507,7 +6507,7 @@
   },
   "UI-163": {
     "id": "UI-163",
-    "ranAt": "2026-12-27T01:56:28.106Z",
+    "ranAt": "2026-12-27T05:16:30.253Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -6588,7 +6588,7 @@
   },
   "UI-164": {
     "id": "UI-164",
-    "ranAt": "2026-12-27T01:56:55.063Z",
+    "ranAt": "2026-12-27T05:16:50.692Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -6659,7 +6659,7 @@
   },
   "UI-165": {
     "id": "UI-165",
-    "ranAt": "2026-12-27T01:57:19.090Z",
+    "ranAt": "2026-12-27T05:17:09.056Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -6743,7 +6743,7 @@
       {
         "n": 14,
         "action": "The course builder in Hindi, with what is left to finish",
-        "path": "/instructor/courses/cmy577yai005ld4qahn7gjgew",
+        "path": "/instructor/courses/cmy5ecvif00kor4qa9z644p7d",
         "screenshot": "screenshots/UI-165/14-the-course-builder-in-hindi-with-what-is-left-to.jpg"
       }
     ],
@@ -6761,32 +6761,32 @@
       "/business/buy",
       "/affiliate",
       "/instructor",
-      "/instructor/courses/cmy577yai005ld4qahn7gjgew"
+      "/instructor/courses/cmy5ecvif00kor4qa9z644p7d"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-166": {
     "id": "UI-166",
-    "ranAt": "2026-12-26T16:10:29.359Z",
+    "ranAt": "2026-12-27T05:15:12.413Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "The course’s title and description in Hindi, in the course builder",
-        "path": "/instructor/courses/cmy4m8n1j032ccgqa3ys3slsr",
+        "path": "/instructor/courses/cmy5e9snm00ijr4qa15gopv4s",
         "screenshot": "screenshots/UI-166/01-the-course-s-title-and-description-in-hindi-in-t.jpg"
       }
     ],
     "paths": [
-      "/instructor/courses/cmy4m8n1j032ccgqa3ys3slsr"
+      "/instructor/courses/cmy5e9snm00ijr4qa15gopv4s"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "API-CTR-01": {
     "id": "API-CTR-01",
-    "ranAt": "2026-12-26T16:10:36.472Z",
+    "ranAt": "2026-12-27T05:15:18.611Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -6812,26 +6812,26 @@
   },
   "UI-167": {
     "id": "UI-167",
-    "ranAt": "2026-12-26T16:10:41.605Z",
+    "ranAt": "2026-12-27T05:15:23.073Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "A page with code: the player in Hindi, the course in its own words",
-        "path": "/course-preview/cmy4m8wpk032scgqa49nt9qjd/index.html#tbctrplay001",
+        "path": "/course-preview/cmy5ea11s00izr4qan3ipxqlq/index.html#tbctrplay001",
         "screenshot": "screenshots/UI-167/01-a-page-with-code-the-player-in-hindi-the-course-.jpg"
       },
       {
         "n": 2,
         "action": "A quiz in Hindi",
-        "path": "/course-preview/cmy4m8wpk032scgqa49nt9qjd/index.html#tbctrplay002",
+        "path": "/course-preview/cmy5ea11s00izr4qan3ipxqlq/index.html#tbctrplay002",
         "screenshot": "screenshots/UI-167/02-a-quiz-in-hindi.jpg"
       }
     ],
     "paths": [
-      "/course-preview/cmy4m8wpk032scgqa49nt9qjd/index.html",
-      "/course-preview/cmy4m8wpk032scgqa49nt9qjd/index.html#tbctrplay001",
-      "/course-preview/cmy4m8wpk032scgqa49nt9qjd/index.html#tbctrplay002"
+      "/course-preview/cmy5ea11s00izr4qan3ipxqlq/index.html",
+      "/course-preview/cmy5ea11s00izr4qan3ipxqlq/index.html#tbctrplay001",
+      "/course-preview/cmy5ea11s00izr4qan3ipxqlq/index.html#tbctrplay002"
     ],
     "failedRequests": [],
     "consoleErrors": []
@@ -7463,7 +7463,7 @@
   },
   "UI-186": {
     "id": "UI-186",
-    "ranAt": "2026-12-27T01:55:57.339Z",
+    "ranAt": "2026-12-27T05:15:32.826Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -7772,65 +7772,65 @@
   },
   "UI-190": {
     "id": "UI-190",
-    "ranAt": "2026-12-26T15:57:01.068Z",
+    "ranAt": "2026-12-27T05:13:20.839Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "A 1080p lesson plays on a 10 Mbit/s connection",
-        "path": "/learn/tb-sig-course?page=36e22a54f921",
+        "path": "/learn/tb-sig-course?page=35a078446ff0",
         "screenshot": "screenshots/UI-190/01-a-1080p-lesson-plays-on-a-10-mbit-s-connection.jpg"
       }
     ],
     "paths": [
-      "/learn/tb-sig-course?page=36e22a54f921"
+      "/learn/tb-sig-course?page=35a078446ff0"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-191": {
     "id": "UI-191",
-    "ranAt": "2026-12-26T15:57:10.046Z",
+    "ranAt": "2026-12-27T05:13:29.471Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "An uploaded video plays",
-        "path": "/learn/tb-sig-course?page=36e22a54f921",
+        "path": "/learn/tb-sig-course?page=35a078446ff0",
         "screenshot": "screenshots/UI-191/01-an-uploaded-video-plays.jpg"
       }
     ],
     "paths": [
-      "/learn/tb-sig-course?page=36e22a54f921"
+      "/learn/tb-sig-course?page=35a078446ff0"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-192": {
     "id": "UI-192",
-    "ranAt": "2026-12-26T15:57:15.234Z",
+    "ranAt": "2026-12-27T05:13:34.837Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
         "action": "An uploaded video plays",
-        "path": "/learn/tb-sig-course?page=36e22a54f921",
+        "path": "/learn/tb-sig-course?page=35a078446ff0",
         "screenshot": "screenshots/UI-192/01-an-uploaded-video-plays.jpg"
       }
     ],
     "paths": [
-      "/learn/tb-sig-course?page=36e22a54f921"
+      "/learn/tb-sig-course?page=35a078446ff0"
     ],
     "failedRequests": [],
     "consoleErrors": []
   },
   "UI-193": {
     "id": "UI-193",
-    "ranAt": "2026-12-26T15:57:19.720Z",
+    "ranAt": "2026-12-27T05:13:39.942Z",
     "viewport": "1366 x 860",
     "steps": [],
     "paths": [
-      "/learn/tb-sig-course?page=36e22a54f921"
+      "/learn/tb-sig-course?page=35a078446ff0"
     ],
     "failedRequests": [],
     "consoleErrors": []
@@ -7873,7 +7873,7 @@
   },
   "UI-195": {
     "id": "UI-195",
-    "ranAt": "2026-12-27T01:36:31.540Z",
+    "ranAt": "2026-12-27T05:15:59.373Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -7905,7 +7905,7 @@
   },
   "UI-196": {
     "id": "UI-196",
-    "ranAt": "2026-12-27T01:52:39.231Z",
+    "ranAt": "2026-12-27T05:17:54.195Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -7993,6 +7993,71 @@
       "/courses/tb-nrf-course"
     ],
     "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-197": {
+    "id": "UI-197",
+    "ranAt": "2026-12-27T05:18:21.562Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "Automatic renewal is chosen, not given",
+        "path": "/subscribe",
+        "screenshot": "screenshots/UI-197/01-automatic-renewal-is-chosen-not-given.jpg"
+      },
+      {
+        "n": 2,
+        "action": "The checkout says what is charged each month",
+        "path": "/subscribe",
+        "screenshot": "screenshots/UI-197/02-the-checkout-says-what-is-charged-each-month.jpg"
+      },
+      {
+        "n": 3,
+        "action": "When the next charge is, and how to stop it",
+        "path": "/subscribe",
+        "screenshot": "screenshots/UI-197/03-when-the-next-charge-is-and-how-to-stop-it.jpg"
+      },
+      {
+        "n": 4,
+        "action": "Cancelled, then turned on again without paying, on a phone",
+        "path": "/subscribe",
+        "screenshot": "screenshots/UI-197/04-cancelled-then-turned-on-again-without-paying-on.jpg"
+      }
+    ],
+    "paths": [
+      "/subscribe"
+    ],
+    "failedRequests": [],
+    "consoleErrors": []
+  },
+  "UI-198": {
+    "id": "UI-198",
+    "ranAt": "2026-12-27T05:09:52.025Z",
+    "viewport": "1366 x 860",
+    "steps": [
+      {
+        "n": 1,
+        "action": "The promo video has English and Hindi subtitles",
+        "path": "/instructor/courses/cmy5e2xm9005xr4qaiaxrx3gy",
+        "screenshot": "screenshots/UI-198/01-the-promo-video-has-english-and-hindi-subtitles.jpg"
+      },
+      {
+        "n": 2,
+        "action": "A visitor watches the promo video with Hindi subtitles",
+        "path": "/courses/tb-sub-course",
+        "screenshot": "screenshots/UI-198/02-a-visitor-watches-the-promo-video-with-hindi-sub.jpg"
+      }
+    ],
+    "paths": [
+      "/instructor/courses/cmy5e2xm9005xr4qaiaxrx3gy",
+      "/courses/tb-sub-course"
+    ],
+    "failedRequests": [
+      "404 GET /course-preview/cmy5e2xm9005xr4qaiaxrx3gy/subtitles/003588395e2bacb5b4c1e518.vtt",
+      "404 GET /course-preview/cmy5e2xm9005xr4qaiaxrx3gy/subtitles/25c4a2d8db4b54de5e813526.vtt",
+      "404 GET /course-preview/cmy5e2xm9005xr4qaiaxrx3gy/subtitles/003588395e2bacb5b4c1e518.vtt"
+    ],
     "consoleErrors": []
   }
 }

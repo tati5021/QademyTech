@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable, Logger, NotFoundExc
 import { prisma, type Prisma } from '@qademy/db';
 import {
   canPaySubscription,
+  canTurnOnRenewal,
   DEFAULT_TIME_ZONE,
   EARNINGS_CURRENCY,
   formatInZone,
@@ -27,6 +28,7 @@ import {
 import { openNow } from '../learning/access';
 import { NotificationsService } from '../notifications/notifications.service';
 import { CommerceService } from './commerce.service';
+import { RenewalsService } from './renewals.service';
 import { SubscriptionIncomeService } from './subscription-income.service';
 import { subscriptionRules } from './subscription-rules';
 
@@ -48,14 +50,16 @@ export class SubscriptionsService implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly commerce: CommerceService,
     private readonly income: SubscriptionIncomeService,
+    private readonly renewals: RenewalsService,
     private readonly notifications: NotificationsService,
   ) {}
 
-  /** Every hour: split the month that has ended, and send the reminders that are due. Both are safe to repeat. */
+  /** Every hour: split the month that has ended, see to the automatic renewals, and send the reminders that are due. All are safe to repeat. */
   onModuleInit() {
     const tick = () =>
       void this.income
         .settleDue()
+        .then(() => this.renewals.check())
         .then(() => this.remind())
         .catch((e: unknown) => this.logger.error(`The subscription check failed: ${(e as Error).message}`));
     this.timer = setInterval(tick, CHECK_EVERY_MS);
@@ -79,6 +83,7 @@ export class SubscriptionsService implements OnModuleInit, OnModuleDestroy {
       courses,
       gateway,
       signedIn: !!user,
+      autoRenewal: this.renewals.available(),
       mine,
     };
   }
@@ -93,68 +98,100 @@ export class SubscriptionsService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async view(userId: string): Promise<SubscriptionView | null> {
-    const s = await prisma.subscription.findUnique({ where: { userId } });
+    const [s, mandate] = await Promise.all([prisma.subscription.findUnique({ where: { userId } }), this.renewals.active(userId)]);
     if (!s) return null;
     const now = new Date();
-    const canPay = canPaySubscription(s.accessUntil, now);
+    const active = (s.graceUntil ?? s.accessUntil) > now;
+    const canPay = !(mandate && active) && canPaySubscription(s.accessUntil, now);
     return {
       plan: s.plan,
       startedAt: s.startedAt.toISOString(),
       accessUntil: s.accessUntil.toISOString(),
-      active: s.accessUntil > now,
+      active,
       cancelled: !!s.cancelledAt,
       canPay,
-      payFrom: canPay ? null : new Date(s.accessUntil.getTime() - SUBSCRIPTION_LIMITS.renewWithinDays * DAY_MS).toISOString(),
+      renewal: mandate && active ? { priceMinor: mandate.priceMinor, chargeOn: s.accessUntil.toISOString(), failed: !!mandate.failedAt, openUntil: (s.graceUntil ?? s.accessUntil).toISOString() } : null,
+      canTurnOnRenewal: active && !mandate && this.renewals.available() && canTurnOnRenewal(s.accessUntil, now),
+      payFrom: canPay || (mandate && active) ? null : new Date(s.accessUntil.getTime() - SUBSCRIPTION_LIMITS.renewWithinDays * DAY_MS).toISOString(),
     };
   }
 
   /** Pay for a month or a year: the first, or the next one. `priceMinor` is the price the learner saw. */
-  async checkout(user: SessionUser, plan: SubscriptionPlan, seenMinor: number): Promise<CheckoutReply> {
+  async checkout(user: SessionUser, plan: SubscriptionPlan, seenMinor: number, autoRenew = false): Promise<CheckoutReply> {
     const offer = await this.offer(user);
     if (!offer.open) throw new ConflictException({ code: SubscriptionErrorCode.CLOSED, message: 'Subscriptions aren’t on sale just now.' });
+    if (offer.mine?.renewal) throw new ConflictException({ code: SubscriptionErrorCode.TOO_EARLY, message: 'Your subscription renews automatically, so there is nothing to pay now.' });
+    if (autoRenew && offer.mine?.active) throw new ConflictException({ code: SubscriptionErrorCode.NO_RENEWAL, message: 'Your subscription is still running. Turn automatic renewal on under “Your subscription” instead.' });
     if (offer.mine && !offer.mine.canPay) {
       const from = formatInZone(offer.mine.payFrom!, 'date', user.timeZone ?? DEFAULT_TIME_ZONE);
       throw new ConflictException({ code: SubscriptionErrorCode.TOO_EARLY, message: `Your subscription is already paid ahead. You can pay for more from ${from}.` });
     }
     const { priceMinor } = offer.plans.find((p) => p.plan === plan)!;
     if (priceMinor !== seenMinor) throw new ConflictException({ code: 'PRICE_CHANGED', message: 'The price has just changed. Reload the page to see the new one.' });
-    return this.commerce.startSubscription(user, plan, priceMinor);
+    return autoRenew ? this.renewals.checkout(user, plan, priceMinor) : this.commerce.startSubscription(user, plan, priceMinor);
   }
 
-  /** FR-PAY-009: cancel (no more reminders to renew), or take that back. The courses stay open until the paid time ends. */
+  /** Turn automatic renewal on for the subscription they have, at today's price for its plan. Nothing is charged before it ends. */
+  async turnOnRenewal(user: SessionUser, seenMinor: number): Promise<CheckoutReply> {
+    const offer = await this.offer(user);
+    if (!offer.open) throw new ConflictException({ code: SubscriptionErrorCode.CLOSED, message: 'Subscriptions aren’t on sale just now.' });
+    if (!offer.mine?.canTurnOnRenewal) throw new ConflictException({ code: SubscriptionErrorCode.NO_RENEWAL, message: 'Automatic renewal can’t be turned on for your subscription just now.' });
+    const { plan, accessUntil } = offer.mine;
+    const { priceMinor } = offer.plans.find((p) => p.plan === plan)!;
+    if (priceMinor !== seenMinor) throw new ConflictException({ code: 'PRICE_CHANGED', message: 'The price has just changed. Reload the page to see the new one.' });
+    return this.renewals.turnOn(user, plan, priceMinor, new Date(accessUntil));
+  }
+
+  /**
+   * FR-PAY-009: cancel (no more automatic charges, nor reminders to renew), or take that back, which doesn't turn
+   * automatic renewal on again. The courses stay open until the paid time ends.
+   */
   async setCancelled(user: SessionUser, cancelled: boolean): Promise<SubscriptionOffer> {
+    const mandate = cancelled ? await this.renewals.active(user.id) : null;
+    if (mandate) await this.renewals.stop(mandate, 'cancelled');
     const { count } = await prisma.subscription.updateMany({
       where: { userId: user.id, accessUntil: { gt: new Date() }, cancelledAt: cancelled ? null : { not: null } },
       data: { cancelledAt: cancelled ? new Date() : null },
     });
     const offer = await this.offer(user);
-    if (!count && !offer.mine?.active) throw new NotFoundException({ code: SubscriptionErrorCode.NONE, message: 'You have no running subscription.' });
+    if (!count && !mandate && !offer.mine?.active) throw new NotFoundException({ code: SubscriptionErrorCode.NONE, message: 'You have no running subscription.' });
     return offer;
   }
 
   /**
    * Remind learners whose subscription is about to end, and tell those whose subscription has ended (in the last week,
-   * so an old one isn't announced late). What was sent is recorded first, so each goes out once for each paid period.
+   * so an old one isn't announced late). Those who chose automatic renewal are told of the next charge instead. What was sent is recorded first, so each goes out once for each paid period.
    */
-  async remind(now = new Date()): Promise<{ ending: number; ended: number }> {
-    const sent = { ending: 0, ended: 0 };
+  async remind(now = new Date()): Promise<{ ending: number; ended: number; renewing: number }> {
+    const sent = { ending: 0, ended: 0, renewing: 0 };
     const { open } = await subscriptionRules();
     const longest = new Date(now.getTime() + SUBSCRIPTION_LIMITS.renewWithinDays * DAY_MS);
     const rows = await prisma.subscription.findMany({
       where: { accessUntil: { gt: new Date(now.getTime() - 7 * DAY_MS), lte: longest }, user: { deletedAt: null, suspendedAt: null } },
-      include: { user: { select: { name: true, email: true, timeZone: true } } },
+      include: { user: { select: { name: true, email: true, timeZone: true, subscriptionMandates: { where: { status: 'ACTIVE' }, orderBy: { activatedAt: 'desc' }, take: 1 } } } },
     });
     for (const s of rows) {
       const ended = s.accessUntil <= now;
+      const [mandate] = s.user.subscriptionMandates;
+      if (ended && mandate) continue; // still open: its charge is on the way or being tried again
       const field = ended ? 'endedFor' : 'remindedFor';
       if (s[field]?.getTime() === s.accessUntil.getTime()) continue;
-      if (!ended && (!open || !renewalReminderDue({ plan: s.plan, accessUntil: s.accessUntil, cancelled: !!s.cancelledAt }, now))) continue;
+      if (!ended && ((!open && !mandate) || !renewalReminderDue({ plan: s.plan, accessUntil: s.accessUntil, cancelled: !!s.cancelledAt }, now))) continue;
       const { count } = await prisma.subscription.updateMany({
         where: { userId: s.userId, accessUntil: s.accessUntil, OR: [{ [field]: null }, { [field]: { not: s.accessUntil } }] },
         data: { [field]: s.accessUntil },
       });
       if (!count) continue;
       const until = formatInZone(s.accessUntil, 'longDate', s.user.timeZone ?? DEFAULT_TIME_ZONE);
+      if (mandate) {
+        const price = new Intl.NumberFormat('en-IN', { style: 'currency', currency: EARNINGS_CURRENCY, minimumFractionDigits: mandate.priceMinor % 100 ? 2 : 0 }).format(mandate.priceMinor / 100);
+        await prisma.notification.create({ data: { userId: s.userId, type: 'subscription.renewing', title: `Your subscription renews on ${until}`, body: `${price} will be charged. If you don’t want that, cancel before that day.`, link: '/subscribe' } });
+        await this.notifications
+          .sendEmail({ to: s.user.email, template: 'subscription-renewing', data: { name: s.user.name, plan: subscriptionTitle(mandate.plan), price, until, url: `${appUrl()}/subscribe` } })
+          .catch((e: unknown) => this.logger.warn(`"subscription-renewing" email for ${s.userId} was not queued: ${(e as Error).message}`));
+        sent.renewing++;
+        continue;
+      }
       await prisma.notification.create({
         data: ended
           ? { userId: s.userId, type: 'subscription.ended', title: 'Your subscription has ended', body: 'Your progress is kept. Subscribe again to carry on where you left off.', link: '/subscribe' }
@@ -222,10 +259,11 @@ export class SubscriptionsService implements OnModuleInit, OnModuleDestroy {
     await this.income.settleDue();
     const now = new Date();
     const running = { accessUntil: { gt: now } };
-    const [{ placeholder, ...rules }, plans, cancelled, courses, months, house] = await Promise.all([
+    const [{ placeholder, ...rules }, plans, cancelled, renewing, courses, months, house] = await Promise.all([
       subscriptionRules(),
       prisma.subscription.groupBy({ by: ['plan'], where: running, _count: true }),
       prisma.subscription.count({ where: { ...running, cancelledAt: { not: null } } }),
+      prisma.subscription.count({ where: { ...running, user: { subscriptionMandates: { some: { status: 'ACTIVE' } } } } }),
       prisma.course.count({ where: inCatalog }),
       this.income.months(now),
       prisma.course.findMany({
@@ -235,7 +273,7 @@ export class SubscriptionsService implements OnModuleInit, OnModuleDestroy {
       }),
     ]);
     const active = (plan: SubscriptionPlan) => plans.find((p) => p.plan === plan)?._count ?? 0;
-    return { rules, placeholder, currency: EARNINGS_CURRENCY, active: { MONTHLY: active('MONTHLY'), ANNUAL: active('ANNUAL') }, cancelled, courses, ...months, house };
+    return { rules, placeholder, currency: EARNINGS_CURRENCY, active: { MONTHLY: active('MONTHLY'), ANNUAL: active('ANNUAL') }, cancelled, renewing, courses, ...months, house };
   }
 
   /** Change the prices, the instructors' share, or whether subscriptions are on sale. Payments made keep what they had. */

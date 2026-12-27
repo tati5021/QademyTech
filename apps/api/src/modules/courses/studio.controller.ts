@@ -188,7 +188,7 @@ export class StudioController {
       return sendResource(res, found);
     }
     if (file.startsWith('subtitles/')) {
-      const found = this.player.subtitles(dir, file.slice('subtitles/'.length), null);
+      const found = this.player.subtitles(dir, file.slice('subtitles/'.length), null) ?? this.drafts.promoSubtitles(row, file.slice('subtitles/'.length));
       if (!found) throw new NotFoundException({ code: 'SUBTITLES_NOT_FOUND', message: 'There are no such subtitles in this draft.' });
       return sendSubtitles(res, found);
     }

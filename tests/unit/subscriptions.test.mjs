@@ -1,6 +1,6 @@
 /** Subscriptions (FR-PAY-008, FR-PAY-009): suite UT-SUB. */
 import assert from 'node:assert/strict';
-import { accruedMinor, canPaySubscription, DEFAULT_SUBSCRIPTION_RULES, monthRange, poolOf, renewalReminderDue, saleFor, splitPool, subscriptionPeriodEnd, subscriptionRulesProblems } from '@qademy/shared';
+import { accruedMinor, canPaySubscription, canTurnOnRenewal, DEFAULT_SUBSCRIPTION_RULES, graceEnd, monthRange, poolOf, renewalReminderDue, renewedPeriodEnd, saleFor, splitPool, subscriptionPeriodEnd, subscriptionRulesProblems } from '@qademy/shared';
 import { tc } from '../scripts/tc.mjs';
 
 const ist = (s) => new Date(`${s}+05:30`);
@@ -65,4 +65,16 @@ tc('UT-SUB-03', () => {
   const sales = [{ id: 'all', name: 'All', percentOff: 20, categoryIds: [], endsAt: now }];
   assert.equal(saleFor({ priceMinor: 50000, topCategoryId: null, inSales: false }, sales), null);
   assert.equal(saleFor({ priceMinor: 50000, topCategoryId: null, inSales: true }, sales).id, 'all');
+});
+
+tc('UT-SUB-04', () => {
+  const start = ist('2027-01-31T10:00:00');
+  const ours = ist('2027-02-28T10:00:00');
+  const end = (gateway) => renewedPeriodEnd(start, 'MONTHLY', gateway).toISOString();
+  assert.equal(end(null), ours.toISOString());
+  assert.equal(end(ist('2027-03-03T00:00:00')), ist('2027-03-03T00:00:00').toISOString(), 'the day Razorpay charges again');
+  for (const odd of ['2027-01-31T10:00:00', '2028-01-31T10:00:00']) assert.equal(end(ist(odd)), ours.toISOString(), 'one that makes no sense');
+  assert.equal(graceEnd(ours).toISOString(), ist('2027-03-04T10:00:00').toISOString());
+  assert.equal(canTurnOnRenewal(ours, ist('2027-02-26T10:00:00')), true);
+  assert.equal(canTurnOnRenewal(ours, ist('2027-02-26T10:00:01')), false, 'too late to tell the bank first');
 });

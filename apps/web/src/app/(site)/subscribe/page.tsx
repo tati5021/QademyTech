@@ -22,7 +22,7 @@ export default async function SubscribePage() {
     <section className="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
       <h1 className="font-display text-h1">{t('Qademy subscription')}</h1>
       <p className="mt-2 max-w-3xl text-body-lg text-text-secondary">
-        {t('Open every course in the subscription, as many as you like, for a month or a year. You pay once for each period: it never renews by itself.')}
+        {t('Open every course in the subscription, as many as you like, for a month or a year. It renews automatically only if you choose that.')}
       </p>
       {offer === null ? (
         <p className="mt-8 text-body text-text-secondary">{t('We couldn’t load the subscription just now. Please try again in a moment.')}</p>

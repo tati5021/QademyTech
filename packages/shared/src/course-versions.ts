@@ -8,6 +8,7 @@ import { translationText, type CourseTranslations } from './course-translation';
 import { SITE_LANGUAGES } from './site-language';
 import { CODE_LANGUAGES, COURSE_LEVELS, type CodeLanguage, type CourseLevelValue, type DraftContent, type DraftPage, type DraftStatus } from './course-builder';
 import { languageLabel } from './preferences';
+import type { DraftCaption } from './video';
 
 /** One version of a course, newest first in a list. `number` is null for a change not yet approved. */
 export interface CourseVersionSummary {
@@ -46,6 +47,7 @@ export interface VersionSnapshot {
   category: string | null;
   thumbnailUrl: string | null;
   promoVideoUrl: string | null;
+  promoCaptions?: DraftCaption[];
   outcomes: string[];
   requirements: string[];
   /** In the other languages of Qademy's pages (FR-ADV-008). */
@@ -169,6 +171,7 @@ function detailChanges(a: VersionSnapshot, b: VersionSnapshot): FieldChange[] {
     ['previewPages', 'Free preview pages', (s) => String(s.previewPages)],
     ['thumbnailUrl', 'Thumbnail', (s) => s.thumbnailUrl ?? ''],
     ['promoVideoUrl', 'Promo video', (s) => blank(s.promoVideoUrl)],
+    ['promoCaptions', 'Promo video subtitles', (s) => (s.promoCaptions ?? []).map((c) => `${c.label} (${c.lang}): ${c.url}`).join('\n')],
     ...SITE_LANGUAGES.map(({ code, name }): (typeof fields)[number] => [`translation-${code}`, `Details in ${name}`, (s) => translationText(s.translations?.[code])]),
   ];
   const out: FieldChange[] = [];

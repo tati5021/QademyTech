@@ -1,6 +1,8 @@
 import { randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { parseCaptions, SUBTITLE_FILE, uploadedSubtitles } from '@qademy/shared';
 
 /**
  * Pictures people upload (profile photos, FR-ACC-005, and course thumbnails, FR-INS-005), kept on disk under UPLOADS_DIR
@@ -53,6 +55,13 @@ export async function saveResource(ext: string, data: Buffer): Promise<string> {
 /** Subtitles instructors upload for lesson videos (FR-ADV-008), as WebVTT under UPLOADS_DIR/subtitles, each under a new random name (SUBTITLE_FILE). */
 export const subtitlesDir = () => join(uploadsDir(), 'subtitles');
 export const subtitlesPath = (file: string) => join(subtitlesDir(), file);
+
+/** The stored file of subtitles uploaded for a promo video, when `file` is one of its `captions` (FR-ADV-008); null otherwise. */
+export function promoSubtitlesFile(captions: unknown, file: string): string | null {
+  if (!SUBTITLE_FILE.test(file) || !parseCaptions(captions).some((c) => uploadedSubtitles(c.url) === file)) return null;
+  const path = subtitlesPath(file);
+  return existsSync(path) ? path : null;
+}
 
 export async function saveSubtitles(vtt: string): Promise<string> {
   const file = `${randomBytes(12).toString('hex')}.vtt`;

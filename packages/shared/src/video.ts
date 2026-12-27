@@ -75,6 +75,23 @@ export const uploadedSubtitles = (url: string | undefined | null): string | null
 /** Whether `url` is a WebVTT captions file: one uploaded to Qademy, or an address on another site. */
 export const isCaptionsAddress = (url: string) => uploadedSubtitles(url) !== null || (isMediaAddress(url) && new URL(url).pathname.toLowerCase().endsWith('.vtt'));
 
+/** Whether a video plays in Qademy's own players, so subtitles can be added: YouTube and Vimeo show their own. */
+export const takesSubtitles = (url: string | undefined | null): boolean => !!url?.trim() && !VIDEO_URL.test(url.trim()) && videoFileKind(url.trim()) !== null;
+
+/** Captions from outside or from the database: only their three texts, or an error. Whether they can be used is captionProblems. */
+export function parseCaptions(raw: unknown): DraftCaption[] {
+  if (raw === null || raw === undefined) return [];
+  if (!Array.isArray(raw) || raw.length > VIDEO_LIMITS.captions) throw new Error(`the subtitles must be a list of at most ${VIDEO_LIMITS.captions}`);
+  return raw.map((c: Record<string, unknown> | null) => {
+    const text = (key: 'lang' | 'label' | 'url', max: number) => {
+      const v = c?.[key];
+      if (typeof v !== 'string' || v.length > max) throw new Error(`the ${key} of subtitles is not a text of at most ${max} characters`);
+      return v;
+    };
+    return { lang: text('lang', 12), label: text('label', VIDEO_LIMITS.captionLabel), url: text('url', VIDEO_LIMITS.url) };
+  });
+}
+
 /** Problems with a page's captions, as sentences; empty when they are fine. `at` names the page. */
 export function captionProblems(captions: DraftCaption[], at: string): string[] {
   const out: string[] = [];

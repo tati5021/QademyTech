@@ -360,9 +360,22 @@ export function DetailsForm({
       <PromoVideoField
         draftId={draftId}
         value={details.promoVideoUrl ?? ''}
+        captions={details.promoCaptions ?? []}
         title={details.title || t('Untitled course')}
         disabled={disabled}
-        onChange={(url) => change((d) => void (d.promoVideoUrl = url))}
+        onChange={(url) =>
+          change((d) => {
+            d.promoVideoUrl = url;
+            if (!url.trim()) d.promoCaptions = [];
+          })
+        }
+        changeCaptions={(fn) =>
+          change((d) => {
+            const video = { videoUrl: d.promoVideoUrl, captions: d.promoCaptions ?? [] };
+            fn(video);
+            d.promoCaptions = video.captions;
+          })
+        }
       />
 
       <div className="grid gap-5 sm:grid-cols-2">
