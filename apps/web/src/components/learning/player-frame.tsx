@@ -7,6 +7,7 @@ import logo from '@qademy/brand/logos/qademy-logo.svg';
 import logoReversed from '@qademy/brand/logos/qademy-logo-reversed.svg';
 import { VIDEO_LIMITS, type CourseLearningState, type CourseStudy, type HostMessage, type PlayerMessage, type TranscriptSource } from '@qademy/shared';
 import { BuyButton } from './buy-button';
+import { NoRefunds } from './no-refunds';
 import { ThemeSwitch } from '../theme-switch';
 import { EnrolButton } from './enrol-button';
 import { AssignmentPanel } from './assignment-panel';
@@ -116,6 +117,8 @@ export function PlayerFrame({
     return () => window.removeEventListener('message', onMessage);
   }, []);
 
+  /** The bar has the Buy button. */
+  const canBuy = !state.enrolled && !state.free && !state.subscription.ended && !(state.subscription.included && state.subscription.active) && state.signedIn;
   return (
     <>
       <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-bg px-3 md:px-4">
@@ -135,7 +138,10 @@ export function PlayerFrame({
         )}
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <ThemeSwitch />
+          {/* On a phone the Buy button needs its room; the player's own menu has the theme too. */}
+          <span className={canBuy ? 'hidden sm:contents' : 'contents'}>
+            <ThemeSwitch />
+          </span>
           {state.signedIn && onAssignment && (
             <button
               type="button"
@@ -233,8 +239,8 @@ export function PlayerFrame({
                 <Link href="/subscribe" className={`${barButton} bg-primary text-on-primary hover:bg-primary-hover`}>
                   {tx('Subscribe again')}
                 </Link>
-              ) : state.signedIn ? (
-                <BuyButton slug={slug} className="!px-3 !py-2 text-body-sm">
+              ) : canBuy ? (
+                <BuyButton slug={slug} noteId="player-refunds" className="!px-3 !py-2 text-body-sm">
                   {tx('Buy for {priceLabel}', { priceLabel })}
                 </BuyButton>
               ) : (
@@ -246,6 +252,11 @@ export function PlayerFrame({
           )}
         </div>
       </header>
+      {canBuy && (
+        <p className="shrink-0 border-b border-border bg-bg px-3 py-1 text-right text-caption text-text-secondary md:px-4">
+          <NoRefunds id="player-refunds" />
+        </p>
+      )}
       <div className="relative flex min-h-0 flex-1">
         {/* Remounted when enrolment changes, so the player reloads with the full course. */}
         <iframe

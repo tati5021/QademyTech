@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BUSINESS_LIMITS, seatCount, seatProblem, type CheckoutReply, type CompanyDetails, type CourseList, type SeatQuote } from '@qademy/shared';
 import { input, label, primaryBtn, smallBtn } from '@/components/builder/ui';
 import { useCheckout } from '@/components/learning/checkout';
+import { NoRefunds } from '@/components/learning/no-refunds';
 import { apiPost } from '@/lib/api';
 import { money } from '@/lib/money';
 import { messageOf, studioRequest } from '@/lib/studio-client';
@@ -157,10 +158,10 @@ export function BuySeats({ company, start, testMode }: { company: CompanyDetails
               {problem || t('One payment can be at most {orderMinor}. Buy the seats in several payments.', { orderMinor: money(BUSINESS_LIMITS.orderMinor, 'INR') })}
             </p>
           )}
-          <button type="button" className={`${primaryBtn} mt-4`} disabled={busy || !current || tooMuch} aria-busy={busy} onClick={() => current && void pay(() => apiPost<CheckoutReply>('/business/checkout', { items, totalMinor: current.totalMinor }))}>
+          <button type="button" className={`${primaryBtn} mt-4`} disabled={busy || !current || tooMuch} aria-busy={busy} aria-describedby="seats-refunds" onClick={() => current && void pay(() => apiPost<CheckoutReply>('/business/checkout', { items, totalMinor: current.totalMinor }))}>
             {current ? t('Buy {seatCount} for {totalMinor}', { seatCount: seatCount(items.reduce((n, i) => n + i.seats, 0)), totalMinor: money(current.totalMinor, current.currency) }) : t('Buy the seats')}
           </button>
-          <p className="mt-3 text-caption text-text-secondary">{testMode ? t('Test mode: no real payment is taken.') : t('Pay securely through Razorpay.')}{' '}{t('Coupons and regional prices don’t apply to seats.')}</p>
+          <p className="mt-3 text-caption text-text-secondary">{testMode ? t('Test mode: no real payment is taken.') : t('Pay securely through Razorpay.')}{' '}{t('Coupons and regional prices don’t apply to seats.')}{' '}<NoRefunds id="seats-refunds" /></p>
           {error && (
             <p role="alert" className="mt-3 text-body-sm text-danger-600">
               {error}

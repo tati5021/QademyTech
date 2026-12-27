@@ -8,6 +8,7 @@ import { LocalPrice, LocalPriceNote } from '@/components/local-price';
 import { CourseImage } from '@/components/catalog/course-image';
 import { ApiError, apiPost, apiSend } from '@/lib/api';
 import { useCheckout } from './checkout';
+import { NoRefunds } from './no-refunds';
 import { CouponField } from './coupon-field';
 import { money } from '@/lib/money';
 import { useT } from '@/components/language';
@@ -289,6 +290,12 @@ export function CartView({ initial, gateway, add }: { initial: Cart; gateway: Ch
               : gateway === 'SANDBOX'
                 ? t('Test mode: no real payment is taken.')
                 : t('One secure payment through Razorpay: UPI (Google Pay, PhonePe, Paytm, BHIM), credit or debit card, or net banking.')}
+            {gateway && (
+              <>
+                {' '}
+                <NoRefunds />
+              </>
+            )}
           </p>
         </section>
       </div>

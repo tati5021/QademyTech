@@ -3468,4 +3468,7 @@ export const hi: Messages = {
   'Version {value}': 'संस्करण {value}',
   'On this page': 'इस पेज पर',
   'This is a draft. A lawyer has not checked it yet, and the marked parts in square brackets are still to be filled in.': 'यह एक मसौदा है। किसी वकील ने इसे अभी नहीं जाँचा है, और चौकोर कोष्ठकों में चिह्नित हिस्से अभी भरे जाने हैं।',
+
+  // No refunds, beside every pay button
+  'Payments are not refunded. See the {link}.': 'भुगतान वापस नहीं किया जाता। {link} देखें।',
 };
