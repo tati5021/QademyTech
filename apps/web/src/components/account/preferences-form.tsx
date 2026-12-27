@@ -3,7 +3,6 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useState } from 'react';
 import {
-  COURSE_LANGUAGES_COOKIE,
   CURRENCY_COOKIE,
   currencyLabel,
   currentZoneName,
@@ -20,7 +19,6 @@ import { inputBase, primaryButton, StatusNote } from '../auth/form-parts';
 import { useT } from '@/components/language';
 import { rich } from '@/lib/rich';
 import { count } from '@/lib/counts';
-import Link from 'next/link';
 
 type Status = { tone: 'success' | 'error'; text: string } | null;
 
@@ -129,21 +127,16 @@ export function TimeZoneSetting({ initial, zones }: { initial: string; zones: { 
 }
 
 /**
- * The languages the person learns in (FR-ACC-007): the catalog and search start filtered to them. Signed-in people's
- * choice is kept with their account; guests' in a cookie on this device. None ticked shows every language.
+ * The languages the person learns in (FR-ACC-007), kept with their account: the catalog and search start filtered to
+ * them. None ticked shows every language.
  */
 export function CourseLanguagesSetting({
   initial,
   offered,
-  signedIn,
-  afterSave,
 }: {
   initial: string[];
   /** Each language to offer, named, with how many published courses are taught in it (lib/preferences). */
   offered: { code: string; label: string; courses: number }[];
-  signedIn: boolean;
-  /** Where to go once saved (the catalog, from the language chooser); stays on the page when absent. */
-  afterSave?: string;
 }) {
   const t = useT();
   const router = useRouter();
@@ -165,21 +158,9 @@ export function CourseLanguagesSetting({
     // Kept in the order they are listed, not the order they were ticked.
     const ordered = offered.map((o) => o.code).filter((c) => chosen.includes(c));
     try {
-      if (signedIn) {
-        const p = await apiSend<Preferences>('PUT', '/account/preferences', { courseLanguages: ordered });
-        setSaved(p.courseLanguages);
-        setChosen(p.courseLanguages);
-      } else {
-        document.cookie = ordered.length
-          ? `${COURSE_LANGUAGES_COOKIE}=${ordered.join(',')}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`
-          : `${COURSE_LANGUAGES_COOKIE}=; path=/; max-age=0; samesite=lax`;
-        setSaved(ordered);
-      }
-      if (afterSave) {
-        router.push(afterSave);
-        router.refresh();
-        return;
-      }
+      const p = await apiSend<Preferences>('PUT', '/account/preferences', { courseLanguages: ordered });
+      setSaved(p.courseLanguages);
+      setChosen(p.courseLanguages);
       setStatus({
         tone: 'success',
         text: ordered.length
@@ -205,7 +186,7 @@ export function CourseLanguagesSetting({
       <fieldset aria-describedby={`${id}-hint`}>
         <legend className="text-body font-semibold">{t('Course languages')}</legend>
         <p id={`${id}-hint`} className="mt-1 text-body-sm text-text-secondary">
-          {rich(t, 'Courses and search start with courses taught in these languages; you can always show every language there. Tick none to see every language. The language of Qademy’s own pages is a separate choice, under {link}.', { link: <Link href="/course-languages" className="text-primary underline underline-offset-2 hover:text-primary-hover">{t('Languages')}</Link> })}
+          {t('Courses and search start with courses taught in these languages; you can always show every language there. Tick none to see every language.')}
         </p>
         <ul className="mt-3 grid max-w-4xl gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
           {offered.map((o) => (
@@ -236,8 +217,8 @@ export function CourseLanguagesSetting({
         </p>
       )}
       <div>
-        <button type="submit" className={`${primaryButton} w-auto px-5`} disabled={busy || tooMany || (same && !afterSave)}>
-          {busy ? t('Saving…') : afterSave ? t('Save and show courses') : t('Save course languages')}
+        <button type="submit" className={`${primaryButton} w-auto px-5`} disabled={busy || tooMany || same}>
+          {busy ? t('Saving…') : t('Save course languages')}
         </button>
       </div>
       <Feedback status={status} />

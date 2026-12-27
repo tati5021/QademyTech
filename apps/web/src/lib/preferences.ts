@@ -1,9 +1,6 @@
-import { cookies } from 'next/headers';
 import {
   COURSE_LANGUAGE_OPTIONS,
-  COURSE_LANGUAGES_COOKIE,
   languageLabel,
-  parseCourseLanguages,
   timeZoneLabel,
   timeZoneList,
 } from '@qademy/shared';
@@ -11,14 +8,11 @@ import { getCourses } from './catalog';
 import { getSessionUser } from './session';
 
 /**
- * The languages the person learns in (FR-ACC-007): kept with a signed-in person's account, or in a cookie on a
- * guest's device. Empty means every language.
+ * The languages a signed-in person learns in (FR-ACC-007), chosen in Account › Preferences. Empty, as for guests, means
+ * every language.
  */
 export async function getCourseLanguages(): Promise<string[]> {
-  const user = await getSessionUser();
-  if (user) return user.courseLanguages;
-  const raw = (await cookies()).get(COURSE_LANGUAGES_COOKIE)?.value;
-  return (raw && parseCourseLanguages(decodeURIComponent(raw))) || [];
+  return (await getSessionUser())?.courseLanguages ?? [];
 }
 
 /**

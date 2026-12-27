@@ -9,9 +9,7 @@ export const hi: Messages = {
   'Qademy: online courses to learn skills that move you forward': 'Qademy: आगे बढ़ाने वाले कौशल सीखने के ऑनलाइन कोर्स',
   'Learn new skills with online video courses from expert instructors. Earn a certificate for every course.': 'विशेषज्ञ प्रशिक्षकों के ऑनलाइन वीडियो कोर्स से नए कौशल सीखें। हर कोर्स पर प्रमाणपत्र पाएँ।',
   'Skip to main content': 'मुख्य सामग्री पर जाएँ',
-  Languages: 'भाषाएँ',
   'Site language': 'साइट की भाषा',
-  'The language of Qademy’s own pages, kept on this device. Courses stay in the language they are taught in.': 'Qademy के अपने पेजों की भाषा, जो इसी डिवाइस पर याद रहती है। कोर्स उसी भाषा में रहते हैं जिसमें वे पढ़ाए जाते हैं।',
 
   // Header and menus
   Main: 'मुख्य',
@@ -286,8 +284,6 @@ export const hi: Messages = {
   Sitemap: 'साइटमैप',
   'Cookie settings': 'कुकी सेटिंग',
   'Course languages': 'कोर्स की भाषाएँ',
-  'Course languages:': 'कोर्स की भाषाएँ:',
-  'All languages': 'सभी भाषाएँ',
   'Currency:': 'मुद्रा:',
 
   // Log-in and sign-up, catalog, course pages, cart, buying, gifts, subscription, paths, cookies
@@ -770,7 +766,7 @@ export const hi: Messages = {
   'Under an hour': 'एक घंटे से कम',
   'Remembers what you chose on this page.': 'इस पेज पर आपकी पसंद याद रखता है।',
   '180 days': '180 दिन',
-  'Keep the theme, currency, site language and course languages, when you choose them.': 'आपकी चुनी थीम, मुद्रा, साइट की भाषा और कोर्स की भाषाएँ याद रखते हैं।',
+  'Keep the theme, currency and site language, when you choose them.': 'आपकी चुनी थीम, मुद्रा और साइट की भाषा याद रखते हैं।',
   'A year': 'एक साल',
   'Keeps your place and settings in the course player, and your email address if you tick Remember me.': 'कोर्स प्लेयर में आपकी जगह और सेटिंग याद रखता है, और अगर आप चुनें तो आपका ईमेल पता भी।',
   'Until you clear it': 'जब तक आप इसे न मिटाएँ',
@@ -1206,10 +1202,9 @@ export const hi: Messages = {
   'Use {replaceAll}': '{replaceAll} उपयोग करें',
   'Saved. Courses and search start with courses in {ordered}.': 'सहेजा गया। कोर्स और खोज में पहले {ordered} के कोर्स दिखेंगे।',
   'Saved. Courses and search show every language.': 'सहेजा गया। कोर्स और खोज में हर भाषा दिखेगी।',
-  'Courses and search start with courses taught in these languages; you can always show every language there. Tick none to see every language. The language of Qademy’s own pages is a separate choice, under {link}.': 'कोर्स और खोज में पहले इन भाषाओं के कोर्स दिखते हैं; वहाँ आप कभी भी हर भाषा दिखा सकते हैं। हर भाषा देखने के लिए किसी पर टिक न करें। Qademy के अपने पेजों की भाषा अलग से {link} में चुनी जाती है।',
+  'Courses and search start with courses taught in these languages; you can always show every language there. Tick none to see every language.': 'कोर्स और खोज में पहले इन भाषाओं के कोर्स दिखते हैं; वहाँ आप कभी भी हर भाषा दिखा सकते हैं। हर भाषा देखने के लिए किसी पर टिक न करें।',
   'No courses yet': 'अभी कोई कोर्स नहीं',
   'Choose up to {value} languages.': 'अधिकतम {value} भाषाएँ चुनें।',
-  'Save and show courses': 'सहेजें और कोर्स दिखाएँ',
   'Save course languages': 'कोर्स की भाषाएँ सहेजें',
   'Saved. Prices show in rupees only.': 'सहेजा गया। मूल्य केवल रुपये में दिखेंगे।',
   'Saved. Prices also show in {shown}.': 'सहेजा गया। मूल्य {shown} में भी दिखेंगे।',

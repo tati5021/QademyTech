@@ -226,24 +226,34 @@ tc('UI-57', async () => {
   try {
     const { page } = j;
     const uncaught = pageErrors(page);
+    // Only English and Hindi for the pages, in the footer; no page of languages (27 December 2026).
     await j.go('/');
-    await page.getByRole('banner').getByRole('link', { name: 'Languages' }).click();
-    await page.waitForURL('**/course-languages');
-    await page.getByRole('heading', { name: 'Languages', level: 1 }).waitFor();
-    await page.getByText('They’re saved on this device.').waitFor();
-    await page.getByRole('checkbox', { name: `English ${published - 1} courses`, exact: true }).waitFor();
-    await page.getByRole('checkbox', { name: 'Hindi (हिन्दी) 1 course', exact: true }).waitFor();
-    await page.getByRole('checkbox', { name: 'Tamil (தமிழ்) No courses yet', exact: true }).waitFor();
-    await j.step('The globe opens Languages, with how many courses each has');
+    const footer = page.getByRole('contentinfo');
+    assert.deepEqual(await footer.getByRole('group', { name: 'Site language' }).getByRole('button').allTextContents(), ['English', 'हिन्दी']);
+    assert.equal(await page.locator('a[href*="course-languages"]').count(), 0, 'nothing links to a Languages page');
+    assert.equal((await fetch(`${WEB}/course-languages`)).status, 404);
+    await footer.scrollIntoViewIfNeeded();
+    await j.step('The footer offers English and Hindi, and the header has no globe');
 
-    await page.getByRole('checkbox', { name: /^Hindi/ }).check();
-    await page.getByRole('button', { name: 'Save and show courses' }).click();
-    await page.waitForURL('**/courses');
+    // A guest sees every course; a cookie from the earlier page changes nothing.
+    await page.context().addCookies([{ name: 'qademy_course_languages', value: 'hi', url: WEB }]);
+    await j.go('/courses');
+    assert.equal(await page.locator(CARDS).count(), published);
+    assert.equal(await page.getByText('your course languages').count(), 0);
+    await j.step('A guest sees the courses in every language');
+
+    // Signed in, with Hindi chosen in Account › Preferences.
+    const a = await createAccount('pref-hindi');
+    assert.equal((await setPrefs(a.session, { courseLanguages: ['hi'] })).status, 200);
+    await page.context().addCookies([{ name: 'qademy_session', value: encodeURIComponent(a.session), url: WEB }]);
+    await j.go('/courses');
     await page.getByText('Showing courses in Hindi, your course languages.').waitFor();
     assert.equal(await page.locator(CARDS).count(), 1, 'only the Hindi course');
-    assert.equal((await page.context().cookies(WEB)).find((c) => c.name === 'qademy_course_languages')?.value, 'hi');
-    assert.match(await page.getByRole('contentinfo').getByRole('link', { name: /Course languages/ }).textContent(), /Hindi/);
-    await j.step('Courses shows only Hindi courses, and the footer says Hindi');
+    await j.step('With Hindi chosen in the account, Courses shows only Hindi courses');
+    await page.getByRole('link', { name: 'Change', exact: true }).click();
+    await page.waitForURL('**/account#preferences');
+    assert.ok(await page.getByRole('checkbox', { name: /^Hindi/ }).isChecked());
+    await j.step('Change opens the preferences in Account');
 
     // A search with nothing in Hindi offers every language.
     await j.go('/courses?q=python');

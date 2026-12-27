@@ -1,7 +1,7 @@
 /**
  * The language of Qademy's own pages (FR-ADV-008). English is written in the code and is the key of each translation, so a
- * text a language doesn't have yet shows in English. To add a language: a row in SITE_LANGUAGES and a file of messages
- * (apps/web/src/messages). Not the languages someone learns in, which are preferences.ts.
+ * text Hindi doesn't have yet shows in English. Hindi is the only translation: other languages are put off with no date
+ * (the owner's decision, 27 December 2026). Not the languages someone learns in, which are preferences.ts.
  */
 export const SITE_LANGUAGES = [
   { code: 'en', name: 'English', locale: 'en-IN' },

@@ -1,19 +1,16 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import logoReversed from '@qademy/brand/logos/qademy-logo-reversed.svg';
-import { languageList } from '@qademy/shared';
 import { businessBand, footerColumns, footerSkillGroups, partners } from '@/content/home';
 import { getCurrencyChoice } from '@/lib/currency';
 import { getT } from '@/lib/i18n';
-import { getCourseLanguages } from '@/lib/preferences';
-import { GlobeIcon } from './icons';
 import { LanguageSwitch } from './language';
 import { ThemeSwitch } from './theme-switch';
 
 const footLink = 'text-body-sm text-gray-300 transition-colors hover:text-white hover:underline';
 
 export async function SiteFooter() {
-  const [t, languages, { chosen, automatic }] = await Promise.all([getT(), getCourseLanguages(), getCurrencyChoice()]);
+  const [t, { chosen, automatic }] = await Promise.all([getT(), getCurrencyChoice()]);
   return (
     <footer className="bg-bg-inverse text-white">
       {/* Business band: one line of copy plus partner logos (SAMPLE placeholders until real logos are approved). */}
@@ -89,17 +86,6 @@ export async function SiteFooter() {
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/cookies" className="text-body-sm text-gray-300 hover:text-white hover:underline">
               {t('Cookie settings')}
-            </Link>
-            {/* The languages the person learns in (FR-ACC-007). */}
-            <Link
-              href="/course-languages"
-              className="inline-flex h-10 items-center gap-2 rounded-md border border-gray-300 px-3 text-body-sm text-white hover:bg-gray-700"
-            >
-              <GlobeIcon size={18} />
-              <span>
-                <span className="sr-only">{t('Course languages:')} </span>
-                {languages.length ? languageList(languages) : t('All languages')}
-              </span>
             </Link>
             {/* The currency shown beside rupee prices (FR-PAY-003). */}
             <Link href="/currency" className="inline-flex h-10 items-center rounded-md border border-gray-300 px-3 text-body-sm text-white hover:bg-gray-700">

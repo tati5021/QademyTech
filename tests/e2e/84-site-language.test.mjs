@@ -52,13 +52,10 @@ tc('UI-162', async () => {
     await j.step('On a screen 320 px wide');
     await p.setViewportSize({ width: 1366, height: 860 });
 
-    await j.go('/course-languages');
-    await p.getByRole('heading', { name: 'भाषाएँ', level: 1 }).waitFor();
-    await accessible('Languages in Hindi');
-    await p.getByRole('main').getByRole('group', { name: 'साइट की भाषा' }).getByRole('button', { name: 'English' }).click();
-    await p.getByRole('heading', { name: 'Languages', level: 1 }).waitFor();
+    await p.getByRole('contentinfo').getByRole('group', { name: 'साइट की भाषा' }).getByRole('button', { name: 'English' }).click();
+    await p.locator('html[lang="en"]').waitFor({ state: 'attached' });
     assert.equal(await lang(), 'en');
-    await j.step('Languages, where English is chosen again');
+    await j.step('English is chosen again in the footer');
   } finally {
     await j.close();
   }

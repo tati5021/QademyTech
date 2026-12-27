@@ -2452,7 +2452,7 @@ export const testCases = [
   {
     id: 'UI-42', title: 'No WCAG 2.1 A or AA problems (axe-core) on the main pages of every role in both themes, and no sideways scrolling at 320 px', requirements: ['FR-LRN-013', 'NFR-013', 'FR-ACC-007'],
     level: 'Browser', type: 'Positive',
-    steps: 'In the light and the dark theme, run axe-core (WCAG 2.0 and 2.1, A and AA) on 18 pages: the home, catalog, course, log-in, sign-up, forgot-password and course-languages pages; the learner\'s My learning, account, purchases and cart; the instructor\'s dashboard, payout details and a draft in the builder; the moderator\'s review, courses, users and a user\'s account; with the theme, Explore and account menus and the checkout open; and inside the course player. Then open the 18 pages 320 px wide, less the 15 px of a desktop scrollbar.',
+    steps: 'In the light and the dark theme, run axe-core (WCAG 2.0 and 2.1, A and AA) on 18 pages: the home, catalog, course, log-in, sign-up and forgot-password pages; the learner\'s My learning, account, purchases and cart; the instructor\'s dashboard, payout details and a draft in the builder; the moderator\'s review, courses, users and a user\'s account; with the theme, Explore and account menus and the checkout open; and inside the course player. Then open the 18 pages 320 px wide, less the 15 px of a desktop scrollbar.',
     expected: 'axe-core finds no problem anywhere, in either theme (contrast, names and labels, roles, landmarks and the rest). At 320 px, also with a scrollbar, no page scrolls sideways; wide tables scroll in their own box.',
   },
 
@@ -4231,7 +4231,7 @@ export const testCases = [
   {
     id: 'UI-162', title: 'A visitor reads Qademy in Hindi, and goes back to English', requirements: ['FR-ADV-008', 'NFR-012'],
     level: 'Browser', type: 'Positive',
-    steps: 'On the home page choose हिन्दी in the footer; look at the header, headings and course cards; reload; on a phone-sized screen; choose English under Languages.',
+    steps: 'On the home page choose हिन्दी in the footer; look at the header, headings and course cards; reload; on a phone-sized screen; choose English in the footer.',
     expected: 'The page is in Hindi and says so (lang), also after a reload; nothing scrolls sideways; no accessibility problems; English comes back.',
   },
   {
@@ -4783,10 +4783,10 @@ export const testCases = [
     expected: 'Preferences shows Asia/Kolkata and offers Europe/London (GMT+0); using it saves it and the offer goes. After picking the other zone, Member since shows the day in that zone. The languages save in the listed order, English and Hindi; Courses says it is showing courses in English and Hindi, your course languages, with every course.',
   },
   {
-    id: 'UI-57', title: 'A guest picks Hindi from the globe; Courses and search show Hindi courses, with Show all languages and Any language to see every course', requirements: ['FR-ACC-007', 'FR-DSC-003'],
+    id: 'UI-57', title: 'With Hindi as course language, Courses and search show Hindi courses, with Show all languages and Any language to see every course; there is no Languages page', requirements: ['FR-ACC-007', 'FR-DSC-003', 'FR-ADV-008'],
     level: 'Browser', type: 'Positive',
-    steps: 'As a guest, open the home page and the globe in the header; tick Hindi and Save and show courses; read the footer; search python; follow Show all languages; open Courses and pick Any language.',
-    expected: 'Course languages lists each language with its number of courses and says the choice is saved on this device. After saving, Courses shows only the Hindi course, the choice is in a cookie, and the footer says Hindi. The python search says no Hindi courses match and offers every language, which finds the English Python courses. Any language shows every course.',
+    steps: 'As a guest, look at the header and footer and open the address of the earlier Languages page; open Courses. As a learner with Hindi as course language, open Courses, follow Change, search python, follow Show all languages; open Courses and pick Any language.',
+    expected: 'The footer offers English and Hindi only, nothing links to a Languages page and its address is not found. The guest sees every course. The learner sees only the Hindi course, and Change opens Account › Preferences. The python search says no Hindi courses match and offers every language, which finds the English Python courses. Any language shows every course.',
   },
   {
     id: 'UT-TWO-01', title: 'Two-step sign-in: codes are read as people type them, backup codes avoid look-alike characters, and staff must use it', requirements: ['FR-ACC-006'],

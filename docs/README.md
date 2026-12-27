@@ -352,7 +352,7 @@ API: `GET /api/affiliate`, `GET /api/affiliate/link`, `POST /api/affiliate/join 
 
 ## Cookie consent
 
-Cookies Qademy needs, or that keep something the person asked for (theme, currency, course languages), are always on. Three
+Cookies Qademy needs, or that keep something the person asked for (theme, currency, site language), are always on. Three
 kinds stay off until the visitor allows them (NFR-005): `partners`, the affiliate link they came by, `videos`, from YouTube
 and Vimeo, and `statistics`, which keeps nothing on the device (see Product statistics). There are no advertising cookies. The kinds, their words and the list of everything kept on
 a device are in `packages/shared/src/cookie-consent.ts`.
@@ -807,8 +807,9 @@ and times in the course builder, and learners see them only once published. The 
 
 ## Languages of the site
 
-The pages of visitors, learners and instructors are in English and Hindi (FR-ADV-008), chosen in the footer or under
-Account › Preferences. Admin, the legal terms and emails are in English.
+The pages of visitors, learners and instructors are in English and Hindi (FR-ADV-008), chosen in the footer. Admin,
+the legal terms and emails are in English. Hindi is the only translation: every other language is put off with no date (decided
+27 December 2026).
 
 - **A text** is written in English in the page, through `getT()` on the server (`apps/web/src/lib/i18n.ts`) or `useT()` in a
   client component (`components/language.tsx`). The English is the key of its Hindi in `apps/web/src/messages/hi.ts`.

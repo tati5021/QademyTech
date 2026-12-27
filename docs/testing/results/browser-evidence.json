@@ -1,7 +1,7 @@
 {
   "UI-01": {
     "id": "UI-01",
-    "ranAt": "2026-12-27T02:04:46.860Z",
+    "ranAt": "2026-12-27T02:15:05.488Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -45,7 +45,7 @@
   },
   "UI-02": {
     "id": "UI-02",
-    "ranAt": "2026-12-27T02:04:51.828Z",
+    "ranAt": "2026-12-27T02:15:09.554Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -84,7 +84,7 @@
   },
   "UI-03": {
     "id": "UI-03",
-    "ranAt": "2026-12-27T02:04:56.099Z",
+    "ranAt": "2026-12-27T02:15:13.135Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -120,7 +120,7 @@
   },
   "UI-04": {
     "id": "UI-04",
-    "ranAt": "2026-12-27T02:05:01.487Z",
+    "ranAt": "2026-12-27T02:15:17.324Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -1908,7 +1908,7 @@
   },
   "UI-40": {
     "id": "UI-40",
-    "ranAt": "2026-12-27T02:00:31.199Z",
+    "ranAt": "2026-12-27T02:13:21.154Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -1976,7 +1976,7 @@
   },
   "UI-41": {
     "id": "UI-41",
-    "ranAt": "2026-12-27T02:00:41.237Z",
+    "ranAt": "2026-12-27T02:13:31.647Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -2022,7 +2022,7 @@
   },
   "UI-42": {
     "id": "UI-42",
-    "ranAt": "2026-12-27T02:00:47.441Z",
+    "ranAt": "2026-12-27T02:13:37.693Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -2051,14 +2051,13 @@
       "/login",
       "/signup",
       "/forgot-password",
-      "/course-languages",
       "/my-learning",
       "/account",
       "/purchases",
       "/cart",
       "/instructor",
       "/instructor/payout",
-      "/instructor/courses/cmy57bfcl007ld4qadwoo96g5",
+      "/instructor/courses/cmy57rxgu000se8qaet7f85l1",
       "/admin/review",
       "/admin/courses",
       "/admin/categories",
@@ -2073,14 +2072,13 @@
       "/login",
       "/signup",
       "/forgot-password",
-      "/course-languages",
       "/my-learning",
       "/account",
       "/purchases",
       "/cart",
       "/instructor",
       "/instructor/payout",
-      "/instructor/courses/cmy57bfcl007ld4qadwoo96g5",
+      "/instructor/courses/cmy57rxgu000se8qaet7f85l1",
       "/admin/review",
       "/admin/courses",
       "/admin/categories",
@@ -2095,14 +2093,13 @@
       "/login",
       "/signup",
       "/forgot-password",
-      "/course-languages",
       "/my-learning",
       "/account",
       "/purchases",
       "/cart",
       "/instructor",
       "/instructor/payout",
-      "/instructor/courses/cmy57bfcl007ld4qadwoo96g5",
+      "/instructor/courses/cmy57rxgu000se8qaet7f85l1",
       "/admin/review",
       "/admin/courses",
       "/admin/categories",
@@ -2580,7 +2577,7 @@
   },
   "UI-56": {
     "id": "UI-56",
-    "ranAt": "2026-12-26T15:44:07.850Z",
+    "ranAt": "2026-12-27T02:12:39.021Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -2623,44 +2620,56 @@
   },
   "UI-57": {
     "id": "UI-57",
-    "ranAt": "2026-12-26T15:44:13.588Z",
+    "ranAt": "2026-12-27T02:13:04.409Z",
     "viewport": "1366 x 860",
     "steps": [
       {
         "n": 1,
-        "action": "The globe opens Languages, with how many courses each has",
-        "path": "/course-languages",
-        "screenshot": "screenshots/UI-57/01-the-globe-opens-languages-with-how-many-courses-.jpg"
+        "action": "The footer offers English and Hindi, and the header has no globe",
+        "path": "/",
+        "screenshot": "screenshots/UI-57/01-the-footer-offers-english-and-hindi-and-the-head.jpg"
       },
       {
         "n": 2,
-        "action": "Courses shows only Hindi courses, and the footer says Hindi",
+        "action": "A guest sees the courses in every language",
         "path": "/courses",
-        "screenshot": "screenshots/UI-57/02-courses-shows-only-hindi-courses-and-the-footer-.jpg"
+        "screenshot": "screenshots/UI-57/02-a-guest-sees-the-courses-in-every-language.jpg"
       },
       {
         "n": 3,
-        "action": "A search with nothing in Hindi offers every language",
-        "path": "/courses?q=python",
-        "screenshot": "screenshots/UI-57/03-a-search-with-nothing-in-hindi-offers-every-lang.jpg"
+        "action": "With Hindi chosen in the account, Courses shows only Hindi courses",
+        "path": "/courses",
+        "screenshot": "screenshots/UI-57/03-with-hindi-chosen-in-the-account-courses-shows-o.jpg"
       },
       {
         "n": 4,
-        "action": "Show all languages finds the English Python courses",
-        "path": "/courses?q=python&languages=all",
-        "screenshot": "screenshots/UI-57/04-show-all-languages-finds-the-english-python-cour.jpg"
+        "action": "Change opens the preferences in Account",
+        "path": "/account#preferences",
+        "screenshot": "screenshots/UI-57/04-change-opens-the-preferences-in-account.jpg"
       },
       {
         "n": 5,
+        "action": "A search with nothing in Hindi offers every language",
+        "path": "/courses?q=python",
+        "screenshot": "screenshots/UI-57/05-a-search-with-nothing-in-hindi-offers-every-lang.jpg"
+      },
+      {
+        "n": 6,
+        "action": "Show all languages finds the English Python courses",
+        "path": "/courses?q=python&languages=all",
+        "screenshot": "screenshots/UI-57/06-show-all-languages-finds-the-english-python-cour.jpg"
+      },
+      {
+        "n": 7,
         "action": "Any language shows every course",
         "path": "/courses?languages=all",
-        "screenshot": "screenshots/UI-57/05-any-language-shows-every-course.jpg"
+        "screenshot": "screenshots/UI-57/07-any-language-shows-every-course.jpg"
       }
     ],
     "paths": [
       "/",
-      "/course-languages",
       "/courses",
+      "/account#preferences",
       "/courses?q=python",
       "/courses?q=python&languages=all",
       "/courses",
@@ -5972,7 +5981,7 @@
   },
   "UI-146": {
     "id": "UI-146",
-    "ranAt": "2026-12-27T00:42:34.116Z",
+    "ranAt": "2026-12-27T02:15:40.460Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -6013,7 +6022,7 @@
       }
     ],
     "paths": [
-      "/courses/tb-ckc-course?ref=cmy54j6ta000u14qax2ce1v3w",
+      "/courses/tb-ckc-course?ref=cmy57ux8r0016e8qa88wxv208",
       "/courses/tb-ckc-course",
       "/cookies",
       "/courses/tb-ckc-course",
@@ -6462,7 +6471,7 @@
   },
   "UI-162": {
     "id": "UI-162",
-    "ranAt": "2026-12-27T01:56:18.522Z",
+    "ranAt": "2026-12-27T02:12:46.713Z",
     "viewport": "1366 x 860",
     "steps": [
       {
@@ -6485,14 +6494,13 @@
       },
       {
         "n": 4,
-        "action": "Languages, where English is chosen again",
-        "path": "/course-languages",
-        "screenshot": "screenshots/UI-162/04-languages-where-english-is-chosen-again.jpg"
+        "action": "English is chosen again in the footer",
+        "path": "/",
+        "screenshot": "screenshots/UI-162/04-english-is-chosen-again-in-the-footer.jpg"
       }
     ],
     "paths": [
-      "/",
-      "/course-languages"
+      "/"
     ],
     "failedRequests": [],
     "consoleErrors": []
