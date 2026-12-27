@@ -419,7 +419,7 @@ export function SignupWizard({ providers, next }: { providers: OAuthProviderInfo
     notice: (
       <>
         <p className="text-body text-text-secondary">
-          {rich(t, 'Qademy uses your details to create and manage your account, keep your progress and certificates, and contact you about your courses. You can read how we handle your data in our {link}.', { link: <Link href="#" className="text-primary underline underline-offset-2 hover:text-primary-hover">
+          {rich(t, 'Qademy uses your details to create and manage your account, keep your progress and certificates, and contact you about your courses. You can read how we handle your data in our {link}.', { link: <Link href="/privacy" target="_blank" className="text-primary underline underline-offset-2 hover:text-primary-hover">
             {t('Privacy Policy')}
           </Link> })}
         </p>

@@ -390,6 +390,18 @@ days after they end, read notifications after 90 days, exam photos 30 days after
 links. Somebody's newest sign-in stays as a date only. Error reports go after 90 days and backups after the newest 14. How
 long the rest may be kept, such as orders and the audit log, is for the legal review.
 
+## Privacy policy
+
+The text is in `packages/shared/src/privacy.ts` and shown at `/privacy`, in English only. It is a **draft**: no lawyer has
+checked it, and what stands in `[square brackets]` is still to be filled in. While `PRIVACY_POLICY_DRAFT` is true the page
+says so and search engines leave it out. The copy for the lawyer, with questions, is `docs/legal/Qademy_Privacy_Policy_Draft.docx`.
+
+- **When the site changes** what it collects, how long it keeps it or which outside service it uses, change the policy too.
+- **To publish the checked version:** fill every blank, set `PRIVACY_POLICY_DRAFT` to false and `PRIVACY_POLICY_VERSION` to its
+  date. `UT-PRV-01` fails while a published policy has a blank.
+- **Still open:** sign-up doesn't ask for age, the Terms of Use have no page, and the audit log keeps an old name or email
+  address after an account is deleted.
+
 ## Card data
 
 Cards are typed in Razorpay's own window (NFR-006), so Qademy stays within PCI DSS SAQ-A. Never add a field for a card number,

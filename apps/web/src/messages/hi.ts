@@ -3463,4 +3463,9 @@ export const hi: Messages = {
   'Count what you do on Qademy, such as signing up, enrolling, finishing a lecture and buying a course, so we can see what works and what doesn’t. It is counted under a code, without your name or email address.': 'Qademy पर आप जो करते हैं उसे गिनें, जैसे साइन अप करना, नामांकन, लेक्चर पूरा करना और कोर्स ख़रीदना, ताकि हम देख सकें कि क्या काम करता है और क्या नहीं। यह एक कोड के नाम से गिना जाता है, आपके नाम या ईमेल पते के बिना।',
   'Qademy’s server sends what you do, under a code, to the statistics service we use.': 'आप जो करते हैं उसे Qademy का सर्वर एक कोड के नाम से हमारी आँकड़ा सेवा को भेजता है।',
   '(nothing on your device)': '(आपके डिवाइस पर कुछ नहीं)',
+
+  // The privacy policy (its text is in English only)
+  'Version {value}': 'संस्करण {value}',
+  'On this page': 'इस पेज पर',
+  'This is a draft. A lawyer has not checked it yet, and the marked parts in square brackets are still to be filled in.': 'यह एक मसौदा है। किसी वकील ने इसे अभी नहीं जाँचा है, और चौकोर कोष्ठकों में चिह्नित हिस्से अभी भरे जाने हैं।',
 };

@@ -80,4 +80,5 @@ export const HINDI: Messages = {
   'The download stopped. Check your connection and try again.': 'डाउनलोड रुक गया। अपना इंटरनेट देखें और फिर कोशिश करें।',
   'You are not enrolled in this course.': 'आप इस कोर्स में नामांकित नहीं हैं।',
   'Log in to continue.': 'जारी रखने के लिए लॉग इन करें।',
+  'Privacy policy': 'गोपनीयता नीति',
 };

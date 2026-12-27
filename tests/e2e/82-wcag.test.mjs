@@ -115,7 +115,7 @@ async function checkPages(id, groups) {
 
 tc('UI-153', () =>
   checkPages('UI-153', [
-    [null, ['/paths', '/subscribe', '/sitemap', '/cookies', '/currency', '/business', '/affiliate/terms', '/no-such-page']],
+    [null, ['/paths', '/subscribe', '/sitemap', '/cookies', '/privacy', '/currency', '/business', '/affiliate/terms', '/no-such-page']],
     ['learner', ['/', '/wishlist', '/cart', '/notifications', '/achievements', '/affiliate', '/gifts']],
   ]), { timeout: 240_000 });
 
