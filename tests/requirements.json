@@ -9,7 +9,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "implemented",
-      "buildNote": "Email sign-up in three steps, email log-in, log-out and sessions."
+      "buildNote": "Email sign-up in three steps, email log-in, log-out and sessions. Sign-up asks people to accept the Terms of Use, a draft at /terms until a lawyer has checked it (UT-TRM-01, UI-195)."
     },
     {
       "id": "FR-ACC-002",
@@ -829,7 +829,7 @@
       "priority": "Must",
       "phase": "P1",
       "build": "implemented",
-      "buildNote": "Add to cart on a course page puts the course in the learner's cart (/cart), counted in the header (API-PAY-10, UI-79); a visitor logs in first and finds it there (UI-80). Buying the cart is one order and one payment, with one receipt and one invoice listing every course, and enrols the learner in all of them (API-PAY-11); long invoices go on over more pages (UT-INV-05). A cart that changed meanwhile is shown again before paying, and courses that became free or were unpublished are marked and left out of the total (API-PAY-12). A course leaves the cart when the learner gets it in any way (API-PAY-13). A single course can still be bought straight from its page, and orders are listed under Purchases."
+      "buildNote": "Add to cart on a course page puts the course in the learner's cart (/cart), counted in the header (API-PAY-10, UI-79); a visitor logs in first and finds it there (UI-80). Buying the cart is one order and one payment, with one receipt and one invoice listing every course, and enrols the learner in all of them (API-PAY-11); long invoices go on over more pages (UT-INV-05). A cart that changed meanwhile is shown again before paying, and courses that became free or were unpublished are marked and left out of the total (API-PAY-12). A course leaves the cart when the learner gets it in any way (API-PAY-13). A single course can still be bought straight from its page, and orders are listed under Purchases. Beside every button that takes a payment, buyers are told that payments are not refunded (UI-196)."
     },
     {
       "id": "FR-PAY-002",

@@ -1,6 +1,6 @@
 # Qademy: roles and responsibilities of the five players
 
-This document covers the five people who use the Qademy site today: the learner, the instructor, the content moderator, the support admin and the super admin. For each one it gives what they are responsible for, what they can do on the site now, what they cannot do, and the local test account to try it with. It is recorded as of 26 December 2026. “Partly built” means it works with a stand-in, but has not been tried with the real service or phone. It follows the full roles document, `docs/Roles_and_Responsibilities.md`, and the FRD (version 1.11).
+This document covers the five people who use the Qademy site today: the learner, the instructor, the content moderator, the support admin and the super admin. For each one it gives what they are responsible for, what they can do on the site now, what they cannot do, and the local test account to try it with. It is recorded as of 27 December 2026. “Partly built” means it works with a stand-in, but has not been tried with the real service or phone. It follows the full roles document, `docs/Roles_and_Responsibilities.md`, and the FRD (version 1.11).
 
 ## How roles work
 
@@ -109,7 +109,7 @@ Staff can't delete their own accounts; they ask support. Nobody can suspend, del
   - edit their profile, download their data and delete their account;
   - see their notifications under the bell in the header, with the unread count, and on the Notifications page, where they can delete one or all of them;
   - browse and search the catalog, open course pages and try free preview pages;
-  - enrol in free courses, or buy one or several courses in one payment through Razorpay (UPI, card, net banking or wallet), with one coupon code if they have one, and get a receipt and GST invoice;
+  - enrol in free courses, or buy one or several courses in one payment through Razorpay (UPI, card, net banking or wallet), with one coupon code if they have one, and get a receipt and GST invoice (payments are not refunded, which Qademy says before they pay);
   - subscribe for a month or a year (`/subscribe`), which opens every course in the subscription; be reminded before it ends, or choose automatic renewal, which starts unticked, and be emailed before each charge; cancel at any time and keep the courses open until the paid period ends; their progress is kept, and a course they buy stays theirs;
   - buy a paid course as a gift (Buy as a gift on its page): give an email address, and a name and a message if they like, and Qademy emails a private link once it is paid; at Gifts (`/gifts`) see whether it was accepted, and until then send it again or to a corrected address, up to five emails in all; accept a gift from its link and keep the course;
   - buy seats for a company at Qademy Business (`/business`): give its name, GSTIN and address, choose courses and how many people each is for, and pay once; invite people by email, give them courses, take back a seat whose course wasn’t started, and see and download their progress; or join a company’s team from an invitation, which says what the company will see, and leave it at any time;
