@@ -1,6 +1,6 @@
 # Qademy roles and responsibilities
 
-Who uses qademy.tech, what each of them is responsible for, and what each can do. The list covers the people, the staff roles and the systems that act on the site. It is recorded as of 26 December 2026 and matches section 2.3 of the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11).
+Who uses qademy.tech, what each of them is responsible for, and what each can do. The list covers the people, the staff roles and the systems that act on the site. It is recorded as of 27 December 2026 and matches section 2.3 of the FRD, `../Qademy_Functional_Requirements_Document.docx` (version 1.11).
 
 **Built** means the site does it today and the test bed checks it. **Partly built** means it works and is checked with a stand-in, but has not been tried with the real service or phone (the Claude API, Zoom, Expo). **Planned** means the FRD asks for it but it is not built yet; the requirement ID says where. Build status for every requirement is in [Requirements.md](Requirements.md).
 
@@ -172,7 +172,7 @@ Notes:
     - choose the languages they learn in, which the catalog and search start with;
     - turn on two-step sign-in, so a 6-digit code emailed to them is needed after the password (or Google, LinkedIn or GitHub), with 10 one-time backup codes for when they can't reach their email; and turn it off again.
   - **Buying:**
-    - put paid courses in a cart and buy them in one payment, or buy one straight from its page, by UPI, card, net banking or wallet through Razorpay;
+    - put paid courses in a cart and buy them in one payment, or buy one straight from its page, by UPI, card, net banking or wallet through Razorpay; payments are not refunded, which Qademy says before they pay;
     - apply one coupon code to a purchase, on the course page or in the cart, or open an instructor's coupon link; a coupon that can't be used says why (FR-PAY-005);
     - get a receipt and a GST tax invoice by email;
     - download invoices from Purchases.
